@@ -1,0 +1,211 @@
+import React from "react";
+import { BrowserRouter as Router, Routes, Route, Outlet, useParams } from "react-router-dom";
+import { PrimeReactProvider } from "primereact/api";
+
+import LoginPage from "./auth/LoginPage";
+
+import UpBar from "./components/UpBar";
+import Home from "./pages/dashboard/Home";
+import CareVision from "./pages/dashboard/careVision";
+import NavBar from "./components/dashboard/NavBar";
+import Footer from "./components/dashboard/Footer";
+import Schedule from "./pages/dashboard/Schedule";
+import Calls from "./pages/dashboard/Calls";
+import Alerts from "./pages/dashboard/Alerts";
+import Birthdays from "./pages/dashboard/Birthdays";
+import Apply from "./pages/dashboard/Apply";
+import TaskCalendar from "./pages/task/TaskCalendar";
+import VisitCalendar from "./pages/visits/VisitCalendar";
+
+import AxisCareSchedule from "./pages/scheduling/scheduling";
+import AllClients from "./pages/clients/AllClients";
+
+import ClientCalendar from "./pages/clients/clientsDetails/ClientCalender";
+import ClientProfile from "./pages/clients/clientsDetails/ClientProfile";
+import ClientDetailsUpBar from './components/clients/ClientDetailsUpBar';
+import ClientSchedule from "./pages/clients/clientsDetails/ClientSchedule";
+import ClientCareNote from "./pages/clients/clientsDetails/ClientCareNote";
+import ClientDeletedEventsCalendar from "./pages/clients/clientsDetails/ClientDeletedEventsCalendar";
+
+import PayRoll from "./pages/payroll/PayRoll";
+import Message from "./pages/messaging/Message";
+import Marketing from "./pages/marketing/Marketing";
+import Reports from "./pages/reports/Reports";
+import Telephony from "./pages/telephony/Telephony";
+import Help from "./pages/help/Help";
+import Claims from "./pages/claims/Claims"
+import notFound from './assets/notFound.jpg';
+
+import VisistCharts from "./pages/clients/clientsDetails/VisitCharts";
+import Invoice from "./pages/clients/clientsDetails/Invoice";
+import Transactions from "./pages/clients/clientsDetails/Transactions";
+import Adl from "./pages/clients/clientsDetails/Adl";
+import Documents from "./pages/clients/clientsDetails/Documents";
+import Task from "./pages/clients/clientsDetails/Task";
+import Attachments from "./pages/clients/clientsDetails/Attachments";
+import CustomField from "./pages/clients/clientsDetails/CustomeFieds";
+import NoteLogs from "./pages/clients/clientsDetails/ClientNoteLogs";
+import EMRChart from "./pages/clients/clientsDetails/EMRChart";
+import ClientBillingSection from "./pages/clients/clientsDetails/Billing";
+import ResponsibleParties from "./pages/clients/clientsDetails/ResponsibleParties";
+import CareNotes from "./pages/clients/clientsDetails/CareNotes";
+import ClientNoteLogs from "./pages/clients/clientsDetails/ClientNoteLogs";
+import CareGiverNoteLogs from "./pages/careGiver/careGiverDetails/CareGiverNoteLogs";
+import CareGiverSchedule from "./pages/careGiver/careGiverDetails/CareGiverSchedule";
+// import CareGiverCalendar from "./pages/careGiver/careGiverDetails/CareGiverCalendar";
+
+import CareGiver from "./pages/careGiver/CareGiver";
+import CareGiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
+import Wallet from "./pages/clients/clientsDetails/Wallet";
+import Healthcare from "./pages/clients/Healthcare";
+import Incidents from "./pages/clients/Incidents";
+import Attributes from "./pages/clients/Attributes";
+import NotesList from "./pages/clients/NotesList";
+import MyAxis from "./pages/clients/MyAxis";
+import AdminProfile from "./pages/adminProfile/AdminProfile";
+
+const NotFound = () => {
+    return (
+        <div className="w-full h-[80vh] flex items-center justify-center p-5">
+            <img src={notFound} alt="Coming Soon" className="max-w-full h-auto" />
+        </div>
+    );
+}
+
+// Create a new component to conditionally render based on category
+const ProfileRouter = () => {
+  const { category } = useParams();
+  
+  return category === "caregiver" ? <CareGiverProfile /> : <ClientProfile />;
+}
+
+// Create a new component to conditionally render NoteLogs based on category
+const NoteLogsRouter = () => {
+  const { category } = useParams();
+  
+  return category === "caregiver" ? <CareGiverNoteLogs /> : <ClientNoteLogs />;
+}
+
+// Create a new component to conditionally render Schedule based on category
+const ScheduleRouter = () => {
+  const { category } = useParams();
+  
+  return category === "caregiver" ? <CareGiverSchedule /> : <ClientSchedule />;
+}
+
+const MainLayout = () => (
+  <div>
+    <UpBar />
+    <Outlet />
+  </div>
+);
+
+const DashboardLayout = () => (
+  <div>
+    <NavBar />
+    <Outlet />
+    <Footer />
+  </div>
+);
+
+const ClientdLayout = () => (
+  <div>
+    <ClientDetailsUpBar />
+    <Outlet />
+  </div>
+);
+
+function App() {
+  return (
+    <PrimeReactProvider>
+      <Router>
+        <Routes>
+          {/* Login Route (No UpBar) */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
+
+          {/* Wrap all routes requiring UpBar inside MainLayout */}
+          <Route element={<MainLayout />}>
+            {/* Dashboard related routes */}
+            <Route path="/" element={<DashboardLayout />}>
+              <Route index element={<Home />} />
+              <Route path="/dashboard/careVision" element={<CareVision />} />
+              <Route path="/dashboard/schedule" element={<Schedule />} />
+              <Route path="/dashboard/calls" element={<Calls />} />
+              <Route path="/dashboard/alerts" element={<Alerts />} />
+              <Route path="/dashboard/birthdays" element={<Birthdays />} />
+              <Route path="/dashboard/apply" element={<Apply />} />
+            </Route>
+
+            {/* Clients related routes */}
+            <Route path="/clients" element={<AllClients />} />
+            <Route path="/" element={<ClientdLayout />}>
+              {/* Updated route with conditional rendering */}
+              <Route path="/:category/profile/:clientName" element={<ProfileRouter />} />
+              <Route path="/:category/calendar/:clientName" element={<ClientCalendar />} />            
+              
+              {/* Updated route with conditional rendering for Schedule */}
+              <Route path="/:category/shedule/:clientName" element={<ScheduleRouter />} />
+                         
+              <Route path="/:category/notes/:clientName" element={<ClientCareNote />} /> 
+              <Route path="/:category/visitcharts/:clientName" element={<VisistCharts />} />
+              <Route path="/:category/invoice/:clientName" element={<Invoice />} />
+              <Route path="/:category/transactions/:clientName" element={<Transactions />} />
+              <Route path="/:category/documents/:clientName" element={<Documents />} />
+              <Route path="/:category/tasks/:clientName" element={<Task />} />
+              <Route path="/:category/adl/:clientName" element={<Adl />} />
+              <Route path="/:category/attachments/:clientName" element={<Attachments />} />
+              <Route path="/:category/customeFields/:clientName" element={<CustomField />} />
+              <Route path="/:category/reports/:clientName" element={<Reports />} />
+              <Route path="/:category/emr-chart/:clientName" element={<EMRChart />} />
+              <Route path="/:category/reports/monthly/:clientName" element={<Reports />} />
+              <Route path="/:category/reports/payroll/:clientName" element={<Reports />} />
+              <Route path="/:category/reports/missed/:clientName" element={<Reports />} />
+              <Route path="/:category/reports/patient/:clientName" element={<Reports />} />
+              <Route path="/:category/wallet/:clientName" element={<Wallet />} />
+              <Route path="/:category/healthcare/:clientName" element={<Healthcare />} />
+              <Route path="/:category/incidents/:clientName" element={<Incidents />} />
+              <Route path="/:category/attributes/:clientName" element={<Attributes />} />
+              <Route path="/:category/notes-list/:clientName" element={<NotesList />} />
+              <Route path="/:category/calendar/past-events" element={<ClientDeletedEventsCalendar />} />   
+              <Route path="/:category/billing/:clientName" element={<ClientBillingSection />} />
+              <Route path="/:category/responsive-parties/:clientName" element={<ResponsibleParties />} />
+              <Route path="/:category/care-notes/:clientName" element={<CareNotes />} />
+              <Route path="/:category/my-axis/:clientName" element={<MyAxis />} />
+
+              {/* Updated route with conditional rendering for NoteLogs */}
+              <Route path="/:category/notesLog/:clientName" element={<NoteLogsRouter />} />
+
+              <Route path="/:category/*" element={<NotFound />} />
+            </Route>
+
+            {/* CareGiver related routes */}
+            <Route path="/caregivers" element={<CareGiver page='caregivers'/>} />  
+            {/* The below route is no longer needed as we're using the conditional route above */}
+            {/* <Route path="/caregivers/profile/:careGiverName" element={<CareGiverProfile />} /> */}
+
+            {/* Other routes */}
+            <Route path="/scheduling" element={<AxisCareSchedule />} />
+            <Route path="/scheduling/tasks" element={<TaskCalendar />} />
+            <Route path="/scheduling/visits" element={<VisitCalendar />} />
+            
+            <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
+            <Route path="/alerts" element={<Alerts page='alerts'/>} />  
+            <Route path="/calls" element={<Calls page='calls'/>} />  
+            <Route path="/payroll" element={<PayRoll />} />  
+            <Route path="/massaging" element={<Message />} /> 
+            <Route path="/marketing" element={<Marketing />} /> 
+            <Route path="/reports" element={<Reports />} />  
+            <Route path="/telephony" element={<Telephony />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="/claims" element={<Claims />} />
+
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Router>
+    </PrimeReactProvider>
+  );
+}
+
+export default App;

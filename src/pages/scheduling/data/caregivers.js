@@ -1,0 +1,20 @@
+export const caregivers = [
+    { id: 1, name: "Jason Adams (G-B)", color: "bg-blue-200", selected: true },
+    { id: 2, name: "Jerome Bettis (14)", color: "bg-red-200" },
+    { id: 3, name: "Coulter Bledsoe (10)", color: "bg-orange-200" },
+    { id: 4, name: "Johnny Cash (35)", color: "bg-cyan-200" },
+    { id: 5, name: "Ray Charles (I-8.5)", color: "bg-cyan-200" },
+    { id: 6, name: "Natalie Cole (14-25)", color: "bg-blue-200" },
+    { id: 7, name: "James Dean (9)", color: "bg-gray-200" },
+    { id: 8, name: "Avery Hamilton (10)", color: "bg-gray-200" },
+    { id: 9, name: "Whitney Houston (10-75)", color: "bg-blue-200" },
+    { id: 10, name: "Michael Jordan (12)", color: "bg-gray-200" },
+    { id: 11, name: "Gladys Knight (13)", color: "bg-gray-200" },
+    { id: 12, name: "Ray Lewis (2-25)", color: "bg-red-200" },
+    { id: 13, name: "Tim McGraw (22-35)", color: "bg-gray-200" },
+    { id: 14, name: "Linda Moffat (4-76)", color: "bg-gray-200" },
+    { id: 15, name: "Willie Nelson (51)", color: "bg-gray-200" },
+    { id: 16, name: "Al Pacino (77-9)", color: "bg-gray-200" },
+    { id: 17, name: "Katy Perry (20)", color: "bg-gray-200" },
+  ];
+  
