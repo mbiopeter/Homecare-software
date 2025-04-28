@@ -1,11 +1,5 @@
 {
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }
-  ],
-    "build": {
-    "env": {
-      "TAILWIND_DISABLE_OXIDE": "1",
-      "TAILWIND_MODE": "build"
-    }
-  }
+  ]
 }
