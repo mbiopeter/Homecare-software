@@ -6,12 +6,14 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    historyApiFallback: true // Ensures that routes fallback to index.html in development
+    host: '127.0.0.1',
+    port: 4200,
+    historyApiFallback: true,
   },
   build: {
     rollupOptions: {
       output: {
-        manualChunks: undefined // Ensures optimal chunking for SPAs
+        manualChunks: undefined 
       }
     }
   }

@@ -1,15 +1,37 @@
 import React, { useState } from 'react';
 import auth from "../assets/auth.jpg";
+import axios from 'axios';
+import { url } from '../../const/url';
+import { useNavigate } from 'react-router-dom';
 
 const LoginPage = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
 
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+
+  const[error,setError] = useState();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login attempt with:', { username, password, rememberMe });
-    // Add actual authentication logic here
+    try {
+      const user = {email:username,password};
+      const response = await axios.post(`${url}/auth/authenticate`, user);
+      if (response) {
+          localStorage.setItem('token', response.data.token);
+          navigate('/');
+      }
+      } catch (error) {
+        console.log(error);
+        setError(error.response?.data?.error || 'An error occurred');
+        setError(true);
+
+        setTimeout(() => {
+            setError(false);
+        }, 5000);
+    }
+
   };
 
   return (

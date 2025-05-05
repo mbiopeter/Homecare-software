@@ -20,6 +20,7 @@
     "@radix-ui/react-select": "^2.1.6",
     "@tailwindcss/oxide": "^4.1.4",
     "@tailwindcss/vite": "^4.0.8",
+    "axios": "^1.9.0",
     "chart.js": "^4.4.8",
     "date-fns": "^3.6.0",
     "dayjs": "^1.11.13",
