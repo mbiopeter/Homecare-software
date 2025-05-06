@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
@@ -30,12 +30,13 @@ const navLinks = [
     {name:"Help",link:"/help",},
 ];
 
-const UpBar = () => {
+const UpBar = ({user}) => {
     const [activeNav, setActiveNav] = useState('AxisCare');
     const [openDropdown, setOpenDropdown] = useState(null);
     const [showCharts, setShowCharts] = useState(false);
     const [showAdminDropdown, setShowAdminDropdown] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [userInnitials, setUserInnitials] = useState('');
     const navigate = useNavigate();
 
     const handleNavHover = (navName) => {
@@ -70,6 +71,15 @@ const UpBar = () => {
         setShowAdminDropdown(!showAdminDropdown);
     };
 
+    function getInitials(fullName) {
+        if (!fullName) return "";
+        const parts = fullName.trim().split(" ");
+        const initials = parts.map(name => name[0].toUpperCase()).join("");
+        return initials;
+    }
+    useEffect(() =>{
+        setUserInnitials(getInitials(user.fullName));
+    },[])
     return (
         <>
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
@@ -140,9 +150,8 @@ const UpBar = () => {
                     />
                     <div 
                         className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-medium cursor-pointer"
-                        onClick={toggleAdminDropdown}
-                    >
-                        MB
+                        onClick={toggleAdminDropdown}>
+                        {userInnitials && userInnitials}
                     </div>
                     {showAdminDropdown && (
                         <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} />

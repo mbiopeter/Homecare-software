@@ -3,6 +3,7 @@ import auth from "../assets/auth.jpg";
 import axios from 'axios';
 import { url } from '../../const/url';
 import { useNavigate } from 'react-router-dom';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -12,24 +13,27 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const[error,setError] = useState();
+  const[errorMessage,setErrorMessage] = useState('');
+  const[loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       const user = {email:username,password};
-      const response = await axios.post(`${url}/auth/authenticate`, user);
+      const response = await axios.post('/auth/authenticate', user);
       if (response) {
           localStorage.setItem('token', response.data.token);
           navigate('/');
       }
       } catch (error) {
-        console.log(error);
-        setError(error.response?.data?.error || 'An error occurred');
+        setErrorMessage(error.response?.data?.message || 'An error occurred');
         setError(true);
-
         setTimeout(() => {
             setError(false);
         }, 5000);
+    }finally{
+      setLoading(false);
     }
 
   };
@@ -118,13 +122,14 @@ const LoginPage = () => {
                 </a>
               </div>
             </div>
-            
+            <div className='w-full flex items-center justify-center'>
+              <span className='text-[13px] font-bold text-center text-[#b80000]'>{error && errorMessage}</span>
+            </div>
             <div>
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 font-medium"
-              >
-                Sign in
+                className="w-full mt-2  bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer transition duration-200 font-medium">
+                {loading ? <CircularProgress color="white" size={15} /> :'Sign in'}
               </button>
             </div>
           </form>

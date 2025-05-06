@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Outlet, useParams } from "react-router-dom";
 import { PrimeReactProvider } from "primereact/api";
 
@@ -63,6 +63,7 @@ import Attributes from "./pages/clients/Attributes";
 import NotesList from "./pages/clients/NotesList";
 import MyAxis from "./pages/clients/MyAxis";
 import AdminProfile from "./pages/adminProfile/AdminProfile";
+import AppInitializer from "./auth/AppInitializer";
 
 const NotFound = () => {
     return (
@@ -93,9 +94,9 @@ const ScheduleRouter = () => {
   return category === "caregiver" ? <CareGiverSchedule /> : <ClientSchedule />;
 }
 
-const MainLayout = () => (
+const MainLayout = ({user}) => (
   <div>
-    <UpBar />
+    <UpBar user={user}/>
     <Outlet />
   </div>
 );
@@ -116,16 +117,19 @@ const ClientdLayout = () => (
 );
 
 function App() {
+  const [user,setUser] = useState();
+
   return (
     <PrimeReactProvider>
       <Router>
+        <AppInitializer setUser={setUser} />
         <Routes>
           {/* Login Route (No UpBar) */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
 
           {/* Wrap all routes requiring UpBar inside MainLayout */}
-          <Route element={<MainLayout />}>
+          <Route element={<MainLayout user={user} />}>
             {/* Dashboard related routes */}
             <Route path="/" element={<DashboardLayout />}>
               <Route index element={<Home />} />
@@ -146,7 +150,6 @@ function App() {
               
               {/* Updated route with conditional rendering for Schedule */}
               <Route path="/:category/shedule/:clientName" element={<ScheduleRouter />} />
-                         
               <Route path="/:category/notes/:clientName" element={<ClientCareNote />} /> 
               <Route path="/:category/visitcharts/:clientName" element={<VisistCharts />} />
               <Route path="/:category/invoice/:clientName" element={<Invoice />} />

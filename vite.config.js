@@ -9,6 +9,13 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4200,
     historyApiFallback: true,
+    proxy: {
+      '/auth': {
+        target: 'https://92.113.27.233:18000',
+        changeOrigin: true,
+        secure: false,
+      }
+    }
   },
   build: {
     rollupOptions: {
