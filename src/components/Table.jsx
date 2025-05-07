@@ -104,7 +104,7 @@ const DataTable = ({
                         </TableHead>
                         <TableBody >
                             {paginatedRows.map((row, rowIndex) => (
-                                row.type === 'group' && pageName !== 'payRoll' && pageName !== 'caregivers' ? (
+                                row.type === 'group' && pageName !== 'payRoll' && pageName !== 'caregivers' && pageName !== 'clients' ? (
                                     <TableRow key={rowIndex} sx={{ backgroundColor: '#f1f1f1', fontWeight: 'bold' }}>
                                         <TableCell colSpan={columns.length} sx={{ fontWeight: 'bold', fontSize: 14 }}>
                                             {formatDate(row.date)}

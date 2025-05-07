@@ -1,182 +1,131 @@
-import React, { useState } from 'react';
-import CloseIcon from '@mui/icons-material/Close';
+import React, { useState, useRef } from 'react';
 
-const NewCaregiverPopup = ({ onClose, onSubmit }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    status: 'Active',
-    background: '',
-    role: '',
-    phone: '',
-    email: '',
-    address: '',
-    certifications: '',
-    administrator: ''
-  });
+// Define form structure
+const pages = ['basic', 'qualifications'];
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-  };
+const pageFields = {
+  basic: ['fullName', 'status', 'role', 'phone', 'email', 'address', 'certifications', 'administrator'],
+  qualifications: ['certification', 'issuingOrg', 'issueDate', 'expiryDate', 'qualificationStatus'],
+};
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit(formData);
-    onClose();
-  };
+const selectOptions = {
+  status: ['Active', 'Inactive'],
+  qualificationStatus: ['Active', 'Inactive'],
+};
+
+// Reusable input renderer
+const FormInput = ({ field, value, onChange }) => {
+  const label = field.replace(/([A-Z])/g, ' $1');
+
+  if (selectOptions[field]) {
+    return (
+      <div className="flex flex-col" key={field}>
+        <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
+        <select
+          name={field}
+          value={value}
+          onChange={onChange}
+          className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
+        >
+          <option value="">Select {label}</option>
+          {selectOptions[field].map(option => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col rounded-lg overflow-hidden">
-      <div className="bg-gray-100 p-4 border-b border-gray-300 flex items-center">
-        <h2 className="text-lg font-semibold text-gray-800">Add New Caregiver</h2>
+    <div className="flex flex-col" key={field}>
+      <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
+      <input
+        type={field.toLowerCase().includes('email') ? 'email' : field.toLowerCase().includes('date') ? 'date' : 'text'}
+        name={field}
+        value={value}
+        onChange={onChange}
+        placeholder={`Enter ${label}`}
+        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
+      />
+    </div>
+  );
+};
+
+const NewCaregiverPopup = ({ onClose, onSave }) => {
+  const [currentPage, setCurrentPage] = useState(0);
+  const [caregiverData, setCaregiverData] = useState(
+    Object.fromEntries(Object.values(pageFields).flat().map(field => [field, '']))
+  );
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setCaregiverData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const isCurrentPageValid = () => {
+    const fields = pageFields[pages[currentPage]];
+    return fields.every(field => caregiverData[field]?.trim() !== '');
+  };
+
+  const handleNext = () => setCurrentPage(p => p + 1);
+  const handlePrevious = () => setCurrentPage(p => p - 1);
+  const handleSubmit = () => onSave(caregiverData);
+
+  const progressPercent = ((currentPage + 1) / pages.length) * 100;
+
+  return (
+    <div className="w-full max-w-[700px] h-[90vh] bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+      <div className="h-[80%]">
+        <div className="bg-gray-100 p-4 border-b border-gray-300">
+          <h2 className="text-lg font-semibold text-gray-800">New Caregiver - {pages[currentPage].toUpperCase()}</h2>
+          <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div style={{ width: `${progressPercent}%` }} className="h-full bg-blue-500 transition-all duration-300" />
+          </div>
+        </div>
+
+        <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
+          <div className="flex flex-col gap-[10px]">
+            {pageFields[pages[currentPage]].map(field => (
+              <FormInput
+                key={field}
+                field={field}
+                value={caregiverData[field]}
+                onChange={handleInputChange}/>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="p-[20px] overflow-y-auto">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-[10px]">
-            <div className="col-span-2">
-              <label className="text-[13px] mb-[5px] text-gray-700 block">
-                Full Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500 w-full"
-                required
-              />
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Status
-              </label>
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Role
-              </label>
-              <input
-                type="text"
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-                required
-              />
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Phone
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-                required
-              />
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-                required
-              />
-            </div>
-            
-            <div className="col-span-2 flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Mailing Address
-              </label>
-              <input
-                type="text"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-                required
-              />
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Certifications
-              </label>
-              <input
-                type="text"
-                name="certifications"
-                value={formData.certifications}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            
-            <div className="flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Administrator
-              </label>
-              <input
-                type="text"
-                name="administrator"
-                value={formData.administrator}
-                onChange={handleChange}
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            
-            <div className="col-span-2 flex flex-col">
-              <label className="text-[13px] mb-[5px] text-gray-700">
-                Background
-              </label>
-              <textarea
-                name="background"
-                value={formData.background}
-                onChange={handleChange}
-                rows="4"
-                className="border-[1px] border-gray-300 rounded-[2px] p-[8px] text-[13px] focus:outline-none focus:border-blue-500 w-full"
-              ></textarea>
-            </div>
-          </div>
-          
-          <div className="flex justify-end mt-[20px] gap-[10px]">
+
+      <div className="flex justify-between items-center mt-4 px-5 my-6">
+        <button
+          onClick={handlePrevious}
+          disabled={currentPage === 0}
+          className={`px-4 py-2 text-sm rounded ${currentPage === 0 ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
+          Previous
+        </button>
+
+        <div className="flex gap-5">
+          {currentPage === pages.length - 1 ? (
             <button
-              type="button"
-              onClick={onClose}
-              className="bg-gray-200 text-[12px] rounded-[2px] font-[500] w-[100px] text-gray-700 cursor-pointer px-[6px] py-[5px] shadow-md hover:bg-gray-300"
-            >
-              Cancel
+              onClick={handleSubmit}
+              disabled={!isCurrentPageValid()}
+              className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}`}>
+              Submit
             </button>
+          ) : (
             <button
-              type="submit"
-              className="bg-blue-500 text-[12px] rounded-[2px] font-[500] w-[100px] text-white cursor-pointer px-[6px] py-[5px] shadow-md hover:bg-blue-600"
-            >
-              Save Caregiver
+              onClick={handleNext}
+              disabled={!isCurrentPageValid()}
+              className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
+              Next
             </button>
-          </div>
-        </form>
+          )}
+          <button
+            onClick={onClose}
+            className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
   );

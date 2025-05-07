@@ -78,7 +78,7 @@ const UpBar = ({user}) => {
         return initials;
     }
     useEffect(() =>{
-        setUserInnitials(getInitials(user.fullName));
+        setUserInnitials(getInitials(user && user.fullName));
     },[])
     return (
         <>

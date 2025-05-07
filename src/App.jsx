@@ -118,7 +118,7 @@ const ClientdLayout = () => (
 
 function App() {
   const [user,setUser] = useState();
-
+  console.log(user);
   return (
     <PrimeReactProvider>
       <Router>
@@ -129,7 +129,7 @@ function App() {
           <Route path="/admin/profile" element={<AdminProfile />} />
 
           {/* Wrap all routes requiring UpBar inside MainLayout */}
-          <Route element={<MainLayout user={user} />}>
+          <Route element={<MainLayout user={user !== undefined && user} />}>
             {/* Dashboard related routes */}
             <Route path="/" element={<DashboardLayout />}>
               <Route index element={<Home />} />
