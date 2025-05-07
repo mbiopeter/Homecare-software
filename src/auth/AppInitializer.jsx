@@ -20,11 +20,10 @@ const AppInitializer = ({ setUser }) => {
             navigate("/login");
         } else {
             setUser(decoded);
-            console.log(decoded)
         }
         } catch (e) {
-        localStorage.removeItem("token");
-        navigate("/login");
+            localStorage.removeItem("token");
+            navigate("/login");
         }
     }, [navigate, setUser]);
 

@@ -39,23 +39,11 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex h-screen w-full">
+    <div className="flex h-screen justify-center items-center w-full">
       {/* Background Image Section */}
-      <div className="hidden md:block md:w-2/3 relative">
-        <div className="absolute inset-0 bg-blue-900/50"></div>
-        <img 
-          src={auth} 
-          alt="Doctor with patient" 
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute bottom-8 left-8 text-white">
-          <h2 className="text-3xl font-bold mb-2">Healthcare at your fingertips</h2>
-          <p className="text-xl">Streamlined care management platform for providers and patients</p>
-        </div>
-      </div>
-      
+
       {/* Login Form Section */}
-      <div className="w-full md:w-1/3 flex items-center justify-center bg-white p-8">
+      <div className="w-full rounded-md h-auto shadow-md md:w-1/3 flex items-center justify-center bg-white p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4">
@@ -69,8 +57,7 @@ const LoginPage = () => {
                 <circle cx="85" cy="15" r="10" fill="currentColor" />
               </svg>
             </div>
-            <h1 className="text-3xl font-bold text-gray-800">Health CareGivers</h1>
-            <p className="text-gray-600 mt-1">Home Care Software</p>
+            <h1 className="text-3xl font-bold text-gray-800">ClockInCare</h1>
             <p className="text-blue-600 font-medium mt-4">Sign in to access your portal</p>
           </div>
           
@@ -135,18 +122,13 @@ const LoginPage = () => {
           </form>
           
           <div className="mt-8 text-center">
-            <p className="text-sm text-gray-600">
-              Don't have an account?{' '}
-              <a href="#" className="font-medium text-blue-600 hover:text-blue-500">
-                Contact your administrator
-              </a>
-            </p>
             <p className="text-xs text-gray-500 mt-4">
-              © 2025 Health CareGivers Software. All rights reserved.
+              © 2025 ClockInCare Software. All rights reserved.
             </p>
           </div>
         </div>
       </div>
+
     </div>
   );
 };
