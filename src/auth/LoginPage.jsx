@@ -4,6 +4,7 @@ import axios from 'axios';
 import { url } from '../../const/url';
 import { useNavigate } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
+import logo from '../assets/favicon.png';
 
 const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -46,8 +47,9 @@ const LoginPage = () => {
       <div className="w-full rounded-md h-auto shadow-md md:w-1/3 flex items-center justify-center bg-white p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-10">
-            <div className="flex justify-center mb-4">
-              <svg viewBox="0 0 100 30" className="h-12 w-auto text-blue-600">
+            <div className="flex justify-center">
+              <img src={logo}alt="" className='h-20'/>
+{/*               <svg viewBox="0 0 100 30" className="h-12 w-auto text-blue-600">
                 <path 
                   d="M10,20 Q25,5 40,20 T70,20" 
                   fill="none" 
@@ -55,7 +57,7 @@ const LoginPage = () => {
                   strokeWidth="4"
                 />
                 <circle cx="85" cy="15" r="10" fill="currentColor" />
-              </svg>
+              </svg> */}
             </div>
             <h1 className="text-3xl font-bold text-gray-800">ClockInCare</h1>
             <p className="text-blue-600 font-medium mt-4">Sign in to access your portal</p>
@@ -109,6 +111,7 @@ const LoginPage = () => {
                 </a>
               </div>
             </div>
+
             <div className='w-full flex items-center justify-center'>
               <span className='text-[13px] font-bold text-center text-[#b80000]'>{error && errorMessage}</span>
             </div>
@@ -118,6 +121,10 @@ const LoginPage = () => {
                 className="w-full mt-2  bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer transition duration-200 font-medium">
                 {loading ? <CircularProgress color="white" size={15} /> :'Sign in'}
               </button>
+              <div className='flex justify-center pt-2'>
+                <p  className="block text-sm font-medium text-gray-700 mb-1">Cant Login? Contact your administrator</p>
+              </div>
+              
             </div>
           </form>
           

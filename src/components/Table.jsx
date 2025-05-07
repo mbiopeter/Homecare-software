@@ -120,7 +120,7 @@ const DataTable = ({
                                                     padding: 0.5,
                                                     borderRight: columnIndex !== columns.length - 1 ? '1px solid #ddd' : 'none'
                                                 }}>
-                                                {column.accessor === 'status' && pageName != 'caregivers' ? (
+                                                {column.accessor === 'status' && pageName != 'caregivers' && pageName !== 'clients' ? (
                                                     <Chip
                                                         onClick={row[column.accessor] === 'Unassigned' ?() => handleAssignCaregiver(row) :null}
                                                         label={row[column.accessor]}

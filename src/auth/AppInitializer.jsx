@@ -8,7 +8,7 @@ const AppInitializer = ({ setUser }) => {
     useEffect(() => {
         const token = localStorage.getItem("token");
         if (!token) {
-        navigate("/login");
+        //navigate("/login");
         return;
         }
 
@@ -17,13 +17,13 @@ const AppInitializer = ({ setUser }) => {
         const currentTime = Math.floor(Date.now() / 1000);
         if (decoded.exp < currentTime) {
             localStorage.removeItem("token");
-            navigate("/login");
+            //navigate("/login");
         } else {
             setUser(decoded);
         }
         } catch (e) {
             localStorage.removeItem("token");
-            navigate("/login");
+            //navigate("/login");
         }
     }, [navigate, setUser]);
 
