@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
 
 // Page structure and field configuration
-const pages = ['profile', 'treatment', 'vital', 'document'];
+const pages = ['profile','medications', 'treatment', 'vital', 'document'];
 
 const pageFields = {
-    profile: ['name', 'status', 'admin', 'gender', 'phone', 'email', 'location', 'exeStatus', 'class', 'respParty1', 'respParty2'],
-    treatment: ['treatmentName', 'treatedBy', 'description'],
+    profile: ['name', 'status', 'admin', 'gender', 'phone', 'email','caregiver','primaryInsuarance','policyNumber', 'location', 'exeStatus', 'class', 'respParty1', 'respParty2','Preference'],
+    medications: ['medications', 'dosage', 'shedule','reason','instructions'],
+    treatment: ['title','treatmentName', 'treatedBy', 'description'],
     vital: ['bloodPressure', 'heartRate', 'temperature', 'pulse', 'weight'],
     document: ['documentFile']
 };
