@@ -4,6 +4,7 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import VisitPop from '../../components/dashboard/VisitPop';
+import { useNavigate } from 'react-router-dom';
 
 const IconsLayout = () => {
     return (
@@ -54,11 +55,18 @@ const Apply = () => {
         //logic to show a pop up to review application
     }
 
+    const navigate = useNavigate();
+
+    const handleOpenNewClientCard = () => {
+        navigate('/apply-online');
+    }
+
+    
     return (
         <>
         <VisitPop isOpen={showVisits} visitData={visitData} onClose={() => setShowVisits(false)} />
         <div className="h-[65vh] overflow-y-auto px-[30px] py-[10px]">
-            <DataTable columns={columns} data={data} pageName={'Apply Online'} onVisitTimeClick={onVisitTimeClick} handleAssignCaregiver={handleAssignCaregiver} />
+            <DataTable columns={columns} data={data} pageName={'Apply Online'} onVisitTimeClick={onVisitTimeClick} handleAssignCaregiver={handleAssignCaregiver} handleNew={handleOpenNewClientCard} />
         </div>
         </>
     );

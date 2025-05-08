@@ -63,6 +63,8 @@ const DataTable = ({
         return rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
     }, [groupedData, page, rowsPerPage]);
 
+    const btnText = pageName === 'Apply Online' ? 'APPLICATION FORM': 'ADD NEW';
+
     return (
         <Paper className='items-center p-5'>
             <div className='w-full overflow-auto mt-4'>
@@ -78,7 +80,7 @@ const DataTable = ({
                             </div>
                         </div>
                         {handleNew &&
-                            <button onClick={handleNew} className='px-5 py-1 rounded-[2px] shadow-sm bg-white cursor-pointer text-blue-500'>ADD NEW</button>
+                            <button onClick={handleNew} className='px-5 py-1 rounded-[2px] shadow-sm bg-white cursor-pointer text-blue-500'>{btnText}</button>
                         }   
                     </div>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import logo from "../../assets/clockincare.png"
+import logo from "../../assets/clockincare.png";
 
 const steps = [
     { id: 1, label: 'Personal Info' },
@@ -45,7 +45,7 @@ const Stepper = ({ currentStep, onStepClick }) => (
         {steps.map((step, index) => (
             <div key={step.id} className="flex items-center cursor-pointer" onClick={() => onStepClick(index)}>
                 <div className={`rounded-full w-6 h-6 flex items-center justify-center text-sm font-semibold 
-                ${index === currentStep ? 'bg-blue-400 text-white' : 'bg-gray-400 text-white'}`}>
+                    ${index === currentStep ? 'bg-blue-400 text-white' : 'bg-gray-400 text-white'}`}>
                     {step.id}
                 </div>
                 <span className={`ml-2 text-sm ${index === currentStep ? 'text-gray-800' : 'text-gray-400'}`}>{step.label}</span>
@@ -55,6 +55,7 @@ const Stepper = ({ currentStep, onStepClick }) => (
     </div>
 );
 
+// Step Components
 const PersonalInfo = ({ formData, onChange, errors }) => (
     <>
         <InputField label="First Name" name="firstName" value={formData.firstName} onChange={onChange} required error={errors.firstName} />
@@ -62,7 +63,6 @@ const PersonalInfo = ({ formData, onChange, errors }) => (
         <InputField label="Date of Birth" type="date" name="dob" value={formData.dob} onChange={onChange} error={errors.dob} />
         <InputField label="Email" name="email" value={formData.email} onChange={onChange} required error={errors.email} />
         <InputField label="Phone Number" name="phone" value={formData.phone} onChange={onChange} />
-        <InputField label="Social Security Number" name="ssn" value={formData.ssn} onChange={onChange} error={errors.ssn} />
         <SelectField label="State" name="state" value={formData.state} onChange={onChange} options={["California", "Texas", "New York", "Florida"]} required error={errors.state} />
     </>
 );
@@ -88,7 +88,6 @@ const Skills = ({ formData, onChange, errors }) => (
 const AdditionalInfo = ({ formData, onChange, errors }) => (
     <>
         <InputField label="Availability (e.g., Full-Time, Part-Time)" name="availability" value={formData.availability} onChange={onChange} required error={errors.availability} />
-        <InputField label="Preferred Location" name="location" value={formData.location} onChange={onChange} />
         <InputField label="Expected Salary" name="salary" value={formData.salary} onChange={onChange} />
         <InputField label="Any Disabilities?" name="disabilities" value={formData.disabilities} onChange={onChange} />
     </>
@@ -117,10 +116,10 @@ const Review = ({ formData, isSubmitDisabled, handleSubmit }) => (
 const MultiStepForm = () => {
     const [step, setStep] = useState(0);
     const [formData, setFormData] = useState({
-        firstName: '', lastName: '', dob: '', email: '', phone: '', ssn: '', state: '',
+        firstName: '', lastName: '', dob: '', email: '', phone: '', state: '',
         employer: '', position: '', duration: '', reason: '',
         skill: '', skillYears: '', certifications: '', languages: '',
-        availability: '', location: '', salary: '', disabilities: ''
+        availability: '', salary: '', disabilities: ''
     });
 
     const [errors, setErrors] = useState({});
@@ -133,19 +132,14 @@ const MultiStepForm = () => {
         3: ['availability'],
     };
 
-    // Retrieve saved progress from localStorage when the component mounts
+    // Load from localStorage
     useEffect(() => {
         const savedData = JSON.parse(localStorage.getItem('formData'));
         const savedStep = parseInt(localStorage.getItem('step'), 10);
-        if (savedData) {
-            setFormData(savedData);
-        }
-        if (savedStep) {
-            setStep(savedStep);
-        }
+        if (savedData) setFormData(savedData);
+        if (!isNaN(savedStep)) setStep(savedStep);
     }, []);
 
-    // Save form data and current step to localStorage
     const saveProgressToLocalStorage = () => {
         localStorage.setItem('formData', JSON.stringify(formData));
         localStorage.setItem('step', step);
@@ -157,26 +151,20 @@ const MultiStepForm = () => {
         setErrors(prev => ({ ...prev, [name]: false }));
     };
 
-    const validateForm = () => {
-        const allRequiredFields = [
-            ...requiredFields[0],
-            ...requiredFields[1],
-            ...requiredFields[2],
-            ...requiredFields[3],
-        ];
-
+    const validateCurrentStep = () => {
+        const currentRequired = requiredFields[step] || [];
         const newErrors = {};
-        allRequiredFields.forEach(field => {
+        currentRequired.forEach(field => {
             if (!formData[field]) newErrors[field] = true;
         });
-        setErrors(newErrors);
+        setErrors(prev => ({ ...prev, ...newErrors }));
         return Object.keys(newErrors).length === 0;
     };
 
     const handleNext = () => {
-        if (validateForm()) {
-            setStep(prev => Math.min(prev + 1, steps.length - 1));
+        if (validateCurrentStep()) {
             saveProgressToLocalStorage();
+            setStep(prev => Math.min(prev + 1, steps.length - 1));
         }
     };
 
@@ -185,26 +173,34 @@ const MultiStepForm = () => {
         saveProgressToLocalStorage();
     };
 
-const handleReviewSubmit = () => {
-    if (validateForm()) {
-        localStorage.removeItem('formData');
-        localStorage.removeItem('step');
-
-        alert("Form submitted successfully!");
-        
-        setFormData({
-            firstName: '', lastName: '', dob: '', email: '', phone: '', ssn: '', state: '',
-            employer: '', position: '', duration: '', reason: '',
-            skill: '', skillYears: '', certifications: '', languages: '',
-            availability: '', location: '', salary: '', disabilities: ''
+    const handleReviewSubmit = () => {
+        const allErrors = {};
+        Object.entries(requiredFields).forEach(([_, fields]) => {
+            fields.forEach(field => {
+                if (!formData[field]) allErrors[field] = true;
+            });
         });
-        setStep(0);
-        setIsSubmitDisabled(true);
-    }
-};
+        setErrors(allErrors);
+
+        if (Object.keys(allErrors).length === 0) {
+            localStorage.removeItem('formData');
+            localStorage.removeItem('step');
+            alert("Form submitted successfully!");
+            setFormData({
+                firstName: '', lastName: '', dob: '', email: '', phone: '', state: '',
+                employer: '', position: '', duration: '', reason: '',
+                skill: '', skillYears: '', certifications: '', languages: '',
+                availability: '', salary: '', disabilities: ''
+            });
+            setStep(0);
+            setIsSubmitDisabled(true);
+        }
+    };
 
     useEffect(() => {
-        setIsSubmitDisabled(!validateForm());
+        const allRequired = Object.values(requiredFields).flat();
+        const allValid = allRequired.every(field => formData[field]);
+        setIsSubmitDisabled(!allValid);
     }, [formData]);
 
     const renderStepContent = () => {
@@ -222,8 +218,8 @@ const handleReviewSubmit = () => {
     return (
         <div className="max-w-[95%] lg:min-w-[68%] mx-auto bg-white p-6 shadow-md rounded mb-10">
             <div className='w-full flex flex-col pb-3 items-center justify-center'>
-                <img src={logo}  className='w-30'/>
-                <span className='text-[20px] text-gray-700 font-[700] '>Apply Online Form</span>
+                <img src={logo} className='w-30' />
+                <span className='text-[20px] text-gray-700 font-[700]'>Apply Online Form</span>
             </div>
             <Stepper currentStep={step} onStepClick={handleStepClick} />
             <form onSubmit={(e) => e.preventDefault()}>
