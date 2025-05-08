@@ -6,7 +6,7 @@ const pages = ['profile','medications', 'treatment', 'vital', 'document'];
 const pageFields = {
     profile: ['name', 'status', 'admin', 'gender', 'phone', 'email','caregiver','primaryInsuarance','policyNumber', 'location', 'exeStatus', 'class', 'respParty1', 'respParty2','Preference'],
     medications: ['medications', 'dosage', 'shedule','reason','instructions'],
-    treatment: ['title','treatmentName', 'treatedBy', 'description'],
+    treatment: ['date','title','treatmentName', 'treatedBy', 'description'],
     vital: ['bloodPressure', 'heartRate', 'temperature', 'pulse', 'weight'],
     document: ['documentFile']
 };
@@ -70,7 +70,7 @@ const FormInput = ({ field, value, onChange, fileRef, onFileChange, dropHandlers
         <div className="flex flex-col" key={field}>
         <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
         <input
-            type={field.toLowerCase().includes('email') ? 'email' : 'text'}
+            type={field.toLowerCase().includes('email') ? 'email':label === 'date' ? 'date' : 'text'}
             name={field}
             value={value}
             onChange={onChange}

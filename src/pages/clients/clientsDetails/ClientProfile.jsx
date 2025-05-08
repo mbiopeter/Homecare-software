@@ -1,4 +1,7 @@
 import React, { useState, useRef } from 'react';
+import NewClientCardPop from '../NewClientCardPop';
+import RefillMedicationCardPop from '../RefillMedicationCardPop';
+import VitalCardPop from '../VitalCardPop';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -41,11 +44,11 @@ const ClientProfile = () => {
   };
 
   // Sample data for EMR features
-  const medications = [
+  const [medications, setMedications] = useState([
     { id: 1, name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', purpose: 'Blood pressure', instructions: 'Take in the morning with food' },
     { id: 2, name: 'Metoprolol', dosage: '25mg', frequency: 'Twice daily', purpose: 'Heart rate', instructions: 'Take with breakfast and dinner' },
     { id: 3, name: 'Naproxen', dosage: '500mg', frequency: 'As needed', purpose: 'Arthritis', instructions: 'Take with food for pain' }
-  ];
+  ]);
   
   const treatmentHistory = [
     { id: 1, date: '2025-03-07', treatment: 'Physical therapy', caregiver: 'Maria Johnson', notes: 'Completed 20 min of assisted exercises for arthritis management.' },
@@ -53,11 +56,11 @@ const ClientProfile = () => {
     { id: 3, date: '2025-03-03', treatment: 'Fall risk assessment', caregiver: 'James Wilson', notes: 'Low risk, no interventions needed at this time.' }
   ];
   
-  const vitalHistory = [
+  const [vitalHistory, setVitalHistory] = useState([
     { id: 1, date: '2025-03-07', time: '09:15', bp: '130/82', pulse: 72, temp: '98.6°F', weightLbs: 178 },
     { id: 2, date: '2025-03-05', time: '10:30', bp: '132/84', pulse: 74, temp: '98.4°F', weightLbs: 179 },
     { id: 3, date: '2025-03-03', time: '09:00', bp: '134/86', pulse: 76, temp: '98.5°F', weightLbs: 180 }
-  ];
+  ]);
   
   const documents = [
     { id: 1, title: 'Care Plan Summary', date: '2025-02-15', type: 'PDF' },
@@ -119,8 +122,7 @@ const ClientProfile = () => {
             </h2>
             <button 
               onClick={toggleEditMode} 
-              className="ml-4 text-gray-500 hover:text-gray-700"
-            >
+              className="ml-4 text-gray-500 hover:text-gray-700">
               {isEditMode ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -257,9 +259,6 @@ const ClientProfile = () => {
   );
 
 
-  // const toggleEditMode = () => {
-  //   setIsEditMode(!isEditMode);
-  // };
   
   // Scroll to top of content area when changing tabs
   const handleTabChange = (tab) => {
@@ -277,9 +276,78 @@ const ClientProfile = () => {
     }
   };
 
+  const [isRefillCardOpen, setIsRefillCardOpen] = useState(false);
+
+  const handleOpenRefillCard = () => {
+      setIsRefillCardOpen(true);
+  };
+
+  const handleCloseRefillCard = () => {
+      setIsRefillCardOpen(false);
+  };
+
+  const handleSaveRefill = (refillData) => {
+      // Add new client to the list
+      const refill = {
+          ...refillData,
+          action: true
+      };
+      setMedications([...medications, refill]);
+      setIsRefillCardOpen(false);
+  };
+
+
+  const [isVitalCardOpen, setIsVitalCardOpen] = useState(false);
+
+  const handleOpenVitalCard = () => {
+      setIsVitalCardOpen(true);
+  };
+
+  const handleCloseVitalCard = () => {
+      setIsVitalCardOpen(false);
+  };
+
+  const handleSaveVital = (VitalData) => {
+      // Add new client to the list
+      const Vital = {
+          ...VitalData,
+          action: true
+      };
+      setVitalHistory([...vitalHistory, Vital]);
+      setIsVitalCardOpen(false);
+  };
+
   const renderMedications = () => (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Medications</h2>
+      <h2 className="text-lg font-semibold">Previous Medications</h2>
+      
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
+          <thead className="bg-blue-50">
+            <tr>
+              <th className="py-3 px-4 text-left text-blue-800 text-sm">Medication</th>
+              <th className="py-3 px-4 text-left text-blue-800 text-sm">Dosage</th>
+              <th className="py-3 px-4 text-left text-blue-800 text-sm">Schedule</th>
+              <th className="py-3 px-4 text-left text-blue-800 text-sm">Purpose</th>
+              <th className="py-3 px-4 text-left text-blue-800 text-sm">Instructions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {medications.map((med, index) => (
+              <tr key={med.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                <td className="py-3 px-4 font-medium text-xs">{med.name}</td>
+                <td className="py-3 px-4 text-xs">{med.dosage}</td>
+                <td className="py-3 px-4 text-xs">{med.frequency}</td>
+                <td className="py-3 px-4 text-xs">{med.purpose}</td>
+                <td className="py-3 px-4 text-xs">{med.instructions}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+
+      <h2 className="text-lg font-semibold">Current Medications</h2>
       
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border rounded-lg overflow-hidden">
@@ -317,11 +385,25 @@ const ClientProfile = () => {
       </div>
       
       <div className="flex justify-end">
-        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs">
+        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs" onClick={handleOpenRefillCard}>
           Request Refill
         </button>
       </div>
+
+      {isRefillCardOpen && (
+          <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+              {/* Changed to a transparent background with blur and brightness for dimming */}
+              <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseRefillCard}></div>
+              <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
+                  <RefillMedicationCardPop 
+                      onClose={handleCloseRefillCard} 
+                      onSave={handleSaveRefill} 
+                  />
+              </div>
+          </div>
+      )}
     </div>
+
   );
   
   const renderTreatments = () => (
@@ -353,6 +435,8 @@ const ClientProfile = () => {
       </div>
     </div>
   );
+
+  
   
   const renderVitals = () => (
     <div className="space-y-6">
@@ -411,12 +495,53 @@ const ClientProfile = () => {
           </tbody>
         </table>
       </div>
+
+
+      <h3 className="text-base font-medium mt-6">Current Vital Signs</h3>
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="py-2 px-4 text-left text-xs">Date</th>
+              <th className="py-2 px-4 text-left text-xs">Time</th>
+              <th className="py-2 px-4 text-left text-xs">Blood Pressure</th>
+              <th className="py-2 px-4 text-left text-xs">Pulse</th>
+              <th className="py-2 px-4 text-left text-xs">Temperature</th>
+              <th className="py-2 px-4 text-left text-xs">Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vitalHistory.map((vital, index) => (
+              <tr key={vital.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                <td className="py-3 px-4 text-xs">{vital.date}</td>
+                <td className="py-3 px-4 text-xs">{vital.time}</td>
+                <td className="py-3 px-4 text-xs">{vital.bp}</td>
+                <td className="py-3 px-4 text-xs">{vital.pulse}</td>
+                <td className="py-3 px-4 text-xs">{vital.temp}</td>
+                <td className="py-3 px-4 text-xs">{vital.weightLbs} lbs</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       
       <div className="flex justify-end">
-        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs">
+        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs" onClick={handleOpenVitalCard}>
           Track New Reading
         </button>
       </div>
+      {isVitalCardOpen && (
+          <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+              {/* Changed to a transparent background with blur and brightness for dimming */}
+              <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseVitalCard}></div>
+              <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
+                  <VitalCardPop 
+                      onClose={handleCloseVitalCard} 
+                      onSave={handleSaveVital} 
+                  />
+              </div>
+          </div>
+      )}
     </div>
   );
   

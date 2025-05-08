@@ -25,7 +25,7 @@ const ClientDetailsUpBar = () => {
         { name: 'PROFILE', link: `/${category}/profile/${clientName}` },
         { name: 'CALENDER', link: `/${category}/calendar/${clientName}` },
         { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}` },
-        category !== 'caregiver' &&{ name: 'CARE NOTES', link: `/${category}/care-notes/${clientName}` },
+        category !== 'caregiver' &&{ name: 'POC', link: `/${category}/care-notes/${clientName}` },
         { name: 'NOTES', link: `/${category}/notesLog/${clientName}` },
         category !== 'caregiver' &&{ name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}` },
         category !== 'caregiver' &&{ name: 'BILLING', link: `/${category}/billing/${clientName}` },

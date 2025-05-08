@@ -1,16 +1,20 @@
 import React, { useState, useRef } from 'react';
 
 // Define form structure
-const pages = ['basic', 'qualifications'];
+const pages = ['basic', 'qualifications','patients'];
 
 const pageFields = {
-  basic: ['fullName', 'status', 'role', 'phone', 'email', 'address', 'certifications', 'administrator'],
-  qualifications: ['certification', 'issuingOrg', 'issueDate', 'expiryDate', 'qualificationStatus'],
+  basic: ['fastName','lastName','ID', 'status', 'role','gender', 'phone', 'email', 'address','city','state','zip', 'administrator'],
+  qualifications: ['certification', 'issueOrg', 'issueDate', 'expiryDate', 'qualificationStatus', 'primarySpeciality','Language', 'skills'],
+  patients:['ID','patient','startDate','careType','schedule']
 };
 
 const selectOptions = {
   status: ['Active', 'Inactive'],
+  gender:['Male','Female','Others'],
   qualificationStatus: ['Active', 'Inactive'],
+  Language:['English', 'French', 'Spanish'],
+
 };
 
 // Reusable input renderer
@@ -25,8 +29,7 @@ const FormInput = ({ field, value, onChange }) => {
           name={field}
           value={value}
           onChange={onChange}
-          className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
-        >
+          className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500">
           <option value="">Select {label}</option>
           {selectOptions[field].map(option => (
             <option key={option} value={option}>{option}</option>
@@ -45,8 +48,7 @@ const FormInput = ({ field, value, onChange }) => {
         value={value}
         onChange={onChange}
         placeholder={`Enter ${label}`}
-        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
-      />
+        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"/>
     </div>
   );
 };
