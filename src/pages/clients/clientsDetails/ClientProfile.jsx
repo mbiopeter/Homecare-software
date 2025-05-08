@@ -629,7 +629,7 @@ const ClientProfile = () => {
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'treatments' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
           onClick={() => handleTabChange('treatments')}
         >
-          Treatments
+          Treatments History
         </button>
         <button 
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'vitals' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
