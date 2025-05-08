@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import logo from "../../assets/clockincare.png";
+import clockInCare from '../../assets/Clockincare.png';
 
 const steps = [
     { id: 1, label: 'Personal Info' },
@@ -218,7 +218,7 @@ const MultiStepForm = () => {
     return (
         <div className="max-w-[95%] lg:min-w-[68%] mx-auto bg-white p-6 shadow-md rounded mb-10">
             <div className='w-full flex flex-col pb-3 items-center justify-center'>
-                <img src={logo} className='w-30' />
+                <img src={clockInCare} className='w-30' />
                 <span className='text-[20px] text-gray-700 font-[700]'>Apply Online Form</span>
             </div>
             <Stepper currentStep={step} onStepClick={handleStepClick} />
