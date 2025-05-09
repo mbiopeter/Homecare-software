@@ -1,187 +1,234 @@
 import React, { useState, useRef } from 'react';
 
-// Page structure and field configuration
-const pages = ['profile','medications', 'treatment', 'vital', 'document'];
+// form steps
+const pages = ['profile', 'respParty', 'medications', 'treatment_History', 'vital', 'document'];
 
+// input fields for each step
 const pageFields = {
-    profile: ['name', 'status', 'admin', 'gender', 'phone', 'email','caregiver','primaryInsuarance','policyNumber', 'location', 'exeStatus', 'class', 'respParty1', 'respParty2','Preference'],
-    medications: ['medications', 'dosage', 'shedule','reason','instructions'],
-    treatment: ['date','title','treatmentName', 'treatedBy', 'description'],
+    profile: ['name', 'status', 'admin', 'gender', 'phone', 'email', 'caregiver', 'primaryInsuarance', 'policyNumber', 'location', 'exeStatus', 'class', 'Preference'],
+    respParty: ['respParty'],
+    medications: ['medications'],
+    treatment_History: ['date', 'title', 'treatmentName', 'treatedBy', 'description'],
     vital: ['bloodPressure', 'heartRate', 'temperature', 'pulse', 'weight'],
-    document: ['documentFile']
+    document: ['documents']
 };
 
+// Options for dropdown fields
 const selectOptions = {
     status: ['Pending', 'Active', 'Assigned', 'Unassigned'],
     gender: ['Male', 'Female', 'Other'],
     exeStatus: ['Pending', 'In Progress', 'Completed'],
-    class: ['A', 'B', 'C']
+    class: ['A', 'B', 'C'],
+    Preference: ['Home Visit', 'Telehealth', 'Clinic Visit']
 };
 
-// Reusable input renderer
-const FormInput = ({ field, value, onChange, fileRef, onFileChange, dropHandlers, dragOver }) => {
-    const label = field === 'documentFile' ? 'Upload Document' : field;
-    if (field === 'documentFile') {
-        return (
-        <div className="col-span-2 flex flex-col" key={field}>
-            <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
-            <div
-            ref={dropHandlers.ref}
-            onDragOver={dropHandlers.onDragOver}
-            onDragLeave={dropHandlers.onDragLeave}
-            onDrop={dropHandlers.onDrop}
-            onClick={() => fileRef.current.click()}
-            className={`flex items-center justify-center h-40 border-2 border-dashed rounded cursor-pointer transition ${dragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}>
-            <span className="text-sm text-gray-700">
-                {value ? value.name : 'Click or drag & drop file here'}
-            </span>
-            <input
-                ref={fileRef}
-                type="file"
-                accept=".pdf,.doc,.docx,.jpg,.png"
-                onChange={(e) => onFileChange(e.target.files[0])}
-                className="hidden"
-            />
-            </div>
-        </div>
-        );
-    }
-
-    if (selectOptions[field]) {
-        return (
-        <div className="flex flex-col" key={field}>
-            <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
-            <select
-            name={field}
-            value={value}
-            onChange={onChange}
-            className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
-            >
-            <option value="">Select {field}</option>
-            {selectOptions[field].map(option => (
-                <option key={option} value={option}>{option}</option>
-            ))}
-            </select>
-        </div>
-        );
-    }
-
-    return (
-        <div className="flex flex-col" key={field}>
-        <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{label}</label>
+// Reusable input component
+const FormInput = ({ label, name, value, onChange, type = 'text', required = false }) => (
+    <div className="flex flex-col">
+        <label className="text-[13px] mb-[5px] text-gray-700 capitalize">
+            {label}{required && <span className="text-red-500"> *</span>}
+        </label>
         <input
-            type={field.toLowerCase().includes('email') ? 'email':label === 'date' ? 'date' : 'text'}
-            name={field}
-            value={value}
-            onChange={onChange}
-            placeholder={`Enter ${field}`}
-            className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"/>
-        </div>
-    );
-};
+        name={name}
+        value={value}
+        onChange={onChange}
+        type={type}
+        placeholder={`Enter ${label}`}
+        required={required}
+        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"/>
+    </div>
+);
 
 const NewClientCardPop = ({ onClose, onSave }) => {
     const [currentPage, setCurrentPage] = useState(0);
-    const [clientData, setClientData] = useState(
-        Object.fromEntries(Object.values(pageFields).flat().map(field => [field, field === 'documentFile' ? null : '']))
-    );
+    //useState to correct form data
+    const [clientData, setClientData] = useState({
+        ...Object.fromEntries(
+        Object.values(pageFields).flat().map((field) => [field, ['medications', 'respParty', 'documents'].includes(field) ? [] : ''])
+        ),
+        medications: [{ name: '', dosage: '', schedule: '', reason: '', instructions: '' }],
+        respParty: [{ name: '', phone: '' }],
+        documents: [{ title: '', file: null }]
+    });
 
-    const fileInputRef = useRef(null);
-    const dropRef = useRef(null);
-    const [dragOver, setDragOver] = useState(false);
+    const fileInputRefs = useRef([]);
 
-    // Event Handlers
-    const handleInputChange = (e) => {
+    // General field change handler
+    const handleChange = (e) => {
         const { name, value } = e.target;
-        setClientData(prev => ({ ...prev, [name]: value }));
+        setClientData((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleFileChange = (file) => {
-        setClientData(prev => ({ ...prev, documentFile: file }));
+    // Document handlers
+    const handleAddDocument = () => setClientData(prev => ({ ...prev, documents: [...prev.documents, { title: '', file: null }] }));
+    const handleRemoveDocument = (i) => setClientData(prev => ({ ...prev, documents: prev.documents.filter((_, index) => index !== i) }));
+    const handleDocumentChange = (i, key, value) => {
+        const docs = [...clientData.documents];
+        docs[i][key] = value;
+        setClientData(prev => ({ ...prev, documents: docs }));
     };
 
-    const dropHandlers = {
-        ref: dropRef,
-        onDragOver: (e) => { e.preventDefault(); setDragOver(true); },
-        onDragLeave: () => setDragOver(false),
-        onDrop: (e) => {
-        e.preventDefault();
-        setDragOver(false);
-        if (e.dataTransfer.files.length) handleFileChange(e.dataTransfer.files[0]);
-        }
-    };
+    // Medication handlers
+    const handleAddMedication = () => setClientData(prev => ({ ...prev, medications: [...prev.medications, { name: '', dosage: '', schedule: '', reason: '', instructions: '' }] }));
+    const handleRemoveMedication = (i) => setClientData(prev => ({ ...prev, medications: prev.medications.filter((_, index) => index !== i) }));
+    const handleMedicationChange = (i, field, val) => setClientData(prev => {
+        const meds = [...prev.medications];
+        meds[i][field] = val;
+        return { ...prev, medications: meds };
+    });
 
+    // Responsible Party handlers
+    const handleAddRespParty = () => setClientData(prev => ({ ...prev, respParty: [...prev.respParty, { name: '', phone: '' }] }));
+    const handleRemoveRespParty = (i) => setClientData(prev => ({ ...prev, respParty: prev.respParty.filter((_, index) => index !== i) }));
+    const handleRespPartyChange = (i, key, val) => setClientData(prev => {
+        const parties = [...prev.respParty];
+        parties[i][key] = val;
+        return { ...prev, respParty: parties };
+    });
+
+    // Validation for required fields only
     const isCurrentPageValid = () => {
-        const fields = pageFields[pages[currentPage]];
-        return fields.every(field => {
-        const val = clientData[field];
-        return field === 'documentFile' ? val instanceof File : val?.trim() !== '';
-        });
+        const current = pages[currentPage];
+        if (current === 'medications') return clientData.medications.every(med => med.name.trim() && med.dosage.trim());
+        if (current === 'respParty') return clientData.respParty.every(p => p.name.trim() && p.phone.trim());
+        if (current === 'document') return clientData.documents.every(d => d.title.trim() && d.file instanceof File);
+        if (current === 'profile') return !!clientData.gender;
+        return true;
     };
 
-    const handleNext = () => setCurrentPage(p => p + 1);
-    const handlePrevious = () => setCurrentPage(p => p - 1);
-    const handleSubmit = () => onSave(clientData);
+    // Render fields dynamically per step
+    const renderFields = () => {
+        const current = pages[currentPage];
 
-    const progressPercent = ((currentPage + 1) / pages.length) * 100;
+        if (current === 'medications') {
+        return (
+            <div className="flex flex-col gap-4">
+            {clientData.medications.map((med, i) => (
+                <div key={i} className="relative border border-gray-300  p-4 rounded grid grid-cols-2 gap-2">
+                <FormInput label="Medication Name" name="name" value={med.name} onChange={e => handleMedicationChange(i, 'name', e.target.value)} required />
+                <FormInput label="Dosage" name="dosage" value={med.dosage} onChange={e => handleMedicationChange(i, 'dosage', e.target.value)} required />
+                <FormInput label="Schedule" name="schedule" value={med.schedule} onChange={e => handleMedicationChange(i, 'schedule', e.target.value)} />
+                <FormInput label="Reason" name="reason" value={med.reason} onChange={e => handleMedicationChange(i, 'reason', e.target.value)} />
+                <FormInput label="Instructions" name="instructions" value={med.instructions} onChange={e => handleMedicationChange(i, 'instructions', e.target.value)} />
+                <button onClick={() => handleRemoveMedication(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
+                </div>
+            ))}
+            <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Medication</button>
+            </div>
+        );
+        }
+
+        if (current === 'respParty') {
+        return (
+            <div className="flex flex-col gap-4">
+            {clientData.respParty.map((party, i) => (
+                <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
+                <FormInput label="Name" name="name" value={party.name} onChange={e => handleRespPartyChange(i, 'name', e.target.value)} required />
+                <FormInput label="Phone" name="phone" value={party.phone} onChange={e => handleRespPartyChange(i, 'phone', e.target.value)} required />
+                <button onClick={() => handleRemoveRespParty(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
+                </div>
+            ))}
+                <button onClick={handleAddRespParty} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Responsible Party</button>
+            </div>
+        );
+        }
+
+        if (current === 'document') {
+            return (
+                <div className="flex flex-col gap-4">
+                {clientData.documents.map((doc, i) => (
+                    <div key={i} className="border border-gray-300  p-4 rounded relative">
+                        <FormInput label="Document Title" name="documentTitle" value={doc.title} onChange={e => handleDocumentChange(i, 'title', e.target.value)} required />
+                        <input type="file" onChange={e => handleDocumentChange(i, 'file', e.target.files[0])} className="mt-2" />
+                        {doc.file && <p className="text-sm mt-1 text-gray-600">{doc.file.name}</p>}
+                        <button onClick={() => handleRemoveDocument(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
+                    </div>
+                ))}
+                <button onClick={handleAddDocument} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Document</button>
+                </div>
+            );
+        }
+
+        return (
+        <div className="grid grid-cols-2 gap-4">
+            {pageFields[current].map(field => (
+            selectOptions[field] ? (
+                <div key={field} className="flex flex-col">
+                    <label className="text-[13px] mb-[5px] text-gray-700 capitalize">{field}{field === 'gender' && <span className="text-red-500"> *</span>}</label>
+                    <select
+                        name={field}
+                        value={clientData[field]}
+                        onChange={handleChange}
+                        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500">
+                        <option value="">Select {field}</option>
+                        {selectOptions[field].map(option => (
+                        <option key={option} value={option}>{option}</option>
+                        ))}
+                    </select>
+                </div>
+            ) : (
+                <FormInput
+                key={field}
+                label={field}
+                name={field}
+                value={clientData[field]}
+                onChange={handleChange}
+                type={field === 'date' ? 'date' : field.toLowerCase().includes('email') ? 'email' : 'text'}
+                required={field === 'gender'}/>
+            )
+            ))}
+        </div>
+        );
+    };
 
     return (
         <div className="w-full max-w-[700px] h-[90vh] bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
-        <div className="h-[80%]">
-            <div className="bg-gray-100 p-4 border-b border-gray-300">
-            <h2 className="text-lg font-semibold text-gray-800">New Client - {pages[currentPage].toUpperCase()}</h2>
-            <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-                <div style={{ width: `${progressPercent}%` }} className="h-full bg-blue-500 transition-all duration-300" />
-            </div>
+            <div className="h-[80%]">
+                <div className="bg-gray-100 p-4 border-b border-gray-300">
+                <h2 className="text-lg font-semibold text-gray-800">New Client - {pages[currentPage].toUpperCase()}</h2>
+                <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div style={{ width: `${((currentPage + 1) / pages.length) * 100}%` }} className="h-full bg-blue-500 transition-all duration-300" />
+                </div>
+                </div>
+                <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
+                {renderFields()}
+                </div>
             </div>
 
-            <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
-            {pageFields[pages[currentPage]].map(field => (
-                <FormInput
-                key={field}
-                field={field}
-                value={clientData[field]}
-                onChange={handleInputChange}
-                fileRef={fileInputRef}
-                onFileChange={handleFileChange}
-                dropHandlers={dropHandlers}
-                dragOver={dragOver}
-                />
-            ))}
-            </div>
-        </div>
-
-        <div className="flex justify-between items-center mt-4 px-5 my-6">
-            <button
-            onClick={handlePrevious}
-            disabled={currentPage === 0}
-            className={`px-4 py-2 text-sm rounded ${currentPage === 0 ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
-            Previous
-            </button>
-
-            <div className="flex gap-5">
-            {currentPage === pages.length - 1 ? (
+            <div className="flex justify-between items-center mt-4 px-5 my-6">
                 <button
-                onClick={handleSubmit}
-                disabled={!isCurrentPageValid()}
-                className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}`}>
-                Submit
+                onClick={() => setCurrentPage(p => p - 1)}
+                disabled={currentPage === 0}
+                className={`px-4 py-2 text-sm rounded ${currentPage === 0 ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
+                Previous
                 </button>
-            ) : (
-                <button
-                onClick={handleNext}
-                disabled={!isCurrentPageValid()}
-                className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
-                Next
-                </button>
-            )}
-            <button
-                onClick={onClose}
-                className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
-                Cancel
-            </button>
+                <div className="flex gap-3">
+                {currentPage === pages.length - 1 ? (
+                    <button
+                    onClick={() => onSave(clientData)}
+                    disabled={!isCurrentPageValid()}
+                    className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}`}
+                    >
+                    Submit
+                    </button>
+                ) : (
+                    <>
+                        <button
+                            onClick={() => setCurrentPage(p => p + 1)}
+                            disabled={!isCurrentPageValid()}
+                            className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid() ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}>
+                            Next
+                        </button>
+                        <button
+                            onClick={() => setCurrentPage(p => p + 1)}
+                            className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600">
+                            Skip
+                        </button>
+                    </>
+                )}
+                <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">Cancel</button>
+                </div>
             </div>
-        </div>
         </div>
     );
 };

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import NewClientCardPop from '../NewClientCardPop';
 import RefillMedicationCardPop from '../RefillMedicationCardPop';
 import VitalCardPop from '../VitalCardPop';
+import { Medications, Notifications, PrintReports } from './medicationsComponents/Medications';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -42,13 +43,6 @@ const ClientProfile = () => {
     },
     caregiver: "Maria Johnson"
   };
-
-  // Sample data for EMR features
-  const [medications, setMedications] = useState([
-    { id: 1, name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', purpose: 'Blood pressure', instructions: 'Take in the morning with food' },
-    { id: 2, name: 'Metoprolol', dosage: '25mg', frequency: 'Twice daily', purpose: 'Heart rate', instructions: 'Take with breakfast and dinner' },
-    { id: 3, name: 'Naproxen', dosage: '500mg', frequency: 'As needed', purpose: 'Arthritis', instructions: 'Take with food for pain' }
-  ]);
   
   const treatmentHistory = [
     { id: 1, date: '2025-03-07', treatment: 'Physical therapy', caregiver: 'Maria Johnson', notes: 'Completed 20 min of assisted exercises for arthritis management.' },
@@ -68,6 +62,7 @@ const ClientProfile = () => {
     { id: 3, title: 'Physical Therapy Instructions', date: '2025-03-05', type: 'PDF' },
     { id: 4, title: 'Dietary Guidelines', date: '2025-02-20', type: 'PDF' }
   ];
+
 
   const toggleEditMode = () => {
     setIsEditMode(!isEditMode);
@@ -317,93 +312,14 @@ const ClientProfile = () => {
       setIsVitalCardOpen(false);
   };
 
+  const[currentMedicationPage,setCurrentMedicationPage] = useState('medications')
+
+
+
   const renderMedications = () => (
-    <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Previous Medications</h2>
-      
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
-          <thead className="bg-blue-50">
-            <tr>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Medication</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Dosage</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Schedule</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Purpose</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Instructions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {medications.map((med, index) => (
-              <tr key={med.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="py-3 px-4 font-medium text-xs">{med.name}</td>
-                <td className="py-3 px-4 text-xs">{med.dosage}</td>
-                <td className="py-3 px-4 text-xs">{med.frequency}</td>
-                <td className="py-3 px-4 text-xs">{med.purpose}</td>
-                <td className="py-3 px-4 text-xs">{med.instructions}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-
-      <h2 className="text-lg font-semibold">Current Medications</h2>
-      
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
-          <thead className="bg-blue-50">
-            <tr>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Medication</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Dosage</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Schedule</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Purpose</th>
-              <th className="py-3 px-4 text-left text-blue-800 text-sm">Instructions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {medications.map((med, index) => (
-              <tr key={med.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="py-3 px-4 font-medium text-xs">{med.name}</td>
-                <td className="py-3 px-4 text-xs">{med.dosage}</td>
-                <td className="py-3 px-4 text-xs">{med.frequency}</td>
-                <td className="py-3 px-4 text-xs">{med.purpose}</td>
-                <td className="py-3 px-4 text-xs">{med.instructions}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-        <h3 className="font-medium text-yellow-800 mb-2 text-sm">Important Reminders</h3>
-        <ul className="list-disc pl-5 space-y-1 text-yellow-800 text-xs">
-          <li>Take all medications as prescribed</li>
-          <li>Report any side effects to your caregiver</li>
-          <li>Do not stop taking any medication without consulting your doctor</li>
-          <li>Keep all medications out of reach of children</li>
-        </ul>
-      </div>
-      
-      <div className="flex justify-end">
-        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs" onClick={handleOpenRefillCard}>
-          Request Refill
-        </button>
-      </div>
-
-      {isRefillCardOpen && (
-          <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-              {/* Changed to a transparent background with blur and brightness for dimming */}
-              <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseRefillCard}></div>
-              <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                  <RefillMedicationCardPop 
-                      onClose={handleCloseRefillCard} 
-                      onSave={handleSaveRefill} 
-                  />
-              </div>
-          </div>
-      )}
-    </div>
-
+    currentMedicationPage === 'medications' ? <Medications setCurrentMedicationPage={setCurrentMedicationPage} />
+    : currentMedicationPage ===  'Notifications' ? <Notifications setCurrentMedicationPage={setCurrentMedicationPage}  /> 
+    :<PrintReports setCurrentMedicationPage={setCurrentMedicationPage}  /> 
   );
   
   const renderTreatments = () => (
@@ -438,112 +354,7 @@ const ClientProfile = () => {
 
   
   
-  const renderVitals = () => (
-    <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Vital Signs</h2>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border rounded-lg p-4 text-center">
-          <h3 className="text-gray-500 text-xs uppercase">Blood Pressure</h3>
-          <p className="text-2xl font-bold text-blue-600 my-2">130/82</p>
-          <p className="text-xs text-gray-500">Last recorded: Today</p>
-        </div>
-        
-        <div className="bg-white border rounded-lg p-4 text-center">
-          <h3 className="text-gray-500 text-xs uppercase">Heart Rate</h3>
-          <p className="text-2xl font-bold text-blue-600 my-2">72 bpm</p>
-          <p className="text-xs text-gray-500">Last recorded: Today</p>
-        </div>
-        
-        <div className="bg-white border rounded-lg p-4 text-center">
-          <h3 className="text-gray-500 text-xs uppercase">Temperature</h3>
-          <p className="text-2xl font-bold text-blue-600 my-2">98.6°F</p>
-          <p className="text-xs text-gray-500">Last recorded: Today</p>
-        </div>
-        
-        <div className="bg-white border rounded-lg p-4 text-center">
-          <h3 className="text-gray-500 text-xs uppercase">Weight</h3>
-          <p className="text-2xl font-bold text-blue-600 my-2">178 lbs</p>
-          <p className="text-xs text-gray-500">Last recorded: Today</p>
-        </div>
-      </div>
-      
-      <h3 className="text-base font-medium mt-6">Vital Signs History</h3>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="py-2 px-4 text-left text-xs">Date</th>
-              <th className="py-2 px-4 text-left text-xs">Time</th>
-              <th className="py-2 px-4 text-left text-xs">Blood Pressure</th>
-              <th className="py-2 px-4 text-left text-xs">Pulse</th>
-              <th className="py-2 px-4 text-left text-xs">Temperature</th>
-              <th className="py-2 px-4 text-left text-xs">Weight</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vitalHistory.map((vital, index) => (
-              <tr key={vital.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="py-3 px-4 text-xs">{vital.date}</td>
-                <td className="py-3 px-4 text-xs">{vital.time}</td>
-                <td className="py-3 px-4 text-xs">{vital.bp}</td>
-                <td className="py-3 px-4 text-xs">{vital.pulse}</td>
-                <td className="py-3 px-4 text-xs">{vital.temp}</td>
-                <td className="py-3 px-4 text-xs">{vital.weightLbs} lbs</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
 
-
-      <h3 className="text-base font-medium mt-6">Current Vital Signs</h3>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border rounded-lg overflow-hidden">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="py-2 px-4 text-left text-xs">Date</th>
-              <th className="py-2 px-4 text-left text-xs">Time</th>
-              <th className="py-2 px-4 text-left text-xs">Blood Pressure</th>
-              <th className="py-2 px-4 text-left text-xs">Pulse</th>
-              <th className="py-2 px-4 text-left text-xs">Temperature</th>
-              <th className="py-2 px-4 text-left text-xs">Weight</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vitalHistory.map((vital, index) => (
-              <tr key={vital.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="py-3 px-4 text-xs">{vital.date}</td>
-                <td className="py-3 px-4 text-xs">{vital.time}</td>
-                <td className="py-3 px-4 text-xs">{vital.bp}</td>
-                <td className="py-3 px-4 text-xs">{vital.pulse}</td>
-                <td className="py-3 px-4 text-xs">{vital.temp}</td>
-                <td className="py-3 px-4 text-xs">{vital.weightLbs} lbs</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-      <div className="flex justify-end">
-        <button className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md text-xs" onClick={handleOpenVitalCard}>
-          Track New Reading
-        </button>
-      </div>
-      {isVitalCardOpen && (
-          <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-              {/* Changed to a transparent background with blur and brightness for dimming */}
-              <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseVitalCard}></div>
-              <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                  <VitalCardPop 
-                      onClose={handleCloseVitalCard} 
-                      onSave={handleSaveVital} 
-                  />
-              </div>
-          </div>
-      )}
-    </div>
-  );
   
   const renderDocuments = () => (
     <div className="space-y-6">
@@ -574,7 +385,7 @@ const ClientProfile = () => {
           </div>
         ))}
       </div>
-      
+
       <div className="mt-6 border-t pt-6">
         <h3 className="text-base font-medium mb-4">Upload Document</h3>
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
@@ -609,7 +420,7 @@ const ClientProfile = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
+    <div className="flex flex-col h-[75vh] bg-gray-100">
       
       {/* EMR Navigation Tabs - Also fixed */}
       <div className="flex overflow-x-auto bg-gray-50 border-b border-gray-300 shadow-sm">
@@ -627,20 +438,12 @@ const ClientProfile = () => {
         </button>
         <button 
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'treatments' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
-          onClick={() => handleTabChange('treatments')}
-        >
+          onClick={() => handleTabChange('treatments')}>
           Treatments History
         </button>
         <button 
-          className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'vitals' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
-          onClick={() => handleTabChange('vitals')}
-        >
-          Vital Signs
-        </button>
-        <button 
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'documents' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
-          onClick={() => handleTabChange('documents')}
-        >
+          onClick={() => handleTabChange('documents')}>
           Documents
         </button>
       </div>
@@ -675,7 +478,7 @@ const ClientProfile = () => {
           className="flex-1 p-4 overflow-y-auto"
           style={{ maxHeight: 'calc(100vh - 150px)' }} // Adjust based on header and tabs height
         >
-          <div className="bg-white p-6 rounded-lg shadow-md">
+          <div>
             {renderTabContent()}
           </div>
         </div>
