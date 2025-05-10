@@ -420,7 +420,7 @@ const ClientProfile = () => {
   };
 
   return (
-    <div className="flex flex-col h-[75vh] bg-gray-100">
+    <div className="flex flex-col h-[76vh] bg-gray-100">
       
       {/* EMR Navigation Tabs - Also fixed */}
       <div className="flex overflow-x-auto bg-gray-50 border-b border-gray-300 shadow-sm">
@@ -485,8 +485,8 @@ const ClientProfile = () => {
       </div>
       
       {/* Footer - Fixed at bottom */}
-      <footer className="bg-gray-200 p-1 text-center text-xs text-gray-600 border-t border-gray-300">
-        <div>AxisCare • Copyright © 2025</div>
+      <footer className="bg-gray-200 p-1z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
+        <div>ClockInCare • Copyright © 2025</div>
       </footer>
     </div>
   );

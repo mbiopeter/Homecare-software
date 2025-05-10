@@ -78,6 +78,7 @@ const AllClients = () => {
         };
         setClients([...clients, newClient]);
         setIsNewClientCardOpen(false);
+        console.log(newClientData);
     };
 
     const columns = [

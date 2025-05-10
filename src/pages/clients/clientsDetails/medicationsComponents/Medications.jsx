@@ -2,94 +2,141 @@ import React, { useState } from 'react';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-    // Sample data for EMR features
+import ClearIcon from '@mui/icons-material/Clear';
 const prescriptions = [
     {
         name: "MINLARO 2.3 MG CAPSULE",
         dateFilled: "Jan 2025 12AM",
         genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
         instructions: "Take one pill only",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "PharmaNet Database",
+        artical: "Dimenhydrinate",
+        route: "Oral",
+        articaldesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness."
     },
     {
         name: "DEXAMETHASONE 4 MG TABLET",
         dateFilled: "Feb 2025 8AM",
         genericName: "DEXAMETHASONE",
         instructions: "Take two tablets daily",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Epic Hospital Records",
+        artical: "Betamethasone",
+        route: "Buccal",
+        articaldesc: "A corticosteroid used to relieve inflammation and suppress the immune system."
     },
     {
         name: "REVLIMID 10 MG CAPSULE",
         dateFilled: "Mar 2025 9AM",
         genericName: "LENALIDOMIDE",
         instructions: "Take with water in morning",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "MediTrust",
+        artical: "Thalidomide",
+        route: "Oral",
+        articaldesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders."
     },
     {
         name: "ZOMETA 4 MG INJECTION",
         dateFilled: "Apr 2025 10AM",
         genericName: "ZOLEDRONIC ACID",
         instructions: "Administer via IV monthly",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Hospital Pharmacy System",
+        artical: "Pamidronate",
+        route: "Intravenous",
+        articaldesc: "Used to treat high blood calcium levels and bone complications in cancer."
     },
     {
         name: "PREDNISONE 5 MG TABLET",
         dateFilled: "May 2025 11AM",
         genericName: "PREDNISONE",
         instructions: "Take after food",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "eHealth Integration DB",
+        artical: "Hydrocortisone",
+        route: "Sublingual",
+        articaldesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects."
     },
     {
         name: "NEUPOGEN 300 MCG INJECTION",
         dateFilled: "Jun 2025 12PM",
         genericName: "FILGRASTIM",
         instructions: "Inject subcutaneously",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Oncology Dispensing System",
+        artical: "Pegfilgrastim",
+        route: "Subcutaneous",
+        articaldesc: "Stimulates bone marrow to produce more neutrophils to fight infection."
     },
     {
         name: "COUMADIN 2 MG TABLET",
         dateFilled: "Jul 2025 6PM",
         genericName: "WARFARIN",
         instructions: "Avoid leafy greens",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Provincial Drug DB",
+        artical: "Vitamin K",
+        route: "Oral",
+        articaldesc: "Anticoagulant that prevents blood clots by inhibiting vitamin K–dependent clotting factors."
     },
     {
         name: "XARELTO 10 MG TABLET",
         dateFilled: "Aug 2025 4PM",
         genericName: "RIVAROXABAN",
         instructions: "Take once a day",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "RxConnect",
+        artical: "Apixaban",
+        route: "Rectal",
+        articaldesc: "A direct factor Xa inhibitor used for preventing blood clots and strokes."
     },
     {
         name: "ASPIRIN 81 MG TABLET",
         dateFilled: "Sep 2025 7AM",
         genericName: "ACETYLSALICYLIC ACID",
         instructions: "Take with water",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "MedDispense Kiosk",
+        artical: "Clopidogrel",
+        route: "Oral",
+        articaldesc: "Low-dose aspirin used for cardiovascular protection and blood thinning."
     },
     {
         name: "ZITHROMAX 250 MG TABLET",
         dateFilled: "Oct 2025 3PM",
         genericName: "AZITHROMYCIN",
         instructions: "Take for 5 days",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "CareBridge System",
+        artical: "Erythromycin",
+        route: "Nasal",
+        articaldesc: "Macrolide antibiotic used to treat bacterial infections like bronchitis or pneumonia."
     },
     {
         name: "VANCOCIN 125 MG CAPSULE",
         dateFilled: "Nov 2025 5PM",
         genericName: "VANCOMYCIN",
         instructions: "Take 4 times daily",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "ClinicalRx View",
+        artical: "Metronidazole",
+        route: "Oral",
+        articaldesc: "Antibiotic used for treating Clostridioides difficile–associated diarrhea."
     },
     {
         name: "FLAGYL 500 MG TABLET",
         dateFilled: "Dec 2025 6AM",
         genericName: "METRONIDAZOLE",
         instructions: "No alcohol while taking",
-        source: "AHS: Net care connector -PPE"
+        source: "AHS: Net care connector -PPE",
+        secondSource: "IntraClinic Records",
+        artical: "Tinidazole",
+        route: "Topical",
+        articaldesc: "Antibiotic effective against anaerobic bacteria and certain parasites."
     }
 ];
-
 export const Notifications = ({setCurrentMedicationPage}) => {
     return (
         <div className='flex flex-col gap-5 '>
@@ -235,7 +282,15 @@ export const Notifications = ({setCurrentMedicationPage}) => {
 
 export const Medications = ({setCurrentMedicationPage}) => {
     const sortOptions = ['Medication name','Date Filed', 'Date Discontinued','Generic Name', 'Instructions','Source'];
-    const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name')
+
+    const [showMedicalDetails, setShowMedicalDetails] = useState(false);
+    const [details, setDetails] = useState({});
+    const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
+
+    const handleShowMedicalDetails = (details) => {
+        setDetails(details);
+        setShowMedicalDetails(true);
+    }
     return (
         <div className="flex flex-col gap-3 shadow-lg p-5">
             <h6 className='font-[700] text-gray-700'>Despensed prescription medications</h6>
@@ -263,7 +318,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
 
             <div className='grid grid-cols-3 gap-5'>
                 {prescriptions.map((item, index) => (
-                <div key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className='font-[700] text-sm text-gay-700'>{item.name}</h6>
                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
@@ -276,44 +331,223 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 </div>
                 ))}
             </div>
-
+            <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details}/>
         </div>
     )
 }
 
 export const PrintReports = ({setCurrentMedicationPage}) => {
+    const[showOptions, setShowOptions] = useState(false);
+    const[showDataType, setShowDataType] = useState(false);
+    const [selectedOption, setSelectedOption] = useState(''); 
     return(
-        <div className='flex flex-col gap-3 shadow-lg p-5'>
-            <div className='flex flex-row px-10 justify-between items-center'>
-                <ArrowBackIcon className='text-gray-700 cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
-                <h6 className='font-[700] text-gray-700'>Print Reports</h6>
-            </div>
-            <div className='w-full flex justify-center'>
-                <div className='w-[60%] flex flex-col gap-3'>
-                    <p className='text-sm text-gray-700'>
-                        You should only share information from your health record with people you trust. It is your decision whether to share information from your health records. You should not feel coerced when making this decision. If you believe you are being inappropriately pressured to share your information, please contact the Office of the Information and Privacy Commissioner to discuss your concern. <br /><br />
-                        Your health records are protected under the Health Information Act. In accordance with the legislation, Alberta Health has technical safeguards, policies, and processes in place to keep your information safe and secure. Your information will not be disclosed for activities such as research or new features without your consent. <br /><br />
-                        Create and print a PDF report of the information in My Health Records. <br /><br />
-                    </p>
-                    <div className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
-                        <span className='text-sm text-gray-700'>Date Range</span>
-                        <div className='flex flex-row gap-1 items-center'>
-                            <span className='text-sm text-gray-700'>All</span>
-                            <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+        <>
+            <div className='flex flex-col gap-3 shadow-lg p-5'>
+                <div className='flex flex-row px-10 justify-between items-center'>
+                    <ArrowBackIcon className='text-gray-700 cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
+                    <h6 className='font-[700] text-gray-700'>Print Reports</h6>
+                </div>
+                <div className='w-full flex justify-center'>
+                    <div className='w-[60%] flex flex-col gap-3'>
+                        <p className='text-sm text-gray-700'>
+                            You should only share information from your health record with people you trust. It is your decision whether to share information from your health records. You should not feel coerced when making this decision. If you believe you are being inappropriately pressured to share your information, please contact the Office of the Information and Privacy Commissioner to discuss your concern. <br /><br />
+                            Your health records are protected under the Health Information Act. In accordance with the legislation, Alberta Health has technical safeguards, policies, and processes in place to keep your information safe and secure. Your information will not be disclosed for activities such as research or new features without your consent. <br /><br />
+                            Create and print a PDF report of the information in My Health Records. <br /><br />
+                        </p>
+                        <div onClick={() => setShowOptions(true)} className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
+                            <span className='text-sm text-gray-700'>Date Range</span>
+                            <div className='flex flex-row gap-1 items-center'>
+                                <span className='text-sm text-gray-700'>{selectedOption === '' ? 'All' : selectedOption}</span>
+                                <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+                            </div>
                         </div>
-                    </div>
-                    <div className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
-                        <span className='text-sm text-gray-700'>Date Range</span>
-                        <div className='flex flex-row gap-1 items-center'>
-                            <span className='text-sm text-gray-700'>All</span>
-                            <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+                        <div onClick={() => setShowDataType(true)} className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
+                            <span className='text-sm text-gray-700'>Type of Data</span>
+                            <div className='flex flex-row gap-1 items-center'>
+                                <span className='text-sm text-gray-700'>All</span>
+                                <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+                            </div>
                         </div>
-                    </div>
-                    <div className='flex justify-center items-center'>
-                        <button className='bg-blue-900 rounded-sm cursor-pointer p-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Export</button> 
+                        <div className='flex justify-center items-center'>
+                            <button className='bg-blue-900 rounded-sm cursor-pointer p-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Export</button> 
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <PrintReportOptions setShowOptions={setShowOptions} showOptions={showOptions} setSelectedOption={setSelectedOption} selectedOption={selectedOption}/>
+            <TypeOfDataOptions setShowDataType={setShowDataType} showDataType={showDataType} />
+        </>
     )
 }
+
+const PrintReportOptions = ({ setShowOptions, showOptions,setSelectedOption, selectedOption }) => {
+    const options = ['All','Last 7 days', 'Last 14 days', 'Last 30 days', 'Last 90 days','Last 6 months', 'Last 12 months'];
+
+    const handleSave = () => {
+        setShowOptions(false);
+    }
+    const handleCancel = () => {
+        setSelectedOption('');
+        setShowOptions(false);
+    }
+    return (
+        <div className={`fixed inset-0 bg-[#FFFFFF33]  z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showOptions ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showOptions ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowOptions(false)} />
+                        <h6 className='text-white text-nowrap'>Print Report</h6>
+                    </div>
+                    {options.map((item,index) => (
+                        <div key={index} className='w-full flex p-2 items-center border-b border-b-gray-300 flex-row gap-3'>
+                                <input 
+                                type="radio" 
+                                name='choice' 
+                                value={item}
+                                checked={selectedOption === item}
+                                onChange={() => setSelectedOption(item)} />
+                            <span className='text-[16px] text-nowrap text-gray-700 font-normal'>{item}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
+                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 border border-gray-300 text-gray-700 text-sm capitalize'>Cancel</button>  
+                    <button onClick={handleSave} className='bg-blue-900 rounded-[3px] cursor-pointer py-2 px-3 text-white text-sm capitalize'>Save</button>  
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
+    const options = [
+        'Demographic information', 'Allergies', 'Appointment information', 'Blood glucose by data',
+        'Blood oxygen saturation level', 'Blood Pressure messurements', 'Body Mass Index', 'Caregiver',
+        'Dietary Intake', 'Medication (Discontinued)', 'Emergency Contact', 'Exercise session (eg. Biking, running)', 
+        'Medical Conditions'
+    ];
+
+    const [selectedOptions, setSelectedOptions] = useState([]);
+    const [selectAll, setSelectAll] = useState(false);
+
+    const handleToggleAll = () => {
+        if (selectAll) {
+            setSelectedOptions([]);
+        } else {
+            setSelectedOptions([...options]);
+        }
+        setSelectAll(!selectAll);
+    };
+
+    const handleCheckboxChange = (option) => {
+        setSelectedOptions((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+
+    const handleSave = () => {
+        console.log('Selected Data Types:', selectedOptions);
+        setShowDataType(false);
+    };
+
+    const handleCancel = () => {
+        setShowDataType(false);
+    };
+
+    return (
+        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showDataType ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showDataType ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowDataType(false)} />
+                        <h6 className='text-white text-nowrap'>Print Report</h6>
+                    </div>
+                    <div className='flex flex-col overflow-y-auto'>
+                        <div className='w-full flex p-2 items-center justify-end border-b border-b-gray-300 flex-row gap-3'>
+                            <span 
+                                className='text-[16px] underline cursor-pointer text-nowrap text-blue-700 font-normal'
+                                onClick={handleToggleAll}>
+                                {selectAll ? 'Unselect all' : 'Select all'}
+                            </span>
+                        </div>
+                        {options.map((item, index) => (
+                            <div key={index} className='w-full flex p-2 items-center justify-between border-b border-b-gray-300 flex-row gap-3'>
+                                <span className='text-[16px] text-nowrap text-gray-700 font-normal'>{item}</span>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedOptions.includes(item)}
+                                    onChange={() => handleCheckboxChange(item)}/>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
+                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 pr-6 border border-gray-300 text-gray-700 text-sm capitalize'>
+                        Cancel
+                    </button>
+                    <button onClick={handleSave} className='bg-blue-900 rounded-[3px] cursor-pointer py-2 px-3 text-white text-sm capitalize'>
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+
+const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) => {
+
+    return (
+        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowMedicalDetails(false)} />
+                        <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
+                    </div>
+                    <div className='flex flex-col gap-2 overflow-y-auto p-3'>
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.name}</span>
+                        </div>                        
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Date Filled</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.dateFilled}</span>
+                        </div>                        
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Generic Name</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.genericName}</span>
+                        </div>                        
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Instructions</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.instructions}</span>
+                        </div>                        
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Source</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.source}</span>
+                        </div>  
+                        <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Artical Name</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.artical} - {details.route}</span>
+                        </div>  
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-400 font-normal text-[12px]'>Source</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.secondSource}</span>
+                        </div>  
+                        <div className=' flex flex-col'>
+                            <span className='text-gray-500 font-bold text-[12px] underline'>{details.artical} - {details.route}</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.articaldesc}</span>
+                        </div>  
+                    </div>
+                </div>
+                <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
+
+                </div>
+            </div>
+        </div>
+    );
+};
