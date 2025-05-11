@@ -1,14 +1,16 @@
 import React, { useRef, useState } from 'react';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 
-const pages = ['profile', 'respParty', 'medications', 'treatment_History', 'vital', 'document'];
+const pages = ['profile', 'respParty','health_History', 'medications', 'vital', 'document'];
 
 const pageFields = {
-    profile: ['firstName', 'lastName', 'nickName', 'status', 'admin', 'gender', 'phone', 'email', 'caregiver', 'primaryInsuarance', 'policyNumber', 'location', 'exeStatus', 'class', 'Preference', 'zip', 'street', 'city', 'state'],
+    profile: ['firstName','middleName', 'lastName', 'nickName', 'status', 'admin', 'gender','dateOfBirth','age','race','occupation','maritalStatus', 'phone', 'email', 'primaryInsuarance', 'policyNumber', 'location', 'exeStatus', 'class', 'street', 'city', 'state','zip'],
     respParty: ['respParty'],
     medications: ['medications'],
-    treatment_History: ['treatmentHistory'],
+    health_History: ['treatmentHistory'],
     vital: ['bloodPressure', 'heartRate', 'temperature', 'pulse', 'weight'],
     document: ['documents']
 };
@@ -16,6 +18,8 @@ const pageFields = {
 const selectOptions = {
     status: ['Pending', 'Active', 'Assigned', 'Unassigned'],
     gender: ['Male', 'Female', 'Other'],
+    race: ['american', 'Asian', 'African', 'white'],
+    maritalStatus: ['married', 'single', 'others'],
     exeStatus: ['Pending', 'In Progress', 'Completed'],
     class: ['A', 'B', 'C'],
     Preference: ['Home Visit', 'Telehealth', 'Clinic Visit'],
@@ -58,13 +62,17 @@ const NewClientCardPop = ({ onClose, onSave }) => {
             Object.values(pageFields).flat().map((field) => [field, ['medications', 'respParty', 'documents'].includes(field) ? [] : ''])
         ),
         medications: [{ name: '', dosage: '', schedule: '', reason: '', instructions: '', medicationType: '', date: '', genericName: '', frequency: '', period: '', note: '' }],
-        respParty: [{ firstName: '', lastName: '', nickName: '', phone: '' }],
+        respParty: [{ firstName: '',middleName:'', lastName: '',powerOfAntony:'',billingContact:'',emergencyContact:'',communicationPreference:'',  phone: '' }],
         documents: [{ title: '', file: null }]
     });
 
     const [treatmentHistory, setTreatmentHistory] = useState([
-        { date: '', title: '', treatmentName: '', treatedBy: '', description: '' }
+        {date: '', title: '', treatmentName: '', treatedBy: '', description: '' }
     ]);
+    const [staticTreatmentHistory, setStaticTreatmentHistory] = useState({
+        reason:'',
+        presentingHealthStatus:''
+    })
 
     const fileInputRefs = useRef([]);
 
@@ -114,15 +122,41 @@ const NewClientCardPop = ({ onClose, onSave }) => {
         return true;
     };
 
+    const [selectedOptions, setSelectedOptions] = useState([]);
+    const [selectedEarlyOptions, setSelectedEarlyOptions] = useState([]);
+    const handleCheckboxChange = (option) => {
+        setSelectedOptions((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const handleCheckboxEarlyChange = (option) => {
+        setSelectedEarlyOptions((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const chronicDiseases = [
+        'Anemia','Asthma','Artery Disease','Arthritis, Osteo','Athritis, Rheumatoid','Bronchititis','Cholecystitis','Chronic obstructive','cirhosis','communicable disease','Congestive Heart Failure','Coronary Heart Disease','Emphysema','Glaucoma','Gout','Hemophilia','Hernia','Hypertension','Irritable Bowel Syndrome','Multiple Sclerosis','Osteoporosis','Parkinsons Disease','Psoriasis','Renal Failure','Seizure Disorder','Thyroid Disease','Venous insufficiency','Vision Disturbance','Cancer','Tuberclosis','Recurrent','Stroke','Other:'
+    ];
+    const[expandChronic, setExpandChronic] = useState(false)
+    const[expandEarly, setExpandEaexpandEarly] = useState(false)
+
+    const childHoodIllness = [
+        'Measles','Mumps','Rubeils','Chicken pox','Pertusis','Influenza','Ear infection','Throat infection'
+    ]
+
     const renderFields = () => {
         const current = pages[currentPage];
 
         if (current === 'medications') {
+            
             return (
                 <div className="flex flex-col gap-4">
                     {clientData.medications.map((med, i) => (
                         <div key={i} className="relative border border-gray-300  p-4 rounded grid grid-cols-2 gap-2">
-                            <FormInput label="Medication Name" name="name" value={med.name} onChange={e => handleMedicationChange(i, 'name', e.target.value)} required />
                             <FormInput label="Generic Name" name="genericName" value={med.genericName} onChange={e => handleMedicationChange(i, 'genericName', e.target.value)} />
                             <FormInput label="Dosage" name="dosage" value={med.dosage} onChange={e => handleMedicationChange(i, 'dosage', e.target.value)} required />
                             <FormInput label="Schedule" name="schedule" value={med.schedule} onChange={e => handleMedicationChange(i, 'schedule', e.target.value)} />
@@ -132,10 +166,146 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                             <FormInput label="Frequency" name="frequency" value={med.frequency} onChange={e => handleMedicationChange(i, 'frequency', e.target.value)} />
                             <FormInput label="Period" name="period" value={med.period} onChange={e => handleMedicationChange(i, 'period', e.target.value)} />
                             <FormInput label="Additional Info" name="note" value={med.note} onChange={e => handleMedicationChange(i, 'note', e.target.value)} />
+                            <FormInput label="Alergy Name" name="alery"  />
+                            <FormInput label="Alergy Medication" name="alery"  />
+                            <FormInput label="Reaction Type" name="alery"  />
+                            <FormInput label="Reaction Type" name="alery"  />
                             <button onClick={() => handleRemoveMedication(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
                         </div>
                     ))}
                     <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Medication</button>
+                    <div onClick={() => setExpandEaexpandEarly(!expandEarly)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
+                        <span className='text-sm text-gray-700'>Childhood illnesses(Check all that appy)</span>
+                        {expandEarly ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
+                    </div>
+                    <div className={`${expandEarly ? 'h-[25vh]' : 'h-0 overflow-hidden'} w-[95%] grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                        {childHoodIllness.map((item,index) => (
+                            <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedEarlyOptions.includes(item)}
+                                    onChange={() => handleCheckboxEarlyChange(item)}/>
+                                <span className='text-sm text-gray-700'>{item}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400'>Major Health History</span>
+                    <div className='w-full grid grid-cols-4 gap-0'>
+                        <span className=''></span>
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]  border-l-[2px]'>Name and Type</span>
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]'>Date/year</span>
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-r-[2px] border-t-[2px]'>Resedual Problems</span>
+
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]  border-l-[2px]'>Previous medical condition or problem</span>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px]'>Acidents/ injuries</span>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px]'>Previous Hospitalization</span>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px] '>Sugeries</span>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1 '></textarea>
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400'>Immunisations Records</span>
+                    <div className='w-full flex flex-col'>
+                        <div className='grid grid-cols-2 gap-2 border border-gray-400 '>
+                            <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Immunization</span>
+                            <span className='text-sm text-gray-700 font-bold p-2'>Date/s</span>
+                        </div>
+                        {['Diphtheria','Pertusis','Tetanus','Inactivated poliomyclitis(IPV)','Haemophilus influenza type b (Hib)','Hepatitis B','Meningococcal conjugate vaccine (MCV)','Pneumococcal','Measles, mumps, rubella (MMR)', 'Varicella', 'Influenza vaccine', 'Hepatitis A','Human papillomavirus(HPV)'].map((item,index) => (
+                            <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
+                                <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+                            </div>
+                        ))}
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400'>Last Examination</span>
+                    <div className='w-full flex flex-col'>
+                        <div className='grid grid-cols-3 gap-2 border border-gray-400 '>
+                            <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Last examinations</span>
+                            <span className='text-sm text-gray-700 font-bold p-2'>Date/s</span>
+                            <span className='text-sm text-gray-700 font-bold p-2'>Outcome</span>
+                        </div>
+                        {['Last Physical','Last Vision','Last Dental','other(describe)'].map((item,index) => (
+                            <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
+                                <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+                            </div>
+                        ))}
+                        <div className='grid grid-cols-1 gap-2 border border-gray-400  h-10'>
+                            <span className='text-sm text-gray-700 font-bold bg-gray-300 border-r border-r-gray-400 p-2'>Women Only</span>
+                        </div>
+                        {['Last Mestrual Period (LMP)','Last Pregnancy','Last Pap Smear'].map((item,index) => (
+                            <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
+                                <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+                            </div>
+                        ))}
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400'><span className='font-bold'>Family history</span> (Indicate age and current health. If deceased, indicate age and couse of death.)</span>
+                    <div className='w-full flex flex-col'>
+                        <div className='grid grid-cols-3 gap-2 border border-gray-400 '>
+                            <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Persona</span>
+                            <span className='text-sm text-gray-700 font-bold p-2  border-r border-r-gray-400'>Age</span>
+                            <span className='text-sm text-gray-700 font-bold p-2'>
+                                Current Health<br/>
+                                A&W = alive and well        Deceased<br />
+                                Chronic Problem(describe)   UmK = Unknown
+                                </span>
+                        </div>
+                        {['Mother','Father','Maternal Grandmother','Marternal GrandFather','Paternal Grandmother','Paternal Grandmother','Maternal Aunts/Uncles','Paternal Aunts/Uncles','Sister 1', 'Sister 2','Sister 3', 'Brother 1', 'Brother 2','Brother 3'].map((item,index) => (
+                            <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
+                                <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <div className='border-r border-r-gray-400'>
+                                    <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
+                                </div>
+                                
+                                <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+                            </div>
+                        ))}
+                    </div>
+                    <div className='border flex flex-col gap-2 border-gray-400 rounded p-2'>
+                        <span className='text-sm font-bold -p-l-1 capitalize text-gray-700 border-gray-400'>Personal and Phychological History</span>
+                        <FormInput label="Family/ Social Relationships (significant others)" />
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal and Phychological History</span>
+                        <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Funtional Ability (indicates ability to indipendently perform following self care activities)</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Dressing','Toiletting','Bathing','Eating','Ambulating','Shopping','Cooking','HouseKeeping'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="If unable Indicate" />
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Mental Health</span>
+                        <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal Habits</span>
+                        <div className='flex flex-row wrap gap-2 item-center'>
+                            <input type="checkbox" />
+                            <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Tobaco/marijuana use</span>
+                        </div>
+                        <div className='flex pl-2 flex-row wrap gap-2 item-center'>
+                            <FormInput label="Packs Per Day" />
+                        </div>
+                        <div className='flex pl-2 flex-row wrap gap-2 item-center'>
+                            <FormInput label="Years Smoked" />
+                        </div>
+
+                    </div>
+                    
                 </div>
             );
         }
@@ -146,9 +316,14 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                     {clientData.respParty.map((party, i) => (
                         <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
                             <FormInput label="First Name" name="firstName" value={party.firstName} onChange={e => handleRespPartyChange(i, 'firstName', e.target.value)} required />
+                            <FormInput label="Middle Name" name="middleName" value={party.middleName} onChange={e => handleRespPartyChange(i, 'middleName', e.target.value)} required />
                             <FormInput label="Last Name" name="lastName" value={party.lastName} onChange={e => handleRespPartyChange(i, 'lastName', e.target.value)} />
                             <FormInput label="Nick Name" name="nickName" value={party.nickName} onChange={e => handleRespPartyChange(i, 'nickName', e.target.value)} />
                             <FormInput label="Phone" name="phone" value={party.phone} onChange={e => handleRespPartyChange(i, 'phone', e.target.value)} required />
+                            <FormInput label="Power Of Antony" name="powerOfAntony" value={party.powerOfAntony} onChange={e => handleRespPartyChange(i, 'powerOfAntony', e.target.value)}  />
+                            <FormInput label="Billing Contact" name="billingContact" value={party.billingContact} onChange={e => handleRespPartyChange(i, 'billingContact', e.target.value)}  />
+                            <FormInput label="Emergency Contact" name="emergencyContact" value={party.emergencyContact} onChange={e => handleRespPartyChange(i, 'emergencyContact', e.target.value)}  />
+                            <FormInput label="Communication Preference" name="comunicationPreference" value={party.communicationPreference} onChange={e => handleRespPartyChange(i, 'communicationPreference', e.target.value)}  />
                             <button onClick={() => handleRemoveRespParty(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
                         </div>
                     ))}
@@ -157,20 +332,40 @@ const NewClientCardPop = ({ onClose, onSave }) => {
             );
         }
 
-        if (current === 'treatment_History') {
+        if (current === 'health_History') {
             return (
                 <div className="flex flex-col gap-4">
+                    <FormInput label="Reason For Seaking Home Care" name="date" type="text" value={staticTreatmentHistory.reason}  />
+                    <FormInput label="Presenting Health Status" name="date" type="text" value={staticTreatmentHistory.presentingHealthStatus} />
+                    <div onClick={() => setExpandChronic(!expandChronic)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
+                        <span className='text-sm text-gray-700'>Chronic Illnesses(Check all that Apply)</span>
+                        {expandChronic ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
+                    </div>
+                    <div className={`${expandChronic ? 'h-[75vh]' : 'h-0 overflow-hidden'} w-[95%] grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                        {chronicDiseases.map((item,index) => (
+                            <div key={index} className='flex flex-row gap-5 wrap'>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedOptions.includes(item)}
+                                    onChange={() => handleCheckboxChange(item)}/>
+                                <span className='text-sm text-gray-700'>{item}</span>
+                            </div>
+                        ))}
+                    </div>
                     {treatmentHistory.map((entry, i) => (
-                        <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
-                            <FormInput label="Date" name="date" type="date" value={entry.date} onChange={e => handleTreatmentChange(i, 'date', e.target.value)} />
-                            <FormInput label="Title" name="title" value={entry.title} onChange={e => handleTreatmentChange(i, 'title', e.target.value)} />
-                            <FormInput label="Treatment Name" name="treatmentName" value={entry.treatmentName} onChange={e => handleTreatmentChange(i, 'treatmentName', e.target.value)} />
-                            <FormInput label="Treated By" name="treatedBy" value={entry.treatedBy} onChange={e => handleTreatmentChange(i, 'treatedBy', e.target.value)} />
-                            <FormInput label="Description" name="description" value={entry.description} onChange={e => handleTreatmentChange(i, 'description', e.target.value)} />
-                            <button onClick={() => handleRemoveTreatment(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
+                        <div className=' border border-gray-300 rounded '>
+                            <div className="relative  p-4 grid grid-cols-2 gap-2">
+                                <button onClick={() => handleRemoveTreatment(i)} className="text-red-500  text-sm absolute top-2 right-2">Remove</button>
+                                <FormInput label="Date" name="date" type="date" value={entry.date} onChange={e => handleTreatmentChange(i, 'date', e.target.value)} />
+                                <FormInput label="Title" name="title" value={entry.title} onChange={e => handleTreatmentChange(i, 'title', e.target.value)} />
+                                <FormInput label="Treatment Name" name="treatmentName" value={entry.treatmentName} onChange={e => handleTreatmentChange(i, 'treatmentName', e.target.value)} />
+                                <FormInput label="Treated By" name="treatedBy" value={entry.treatedBy} onChange={e => handleTreatmentChange(i, 'treatedBy', e.target.value)} />
+                                <FormInput label="Description" name="description" value={entry.description} onChange={e => handleTreatmentChange(i, 'description', e.target.value)} />
+                                
+                            </div>
                         </div>
                     ))}
-                    <button onClick={handleAddTreatment} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Treatment Entry</button>
+                    <button onClick={handleAddTreatment} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Health History</button>
                 </div>
             );
         }

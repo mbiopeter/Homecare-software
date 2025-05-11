@@ -3,6 +3,7 @@ import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ClearIcon from '@mui/icons-material/Clear';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 const prescriptions = [
     {
         name: "MINLARO 2.3 MG CAPSULE",
@@ -135,6 +136,157 @@ const prescriptions = [
         artical: "Tinidazole",
         route: "Topical",
         articaldesc: "Antibiotic effective against anaerobic bacteria and certain parasites."
+    }
+];
+
+const otherMedications = [
+    {
+        name: "MINLARO 2.3 MG CAPSULE",
+        dateFilled: "Jan 2025 12AM",
+        genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
+        instructions: "Take one pill only",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "PharmaNet Database",
+        artical: "Dimenhydrinate",
+        route: "Oral",
+        articaldesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness.",
+        discountinued:false,
+    },
+    {
+        name: "DEXAMETHASONE 4 MG TABLET",
+        dateFilled: "Feb 2025 8AM",
+        genericName: "DEXAMETHASONE",
+        instructions: "Take two tablets daily",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Epic Hospital Records",
+        artical: "Betamethasone",
+        route: "Buccal",
+        articaldesc: "A corticosteroid used to relieve inflammation and suppress the immune system.",
+        discountinued:false,
+    },
+    {
+        name: "REVLIMID 10 MG CAPSULE",
+        dateFilled: "Mar 2025 9AM",
+        genericName: "LENALIDOMIDE",
+        instructions: "Take with water in morning",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "MediTrust",
+        artical: "Thalidomide",
+        route: "Oral",
+        articaldesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders.",
+        discountinued:true,
+        dateDiscontinued: "Dec 2025 6AM",
+    },
+    {
+        name: "ZOMETA 4 MG INJECTION",
+        dateFilled: "Apr 2025 10AM",
+        genericName: "ZOLEDRONIC ACID",
+        instructions: "Administer via IV monthly",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Hospital Pharmacy System",
+        artical: "Pamidronate",
+        route: "Intravenous",
+        articaldesc: "Used to treat high blood calcium levels and bone complications in cancer.",
+        discountinued:false,
+    },
+    {
+        name: "PREDNISONE 5 MG TABLET",
+        dateFilled: "May 2025 11AM",
+        genericName: "PREDNISONE",
+        instructions: "Take after food",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "eHealth Integration DB",
+        artical: "Hydrocortisone",
+        route: "Sublingual",
+        articaldesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects.",
+        discountinued:true,
+        dateDiscontinued: "Dec 2025 6AM",
+    },
+    {
+        name: "NEUPOGEN 300 MCG INJECTION",
+        dateFilled: "Jun 2025 12PM",
+        genericName: "FILGRASTIM",
+        instructions: "Inject subcutaneously",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Oncology Dispensing System",
+        artical: "Pegfilgrastim",
+        route: "Subcutaneous",
+        articaldesc: "Stimulates bone marrow to produce more neutrophils to fight infection.",
+        discountinued:true,
+        dateDiscontinued: "Dec 2025 6AM",
+    },
+    {
+        name: "COUMADIN 2 MG TABLET",
+        dateFilled: "Jul 2025 6PM",
+        genericName: "WARFARIN",
+        instructions: "Avoid leafy greens",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "Provincial Drug DB",
+        artical: "Vitamin K",
+        route: "Oral",
+        articaldesc: "Anticoagulant that prevents blood clots by inhibiting vitamin K–dependent clotting factors.",
+        discountinued:false,
+    },
+    {
+        name: "XARELTO 10 MG TABLET",
+        dateFilled: "Aug 2025 4PM",
+        genericName: "RIVAROXABAN",
+        instructions: "Take once a day",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "RxConnect",
+        artical: "Apixaban",
+        route: "Rectal",
+        articaldesc: "A direct factor Xa inhibitor used for preventing blood clots and strokes.",
+        discountinued:false,
+    },
+    {
+        name: "ASPIRIN 81 MG TABLET",
+        dateFilled: "Sep 2025 7AM",
+        genericName: "ACETYLSALICYLIC ACID",
+        instructions: "Take with water",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "MedDispense Kiosk",
+        artical: "Clopidogrel",
+        route: "Oral",
+        articaldesc: "Low-dose aspirin used for cardiovascular protection and blood thinning.",
+        discountinued:false,
+    },
+    {
+        name: "ZITHROMAX 250 MG TABLET",
+        dateFilled: "Oct 2025 3PM",
+        genericName: "AZITHROMYCIN",
+        instructions: "Take for 5 days",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "CareBridge System",
+        artical: "Erythromycin",
+        route: "Nasal",
+        articaldesc: "Macrolide antibiotic used to treat bacterial infections like bronchitis or pneumonia.",
+        discountinued:false,
+    },
+    {
+        name: "VANCOCIN 125 MG CAPSULE",
+        dateFilled: "Nov 2025 5PM",
+        genericName: "VANCOMYCIN",
+        instructions: "Take 4 times daily",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "ClinicalRx View",
+        artical: "Metronidazole",
+        route: "Oral",
+        articaldesc: "Antibiotic used for treating Clostridioides difficile–associated diarrhea.",
+        discountinued:true,
+        dateDiscontinued: "Dec 2025 6AM",
+    },
+    {
+        name: "FLAGYL 500 MG TABLET",
+        dateFilled: "Dec 2025 6AM",
+        genericName: "METRONIDAZOLE",
+        instructions: "No alcohol while taking",
+        source: "AHS: Net care connector -PPE",
+        secondSource: "IntraClinic Records",
+        artical: "Tinidazole",
+        route: "Topical",
+        articaldesc: "Antibiotic effective against anaerobic bacteria and certain parasites.",
+        discountinued:false,
     }
 ];
 export const Notifications = ({setCurrentMedicationPage}) => {
@@ -286,6 +438,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
     const [details, setDetails] = useState({});
     const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
+    const[activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
 
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
@@ -307,13 +460,13 @@ export const Medications = ({setCurrentMedicationPage}) => {
             </div>
             </div>
             <div className='flex flex-row items-center gap-3'>
-            <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
-            {sortOptions.map((item, index) => (
-                <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
-                {item}
-                <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTab === item ?  ' text-gray-300':'text-gray-500'}`} />
-                </button>
-            ))}
+                <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                {sortOptions.map((item, index) => (
+                    <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
+                    {item}
+                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTab === item ?  ' text-gray-300':'text-gray-500'}`} />
+                    </button>
+                ))}
             </div>
 
             <div className='grid grid-cols-3 gap-5'>
@@ -321,6 +474,38 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className='font-[700] text-sm text-gay-700'>{item.name}</h6>
                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
+                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
+                    <button className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+                </div>
+                ))}
+            </div>
+            <h6 className='font-[700] text-gray-700'>Other medications</h6>
+            <p className='text-sm text-gray-700'>
+                Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
+                Click on the information icon <HelpOutlineIcon  fontSize='small' className='text-gray-700'/> to find out more about each medicine
+            </p>
+            <h6 className='font-[700] text-gray-700 font-[500]'>Show filter option</h6>
+            <div className='flex flex-row items-center gap-3'>
+                <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                {sortOptions.map((item, index) => (
+                    <button onClick={() => setActiveMedicationTowTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTwoTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
+                    {item}
+                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTwoTab === item ?  ' text-gray-300':'text-gray-500'}`} />
+                    </button>
+                ))}
+            </div>
+            <div className='grid grid-cols-3 gap-5'>
+                {otherMedications.map((item, index) => (
+                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm text-gay-700 ${item.dateDiscontinued && 'line-through'}`}>{item.name}</h6>
+                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                    {item.dateDiscontinued &&<span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
+                    {item.dateDiscontinued &&<span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>}
                     <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
