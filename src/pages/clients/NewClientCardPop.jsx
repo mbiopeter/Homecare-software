@@ -233,12 +233,15 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                     <div className='w-full flex flex-col'>
                         <div className='grid grid-cols-3 gap-2 border border-gray-400 '>
                             <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Last examinations</span>
-                            <span className='text-sm text-gray-700 font-bold p-2'>Date/s</span>
+                            <span className='text-sm text-gray-700 font-bold p-2 border-r border-r-gray-400'>Date/s</span>
                             <span className='text-sm text-gray-700 font-bold p-2'>Outcome</span>
                         </div>
                         {['Last Physical','Last Vision','Last Dental','other(describe)'].map((item,index) => (
-                            <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
+                            <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
                                 <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <div className='border-r border-r-gray-400'>
+                                    <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
+                                </div>
                                 <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
                             </div>
                         ))}
@@ -246,8 +249,11 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                             <span className='text-sm text-gray-700 font-bold bg-gray-300 border-r border-r-gray-400 p-2'>Women Only</span>
                         </div>
                         {['Last Mestrual Period (LMP)','Last Pregnancy','Last Pap Smear'].map((item,index) => (
-                            <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
+                            <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
                                 <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
+                                <div className='border-r border-r-gray-400'>
+                                    <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
+                                </div>
                                 <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
                             </div>
                         ))}
@@ -293,16 +299,299 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                         <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Mental Health</span>
                         <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
                         <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal Habits</span>
-                        <div className='flex flex-row wrap gap-2 item-center'>
-                            <input type="checkbox" />
-                            <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Tobaco/marijuana use</span>
+                        <div className='flex flex-row justify-between'>
+                            <div className='pt-3 flex-row justify-center wrap gap-2 item-center'>
+                                <input type="checkbox" />
+                                <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                                Tobacco/marijuana use
+                                </span>
+                            </div>
+                            <div className='flex pl-2 flex-row wrap gap-2 item-center '>
+                                <label className='text-sm text-gray-700'>
+                                Packs Per Day
+                                <input
+                                    type="number"
+                                    className='block w-full border rounded border-gray-300 p-1 text-sm text-gray-700 outline-none'
+                                    placeholder="0"
+                                />
+                                </label>
+                            </div>
+                            <div className='flex pl-2 flex-row wrap gap-2 item-center '>
+                                <label className='text-sm text-gray-700'>
+                                Years Smoked
+                                <input
+                                    type="number"
+                                    className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                                    placeholder="0"
+                                />
+                                </label>
+                            </div>
                         </div>
-                        <div className='flex pl-2 flex-row wrap gap-2 item-center'>
-                            <FormInput label="Packs Per Day" />
+                        <div className='flex flex-row gap-15'>
+                            <div className=' pt-3  flex-row  gap-2 item-center'>
+                                <input type="checkbox" />
+                                <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                                Alcohol intake
+                                </span>
+                            </div>
+                            <div className='flex pl-2 flex-row wrap gap-2 item-center '>
+                                <label className='text-sm text-gray-700'>
+                                Drinks per day
+                                <input
+                                    type="number"
+                                    className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                                    placeholder="0"
+                                />
+                                </label>
+                            </div>
                         </div>
-                        <div className='flex pl-2 flex-row wrap gap-2 item-center'>
-                            <FormInput label="Years Smoked" />
+                        <div className='flex flex-row gap-15'>
+                            <div className=' pt-3  flex-row  gap-2 item-center'>
+                                <input type="checkbox" />
+                                <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                                Recreational drug use:
+                                </span>
+                            </div>
+                            <div className='flex pl-2 flex-row wrap gap-2 item-center '>
+                                <label className='text-sm text-gray-700'>
+                                Describe
+                                <input
+                                    type="text"
+                                    className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                                />
+                                </label>
+                            </div>
                         </div>
+                        <div className='flex flex-row gap-15'>
+                            <div className=' pt-3  flex-row  gap-2 item-center'>
+                                <input type="checkbox" />
+                                <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                                Deny use of any above
+                                </span>
+                            </div>
+                        </div>
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Health Promotion</span>
+                        <div className='flex flex-col gap-4 pt-4 h-auto '>
+                            <FormInput label="Excersice (type/frequency):" name="alery"  />
+                            <FormInput label="Self-examination (type/frequency):" name="alery"  />
+                            <FormInput label="Oral hygine practice (frequency of brushing/flossing)" name="alery"  />
+                        </div>
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Date of last screening examination (blood pressure, prostrate,breat,glucose)</span>
+                        <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                        <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Environment (iclude living and work enviroment)</span>
+                        <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+
+                        <span className='text-sm  capitalize text-gray-700 border-gray-400'>Review of Sytem (Check all that apply and comment below)</span>
+                        <span className='text-sm  capitalize text-gray-700 border-gray-400'>General Sytems:</span>
+
+                        <div className={`h-auto w-full grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Pain','Fatique','Weakness','Fever','Problems Sleeping','Unexplained changes in weight','Dryness of skin or Hair','Intolerance of Heat/Cold','Excessive Thirst','Denies all the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+                        <span className='text-sm  capitalize text-gray-700 border-gray-400'>Integumentary System:</span>
+                        <div className={`h-auto w-full grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Changes in skin Color/texture','Excessive bruising','Itching','Skin lesions','Sores that do not heal','changes in mole','Recent hair loss','changes in nails or hair texture','Do you see sunscreen?','How much sun exposure do you experience?','Excessive diaphoresis','Areas of breakdown','denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+                        <span className='text-sm  capitalize text-gray-700 border-gray-400'>Eyes:</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Changes in vision','Discharge','Excessive tearing','Eye pain','Sensitivity to light','Flashing lights','Halos around lights','Difficulty reading','Do you wear corrective lenses?','Contact lenses','Eye glasses','Denies all above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+                        <span className='text-sm  capitalize text-gray-700 border-gray-400'>Nose, Nasopharynx, Sinuses</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Changes in vision','Discharge','Excessive tearing','Eye pain','Sensitivity to light','Flashing lights','Halos around lights','Difficulty reading','Do you wear corrective lenses?','Contact lenses','Eye glasses','Denies all above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Nose, Nasopharynx, Sinuses</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Nasal discharge','Frequent nosebleeds','Sneezing','Nasal obstruction','Sinus pain','Postnasal drip','Change in smell','Snoring','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_nose"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Mouth/Oropharynx</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Sore throat','Sore in mouth','Bleeding gums','Change in taste','Trouble chewing','Trouble swallowing','Dental prosthesis','Change in voice','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_mouth"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Neck</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Lymph node enlargement','Swelling or mass in neck','Neck pain','Neck stiffness','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_neck"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Breasts</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Pain','Swelling','Lumps or masses','Change in appearance','Nipple discharge','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_breasts"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Respiratory System</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {['Frequent colds','Shortness of breath','Wheezing','Pain with breathing','Cough','Coughing up blood','Night sweats','Home Oxygen','Exposure to noxious fumes','Sputum Production (Color, Consistency, Amount)','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_respiratory"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Cardiovascular System</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {[
+                                'Chest pain','Palpitations','Dyspnea','Dyspnea during sleep','Edema','Coldness to extremities',
+                                'Discoloration','Varicose veins','Leg pain with activity','Paresthesia','Hypertension','Heart Conditions',
+                                'Phlebitis','Rheumatic fever','Denies all of the above'
+                            ].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_cardiovascular"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Gastrointestinal System</span>
+                        <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
+                            {[
+                                'Pain','Heartburn','Nausea/vomiting','Vomiting blood','Jaundice','Change in appetite',
+                                'Diarrhea','Constipation','Flatus','Change in bowel habits','Hemorrhoids','Denies all of the above'
+                            ].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment_gastrointestinal"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Urinary System</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {['Hesitancy','Frequency','Change in stream','Nocturia','Pain/burning with urination','Flank pain','Blood in urine','Excessive urinary volume','Decreased urinary volume','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Musculoskeletal System</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {['Muscle pain','Weakness','Joint swelling','Joint pain','Stiffness','Limitations in range of motion','Limitations in mobility','Back pain','Tendon, ligament, muscle pain or stain','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+                
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Neurologic System</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {[
+                                'Pain','Seizures','Fainting','Changes in cognition','Changes in memory','Problems with coordination/movement','Tremor','Spasms',
+                                'Changes in sensation','Dizziness or blackouts','Tingling/numbness/weakness','Headaches',
+                                'History of stroke, residual effects, paralysis','Changes in vision','Head injury','Denies all of the above'
+                            ].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Reproductive System</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {['Lesions','Discharge','Pain or masses','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Females</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {['Pain during menses','Heavy bleeding or prolonged menses','No menses'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Sexual Activity</span>
+                        <div className='grid grid-cols-1'>
+                            <FormInput label="Are your currently involved in sexual relationship(s)?" name="comment"  /><br />
+                            <FormInput label="If yes, what is the nature of relationship(s)?" name="comment"  /><br />
+                            <FormInput label="Number of sexula partners in the last 3 months?" name="comment"  /><br />
+                            <FormInput label="Do you protect your self from sexual transmitted deseases (STD)?" name="comment"  /><br />
+                            <FormInput label="If yes, method(s) used?" name="comment"  /><br />
+                            <FormInput label="Do you use birth control?" name="comment"  /><br />
+                            <FormInput label="If yes, method(s) used?" name="comment"  /><br />
+                        </div>
+
+                        <span className='text-sm capitalize text-gray-700 border-gray-400'>Problems with Sexual Activity</span>
+                        <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                            {['Painful intercourse','Change in sex drive','Infertility','Impotence','Denies all of the above'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 items-center wrap'>
+                                    <input type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <FormInput label="Comment" name="comment"  /><br />
 
                     </div>
                     
@@ -341,16 +630,38 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                         <span className='text-sm text-gray-700'>Chronic Illnesses(Check all that Apply)</span>
                         {expandChronic ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
                     </div>
-                    <div className={`${expandChronic ? 'h-[75vh]' : 'h-0 overflow-hidden'} w-[95%] grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
-                        {chronicDiseases.map((item,index) => (
-                            <div key={index} className='flex flex-row gap-5 wrap'>
-                                <input
-                                    type="checkbox"
-                                    checked={selectedOptions.includes(item)}
-                                    onChange={() => handleCheckboxChange(item)}/>
-                                <span className='text-sm text-gray-700'>{item}</span>
-                            </div>
-                        ))}
+                    <div className={`${expandChronic ? 'h-[80vh]' : 'h-0 overflow-hidden transition-all ease-linear duration-300'} flex-col gap-2 px-4`}>
+                        <div className={` w-[95%] grid grid-cols-2 pt-2 gap-2 `}>
+                            {chronicDiseases.map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 wrap'>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedOptions.includes(item)}
+                                        onChange={() => handleCheckboxChange(item)}/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className='flex flex-row gap-2 py-2 wrap'>
+                            <span className='text-sm text-gray-700 font-bold'>Female:</span>
+                            {['Dysfunctional Uterine Bleeding','Fibrocystic Breast Disease','Premenstrual Syndrome'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-2 wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className='flex flex-row pb-2 gap-5 wrap'>
+                            <span className='text-sm text-gray-700 font-bold'>Male:</span>
+                            {['Prostrate Disease'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-2 wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                     {treatmentHistory.map((entry, i) => (
                         <div className=' border border-gray-300 rounded '>
@@ -415,7 +726,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
     };
 
     return (
-        <div className="w-full max-w-[700px] h-[90vh] bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+        <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
             <div className="h-[80%]">
                 <div className="bg-gray-100 p-4 border-b border-gray-300">
                     <h2 className="text-lg font-semibold text-gray-800">New Client - {pages[currentPage].toUpperCase()}</h2>

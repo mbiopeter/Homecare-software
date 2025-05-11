@@ -102,10 +102,10 @@ const AllClients = () => {
                 
                 {/* New Client Card Popup - UPDATED to match MiddleNavbar.jsx popup style */}
                 {isNewClientCardOpen && (
-                    <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+                    <div className={`fixed inset-0 flex items-center justify-end z-[9999]`}>
                         {/* Changed to a transparent background with blur and brightness for dimming */}
                         <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseNewClientCard}></div>
-                        <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
+                        <div className={`transition-all duration-300 relative bg-white rounded-sm shadow-lg w-1/2 h-full max-h-full overflow-y-auto z-[10000]`}>
                             <NewClientCardPop 
                                 onClose={handleCloseNewClientCard} 
                                 onSave={handleSaveNewClient} 
