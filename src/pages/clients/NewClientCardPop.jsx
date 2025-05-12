@@ -7,7 +7,7 @@ import RemoveIcon from '@mui/icons-material/Remove';
 const pages = ['profile', 'respParty','health_History', 'medications', 'vital', 'document'];
 
 const pageFields = {
-    profile: ['firstName','middleName', 'lastName', 'nickName', 'status', 'admin', 'gender','dateOfBirth','age','race','occupation','maritalStatus', 'phone', 'email', 'primaryInsuarance', 'policyNumber', 'location', 'exeStatus', 'class', 'street', 'city', 'state','zip'],
+    profile: ['firstName','middleName', 'lastName', 'nickName', 'status', 'admin', 'gender','dateOfBirth','age','race','occupation','maritalStatus', 'phone', 'email', 'primaryInsuarance', 'policyNumber', 'location', 'exeStatus', 'class', /* 'street', 'city', 'state','zip' */],
     respParty: ['respParty'],
     medications: ['medications'],
     health_History: ['treatmentHistory'],
@@ -166,14 +166,111 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                             <FormInput label="Frequency" name="frequency" value={med.frequency} onChange={e => handleMedicationChange(i, 'frequency', e.target.value)} />
                             <FormInput label="Period" name="period" value={med.period} onChange={e => handleMedicationChange(i, 'period', e.target.value)} />
                             <FormInput label="Additional Info" name="note" value={med.note} onChange={e => handleMedicationChange(i, 'note', e.target.value)} />
-                            <FormInput label="Alergy Name" name="alery"  />
-                            <FormInput label="Alergy Medication" name="alery"  />
-                            <FormInput label="Reaction Type" name="alery"  />
-                            <FormInput label="Reaction Type" name="alery"  />
                             <button onClick={() => handleRemoveMedication(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
                         </div>
                     ))}
                     <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Medication</button>
+                    
+                </div>
+            );
+        }
+
+        if (current === 'respParty') {
+            return (
+                <div className="flex flex-col gap-4">
+                    {clientData.respParty.map((party, i) => (
+                        <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
+                            <FormInput label="First Name" name="firstName" value={party.firstName} onChange={e => handleRespPartyChange(i, 'firstName', e.target.value)} required />
+                            <FormInput label="Middle Name" name="middleName" value={party.middleName} onChange={e => handleRespPartyChange(i, 'middleName', e.target.value)} required />
+                            <FormInput label="Last Name" name="lastName" value={party.lastName} onChange={e => handleRespPartyChange(i, 'lastName', e.target.value)} />
+                            <FormInput label="Nick Name" name="nickName" value={party.nickName} onChange={e => handleRespPartyChange(i, 'nickName', e.target.value)} />
+                            <FormInput label="Phone" name="phone" value={party.phone} onChange={e => handleRespPartyChange(i, 'phone', e.target.value)} required />
+                            <FormInput label="Power Of Antony" name="powerOfAntony" value={party.powerOfAntony} onChange={e => handleRespPartyChange(i, 'powerOfAntony', e.target.value)}  />
+                            <FormInput label="Billing Contact" name="billingContact" value={party.billingContact} onChange={e => handleRespPartyChange(i, 'billingContact', e.target.value)}  />
+                            <FormInput label="Emergency Contact" name="emergencyContact" value={party.emergencyContact} onChange={e => handleRespPartyChange(i, 'emergencyContact', e.target.value)}  />
+                            <FormInput label="Communication Preference" name="comunicationPreference" value={party.communicationPreference} onChange={e => handleRespPartyChange(i, 'communicationPreference', e.target.value)}  />
+                            <button onClick={() => handleRemoveRespParty(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
+                        </div>
+                    ))}
+                    <button onClick={handleAddRespParty} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Responsible Party</button>
+                </div>
+            );
+        }
+
+        if (current === 'health_History') {
+            return (
+                <div className="flex flex-col gap-4">
+                    <FormInput label="Reason For Seaking Home Care" name="date" type="text" value={staticTreatmentHistory.reason}  />
+                    <FormInput label="Presenting Health Status" name="date" type="text" value={staticTreatmentHistory.presentingHealthStatus} />
+                    <div onClick={() => setExpandChronic(!expandChronic)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
+                        <span className='text-sm text-gray-700'>Chronic Illnesses(Check all that Apply)</span>
+                        {expandChronic ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
+                    </div>
+                    <div className={`${expandChronic ? 'h-[80vh]' : 'h-0 overflow-hidden transition-all ease-linear duration-300'} flex-col gap-2 px-4`}>
+                        <div className={` w-[95%] grid grid-cols-2 pt-2 gap-2 `}>
+                            {chronicDiseases.map((item,index) => (
+                                <div key={index} className='flex flex-row gap-5 wrap'>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedOptions.includes(item)}
+                                        onChange={() => handleCheckboxChange(item)}/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className='flex flex-row gap-2 py-2 wrap'>
+                            <span className='text-sm text-gray-700 font-bold'>Female:</span>
+                            {['Dysfunctional Uterine Bleeding','Fibrocystic Breast Disease','Premenstrual Syndrome'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-2 wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <div className='flex flex-row pb-2 gap-5 wrap'>
+                            <span className='text-sm text-gray-700 font-bold'>Male:</span>
+                            {['Prostrate Disease'].map((item,index) => (
+                                <div key={index} className='flex flex-row gap-2 wrap'>
+                                    <input
+                                        type="checkbox"/>
+                                    <span className='text-sm text-gray-700'>{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400'>Alergies to medicine/Food/medical products/others</span>
+                    <div className='w-full grid grid-cols-2 gap-0'>
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]'>Allergic To</span>
+                        <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-r-[2px] border-t-[2px]'>Type of reaction</span>
+
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
+
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
+                        <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1 '></textarea>
+                    </div>
+                    <span className='text-sm  capitalize text-gray-700 border-gray-400 pt-4'>Past Medical history</span>
+                    {treatmentHistory.map((entry, i) => (
+                        <div className=' border border-gray-300 rounded '>
+                            <div className="relative  p-4 grid grid-cols-2 gap-2">
+                                <button onClick={() => handleRemoveTreatment(i)} className="text-red-500  text-sm absolute top-2 right-2">Remove</button>
+                                <FormInput label="Date" name="date" type="date" value={entry.date} onChange={e => handleTreatmentChange(i, 'date', e.target.value)} />
+                                <FormInput label="Title" name="title" value={entry.title} onChange={e => handleTreatmentChange(i, 'title', e.target.value)} />
+                                <FormInput label="Treatment Name" name="treatmentName" value={entry.treatmentName} onChange={e => handleTreatmentChange(i, 'treatmentName', e.target.value)} />
+                                <FormInput label="Treated By" name="treatedBy" value={entry.treatedBy} onChange={e => handleTreatmentChange(i, 'treatedBy', e.target.value)} />
+                                <FormInput label="Description" name="description" value={entry.description} onChange={e => handleTreatmentChange(i, 'description', e.target.value)} />
+                                
+                            </div>
+                        </div>
+                    ))}
+                    <button onClick={handleAddTreatment} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Health History</button>
                     <div onClick={() => setExpandEaexpandEarly(!expandEarly)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
                         <span className='text-sm text-gray-700'>Childhood illnesses(Check all that appy)</span>
                         {expandEarly ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
@@ -189,6 +286,8 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                             </div>
                         ))}
                     </div>
+
+                    
                     <span className='text-sm  capitalize text-gray-700 border-gray-400'>Major Health History</span>
                     <div className='w-full grid grid-cols-4 gap-0'>
                         <span className=''></span>
@@ -594,89 +693,6 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                         <FormInput label="Comment" name="comment"  /><br />
 
                     </div>
-                    
-                </div>
-            );
-        }
-
-        if (current === 'respParty') {
-            return (
-                <div className="flex flex-col gap-4">
-                    {clientData.respParty.map((party, i) => (
-                        <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
-                            <FormInput label="First Name" name="firstName" value={party.firstName} onChange={e => handleRespPartyChange(i, 'firstName', e.target.value)} required />
-                            <FormInput label="Middle Name" name="middleName" value={party.middleName} onChange={e => handleRespPartyChange(i, 'middleName', e.target.value)} required />
-                            <FormInput label="Last Name" name="lastName" value={party.lastName} onChange={e => handleRespPartyChange(i, 'lastName', e.target.value)} />
-                            <FormInput label="Nick Name" name="nickName" value={party.nickName} onChange={e => handleRespPartyChange(i, 'nickName', e.target.value)} />
-                            <FormInput label="Phone" name="phone" value={party.phone} onChange={e => handleRespPartyChange(i, 'phone', e.target.value)} required />
-                            <FormInput label="Power Of Antony" name="powerOfAntony" value={party.powerOfAntony} onChange={e => handleRespPartyChange(i, 'powerOfAntony', e.target.value)}  />
-                            <FormInput label="Billing Contact" name="billingContact" value={party.billingContact} onChange={e => handleRespPartyChange(i, 'billingContact', e.target.value)}  />
-                            <FormInput label="Emergency Contact" name="emergencyContact" value={party.emergencyContact} onChange={e => handleRespPartyChange(i, 'emergencyContact', e.target.value)}  />
-                            <FormInput label="Communication Preference" name="comunicationPreference" value={party.communicationPreference} onChange={e => handleRespPartyChange(i, 'communicationPreference', e.target.value)}  />
-                            <button onClick={() => handleRemoveRespParty(i)} className="text-red-500 text-sm absolute top-2 right-2">Remove</button>
-                        </div>
-                    ))}
-                    <button onClick={handleAddRespParty} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Responsible Party</button>
-                </div>
-            );
-        }
-
-        if (current === 'health_History') {
-            return (
-                <div className="flex flex-col gap-4">
-                    <FormInput label="Reason For Seaking Home Care" name="date" type="text" value={staticTreatmentHistory.reason}  />
-                    <FormInput label="Presenting Health Status" name="date" type="text" value={staticTreatmentHistory.presentingHealthStatus} />
-                    <div onClick={() => setExpandChronic(!expandChronic)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
-                        <span className='text-sm text-gray-700'>Chronic Illnesses(Check all that Apply)</span>
-                        {expandChronic ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
-                    </div>
-                    <div className={`${expandChronic ? 'h-[80vh]' : 'h-0 overflow-hidden transition-all ease-linear duration-300'} flex-col gap-2 px-4`}>
-                        <div className={` w-[95%] grid grid-cols-2 pt-2 gap-2 `}>
-                            {chronicDiseases.map((item,index) => (
-                                <div key={index} className='flex flex-row gap-5 wrap'>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedOptions.includes(item)}
-                                        onChange={() => handleCheckboxChange(item)}/>
-                                    <span className='text-sm text-gray-700'>{item}</span>
-                                </div>
-                            ))}
-                        </div>
-                        <div className='flex flex-row gap-2 py-2 wrap'>
-                            <span className='text-sm text-gray-700 font-bold'>Female:</span>
-                            {['Dysfunctional Uterine Bleeding','Fibrocystic Breast Disease','Premenstrual Syndrome'].map((item,index) => (
-                                <div key={index} className='flex flex-row gap-2 wrap'>
-                                    <input
-                                        type="checkbox"/>
-                                    <span className='text-sm text-gray-700'>{item}</span>
-                                </div>
-                            ))}
-                        </div>
-                        <div className='flex flex-row pb-2 gap-5 wrap'>
-                            <span className='text-sm text-gray-700 font-bold'>Male:</span>
-                            {['Prostrate Disease'].map((item,index) => (
-                                <div key={index} className='flex flex-row gap-2 wrap'>
-                                    <input
-                                        type="checkbox"/>
-                                    <span className='text-sm text-gray-700'>{item}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    {treatmentHistory.map((entry, i) => (
-                        <div className=' border border-gray-300 rounded '>
-                            <div className="relative  p-4 grid grid-cols-2 gap-2">
-                                <button onClick={() => handleRemoveTreatment(i)} className="text-red-500  text-sm absolute top-2 right-2">Remove</button>
-                                <FormInput label="Date" name="date" type="date" value={entry.date} onChange={e => handleTreatmentChange(i, 'date', e.target.value)} />
-                                <FormInput label="Title" name="title" value={entry.title} onChange={e => handleTreatmentChange(i, 'title', e.target.value)} />
-                                <FormInput label="Treatment Name" name="treatmentName" value={entry.treatmentName} onChange={e => handleTreatmentChange(i, 'treatmentName', e.target.value)} />
-                                <FormInput label="Treated By" name="treatedBy" value={entry.treatedBy} onChange={e => handleTreatmentChange(i, 'treatedBy', e.target.value)} />
-                                <FormInput label="Description" name="description" value={entry.description} onChange={e => handleTreatmentChange(i, 'description', e.target.value)} />
-                                
-                            </div>
-                        </div>
-                    ))}
-                    <button onClick={handleAddTreatment} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Health History</button>
                 </div>
             );
         }
@@ -698,30 +714,42 @@ const NewClientCardPop = ({ onClose, onSave }) => {
         }
 
         return (
-            <div className="grid grid-cols-2 gap-4">
-                {pageFields[current].map(field => (
-                    selectOptions[field] ? (
-                        <MuiSelectInput
-                            key={field}
-                            label={field}
-                            name={field}
-                            value={clientData[field]}
-                            options={selectOptions[field]}
-                            onChange={handleChange}
-                        />
-                    ) : (
-                        <FormInput
-                            key={field}
-                            label={field}
-                            name={field}
-                            value={clientData[field]}
-                            onChange={handleChange}
-                            type={field === 'date' ? 'date' : field.toLowerCase().includes('email') ? 'email' : 'text'}
-                            required={field === 'gender'}
-                        />
-                    )
-                ))}
-            </div>
+            <>
+                <div className="grid grid-cols-2 gap-4">
+                    {pageFields[current].map(field => (
+                        selectOptions[field] ? (
+                            <MuiSelectInput
+                                key={field}
+                                label={field}
+                                name={field}
+                                value={clientData[field]}
+                                options={selectOptions[field]}
+                                onChange={handleChange}
+                            />
+                        ) : (
+                            <FormInput
+                                key={field}
+                                label={field}
+                                name={field}
+                                value={clientData[field]}
+                                onChange={handleChange}
+                                type={field === 'date' ? 'date' : field.toLowerCase().includes('email') ? 'email' : 'text'}
+                                required={field === 'gender'}
+                            />
+                            /* 'street', 'city', 'state','zip' */
+                        )
+                    ))}
+                </div>
+                {current === 'profile' && (
+                    <fieldset className='grid grid-cols-2 p-4 gap-4 border border border-gray-400 rounded'>
+                        <legend className='text-[12px] font-[600] capitalize text-gray-700 px-1'>Address</legend>
+                        <FormInput label='Street' />
+                        <FormInput label='City' />
+                        <FormInput label='State' />
+                        <FormInput label='Zip' />
+                    </fieldset>
+                )}
+            </>
         );
     };
 
