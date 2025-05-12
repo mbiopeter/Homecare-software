@@ -11,9 +11,11 @@ const frequencies = ['Daily', 'Weekly', 'Bi-weekly', 'Monthly', 'As needed'];
 const ResponsiblePartyPop = () => {
     const [clientData, setClientData] = useState({ respParty: [] });
     const [familyMembers, setFamilyMembers] = useState([]);
-    const [newFamilyMember, setNewFamilyMember] = useState({ name: '', relationship: '' });
+    const [newFamilyMember, setNewFamilyMember] = useState({
+        firstName: '', middleName: '', lastName: '', phone: '', email: '', relationship: ''
+    });
     const [poaDetails, setPoaDetails] = useState({
-        name: '', relationship: '', phone: '', expiry: '', type: ''
+        name: '', relationship: '', phone: '', email:'', expiry: '', type: ''
     });
     const [billingDetails, setBillingDetails] = useState({
         fullName: '', relationship: '', email: '', phone: '', address: ''
@@ -22,7 +24,7 @@ const ResponsiblePartyPop = () => {
         method: '', time: '', frequency: '', instructions: ''
     });
     const [emergencyContacts, setEmergencyContacts] = useState([
-        { fullName: '', relationship: '', phone: '', alternatePhone: '' }
+        { fullName: '', relationship: '', phone: '', alternatePhone: '',street:'',city:'',state:'',zip:'' }
     ]);
 
     const handleAddRespParty = () => {
@@ -52,19 +54,22 @@ const ResponsiblePartyPop = () => {
         });
     };
 
+    const handleFamilyMemberChange = (key, val) => {
+        setNewFamilyMember(prev => ({ ...prev, [key]: val }));
+    };
+
     const handleAddFamilyMember = () => {
-        if (newFamilyMember.name && newFamilyMember.relationship) {
+        const { firstName, lastName, relationship } = newFamilyMember;
+        if (firstName && lastName && relationship) {
             setFamilyMembers([...familyMembers, newFamilyMember]);
-            setNewFamilyMember({ name: '', relationship: '' });
+            setNewFamilyMember({
+                firstName: '', middleName: '', lastName: '', phone: '', email: '', relationship: ''
+            });
         }
     };
 
     const handleRemoveFamilyMember = (index) => {
         setFamilyMembers(familyMembers.filter((_, i) => i !== index));
-    };
-
-    const handleFamilyMemberChange = (key, val) => {
-        setNewFamilyMember(prev => ({ ...prev, [key]: val }));
     };
 
     const handleChange = (setter) => (key, val) => {
@@ -92,6 +97,7 @@ const ResponsiblePartyPop = () => {
         { name: 'name', label: 'POA Name', type: 'text', required: true },
         { name: 'relationship', label: 'Relationship', type: 'text' },
         { name: 'phone', label: 'Phone Number', type: 'tel' },
+        { name: 'email', label: 'Email', type: 'email' },
         { name: 'expiry', label: 'Document Expiry Date', type: 'date' },
         { name: 'type', label: 'POA Type', type: 'select', options: poaTypes }
     ];
@@ -149,74 +155,53 @@ const ResponsiblePartyPop = () => {
 
     return (
         <div className="space-y-8 p-4">
-            {/* Responsible Party Section */}
-            {clientData.respParty.map((party, i) => (
-                <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
-                    {['firstName', 'middleName', 'lastName', 'nickName', 'phone'].map(field => (
-                        <FormInput
-                            key={field}
-                            label={field.replace(/([A-Z])/g, ' $1')}
-                            name={field}
-                            value={party[field]}
-                            onChange={e => handleRespPartyChange(i, field, e.target.value)}
-                            required={field !== 'middleName' && field !== 'nickName'}
-                        />
-                    ))}
-                    <FormInput
-                        label="Communication Preference"
-                        name="communicationPreference"
-                        value={party.communicationPreference}
-                        onChange={e => handleRespPartyChange(i, 'communicationPreference', e.target.value)}
-                    />
-                    {i > 0 && (
-                        <button
-                            onClick={() => handleRemoveRespParty(i)}
-                            className="text-red-500 text-sm absolute top-2 right-2"
-                        >
-                            <Delete />
-                        </button>
-                    )}
-                </div>
-            ))}
-            <button
-                type="button"
-                onClick={handleAddRespParty}
-                className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
-            >
-                + Add Responsible Party
-            </button>
 
             {/* Family Members */}
-            <section>
-                <h3 className="text-lg font-semibold text-gray-700">Family Members & Guardians</h3>
-                <div className="flex flex-row justify-between items-center mb-3">
-                    <div className="flex flex-row gap-5">
-                        <FormInput
-                            label="Family Member Name"
-                            value={newFamilyMember.name}
-                            onChange={(e) => handleFamilyMemberChange('name', e.target.value)}
-                        />
-                        <MuiSelectInput
-                            label="Relationship"
-                            value={newFamilyMember.relationship}
-                            options={familyRelationships}
-                            onChange={(name, value) => handleFamilyMemberChange('relationship', value)}
-                        />
-                    </div>
-                    <button
-                        type="button"
-                        className="p-3 mt-5 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
-                        onClick={handleAddFamilyMember}
-                    >
-                        + Add
-                    </button>
+            <section className='border border-gray-300 p-3 rounded'>
+                <h3 className="text-[16px] font-semibold text-gray-700">Family Members & Guardians</h3>
+                <div className="grid grid-cols-1 rounded  md:grid-cols-3 gap-4 mb-3">
+                    <FormInput
+                        label="First Name"
+                        value={newFamilyMember.firstName}
+                        onChange={(e) => handleFamilyMemberChange('firstName', e.target.value)}/>
+                    <FormInput
+                        label="Middle Name"
+                        value={newFamilyMember.middleName}
+                        onChange={(e) => handleFamilyMemberChange('middleName', e.target.value)}/>
+                    <FormInput
+                        label="Last Name"
+                        value={newFamilyMember.lastName}
+                        onChange={(e) => handleFamilyMemberChange('lastName', e.target.value)}/>
+                    <MuiSelectInput
+                        label="Relationship"
+                        value={newFamilyMember.relationship}
+                        options={familyRelationships}
+                        onChange={(name, value) => handleFamilyMemberChange('relationship', value)}/>
+                    <FormInput
+                        label="Phone"
+                        type="tel"
+                        value={newFamilyMember.phone}
+                        onChange={(e) => handleFamilyMemberChange('phone', e.target.value)}/>
+                    <FormInput
+                        label="Email"
+                        type="email"
+                        value={newFamilyMember.email}
+                        onChange={(e) => handleFamilyMemberChange('email', e.target.value)}/>
                 </div>
-                <div className="space-y-3">
+                <button
+                    type="button"
+                    className="p-3 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
+                    onClick={handleAddFamilyMember}>
+                    + Add
+                </button>
+                <div className="space-y-3 mt-4">
                     {familyMembers.map((member, idx) => (
-                        <div key={idx} className="flex justify-between items-center p-2 border border-gray-400 rounded">
-                            <div>
-                                <div className="font-semibold text-sm">{member.name}</div>
-                                <div className="text-xs text-gray-500">{member.relationship}</div>
+                        <div key={idx} className="flex justify-between items-start p-2 border border-gray-400 rounded">
+                            <div className="text-sm space-y-1">
+                                <div className="font-semibold">{member.firstName} {member.middleName} {member.lastName}</div>
+                                <div className="text-gray-500">{member.relationship}</div>
+                                {member.phone && <div>📞 {member.phone}</div>}
+                                {member.email && <div>✉️ {member.email}</div>}
                             </div>
                             <button onClick={() => handleRemoveFamilyMember(idx)} className="text-red-500">
                                 <Delete fontSize="small" />
@@ -227,19 +212,24 @@ const ResponsiblePartyPop = () => {
             </section>
 
             {/* Power of Attorney Details */}
-            <section>
-                <h3 className="text-lg font-semibold text-gray-700">Power of Attorney Details</h3>
+            <section className='border border-gray-300 p-3 rounded'>
+                <h3 className="text-[16px] font-semibold text-gray-700">Power of Attorney Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(poaFields, poaDetails, setPoaDetails)}
                 </div>
             </section>
 
             {/* Billing Contact */}
-            <section>
+            <section className='border border-gray-300 p-3 rounded'>
                 <h3 className="text-lg font-semibold text-gray-700">Billing Contact</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(billingFields, billingDetails, setBillingDetails)}
                 </div>
+                {/* Communication Preferences */}
+                <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-300 mt-3">
+                    <legend className="text-[14px] font-semibold text-gray-700">Preferred Communication Mode</legend>
+                        {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
+                </fieldset>
             </section>
 
             {/* Emergency Contact */}
@@ -268,31 +258,32 @@ const ResponsiblePartyPop = () => {
                                 label="Full Name"
                                 value={contact.fullName}
                                 onChange={(e) => handleEmergencyContactChange(index, 'fullName', e.target.value)}
-                                required
-                            />
+                                required/>
                             <FormInput
                                 label="Relationship"
                                 value={contact.relationship}
                                 onChange={(e) => handleEmergencyContactChange(index, 'relationship', e.target.value)}
-                                required
-                            />
+                                required/>
                             <FormInput
                                 label="Phone Number"
                                 type="tel"
                                 value={contact.phone}
                                 onChange={(e) => handleEmergencyContactChange(index, 'phone', e.target.value)}
-                                required
-                            />
+                                required/>
                             <FormInput
                                 label="Alternate Phone"
                                 type="tel"
                                 value={contact.alternatePhone}
-                                onChange={(e) => handleEmergencyContactChange(index, 'alternatePhone', e.target.value)}
-                            />
+                                onChange={(e) => handleEmergencyContactChange(index, 'alternatePhone', e.target.value)}/>
                         </div>
+                        {/* Communication Preferences */}
+                        <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-300 mt-3">
+                            <legend className="text-[14px] font-semibold text-gray-700">Preferred Communication Mode</legend>
+                                {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
+                        </fieldset>
+
                     </div>
                 ))}
-
                 <button
                     type="button"
                     className="text-blue-600 hover:text-blue-800 text-xs mt-2"
@@ -301,13 +292,6 @@ const ResponsiblePartyPop = () => {
                 </button>
             </section>
 
-            {/* Communication Preferences */}
-            <section>
-                <h3 className="text-lg font-semibold text-gray-700">Preferred Communication Mode</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
-                </div>
-            </section>
 
         </div>
     );
