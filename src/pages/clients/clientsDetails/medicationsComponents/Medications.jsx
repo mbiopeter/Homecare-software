@@ -4,6 +4,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ClearIcon from '@mui/icons-material/Clear';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import AddIcon from '@mui/icons-material/Add';
+
 const prescriptions = [
     {
         name: "MINLARO 2.3 MG CAPSULE",
@@ -436,6 +438,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
     const sortOptions = ['Medication name','Date Filed', 'Date Discontinued','Generic Name', 'Instructions','Source'];
 
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
+    const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
     const [details, setDetails] = useState({});
     const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
     const[activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
@@ -443,6 +446,9 @@ export const Medications = ({setCurrentMedicationPage}) => {
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
         setShowMedicalDetails(true);
+    }
+    const handleShowAddMedicalDetails = () => {
+        setShowAddMedicalDetails(true);
     }
     return (
         <div className="flex flex-col gap-3 shadow-lg p-5">
@@ -512,11 +518,15 @@ export const Medications = ({setCurrentMedicationPage}) => {
                     <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
-                    <button className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+                    <button className='bg-blue-900 rounded-[2px] cursor-pointer cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
                 </div>
                 ))}
             </div>
+            <div onClick={handleShowAddMedicalDetails} className='absolute cursor-pointer bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full bg-[#f79d00]'>
+                <AddIcon className='text-white'/>
+            </div>
             <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details}/>
+            <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} />
         </div>
     )
 }
@@ -731,6 +741,20 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
                 </div>
                 <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
 
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) => {
+
+    return (
+        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAddMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showAddMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowAddMedicalDetails(false)} />
+                    <h6 className='text-white text-nowrap'>Other Medications</h6>
                 </div>
             </div>
         </div>
