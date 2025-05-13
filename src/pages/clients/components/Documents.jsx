@@ -20,9 +20,10 @@ const Documents = () => {
     };
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
             {documents.map((doc, i) => (
-                <div key={i} className="border border-gray-300 p-4 rounded relative">
+                <fieldset key={i} className="border border-gray-300 p-4 rounded relative">
+                    <legend className="text-sm font-semibold text-gray-700 px-1">Document {i+1}</legend>
                     <FormInput
                         label="Document Title"
                         name={`documentTitle-${i}`}
@@ -41,7 +42,7 @@ const Documents = () => {
                         className="text-red-500 text-sm absolute top-2 right-2">
                         <Delete />
                     </button>
-                </div>
+                </fieldset>
             ))}
             <button
                 onClick={handleAddDocument}

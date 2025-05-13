@@ -25,7 +25,8 @@ export const VitalCard = () => {
     };
 
     return (
-        <div className="grid grid-cols-2 gap-4">
+        <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
+            <legend className="text-sm font-semibold text-gray-700 px-1">Current Vitals</legend>
             {vitalFields.map((field, index) => (
                 <FormInput
                     key={index}
@@ -37,6 +38,6 @@ export const VitalCard = () => {
                     required={field.required}
                 />
             ))}
-        </div>
+        </fieldset>
     );
 };

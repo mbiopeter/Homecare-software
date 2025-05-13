@@ -820,14 +820,22 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                         </div>
                     </div>
 
-                    <div className='grid grid-cols-2 gap-2'>
+                    <div className='grid  grid-cols-2 gap-2'>
                         <div className='flex flex-col gap-1 p-3'>
                             <span className='text-[12px] text-gray-700'>Frequency<span className='text-red-700'>*</span></span>
-                            <input type="text" value={frequency} onChange={(e) => setFrequency(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className='border text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'>
+                                <option value="" selected></option>
+                                <option value="tablet">QD(Once daily)</option>
+                                <option value="capsule">BID(Twice daily)</option>
+                                <option value="syrup">TID(Thrice daily)</option>
+                                <option value="injection">QID(Four times daily)</option>
+                                <option value="injection">PRN(Take when needed)</option>
+                            </select>
+
                         </div>
                         <div className='flex flex-col gap-1 p-3'>
                             <span className='text-[12px] text-gray-700'>Time<span className='text-red-700'>*</span></span>
-                            <input type="text" value={time} onChange={(e) => setTime(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
                         </div>
                     </div>
 

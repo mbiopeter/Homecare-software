@@ -104,9 +104,9 @@ const HealthHistory = () => {
                 <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
                 <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1 '></textarea>
             </div>
-            <span className='text-sm  capitalize text-gray-700 border-gray-400 pt-4'>Past Medical history</span>
             {treatmentHistory.map((entry, i) => (
-                <div className=' border border-gray-300 rounded '>
+                <fieldset className=' border border-gray-300 rounded '>
+                    <legend className="text-sm font-semibold ml-5 text-gray-700 px-1">Past Medical history</legend>
                     <div className="relative  p-4 grid grid-cols-2 gap-2">
                         {i !== 0 &&<button onClick={() => handleRemoveTreatment(i)} className="text-red-500  text-sm absolute top-2 right-2">
                             <Delete />
@@ -118,7 +118,7 @@ const HealthHistory = () => {
                         <FormInput label="Description" name="description" value={entry.description} onChange={e => handleTreatmentChange(i, 'description', e.target.value)} />
                         
                     </div>
-                </div>
+                </fieldset>
             ))}
             <button onClick={handleAddTreatment} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Health History</button>
             <div onClick={() => setExpandEarly(!expandEarly)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
@@ -229,8 +229,8 @@ const HealthHistory = () => {
                     </div>
                 ))}
             </div>
-            <div className='border flex flex-col gap-2 border-gray-400 rounded p-2'>
-                <span className='text-sm font-bold -p-l-1 capitalize text-gray-700 border-gray-400'>Personal and Phychological History</span>
+            <fieldset className='border flex flex-col gap-2 border-gray-400 rounded p-2'>
+                <legend className="text-sm font-semibold ml-5 text-gray-700 px-1">Personal and Phychological History</legend>
                 <FormInput label="Family/ Social Relationships (significant others)" />
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal and Phychological History</span>
                 <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
@@ -542,7 +542,7 @@ const HealthHistory = () => {
                 </div>
                 <FormInput label="Comment" name="comment"  /><br />
 
-            </div>
+            </fieldset>
         </div>
     );
 };

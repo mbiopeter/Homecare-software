@@ -157,8 +157,8 @@ const ResponsiblePartyPop = () => {
         <div className="space-y-8 p-4">
 
             {/* Family Members */}
-            <section className='border border-gray-300 p-3 rounded'>
-                <h3 className="text-[16px] font-semibold text-gray-700">Family Members & Guardians</h3>
+            <fieldset className='border border-gray-300 p-3 rounded'>
+                <legend className="text-sm font-semibold text-gray-700 px-1">Family Members & Guardians</legend>
                 <div className="grid grid-cols-1 rounded  md:grid-cols-3 gap-4 mb-3">
                     <FormInput
                         label="First Name"
@@ -209,11 +209,11 @@ const ResponsiblePartyPop = () => {
                         </div>
                     ))}
                 </div>
-            </section>
+            </fieldset>
 
             {/* Power of Attorney Details */}
-            <section className='border border-gray-300 p-3 rounded'>
-                <h3 className="text-[16px] font-semibold text-gray-700">Power of Attorney Details</h3>
+            <fieldset className='border border-gray-300 p-3 rounded'>
+                <legend className="text-sm font-semibold text-gray-700 px-1">Power of Attorney Details</legend>
                 <div className='flex flex-row gap-4 py-4'>
                     <input type="checkbox" />
                     <span className='text-[14px] text-gray-700 font-bold'>Same as client</span>
@@ -222,11 +222,11 @@ const ResponsiblePartyPop = () => {
                     {renderFields(poaFields, poaDetails, setPoaDetails)}
                     
                 </div>
-            </section>
+            </fieldset>
 
             {/* Billing Contact */}
-            <section className='border border-gray-300 p-3 rounded'>
-                <h3 className="text-lg font-semibold text-gray-700">Billing Contact</h3>
+            <fieldset className='border border-gray-300 p-3 rounded'>
+                <legend className="text-sm font-semibold text-gray-700 px-1">Billing Contact</legend>
                 <div className='flex flex-row gap-4 py-4'>
                     <input type="checkbox" />
                     <span className='text-[14px] text-gray-700 font-bold'>Same as client</span>
@@ -239,20 +239,20 @@ const ResponsiblePartyPop = () => {
                     <legend className="text-[14px] font-semibold text-gray-700">Preferred Communication Mode</legend>
                         {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
                 </fieldset>
-            </section>
+            </fieldset>
 
             {/* Emergency Contact */}
-            <section>
-                <h3 className="text-lg font-semibold text-gray-700">Emergency Contact Information</h3>
+            <fieldset>
+                <legend className="text-sm font-semibold text-gray-700 px-1">Emergency Contact Information</legend>
                 <div className="bg-red-50 border-l-4 border-red-500 p-3 mb-3 text-xs text-red-700">
                     Please provide at least one emergency contact. This information is crucial for emergency situations.
                 </div>
                 {emergencyContacts.map((contact, index) => (
-                    <div key={index} className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50 relative">
-                        <div className="flex justify-between items-center mb-2">
-                            <h4 className="font-medium text-gray-800 text-sm">
-                                {index === 0 ? 'Primary Emergency Contact' : `Secondary Emergency Contact ${index}`}
-                            </h4>
+                    <fieldset key={index} className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50 relative">
+                        <legend className="text-sm font-semibold text-gray-700 px-1">
+                            {index === 0 ? 'Primary Emergency Contact' : `Secondary Emergency Contact ${index}`}
+                        </legend>
+                        <div className="flex justify-end items-center mb-2">
                             {index > 0 && (
                                 <button
                                     type="button"
@@ -291,7 +291,7 @@ const ResponsiblePartyPop = () => {
                                 {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
                         </fieldset>
 
-                    </div>
+                    </fieldset>
                 ))}
                 <button
                     type="button"
@@ -299,7 +299,7 @@ const ResponsiblePartyPop = () => {
                     onClick={handleAddEmergencyContact}>
                     + Add Secondary Contact
                 </button>
-            </section>
+            </fieldset>
 
 
         </div>

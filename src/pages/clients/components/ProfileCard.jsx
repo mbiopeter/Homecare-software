@@ -115,8 +115,8 @@ const profileFields = [
             {/* Clock In Care Info */}
             <div className="col-span-2">
                 <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Clock In Care Info</legend>
-                {renderFields(['admin', 'status', 'exeStatus', 'location', 'class'])}
+                    <legend className="text-sm font-semibold text-gray-700 px-1">ClockInCare Information</legend>
+                    {renderFields(['admin', 'status', 'exeStatus', 'location', 'class'])}
                 </fieldset>
             </div>
         </div>

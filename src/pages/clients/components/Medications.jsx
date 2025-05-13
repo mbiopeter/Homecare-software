@@ -26,7 +26,8 @@ const Medications = () => {
     return (
         <div className="flex flex-col gap-4">
             {medications.map((med, i) => (
-                <div key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
+                <fieldset key={i} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-2">
+                    <legend className="text-sm font-semibold text-gray-700 px-1">Medical History</legend>
                     <FormInput label="Generic Name" name="genericName" value={med.genericName} onChange={e => handleMedicationChange(i, 'genericName', e.target.value)} />
                     <FormInput label="Dosage" name="dosage" value={med.dosage} onChange={e => handleMedicationChange(i, 'dosage', e.target.value)} required />
                     <FormInput label="Schedule" name="schedule" value={med.schedule} onChange={e => handleMedicationChange(i, 'schedule', e.target.value)} />
@@ -39,7 +40,7 @@ const Medications = () => {
                     {i !== 0 &&<button onClick={() => handleRemoveMedication(i)} className="text-red-500 text-sm absolute top-2 right-2">
                         <Delete />
                     </button>}
-                </div>
+                </fieldset>
             ))}
             <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">+ Add Medication</button>
         </div>
