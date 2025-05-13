@@ -105,7 +105,7 @@ const AllClients = () => {
                     <div className={`fixed inset-0 flex items-center justify-end z-[9999]`}>
                         {/* Changed to a transparent background with blur and brightness for dimming */}
                         <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseNewClientCard}></div>
-                        <div className={`transition-all duration-300 relative bg-white rounded-sm shadow-lg w-1/2 h-full max-h-full overflow-y-auto z-[10000]`}>
+                        <div className={`transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]`}>
                             <NewClientCardPop 
                                 onClose={handleCloseNewClientCard} 
                                 onSave={handleSaveNewClient} 

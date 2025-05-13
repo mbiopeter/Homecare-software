@@ -214,14 +214,23 @@ const ResponsiblePartyPop = () => {
             {/* Power of Attorney Details */}
             <section className='border border-gray-300 p-3 rounded'>
                 <h3 className="text-[16px] font-semibold text-gray-700">Power of Attorney Details</h3>
+                <div className='flex flex-row gap-4 py-4'>
+                    <input type="checkbox" />
+                    <span className='text-[14px] text-gray-700 font-bold'>Same as client</span>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(poaFields, poaDetails, setPoaDetails)}
+                    
                 </div>
             </section>
 
             {/* Billing Contact */}
             <section className='border border-gray-300 p-3 rounded'>
                 <h3 className="text-lg font-semibold text-gray-700">Billing Contact</h3>
+                <div className='flex flex-row gap-4 py-4'>
+                    <input type="checkbox" />
+                    <span className='text-[14px] text-gray-700 font-bold'>Same as client</span>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(billingFields, billingDetails, setBillingDetails)}
                 </div>
