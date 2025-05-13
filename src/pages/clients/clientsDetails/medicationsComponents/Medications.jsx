@@ -8,289 +8,238 @@ import AddIcon from '@mui/icons-material/Add';
 import dayjs from 'dayjs';
 
 const prescriptions = [
-    {
-        name: "MINLARO 2.3 MG CAPSULE",
-        dateFilled: "Jan 2025 12AM",
-        genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
-        instructions: "Take one pill only",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "PharmaNet Database",
-        artical: "Dimenhydrinate",
-        route: "Oral",
-        articaldesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness."
-    },
-    {
-        name: "DEXAMETHASONE 4 MG TABLET",
-        dateFilled: "Feb 2025 8AM",
-        genericName: "DEXAMETHASONE",
-        instructions: "Take two tablets daily",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Epic Hospital Records",
-        artical: "Betamethasone",
-        route: "Buccal",
-        articaldesc: "A corticosteroid used to relieve inflammation and suppress the immune system."
-    },
-    {
-        name: "REVLIMID 10 MG CAPSULE",
-        dateFilled: "Mar 2025 9AM",
-        genericName: "LENALIDOMIDE",
-        instructions: "Take with water in morning",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "MediTrust",
-        artical: "Thalidomide",
-        route: "Oral",
-        articaldesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders."
-    },
-    {
-        name: "ZOMETA 4 MG INJECTION",
-        dateFilled: "Apr 2025 10AM",
-        genericName: "ZOLEDRONIC ACID",
-        instructions: "Administer via IV monthly",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Hospital Pharmacy System",
-        artical: "Pamidronate",
-        route: "Intravenous",
-        articaldesc: "Used to treat high blood calcium levels and bone complications in cancer."
-    },
-    {
-        name: "PREDNISONE 5 MG TABLET",
-        dateFilled: "May 2025 11AM",
-        genericName: "PREDNISONE",
-        instructions: "Take after food",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "eHealth Integration DB",
-        artical: "Hydrocortisone",
-        route: "Sublingual",
-        articaldesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects."
-    },
-    {
-        name: "NEUPOGEN 300 MCG INJECTION",
-        dateFilled: "Jun 2025 12PM",
-        genericName: "FILGRASTIM",
-        instructions: "Inject subcutaneously",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Oncology Dispensing System",
-        artical: "Pegfilgrastim",
-        route: "Subcutaneous",
-        articaldesc: "Stimulates bone marrow to produce more neutrophils to fight infection."
-    },
-    {
-        name: "COUMADIN 2 MG TABLET",
-        dateFilled: "Jul 2025 6PM",
-        genericName: "WARFARIN",
-        instructions: "Avoid leafy greens",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Provincial Drug DB",
-        artical: "Vitamin K",
-        route: "Oral",
-        articaldesc: "Anticoagulant that prevents blood clots by inhibiting vitamin K–dependent clotting factors."
-    },
-    {
-        name: "XARELTO 10 MG TABLET",
-        dateFilled: "Aug 2025 4PM",
-        genericName: "RIVAROXABAN",
-        instructions: "Take once a day",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "RxConnect",
-        artical: "Apixaban",
-        route: "Rectal",
-        articaldesc: "A direct factor Xa inhibitor used for preventing blood clots and strokes."
-    },
-    {
-        name: "ASPIRIN 81 MG TABLET",
-        dateFilled: "Sep 2025 7AM",
-        genericName: "ACETYLSALICYLIC ACID",
-        instructions: "Take with water",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "MedDispense Kiosk",
-        artical: "Clopidogrel",
-        route: "Oral",
-        articaldesc: "Low-dose aspirin used for cardiovascular protection and blood thinning."
-    },
-    {
-        name: "ZITHROMAX 250 MG TABLET",
-        dateFilled: "Oct 2025 3PM",
-        genericName: "AZITHROMYCIN",
-        instructions: "Take for 5 days",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "CareBridge System",
-        artical: "Erythromycin",
-        route: "Nasal",
-        articaldesc: "Macrolide antibiotic used to treat bacterial infections like bronchitis or pneumonia."
-    },
-    {
-        name: "VANCOCIN 125 MG CAPSULE",
-        dateFilled: "Nov 2025 5PM",
-        genericName: "VANCOMYCIN",
-        instructions: "Take 4 times daily",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "ClinicalRx View",
-        artical: "Metronidazole",
-        route: "Oral",
-        articaldesc: "Antibiotic used for treating Clostridioides difficile–associated diarrhea."
-    },
-    {
-        name: "FLAGYL 500 MG TABLET",
-        dateFilled: "Dec 2025 6AM",
-        genericName: "METRONIDAZOLE",
-        instructions: "No alcohol while taking",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "IntraClinic Records",
-        artical: "Tinidazole",
-        route: "Topical",
-        articaldesc: "Antibiotic effective against anaerobic bacteria and certain parasites."
-    }
+{
+    name: "MINLARO 2.3 MG CAPSULE",
+    dateFilled: "Jan 2025 12AM",
+    genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
+    instructions: "Take one pill only",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "PharmaNet Database",
+    article: "Dimenhydrinate",
+    route: "Oral",
+    articleDesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness.",
+    pharmacy: "Goodlife Pharmacy",
+    phoneNumber: "+254 735 703 777"
+},
+{
+    name: "DEXAMETHASONE 4 MG TABLET",
+    dateFilled: "Feb 2025 8AM",
+    genericName: "DEXAMETHASONE",
+    instructions: "Take two tablets daily",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Epic Hospital Records",
+    article: "Betamethasone",
+    route: "Buccal",
+    articleDesc: "A corticosteroid used to relieve inflammation and suppress the immune system.",
+    pharmacy: "Portal Pharmacy",
+    phoneNumber: "+254 740 637 700"
+},
+{
+    name: "REVLIMID 10 MG CAPSULE",
+    dateFilled: "Mar 2025 9AM",
+    genericName: "LENALIDOMIDE",
+    instructions: "Take with water in morning",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "MediTrust",
+    article: "Thalidomide",
+    route: "Oral",
+    articleDesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders.",
+    pharmacy: "KAM Pharmacy",
+    phoneNumber: "+254 716 615 622"
+},
+{
+    name: "ZOMETA 4 MG INJECTION",
+    dateFilled: "Apr 2025 10AM",
+    genericName: "ZOLEDRONIC ACID",
+    instructions: "Administer via IV monthly",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Hospital Pharmacy System",
+    article: "Pamidronate",
+    route: "Intravenous",
+    articleDesc: "Used to treat high blood calcium levels and bone complications in cancer.",
+    pharmacy: "Thomson & Thomson Pharmacy",
+    phoneNumber: "+254 707 738 162"
+},
+{
+    name: "PREDNISONE 5 MG TABLET",
+    dateFilled: "May 2025 11AM",
+    genericName: "PREDNISONE",
+    instructions: "Take after food",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "eHealth Integration DB",
+    article: "Hydrocortisone",
+    route: "Sublingual",
+    articleDesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects.",
+    pharmacy: "ABC Pharmacy",
+    phoneNumber: "+254 702 423 669"
+},
+{
+    name: "NEUPOGEN 300 MCG INJECTION",
+    dateFilled: "Jun 2025 12PM",
+    genericName: "FILGRASTIM",
+    instructions: "Inject subcutaneously",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Oncology Dispensing System",
+    article: "Pegfilgrastim",
+    route: "Subcutaneous",
+    articleDesc: "Stimulates bone marrow to produce more neutrophils to fight infection.",
+    pharmacy: "Garnet Pharmacy",
+    phoneNumber: "+254 720 000 000" // Placeholder number
+},
+{
+    name: "COUMADIN 2 MG TABLET",
+    dateFilled: "Jul 2025 6PM",
+    genericName: "WARFARIN",
+    instructions: "Avoid leafy greens",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Provincial Drug DB",
+    article: "Vitamin K",
+    route: "Oral",
+    articleDesc: "Anticoagulant that prevents blood clots by inhibiting vitamin K–dependent clotting factors.",
+    pharmacy: "Haltons Pharmacy",
+    phoneNumber: "+254 731 994 482"
+},
+{
+    name: "XARELTO 10 MG TABLET",
+    dateFilled: "Aug 2025 4PM",
+    genericName: "RIVAROXABAN",
+    instructions: "Take once a day",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "RxConnect",
+    article: "Apixaban",
+    route: "Rectal",
+    articleDesc: "A direct factor Xa inhibitor used for preventing blood clots and strokes.",
+    pharmacy: "Virdi Pharmacy",
+    phoneNumber: "+254 723 773 691"
+},
+{
+    name: "ASPIRIN 81 MG TABLET",
+    dateFilled: "Sep 2025 7AM",
+    genericName: "ACETYLSALICYLIC ACID",
+    instructions: "Take with water",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "MedDispense Kiosk",
+    article: "Clopidogrel",
+    route: "Oral",
+    articleDesc: "Low-dose aspirin used for cardiovascular protection and blood thinning.",
+    pharmacy: "Delivery Pharmacy Kenya",
+    phoneNumber: "+254 714 756 105"
+},
+{
+    name: "ZITHROMAX 250 MG TABLET",
+    dateFilled: "Oct 2025 3PM",
+    genericName: "AZITHROMYCIN",
+    instructions: "Take for 5 days",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "CareBridge System",
+    article: "Erythromycin",
+    route: "Nasal",
+    articleDesc: "Macrolide antibiotic used to treat bacterial infections like bronchitis or pneumonia.",
+    pharmacy: "Ava Pharmacy",
+    phoneNumber: "+254 715 737 330"
+},
+{
+    name: "VANCOCIN 125 MG CAPSULE",
+    dateFilled: "Nov 2025 5PM",
+    genericName: "VANCOMYCIN",
+    instructions: "Take 4 times daily",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "ClinicalRx View",
+    article: "Metronidazole",
+    route: "Oral",
+    articleDesc: "Antibiotic used for treating Clostridioides difficile–associated diarrhea.",
+    pharmacy: "Goodlife Pharmacy",
+    phoneNumber: "+254 735 703 777"
+},
+{
+    name: "FLAGYL 500 MG TABLET",
+    dateFilled: "Dec 2025 6AM",
+    genericName: "METRONIDAZOLE",
+    instructions: "No alcohol while taking",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "IntraClinic Records",
+    article: "Tinidazole",
+    route: "Topical",
+    articleDesc: "Antibiotic effective against anaerobic bacteria and certain parasites.",
+    pharmacy: "Portal Pharmacy",
+    phoneNumber: "+254 740 637 700"
+}
 ];
 
 const otherMedications = [
-    {
-        name: "MINLARO 2.3 MG CAPSULE",
-        dateFilled: "Jan 2025 12AM",
-        genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
-        instructions: "Take one pill only",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "PharmaNet Database",
-        artical: "Dimenhydrinate",
-        route: "Oral",
-        articaldesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness.",
-        discountinued:false,
-    },
-    {
-        name: "DEXAMETHASONE 4 MG TABLET",
-        dateFilled: "Feb 2025 8AM",
-        genericName: "DEXAMETHASONE",
-        instructions: "Take two tablets daily",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Epic Hospital Records",
-        artical: "Betamethasone",
-        route: "Buccal",
-        articaldesc: "A corticosteroid used to relieve inflammation and suppress the immune system.",
-        discountinued:false,
-    },
-    {
-        name: "REVLIMID 10 MG CAPSULE",
-        dateFilled: "Mar 2025 9AM",
-        genericName: "LENALIDOMIDE",
-        instructions: "Take with water in morning",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "MediTrust",
-        artical: "Thalidomide",
-        route: "Oral",
-        articaldesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders.",
-        discountinued:true,
-        dateDiscontinued: "Dec 2025 6AM",
-    },
-    {
-        name: "ZOMETA 4 MG INJECTION",
-        dateFilled: "Apr 2025 10AM",
-        genericName: "ZOLEDRONIC ACID",
-        instructions: "Administer via IV monthly",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Hospital Pharmacy System",
-        artical: "Pamidronate",
-        route: "Intravenous",
-        articaldesc: "Used to treat high blood calcium levels and bone complications in cancer.",
-        discountinued:false,
-    },
-    {
-        name: "PREDNISONE 5 MG TABLET",
-        dateFilled: "May 2025 11AM",
-        genericName: "PREDNISONE",
-        instructions: "Take after food",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "eHealth Integration DB",
-        artical: "Hydrocortisone",
-        route: "Sublingual",
-        articaldesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects.",
-        discountinued:true,
-        dateDiscontinued: "Dec 2025 6AM",
-    },
-    {
-        name: "NEUPOGEN 300 MCG INJECTION",
-        dateFilled: "Jun 2025 12PM",
-        genericName: "FILGRASTIM",
-        instructions: "Inject subcutaneously",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Oncology Dispensing System",
-        artical: "Pegfilgrastim",
-        route: "Subcutaneous",
-        articaldesc: "Stimulates bone marrow to produce more neutrophils to fight infection.",
-        discountinued:true,
-        dateDiscontinued: "Dec 2025 6AM",
-    },
-    {
-        name: "COUMADIN 2 MG TABLET",
-        dateFilled: "Jul 2025 6PM",
-        genericName: "WARFARIN",
-        instructions: "Avoid leafy greens",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "Provincial Drug DB",
-        artical: "Vitamin K",
-        route: "Oral",
-        articaldesc: "Anticoagulant that prevents blood clots by inhibiting vitamin K–dependent clotting factors.",
-        discountinued:false,
-    },
-    {
-        name: "XARELTO 10 MG TABLET",
-        dateFilled: "Aug 2025 4PM",
-        genericName: "RIVAROXABAN",
-        instructions: "Take once a day",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "RxConnect",
-        artical: "Apixaban",
-        route: "Rectal",
-        articaldesc: "A direct factor Xa inhibitor used for preventing blood clots and strokes.",
-        discountinued:false,
-    },
-    {
-        name: "ASPIRIN 81 MG TABLET",
-        dateFilled: "Sep 2025 7AM",
-        genericName: "ACETYLSALICYLIC ACID",
-        instructions: "Take with water",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "MedDispense Kiosk",
-        artical: "Clopidogrel",
-        route: "Oral",
-        articaldesc: "Low-dose aspirin used for cardiovascular protection and blood thinning.",
-        discountinued:false,
-    },
-    {
-        name: "ZITHROMAX 250 MG TABLET",
-        dateFilled: "Oct 2025 3PM",
-        genericName: "AZITHROMYCIN",
-        instructions: "Take for 5 days",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "CareBridge System",
-        artical: "Erythromycin",
-        route: "Nasal",
-        articaldesc: "Macrolide antibiotic used to treat bacterial infections like bronchitis or pneumonia.",
-        discountinued:false,
-    },
-    {
-        name: "VANCOCIN 125 MG CAPSULE",
-        dateFilled: "Nov 2025 5PM",
-        genericName: "VANCOMYCIN",
-        instructions: "Take 4 times daily",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "ClinicalRx View",
-        artical: "Metronidazole",
-        route: "Oral",
-        articaldesc: "Antibiotic used for treating Clostridioides difficile–associated diarrhea.",
-        discountinued:true,
-        dateDiscontinued: "Dec 2025 6AM",
-    },
-    {
-        name: "FLAGYL 500 MG TABLET",
-        dateFilled: "Dec 2025 6AM",
-        genericName: "METRONIDAZOLE",
-        instructions: "No alcohol while taking",
-        source: "AHS: Net care connector -PPE",
-        secondSource: "IntraClinic Records",
-        artical: "Tinidazole",
-        route: "Topical",
-        articaldesc: "Antibiotic effective against anaerobic bacteria and certain parasites.",
-        discountinued:false,
-    }
+{
+    name: "MINLARO 2.3 MG CAPSULE",
+    dateFilled: "Jan 2025 12AM",
+    genericName: "IXAZOMIB (IXAZOMIB CTRATE)",
+    instructions: "Take one pill only",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "PharmaNet Database",
+    article: "Dimenhydrinate",
+    route: "Oral",
+    articleDesc: "Used to prevent and treat nausea, vomiting, and dizziness caused by motion sickness.",
+    discontinued: true,
+    dateDiscontinued: "MAR 2024 6AM",
+    pharmacy: "Goodlife Pharmacy",
+    phoneNumber: "+254 735 703 777"
+},
+{
+    name: "DEXAMETHASONE 4 MG TABLET",
+    dateFilled: "Feb 2025 8AM",
+    genericName: "DEXAMETHASONE",
+    instructions: "Take two tablets daily",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Epic Hospital Records",
+    article: "Betamethasone",
+    route: "Buccal",
+    articleDesc: "A corticosteroid used to relieve inflammation and suppress the immune system.",
+    discontinued: false,
+    pharmacy: "Portal Pharmacy",
+    phoneNumber: "+254 740 637 700"
+},
+{
+    name: "REVLIMID 10 MG CAPSULE",
+    dateFilled: "Mar 2025 9AM",
+    genericName: "LENALIDOMIDE",
+    instructions: "Take with water in morning",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "MediTrust",
+    article: "Thalidomide",
+    route: "Oral",
+    articleDesc: "An immunomodulatory drug used to treat multiple myeloma and other blood disorders.",
+    discontinued: true,
+    dateDiscontinued: "Dec 2025 6AM",
+    pharmacy: "KAM Pharmacy",
+    phoneNumber: "+254 716 615 622"
+},
+{
+    name: "ZOMETA 4 MG INJECTION",
+    dateFilled: "Apr 2025 10AM",
+    genericName: "ZOLEDRONIC ACID",
+    instructions: "Administer via IV monthly",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "Hospital Pharmacy System",
+    article: "Pamidronate",
+    route: "Intravenous",
+    articleDesc: "Used to treat high blood calcium levels and bone complications in cancer.",
+    discontinued: false,
+    pharmacy: "Thomson & Thomson Pharmacy",
+    phoneNumber: "+254 707 738 162"
+},
+{
+    name: "PREDNISONE 5 MG TABLET",
+    dateFilled: "May 2025 11AM",
+    genericName: "PREDNISONE",
+    instructions: "Take after food",
+    source: "AHS: Net care connector -PPE",
+    secondSource: "eHealth Integration DB",
+    article: "Hydrocortisone",
+    route: "Sublingual",
+    articleDesc: "A corticosteroid used for anti-inflammatory and immunosuppressive effects.",
+    discontinued: true,
+    dateDiscontinued: "May 2025 10AM",
+    pharmacy: "ABC Pharmacy",
+    phoneNumber: "+254 702 423 669"
+}
 ];
 export const Notifications = ({setCurrentMedicationPage}) => {
     return (
@@ -440,13 +389,21 @@ export const Medications = ({setCurrentMedicationPage}) => {
 
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
     const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
+    const [showViewRefills, setShowViewRefills] = useState(false);
     const [details, setDetails] = useState({});
+    const [refillDetails, setRefillDetails] = useState({});
     const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
     const[activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
 
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
         setShowMedicalDetails(true);
+        
+    }
+    const handleShowViewRefills = (details) => {
+        setRefillDetails(details);
+        setShowViewRefills(true);
+        
     }
     const handleShowAddMedicalDetails = () => {
         setShowAddMedicalDetails(true);
@@ -478,8 +435,8 @@ export const Medications = ({setCurrentMedicationPage}) => {
 
             <div className='grid grid-cols-3 gap-5'>
                 {prescriptions.map((item, index) => (
-                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
-                    <h6 className='font-[700] text-sm text-gay-700'>{item.name}</h6>
+                <div  onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] ${item.discontinued && 'line-through'} text-sm text-gay-700`}>{item.name}</h6>
                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
@@ -487,7 +444,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                     <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
-                    <button className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
                 </div>
                 ))}
             </div>
@@ -496,7 +453,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
                 Click on the information icon <HelpOutlineIcon  fontSize='small' className='text-gray-700'/> to find out more about each medicine
             </p>
-            <h6 className='font-[700] text-gray-700 font-[500]'>Show filter option</h6>
+            <h6 className='font-[700] text-gray-700 '>Show filter option</h6>
             <div className='flex flex-row items-center gap-3'>
                 <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
                 {sortOptions.map((item, index) => (
@@ -519,7 +476,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                     <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
                     <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
-                    <button className='bg-blue-900 rounded-[2px] cursor-pointer cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+                    <button onClick={() => handleShowViewRefills(item)}className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
                 </div>
                 ))}
             </div>
@@ -528,6 +485,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
             </div>
             <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details}/>
             <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} />
+            <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails}/>
         </div>
     )
 }
@@ -587,7 +545,7 @@ const PrintReportOptions = ({ setShowOptions, showOptions,setSelectedOption, sel
         setShowOptions(false);
     }
     return (
-        <div className={`fixed inset-0 bg-[#FFFFFF33]  z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showOptions ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        <div className={`fixed inset-0 bg-[#ffffff09]  z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showOptions ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showOptions ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
                 <div className='flex flex-col'>
                     <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
@@ -653,7 +611,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showDataType ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showDataType ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showDataType ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
                 <div className='flex flex-col'>
                     <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
@@ -697,7 +655,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) => {
 
     return (
-        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
                 <div className='flex flex-col'>
                     <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
@@ -705,10 +663,10 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
                         <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
                     </div>
                     <div className='flex flex-col gap-2 overflow-y-auto p-3'>
-                        {!details.discountinued && 
-                        <div className='w-40'>
-                            <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Discontinue</button>
-                        </div>
+                        {!details.discontinued && 
+                            <div className='w-40'>
+                                <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Discontinue</button>
+                            </div>
                         }
                         <div className=' flex flex-col'>
                             <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
@@ -803,7 +761,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#FFFFFF33] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAddMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAddMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showAddMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
                 <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
                     <ClearIcon className='text-white cursor-pointer' onClick={() => setShowAddMedicalDetails(false)} />
@@ -923,4 +881,43 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
     );
 };
 
-export default AddMedicalDetails;
+
+const ViewRefills = ({ setShowViewRefills, showViewRefills, setShowMedicalDetails,refillDetails }) => {
+    const handleCloseCard = () => {
+        setShowViewRefills(false);
+        setShowMedicalDetails(false);
+    }
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showViewRefills ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg overflow-y-auto flex justify-between flex-col transition-all ease-linear duration-300 ${showViewRefills ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
+                <div>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={handleCloseCard} />
+                        <h6 className='text-white text-nowrap'>{refillDetails.name}</h6>
+                    </div>
+                    <div className='flex flex-col gap-2 border-b border-b-gray-200 p-4'>
+                        <span className='text-[15px] font-bold text-gray-700'>Refilled on {refillDetails.dateFilled}</span>
+                        <div className='grid grid-cols-2 gap-4'>
+                            <div className='flex flex-col'>
+                                <span className='text-[12px] text-gray-500'>Pharmacy</span>
+                                <span className='text-[15px] text-gray-700'>{refillDetails.pharmacy}</span>
+                            </div>
+                            <div className='flex flex-col'>
+                                <span className='text-[12px] text-gray-500'>Phone Number</span>
+                                <span className='text-[15px] text-gray-700'>{refillDetails.phoneNumber}</span>
+                            </div>
+                            <div className='flex flex-col'>
+                                <span className='text-[12px] text-gray-500'>Source</span>
+                                <span className='text-[15px] text-gray-700'>{refillDetails.source}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
+                    <button onClick={handleCloseCard} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Cancel</button>
+                </div>
+            </div>
+        </div>
+    );
+};
