@@ -9,6 +9,7 @@ import Documents from './components/Documents';
 const NewClientCardPop = ({ onClose, onSave }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
+    const [profileData, setProfileData] = useState({});
 
     // Temporary placeholders for undefined variables
     const clientData = {}; 
@@ -25,7 +26,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
             case 'medications':
                 return <Medications />;
             case 'respParty':
-                return <ResponsiblePartyPop />;
+                return <ResponsiblePartyPop profileData={profileData}/>;
             case 'health_History':
                 return <HealthHistory />;
             case 'vital':
@@ -33,7 +34,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
             case 'document':
                 return <Documents />;
             default:
-                return <ProfileCardPop />;
+                return <ProfileCardPop setProfileData={setProfileData} />;
         }
     };
 

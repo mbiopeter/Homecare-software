@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MuiSelectInput, FormInput } from './InputFields';
 
 const profileFields = [
@@ -38,13 +38,14 @@ const profileFields = [
     { name: 'zip', label: 'ZIP Code', type: 'text', required: false },
     ];
 
-    export const ProfileCardPop = () => {
+    export const ProfileCardPop = ({setProfileData}) => {
     const [inputData, setInputData] = useState(() =>
         profileFields.reduce((acc, field) => {
         acc[field.name] = '';
         return acc;
         }, {})
     );
+    //console.log(inputData);
 
     const handleChange = (name, value) => {
         setInputData((prev) => ({
@@ -52,6 +53,10 @@ const profileFields = [
         [name]: value,
         }));
     };
+
+    useEffect(() => {
+        setProfileData(inputData);
+    },[])
 
     const renderFields = (names) =>
         profileFields

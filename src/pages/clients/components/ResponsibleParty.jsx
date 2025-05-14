@@ -8,8 +8,10 @@ const contactMethods = ['Phone Call', 'Text Message', 'Email', 'Client Portal'];
 const bestTimes = ['Morning (8am - 12pm)', 'Afternoon (12pm - 5pm)', 'Evening (5pm - 8pm)', 'Anytime'];
 const frequencies = ['Daily', 'Weekly', 'Bi-weekly', 'Monthly', 'As needed'];
 
-const ResponsiblePartyPop = () => {
-    const [clientData, setClientData] = useState({ respParty: [] });
+const ResponsiblePartyPop = ({profileData}) => {
+    //console.log(profileData);
+    const [powerOfAntonyAsClient, setPowerOfAntonyAsClient] = useState(false)
+    const [clientData, setClientData] = useState( {respParty: [] });
     const [familyMembers, setFamilyMembers] = useState([]);
     const [newFamilyMember, setNewFamilyMember] = useState({
         firstName: '', middleName: '', lastName: '', phone: '', email: '', relationship: ''
@@ -27,32 +29,6 @@ const ResponsiblePartyPop = () => {
         { fullName: '', relationship: '', phone: '', alternatePhone: '',street:'',city:'',state:'',zip:'' }
     ]);
 
-    const handleAddRespParty = () => {
-        setClientData(prev => ({
-            ...prev,
-            respParty: [
-                ...prev.respParty,
-                { firstName: '', middleName: '', lastName: '', nickName: '', phone: '', communicationPreference: '' }
-            ]
-        }));
-    };
-
-    const handleRemoveRespParty = (i) => {
-        if (i > 0) {
-            setClientData(prev => ({
-                ...prev,
-                respParty: prev.respParty.filter((_, index) => index !== i)
-            }));
-        }
-    };
-
-    const handleRespPartyChange = (i, key, val) => {
-        setClientData(prev => {
-            const updatedRespParty = [...prev.respParty];
-            updatedRespParty[i][key] = val;
-            return { ...prev, respParty: updatedRespParty };
-        });
-    };
 
     const handleFamilyMemberChange = (key, val) => {
         setNewFamilyMember(prev => ({ ...prev, [key]: val }));
@@ -117,7 +93,7 @@ const ResponsiblePartyPop = () => {
         { name: 'instructions', label: 'Special Instructions', type: 'textarea' }
     ];
 
-    const renderFields = (fields, state, setter) =>
+    const renderFields = (fields, state, setter ) =>
         fields.map(field =>
             field.type === 'select' ? (
                 <MuiSelectInput
@@ -215,7 +191,7 @@ const ResponsiblePartyPop = () => {
             <fieldset className='border border-gray-300 p-3 rounded'>
                 <legend className="text-sm font-semibold text-gray-700 px-1">Power of Attorney Details</legend>
                 <div className='flex flex-row gap-4 py-4'>
-                    <input type="checkbox" />
+                    <input type="checkbox" checked={powerOfAntonyAsClient} onChange={() => setPowerOfAntonyAsClient(!powerOfAntonyAsClient)} />
                     <span className='text-[14px] text-gray-700 font-bold'>Same as client</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
