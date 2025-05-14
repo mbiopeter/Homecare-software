@@ -3,6 +3,18 @@ import NewClientCardPop from '../NewClientCardPop';
 import RefillMedicationCardPop from '../RefillMedicationCardPop';
 import VitalCardPop from '../VitalCardPop';
 import { Medications, Notifications, PrintReports } from './medicationsComponents/Medications';
+import {
+  SettingsOverscan as SettingsOverscanIcon,
+  ExpandLess as ExpandLessIcon,
+  ExpandMore as ExpandMoreIcon,
+  HealthAndSafety as HealthAndSafetyIcon,
+  MedicalServices as MedicalServicesIcon,
+  LocalHospital as LocalHospitalIcon,
+  Female as FemaleIcon,
+  FamilyRestroom as FamilyRestroomIcon,
+  Favorite as FavoriteIcon,
+} from '@mui/icons-material';
+import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -84,7 +96,7 @@ const ClientProfile = () => {
   };
 
   const renderProfile = () => (
-    <div className="space-y-6">
+    <div className="space-y-6 p-4">
       <div className="flex flex-col sm:flex-row items-start gap-6 relative">
         <div className="bg-gray-100 h-32 w-32 rounded-full flex items-center justify-center">
           <img 
@@ -321,38 +333,113 @@ const ClientProfile = () => {
     : currentMedicationPage ===  'Notifications' ? <Notifications setCurrentMedicationPage={setCurrentMedicationPage}  /> 
     :<PrintReports setCurrentMedicationPage={setCurrentMedicationPage}  /> 
   );
+
+
+  const [expandHistory, setExpandHistory] = useState(false);
+  const [expandedTabs, setExpandedTabs] = useState({});
+  const [activeCategory, setActiveCategory] = useState('Overview')
+  const [activeSubCategory, setActiveSubCategory] = useState('Reason for Seeking Home Care');
+
+  const handleSetActiveTab = (category, subCategory) => {
+    setActiveCategory(category);
+    setActiveSubCategory(subCategory);
+  }
+  
+  const helthHistoryTab = [
+    {
+      name: 'Overview',
+      icon: <HealthAndSafetyIcon className="text-white" />,
+      subCategories: ['Reason for Seeking Home Care', 'Presenting Health Status', 'Environmental Factors', 'Personal Habits']
+    },
+    {
+      name: 'Medical History',
+      icon: <MedicalServicesIcon className="text-white" />,
+      subCategories: ['Past Medical History', 'Chronic Illness', 'Allergies', 'Childhood Illnesses', 'Major Health Events']
+    },
+    {
+      name: 'Hospitalization & Surgeries',
+      icon: <LocalHospitalIcon className="text-white" />,
+      subCategories: ['Accidents/Injuries', 'Previous Hospitalizations', 'Surgeries', 'Immunization Records']
+    },
+    {
+      name: "Exams & Women's Health",
+      icon: <FemaleIcon className="text-white" />,
+      subCategories: ['Last Examinations', 'Women\'s Health']
+    },
+    {
+      name: 'Family & Functional History',
+      icon: <FamilyRestroomIcon className="text-white" />,
+      subCategories: ['Family History', 'Functional Abilities', 'Psychological History', 'Family/Social Relationships']
+    },
+    {
+      name: 'System Review & Sexual Health',
+      icon: <FavoriteIcon className="text-white" />,
+      subCategories: ['Review of Systems', 'Sexual Health']
+    }
+  ];
+  
+  const toggleTab = (index) => {
+    setExpandedTabs((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
   
   const renderTreatments = () => (
-    <div className="space-y-6">
-      <h2 className="text-lg font-semibold">Treatment History</h2>
-      
-      <div className="space-y-4">
-        {treatmentHistory.map(treatment => (
-          <div key={treatment.id} className="border rounded-lg p-4 hover:shadow-md transition duration-200">
-            <div className="flex justify-between items-start">
-              <div>
-                <h3 className="font-medium text-sm">{treatment.treatment}</h3>
-                <p className="text-gray-600 text-xs">Provided by: {treatment.caregiver}</p>
-              </div>
-              <div className="text-right">
-                <span className="bg-blue-100 text-blue-800 py-1 px-2 rounded text-xs">{treatment.date}</span>
-              </div>
+    <div className="flex w-full h-[66vh] p-4 gap-4 transition-all duration-300">
+      {/* Sidebar */}
+      <div className={`${expandHistory ? 'w-[25%]' : 'w-[5%]'} shadow-lg overflow-y-auto transition-all duration-500 ease-in-out flex flex-col min-h-full border rounded-lg bg-[#3B5998] text-white`}>
+        <div className="flex items-center justify-between px-3 py-2 border-b border-{#4060A3FF} cursor-pointer">
+          <SettingsOverscanIcon onClick={() => setExpandHistory(!expandHistory)} className="text-white" />
+          {expandHistory && <span className="text-sm font-semibold transition-all text-nowrap overflow-hidden">Health History</span>}
+        </div>
+
+        {helthHistoryTab.map((tab, index) => (
+          <div key={index} className="border-b border-[#4060A3FF]">
+            <div onClick={() => toggleTab(index)} className="flex items-center gap-3 px-3 py-2 hover:[#4060A3FF] cursor-pointer transition-all">
+              {tab.icon}
+              {expandHistory && (
+                <div className="flex justify-between items-center w-full">
+                  <span className="text-[15px] text-nowrap truncate">{tab.name}</span>
+                  {expandedTabs[index]
+                    ? <ExpandLessIcon fontSize="small" className="text-white" />
+                    : <ExpandMoreIcon fontSize="small" className="text-white" />
+                  }
+                </div>
+              )}
             </div>
-            <div className="mt-3">
-              <p className="text-gray-700 text-xs">{treatment.notes}</p>
-            </div>
+            {/* Subcategories */}
+            {expandHistory && (
+              <div className={`transition-all duration-300 ease-in-out overflow-hidden ${expandedTabs[index] ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                <ul className="px-5 py-2 space-y-1">
+                  {tab.subCategories.map((sub, subIndex) => (
+                    <li key={subIndex} onClick={() => handleSetActiveTab(tab.name, sub)} className={`${activeSubCategory === sub ? 'text-white border-l-2 border-white':'text-blue-100'} text-[14px] cursor-pointer pl-2 text-nowrap hover:text-white border-l-2 border-gray-400 hover:border-white transition-all`}>
+                      • {sub}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ))}
       </div>
-      
-      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-        <h3 className="font-medium text-green-800 mb-2 text-sm">Your Progress</h3>
-        <p className="text-green-800 text-xs">Your condition has shown steady improvement over the past two weeks. Continue to follow the treatment plan and complete prescribed exercises.</p>
+  
+      {/* Main Content */}
+      <div className={`transition-all duration-300 ${expandHistory ? 'w-[78%]' : 'w-[95%]'} transition-all ease-linear duration-500 h-full border border-gray-200 shadow rounded-lg bg-white`}>
+        <div className='w-full flex shadow items-center justify-between px-4 py-2'>
+          <h2 className="text-[16px] font-semibold text-gray-700 mb-2">{activeCategory} {`>`} <span className='text-gray-400'>{activeSubCategory} </span></h2>
+          <div className='flex items-center flex-row gap-5 pr-10'>
+            <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+              <LocalPrintshopIcon fontSize='small' className='text-white'/>
+              Print
+            </button>
+          </div>
+        </div>
+        
+        
       </div>
     </div>
   );
-
-  
   
 
   
@@ -439,7 +526,7 @@ const ClientProfile = () => {
         <button 
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'treatments' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
           onClick={() => handleTabChange('treatments')}>
-          Treatments History
+          Health History
         </button>
         <button 
           className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'documents' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
@@ -475,7 +562,7 @@ const ClientProfile = () => {
         {/* Scrollable content area */}
         <div 
           ref={contentRef}
-          className="flex-1 p-4 overflow-y-auto"
+          className="flex-1  overflow-y-auto"
           style={{ maxHeight: 'calc(100vh - 150px)' }} // Adjust based on header and tabs height
         >
           <div>
