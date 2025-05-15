@@ -10,7 +10,7 @@ const vitalFields = [
 ];
 
 export const VitalCard = () => {
-    const [inputData, setInputData] = useState(() =>
+    const [vitals, setVitals] = useState(() =>
         vitalFields.reduce((acc, field) => {
             acc[field.name] = '';
             return acc;
@@ -18,11 +18,13 @@ export const VitalCard = () => {
     );
 
     const handleChange = (name, value) => {
-        setInputData((prev) => ({
+        setVitals((prev) => ({
             ...prev,
             [name]: value,
         }));
     };
+
+    //console.log(vitals);
 
     return (
         <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
@@ -32,7 +34,7 @@ export const VitalCard = () => {
                     key={index}
                     label={field.label}
                     name={field.name}
-                    value={inputData[field.name]}
+                    value={vitals[field.name]}
                     onChange={(e) => handleChange(field.name, e.target.value)}
                     type={field.type}
                     required={field.required}

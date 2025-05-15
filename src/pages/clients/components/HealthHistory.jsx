@@ -12,44 +12,410 @@ const childHoodIllness = [
 ];
 
 const HealthHistory = () => {
-    const [selectedOptions, setSelectedOptions] = useState([]);
     const [expandChronic, setExpandChronic] = useState(false);
     const [expandEarly, setExpandEarly] = useState(false);
-    const [selectedEarlyOptions, setSelectedEarlyOptions] = useState([]);
 
-    const handleCheckboxChange = (option) => {
-        setSelectedOptions((prevSelected) =>
+
+    //collect user inputs
+    const[reasonForSeekingHomeCare, setReasonForSeekingHomeCare] = useState('');
+    const[presentingHealthStatus, setPresentingHealthStatus] = useState('');
+
+    const [selectedChronicIllnesses, setSelectedChronicIllnesses] = useState([]);
+    const handleChronicChange = (option) => {
+        setSelectedChronicIllnesses((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    
+    const [selectedFemaleChronicIllnesses, setSelectedFemaleChronicIllnesses] = useState([]);
+    const handleFemaleChronicChange = (option) => {
+        setSelectedFemaleChronicIllnesses((prevSelected) =>
             prevSelected.includes(option)
                 ? prevSelected.filter(item => item !== option)
                 : [...prevSelected, option]
         );
     };
 
-    const handleCheckboxEarlyChange = (option) => {
-        setSelectedEarlyOptions((prevSelected) =>
+    const [selectedMaleChronicIllnesses, setSelectedMaleChronicIllnesses] = useState([]);
+    const handleMaleChronicChange = (option) => {
+        setSelectedMaleChronicIllnesses((prevSelected) =>
             prevSelected.includes(option)
                 ? prevSelected.filter(item => item !== option)
                 : [...prevSelected, option]
         );
     };
 
+    const [allergies, setAllergies] = useState([
+        { allergicTo: '', typeOfReaction: '' },
+        { allergicTo: '', typeOfReaction: '' },
+        { allergicTo: '', typeOfReaction: '' },
+        { allergicTo: '', typeOfReaction: '' }
+    ]);
+    const handleAlergicChange = (index, field, value) => {
+        const updatedAllergies = [...allergies];
+        updatedAllergies[index][field] = value;
+        setAllergies(updatedAllergies);
+    };
 
-    const [treatmentHistory, setTreatmentHistory] = useState([
+    const [medicalHistory, setMedicalHistory] = useState([
         {date: '', title: '', treatmentName: '', treatedBy: '', description: '' }
     ]);
-    const handleAddTreatment = () => setTreatmentHistory(prev => [...prev, { date: '', title: '', treatmentName: '', treatedBy: '', description: '' }]);
-    const handleRemoveTreatment = (i) => setTreatmentHistory(prev => prev.filter((_, index) => index !== i));
+    const handleTreatmentChange = (index, field, value) => {
+        setMedicalHistory(prev => 
+            prev.map((entry, i) => 
+                i === index ? { ...entry, [field]: value } : entry
+            )
+        );
+    };
+    const handleAddTreatment = () => setMedicalHistory(prev => [...prev, { date: '', title: '', treatmentName: '', treatedBy: '', description: '' }]);
+    const handleRemoveTreatment = (i) => setMedicalHistory(prev => prev.filter((_, index) => index !== i));
+
+    const [selectedChildhoodIllnesses, setSelectedChildhoodIllnesses] = useState([]);
+    const handleChildhoodChange = (option) => {
+        setSelectedChildhoodIllnesses((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+
+    const [majorHealthHistory, setMajorHealthHistory] = useState({
+        previousMedicalconditionOrProblem: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+        acidentsOrInjuries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+        previousHospitalization: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+        sugeries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+    });
+    const handleMajorHealthHistoryChange = (sectionKey, field, value) => {
+        setMajorHealthHistory(prev => ({
+            ...prev,
+            [sectionKey]: {
+                ...prev[sectionKey],
+                [field]: value
+            }
+        }));
+    };
+    const labels = {
+        previousMedicalconditionOrProblem: 'Previous medical condition or problem',
+        acidentsOrInjuries: 'Accidents / Injuries',
+        previousHospitalization: 'Previous Hospitalization',
+        sugeries: 'Surgeries'
+    };
+
+    const [immunizations, setImmunizations] = useState(
+        [
+            'Diphtheria',
+            'Pertusis',
+            'Tetanus',
+            'Inactivated poliomyclitis(IPV)',
+            'Haemophilus influenza type b (Hib)',
+            'Hepatitis B',
+            'Meningococcal conjugate vaccine (MCV)',
+            'Pneumococcal',
+            'Measles, mumps, rubella (MMR)',
+            'Varicella',
+            'Influenza vaccine',
+            'Hepatitis A',
+            'Human papillomavirus(HPV)'
+        ].map(label => ({ label, date: '', outcome: '' }))
+    );
+    const handleImmunizationChange = (index, field, value) => {
+        setImmunizations(prev => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            return updated;
+        });
+    };
+
+    const [examinations, setExaminations] = useState(
+        [
+            'Last Physical',
+            'Last Vision',
+            'Last Dental',
+            'other(describe)'
+        ].map(label => ({ label, date: '', outcome: '' }))
+    );
+    const [womenOnly, setWomenOnly] = useState(
+        [
+            'Last Mestrual Period (LMP)',
+            'Last Pregnancy',
+            'Last Pap Smear'
+        ].map(label => ({ label, date: '', outcome: '' }))
+    );
+    const handleExaminationChange = (index, field, value) => {
+        setExaminations(prev => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            return updated;
+        });
+    };
+    const handleWomenOnlyChange = (index, field, value) => {
+        setWomenOnly(prev => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            return updated;
+        });
+    };
+
+    const [familyHistory, setFamilyHistory] = useState(
+        [
+            'Mother', 'Father', 'Maternal Grandmother', 'Marternal GrandFather',
+            'Paternal Grandmother', 'Paternal Grandmother', 'Maternal Aunts/Uncles',
+            'Paternal Aunts/Uncles', 'Sister 1', 'Sister 2', 'Sister 3',
+            'Brother 1', 'Brother 2', 'Brother 3'
+        ].map(label => ({
+            label,
+            age: '',
+            healthStatus: ''
+        }))
+    );
+    const handleFamilyHistoryChange = (index, field, value) => {
+        setFamilyHistory(prev => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            return updated;
+        });
+    };
+
+    const[socialRelationship, setSocialRelationship] = useState('');
+    const[personalAndPhychologicalHistory, setPersonalAndPhychologicalHistory] = useState('');
+
+    const [selectedFunctionalAbility, setSelectedFunctionalAbility] = useState([]);
+    const handleFunctionalAbilityChange = (option) => {
+        setSelectedFunctionalAbility((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [selectedFunctionalAbilityUnableComment,setSelectedFunctionalAbilityUnableComment] = useState('');
+
+    const [mentalHealth,setMentalHealth] = useState('');
+
+    const [lifestyleHabits, setLifestyleHabits] = useState({
+        tobaccoUse: false,
+        packsPerDay: '',
+        yearsSmoked: '',
+        alcoholIntake: false,
+        drinksPerDay: '',
+        drugUse: false,
+        recreationalDrugDescription: '',
+        deniesAll: false,
+    });
+    const handleLifestyleChange = (field, value) => {
+        setLifestyleHabits(prev => ({
+            ...prev,
+            [field]: value,
+        }));
+    };
+
+    const [healthPromotion, setHealthPromotion] = useState({
+        exercise: '',
+        selfExamination: '',
+        oralHygiene: '',
+        lastScreeningDate: '',
+        environment: '',
+    });
+    const handleHealthPromotionChange = (field, value) => {
+        setHealthPromotion(prev => ({
+            ...prev,
+            [field]: value,
+        }));
+    };
+
+    const [selectedGeneralSystem, setSelectedGeneralSystem] = useState([]);
+    const handleGeneralSystemChange = (option) => {
+        setSelectedGeneralSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+
+    const [selectedIntegumentarySystem, setSelectedIntegumentarySystem] = useState([]);
+    const handleIntegumentarySystemChange = (option) => {
+        setSelectedIntegumentarySystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [integumentarySystemComment,setIntegumentarySystemComment] = useState('');
+    
+    const [selectedEyes, setSelectedEyes] = useState([]);
+    const handleEyesChange = (option) => {
+        setSelectedEyes((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [eyeComment,setEyeComment] = useState('');
+
+    const [selectedEar, setSelectedEar] = useState([]);
+    const handleEarChange = (option) => {
+        setSelectedEar((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [earComment,setEarComment] = useState('');
+
+    const [selectedNoseNasopharynxSinuses, setSelectedNoseNasopharynxSinuses] = useState([]);
+    const handleNoseNasopharynxSinusesChange = (option) => {
+        setSelectedNoseNasopharynxSinuses((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [noseNasopharynxSinusesComment,setNoseNasopharynxSinusesComment] = useState('');
+
+    const [selectedMouth, setSelectedMouth] = useState([]);
+    const handleMouthChange = (option) => {
+        setSelectedMouth((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [mouthComment,setMouthComment] = useState('');
+
+    const [selectedNeck, setSelectedNeck] = useState([]);
+    const handleNeckChange = (option) => {
+        setSelectedNeck((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [neckComment,setNeckComment] = useState('');
+
+    const [selectedBreasts, setSelectedBreasts] = useState([]);
+    const handleBreastsChange = (option) => {
+        setSelectedBreasts((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [breastsComment,setBreastsComment] = useState('');
+
+    const [selectedRespiratorySystem, setSelectedRespiratorySystem] = useState([]);
+    const handleRespiratorySystemChange = (option) => {
+        setSelectedRespiratorySystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [respiratorySystemComment,setRespiratorySystemComment] = useState('');
+
+    const [selectedCardiovascularSystem, setSelectedCardiovascularSystem] = useState([]);
+    const handleCardiovascularSystemChange = (option) => {
+        setSelectedCardiovascularSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [cardiovascularSystemComment,setCardiovascularSystemComment] = useState('');
+
+    const [selectedGastrointestinalSystem, setSelectedGastrointestinalSystem] = useState([]);
+    const handleGastrointestinalSystemChange = (option) => {
+        setSelectedGastrointestinalSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [gastrointestinalSystemComment,setGastrointestinalSystemComment] = useState('');
+
+    const [selectedUrinarySystem, setSelectedUrinarySystem] = useState([]);
+    const handleUrinarySystemChange = (option) => {
+        setSelectedUrinarySystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [urinarySystemComment,setUrinarySystemComment] = useState('');
+
+    const [selectedMusculoskeletalSystem, setSelectedMusculoskeletalSystem] = useState([]);
+    const handleMusculoskeletalSystemChange = (option) => {
+        setSelectedMusculoskeletalSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [musculoskeletalSystemComment,setMusculoskeletalSystemComment] = useState('');
+
+    const [selectedNeurologicSystem, setSelectedNeurologicSystem] = useState([]);
+    const handleNeurologicSystemChange = (option) => {
+        setSelectedNeurologicSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [neurologicSystemComment,setNeurologicSystemComment] = useState('');
+
+    const [selectedReproductiveSystem, setSelectedReproductiveSystem] = useState([]);
+    const handleReproductiveSystemChange = (option) => {
+        setSelectedReproductiveSystem((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [reproductiveSystemComment,setReproductiveSystemComment] = useState('');
+
+    const [selectedFemales, setSelectedFemales] = useState([]);
+    const handleFemalesChange = (option) => {
+        setSelectedFemales((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [femalesComment,setFemalesComment] = useState('');
+
+    const [sexualActivity, setSexualActivity] = useState({
+        currentlyInvolved: '',
+        relationshipNature: '',
+        partnersIn3Months: '',
+        protectsFromSTD: '',
+        protectionMethods: '',
+        usesBirthControl: '',
+        birthControlMethods: '',
+    });
+    const handleSexualActivityChange = (field, value) => {
+        setSexualActivity(prev => ({
+            ...prev,
+            [field]: value,
+        }));
+    };
+
+    const [selectedProblemsWithSexualActivity, setSelectedProblemsWithSexualActivity] = useState([]);
+    const handleProblemsWithSexualActivityChange = (option) => {
+        setSelectedProblemsWithSexualActivity((prevSelected) =>
+            prevSelected.includes(option)
+                ? prevSelected.filter(item => item !== option)
+                : [...prevSelected, option]
+        );
+    };
+    const [problemsWithSexualActivityComment,setProblemsWithSexualActivityComment] = useState('');
+    //console.log(sexualActivity);
 
 
-    const [staticTreatmentHistory, setStaticTreatmentHistory] = useState({
-        reason:'',
-        presentingHealthStatus:''
-    })
 
     return (
         <div className="flex flex-col gap-4">
-            <FormInput label="Reason For Seaking Home Care" name="date" type="text" value={staticTreatmentHistory.reason}  />
-            <FormInput label="Presenting Health Status" name="date" type="text" value={staticTreatmentHistory.presentingHealthStatus} />
+            <FormInput label="Reason For Seaking Home Care" name="date" type="text" value={reasonForSeekingHomeCare} onChange={(e) => setReasonForSeekingHomeCare(e.target.value)}  />
+            <FormInput label="Presenting Health Status" name="date" type="text" value={presentingHealthStatus} onChange={(e) => setPresentingHealthStatus(e.target.value)} />
             <div onClick={() => setExpandChronic(!expandChronic)} className='w-full cursor-pointer  p-2 bg-gray-100 shadow-sm flex items-center border border-gray-200 justify-between'>
                 <span className='text-sm text-gray-700'>Chronic Illnesses(Check all that Apply)</span>
                 {expandChronic ? <RemoveIcon  fontSize='medium' className='text-gray-700'/> :<AddIcon  fontSize='medium' className='text-gray-700'/>}
@@ -60,8 +426,8 @@ const HealthHistory = () => {
                         <div key={index} className='flex flex-row gap-5 wrap'>
                             <input
                                 type="checkbox"
-                                checked={selectedOptions.includes(item)}
-                                onChange={() => handleCheckboxChange(item)}/>
+                                checked={selectedChronicIllnesses.includes(item)}
+                                onChange={() => handleChronicChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
@@ -71,6 +437,8 @@ const HealthHistory = () => {
                     {['Dysfunctional Uterine Bleeding','Fibrocystic Breast Disease','Premenstrual Syndrome'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-2 wrap'>
                             <input
+                                checked={selectedFemaleChronicIllnesses.includes(item)}
+                                onChange={() => handleFemaleChronicChange(item)}
                                 type="checkbox"/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
@@ -81,6 +449,8 @@ const HealthHistory = () => {
                     {['Prostrate Disease'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-2 wrap'>
                             <input
+                                checked={selectedMaleChronicIllnesses.includes(item)}
+                                onChange={() => handleMaleChronicChange(item)}
                                 type="checkbox"/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
@@ -89,22 +459,28 @@ const HealthHistory = () => {
             </div>
             <span className='text-sm  capitalize text-gray-700 border-gray-400'>Alergies to medicine/Food/medical products/others</span>
             <div className='w-full grid grid-cols-2 gap-0'>
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]'>Allergic To</span>
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-r-[2px] border-t-[2px]'>Type of reaction</span>
-
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1 '></textarea>
+                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-t-[2px]'>
+                    Allergic To
+                </span>
+                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-r-[2px] border-t-[2px]'>
+                    Type of reaction
+                </span>
+                {allergies.map((entry, index) => (
+                    <React.Fragment key={index}>
+                        <textarea
+                            className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'
+                            value={entry.allergicTo}
+                            onChange={(e) => handleAlergicChange(index, 'allergicTo', e.target.value)}
+                        ></textarea>
+                        <textarea
+                            className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'
+                            value={entry.typeOfReaction}
+                            onChange={(e) => handleAlergicChange(index, 'typeOfReaction', e.target.value)}
+                        ></textarea>
+                    </React.Fragment>
+                ))}
             </div>
-            {treatmentHistory.map((entry, i) => (
+            {medicalHistory.map((entry, i) => (
                 <fieldset className=' border border-gray-300 rounded '>
                     <legend className="text-sm font-semibold ml-5 text-gray-700 px-1">Past Medical history</legend>
                     <div className="relative  p-4 grid grid-cols-2 gap-2">
@@ -130,8 +506,8 @@ const HealthHistory = () => {
                     <div key={index} className='flex flex-row gap-5 items-center wrap'>
                         <input
                             type="checkbox"
-                            checked={selectedEarlyOptions.includes(item)}
-                            onChange={() => handleCheckboxEarlyChange(item)}/>
+                            checked={selectedChildhoodIllnesses.includes(item)}
+                            onChange={() => handleChildhoodChange(item)} />
                         <span className='text-sm text-gray-700'>{item}</span>
                     </div>
                 ))}
@@ -140,70 +516,100 @@ const HealthHistory = () => {
             
             <span className='text-sm  capitalize text-gray-700 border-gray-400'>Major Health History</span>
             <div className='w-full grid grid-cols-4 gap-0'>
+                {/* Table Header */}
                 <span className=''></span>
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]  border-l-[2px]'>Name and Type</span>
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]'>Date/year</span>
+                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-t-[2px] border-l-[2px]'>Name and Type</span>
+                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-t-[2px]'>Date/year</span>
                 <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-r-[2px] border-t-[2px]'>Resedual Problems</span>
-
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1  border-t-[2px]  border-l-[2px]'>Previous medical condition or problem</span>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px]'>Acidents/ injuries</span>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px]'>Previous Hospitalization</span>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'></textarea>
-
-                <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px] '>Sugeries</span>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1 '></textarea>
-                <textarea className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1 '></textarea>
+                {Object.entries(majorHealthHistory).map(([key, entry]) => (
+                    <React.Fragment key={key}>
+                    <span className='text-[12px] font-bold capitalize text-gray-700 border border-gray-400 p-1 border-l-[2px]'>
+                        {labels[key] || key}
+                    </span>
+                    <textarea
+                        className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'
+                        value={entry.NameAndType}
+                        onChange={e => handleMajorHealthHistoryChange(key, 'NameAndType', e.target.value)}/>
+                    <textarea
+                        className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'
+                        value={entry.DateAndYear}
+                        onChange={e => handleMajorHealthHistoryChange(key, 'DateAndYear', e.target.value)}/>
+                    <textarea
+                        className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'
+                        value={entry.ResedualProblems}
+                        onChange={e => handleMajorHealthHistoryChange(key, 'ResedualProblems', e.target.value)}/>
+                    </React.Fragment>
+                ))}
             </div>
             <span className='text-sm  capitalize text-gray-700 border-gray-400'>Immunisations Records</span>
             <div className='w-full flex flex-col'>
-                <div className='grid grid-cols-2 gap-2 border border-gray-400 '>
-                    <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Immunization</span>
-                    <span className='text-sm text-gray-700 font-bold p-2'>Date/s</span>
+                {/* Header */}
+                <div className='grid grid-cols-3 gap-2 border border-gray-400'>
+                    <span className='text-sm text-gray-700 font-bold border-r border-gray-400 p-2'>Immunization</span>
+                    <span className='text-sm text-gray-700 font-bold border-r border-gray-400 p-2'>Date/s</span>
+                    <span className='text-sm text-gray-700 font-bold p-2'>Outcome</span>
                 </div>
-                {['Diphtheria','Pertusis','Tetanus','Inactivated poliomyclitis(IPV)','Haemophilus influenza type b (Hib)','Hepatitis B','Meningococcal conjugate vaccine (MCV)','Pneumococcal','Measles, mumps, rubella (MMR)', 'Varicella', 'Influenza vaccine', 'Hepatitis A','Human papillomavirus(HPV)'].map((item,index) => (
-                    <div key={index} className='grid grid-cols-2 gap-2 border border-gray-400  h-20'>
-                        <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
-                        <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+
+                {/* Data Rows */}
+                {immunizations.map((entry, index) => (
+                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
+                        <span className='text-sm text-gray-700 font-normal border-r border-gray-400 p-2'>{entry.label}</span>
+                        <textarea
+                            className='w-full py-2 resize-none border-r-gray-400 border-r text-[15px] text-gray-700 outline-none'
+                            value={entry.date}
+                            onChange={e => handleImmunizationChange(index, 'date', e.target.value)}/>
+                        <textarea
+                            className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                            value={entry.outcome}
+                            onChange={e => handleImmunizationChange(index, 'outcome', e.target.value)}/>
                     </div>
                 ))}
             </div>
             <span className='text-sm  capitalize text-gray-700 border-gray-400'>Last Examination</span>
             <div className='w-full flex flex-col'>
+                {/* Header */}
                 <div className='grid grid-cols-3 gap-2 border border-gray-400 '>
                     <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Last examinations</span>
                     <span className='text-sm text-gray-700 font-bold p-2 border-r border-r-gray-400'>Date/s</span>
                     <span className='text-sm text-gray-700 font-bold p-2'>Outcome</span>
                 </div>
-                {['Last Physical','Last Vision','Last Dental','other(describe)'].map((item,index) => (
-                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
-                        <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
-                        <div className='border-r border-r-gray-400'>
-                            <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
-                        </div>
-                        <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+
+                {/* Examinations Section */}
+                {examinations.map((item, index) => (
+                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
+                    <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item.label}</span>
+                    <div className='border-r border-r-gray-400'>
+                        <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={item.date}
+                        onChange={e => handleExaminationChange(index, 'date', e.target.value)}/>
+                    </div>
+                    <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={item.outcome}
+                        onChange={e => handleExaminationChange(index, 'outcome', e.target.value)}/>
                     </div>
                 ))}
-                <div className='grid grid-cols-1 gap-2 border border-gray-400  h-10'>
+
+                {/* Women Only Header */}
+                <div className='grid grid-cols-1 gap-2 border border-gray-400 h-10'>
                     <span className='text-sm text-gray-700 font-bold bg-gray-300 border-r border-r-gray-400 p-2'>Women Only</span>
                 </div>
-                {['Last Mestrual Period (LMP)','Last Pregnancy','Last Pap Smear'].map((item,index) => (
-                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
-                        <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
-                        <div className='border-r border-r-gray-400'>
-                            <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
-                        </div>
-                        <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+
+                {/* Women Only Section */}
+                {womenOnly.map((item, index) => (
+                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
+                    <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item.label}</span>
+                    <div className='border-r border-r-gray-400'>
+                        <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={item.date}
+                        onChange={e => handleWomenOnlyChange(index, 'date', e.target.value)}/>
+                    </div>
+                    <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={item.outcome}
+                        onChange={e => handleWomenOnlyChange(index, 'outcome', e.target.value)}/>
                     </div>
                 ))}
             </div>
@@ -211,47 +617,61 @@ const HealthHistory = () => {
             <div className='w-full flex flex-col'>
                 <div className='grid grid-cols-3 gap-2 border border-gray-400 '>
                     <span className='text-sm text-gray-700 font-bold border-r border-r-gray-400 p-2'>Persona</span>
-                    <span className='text-sm text-gray-700 font-bold p-2  border-r border-r-gray-400'>Age</span>
+                    <span className='text-sm text-gray-700 font-bold p-2 border-r border-r-gray-400'>Age</span>
                     <span className='text-sm text-gray-700 font-bold p-2'>
-                        Current Health<br/>
-                        A&W = alive and well        Deceased<br />
-                        Chronic Problem(describe)   UmK = Unknown
-                        </span>
+                    Current Health<br />
+                    A&amp;W = alive and well Deceased<br />
+                    Chronic Problem (describe) UmK = Unknown
+                    </span>
                 </div>
-                {['Mother','Father','Maternal Grandmother','Marternal GrandFather','Paternal Grandmother','Paternal Grandmother','Maternal Aunts/Uncles','Paternal Aunts/Uncles','Sister 1', 'Sister 2','Sister 3', 'Brother 1', 'Brother 2','Brother 3'].map((item,index) => (
-                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400  h-20'>
-                        <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item}</span>
-                        <div className='border-r border-r-gray-400'>
-                            <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none ' type="text" />
-                        </div>
-                        
-                        <textarea className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none' type="text" />
+
+                {familyHistory.map((entry, index) => (
+                    <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
+                    <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{entry.label}</span>
+
+                    <div className='border-r border-r-gray-400'>
+                        <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={entry.age}
+                        onChange={e => handleFamilyHistoryChange(index, 'age', e.target.value)}/>
+                    </div>
+
+                    <textarea
+                        className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        value={entry.healthStatus}
+                        onChange={e => handleFamilyHistoryChange(index, 'healthStatus', e.target.value)}/>
                     </div>
                 ))}
-            </div>
+                </div>
             <fieldset className='border flex flex-col gap-2 border-gray-400 rounded p-2'>
                 <legend className="text-sm font-semibold ml-5 text-gray-700 px-1">Personal and Phychological History</legend>
-                <FormInput label="Family/ Social Relationships (significant others)" />
+                <FormInput label="Family/ Social Relationships (significant others)" value={socialRelationship} onChange={(e) => setSocialRelationship(e.target.value)} />
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal and Phychological History</span>
-                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text"  value={personalAndPhychologicalHistory} onChange={(e) => setPersonalAndPhychologicalHistory(e.target.value)}/>
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Funtional Ability (indicates ability to indipendently perform following self care activities)</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Dressing','Toiletting','Bathing','Eating','Ambulating','Shopping','Cooking','HouseKeeping'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
                             <input
-                                type="checkbox"/>
+                                type="checkbox"
+                                checked={selectedFunctionalAbility.includes(item)}
+                                onChange={() => handleFunctionalAbilityChange(item)} />
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="If unable Indicate" />
+                <FormInput label="If unable Indicate" value={selectedFunctionalAbilityUnableComment} onChange={(e) => setSelectedFunctionalAbilityUnableComment(e.target.value)}/>
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Mental Health</span>
-                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' value={mentalHealth} onChange={(e) => setMentalHealth(e.target.value)} type="text" />
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal Habits</span>
                 <div className='flex flex-row justify-between'>
                     <div className='pt-3 flex-row justify-center wrap gap-2 item-center'>
-                        <input type="checkbox" />
-                        <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                        <input
+                        type="checkbox"
+                        checked={lifestyleHabits.tobaccoUse}
+                        onChange={e => handleLifestyleChange('tobaccoUse', e.target.checked)}
+                        />
+                        <span className='pl-2 text-sm capitalize text-gray-700 border-gray-400'>
                         Tobacco/marijuana use
                         </span>
                     </div>
@@ -260,6 +680,8 @@ const HealthHistory = () => {
                         Packs Per Day
                         <input
                             type="number"
+                            value={lifestyleHabits.packsPerDay}
+                            onChange={e => handleLifestyleChange('packsPerDay', e.target.value)}
                             className='block w-full border rounded border-gray-300 p-1 text-sm text-gray-700 outline-none'
                             placeholder="0"
                         />
@@ -270,16 +692,23 @@ const HealthHistory = () => {
                         Years Smoked
                         <input
                             type="number"
-                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                            value={lifestyleHabits.yearsSmoked}
+                            onChange={e => handleLifestyleChange('yearsSmoked', e.target.value)}
+                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700 outline-none'
                             placeholder="0"
                         />
                         </label>
                     </div>
-                </div>
-                <div className='flex flex-row gap-15'>
-                    <div className=' pt-3  flex-row  gap-2 item-center'>
-                        <input type="checkbox" />
-                        <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                    </div>
+
+                    <div className='flex flex-row gap-15'>
+                    <div className='pt-3 flex-row gap-2 item-center'>
+                        <input
+                        type="checkbox"
+                        checked={lifestyleHabits.alcoholIntake}
+                        onChange={e => handleLifestyleChange('alcoholIntake', e.target.checked)}
+                        />
+                        <span className='pl-2 text-sm capitalize text-gray-700 border-gray-400'>
                         Alcohol intake
                         </span>
                     </div>
@@ -288,16 +717,23 @@ const HealthHistory = () => {
                         Drinks per day
                         <input
                             type="number"
-                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                            value={lifestyleHabits.drinksPerDay}
+                            onChange={e => handleLifestyleChange('drinksPerDay', e.target.value)}
+                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700 outline-none'
                             placeholder="0"
                         />
                         </label>
                     </div>
-                </div>
-                <div className='flex flex-row gap-15'>
-                    <div className=' pt-3  flex-row  gap-2 item-center'>
-                        <input type="checkbox" />
-                        <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                    </div>
+
+                    <div className='flex flex-row gap-15'>
+                    <div className='pt-3 flex-row gap-2 item-center'>
+                        <input
+                        type="checkbox"
+                        checked={lifestyleHabits.drugUse}
+                        onChange={e => handleLifestyleChange('drugUse', e.target.checked)}
+                        />
+                        <span className='pl-2 text-sm capitalize text-gray-700 border-gray-400'>
                         Recreational drug use:
                         </span>
                     </div>
@@ -306,30 +742,67 @@ const HealthHistory = () => {
                         Describe
                         <input
                             type="text"
-                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700  outline-none'
+                            value={lifestyleHabits.recreationalDrugDescription}
+                            onChange={e => handleLifestyleChange('recreationalDrugDescription', e.target.value)}
+                            className='block w-full border border-gray-300 rounded p-1 text-sm text-gray-700 outline-none'
                         />
                         </label>
                     </div>
-                </div>
-                <div className='flex flex-row gap-15'>
-                    <div className=' pt-3  flex-row  gap-2 item-center'>
-                        <input type="checkbox" />
-                        <span className='pl-2 text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                    </div>
+
+                    <div className='flex flex-row gap-15'>
+                    <div className='pt-3 flex-row gap-2 item-center'>
+                        <input
+                        type="checkbox"
+                        checked={lifestyleHabits.deniesAll}
+                        onChange={e => handleLifestyleChange('deniesAll', e.target.checked)}
+                        />
+                        <span className='pl-2 text-sm capitalize text-gray-700 border-gray-400'>
                         Deny use of any above
                         </span>
                     </div>
                 </div>
-                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Health Promotion</span>
-                <div className='flex flex-col gap-4 pt-4 h-auto '>
-                    <FormInput label="Excersice (type/frequency):" name="alery"  />
-                    <FormInput label="Self-examination (type/frequency):" name="alery"  />
-                    <FormInput label="Oral hygine practice (frequency of brushing/flossing)" name="alery"  />
-                </div>
-                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Date of last screening examination (blood pressure, prostrate,breat,glucose)</span>
-                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
-                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Environment (iclude living and work enviroment)</span>
-                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' type="text" />
+                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                Health Promotion
+                </span>
 
+                <div className='flex flex-col gap-4 pt-4 h-auto '>
+                <FormInput
+                    label="Excersice (type/frequency):"
+                    name="exercise"
+                    value={healthPromotion.exercise}
+                    onChange={(e) => handleHealthPromotionChange('exercise', e.target.value)}/>
+                <FormInput
+                    label="Self-examination (type/frequency):"
+                    name="selfExamination"
+                    value={healthPromotion.selfExamination}
+                    onChange={(e) => handleHealthPromotionChange('selfExamination', e.target.value)}/>
+                <FormInput
+                    label="Oral hygine practice (frequency of brushing/flossing)"
+                    name="oralHygiene"
+                    value={healthPromotion.oralHygiene}
+                    onChange={(e) => handleHealthPromotionChange('oralHygiene', e.target.value)}/>
+                </div>
+
+                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                Date of last screening examination (blood pressure, prostrate, breast, glucose)
+                </span>
+
+                <textarea
+                className='w-full py-2 border border-gray-300 p-2 resize-none text-[15px] text-gray-700 outline-none'
+                value={healthPromotion.lastScreeningDate}
+                onChange={(e) => handleHealthPromotionChange('lastScreeningDate', e.target.value)}
+                type="text"/>
+
+                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
+                Environment (include living and work environment)
+                </span>
+
+                <textarea
+                className='w-full py-2 border border-gray-300 p-2 resize-none text-[15px] text-gray-700 outline-none'
+                value={healthPromotion.environment}
+                onChange={(e) => handleHealthPromotionChange('environment', e.target.value)}
+                type="text"/>
                 <span className='text-sm  capitalize text-gray-700 border-gray-400'>Review of Sytem (Check all that apply and comment below)</span>
                 <span className='text-sm  capitalize text-gray-700 border-gray-400'>General Sytems:</span>
 
@@ -337,7 +810,9 @@ const HealthHistory = () => {
                     {['Pain','Fatique','Weakness','Fever','Problems Sleeping','Unexplained changes in weight','Dryness of skin or Hair','Intolerance of Heat/Cold','Excessive Thirst','Denies all the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
                             <input
-                                type="checkbox"/>
+                                type="checkbox"
+                                checked={selectedGeneralSystem.includes(item)}
+                                onChange={() => handleGeneralSystemChange(item)} />
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
@@ -348,89 +823,111 @@ const HealthHistory = () => {
                     {['Changes in skin Color/texture','Excessive bruising','Itching','Skin lesions','Sores that do not heal','changes in mole','Recent hair loss','changes in nails or hair texture','Do you see sunscreen?','How much sun exposure do you experience?','Excessive diaphoresis','Areas of breakdown','denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
                             <input
-                                type="checkbox"/>
+                                type="checkbox"
+                                checked={selectedIntegumentarySystem.includes(item)}
+                                onChange={() => handleIntegumentarySystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={integumentarySystemComment} onChange={(e) => setIntegumentarySystemComment(e.target.value)} /><br />
                 <span className='text-sm  capitalize text-gray-700 border-gray-400'>Eyes:</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Changes in vision','Discharge','Excessive tearing','Eye pain','Sensitivity to light','Flashing lights','Halos around lights','Difficulty reading','Do you wear corrective lenses?','Contact lenses','Eye glasses','Denies all above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
                             <input
-                                type="checkbox"/>
+                                type="checkbox"
+                                checked={selectedEyes.includes(item)}
+                                onChange={() => handleEyesChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
-                <span className='text-sm  capitalize text-gray-700 border-gray-400'>Nose, Nasopharynx, Sinuses</span>
+                <FormInput label="Comment" name="comment" value={eyeComment} onChange={(e) => setEyeComment(e.target.value)}  /><br />
+
+                <span className='text-sm  capitalize text-gray-700 border-gray-400'>Ears:</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
-                    {['Changes in vision','Discharge','Excessive tearing','Eye pain','Sensitivity to light','Flashing lights','Halos around lights','Difficulty reading','Do you wear corrective lenses?','Contact lenses','Eye glasses','Denies all above'].map((item,index) => (
+                    {['Ear pain','Drainage','Recurrent infections','Excessive ear war','Changes in hearing','Ringing in ears','Sensitivity to noises','Use of hearing device','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
                             <input
-                                type="checkbox"/>
+                                type="checkbox"
+                                checked={selectedEar.includes(item)}
+                                onChange={() => handleEarChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={earComment} onChange={(e) => setEarComment(e.target.value)}  /><br />
 
-                <span className='text-sm capitalize text-gray-700 border-gray-400'>Nose, Nasopharynx, Sinuses</span>
+                <span className='text-sm  capitalize text-gray-700 border-gray-400'>Nose, Nasopharynx, Sinuses</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Nasal discharge','Frequent nosebleeds','Sneezing','Nasal obstruction','Sinus pain','Postnasal drip','Change in smell','Snoring','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input
+                                type="checkbox"
+                                checked={selectedNoseNasopharynxSinuses.includes(item)}
+                                onChange={() => handleNoseNasopharynxSinusesChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_nose"  /><br />
+                <FormInput label="Comment" name="comment" value={noseNasopharynxSinusesComment} onChange={(e) => setNoseNasopharynxSinusesComment( e.target.value)}  /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Mouth/Oropharynx</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Sore throat','Sore in mouth','Bleeding gums','Change in taste','Trouble chewing','Trouble swallowing','Dental prosthesis','Change in voice','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedMouth.includes(item)}
+                                onChange={() => handleMouthChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_mouth"  /><br />
+                <FormInput label="Comment" name="comment_mouth" value={mouthComment}  onChange={(e) => setMouthComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Neck</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Lymph node enlargement','Swelling or mass in neck','Neck pain','Neck stiffness','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedNeck.includes(item)}
+                                onChange={() => handleNeckChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_neck"  /><br />
+                <FormInput label="Comment" name="comment_neck" value={neckComment} onChange={(e) => setNeckComment(e.target.value)}  /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Breasts</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Pain','Swelling','Lumps or masses','Change in appearance','Nipple discharge','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedBreasts.includes(item)}
+                                onChange={() => handleBreastsChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_breasts"  /><br />
+                <FormInput label="Comment" name="comment_breasts" value={breastsComment} onChange={(e) => setBreastsComment(e.target.value)}  /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Respiratory System</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Frequent colds','Shortness of breath','Wheezing','Pain with breathing','Cough','Coughing up blood','Night sweats','Home Oxygen','Exposure to noxious fumes','Sputum Production (Color, Consistency, Amount)','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedRespiratorySystem.includes(item)}
+                                onChange={() => handleRespiratorySystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_respiratory"  /><br />
+                <FormInput label="Comment" name="comment_respiratory" value={respiratorySystemComment} onChange={(e) => setRespiratorySystemComment(e.target.value)}  /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Cardiovascular System</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
@@ -440,12 +937,15 @@ const HealthHistory = () => {
                         'Phlebitis','Rheumatic fever','Denies all of the above'
                     ].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedCardiovascularSystem.includes(item)}
+                                onChange={() => handleCardiovascularSystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_cardiovascular"  /><br />
+                <FormInput label="Comment" name="comment_cardiovascular" value={cardiovascularSystemComment} onChnage={(e) => setCardiovascularSystemComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Gastrointestinal System</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
@@ -454,34 +954,43 @@ const HealthHistory = () => {
                         'Diarrhea','Constipation','Flatus','Change in bowel habits','Hemorrhoids','Denies all of the above'
                     ].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedGastrointestinalSystem.includes(item)}
+                                onChange={() => handleGastrointestinalSystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_gastrointestinal"  /><br />
+                <FormInput label="Comment" name="comment_gastrointestinal" value={gastrointestinalSystemComment} onChange={(e) => setGastrointestinalSystemComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Urinary System</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {['Hesitancy','Frequency','Change in stream','Nocturia','Pain/burning with urination','Flank pain','Blood in urine','Excessive urinary volume','Decreased urinary volume','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedUrinarySystem.includes(item)}
+                                onChange={() => handleUrinarySystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={urinarySystemComment}  onChange ={(e) => setUrinarySystemComment(e.target.value)}/><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Musculoskeletal System</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {['Muscle pain','Weakness','Joint swelling','Joint pain','Stiffness','Limitations in range of motion','Limitations in mobility','Back pain','Tendon, ligament, muscle pain or stain','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedMusculoskeletalSystem.includes(item)}
+                                onChange={() => handleMusculoskeletalSystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={musculoskeletalSystemComment} onChange={(e) => setMusculoskeletalSystemComment(e.target.value)} /><br />
         
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Neurologic System</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
@@ -491,56 +1000,102 @@ const HealthHistory = () => {
                         'History of stroke, residual effects, paralysis','Changes in vision','Head injury','Denies all of the above'
                     ].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                            type="checkbox"
+                            checked={selectedNeurologicSystem.includes(item)}
+                            onChange={() => handleNeurologicSystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={neurologicSystemComment} onChange={(e) => setNeurologicSystemComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Reproductive System</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {['Lesions','Discharge','Pain or masses','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedReproductiveSystem.includes(item)}
+                                onChange={() => handleReproductiveSystemChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment"  value={reproductiveSystemComment} onChange={(e) => setReproductiveSystemComment(e.target.value)}/><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Females</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {['Pain during menses','Heavy bleeding or prolonged menses','No menses'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedFemales.includes(item)}
+                                onChange={() => handleFemalesChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={femalesComment} onChange={(e) => setFemalesComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Sexual Activity</span>
                 <div className='grid grid-cols-1'>
-                    <FormInput label="Are your currently involved in sexual relationship(s)?" name="comment"  /><br />
-                    <FormInput label="If yes, what is the nature of relationship(s)?" name="comment"  /><br />
-                    <FormInput label="Number of sexula partners in the last 3 months?" name="comment"  /><br />
-                    <FormInput label="Do you protect your self from sexual transmitted deseases (STD)?" name="comment"  /><br />
-                    <FormInput label="If yes, method(s) used?" name="comment"  /><br />
-                    <FormInput label="Do you use birth control?" name="comment"  /><br />
-                    <FormInput label="If yes, method(s) used?" name="comment"  /><br />
+                    <FormInput
+                        label="Are you currently involved in sexual relationship(s)?"
+                        name="currentlyInvolved"
+                        value={sexualActivity.currentlyInvolved}
+                        onChange={(e) => handleSexualActivityChange('currentlyInvolved', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="If yes, what is the nature of relationship(s)?"
+                        name="relationshipNature"
+                        value={sexualActivity.relationshipNature}
+                        onChange={(e) => handleSexualActivityChange('relationshipNature', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="Number of sexual partners in the last 3 months?"
+                        name="partnersIn3Months"
+                        value={sexualActivity.partnersIn3Months}
+                        onChange={(e) => handleSexualActivityChange('partnersIn3Months', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="Do you protect yourself from sexually transmitted diseases (STD)?"
+                        name="protectsFromSTD"
+                        value={sexualActivity.protectsFromSTD}
+                        onChange={(e) => handleSexualActivityChange('protectsFromSTD', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="If yes, method(s) used?"
+                        name="protectionMethods"
+                        value={sexualActivity.protectionMethods}
+                        onChange={(e) => handleSexualActivityChange('protectionMethods', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="Do you use birth control?"
+                        name="usesBirthControl"
+                        value={sexualActivity.usesBirthControl}
+                        onChange={(e) => handleSexualActivityChange('usesBirthControl', e.target.value)}/>
+                    <br />
+                    <FormInput
+                        label="If yes, method(s) used?"
+                        name="birthControlMethods"
+                        value={sexualActivity.birthControlMethods}
+                        onChange={(e) => handleSexualActivityChange('birthControlMethods', e.target.value)}/>
                 </div>
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Problems with Sexual Activity</span>
                 <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {['Painful intercourse','Change in sex drive','Infertility','Impotence','Denies all of the above'].map((item,index) => (
                         <div key={index} className='flex flex-row gap-5 items-center wrap'>
-                            <input type="checkbox"/>
+                            <input 
+                                type="checkbox"
+                                checked={selectedProblemsWithSexualActivity.includes(item)}
+                                onChange={() => handleProblemsWithSexualActivityChange(item)}/>
                             <span className='text-sm text-gray-700'>{item}</span>
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
+                <FormInput label="Comment" name="comment" value={problemsWithSexualActivityComment} onChange={(e) => setProblemsWithSexualActivityComment(e.target.value)} /><br />
 
             </fieldset>
         </div>

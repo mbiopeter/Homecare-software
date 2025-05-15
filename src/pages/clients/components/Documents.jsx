@@ -19,6 +19,8 @@ const Documents = () => {
         setDocuments(updatedDocs);
     };
 
+    console.log(documents)
+
     return (
         <div className="flex flex-col gap-5">
             {documents.map((doc, i) => (

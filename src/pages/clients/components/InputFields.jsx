@@ -10,7 +10,10 @@ export const MuiSelectInput = ({ label, name, value, options, onChange }) => (
         options={options}
         value={value || ''}
         onChange={(event, newValue) => onChange(name, newValue)}
-        renderInput={(params) => <TextField {...params} size="small" variant="outlined" />}/>
+        renderInput={(params) => (
+            <TextField {...params} size="small" variant="outlined" />
+        )}
+        />
     </div>
 );
 
@@ -26,6 +29,7 @@ export const FormInput = ({ label, name, value, onChange, type = 'text', require
         type={type}
         placeholder={`Enter ${label}`}
         required={required}
-        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"/>
+        className="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-blue-500"
+        />
     </div>
 );

@@ -55,6 +55,7 @@ const Medications = () => {
         updated[i][field] = val;
         setMedications(updated);
     };
+    //console.log(medications)
 
     return (
         <div className="flex flex-col gap-4">

@@ -81,7 +81,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                     ) : (
                         <>
                             <button
-                                onClick={() => setCurrentPage(p => p + 1)}
+                                onClick={() => {setCurrentPage(p => p + 1)}}
                                 disabled={!isCurrentPageValid()}
                                 className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
                                     ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
