@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FormInput } from './InputFields';
 import { Delete } from '@mui/icons-material';
 
-const Documents = () => {
+const Documents = ({setClientData,finishedMedications}) => {
     const [documents, setDocuments] = useState([{ title: '', file: null }]);
 
     const handleAddDocument = () => {
@@ -19,7 +19,12 @@ const Documents = () => {
         setDocuments(updatedDocs);
     };
 
-    console.log(documents)
+    useEffect(() => {
+        setClientData((prev) => ({
+            ...prev,
+            documents: documents
+        }));
+    }, [finishedMedications, documents]);
 
     return (
         <div className="flex flex-col gap-5">

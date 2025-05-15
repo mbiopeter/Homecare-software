@@ -38,7 +38,7 @@ const profileFields = [
     { name: 'zip', label: 'ZIP Code', type: 'text' },
 ];
 
-export const ProfileCardPop = ({ setProfileData }) => {
+export const ProfileCardPop = ({ setClientData, finishedMedications }) => {
     const [inputData, setInputData] = useState(() =>
         profileFields.reduce((acc, field) => {
         acc[field.name] = '';
@@ -46,9 +46,6 @@ export const ProfileCardPop = ({ setProfileData }) => {
         }, {})
     );
 
-    useEffect(() => {
-        setProfileData(inputData);
-    }, [inputData, setProfileData]);
 
     const handleChange = (name, value) => {
         setInputData(prev => ({
@@ -56,6 +53,13 @@ export const ProfileCardPop = ({ setProfileData }) => {
         [name]: value,
         }));
     };
+
+    useEffect(() => {
+        setClientData((prev) => ({
+            ...prev,
+            profile: inputData
+        }));
+    }, [finishedMedications, inputData]);
 
     const renderFields = (fieldNames) =>
         profileFields

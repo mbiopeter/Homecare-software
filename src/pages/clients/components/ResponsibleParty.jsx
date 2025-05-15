@@ -8,7 +8,7 @@ const contactMethods = ['Phone Call', 'Text Message', 'Email', 'Client Portal'];
 const bestTimes = ['Morning (8am - 12pm)', 'Afternoon (12pm - 5pm)', 'Evening (5pm - 8pm)', 'Anytime'];
 const frequencies = ['Daily', 'Weekly', 'Bi-weekly', 'Monthly', 'As needed'];
 
-const ResponsiblePartyPop = ({ profileData }) => {
+const ResponsiblePartyPop = ({setClientData,finishedMedications}) => {
     const [powerOfAntonyAsClient, setPowerOfAntonyAsClient] = useState(false);
 
     const [familyMembers, setFamilyMembers] = useState([]);
@@ -77,6 +77,19 @@ const ResponsiblePartyPop = ({ profileData }) => {
         )
         );
     };
+
+    useEffect(() => {
+        setClientData((prev) => ({
+            ...prev,
+            responsibleParty:{
+                familyMembers,
+                powerOfAntony:poaDetails,
+                billingDetails,
+                communicationPrefs,
+                emergencyContacts
+            }
+        }));
+    }, [finishedMedications, familyMembers,poaDetails,billingDetails,communicationPrefs,emergencyContacts ]);    
 
     const renderFields = (fields, state, setState) =>
         fields.map((field) =>

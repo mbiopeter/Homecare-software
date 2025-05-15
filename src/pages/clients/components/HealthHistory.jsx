@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FormInput } from './InputFields';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
@@ -11,10 +11,10 @@ const childHoodIllness = [
     'Measles','Mumps','Rubeils','Chicken pox','Pertusis','Influenza','Ear infection','Throat infection'
 ];
 
-const HealthHistory = () => {
+const HealthHistory = ({setClientData,finishedMedications}) => {
     const [expandChronic, setExpandChronic] = useState(false);
     const [expandEarly, setExpandEarly] = useState(false);
-
+    const [healthHistoryChangeStatus, setHealthHistoryChangeStatus] = useState(false);
 
     //collect user inputs
     const[reasonForSeekingHomeCare, setReasonForSeekingHomeCare] = useState('');
@@ -178,6 +178,7 @@ const HealthHistory = () => {
         });
     };
 
+    //wkgdeg
     const[socialRelationship, setSocialRelationship] = useState('');
     const[personalAndPhychologicalHistory, setPersonalAndPhychologicalHistory] = useState('');
 
@@ -408,8 +409,114 @@ const HealthHistory = () => {
         );
     };
     const [problemsWithSexualActivityComment,setProblemsWithSexualActivityComment] = useState('');
-    //console.log(sexualActivity);
 
+
+    useEffect(() => {
+        setClientData((prev) => ({
+            ...prev,
+            HealthHistory: {overView:{
+                reasonForSeekingHomeCare,
+                presentingHealthStatus,
+                lifestyleHabits,
+            },
+            medicalHistory:{
+                medicalHistory,
+                chronicIllnesses:{
+                    chronicIllnesses: selectedChronicIllnesses,
+                    femaleChronicIllnesses: selectedFemaleChronicIllnesses,
+                    maleChronicIllnesses: selectedMaleChronicIllnesses
+                },
+                allergies,
+                childhoodIllness: selectedChildhoodIllnesses,
+                majorHealthHistory
+            },
+            HospitalizationAndSugeries:{
+                immunizations
+            },
+            WomenHealth:{
+                lastExaminations: examinations,
+                womenHealth: womenOnly
+            },
+            FunctionalHistory :{
+                familyHistory,
+                functionalAbility: selectedFunctionalAbility,
+                healthPromotion,
+                socialRelationship
+            },
+            ReviewAndSexualHealth :{
+                ReviewOfSystem:{
+                    generalSystem: selectedGeneralSystem,
+                    integumentarySystem: {
+                        values: selectedIntegumentarySystem,
+                        comment: integumentarySystemComment
+                    },
+                    eyes:{
+                        values: selectedEyes,
+                        comment: eyeComment
+                    },
+                    ear:{
+                        values: selectedEar,
+                        comment: earComment
+                    },
+                    noseNasopharynxSinuses:{
+                        values: selectedNoseNasopharynxSinuses,
+                        comment: noseNasopharynxSinusesComment
+                    },
+                    mouth:{
+                        values: selectedMouth,
+                        comment: mouthComment
+                    },
+                    neck:{
+                        values: selectedNeck,
+                        comment: neckComment
+                    },
+                    breasts:{
+                        values: selectedBreasts,
+                        comment: breastsComment
+                    },
+                    respiratorySystem:{
+                        values: selectedRespiratorySystem,
+                        comment: respiratorySystemComment
+                    },
+                    cardiovascularSystem:{
+                        values: selectedCardiovascularSystem,
+                        comment: cardiovascularSystemComment
+                    },
+                    gastrointestinalSystem: {
+                        values: selectedGastrointestinalSystem,
+                        comment: gastrointestinalSystemComment
+                    },
+                    urinarySystem: {
+                        values: selectedUrinarySystem,
+                        comment: urinarySystemComment
+                    },
+                    musculoskeletalSystem: {
+                        values: selectedMusculoskeletalSystem,
+                        comment: musculoskeletalSystemComment
+                    },
+                    neurologicSystem: {
+                        values: selectedNeurologicSystem,
+                        comment: neurologicSystemComment
+                    },
+                    reproductiveSystem: {
+                        values: selectedReproductiveSystem,
+                        comment: reproductiveSystemComment
+                    },
+                    females: {
+                        values: selectedFemales,
+                        comment: femalesComment
+                    }
+                },
+                sexualHealth: {
+                    sexualActivity,
+                    problemsWithSexualActivity:{
+                        values: selectedProblemsWithSexualActivity,
+                        comment: problemsWithSexualActivityComment
+                    }
+                }
+            }}
+        }));
+}, [finishedMedications,reasonForSeekingHomeCare,presentingHealthStatus,selectedChronicIllnesses,selectedFemaleChronicIllnesses,selectedMaleChronicIllnesses,allergies,medicalHistory,selectedChildhoodIllnesses,majorHealthHistory,immunizations,examinations,womenOnly,familyHistory,socialRelationship,personalAndPhychologicalHistory,selectedFunctionalAbility,mentalHealth,lifestyleHabits,healthPromotion,selectedGeneralSystem,selectedIntegumentarySystem,integumentarySystemComment,selectedEyes,eyeComment,selectedEar,earComment,selectedNoseNasopharynxSinuses,noseNasopharynxSinusesComment,selectedMouth,mouthComment,selectedNeck,neckComment,selectedBreasts,breastsComment,selectedRespiratorySystem,respiratorySystemComment,selectedCardiovascularSystem,cardiovascularSystemComment,selectedGastrointestinalSystem,gastrointestinalSystemComment,selectedUrinarySystem,urinarySystemComment,selectedMusculoskeletalSystem,musculoskeletalSystemComment,selectedNeurologicSystem,neurologicSystemComment,reproductiveSystemComment,selectedFemales,sexualActivity,selectedProblemsWithSexualActivity, problemsWithSexualActivityComment]);  
 
 
     return (

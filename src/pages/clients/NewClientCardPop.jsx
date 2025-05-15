@@ -10,9 +10,16 @@ const NewClientCardPop = ({ onClose, onSave }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [profileData, setProfileData] = useState({});
+    const [clientData, setClientData] = useState({
+        profile:{},
+        responsibleParty:{},
+        HealthHistory:{},
+        medications:{},
+        vitals:{},
+        documents:{}
+    });
 
-    // Temporary placeholders for undefined variables
-    const clientData = {}; 
+    console.log(clientData);
     const treatmentHistory = [];
 
     const isCurrentPageValid = () => {
@@ -24,17 +31,17 @@ const NewClientCardPop = ({ onClose, onSave }) => {
         const current = pages[currentPage];
         switch (current) {
             case 'medications':
-                return <Medications />;
+                return <Medications setClientData={setClientData} finishedMedications={pages[currentPage] === 'medications' && true}/>;
             case 'respParty':
-                return <ResponsiblePartyPop profileData={profileData}/>;
+                return <ResponsiblePartyPop setClientData={setClientData} finishedMedications={pages[currentPage] === 'respParty' && true}/>;
             case 'health_History':
-                return <HealthHistory />;
+                return <HealthHistory setClientData={setClientData} finishedMedications={pages[currentPage] === 'health_History' && true} />;
             case 'vital':
-                return <VitalCard />;
+                return <VitalCard setClientData={setClientData} finishedMedications={pages[currentPage] === 'vital' && true} />;
             case 'document':
-                return <Documents />;
+                return <Documents setClientData={setClientData} finishedMedications={pages[currentPage] === 'vital' && true} />;
             default:
-                return <ProfileCardPop setProfileData={setProfileData} />;
+                return <ProfileCardPop setClientData={setClientData} finishedMedications={pages[currentPage] === 'profile' && true}/>;
         }
     };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MuiSelectInput, FormInput } from './InputFields';
 
 const vitalFields = [
@@ -9,7 +9,7 @@ const vitalFields = [
     { name: 'weight', label: 'Weight', type: 'text', required: true },
 ];
 
-export const VitalCard = () => {
+export const VitalCard = ({setClientData, finishedMedications}) => {
     const [vitals, setVitals] = useState(() =>
         vitalFields.reduce((acc, field) => {
             acc[field.name] = '';
@@ -24,7 +24,12 @@ export const VitalCard = () => {
         }));
     };
 
-    //console.log(vitals);
+    useEffect(() => {
+        setClientData((prev) => ({
+            ...prev,
+            vitals: vitals
+        }));
+    }, [finishedMedications, vitals]);
 
     return (
         <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
