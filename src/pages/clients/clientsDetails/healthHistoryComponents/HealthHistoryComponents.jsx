@@ -431,4 +431,84 @@ export const MajorHealthHistory = () => {
     );
 };
 
+export const Immunization = () => {
+    const data = [
+        {
+            "label": "Diphtheria",
+            "date": "2021-03-15",
+            "outcome": "Vaccination completed successfully without any side effects."
+        },
+        {
+            "label": "Pertusis",
+            "date": "2021-03-15",
+            "outcome": "Vaccine administered as scheduled; no adverse reactions observed."
+        },
+        {
+            "label": "Tetanus",
+            "date": "2021-03-15",
+            "outcome": "Dose received and tolerated well by the patient."
+        },
+        {
+            "label": "Inactivated poliomyclitis(IPV)",
+            "date": "2021-04-12",
+            "outcome": "Immunization completed; patient responded normally."
+        },
+        {
+            "label": "Haemophilus influenza type b (Hib)",
+            "date": "2021-04-12",
+            "outcome": "Vaccine administered without complications."
+        },
+        {
+            "label": "Hepatitis B",
+            "date": "2021-01-20",
+            "outcome": "Initial and booster doses given; no side effects reported."
+        },
+        {
+            "label": "Meningococcal conjugate vaccine (MCV)",
+            "date": "2022-06-10",
+            "outcome": "Immunization provided protection as expected; no issues noted."
+        },
+        {
+            "label": "Pneumococcal",
+            "date": "2021-05-05",
+            "outcome": "Vaccination performed successfully with normal recovery."
+        },
+        {
+            "label": "Measles, mumps, rubella (MMR)",
+            "date": "2022-02-18",
+            "outcome": "Single-dose vaccination completed; immunity confirmed."
+        },
+        {
+            "label": "Varicella",
+            "date": "2022-02-18",
+            "outcome": "Patient received vaccine and showed no side effects."
+        },
+        {
+            "label": "Influenza vaccine",
+            "date": "2023-10-01",
+            "outcome": "Seasonal flu shot given; no adverse events reported."
+        },
+        {
+            "label": "Hepatitis A",
+            "date": "2022-01-25",
+            "outcome": "Vaccination completed with normal post-vaccination response."
+        },
+        {
+            "label": "Human papillomavirus(HPV)",
+            "date": "2023-07-12",
+            "outcome": "All recommended doses administered successfully; no complications."
+        }
+    ]
+    return(
+        <div className='grid grid-cols-3 gap-5'>
+            {data && data.map((item) => (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm text-gay-700`}>{item.label}</h6>
+                    <span className='text-gray-400 font-normal text-[12px]'>{item.date}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Outcome:{item.outcome}</span>
+                </div>
+            ))}
+        </div>
+    )
+}
 

@@ -15,7 +15,7 @@ import {
   Favorite as FavoriteIcon,
 } from '@mui/icons-material';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
-import { Allergies, ChildIllness, ChronicIllness, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare } from './healthHistoryComponents/HealthHistoryComponents';
+import { Allergies, ChildIllness, ChronicIllness, Immunization, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare } from './healthHistoryComponents/HealthHistoryComponents';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -355,12 +355,12 @@ const ClientProfile = () => {
     {
       name: 'Medical History',
       icon: <MedicalServicesIcon className="text-white" />,
-      subCategories: ['Past Medical History', 'Chronic Illness', 'Allergies', 'Childhood Illnesses', 'Major Health Events']
+      subCategories: ['Past Medical History', 'Chronic Illness', 'Allergies', 'Childhood Illnesses',]
     },
     {
       name: 'Hospitalization & Surgeries',
       icon: <LocalHospitalIcon className="text-white" />,
-      subCategories: ['Accidents/Injuries', 'Previous Hospitalizations', 'Surgeries', 'Immunization Records']
+      subCategories: [ 'Major Health Events','Immunization Records']
     },
     {
       name: "Exams & Women's Health",
@@ -394,6 +394,7 @@ const ClientProfile = () => {
       activeSubCategory === 'Allergies' ? <Allergies />:
       activeSubCategory === 'Childhood Illnesses' ? <ChildIllness />:
       activeSubCategory === 'Major Health Events' ? <MajorHealthHistory />:
+      activeSubCategory === 'Immunization Records' ? <Immunization />:
       null
   )
 
