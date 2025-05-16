@@ -512,3 +512,487 @@ export const Immunization = () => {
     )
 }
 
+export const LastExaminations = () => {
+    const data = [
+        {
+            "label": "Last Physical",
+            "date": "2024-08-10",
+            "outcome": "Routine physical exam completed; all vitals within normal range and no concerns noted."
+        },
+        {
+            "label": "Last Vision",
+            "date": "2024-06-22",
+            "outcome": "Vision screening showed mild nearsightedness; corrective lenses prescribed."
+        },
+        {
+            "label": "Last Dental",
+            "date": "2024-11-05",
+            "outcome": "Teeth cleaning performed; no cavities or major dental issues found."
+        },
+        {
+            "label": "other(describe)",
+            "date": "2024-09-30",
+            "outcome": "Hearing test conducted; results normal with no hearing loss detected."
+        }
+    ]
+    return(
+        <div className='grid grid-cols-3 gap-5'>
+            {data && data.map((item) => (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm text-gay-700`}>{item.label}</h6>
+                    <span className='text-gray-400 font-normal text-[12px]'>{item.date}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Outcome:{item.outcome}</span>
+                </div>
+            ))}
+        </div>
+    )
+}
+export const WomenHealth = () => {
+    const data = [
+        {
+            "label": "Last Mestrual Period (LMP)",
+            "date": "2025-04-15",
+            "outcome": "Menstrual cycle regular; no unusual symptoms reported."
+        },
+        {
+            "label": "Last Pregnancy",
+            "date": "2022-07-03",
+            "outcome": "Pregnancy concluded with full-term delivery and no complications."
+        },
+        {
+            "label": "Last Pap Smear",
+            "date": "2024-10-12",
+            "outcome": "Pap smear results normal; no signs of abnormal or precancerous cells."
+        }
+    ]
+    return(
+        <div className='grid grid-cols-3 gap-5'>
+            {data && data.map((item) => (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm text-gay-700`}>{item.label}</h6>
+                    <span className='text-gray-400 font-normal text-[12px]'>{item.date}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Outcome:{item.outcome}</span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+export const FamilyHistory = () => {
+    const data = [
+        {
+            "label": "Mother",
+            "age": "62",
+            "healthStatus": "In good health; has mild hypertension managed with medication."
+        },
+        {
+            "label": "Father",
+            "age": "65",
+            "healthStatus": "Diagnosed with type 2 diabetes; under regular treatment and dietary control."
+        },
+        {
+            "label": "Maternal Grandmother",
+            "age": "87",
+            "healthStatus": "Living with early-stage dementia; otherwise physically stable."
+        },
+        {
+            "label": "Marternal GrandFather",
+            "age": "Deceased (age 74)",
+            "healthStatus": "Passed away due to complications from a stroke."
+        },
+        {
+            "label": "Paternal Grandmother",
+            "age": "80",
+            "healthStatus": "Suffers from osteoarthritis; remains active with physical therapy."
+        },
+        {
+            "label": "Paternal Grandfather",
+            "age": "Deceased (age 70)",
+            "healthStatus": "Had a history of heart disease; died of a heart attack."
+        },
+        {
+            "label": "Maternal Aunts/Uncles",
+            "age": "Range 55–68",
+            "healthStatus": "Generally in good health; one uncle has high cholesterol."
+        },
+        {
+            "label": "Paternal Aunts/Uncles",
+            "age": "Range 50–72",
+            "healthStatus": "One aunt has rheumatoid arthritis; others are healthy."
+        },
+        {
+            "label": "Sister 1",
+            "age": "35",
+            "healthStatus": "Healthy; no known chronic conditions."
+        },
+        {
+            "label": "Sister 2",
+            "age": "32",
+            "healthStatus": "Diagnosed with asthma; well-managed with medication."
+        },
+        {
+            "label": "Sister 3",
+            "age": "29",
+            "healthStatus": "No known medical issues; follows a healthy lifestyle."
+        },
+        {
+            "label": "Brother 1",
+            "age": "40",
+            "healthStatus": "Recently recovered from a sports injury; otherwise healthy."
+        },
+        {
+            "label": "Brother 2",
+            "age": "37",
+            "healthStatus": "Type 1 diabetes since childhood; well-controlled."
+        },
+        {
+            "label": "Brother 3",
+            "age": "34",
+            "healthStatus": "In good health; regular check-ups with no concerns."
+        }
+    ]
+    return(
+        <div className='grid grid-cols-3 gap-5'>
+            {data && data.map((item) => (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm text-gay-700`}>{item.label}</h6>
+                    <span className='text-gray-500 font-normal text-[12px]'>Age: {item.age}</span>
+                    <span className='text-gray-500 font-[500] text-[12px]'>Health Status: {item.healthStatus}</span>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+export const FunctionalAbility = () => {
+    const data = [
+        "Eating",
+        "Cooking",
+        "Ambulating",
+        "Bathing",
+        "Dressing",
+        "Toileting",
+    ]
+    return(
+        <div className='flex flex-col gap-5'>
+            <div className='flex flex-row items-center gap-5 flex-wrap'>
+                {data && data.map((item,index) => (
+                    <div key={index} className='p-2 shadow-md border border-gray-200 rounded-md'>
+                        <span className='text-[14px] text-gray-700 ' >{item}</span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+
+export const HealthPromotion = () => {
+    const data = {
+        exercise: "Engages in moderate aerobic activity (e.g., brisk walking) 4 times per week for 30 minutes.",
+        selfExamination: "Performs monthly breast self-examinations and skin checks; no abnormalities reported.",
+        oralHygiene: "Brushes twice daily and flosses regularly; sees dentist biannually.",
+        lastScreeningDate: "2024-11-20",
+        environment: "Home environment is clean, safe, and free of fall hazards; smoke-free household."
+    }
+    return(
+        <div className='grid grid-cols-2 gap-5'>
+            {data &&  (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <span className='text-gray-500 font-bold text-[13px]'>Exercise</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{data.exercise}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Self Examination</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{data.selfExamination}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Oral Hygiene</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{data.oralHygiene}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Last Screening Date</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{data.lastScreeningDate}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Environment</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{data.environment}</span>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export const SystemReview = () => {
+    const generalSystem = [
+        "Pain",
+        "Problems Sleeping",
+        "Fatigue",
+        "Unintentional weight loss",
+        "Fever or chills"
+    ];
+    
+    const integumentarySystem = {
+        values: [
+            "Itching",
+            "Recent hair loss",
+            "Rashes",
+            "Skin discoloration",
+            "Changes in moles"
+        ],
+        comment: "Patient reports seasonal itching and mild hair thinning; no signs of infection or suspicious lesions."
+    };
+
+    const eyes = {
+        values: [
+            "Halos around lights",
+            "Eye pain",
+            "Blurred vision",
+            "Dryness",
+            "Double vision"
+        ],
+        comment: "Complains of eye strain during screen time; no history of glaucoma or injury."
+    };
+
+    const ear = {
+        values: [
+            "Excessive ear wax",
+            "Sensitivity to noises",
+            "Hearing loss",
+            "Tinnitus",
+            "Ear discharge"
+        ],
+        comment: "Occasional ringing in ears; recent buildup of earwax noted, managed with ear drops."
+    };
+
+    const noseNasopharynxSinuses = {
+        values: [
+            "Nasal obstruction",
+            "Change in smell",
+            "Frequent nosebleeds",
+            "Postnasal drip",
+            "Sinus pressure"
+        ],
+        comment: "Reports chronic sinus congestion and reduced sense of smell during allergy season."
+    };
+
+    const mouth = {
+        values: [
+            "Dry mouth",
+            "Sores in the mouth",
+            "Tooth pain",
+            "Bleeding gums",
+            "Bad breath"
+        ],
+        comment: "History of dry mouth due to antihistamine use; advised regular hydration and oral hygiene."
+    };
+
+    const neck = {
+        values: [
+            "Lymph node enlargement",
+            "Neck stiffness",
+            "Swelling",
+            "Thyroid enlargement",
+            "Pain with movement"
+        ],
+        comment: "Mild neck stiffness in the mornings; no palpable lymphadenopathy or goiter."
+    };
+
+    const breasts = {
+        values: [
+            "Change in appearance",
+            "Nipple discharge",
+            "Lumps",
+            "Pain",
+            "Skin dimpling"
+        ],
+        comment: "No breast lumps or discharge reported; patient performs monthly self-examinations."
+    };
+
+    const respiratorySystem = {
+        values: [
+            "Pain with breathing",
+            "Cough",
+            "Shortness of breath",
+            "Wheezing",
+            "Coughing up blood"
+        ],
+        comment: "Intermittent dry cough, non-productive; no dyspnea or hemoptysis observed."
+    };
+
+    const cardiovascularSystem = {
+        values: [
+            "Edema",
+            "Varicose veins",
+            "Chest pain",
+            "Palpitations",
+            "Shortness of breath on exertion"
+        ],
+        comment: "Occasional palpitations; EKG previously normal. No chest pain or edema currently."
+    };
+
+    const gastrointestinalSystem = {
+        values: [
+            "Diarrhea",
+            "Change in bowel habits",
+            "Nausea",
+            "Abdominal pain",
+            "Constipation"
+        ],
+        comment: "Reports constipation 2–3 times per week, improved with dietary fiber."
+    };
+
+    const urinarySystem = {
+        values: [
+            "Nocturia",
+            "Excessive urinary volume",
+            "Burning during urination",
+            "Urinary incontinence",
+            "Blood in urine"
+        ],
+        comment: "Mild nocturia x2 nightly; no signs of UTI or hematuria."
+    };
+
+    const musculoskeletalSystem = {
+        values: [
+            "Stiffness",
+            "Back pain",
+            "Joint swelling",
+            "Muscle weakness",
+            "Limited range of motion"
+        ],
+        comment: "Chronic lower back pain due to posture; exercises recommended by physiotherapy."
+    };
+
+    const neurologicSystem = {
+        values: [
+            "Changes in memory",
+            "Spasms",
+            "Dizziness",
+            "Headaches",
+            "Tingling or numbness"
+        ],
+        comment: "Occasional tension headaches; no significant neurologic deficits noted."
+    };
+
+    const reproductiveSystem = {
+        values: [
+            "Denies all of the above",
+            "Pain during intercourse",
+            "Unusual discharge",
+            "Fertility concerns",
+            "Itching or irritation"
+        ],
+        comment: "Patient denies current reproductive or genitourinary complaints."
+    };
+
+    const females = {
+        values: [
+            "Pain during menses",
+            "Heavy bleeding or prolonged menses",
+            "Irregular menstrual cycles",
+            "Clotting during periods",
+            "Premenstrual symptoms"
+        ],
+        comment: "Reports moderate dysmenorrhea relieved by OTC analgesics; cycle regular."
+    };
+
+    const systems = [
+        { title: 'Integumentary System', ...integumentarySystem },
+        { title: 'Eyes', ...eyes },
+        { title: 'Ear', ...ear },
+        { title: 'Nose, Nasopharynx, Sinuses', ...noseNasopharynxSinuses },
+        { title: 'Mouth', ...mouth },
+        { title: 'Neck', ...neck },
+        { title: 'Breasts', ...breasts },
+        { title: 'Respiratory System', ...respiratorySystem },
+        { title: 'Cardiovascular System', ...cardiovascularSystem },
+        { title: 'Gastrointestinal System', ...gastrointestinalSystem },
+        { title: 'Urinary System', ...urinarySystem },
+        { title: 'Musculoskeletal System', ...musculoskeletalSystem },
+        { title: 'Neurologic System', ...neurologicSystem },
+        { title: 'Reproductive System', ...reproductiveSystem },
+        { title: 'Females', ...females }
+    ];
+
+    return (
+        <div className='flex flex-col gap-5'>
+            <fieldset className='border border-gray-200 p-4 w-full rounded-xl'>
+                <legend className='text-[14px] px-4 text-gray-700 font-bold'>General System</legend>
+                <div className='flex flex-row items-center gap-5 flex-wrap'>
+                    {generalSystem.map((item, index) => (
+                        <div key={index} className='p-2 shadow-md border border-gray-200 rounded-md'>
+                            <span className='text-[14px] text-gray-700'>{item}</span>
+                        </div>
+                    ))}
+                </div>
+            </fieldset>
+
+            {systems.map((item, index) => (
+                <fieldset key={index} className='border border-gray-300 p-4 w-full flex flex-col gap-2 rounded-xl'>
+                    <legend className='text-[14px] px-2 text-gray-700 font-bold'>{item.title}</legend>
+                    <div className='flex flex-row items-center gap-5 flex-wrap'>
+                        {item.values.length > 0 && item.values.map((value, idx) => (
+                            <div key={idx} className='p-2 shadow-md border border-gray-200 rounded-md'>
+                                <span className='text-[14px] text-gray-700'>{value}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div className='flex flex-col gap-1'>
+                        {item.comment &&<span className='text-[14px] text-gray-700 font-bold'>Comment:</span>}
+                        <span className='text-[14px] text-gray-700 font-normal'>{item.comment && item.comment}</span>
+                    </div>
+                </fieldset>
+            ))}
+        </div>
+    );
+};
+
+export const SexualActivities = () => {
+    const sexualActivity = {
+        currentlyInvolved: "Yes",
+        relationshipNature: "Monogamous relationship with long-term partner",
+        partnersIn3Months: "1",
+        protectsFromSTD: "Yes",
+        protectionMethods: "Condoms",
+        usesBirthControl: "Yes",
+        birthControlMethods: "Oral contraceptive pills"
+    };
+    
+    const problemsWithSexualActivity = {
+    values: [
+        "Painful intercourse",
+        "Impotence"
+    ],
+    comment: "Patient reports occasional discomfort during intercourse; no concerns expressed by partner. Referred to gynecology for further evaluation."
+    };
+    return(
+        <div className='grid grid-cols-2 gap-5'>
+            
+            {sexualActivity &&  (    
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                    <h6 className={`font-[700] text-sm pb-2 text-gay-700`}>Sexual Activities</h6>
+                    <span className='text-gray-500 font-normal text-[12px]'><span className='font-bold'>Currently Involved: </span>{sexualActivity.currentlyInvolved}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Relationship Nature</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{sexualActivity.relationshipNature}</span>
+                    <span className='text-gray-500 font-normal text-[12px]'><span className='font-bold'>Partners In Last 3 Months: </span>{sexualActivity.currentlyInvolved}</span>
+                    <span className='text-gray-500 font-normal text-[12px]'><span className='font-bold'>Protects From STD: </span>{sexualActivity.protectsFromSTD}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Protection Methods</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{sexualActivity.protectionMethods}</span>
+                    <span className='text-gray-500 font-normal text-[12px]'><span className='font-bold'>Uses Birth Control: </span>{sexualActivity.usesBirthControl}</span>
+                    <span className='text-gray-500 font-bold text-[13px]'>Birth Control Methods</span>
+                    <span className='text-gray-500 font-normal text-[12px]'>{sexualActivity.birthControlMethods}</span>
+                </div>
+            )}
+            {problemsWithSexualActivity &&  (
+                <div className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-5'>
+                    <h6 className={`font-[700] text-sm text-gay-700`}>Problems With Sexual Activity</h6>
+                    <div className='flex flex-row items-center gap-5 flex-wrap'>
+                        {problemsWithSexualActivity && problemsWithSexualActivity.values.map((item,index) => (
+                            <div key={index} className='p-2 shadow-md border border-gray-200 rounded-md'>
+                                <span className='text-[14px] text-gray-700 ' >{item}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div className='flex flex-col gap-1'>
+                        {problemsWithSexualActivity.comment &&<span className='text-[14px] text-gray-700 font-bold'>Comment:</span>}
+                        <span className='text-[14px] text-gray-700 font-normal'>{problemsWithSexualActivity.comment && problemsWithSexualActivity.comment}</span>
+                    </div>
+                </div>
+            )}
+
+        </div>
+    )
+}

@@ -15,7 +15,7 @@ import {
   Favorite as FavoriteIcon,
 } from '@mui/icons-material';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
-import { Allergies, ChildIllness, ChronicIllness, Immunization, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare } from './healthHistoryComponents/HealthHistoryComponents';
+import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbility, HealthPromotion, Immunization, LastExaminations, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare, SexualActivities, SystemReview, WomenHealth } from './healthHistoryComponents/HealthHistoryComponents';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -370,7 +370,7 @@ const ClientProfile = () => {
     {
       name: 'Family & Functional History',
       icon: <FamilyRestroomIcon className="text-white" />,
-      subCategories: ['Family History', 'Functional Abilities', 'Psychological History', 'Family/Social Relationships']
+      subCategories: ['Family History', 'Functional Abilities', 'Health Promotion']
     },
     {
       name: 'System Review & Sexual Health',
@@ -395,6 +395,13 @@ const ClientProfile = () => {
       activeSubCategory === 'Childhood Illnesses' ? <ChildIllness />:
       activeSubCategory === 'Major Health Events' ? <MajorHealthHistory />:
       activeSubCategory === 'Immunization Records' ? <Immunization />:
+      activeSubCategory === 'Last Examinations' ? <LastExaminations />:
+      activeSubCategory === 'Women\'s Health' ? <WomenHealth />:
+      activeSubCategory === 'Family History' ? <FamilyHistory />:
+      activeSubCategory === 'Functional Abilities' ? <FunctionalAbility />:
+      activeSubCategory === 'Health Promotion' ? <HealthPromotion />:
+      activeSubCategory === 'Review of Systems' ? <SystemReview />:
+      activeSubCategory === 'Sexual Health' ? <SexualActivities />:
       null
   )
 
