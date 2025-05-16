@@ -9,7 +9,6 @@ import Documents from './components/Documents';
 const NewClientCardPop = ({ onClose, onSave }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
-    const [profileData, setProfileData] = useState({});
     const [clientData, setClientData] = useState({
         profile:{},
         responsibleParty:{},
@@ -19,7 +18,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
         documents:{}
     });
 
-    console.log(clientData);
+    console.log(JSON.stringify(clientData, null, 2));
     const treatmentHistory = [];
 
     const isCurrentPageValid = () => {
@@ -39,9 +38,9 @@ const NewClientCardPop = ({ onClose, onSave }) => {
             case 'vital':
                 return <VitalCard setClientData={setClientData} finishedMedications={pages[currentPage] === 'vital' && true} />;
             case 'document':
-                return <Documents setClientData={setClientData} finishedMedications={pages[currentPage] === 'vital' && true} />;
+                return <Documents setClientData={setClientData} finishedMedications={pages[currentPage] === 'document' && true} />;
             default:
-                return <ProfileCardPop setClientData={setClientData} finishedMedications={pages[currentPage] === 'profile' && true}/>;
+                return <ProfileCardPop setClientData={setClientData} finishedMedications={ true}/>;
         }
     };
 

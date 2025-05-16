@@ -15,6 +15,7 @@ import {
   Favorite as FavoriteIcon,
 } from '@mui/icons-material';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
+import { Allergies, ChildIllness, ChronicIllness, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare } from './healthHistoryComponents/HealthHistoryComponents';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -349,7 +350,7 @@ const ClientProfile = () => {
     {
       name: 'Overview',
       icon: <HealthAndSafetyIcon className="text-white" />,
-      subCategories: ['Reason for Seeking Home Care', 'Presenting Health Status', 'Environmental Factors', 'Personal Habits']
+      subCategories: ['Reason for Seeking Home Care', 'Presenting Health Status',  'Personal Habits']
     },
     {
       name: 'Medical History',
@@ -384,7 +385,18 @@ const ClientProfile = () => {
       [index]: !prev[index],
     }));
   };
-  
+  const renderTreatmentsHistoryComponents = () => (
+      activeSubCategory === 'Reason for Seeking Home Care' ? <ReasonForSeekingHomeCare />:
+      activeSubCategory === 'Presenting Health Status' ? <PresentingHealthStatus />:
+      activeSubCategory === 'Personal Habits' ? <PersonalHabits />:
+      activeSubCategory === 'Past Medical History' ? <PastMedicalHistory />:
+      activeSubCategory === 'Chronic Illness' ? <ChronicIllness />:
+      activeSubCategory === 'Allergies' ? <Allergies />:
+      activeSubCategory === 'Childhood Illnesses' ? <ChildIllness />:
+      activeSubCategory === 'Major Health Events' ? <MajorHealthHistory />:
+      null
+  )
+
   const renderTreatments = () => (
     <div className="flex w-full h-[66vh] p-4 gap-4 transition-all duration-300">
       {/* Sidebar */}
@@ -435,7 +447,9 @@ const ClientProfile = () => {
             </button>
           </div>
         </div>
-        
+        <div className='w-full flex items-start jusstify-start p-4 h-[88%] overflow-y-auto'>
+          {renderTreatmentsHistoryComponents()}
+        </div>
         
       </div>
     </div>
