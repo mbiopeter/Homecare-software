@@ -54,9 +54,6 @@ const ClientProfileComp = () => {
                             <span className='text-[14px] text-gray-700 font-normal'>Physician:</span>
                             <div className='flex flex-row gap-3 items-center'>
                                 <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
-                                    Edit
-                                </button>
-                                <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
                                     Print
                                 </button>
                             </div>
