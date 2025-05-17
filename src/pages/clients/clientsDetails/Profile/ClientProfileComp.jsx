@@ -121,7 +121,7 @@ const ClientProfileComp = () => {
                         {tab.values && (
                             <div className='absolute left-0 top-full  z-10 hidden group-hover:flex flex-col bg-white text-black rounded shadow-lg p-2 min-w-[200px]'>
                                 {tab.values.map((value, vIndex) => (
-                                    <div key={vIndex} className='px-3 py-1 hover:bg-gray-100 text-sm capitalize cursor-pointer'>
+                                    <div key={vIndex} className='px-3 py-1 hover:bg-gray-100 text-sm capitalize cursor-pointer' onClick={() => setAtiveTab(tab.name)}>
                                         {value}
                                     </div>
                                 ))}
