@@ -1,0 +1,142 @@
+import React, { useState } from 'react';
+import user from '../../../../assets/user.png';
+import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
+import ProfileSubPage from './subPages/ProfileSubPage';
+
+const ClientProfileComp = () => {
+    const [activeTab, setAtiveTab] = useState('profile');
+    const [edit,setEdit] = useState(false);
+    const [vitals, setVitals] = useState({
+        bloodPressure: "120/80",
+        temeperature: "98.6°F",
+        pulse: "72 bpm",
+        weight: "150 lbs",
+        heartRate: "72 bpm"
+    });
+
+    const handleVitalsOnchange = (key, value) => {
+        setVitals(prev => ({
+            ...prev,
+            [key]:value
+        }))
+    }
+
+    const tabs = [
+        {name:'profile'},
+        {name:'over view'},
+        {name:'medical history', values:['past medical history','chronic illnesses','allergies','childhood illnesses']},
+        {name:'Hospitalization & sugeries',values:['major health events','immunization records']},
+        {name:'Women health', values:['last examinations','women health']},
+        {name:'Functional History', values:['family history','functional abilities','health promotion']},
+        {name:'Systems & Sexual Health', values:['review of systems','sexual health']}
+    ];
+    return (
+        <div className='w-full flex flex-col overflow-hidden'>
+            {/* profile and vitals display */}
+            <div className='p-4  w-full flex flex-row gap-10'>
+                {/* Profile info */}
+                <div className='w-full flex flex-row items-center justify-between'>
+                    <div className='flex flex-row gap-5'>
+                        <div className='h-35 w-35 p-2 flex border border-gray-200 items-center justify-center overflow-hidden rounded-md shadow'>
+                            <img src={user} className='w-30 h-30 object-cover' />
+                        </div>
+                        <div className='flex flex-col gap-1'>
+                            <h2 className='text-[18px] text-gray-700 font-[700]'>Ship, Steward(10593)</h2>
+                            <div className='flex flex-row items-center gap-5'>
+                                <span className='text-[14px] text-gray-700 font-normal'>Status: Current</span>
+                                <span className='text-[14px] text-gray-700 font-normal'>Location: Unit 1 101-A</span>
+                            </div>
+                            <div className='flex flex-row items-center gap-5'>
+                                <span className='text-[14px] text-gray-700 font-normal'>Gender: Male</span>
+                                <span className='text-[14px] text-gray-700 font-normal'>DOB: 17/10/2008</span>
+                                <span className='text-[14px] text-gray-700 font-normal'>Age: 17</span>
+                            </div>
+                            <span className='text-[14px] text-gray-700 font-normal'>Physician:</span>
+                            <div className='flex flex-row gap-3 items-center'>
+                                <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
+                                    Edit
+                                </button>
+                                <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
+                                    Print
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <table className='w-1/2 rounded-md'>
+                        <thead className='bg-gray-300'>
+                            <tr className='border border-gray-300'>
+                                <th className='text-[14px] text-start px-2 py-1 text-gray-700 font-bold' >Current Vitals</th>
+                                <th></th>
+                                <th className='pr-9 py-1 flex justify-end flex flex-row gap-2'>
+                                    <button onClick={() => setEdit(true)} className='px-4 py-1 border-2 border-[#241963FF] cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-white bg-[#3E34ACFF] font-[600] items-center'>
+                                        Edit
+                                    </button>
+                                    <button onClick={() => setEdit(false)} className='px-4 py-1 border-2 border-[#4B9165FF] cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-white bg-[#51AC7EFF] font-[600] items-center'>
+                                        Save
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
+                                    BP:
+                                    <input value={vitals.bloodPressure} disabled={!edit} onChange={(e) => handleVitalsOnchange('bloodPressure',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                </td>
+                                <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
+                                    Temp:
+                                    <input disabled={!edit}  value={vitals.temeperature} onChange={(e) => handleVitalsOnchange('temeperature',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                </td>
+                                <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
+                                    Pulse:
+                                    <input disabled={!edit}  value={vitals.pulse} onChange={(e) => handleVitalsOnchange('pulse',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                </td>
+
+                            </tr>
+                            <tr>
+                                <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
+                                    Weight:
+                                    <input disabled={!edit}  value={vitals.weight} onChange={(e) => handleVitalsOnchange('weight',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                </td>
+                                <td colSpan={2} className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
+                                    Heart Rate:
+                                    <input disabled={!edit}  value={vitals.heartRate} onChange={(e) => handleVitalsOnchange('heartRate',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {/* profile page middle navigation bar */}
+            <div className='w-full flex shadow-lg border border-gray-300 px-4  flex-row'>
+                {tabs.map((tab, index) => (
+                    <div key={index} className='relative group'>
+                        <div className={`${tab.name === activeTab && 'bg-[#8c8eee]'} py-2 px-6 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
+                            <span className='text-[14px] text-gray-700 font-bold capitalize'>
+                                {tab.name}
+                            </span>
+                        </div>
+                        {/* Dropdown */}
+                        {tab.values && (
+                            <div className='absolute left-0 top-full  z-10 hidden group-hover:flex flex-col bg-white text-black rounded shadow-lg p-2 min-w-[200px]'>
+                                {tab.values.map((value, vIndex) => (
+                                    <div key={vIndex} className='px-3 py-1 hover:bg-gray-100 text-sm capitalize cursor-pointer'>
+                                        {value}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            {/*Main screen display*/}
+            <div className='w-full h-[36vh] overflow-y-auto p-4'>
+                <ProfileSubPage />
+            </div>
+        </div>
+    )
+}
+
+export default ClientProfileComp

@@ -161,7 +161,7 @@ const Medications = ({setClientData, finishedMedications}) => {
                     )}
                 </fieldset>
             ))}
-            <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
+            <button onClick={handleAddMedication} className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200" title='add'>
                 + Add Medication
             </button>
         </div>

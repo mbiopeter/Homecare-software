@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbility, HealthPromotion, Immunization, LastExaminations, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare, SexualActivities, SystemReview, WomenHealth } from './healthHistoryComponents/HealthHistoryComponents';
+import ClientProfileComp from './Profile/ClientProfileComp';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
@@ -97,173 +98,7 @@ const ClientProfile = () => {
   };
 
   const renderProfile = () => (
-    <div className="space-y-6 p-4">
-      <div className="flex flex-col sm:flex-row items-start gap-6 relative">
-        <div className="bg-gray-100 h-32 w-32 rounded-full flex items-center justify-center">
-          <img 
-            src="https://images.pexels.com/photos/2790438/pexels-photo-2790438.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" 
-            alt="Client Photo" 
-            className="w-full h-full object-cover rounded-full"
-          />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center">
-            <h2 className="text-xl font-semibold">
-              {isEditMode ? (
-                <div className="flex space-x-2">
-                  <input 
-                    type="text" 
-                    value={clientData.firstName} 
-                    onChange={(e) => handleInputChange(e, 'firstName')}
-                    className="border rounded px-2 py-1 w-1/2"
-                  />
-                  <input 
-                    type="text" 
-                    value={clientData.lastName} 
-                    onChange={(e) => handleInputChange(e, 'lastName')}
-                    className="border rounded px-2 py-1 w-1/2"
-                  />
-                </div>
-              ) : (
-                `${clientData.firstName} ${clientData.lastName}`
-              )}
-            </h2>
-            <button 
-              onClick={toggleEditMode} 
-              className="ml-4 text-gray-500 hover:text-gray-700">
-              {isEditMode ? (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.379-8.379-2.828-2.828z" />
-                </svg>
-              )}
-            </button>
-          </div>
-          {!isEditMode && (
-            <>
-              <p className="text-gray-600 text-sm">Age: {clientData.age} • DOB: {clientData.dob}</p>
-              <p className="text-gray-600 text-sm mt-2">Primary Caregiver: {clientData.caregiver}</p>
-              <p className="text-gray-600 text-sm">Primary Physician: {clientData.physician.name}</p>
-            </>
-          )}
-        </div>
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2 text-sm">Contact Information</h3>
-          {isEditMode ? (
-            <div className="space-y-2">
-              <input 
-                type="text" 
-                value={clientData.address} 
-                onChange={(e) => handleInputChange(e, 'address')}
-                className="border rounded px-2 py-1 w-full text-xs mb-1"
-                placeholder="Address"
-              />
-              <div className="flex space-x-2">
-                <input 
-                  type="text" 
-                  value={clientData.city} 
-                  onChange={(e) => handleInputChange(e, 'city')}
-                  className="border rounded px-2 py-1 w-1/2 text-xs"
-                  placeholder="City"
-                />
-                <input 
-                  type="text" 
-                  value={clientData.state} 
-                  onChange={(e) => handleInputChange(e, 'state')}
-                  className="border rounded px-2 py-1 w-1/4 text-xs"
-                  placeholder="State"
-                />
-                <input 
-                  type="text" 
-                  value={clientData.zip} 
-                  onChange={(e) => handleInputChange(e, 'zip')}
-                  className="border rounded px-2 py-1 w-1/4 text-xs"
-                  placeholder="Zip"
-                />
-              </div>
-              <input 
-                type="text" 
-                value={clientData.phone} 
-                onChange={(e) => handleInputChange(e, 'phone')}
-                className="border rounded px-2 py-1 w-full text-xs"
-                placeholder="Phone"
-              />
-            </div>
-          ) : (
-            <>
-              <p className="mb-1 text-xs"><span className="font-medium">Address:</span> {clientData.address}, {clientData.city}, {clientData.state} {clientData.zip}</p>
-              <p className="mb-1 text-xs"><span className="font-medium">Phone:</span> {clientData.phone}</p>
-            </>
-          )}
-          {!isEditMode && (
-            <p className="text-xs"><span className="font-medium">Emergency Contact:</span> {clientData.emergencyContact.name} ({clientData.emergencyContact.relationship}) - {clientData.emergencyContact.phone}</p>
-          )}
-        </div>
-        
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2 text-sm">Insurance Information</h3>
-          {isEditMode ? (
-            <div className="space-y-2">
-              <input 
-                type="text" 
-                value={clientData.insurance.provider} 
-                onChange={(e) => handleInputChange(e, 'insurance.provider')}
-                className="border rounded px-2 py-1 w-full text-xs mb-1"
-                placeholder="Insurance Provider"
-              />
-              <input 
-                type="text" 
-                value={clientData.insurance.policyNumber} 
-                onChange={(e) => handleInputChange(e, 'insurance.policyNumber')}
-                className="border rounded px-2 py-1 w-full text-xs"
-                placeholder="Policy Number"
-              />
-            </div>
-          ) : (
-            <>
-              <p className="mb-1 text-xs"><span className="font-medium">Primary Insurance:</span> {clientData.insurance.provider}</p>
-              <p className="text-xs"><span className="font-medium">Policy Number:</span> {clientData.insurance.policyNumber}</p>
-            </>
-          )}
-        </div>
-      </div>
-      
-      <div>
-        <h3 className="font-medium text-blue-800 mb-2 text-sm">Preferences & Notes</h3>
-        <div className="border rounded-lg p-4">
-          {isEditMode ? (
-            <div className="space-y-2">
-              <input 
-                type="text" 
-                value={clientData.language} 
-                onChange={(e) => handleInputChange(e, 'language')}
-                className="border rounded px-2 py-1 w-full text-xs mb-1"
-                placeholder="Language Preference"
-              />
-              <input 
-                type="text" 
-                value={clientData.allergies} 
-                onChange={(e) => handleInputChange(e, 'allergies')}
-                className="border rounded px-2 py-1 w-full text-xs"
-                placeholder="Allergies"
-              />
-            </div>
-          ) : (
-            <>
-              <p className="mb-2 text-xs">• Prefers morning appointments when possible</p>
-              <p className="mb-2 text-xs">• Language preference: {clientData.language}</p>
-              <p className="text-xs">• Allergies: {clientData.allergies}</p>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+    <ClientProfileComp />
   );
 
 
@@ -303,7 +138,6 @@ const ClientProfile = () => {
       setMedications([...medications, refill]);
       setIsRefillCardOpen(false);
   };
-
 
   const [isVitalCardOpen, setIsVitalCardOpen] = useState(false);
 
