@@ -18,6 +18,7 @@ import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbility, HealthPromotion, Immunization, LastExaminations, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare, SexualActivities, SystemReview, WomenHealth } from './healthHistoryComponents/HealthHistoryComponents';
 import ClientProfileComp from './Profile/ClientProfileComp';
 
+
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
   const [isEditMode, setIsEditMode] = useState(false);

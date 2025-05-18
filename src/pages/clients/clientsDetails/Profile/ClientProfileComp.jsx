@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import user from '../../../../assets/user.png';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import ProfileSubPage from './subPages/ProfileSubPage';
+import Dash from './subPages/Dash';
+import Allergy from './subPages/Allergy';
 
 const ClientProfileComp = () => {
-    const [activeTab, setAtiveTab] = useState('profile');
+    const [activeTab, setAtiveTab] = useState('Dash');
     const [edit,setEdit] = useState(false);
     const [vitals, setVitals] = useState({
         bloodPressure: "120/80",
@@ -22,14 +24,27 @@ const ClientProfileComp = () => {
     }
 
     const tabs = [
-        {name:'profile'},
-        {name:'over view'},
-        {name:'medical history', values:['past medical history','chronic illnesses','allergies','childhood illnesses']},
-        {name:'Hospitalization & sugeries',values:['major health events','immunization records']},
-        {name:'Women health', values:['last examinations','women health']},
-        {name:'Functional History', values:['family history','functional abilities','health promotion']},
-        {name:'Systems & Sexual Health', values:['review of systems','sexual health']}
+        {name:'Dash'},
+        {name:'Profile'},
+        {name:'Census'},
+        {name:'Med Diag'},
+        {name:'Allergy'},
+        {name:'Immune'},
+        {name:'Vitals'},
+        {name:'MDS'},
+        {name:'Assmnts'},
+        {name:'Care Notes'},
+        {name:'Care Plan'},
     ];
+
+    const RenderClientProfilePage = () => {
+        return(
+            activeTab === 'Dash'? <Dash />:
+            activeTab === 'Profile' ? <ProfileSubPage />:
+            activeTab === 'Allergy' ? <Allergy />:
+            null
+        )
+    }
     return (
         <div className='w-full flex flex-col overflow-hidden'>
             {/* profile and vitals display */}
@@ -109,7 +124,7 @@ const ClientProfileComp = () => {
             <div className='w-full flex shadow-lg border border-gray-300 px-4  flex-row'>
                 {tabs.map((tab, index) => (
                     <div key={index} className='relative group'>
-                        <div className={`${tab.name === activeTab && 'bg-[#8c8eee]'} py-2 px-6 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
+                        <div className={`${tab.name === activeTab && 'bg-[#8c8eee]'} py-1 px-2 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
                             <span className='text-[14px] text-gray-700 font-bold capitalize'>
                                 {tab.name}
                             </span>
@@ -130,7 +145,7 @@ const ClientProfileComp = () => {
 
             {/*Main screen display*/}
             <div className='w-full h-[36vh] overflow-y-auto p-4'>
-                <ProfileSubPage />
+                {RenderClientProfilePage()}
             </div>
         </div>
     )
