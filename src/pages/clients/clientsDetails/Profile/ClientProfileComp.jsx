@@ -9,6 +9,10 @@ import SaveIcon from '@mui/icons-material/Save';
 import Diagnosis from './subPages/Diagnosis';
 import Immune from './subPages/Immune';
 import Vitals from './subPages/Vitals';
+import ProgNotes from './subPages/ProgNotes';
+import CarePlan from './subPages/CarePlan';
+import MDS from './subPages/MDS';
+import AbautAssessment from './subPages/AbautAssessment ';
 
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
@@ -38,7 +42,7 @@ const ClientProfileComp = () => {
         {name:'Vitals'},
         {name:'MDS'},
         {name:'Assmnts'},
-        {name:'Care Notes'},
+        {name:'Prog Notes'},
         {name:'Care Plan'},
     ];
 
@@ -50,6 +54,10 @@ const ClientProfileComp = () => {
             activeTab === 'Med Diag' ? <Diagnosis />:
             activeTab === 'Immune' ? <Immune />:
             activeTab === 'Vitals' ? <Vitals />:
+            activeTab === 'MDS' ? <MDS />:
+            activeTab === 'Assmnts' ? <AbautAssessment />:
+            activeTab === 'Prog Notes' ? <ProgNotes />:
+            activeTab === 'Care Plan' ? <CarePlan />:
             null
         )
     }
@@ -133,8 +141,8 @@ const ClientProfileComp = () => {
             <div className='w-full flex shadow-lg border border-gray-300 px-4  flex-row'>
                 {tabs.map((tab, index) => (
                     <div key={index} className='relative group'>
-                        <div className={`${tab.name === activeTab && 'bg-[#8c8eee]'} py-1 px-2 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
-                            <span className='text-[14px] text-gray-700 font-bold capitalize'>
+                        <div className={`${tab.name === activeTab ? 'bg-[#3f0aff] text-white': 'text-gray-700'} py-1 px-2 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
+                            <span className='text-[14px]  font-bold capitalize'>
                                 {tab.name}
                             </span>
                         </div>

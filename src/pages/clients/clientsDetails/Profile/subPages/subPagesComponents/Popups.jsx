@@ -246,4 +246,283 @@ export const NewVital = ({ showVitalsForm, setShowVitalsForm, addVital }) => {
     );
 };
 
+export const NewProgNote = ({ showForm, setShowForm, addNote }) => {
+    const [formFields, setFormFields] = useState({
+        type: '',
+        followUpTo: '',
+        carePlanItem: '',
+        effectiveDate: '',
+        notes: '',
+        shiftReport: false,
+        report24h: false,
+        communicationReport: false,
+        editCarePlan: false,
+        position: '',
+        createdBy: '',
+        createdDate: new Date().toISOString().split('T')[0],
+    });
 
+    const handleChange = (name, value) => {
+        setFormFields(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = () => {
+        addNote(formFields);
+        setShowForm(false);
+        setFormFields({
+            type: '',
+            followUpTo: '',
+            carePlanItem: '',
+            effectiveDate: '',
+            notes: '',
+            shiftReport: false,
+            report24h: false,
+            communicationReport: false,
+            editCarePlan: false,
+            position: '',
+            createdBy: '',
+            createdDate: new Date().toISOString().split('T')[0],
+        });
+    };
+
+    const textInputs = [
+        { label: 'Type', name: 'type' },
+        { label: 'This note is a follow up to', name: 'followUpTo' },
+        { label: 'Care plan item or task', name: 'carePlanItem' },
+        { label: 'Effective Date (Date & Time)', name: 'effectiveDate', type: 'datetime-local' },
+        { label: 'Position', name: 'position' },
+        { label: 'Created By', name: 'createdBy' },
+    ];
+
+    const checkboxes = [
+        { label: 'Show on shift report', name: 'shiftReport' },
+        { label: 'Show on 24 hour report', name: 'report24h' },
+        { label: 'Nursing communication report', name: 'communicationReport' },
+        { label: 'Edit care plan immediately', name: 'editCarePlan' },
+    ];
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showForm ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showForm ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowForm(false)} />
+                    <h6 className='text-white text-nowrap'>Add Progress Note</h6>
+                </div>
+                <div className='flex flex-col gap-5 p-4'>
+                    <span className='text-[14px] text-gray-700 font-[700]'>New Progress Note</span>
+
+                    {textInputs.map((field, idx) => (
+                        <div key={idx} className="flex flex-col min-w-[200px]">
+                            <label className="text-sm text-gray-600 mb-1">{field.label}</label>
+                            <input
+                                type={field.type || 'text'}
+                                value={formFields[field.name]}
+                                onChange={e => handleChange(field.name, e.target.value)}
+                                className="p-2 w-full text-sm rounded border outline-none border-gray-300"
+                            />
+                        </div>
+                    ))}
+
+                    <div className="flex flex-col">
+                        <label className="text-sm text-gray-600 mb-1">Notes</label>
+                        <textarea
+                            value={formFields.notes}
+                            onChange={e => handleChange('notes', e.target.value)}
+                            className="p-2 w-full text-sm rounded border outline-none border-gray-300"
+                            rows={4}/>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                        {checkboxes.map((item, idx) => (
+                            <label key={idx} className="text-sm text-gray-600 flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={formFields[item.name]}
+                                    onChange={e => handleChange(item.name, e.target.checked)}/>
+                                {item.label}
+                            </label>
+                        ))}
+                    </div>
+
+                    <button
+                        onClick={handleSubmit}
+                        className="bg-[#3f0aff] hover:bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const NewCarePlan = ({ setShowCarePlan, showCarePlan }) => {
+    const [carePlanFields, setCarePlanFields] = useState({
+        goal: '',
+        problem: '',
+        intervention: '',
+        outcome: '',
+        responsibleParty: '',
+        startDate: '',
+        reviewDate: '',
+        status: '',
+    });
+
+    const handleChange = (name, value) => {
+        setCarePlanFields(prev => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+    const fields = [
+        { name: 'goal', label: 'Goal' },
+        { name: 'problem', label: 'Problem' },
+        { name: 'intervention', label: 'Intervention' },
+        { name: 'outcome', label: 'Expected Outcome' },
+        { name: 'responsibleParty', label: 'Responsible Party' },
+        { name: 'startDate', label: 'Start Date', type: 'date' },
+        { name: 'reviewDate', label: 'Review Date', type: 'date' },
+        { name: 'status', label: 'Status' },
+    ];
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showCarePlan ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showCarePlan ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowCarePlan(false)} />
+                    <h6 className='text-white text-nowrap'>Add Care Plan</h6>
+                </div>
+                <div className='flex flex-col gap-5 p-4'>
+                    <span className='text-[14px] text-gray-700 font-[700]'>New Care Plan</span>
+                    {fields.map(({ name, label, type = 'text' }, index) => (
+                        <div key={index} className="flex flex-col min-w-[200px]">
+                            <label className="text-sm text-gray-600 mb-1">{label}</label>
+                            <input
+                                value={carePlanFields[name]}
+                                onChange={e => handleChange(name, e.target.value)}
+                                className={`p-2 w-full text-sm rounded border outline-none border-gray-300`}
+                                type={type}
+                            />
+                        </div>
+                    ))}
+                    <button className="bg-[#3f0aff] hover:bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const NewMDS = ({ showMDS, setShowMDS }) => {
+    const [mdsFields, setMDSFields] = useState({
+        residentName: '',
+        dob: '',
+        gender: '',
+        admissionDate: '',
+        cognitiveStatus: '',
+        adlFunction: '',
+        mood: '',
+        treatments: '',
+        assessmentDate: '',
+        completedBy: '',
+        position: '',
+    });
+
+    const handleChange = (field, value) => {
+        setMDSFields(prev => ({ ...prev, [field]: value }));
+    };
+
+    const fields = [
+        { label: 'Resident Name', name: 'residentName', type: 'text' },
+        { label: 'Date of Birth', name: 'dob', type: 'date' },
+        { label: 'Gender', name: 'gender', type: 'text' },
+        { label: 'Admission Date', name: 'admissionDate', type: 'date' },
+        { label: 'Cognitive Status', name: 'cognitiveStatus', type: 'text' },
+        { label: 'ADL Function', name: 'adlFunction', type: 'text' },
+        { label: 'Mood/Behavior', name: 'mood', type: 'text' },
+        { label: 'Special Treatments', name: 'treatments', type: 'text' },
+        { label: 'Assessment Date', name: 'assessmentDate', type: 'datetime-local' },
+        { label: 'Completed By', name: 'completedBy', type: 'text' },
+        { label: 'Position', name: 'position', type: 'text' },
+    ];
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMDS ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showMDS ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowMDS(false)} />
+                    <h6 className='text-white text-nowrap'>New MDS Assessment</h6>
+                </div>
+                <div className='flex flex-col gap-4 p-4'>
+                    {fields.map((field, index) => (
+                        <div key={index} className="flex flex-col">
+                            <label className="text-sm text-gray-600 mb-1">{field.label}</label>
+                            <input
+                                value={mdsFields[field.name]}
+                                onChange={e => handleChange(field.name, e.target.value)}
+                                type={field.type}
+                                className="p-2 text-sm rounded border border-gray-300 outline-none"
+                            />
+                        </div>
+                    ))}
+                    <button className="bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer">Submit</button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+export const NewAboutAssessment = ({ setShowAssessmentForm, showAssessmentForm }) => {
+    const [assessment, setAssessment] = useState({
+        type: '',
+        date: '',
+        result: '',
+        conductedBy: '',
+        status: '',
+    });
+
+    const handleChange = (field, value) => {
+        setAssessment(prev => ({
+            ...prev,
+            [field]: value,
+        }));
+    };
+
+    const fields = [
+        { name: 'type', label: 'Assessment Type' },
+        { name: 'date', label: 'Date', type: 'date' },
+        { name: 'result', label: 'Result' },
+        { name: 'conductedBy', label: 'Conducted By' },
+        { name: 'status', label: 'Status' },
+    ];
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAssessmentForm ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showAssessmentForm ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className="w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]">
+                    <ClearIcon className="text-white cursor-pointer" onClick={() => setShowAssessmentForm(false)} />
+                    <h6 className="text-white text-nowrap">New Assessment</h6>
+                </div>
+                <div className="flex flex-col gap-5 p-4">
+                    <span className="text-[14px] text-gray-700 font-[700]">Assessment Details</span>
+                    {fields.map(({ name, label, type = 'text' }, index) => (
+                        <div key={index} className="flex flex-col min-w-[200px]">
+                            <label className="text-sm text-gray-600 mb-1">{label}</label>
+                            <input
+                                value={assessment[name]}
+                                onChange={e => handleChange(name, e.target.value)}
+                                className="p-2 w-full text-sm rounded border outline-none border-gray-300"
+                                type={type}
+                            />
+                        </div>
+                    ))}
+                    <button className="bg-[#3f0aff] hover:bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
