@@ -92,38 +92,27 @@ const ProfileSubPage = () => {
     };
 
     return (
-        <div className="flex flex-col gap-5 p-4">
+        <div className="grid grid-cols-4 gap-3 px-4 py-1">
             {Object.entries(profileData).map(([section, fields]) => (
-                <fieldset key={section} className="w-full border border-gray-300 rounded-md p-4">
-                    <legend className="text-sm text-gray-700 font-bold px-2">{sectionLabels[section]}</legend>
-                    <div className="flex flex-wrap gap-4">
+                <div key={section} className="w-full border border-gray-200 shadow rounded-md p-4 max-h-50 overflow-auto">
+                    <span className="text-sm text-gray-700 font-bold">{sectionLabels[section]}</span>
+                    <div className="flex flex-wrap gap-2 pt-3">
                         {Object.entries(fields).map(([field, value]) => (
-                        <div key={field} className="flex flex-col min-w-[200px]">
-                            <label className="text-sm text-gray-600 mb-1">{labelMap[field] || field}</label>
-                            <input
-                                disabled={!edit}
-                                value={value}
-                                onChange={e => handleChange(section, field, e.target.value)}
-                                className={`p-2 text-sm rounded border ${edit ? "border-blue-500" : "border-gray-300 cursor-not-allowed"} outline-none`}
-                                type="text"/>
+                        <div key={field} className="flex flex-col  w-full">
+                            <label className="text-sm text-blue-600 mb-1">{labelMap[field] || field}</label>
+                            <input disabled={!edit} value={value} onChange={e => handleChange(section, field, e.target.value)} className={` text-sm rounded border ${edit ? "border-blue-500 p-2" : "border-none py-2 "} outline-none`}type="text"/>
                         </div>
                         ))}
                     </div>
-                </fieldset>
+                </div>
             ))}
 
             {/* Floating Edit & Save Buttons */}
             <div className="fixed bottom-10 right-15 flex flex-col gap-3">
-                <div
-                    className="h-10 w-10 rounded-full bg-[#3f0aff] cursor-pointer flex items-center justify-center p-2"
-                    onClick={() => setEdit(false)}
-                    title="Save">
+                <div className="h-10 w-10 rounded-full bg-[#3f0aff] cursor-pointer flex items-center justify-center p-2" onClick={() => setEdit(false)}itle="Save">
                     <SaveIcon className="text-white" fontSize="medium" />
                 </div>
-                <div
-                    className="h-10 w-10 rounded-full bg-[#ffd20a] cursor-pointer flex items-center justify-center p-2"
-                    onClick={() => setEdit(true)}
-                    title="Edit">
+                <div className="h-10 w-10 rounded-full bg-[#ffd20a] cursor-pointer flex items-center justify-center p-2" onClick={() => setEdit(true)}title="Edit">
                     <EditOutlinedIcon className="text-white" fontSize="medium" />
                 </div>
             </div>

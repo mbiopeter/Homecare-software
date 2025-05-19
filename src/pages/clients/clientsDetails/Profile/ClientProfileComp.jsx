@@ -4,9 +4,12 @@ import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDown
 import ProfileSubPage from './subPages/ProfileSubPage';
 import Dash from './subPages/Dash';
 import Allergy from './subPages/Allergy';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import SaveIcon from '@mui/icons-material/Save';
 
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
+    const [Physician, setPhysician] = useState('John Doe')
     const [edit,setEdit] = useState(false);
     const [vitals, setVitals] = useState({
         bloodPressure: "120/80",
@@ -26,7 +29,6 @@ const ClientProfileComp = () => {
     const tabs = [
         {name:'Dash'},
         {name:'Profile'},
-        {name:'Census'},
         {name:'Med Diag'},
         {name:'Allergy'},
         {name:'Immune'},
@@ -66,7 +68,15 @@ const ClientProfileComp = () => {
                                 <span className='text-[14px] text-gray-700 font-normal'>DOB: 17/10/2008</span>
                                 <span className='text-[14px] text-gray-700 font-normal'>Age: 17</span>
                             </div>
-                            <span className='text-[14px] text-gray-700 font-normal'>Physician:</span>
+                            <span className='text-[14px] text-gray-700 flex flex-row gap-3 items-center font-normal'>
+                                Physician:
+                                <div className='flex flex-row gap-2 items-center'>
+                                    <input type="text" disabled={!edit} value={Physician} onChange={(e) => setPhysician(e.target.value)} className={`${edit ? 'border border-blue-600':'border-none'}  outline-none px-2 py-1 text-gray-700 text-[14px] rounded-sm w-22`}/>
+                                    {!edit &&<EditOutlinedIcon onClick={() => setEdit(true)} className='text-blue-500 cursor-pointer' fontSize='medium'/>}
+                                    {edit &&<SaveIcon onClick={() => setEdit(false)} className='text-blue-500 cursor-pointer' fontSize='medium' />}
+                                </div>
+                                
+                            </span>
                             <div className='flex flex-row gap-3 items-center'>
                                 <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
                                     Print
@@ -75,44 +85,37 @@ const ClientProfileComp = () => {
                         </div>
                     </div>
                     <table className='w-1/2 rounded-md'>
-                        <thead className='bg-gray-300'>
+                        <thead className='bg-[#3f0aff]'>
                             <tr className='border border-gray-300'>
-                                <th className='text-[14px] text-start px-2 py-1 text-gray-700 font-bold' >Current Vitals</th>
+                                <th className='text-[14px] text-start px-2 py-1 text-white font-bold' >Current Vitals</th>
                                 <th></th>
-                                <th className='pr-9 py-1 flex justify-end flex flex-row gap-2'>
-                                    <button onClick={() => setEdit(true)} className='px-4 py-1 border-2 border-[#241963FF] cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-white bg-[#3E34ACFF] font-[600] items-center'>
-                                        Edit
-                                    </button>
-                                    <button onClick={() => setEdit(false)} className='px-4 py-1 border-2 border-[#4B9165FF] cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-white bg-[#51AC7EFF] font-[600] items-center'>
-                                        Save
-                                    </button>
-                                </th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     BP:
-                                    <input value={vitals.bloodPressure} disabled={!edit} onChange={(e) => handleVitalsOnchange('bloodPressure',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input value={vitals.bloodPressure}  onChange={(e) => handleVitalsOnchange('bloodPressure',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Temp:
-                                    <input disabled={!edit}  value={vitals.temeperature} onChange={(e) => handleVitalsOnchange('temeperature',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input   value={vitals.temeperature} onChange={(e) => handleVitalsOnchange('temeperature',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Pulse:
-                                    <input disabled={!edit}  value={vitals.pulse} onChange={(e) => handleVitalsOnchange('pulse',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input   value={vitals.pulse} onChange={(e) => handleVitalsOnchange('pulse',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
 
                             </tr>
                             <tr>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Weight:
-                                    <input disabled={!edit}  value={vitals.weight} onChange={(e) => handleVitalsOnchange('weight',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input   value={vitals.weight} onChange={(e) => handleVitalsOnchange('weight',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td colSpan={2} className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Heart Rate:
-                                    <input disabled={!edit}  value={vitals.heartRate} onChange={(e) => handleVitalsOnchange('heartRate',e.target.value) } type="text" className={` ${edit && 'border border-blue-600'} rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input   value={vitals.heartRate} onChange={(e) => handleVitalsOnchange('heartRate',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                             </tr>
                         </tbody>
