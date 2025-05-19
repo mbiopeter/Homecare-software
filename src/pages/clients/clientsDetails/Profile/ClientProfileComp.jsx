@@ -7,6 +7,7 @@ import Allergy from './subPages/Allergy';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import SaveIcon from '@mui/icons-material/Save';
 import Diagnosis from './subPages/Diagnosis';
+import Immune from './subPages/Immune';
 
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
@@ -46,6 +47,7 @@ const ClientProfileComp = () => {
             activeTab === 'Profile' ? <ProfileSubPage />:
             activeTab === 'Allergy' ? <Allergy />:
             activeTab === 'Med Diag' ? <Diagnosis />:
+            activeTab === 'Immune' ? <Immune />:
             null
         )
     }
