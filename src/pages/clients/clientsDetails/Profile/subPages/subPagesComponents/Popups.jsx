@@ -42,3 +42,82 @@ export const NewAllergy = ({ setShowAlergies, showAlergies }) => {
         </div>
     );
 };
+
+export const NewDiagnosis = ({ setShowDiagnosis, showDiagnosis }) => {
+    const [diagnosisFields, setDiagnosisFields] = useState({
+        code: '',
+        description: '',
+        date: '',
+        resolvedDate: '',
+        rank: '',
+        classification: '',
+        comments: '',
+        confidential: false,
+        therapy: false,
+    });
+
+    const handleChange = (name, value) => {
+        setDiagnosisFields(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showDiagnosis ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showDiagnosis ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowDiagnosis(false)} />
+                    <h6 className='text-white text-nowrap'>New Diagnosis</h6>
+                </div>
+                <div className='flex flex-col gap-5 p-4 overflow-auto'>
+                    <span className='text-[14px] text-gray-700 font-[700]'>New Diagnosis</span>
+
+                    {['code', 'description', 'date', 'resolvedDate', 'rank', 'classification'].map((field, index) => (
+                        <div key={index} className="flex flex-col min-w-[200px]">
+                            <label className="text-sm text-gray-600 mb-1 capitalize">{field === 'resolvedDate' ? 'Resolved Date' : field}</label>
+                            <input
+                                value={diagnosisFields[field]}
+                                onChange={e => handleChange(field, e.target.value)}
+                                className={`p-2 w-full text-sm rounded border outline-none border-gray-300`}
+                                type={field.toLowerCase().includes('date') ? 'date' : 'text'}
+                            />
+                        </div>
+                    ))}
+
+                    <div className="flex flex-col min-w-[200px]">
+                        <label className="text-sm text-gray-600 mb-1">Comments</label>
+                        <textarea
+                            value={diagnosisFields.comments}
+                            onChange={e => handleChange('comments', e.target.value)}
+                            className={`p-2 w-full text-sm rounded border outline-none border-gray-300`}
+                            rows="3"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <label className="flex items-center gap-2 text-sm text-gray-600">
+                            <input
+                                type="checkbox"
+                                checked={diagnosisFields.confidential}
+                                onChange={e => handleChange('confidential', e.target.checked)}
+                            />
+                            Confidential
+                        </label>
+                        <label className="flex items-center gap-2 text-sm text-gray-600">
+                            <input
+                                type="checkbox"
+                                checked={diagnosisFields.therapy}
+                                onChange={e => handleChange('therapy', e.target.checked)}
+                            />
+                            Therapy
+                        </label>
+                    </div>
+                </div>
+                    <button  className="bg-[#3f0aff] m-4 hover:bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer shadow">
+                        Submit
+                    </button>
+            </div>
+        </div>
+    );
+};
