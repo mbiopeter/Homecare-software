@@ -174,7 +174,7 @@ const ClientProfile = () => {
   const [expandHistory, setExpandHistory] = useState(false);
   const [expandedTabs, setExpandedTabs] = useState({});
   const [activeCategory, setActiveCategory] = useState('Overview')
-  const [activeSubCategory, setActiveSubCategory] = useState('Reason for Seeking Home Care');
+  const [activeSubCategory, setActiveSubCategory] = useState('Overview');
 
   const handleSetActiveTab = (category, subCategory) => {
     setActiveCategory(category);
@@ -185,7 +185,7 @@ const ClientProfile = () => {
     {
       name: 'Overview',
       icon: <HealthAndSafetyIcon className="text-white" />,
-      subCategories: ['Reason for Seeking Home Care', 'Presenting Health Status',  'Personal Habits']
+      subCategories: ['Overview']
     },
     {
       name: 'Medical History',
@@ -221,9 +221,10 @@ const ClientProfile = () => {
     }));
   };
   const renderTreatmentsHistoryComponents = () => (
-      activeSubCategory === 'Reason for Seeking Home Care' ? <ReasonForSeekingHomeCare />:
-      activeSubCategory === 'Presenting Health Status' ? <PresentingHealthStatus />:
-      activeSubCategory === 'Personal Habits' ? <PersonalHabits />:
+
+      activeSubCategory === 'Overview' ? <div className='grid grid-cols-3 gap-5'>
+        <ReasonForSeekingHomeCare /><PresentingHealthStatus /><PersonalHabits />
+      </div>:
       activeSubCategory === 'Past Medical History' ? <PastMedicalHistory />:
       activeSubCategory === 'Chronic Illness' ? <ChronicIllness />:
       activeSubCategory === 'Allergies' ? <Allergies />:

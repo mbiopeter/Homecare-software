@@ -410,14 +410,9 @@ export const Medications = ({setCurrentMedicationPage}) => {
     }
     return (
         <div className="flex flex-col gap-3 shadow-lg p-5">
+        
+            <div className='flex items-center justify-between pb-4'>
             <h6 className='font-[700] text-gray-700'>Despensed prescription medications</h6>
-            <p className='text-sm text-gray-700'>
-            Despense prescription medications information for the last 18 months is available when you fast sign in.New Despensed prescription from most pharmacies shows up each time you log in
-            </p>
-            <p className='text-sm text-gray-700'>
-            click on the medication icon to find more abaut each medication
-            </p>
-            <div className='flex justify-end items-center'>
             <div className='flex flex-row gap-5'>
                 <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
                 <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>          

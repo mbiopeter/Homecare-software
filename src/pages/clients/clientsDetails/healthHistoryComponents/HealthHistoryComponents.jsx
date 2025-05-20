@@ -2,13 +2,10 @@ import React from 'react';
 
 export const ReasonForSeekingHomeCare = () => {
     return (
-        <div className=" w-150 flex  flex-row gap-5  ">
-            <img
-            src="https://randomuser.me/api/portraits/women/44.jpg"
-            alt="Patient profile"
-            className="w-20 h-20 rounded-full object-cover border-2 border-gray-300"/>
-            <div className="relative bg-gray-200  text-gray-800 p-4 rounded-tr-xl rounded-br-xl rounded-bl-xl">
-                    <p className="text-base leading-relaxed">
+        <div className="  flex flex-col shadow-md border border-gray-200 rounded-md">
+            <span className='text-[14px] px-4 mt-4 font-bold text-gray-700'>Reason for seaking Home care</span>
+            <div className="relative  text-gray-800 ">
+                    <p className="text-[14px] leading-relaxed p-4">
                         I recently had surgery and need assistance with wound care, medication management, and physical therapy during my recovery. Home care allows me to heal in a familiar, comfortable environment while receiving the professional support I need.
                     </p>
             </div>
@@ -18,13 +15,10 @@ export const ReasonForSeekingHomeCare = () => {
 
 export const PresentingHealthStatus = () => {
     return(
-        <div className=" w-150 flex  flex-row gap-5  ">
-            <img
-            src="https://randomuser.me/api/portraits/women/44.jpg"
-            alt="Patient profile"
-            className="w-20 h-20 rounded-full object-cover border-2 border-gray-300"/>
-            <div className="relative bg-gray-200  text-gray-800 p-4 rounded-tr-xl rounded-br-xl rounded-bl-xl">
-                    <p className="text-base leading-relaxed">
+        <div className="  flex flex-col shadow-md border border-gray-200 rounded-md">
+            <span className='text-[14px] px-4 mt-4 font-bold text-gray-700'>Reason for seaking Home care</span>
+            <div className="relative  text-gray-800 ">
+                    <p className="text-[14px] leading-relaxed p-4">
                         I'm currently in stable condition and recovering well. Vital signs are within normal ranges, and I'm following my medication and physical therapy schedule as directed. Overall, my progress has been steady and positive.
                     </p>
             </div>
@@ -44,15 +38,15 @@ export const PersonalHabits = () => {
     };
     
     return (
-        <div className="max-w-md  bg-white font-sans text-gray-800">
-            <h2 className="text-xl font-semibold mb-4">Personal Lifestyle Habits</h2>
+        <div className=" shadow-md border border-gray-200 rounded-md p-4 text-gray-800">
+            <h2 className=" font-bold mb-4 text-[14px]">Personal Lifestyle Habits</h2>
             <div className="mb-2">
-                <span className="font-semibold">Tobacco Use:</span> {lifestyleHabits.tobaccoUse ? 'Yes' : 'No'}
+                <span className="font-normal text-[14px]">Tobacco Use:</span> {lifestyleHabits.tobaccoUse ? 'Yes' : 'No'}
             </div>
             {lifestyleHabits.tobaccoUse && (
                 <>
                     <div className="mb-2">
-                        <span className="font-semibold">Packs per Day:</span> {lifestyleHabits.packsPerDay}
+                        <span className="font-normal text-[14px]">Packs per Day:</span> {lifestyleHabits.packsPerDay}
                     </div>
                     <div className="mb-2">
                         
@@ -60,23 +54,23 @@ export const PersonalHabits = () => {
                 </>
             )}
             <div className="mb-2">
-                <span className="font-semibold">Alcohol Intake:</span> {lifestyleHabits.alcoholIntake ? 'Yes' : 'No'}
+                <span className="font-normal text-[14px]">Alcohol Intake:</span> {lifestyleHabits.alcoholIntake ? 'Yes' : 'No'}
                 </div>
                 {lifestyleHabits.alcoholIntake && (
                 <div className="mb-2">
-                    <span className="font-semibold">Drinks per Day:</span> {lifestyleHabits.drinksPerDay || 'N/A'}
+                    <span className="font-normal text-[14px]">Drinks per Day:</span> {lifestyleHabits.drinksPerDay || 'N/A'}
                 </div>
                 )}
                 <div className="mb-2">
-                <span className="font-semibold">Drug Use:</span> {lifestyleHabits.drugUse ? 'Yes' : 'No'}
+                <span className="font-normal text-[14px]">Drug Use:</span> {lifestyleHabits.drugUse ? 'Yes' : 'No'}
             </div>
             {lifestyleHabits.drugUse && (
                 <div className="mb-2">
-                    <span className="font-semibold">Recreational Drug Description:</span> {lifestyleHabits.recreationalDrugDescription || 'N/A'}
+                    <span className="font-normal text-[14px]">Recreational Drug Description:</span> {lifestyleHabits.recreationalDrugDescription || 'N/A'}
                 </div>
             )}
             <div>
-                <span className="font-semibold">Denies All Habits:</span> {lifestyleHabits.deniesAll ? 'Yes' : 'No'}
+                <span className="font-normal text-[14px]">Denies All Habits:</span> {lifestyleHabits.deniesAll ? 'Yes' : 'No'}
             </div>
         </div>
     );
