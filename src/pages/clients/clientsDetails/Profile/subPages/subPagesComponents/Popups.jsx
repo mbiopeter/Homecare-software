@@ -288,7 +288,6 @@ export const NewProgNote = ({ showForm, setShowForm, addNote }) => {
     const textInputs = [
         { label: 'Type', name: 'type' },
         { label: 'This note is a follow up to', name: 'followUpTo' },
-        { label: 'Care plan item or task', name: 'carePlanItem' },
         { label: 'Effective Date (Date & Time)', name: 'effectiveDate', type: 'datetime-local' },
         { label: 'Position', name: 'position' },
         { label: 'Created By', name: 'createdBy' },
@@ -311,6 +310,13 @@ export const NewProgNote = ({ showForm, setShowForm, addNote }) => {
                 <div className='flex flex-col gap-5 p-4'>
                     <span className='text-[14px] text-gray-700 font-[700]'>New Progress Note</span>
 
+                    <div className="flex flex-col min-w-[200px]">
+                        <label className="text-sm text-gray-600 mb-1">Care plan item or task</label>
+                        <select value={setFormFields.carePlanItem} onChange={e => handleChange('carePlanItem', e.target.value)} className="p-2 w-full text-sm rounded border outline-none border-gray-300">
+                            <option value="Improve mobility">Improve mobility</option>
+                            <option value="Improve dietary habits">Improve dietary habits</option>
+                        </select>
+                    </div>
                     {textInputs.map((field, idx) => (
                         <div key={idx} className="flex flex-col min-w-[200px]">
                             <label className="text-sm text-gray-600 mb-1">{field.label}</label>

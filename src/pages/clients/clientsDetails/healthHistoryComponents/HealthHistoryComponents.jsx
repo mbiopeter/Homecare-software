@@ -16,7 +16,7 @@ export const ReasonForSeekingHomeCare = () => {
 export const PresentingHealthStatus = () => {
     return(
         <div className="  flex flex-col shadow-md border border-gray-200 rounded-md">
-            <span className='text-[14px] px-4 mt-4 font-bold text-gray-700'>Reason for seaking Home care</span>
+            <span className='text-[14px] px-4 mt-4 font-bold text-gray-700'>Presenting Health Status</span>
             <div className="relative  text-gray-800 ">
                     <p className="text-[14px] leading-relaxed p-4">
                         I'm currently in stable condition and recovering well. Vital signs are within normal ranges, and I'm following my medication and physical therapy schedule as directed. Overall, my progress has been steady and positive.

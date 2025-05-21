@@ -17,6 +17,7 @@ import AbautAssessment from './subPages/AbautAssessment ';
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
     const [Physician, setPhysician] = useState('John Doe')
+    const [PhysicianPhone, setPhysicianPhone] = useState('+1 (806) 123 456 76')
     const [edit,setEdit] = useState(false);
     const [vitals, setVitals] = useState({
         bloodPressure: "120/80",
@@ -72,34 +73,39 @@ const ClientProfileComp = () => {
                             <img src={user} className='w-30 h-30 object-cover' />
                         </div>
                         <div className='flex flex-col gap-1'>
-                            <h2 className='text-[18px] text-gray-700 font-[700]'>Ship, Steward(10593)</h2>
+                            <h2 className='text-[16px] text-gray-700 font-[700]'>Ship, Steward(10593)</h2>
                             <div className='flex flex-row items-center gap-5'>
-                                <span className='text-[14px] text-gray-700 font-normal'>Status: Current</span>
-                                <span className='text-[14px] text-gray-700 font-normal'>Location: Unit 1 101-A</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Status: Current</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Location: Unit 1 101-A</span>
                             </div>
                             <div className='flex flex-row items-center gap-5'>
-                                <span className='text-[14px] text-gray-700 font-normal'>Gender: Male</span>
-                                <span className='text-[14px] text-gray-700 font-normal'>DOB: 17/10/2008</span>
-                                <span className='text-[14px] text-gray-700 font-normal'>Age: 17</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Gender: Male</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>DOB: 17/10/2008</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Age: 17</span>
                             </div>
-                            <span className='text-[14px] text-gray-700 flex flex-row gap-3 items-center font-normal'>
+                            <span className='text-[12px] text-gray-700 flex flex-row gap-3 items-center font-normal'>
                                 Physician:
                                 <div className='flex flex-row gap-2 items-center'>
-                                    <input type="text" disabled={!edit} value={Physician} onChange={(e) => setPhysician(e.target.value)} className={`${edit ? 'border border-blue-600':'border-none'}  outline-none px-2 py-1 text-gray-700 text-[14px] rounded-sm w-22`}/>
-                                    {!edit &&<EditOutlinedIcon onClick={() => setEdit(true)} className='text-blue-500 cursor-pointer' fontSize='medium'/>}
-                                    {edit &&<SaveIcon onClick={() => setEdit(false)} className='text-blue-500 cursor-pointer' fontSize='medium' />}
+                                    <input type="text" disabled={!edit} value={Physician} onChange={(e) => setPhysician(e.target.value)} className={`${edit ? 'border border-[#3B5998]':'border-none'}  outline-none px-2 text-gray-700 text-[12px] rounded-sm w-22`}/>
+                                    {!edit &&<EditOutlinedIcon onClick={() => setEdit(true)} className='text-[#3B5998] cursor-pointer' fontSize='medium'/>}
+                                    {edit &&<SaveIcon onClick={() => setEdit(false)} className='text-[#3B5998] cursor-pointer' fontSize='medium' />}
                                 </div>
-                                
+                            </span>
+                            <span className='text-[12px] text-gray-700 flex flex-row gap-3 items-center font-normal'>
+                                Phone Number:
+                                <div className='flex flex-row gap-2 items-center'>
+                                    <input type="text" disabled={!edit} value={PhysicianPhone} onChange={(e) => setPhysicianPhone(e.target.value)} className={`${edit ? 'border border-[#3B5998]':'border-none'}  outline-none px-2  text-gray-700 text-[12px] rounded-sm w-44`}/>
+                                </div>
                             </span>
                             <div className='flex flex-row gap-3 items-center'>
-                                <button className='px-4 py-1 border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
+                                <button className='px-4  border-2 border-gray-400 cursor-pointer rounded-sm text-[12px] flex flex-row gap-2 text-gray-700 bg-gray-300 font-[600] items-center'>
                                     Print
                                 </button>
                             </div>
                         </div>
                     </div>
                     <table className='w-1/2 rounded-md'>
-                        <thead className='bg-[#3f0aff]'>
+                        <thead className='bg-[#3B5998]'>
                             <tr className='border border-gray-300'>
                                 <th className='text-[14px] text-start px-2 py-1 text-white font-bold' >Current Vitals</th>
                                 <th></th>
@@ -110,26 +116,26 @@ const ClientProfileComp = () => {
                             <tr>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     BP:
-                                    <input value={vitals.bloodPressure}  onChange={(e) => handleVitalsOnchange('bloodPressure',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input disabled value={vitals.bloodPressure}  onChange={(e) => handleVitalsOnchange('bloodPressure',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Temp:
-                                    <input   value={vitals.temeperature} onChange={(e) => handleVitalsOnchange('temeperature',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input disabled   value={vitals.temeperature} onChange={(e) => handleVitalsOnchange('temeperature',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Pulse:
-                                    <input   value={vitals.pulse} onChange={(e) => handleVitalsOnchange('pulse',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input disabled   value={vitals.pulse} onChange={(e) => handleVitalsOnchange('pulse',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
 
                             </tr>
                             <tr>
                                 <td className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Weight:
-                                    <input   value={vitals.weight} onChange={(e) => handleVitalsOnchange('weight',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input disabled   value={vitals.weight} onChange={(e) => handleVitalsOnchange('weight',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                                 <td colSpan={2} className='text-[14px] text-gray-700 font-normal border border-gray-300 p-2'>
                                     Heart Rate:
-                                    <input   value={vitals.heartRate} onChange={(e) => handleVitalsOnchange('heartRate',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
+                                    <input disabled   value={vitals.heartRate} onChange={(e) => handleVitalsOnchange('heartRate',e.target.value) } type="text" className={` rounded-sm text-[14px] ml-5 text-gray-700 w-30 text-center px-4  outline-none`} />
                                 </td>
                             </tr>
                         </tbody>
@@ -141,7 +147,7 @@ const ClientProfileComp = () => {
             <div className='w-full flex shadow-lg border border-gray-300 px-4  flex-row'>
                 {tabs.map((tab, index) => (
                     <div key={index} className='relative group'>
-                        <div className={`${tab.name === activeTab ? 'bg-[#3f0aff] text-white': 'text-gray-700'} py-1 px-2 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
+                        <div className={`${tab.name === activeTab ? 'bg-[#3B5998] text-white': 'text-gray-700'} py-1 px-2 cursor-pointer`} onClick={() => setAtiveTab(tab.name)}>
                             <span className='text-[14px]  font-bold capitalize'>
                                 {tab.name}
                             </span>

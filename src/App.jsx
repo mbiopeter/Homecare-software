@@ -66,7 +66,6 @@ import AdminProfile from "./pages/adminProfile/AdminProfile";
 import AppInitializer from "./auth/AppInitializer";
 import PersonalInfoForm from "./pages/dashboard/form";
 import MultiStepForm from "./pages/dashboard/form";
-import ResponsiblePartiesForm from "./pages/testing/form";
 
 const NotFound = () => {
     return (
@@ -129,7 +128,7 @@ function App() {
         <Routes>
           {/* Login Route (No UpBar) */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/apply-online" element={<ResponsiblePartiesForm />} />
+          <Route path="/apply-online" element={<MultiStepForm />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
 
           {/* Wrap all routes requiring UpBar inside MainLayout */}

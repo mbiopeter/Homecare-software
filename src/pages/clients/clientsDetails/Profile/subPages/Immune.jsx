@@ -25,7 +25,7 @@ const Immune = () => {
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Immunizations</h2>
                 <button
-                    className="py-1 px-2 rounded-sm bg-[#3f0aff] cursor-pointer text-white font-bold text-[14px]"
+                    className="py-1 px-2 rounded-sm bg-[#3B5998] cursor-pointer text-white font-bold text-[14px]"
                     onClick={() => setShowImmunizationForm(true)}>
                     New
                 </button>
@@ -33,7 +33,7 @@ const Immune = () => {
             <div className="w-full bg-white rounded-sm shadow-md overflow-auto">
                 <div className="overflow-x-auto max-h-40">
                     <table className="min-w-full text-sm text-gray-800">
-                        <thead className="bg-[#3f0aff] text-white text-[14px] capitalize sticky top-0 z-20">
+                        <thead className="bg-[#3B5998] text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
                                 <th className="px-4 py-2 text-left">Immunization</th>
                                 <th className="px-4 py-2 text-left">Date</th>

@@ -302,12 +302,12 @@ const ClientProfile = () => {
 
   
   const renderDocuments = () => (
-    <div className="space-y-6">
+    <div className="p-4">
       <h2 className="text-lg font-semibold">Documents</h2>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {documents.map(doc => (
-          <div key={doc.id} className="border rounded-lg p-4 hover:shadow-md transition duration-200">
+          <div key={doc.id} className="border border-gray-200 shadow-md rounded-md p-4 hover:shadow-md transition duration-200">
             <div className="flex items-start">
               <div className="bg-blue-100 p-2 rounded">
                 <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -331,7 +331,7 @@ const ClientProfile = () => {
         ))}
       </div>
 
-      <div className="mt-6 border-t pt-6">
+      <div className="mt-6 border-t border-t-gray-300 pt-6">
         <h3 className="text-base font-medium mb-4">Upload Document</h3>
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
           <svg className="w-12 h-12 text-gray-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

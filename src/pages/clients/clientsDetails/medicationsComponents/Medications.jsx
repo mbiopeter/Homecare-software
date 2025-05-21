@@ -648,7 +648,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 
 
 const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) => {
-
+    const [discontinueAlert,setDiscontinueAlert] = useState(false)
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
@@ -660,9 +660,18 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
                     <div className='flex flex-col gap-2 overflow-y-auto p-3'>
                         {!details.discontinued && 
                             <div className='w-40'>
-                                <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Discontinue</button>
+                                <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
                             </div>
                         }
+                        {discontinueAlert &&  
+                        <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
+                            <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
+                            <p class="text-gray-700 text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
+                            <div class="flex justify-end space-x-3">
+                                <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-gray-700 hover:bg-gray-200 transition">Cancel</button >
+                                <button onClick={() => setDiscontinueAlert(false)} class="px-2  rounded-sm bg-red-600 text-[12px] cursor-pointer text-white hover:bg-red-700 transition">Confirm</button>
+                            </div>
+                        </div>}
                         <div className=' flex flex-col'>
                             <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
                             <span className='text-gray-500 font-[500] text-[12px]'>{details.name}</span>

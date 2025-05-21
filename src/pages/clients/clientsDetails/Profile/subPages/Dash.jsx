@@ -52,7 +52,7 @@ const Dash = () => {
             <div className="grid grid-cols-[3fr_1fr] gap-6">
                 {/* Vitals Table */}
                 <div className="bg-white shadow-md max-h-60 rounded-sm overflow-auto">
-                <div className="bg-[#3f0aff] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Most Recent Vitals</div>
+                <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Most Recent Vitals</div>
                     <table className="min-w-full text-[14px] text-gray-700">
                         <thead className="bg-gray-200 sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
                             <tr>
@@ -77,7 +77,7 @@ const Dash = () => {
 
                 {/* CAA List */}
                 <div className="bg-white shadow-md rounded-sm max-h-60 overflow-auto">
-                    <div className="bg-[#3f0aff] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
+                    <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
                         Proceed to Care Plan RAPs
                     </div>
                     <ul className="text-[14px] text-gray-800">
@@ -93,7 +93,7 @@ const Dash = () => {
             <div className="grid grid-cols-[3fr_1fr] gap-6">
                 {/* Diet Table */}
                 <div className="bg-white shadow-md rounded-sm max-h-60 overflow-auto">
-                <div className="bg-[#3f0aff] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">Diet</div>
+                <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">Diet</div>
                     <table className="min-w-full text-sm text-gray-700">
                         <thead className="bg-gray-200 sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
                             <tr>
@@ -120,7 +120,7 @@ const Dash = () => {
 
                 {/* ADL Activities */}
                 <div className="bg-white shadow-md rounded-sm max-h-60 overflow-auto">
-                    <div className="bg-[#3f0aff] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Activities of Daily Living</div>
+                    <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Activities of Daily Living</div>
                         <ul className="text-[14px] text-gray-800">
                             {adlActivities.map((item, index) => (
                             <li
