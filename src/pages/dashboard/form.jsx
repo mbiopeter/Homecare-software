@@ -7,7 +7,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import HelpIcon from '@mui/icons-material/Help';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import LockIcon from '@mui/icons-material/Lock';
-import { Authorization, Careers, Education, Employment, MyAccount, PersonalInformation, ProffesionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
+import { Authorization, Careers, Education, Employment, MyAccount, PersonalInformation, ProfessionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
 
 
 const navLinks = [
@@ -50,7 +50,7 @@ const MultiStepForm = () => {
             active === 'Personal information' ? <PersonalInformation />:
             active === 'Education' ? <Education />:
             active === 'Employment' ? <Employment />:
-            active === 'Proffesional References' ? <ProffesionalReferences />:
+            active === 'Proffesional References' ? <ProfessionalReferences />:
             active === 'Questions' ? <Questions />:
             active === 'Tax Credit Questionnare' ? <TaxCreditQuestionnare />:
             active === 'Authorization' ? <Authorization />:
@@ -90,7 +90,7 @@ const MultiStepForm = () => {
                     </div>
                 </div>
                 {/** Body display view */}
-                <div className="h-full border-l p-4 border-l-gray-200 shadow-md">
+                <div className="h-full border-l p-4 overflow-auto border-l-gray-200 shadow-md">
                     {RenderPages()}
                 </div>
             </div>
