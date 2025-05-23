@@ -41,71 +41,87 @@ const navLinks = [
     }
 ];
 const MultiStepForm = () => {
+    const [login, setLogin] = useState(true);
     const [active, setActive] = useState('Personal information');
-    const [username, setUsername] = useState('Peter')
-    const [jobName, setJobName] = useState('office cordinator - full time');
+    const [username, setUsername] = useState('Peter');
     const [job, setJob] = useState({});
 
     const RenderPages = () => {
-        return(
-            active === 'Personal information' ? <PersonalInformation />:
-            active === 'Education' ? <Education />:
-            active === 'Employment' ? <Employment />:
-            active === 'Proffesional References' ? <ProfessionalReferences />:
-            active === 'Questions' ? <Questions quiz={job.applicationQuestions || []} />:
-            active === 'Tax Credit Questionnare' ? <TaxCreditQuestionnare />:
-            active === 'Authorization' ? <Authorization />:
-            active === 'My Account' ? <MyAccount />:
-            active === 'Careers' ? <Careers setJob={setJob} setActive={setActive} />:
-            active === 'NewJob' ? <NewJob />:
+        return (
+            active === 'Personal information' ? <PersonalInformation /> :
+            active === 'Education' ? <Education /> :
+            active === 'Employment' ? <Employment /> :
+            active === 'Proffesional References' ? <ProfessionalReferences /> :
+            active === 'Questions' ? <Questions quiz={job.applicationQuestions || []} /> :
+            active === 'Tax Credit Questionnare' ? <TaxCreditQuestionnare /> :
+            active === 'Authorization' ? <Authorization /> :
+            active === 'My Account' ? <MyAccount /> :
+            active === 'Careers' ? <Careers setJob={setJob} setActive={setActive} /> :
+            active === 'NewJob' ? <NewJob /> :
             null
-        )
-    }
+        );
+    };
+
+    const shouldShowQuestions = Array.isArray(job.applicationQuestions) && job.applicationQuestions.length > 0;
+
+    const filteredNavLinks = navLinks.filter(link => {
+        if (link.name === 'Questions' && !shouldShowQuestions) {
+            return false;
+        }
+        return true;
+    });
+
     return (
         <div className="flex flex-col w-full">
-            {/** Up navigation bar */}
+            {/* Top navigation bar */}
             <div className="w-full h-[13vh] flex justify-between shadow-lg items-center px-4">
                 <div className="flex flex-row gap-3 items-center">
                     <img src={logo} className="w-[70px]" />
-                    <span className="capitalize text-[18px] font-bold text-gray-700">Welcome, {username}!</span>
+                    {!login &&<span className="capitalize text-[18px] font-bold text-gray-700">ClockInCare Job Portal</span>}
+                    {login &&<span className="capitalize text-[18px] font-bold text-gray-700">Welcome, {username}!</span>}
                 </div>
                 <div className="flex flex-row gap-3 items-center">
-                    <span onClick={() => setActive('Careers')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">Careers</span>
-                    <span onClick={() => setActive('My Account')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">My account</span>
-                    <span className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">sign out</span>
+                    {login &&<span onClick={() => setActive('Careers')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">Careers</span>}
+                    {login &&<span onClick={() => setActive('My Account')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">My account</span>}
+                    <span className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">{login  ? 'sign out': 'Sign In'}</span>
                 </div>
             </div>
-            {/** main page */}
-            <div className="w-full h-[77vh] grid grid-cols-[1fr_3.5fr] gap-6">
-                {/**side navigation bar */}
-                <div className="h-full border-r flex flex-col gap-2 border-r-gray-200 shadow-md">
-                    <div className="p-4 shadow-sm border-b border-b-gray-200">
-                        <span className="font-bold text-gray-700 text-[17px] capitalize">{job.title || 'No Job selected'}</span>
+
+            {/* Main page layout */}
+            <div className={`w-full h-[77vh] ${login && 'grid grid-cols-[1fr_3.5fr]'} gap-6`}>
+                {/* Sidebar */}
+                {login && (
+                    <div className="h-full border-r flex flex-col gap-2 border-r-gray-200 shadow-md">
+                        <div className="p-4 shadow-sm border-b border-b-gray-200">
+                            <span className="font-bold text-gray-700 text-[17px] capitalize">{job.title || 'No Job selected'}</span>
+                        </div>
+                        <div className="flex flex-col w-full">
+                            {filteredNavLinks.map((item, index) => (
+                                <div key={index} onClick={() => setActive(item.name)} className={`${active === item.name && 'border-2 border-r-4 border-[#3B5998]'} p-4 flex rounded-sm flex-row items-center gap-3`}>
+                                    {item.icon}
+                                    <span className={`${active === item.name ? 'text-[#3B5998]' : 'text-gray-700'} capitalize text-[16px] font-semibold cursor-pointer `}>{item.name}</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                    <div className="flex flex-col w-full">
-                        {navLinks.map((item, index) => (
-                            <div onClick={() => setActive(item.name)} className={`${active === item.name && 'border-2 border-r-4 border-[#3B5998]' } p-4 flex rounded-sm flex-row items-center gap-3`}>
-                                {item.icon}
-                                <span className={`${active === item.name ? 'text-[#3B5998]':'text-gray-700'} capitalize text-[16px] font-semibold cursor-pointer `}>{item.name}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                {/** Body display view */}
-                <div className="h-full border-l p-4 overflow-auto border-l-gray-200 shadow-md">
+                )}
+                {/* Content area */}
+                {login &&<div className="h-full border-l p-4 overflow-auto border-l-gray-200 shadow-md">
                     {RenderPages()}
-                </div>
+                </div>}
             </div>
-            {/** bottom bar */}
-            <div className="h-[10vh] flex flex-row items-center justify-end px-4 shadow-lg border border-gray-300">
-                <div className="flex flex-row gap-3">
-                    <button className="py-1 px-4  border-2 text-[#3B5998] border-[#3B5998] rounded-sm text-[14px] font-bold cursor-pointer">Save and Exit</button>
-                    <button className="py-1 px-4 text-white bg-[#3B5998] rounded-sm text-[14px] font-bold cursor-pointer">Save</button>
+
+            {/* Bottom bar */}
+            {login && (
+                <div className="h-[10vh] flex flex-row items-center justify-end px-4 shadow-lg border border-gray-300">
+                    <div className="flex flex-row gap-3">
+                        <button className="py-1 px-4 border-2 text-[#3B5998] border-[#3B5998] rounded-sm text-[14px] font-bold cursor-pointer">Save and Exit</button>
+                        <button className="py-1 px-4 text-white bg-[#3B5998] rounded-sm text-[14px] font-bold cursor-pointer">Save</button>
+                    </div>
                 </div>
-                
-            </div>
+            )}
         </div>
-    )
+    );
 };
 
 export default MultiStepForm;
