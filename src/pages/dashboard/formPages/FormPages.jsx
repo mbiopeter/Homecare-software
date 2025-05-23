@@ -35,7 +35,7 @@ const FileUpload = ({ label, id, file, setFile }) => {
                 onChange={handleChange}/>
             <label
                 htmlFor={id}
-                className="w-full flex flex-row items-center gap-4 px-4 py-2 cursor-pointer rounded-md border-2 border-dotted border-gray-400">
+                className="w-full flex flex-row items-center gap-4 px-4 py-2 cursor-pointer rounded-md border-2 border-dotted border-blue-400">
                     <UploadIcon className="text-gray-700" fontSize="large" />
                     <div className="flex flex-col">
                         <span className="text-[16px] text-gray-700 font-bold">Upload File</span>
@@ -89,7 +89,7 @@ const MultiFileUpload = ({ label, files, setFiles, id }) => {
                 onChange={handleChange}/>
             <label
                 htmlFor={id}
-                className="w-full flex flex-row items-center gap-4 px-4 py-2 cursor-pointer rounded-md border-2 border-dotted border-gray-400">
+                className="w-full flex flex-row items-center gap-4 px-4 py-2 cursor-pointer rounded-md border-2 border-dotted border-blue-400">
                 <UploadIcon className="text-gray-700" fontSize="large" />
                 <div className="flex flex-col">
                     <span className="text-[16px] text-gray-700 font-bold">Upload Documents</span>
@@ -134,7 +134,7 @@ export const PersonalInformation = () => {
 
     const [cv, setCV] = useState(null);
     const [coverLetter, setCoverLetter] = useState(null);
-    const [idDocument, setIdDocument] = useState(null);
+/*     const [idDocument, setIdDocument] = useState(null); */
 
     const handleInputChange = (key, value) => {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -156,7 +156,7 @@ export const PersonalInformation = () => {
                 <legend className="text-[14px] px-2 text-gray-700 font-normal">File Uploads</legend>
                 <FileUpload label="Upload Cover Letter" id="cover-letter-upload" file={coverLetter} setFile={setCoverLetter} />
                 <FileUpload label="Upload CV / Resume" id="cv-upload" file={cv} setFile={setCV} />
-                <FileUpload label="Upload ID (Passport, License)" id="id-upload" file={idDocument} setFile={setIdDocument} />
+                {/* <FileUpload label="Upload ID (Passport, License)" id="id-upload" file={idDocument} setFile={setIdDocument} /> */}
                 <span className="text-[14px] text-center text-gray-700">Max 1 file per upload (5.00 MB size limit per file)</span>
             </fieldset>
 
