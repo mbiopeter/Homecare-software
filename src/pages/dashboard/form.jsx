@@ -7,7 +7,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import HelpIcon from '@mui/icons-material/Help';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import LockIcon from '@mui/icons-material/Lock';
-import { Authorization, Careers, Education, Employment, MyAccount, PersonalInformation, ProfessionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
+import { Authorization, Careers, Education, Employment, MyAccount, NewJob, PersonalInformation, ProfessionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
 
 
 const navLinks = [
@@ -44,6 +44,7 @@ const MultiStepForm = () => {
     const [active, setActive] = useState('Personal information');
     const [username, setUsername] = useState('Peter')
     const [jobName, setJobName] = useState('office cordinator - full time');
+    const [job, setJob] = useState({});
 
     const RenderPages = () => {
         return(
@@ -51,11 +52,12 @@ const MultiStepForm = () => {
             active === 'Education' ? <Education />:
             active === 'Employment' ? <Employment />:
             active === 'Proffesional References' ? <ProfessionalReferences />:
-            active === 'Questions' ? <Questions />:
+            active === 'Questions' ? <Questions quiz={job.applicationQuestions || []} />:
             active === 'Tax Credit Questionnare' ? <TaxCreditQuestionnare />:
             active === 'Authorization' ? <Authorization />:
             active === 'My Account' ? <MyAccount />:
-            active === 'Careers' ? <Careers />:
+            active === 'Careers' ? <Careers setJob={setJob} setActive={setActive} />:
+            active === 'NewJob' ? <NewJob />:
             null
         )
     }
@@ -78,7 +80,7 @@ const MultiStepForm = () => {
                 {/**side navigation bar */}
                 <div className="h-full border-r flex flex-col gap-2 border-r-gray-200 shadow-md">
                     <div className="p-4 shadow-sm border-b border-b-gray-200">
-                        <span className="font-bold text-gray-700 text-[17px] capitalize">{jobName}</span>
+                        <span className="font-bold text-gray-700 text-[17px] capitalize">{job.title || 'No Job selected'}</span>
                     </div>
                     <div className="flex flex-col w-full">
                         {navLinks.map((item, index) => (

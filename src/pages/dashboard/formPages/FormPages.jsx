@@ -1,6 +1,9 @@
 import UploadIcon from '@mui/icons-material/Upload';
 import CloseIcon from '@mui/icons-material/Close';
-import { useState } from 'react';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
+import ChevronDownOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
+import { useEffect, useState } from 'react';
 
 const MAX_FILE_SIZE_MB = 5;
 
@@ -521,136 +524,41 @@ export const ProfessionalReferences = () => {
     );
 };
 
-export const Questions = () => {
-    const [questions, setQuestions] = useState([
-        {
-            question: "Why do you want to work as a caregiver?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Do you have any prior experience in home care or caregiving?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "How do you handle difficult patients or stressful situations?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Are you comfortable with personal care tasks such as bathing and toileting?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "What would you do in case of an emergency while on duty?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Are you available to work nights, weekends, or holidays?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Are you willing to travel between clients’ homes?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Do you have experience working with clients with dementia or Alzheimer’s?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Are you familiar with using medical equipment (e.g., Hoyer lift, oxygen tank)?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Do you speak any additional languages that may assist in caregiving?",
-            answer: "",
-            isCustom: false
-        },
-        {
-            question: "Have you completed CPR or First Aid training?",
-            answer: "",
-            isCustom: false
+export const Questions = ({ quiz }) => {
+    const [questions, setQuestions] = useState([]);
+    
+    useEffect(() => {
+        if (quiz && Array.isArray(quiz)) {
+            setQuestions(quiz.map(q => ({ question: q, answer: '' })));
         }
-    ]);
-
+    }, [quiz]);
+    
     const handleAnswerChange = (index, value) => {
         const updated = [...questions];
         updated[index].answer = value;
         setQuestions(updated);
     };
-
-    const handleCustomQuestionChange = (index, value) => {
-        const updated = [...questions];
-        updated[index].question = value;
-        setQuestions(updated);
-    };
-
-    const addQuestion = () => {
-        setQuestions([
-            ...questions,
-            { question: "", answer: "", isCustom: true }
-        ]);
-    };
-
-    const removeQuestion = (index) => {
-        if (questions[index].isCustom) {
-            const updated = questions.filter((_, i) => i !== index);
-            setQuestions(updated);
-        }
-    };
-
+    
     return (
         <div className="w-full h-auto flex flex-col gap-8">
             <fieldset className="flex flex-col gap-6 border border-gray-300 rounded-lg p-4">
-                <legend className="text-[14px] px-2 text-gray-700 font-normal">General Questions</legend>
-
-                {questions.map((q, index) => (
-                    <div key={index} className="flex flex-col gap-2 relative border p-4 rounded-md border-gray-200">
-                        {q.isCustom && (
-                            <button
-                                onClick={() => removeQuestion(index)}
-                                className="absolute top-1 right-0 text-red-500 hover:text-red-700">
-                                <CloseIcon fontSize="small" />
-                            </button>
-                        )}
-
-                        {q.isCustom ? (
-                            <input
-                                type="text"
-                                value={q.question}
-                                onChange={(e) => handleCustomQuestionChange(index, e.target.value)}
-                                className="p-2 border outline-blue-500 border-gray-300 rounded-md text-sm text-gray-700"
-                                placeholder={`Custom Question #${index + 1}`}/>
-                        ) : (
-                            <label className="text-[14px] text-gray-700 font-normal">{q.question}</label>
-                        )}
-
-                        <textarea
-                            rows={3}
-                            value={q.answer}
-                            onChange={(e) => handleAnswerChange(index, e.target.value)}
-                            className="p-2 border outline-blue-500 border-gray-300 rounded-md text-sm text-gray-700"
-                            placeholder="Type your answer here..."/>
-                    </div>
-                ))}
-
-                <button
-                    onClick={addQuestion}
-                    className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 w-fit">
-                    Create Custom Question
-                </button>
+            <legend className="text-[14px] px-2 text-gray-700 font-normal">General Questions</legend>
+    
+            {questions.map((q, index) => (
+                <div key={index} className="flex flex-col gap-2 relative border p-4 rounded-md border-gray-200">
+                    <label className="text-[14px] text-gray-700 font-normal">{q.question}</label>
+                    <textarea
+                        rows={3}
+                        value={q.answer}
+                        onChange={(e) => handleAnswerChange(index, e.target.value)}
+                        className="p-2 border outline-blue-500 border-gray-300 rounded-md text-sm text-gray-700"
+                        placeholder="Type your answer here..."/>
+                </div>
+            ))}
             </fieldset>
         </div>
     );
 };
-
 export const TaxCreditQuestionnare = () => {
     const [form, setForm] = useState({
         receivedFoodStamps: "",
@@ -809,13 +717,168 @@ export const Authorization = () => {
         </div>
     );
 };
-export const Careers = () => {
-    return(
-        <div className="w-full h-auto flex flex-col gap-3">
-            Careers
+
+export const Careers = ({setJob, setActive}) => {
+    const [expandedJobIds, setExpandedJobIds] = useState([]);
+
+    const toggleExpand = (id) => {
+        setExpandedJobIds((prev) =>
+        prev.includes(id) ? prev.filter((jobId) => jobId !== id) : [...prev, id]
+        );
+    };
+
+    const jobs = [
+        {
+            id: 1,
+            title: 'Behavioral Health Associate',
+            type: 'Full Time',
+            location: 'Gleed, WA, 98904',
+            companyIntro: `Comprehensive Healthcare provides innovative behavioral health and integrated healthcare services to clients of all ages. We take pride in our creative and collaborative work environment and in delivering clinically excellent, trauma-informed, recovery-oriented services.`,
+            roleIntro: `Behavioral Health Associates provide care, support, and a safe living environment...`,
+            duties: [
+                'Developing and conducting social & leisure activities for clients',
+                'Facilitating educational, behavioral health, or skill-building groups',
+                'Coaching clients in practical living skills such as nutrition, budgeting, and other independent living activities',
+                'Accompanying clients to appointments, community events, and outings',
+                'Providing daily oversight of medication self-administration and monitoring symptoms & medication response'
+            ],
+            qualifications: [
+                'High school diploma or GED',
+                'Previous related experience preferred',
+                'Must be eligible for registration as Agency Affiliated Counselor',
+                'Must have valid driver\'s license and vehicle liability insurance'
+            ],
+            applicationQuestions: [
+                'Why are you interested in this role?',
+                'Describe your experience working in a behavioral health setting.',
+                'How do you handle challenging situations with clients?',
+                'What does trauma-informed care mean to you?',
+                'Are you available for flexible shifts including nights and weekends?'
+            ],
+            benefits: [
+                'Medical, dental, and vision insurance',
+                'Paid time off and holiday pay',
+                '401(k) retirement plan with employer match',
+                'Employee assistance program',
+                'Ongoing training and professional development'
+            ],
+            remark: 'Ideal for individuals starting a career in behavioral health or seeking direct care experience in a supportive team environment.'
+        },
+        {
+            id: 2,
+            title: 'Clinical Case Manager',
+            type: 'Full Time',
+            location: 'Yakima, WA, 98902',
+            companyIntro: `Comprehensive Healthcare is a leading provider of behavioral health services in Central Washington.`,
+            roleIntro: `Clinical Case Managers support clients by coordinating services, facilitating access to care...`,
+            duties: [
+                'Conduct client assessments and develop treatment plans',
+                'Coordinate with external service providers',
+                'Maintain accurate and timely documentation',
+                'Provide advocacy and linkage to community resources',
+                'Monitor client progress and adjust services as needed'
+            ],
+            qualifications: [
+                'Bachelor’s degree in social work, psychology, or related field',
+                '2+ years of case management experience preferred',
+                'Excellent organizational and communication skills',
+                'Knowledge of community resources and behavioral health systems'
+            ],
+            applicationQuestions: [
+                'What motivates you to work in mental health?',
+                'Describe a time you coordinated complex services for a client.',
+                'How do you manage a high caseload while maintaining quality care?',
+                'What software or systems are you proficient in for documentation?',
+                'Are you bilingual or have experience with diverse populations?'
+            ],
+            benefits: [
+                'Competitive salary with performance incentives',
+                'Comprehensive health insurance package',
+                'Generous vacation and sick leave',
+                'Tuition reimbursement for continuing education',
+                'Supportive supervision and career advancement opportunities'
+            ],
+            remark: 'Great fit for professionals with strong coordination skills who are passionate about making a difference in the mental health field.'
+        }
+    ];
+    return (
+        <div className="w-full h-auto flex flex-col gap-5">
+            <div className="sticky -top-4 py-4 px-2 bg-white left-0 w-full flex flex-row justify-between items-center">
+                <div className="flex flex-row border items-center border-gray-200 rounded-full w-1/2 shadow-sm">
+                <SearchOutlinedIcon className="text-gray-400 m-2" fontSize="medium" />
+                    <input
+                        type="text"
+                        className="w-full p-2 border-l border-l-gray-200 outline-none text-[16px] text-gray-500"
+                        placeholder="Search a job..."
+                        />
+                </div>
+                <button onClick={() => setActive('NewJob')} className="font-bold text-[14px] text-white px-4 py-2 rounded-md cursor-pointer bg-[#3B5998]">
+                    Add a job
+                </button>
+            </div>
+    
+            <div className="flex flex-col w-full gap-4">
+            {jobs.map((job) => {
+                const isExpanded = expandedJobIds.includes(job.id);
+                return (
+                <div onClick={() => setJob(job)} key={job.id} className="w-full flex flex-col shadow-sm rounded-md border border-gray-200 p-4">
+                    <div className="flex flex-row justify-between items-center">
+                        <h2 className="text-[16px] font-bold text-gray-700">{job.title}</h2>
+                        <div
+                            className="cursor-pointer rounded-full flex items-center justify-center bg-[#d85f5f4b]"
+                            onClick={() => toggleExpand(job.id)}>
+                                {isExpanded ? (
+                                    <ChevronDownOutlinedIcon className="text-red-700 m-2" fontSize="medium" />
+                                ) : (
+                                    <ChevronRightOutlinedIcon className="text-red-700 m-2" fontSize="medium" />
+                                )}
+                        </div>
+                    </div>
+                    <div className="flex flex-row gap-3 items-center">
+                        <span className="text-[14px] text-gray-700">{job.type} -</span>
+                        <span className="text-[14px] text-gray-700">{job.location}</span>
+                    </div>
+    
+                    {isExpanded && (
+                        <div className="flex flex-col py-1 gap-1 transition-all duration-300 ease-in-out">
+                            <h6 className="text-[14px] font-bold text-gray-700">Who is Comprehensive Healthcare?</h6>
+                            <span className="text-[14px] text-gray-700 pb-2">{job.companyIntro}</span>
+        
+                            <h6 className="text-[14px] font-bold text-gray-700">What are we looking for in a {job.title}?</h6>
+                            <span className="text-[14px] text-gray-700 pb-2">{job.roleIntro}</span>
+        
+                            <h6 className="text-[14px] font-bold text-gray-700">{job.title} duties may include:</h6>
+                            <ul className="list-disc pl-5 pb-2">
+                                {job.duties.map((duty, i) => (
+                                    <li key={i} className="text-[14px] text-gray-700">{duty}</li>
+                                ))}
+                            </ul>
+        
+                            <h6 className="text-[14px] font-bold text-gray-700">Qualifications:</h6>
+                            <ul className="list-disc pl-5 pb-2">
+                                {job.qualifications.map((qual, i) => (
+                                    <li key={i} className="text-[14px] text-gray-700">{qual}</li>
+                                ))}
+                            </ul>
+
+                            <h6 className="text-[14px] font-bold text-gray-700">Excellent Benefits:</h6>
+                            <ul className="list-disc pl-5 pb-2">
+                                {job.benefits.map((qual, i) => (
+                                    <li key={i} className="text-[14px] text-gray-700">{qual}</li>
+                                ))}
+                            </ul>
+
+                            <span className="text-[14px] text-gray-700 pb-2">{job.remark}</span>
+                        </div>
+                    )}
+                </div>
+                );
+            })}
+            </div>
         </div>
-    )
-}
+    );
+};
+
 export const MyAccount = () => {
     return(
         <div className="w-full h-auto flex flex-col gap-3">
@@ -823,3 +886,82 @@ export const MyAccount = () => {
         </div>
     )
 }
+
+export const NewJob = ({ onSubmit }) => {
+    const [job, setJob] = useState({
+        title: '',
+        type: '',
+        location: '',
+        companyIntro: '',
+        roleIntro: '',
+        duties: [''],
+        qualifications: [''],
+        applicationQuestions: [''],
+        benefits: [''],
+        remark: ''
+    });
+
+    const handleChange = (field, value) => {
+        setJob(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleArrayChange = (field, index, value) => {
+        const updatedArray = [...job[field]];
+        updatedArray[index] = value;
+        setJob(prev => ({ ...prev, [field]: updatedArray }));
+    };
+
+    const addArrayItem = (field) => {
+        setJob(prev => ({ ...prev, [field]: [...prev[field], ''] }));
+    };
+    const handleSubmit = () => {
+        // Here you could send job to a server or parent component
+        console.log('New Job:', job);
+        if (onSubmit) onSubmit(job);
+    };
+    return (
+        <div className="w-full  mx-auto flex flex-col gap-6 p-6 border border-gray-200 rounded-lg bg-white shadow-md">
+            <h2 className="text-xl font-semibold text-gray-800">Create New Job</h2>
+    
+            {['title', 'type', 'location', 'companyIntro', 'roleIntro', 'remark'].map((field) => (
+                <div key={field}>
+                    <label className="text-sm font-medium text-gray-700 capitalize">{field}</label>
+                    <textarea
+                        rows={field === 'companyIntro' || field === 'roleIntro' || field === 'remark' ? 3 : 1}
+                        value={job[field]}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="w-full p-2 mt-1 border outline-blue-400 border-gray-300 rounded-md text-sm text-gray-700"
+                        placeholder={`Enter ${field}...`}/>
+                </div>
+            ))}
+    
+            {['duties', 'qualifications', 'applicationQuestions', 'benefits'].map((field) => (
+                <div key={field} className="flex flex-col gap-2">
+                    <label className="text-sm font-medium text-gray-700 capitalize">{field}</label>
+                    {job[field].map((item, index) => (
+                        <textarea
+                            key={index}
+                            rows={2}
+                            value={item}
+                            onChange={(e) => handleArrayChange(field, index, e.target.value)}
+                            className="w-full p-2 border outline-blue-400 border-gray-300 rounded-md text-sm text-gray-700"
+                            placeholder={`Enter ${field.slice(0, -1)} #${index + 1}`}/>
+                    ))}
+                    <button
+                    type="button"
+                    onClick={() => addArrayItem(field)}
+                    className="w-fit px-3 py-1 text-sm bg-blue-600 text-white rounded-sm hover:bg-blue-700">
+                        Add {field.slice(0, -1)}
+                    </button>
+                </div>
+            ))}
+    
+            <button
+            type="button"
+            onClick={handleSubmit}
+            className="w-fit px-4 py-2 bg-[#4db182] cursor-pointer text-white rounded-md hover:bg-green-700">
+                Submit Job
+            </button>
+        </div>
+    );
+};
