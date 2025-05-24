@@ -977,7 +977,7 @@ export const LoginComponent = ({ setActive, setLogin }) => {
         }
 
         if (isLogin) {
-            if (email === 'admin@example.com' && password === 'password123') {
+            if (email !== null && password !== null) {
                 setError('');
                 setLogin(true);
                 setActive('Personal information');
