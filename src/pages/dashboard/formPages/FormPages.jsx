@@ -1258,7 +1258,7 @@ const Profile = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        alert('Profile updated (mock)!');
+
     };
 
     return (
