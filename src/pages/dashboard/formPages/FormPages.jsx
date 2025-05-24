@@ -718,7 +718,7 @@ export const Authorization = () => {
     );
 };
 
-export const Careers = ({setJob, setActive}) => {
+export const Careers = ({setJob, setActive, login}) => {
     const [expandedJobIds, setExpandedJobIds] = useState([]);
 
     const toggleExpand = (id) => {
@@ -803,7 +803,7 @@ export const Careers = ({setJob, setActive}) => {
     ];
     return (
         <div className="w-full h-auto flex flex-col gap-5">
-            <div className="sticky -top-4 py-4 px-2 bg-white left-0 w-full flex flex-row justify-between items-center">
+            {login &&<div className="sticky -top-4 py-4 px-2 bg-white left-0 w-full flex flex-row justify-between items-center">
                 <div className="flex flex-row border items-center border-gray-200 rounded-full w-1/2 shadow-sm">
                 <SearchOutlinedIcon className="text-gray-400 m-2" fontSize="medium" />
                     <input
@@ -815,13 +815,18 @@ export const Careers = ({setJob, setActive}) => {
                 <button onClick={() => setActive('NewJob')} className="font-bold text-[14px] text-white px-4 py-2 rounded-md cursor-pointer bg-[#3B5998]">
                     Add a job
                 </button>
-            </div>
+            </div>}
     
             <div className="flex flex-col w-full gap-4">
             {jobs.map((job) => {
                 const isExpanded = expandedJobIds.includes(job.id);
                 return (
-                <div onClick={() => setJob(job)} key={job.id} className="w-full flex flex-col shadow-sm rounded-md border border-gray-200 p-4">
+                <div onClick={() => {
+                        setJob(job);
+                        if(!login){
+                            setActive('Login');
+                        }
+                    }} key={job.id} className="w-full flex flex-col shadow-sm rounded-md border border-gray-200 p-4">
                     <div className="flex flex-row justify-between items-center">
                         <h2 className="text-[16px] font-bold text-gray-700">{job.title}</h2>
                         <div
@@ -878,14 +883,6 @@ export const Careers = ({setJob, setActive}) => {
         </div>
     );
 };
-
-export const MyAccount = () => {
-    return(
-        <div className="w-full h-auto flex flex-col gap-3">
-            My Account
-        </div>
-    )
-}
 
 export const NewJob = ({ onSubmit }) => {
     const [job, setJob] = useState({
@@ -962,6 +959,387 @@ export const NewJob = ({ onSubmit }) => {
             className="w-fit px-4 py-2 bg-[#4db182] cursor-pointer text-white rounded-md hover:bg-green-700">
                 Submit Job
             </button>
+        </div>
+    );
+};
+
+export const LoginComponent = ({ setActive, setLogin }) => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [name, setName] = useState('');
+    const [error, setError] = useState('');
+    const [isLogin, setIsLogin] = useState(true);
+
+    const handleSubmit = () => {
+        if (!email || !password || (!isLogin && !name)) {
+            setError('Please fill in all required fields');
+            return;
+        }
+
+        if (isLogin) {
+            if (email === 'admin@example.com' && password === 'password123') {
+                setError('');
+                setLogin(true);
+                setActive('Personal information');
+            } else {
+                setError('Invalid email or password');
+            }
+        } else {
+            // Simulated sign-up
+            console.log(`User signed up: Name=${name}, Email=${email}`);
+            setError('');
+            setLogin(true);
+            setActive('Personal information');
+        }
+    };
+
+    return (
+        <div className="h-[85vh] overflow-hidden flex items-center justify-center bg-white">
+            <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-sm">
+                <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
+                    {isLogin ? 'Login to Your Account' : 'Create an Account'}
+                </h2>
+
+                {!isLogin && (
+                    <div className="mb-4">
+                        <label className="block text-gray-600 mb-1" htmlFor="name">Name</label>
+                        <input
+                            id="name"
+                            type="text"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Your name"
+                        />
+                    </div>
+                )}
+
+                <div className="mb-4">
+                    <label className="block text-gray-600 mb-1" htmlFor="email">Email</label>
+                    <input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="you@example.com"
+                    />
+                </div>
+
+                <div className="mb-4">
+                    <label className="block text-gray-600 mb-1" htmlFor="password">Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="••••••••"
+                    />
+                </div>
+
+                {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+
+                <button
+                    onClick={handleSubmit}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md font-semibold transition duration-150">
+                    {isLogin ? 'Login' : 'Sign Up'}
+                </button>
+
+                <div className="mt-4 text-sm text-center text-gray-600">
+                    {isLogin ? (
+                        <>
+                            Forgot your password? <span className="text-blue-600 hover:underline cursor-pointer">Reset</span>
+                            <br />
+                            Don't have an account?{' '}
+                            <span
+                                className="text-blue-600 hover:underline cursor-pointer"
+                                onClick={() => setIsLogin(false)}>
+                                Sign Up
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            Already have an account?{' '}
+                            <span
+                                className="text-blue-600 hover:underline cursor-pointer"
+                                onClick={() => setIsLogin(true)}>
+                                Login
+                            </span>
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const MyApplications = () => {
+    const applications = [
+        {
+            id: 1,
+            title: 'Elderly Care for Mr. Thompson',
+            type: 'Full-Time',
+            location: 'Brooklyn, NY',
+            status: 'Pending',
+        },
+        {
+            id: 2,
+            title: 'Weekend Babysitting - Parker Family',
+            type: 'Part-Time',
+            location: 'Queens, NY',
+            status: 'Rejected',
+        },
+        {
+            id: 3,
+            title: 'Live-in Caregiver for Elderly Couple',
+            type: 'Live-In',
+            location: 'Long Island, NY',
+            status: 'Accepted',
+        },
+    ];
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'Pending':
+                return 'bg-yellow-300 text-yellow-700';
+            case 'Rejected':
+                return 'bg-red-300 text-red-700';
+            case 'Accepted':
+                return 'bg-green-300 text-green-700';
+            default:
+                return 'bg-gray-300 text-gray-700';
+        }
+    };
+
+    return (
+        <div className="p-4">
+            <table className="w-full rounded-md overflow-hidden border border-gray-300">
+                <thead className="bg-[#3B5998]">
+                    <tr className="border border-gray-300">
+                        <th className="text-[14px] text-start px-4 py-2 text-white font-bold">Job Title</th>
+                        <th className="text-[14px] text-start px-4 py-2 text-white font-bold">Type</th>
+                        <th className="text-[14px] text-start px-4 py-2 text-white font-bold">Location</th>
+                        <th className="text-[14px] text-start px-4 py-2 text-white font-bold">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {applications.map((app) => (
+                        <tr key={app.id} className="border border-gray-300">
+                            <td className="text-[14px] text-gray-700 font-normal border border-gray-300 px-4 py-2">
+                                {app.title}
+                            </td>
+                            <td className="text-[14px] text-gray-700 font-normal border border-gray-300 px-4 py-2">
+                                {app.type}
+                            </td>
+                            <td className="text-[14px] text-gray-700 font-normal border border-gray-300 px-4 py-2">
+                                {app.location}
+                            </td>
+                            <td className="text-[14px] font-medium border border-gray-300 px-4 py-2">
+                                <span className={`px-2 py-1 rounded ${getStatusColor(app.status)}`}>
+                                    {app.status}
+                                </span>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+export const MyAvailability = () => {
+    const [availability, setAvailability] = useState('any');
+    const [specificTime, setSpecificTime] = useState({ from: '', to: '' });
+
+    return (
+        <div className="p-4">
+            <p className="mb-4 text-[14px] text-gray-700">
+                Please let us know your availability. You can either choose to be available at any time or specify your preferred availability window.
+            </p>
+
+            <div className="flex flex-col gap-3">
+                <label className="flex items-center gap-2">
+                    <input
+                        type="radio"
+                        name="availability"
+                        value="any"
+                        checked={availability === 'any'}
+                        onChange={() => setAvailability('any')}/>
+                    <span className='text-[14px]'>Available Any Time</span>
+                </label>
+
+                <label className="flex items-center gap-2">
+                    <input
+                        type="radio"
+                        name="availability"
+                        value="specific"
+                        checked={availability === 'specific'}
+                        onChange={() => setAvailability('specific')}/>
+                    <span className='text-[14px]'>Available at Specific Times</span>
+                </label>
+
+                {availability === 'specific' && (
+                    <div className="flex flex-col gap-2 mt-2">
+                        <label className="flex flex-col gap-1 text-[14px]">
+                            From:
+                            <input
+                                type="datetime-local"
+                                value={specificTime.from}
+                                onChange={(e) =>setSpecificTime({ ...specificTime, from: e.target.value })}
+                                className="border border-gray-300 outline-blue-500 text-[14px] rounded px-2 py-2"/>
+                        </label>
+                        <label className="flex flex-col text-[14px]">
+                            To:
+                            <input
+                                type="datetime-local"
+                                value={specificTime.to}
+                                onChange={(e) => setSpecificTime({ ...specificTime, to: e.target.value })}
+                                className="border border-gray-300 outline-blue-500 text-[14px] rounded px-2 py-2"/>
+                        </label>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export const Messages = () => {
+    const notifications = [
+        {
+            id: 1,
+            type: 'Report',
+            message: 'Your caregiving report for May has been received.',
+            dateTime: '2025-05-20 10:30 AM',
+        },
+        {
+            id: 2,
+            type: 'Rejected',
+            message: 'Your application for the Smith family was rejected.',
+            dateTime: '2025-05-18 02:15 PM',
+        },
+        {
+            id: 3,
+            type: 'Not Qualified',
+            message: 'You are not qualified for the posted role.',
+            dateTime: '2025-05-16 09:00 AM',
+        },
+    ];
+
+    return (
+        <div className="p-4">
+            <ul className="space-y-3">
+                {notifications.map((msg) => (
+                    <li key={msg.id} className="border border-gray-200 p-3 rounded shadow-sm bg-gray-50">
+                        <div className='w-full flex flex-row items-center justify-between'>
+                            <span className="text-gray-800 text-[15px] font-[600]">{msg.type}</span>
+                            <p className="text-[11px] text-gray-600">{msg.dateTime}</p>
+                        </div>
+                        
+                        <p className="text-[14px] text-gray-600">{msg.message}</p>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+const Profile = () => {
+    const [user, setUser] = useState({
+        name: 'Mbio Peter',
+        email: 'jane.doe@example.com',
+        password: '',
+    });
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setUser({ ...user, [name]: value });
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        alert('Profile updated (mock)!');
+    };
+
+    return (
+        <div className="p-4">
+            <form className="space-y-4 max-w-md" onSubmit={handleSubmit}>
+                <div>
+                    <label className="block text-[14px] font-medium text-gray-700">Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value={user.name}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border text-[14px] outline-blue-500 border-gray-300 rounded px-3 py-2"/>
+                </div>
+                <div>
+                    <label className="block text-[14px] font-medium text-gray-700">Email</label>
+                    <input
+                        type="email"
+                        name="email"
+                        value={user.email}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border text-[14px] outline-blue-500 border-gray-300 rounded px-3 py-2"/>
+                </div>
+                <div>
+                    <label className="block text-[14px] font-medium text-gray-700">Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        value={user.password}
+                        onChange={handleChange}
+                        className="mt-1 block w-full border text-[14px] outline-blue-500 border-gray-300 rounded px-3 py-2"
+                        placeholder="Leave blank to keep current"/>
+                </div>
+                <button
+                    type="submit"
+                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                    Update Profile
+                </button>
+            </form>
+        </div>
+    );
+};
+
+export const MyAccount = () => {
+    const [active, setActive] = useState('My Applications');
+    const navLinks = ['My Applications', 'My Availability', 'Messages', 'Profile'];
+
+    const renderContent = () => {
+        switch (active) {
+            case 'My Applications':
+                return <MyApplications />;
+            case 'My Availability':
+                return <MyAvailability />;
+            case 'Messages':
+                return <Messages />;
+            case 'Profile':
+                return <Profile />;
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <div className="w-full h-auto flex flex-col gap-3">
+            <h3 className="text-[16px] text-gray-700 font-bold">My Account</h3>
+            <div className="flex flex-row shadow-md border border-gray-300 items-center">
+                {navLinks.map((item, index) => (
+                    <div
+                        onClick={() => setActive(item)}
+                        key={index}
+                        className={`px-5 cursor-pointer py-2 transition-colors ${active === item ? 'bg-gray-400' : 'hover:bg-gray-100'}`}>
+                        <span
+                            className={`text-[14px] font-[600] ${active === item ? 'text-white' : 'text-gray-700'}`}>
+                            {item}
+                        </span>
+                    </div>
+                ))}
+            </div>
+            <div className="border border-gray-200 shadow-inner bg-white mt-2 rounded p-4">
+                {renderContent()}
+            </div>
         </div>
     );
 };

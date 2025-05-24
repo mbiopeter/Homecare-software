@@ -7,7 +7,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import HelpIcon from '@mui/icons-material/Help';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import LockIcon from '@mui/icons-material/Lock';
-import { Authorization, Careers, Education, Employment, MyAccount, NewJob, PersonalInformation, ProfessionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
+import { Authorization, Careers, Education, Employment, LoginComponent, MyAccount, NewJob, PersonalInformation, ProfessionalReferences, Questions, TaxCreditQuestionnare } from "./formPages/FormPages";
 
 
 const navLinks = [
@@ -41,8 +41,9 @@ const navLinks = [
     }
 ];
 const MultiStepForm = () => {
-    const [login, setLogin] = useState(true);
-    const [active, setActive] = useState('Personal information');
+
+    const [login, setLogin] = useState(false);//log in status
+    const [active, setActive] = useState('Main');
     const [username, setUsername] = useState('Peter');
     const [job, setJob] = useState({});
 
@@ -56,7 +57,7 @@ const MultiStepForm = () => {
             active === 'Tax Credit Questionnare' ? <TaxCreditQuestionnare /> :
             active === 'Authorization' ? <Authorization /> :
             active === 'My Account' ? <MyAccount /> :
-            active === 'Careers' ? <Careers setJob={setJob} setActive={setActive} /> :
+            active === 'Careers' ? <Careers setJob={setJob} setActive={setActive} login={login} /> :
             active === 'NewJob' ? <NewJob /> :
             null
         );
@@ -71,19 +72,36 @@ const MultiStepForm = () => {
         return true;
     });
 
+    const handleLogin = () => {
+        if(!login){
+            setActive('Login');
+            
+        }
+        else{
+            setActive('Main');
+            setLogin(false);  
+        }
+    }
+
+    const handleNavigateMain = () => {
+        if(!login){
+            setActive('Main');
+        }
+    }
+
     return (
         <div className="flex flex-col w-full">
             {/* Top navigation bar */}
-            <div className="w-full h-[13vh] flex justify-between shadow-lg items-center px-4">
+            <div className="w-full h-[13vh] bg-white sticky top-0 left-0 flex justify-between shadow-lg items-center px-4">
                 <div className="flex flex-row gap-3 items-center">
                     <img src={logo} className="w-[70px]" />
-                    {!login &&<span className="capitalize text-[18px] font-bold text-gray-700">ClockInCare Job Portal</span>}
+                    {!login &&<span onClick={handleNavigateMain} className="capitalize cursor-pointer text-[18px] font-bold text-gray-700">ClockInCare Job Portal</span>}
                     {login &&<span className="capitalize text-[18px] font-bold text-gray-700">Welcome, {username}!</span>}
                 </div>
                 <div className="flex flex-row gap-3 items-center">
                     {login &&<span onClick={() => setActive('Careers')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">Careers</span>}
                     {login &&<span onClick={() => setActive('My Account')} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">My account</span>}
-                    <span className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">{login  ? 'sign out': 'Sign In'}</span>
+                    <span onClick={handleLogin} className="capitalize text-[16px] font-semibold cursor-pointer text-gray-700">{login  ? 'sign out': 'Sign In'}</span>
                 </div>
             </div>
 
@@ -108,6 +126,14 @@ const MultiStepForm = () => {
                 {/* Content area */}
                 {login &&<div className="h-full border-l p-4 overflow-auto border-l-gray-200 shadow-md">
                     {RenderPages()}
+                </div>}
+                {/*Main Page*/}
+
+                {!login && active === 'Main' && <div className="p-4"> 
+                    <Careers Careers setJob={setJob} setActive={setActive} login={login}/> 
+                </div>}
+                {!login && active === 'Login' &&<div className="p-4 flex items-center justify-center"> 
+                    <LoginComponent setActive={setActive} setLogin={setLogin} />
                 </div>}
             </div>
 
