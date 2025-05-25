@@ -804,11 +804,11 @@ export const Careers = ({setJob, setActive, login}) => {
     return (
         <div className="w-full h-auto flex flex-col gap-5">
             {login &&<div className="sticky -top-4 py-4 px-2 bg-white left-0 w-full flex flex-row justify-between items-center">
-                <div className="flex flex-row border items-center border-gray-200 rounded-full w-1/2 shadow-sm">
+                <div className="flex flex-row border items-center border-gray-300 rounded-full w-1/2 shadow-sm">
                 <SearchOutlinedIcon className="text-gray-400 m-2" fontSize="medium" />
                     <input
                         type="text"
-                        className="w-full p-2 border-l border-l-gray-200 outline-none text-[16px] text-gray-500"
+                        className="w-full p-2 border-l border-l-gray-300 outline-none text-[16px] text-gray-500"
                         placeholder="Search a job..."
                         />
                 </div>
@@ -821,12 +821,7 @@ export const Careers = ({setJob, setActive, login}) => {
             {jobs.map((job) => {
                 const isExpanded = expandedJobIds.includes(job.id);
                 return (
-                <div onClick={() => {
-                        setJob(job);
-                        if(!login){
-                            setActive('Login');
-                        }
-                    }} key={job.id} className="w-full flex flex-col shadow-sm rounded-md border border-gray-200 p-4">
+                <div onClick={() => setJob(job)} key={job.id} className="w-full flex flex-col shadow-sm rounded-md border border-gray-200 p-4">
                     <div className="flex flex-row justify-between items-center">
                         <h2 className="text-[16px] font-bold text-gray-700">{job.title}</h2>
                         <div
@@ -845,7 +840,12 @@ export const Careers = ({setJob, setActive, login}) => {
                     </div>
     
                     {isExpanded && (
-                        <div className="flex flex-col py-1 gap-1 transition-all duration-300 ease-in-out">
+                        <div onClick={() => {
+                            setJob(job);
+                            if(!login){
+                                setActive('Login');
+                            }
+                        }} className="flex flex-col py-1 gap-1 transition-all duration-300 ease-in-out">
                             <h6 className="text-[14px] font-bold text-gray-700">Who is Comprehensive Healthcare?</h6>
                             <span className="text-[14px] text-gray-700 pb-2">{job.companyIntro}</span>
         

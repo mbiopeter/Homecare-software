@@ -117,10 +117,10 @@ const CareGiver = ({page}) => {
             
             {/* New Caregiver Card Popup - Updated to match styling of NewClientCardPop */}
             {isPopupOpen && (
-                <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+                <div className="fixed inset-0 flex items-center justify-end z-[9999]">
                     {/* Transparent background with blur and brightness for dimming */}
                     <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleClosePopup}></div>
-                    <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
+                    <div className="relative bg-white rounded-lg shadow-lg w-1/2 h-[100vh] overflow-y-auto z-[10000]">
                         <NewCaregiverPopup 
                             onClose={handleClosePopup} 
                             onSubmit={handleSubmitNewCareGiver} 
