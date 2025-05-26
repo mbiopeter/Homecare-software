@@ -120,45 +120,6 @@ const ClientProfile = () => {
     }
   };
 
-  const [isRefillCardOpen, setIsRefillCardOpen] = useState(false);
-
-  const handleOpenRefillCard = () => {
-      setIsRefillCardOpen(true);
-  };
-
-  const handleCloseRefillCard = () => {
-      setIsRefillCardOpen(false);
-  };
-
-  const handleSaveRefill = (refillData) => {
-      // Add new client to the list
-      const refill = {
-          ...refillData,
-          action: true
-      };
-      setMedications([...medications, refill]);
-      setIsRefillCardOpen(false);
-  };
-
-  const [isVitalCardOpen, setIsVitalCardOpen] = useState(false);
-
-  const handleOpenVitalCard = () => {
-      setIsVitalCardOpen(true);
-  };
-
-  const handleCloseVitalCard = () => {
-      setIsVitalCardOpen(false);
-  };
-
-  const handleSaveVital = (VitalData) => {
-      // Add new client to the list
-      const Vital = {
-          ...VitalData,
-          action: true
-      };
-      setVitalHistory([...vitalHistory, Vital]);
-      setIsVitalCardOpen(false);
-  };
 
   const[currentMedicationPage,setCurrentMedicationPage] = useState('medications')
 
