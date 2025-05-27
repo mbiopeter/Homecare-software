@@ -450,7 +450,7 @@ const CareNotes = () => {
             ))}
           </div>
 
-          {activePocData.notCreated ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+          {activePocData && activePocData.notCreated ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
             Create Record
           </button>:
           <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
