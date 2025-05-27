@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals } from './pocComponents/Poc';
+import { PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -320,9 +320,28 @@ const CareNotes = () => {
       setActivePocData(null);
     } else {
       setFilteredData(filtered);
-      setActivePocData(filtered[0]); // show first match
+      setActivePocData(filtered[0]);
     }
   };
+
+  //new poc usestates
+  const [showTodaysVitals, setShowTodaysVitals] = useState(false);
+  const [showTodaysADLs, setShowTodaysADLs] = useState(false);
+  const [showTodaysMedications, setShowTodaysMedications] = useState(false);
+  const [showTodaysObservations, setShowTodaysObservations] = useState(false);
+  const [showTodaysHandOffNotes, setShowTodaysHandOffNotes] = useState(false);
+  const [showTodaysIncidents, setShowTodaysIncidents] = useState(false);
+
+  const handleNewPoc = () => {
+    console.log('Function called!');
+    activeTab === 'Vitals' ? setShowTodaysVitals(true):
+    activeTab === 'ADLs' ? setShowTodaysADLs(true):
+    activeTab === 'Medications' ? setShowTodaysMedications(true):
+    activeTab === 'Observations' ? setShowTodaysObservations(true):
+    activeTab === 'Handoff Notes' ? setShowTodaysHandOffNotes(true):
+    activeTab === 'Incidents' ? setShowTodaysIncidents(true):
+    null;
+  }
 
   const renderComponents = () => {
     if (!activePocData || activePocData.notCreated) return <div className="text-center text-gray-500">
@@ -330,7 +349,7 @@ const CareNotes = () => {
       </div>;
     
     return(
-        activeTab === 'Vitals' ? <PocVitals vitals={activePocData.vitals} />:
+        activeTab === 'Vitals' ? <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals} />:
         activeTab === 'ADLs' ? <PocADLs adls={activePocData.adls} />:
         activeTab === 'Medications' ? <PocMedications medications={activePocData.medications} />:
         activeTab === 'Observations' ? <PocObservations observation={activePocData.observation} />:
@@ -430,7 +449,8 @@ const CareNotes = () => {
               </div>
             ))}
           </div>
-          {activePocData.notCreated ?<button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+
+          {activePocData.notCreated ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
             Create Record
           </button>:
           <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
@@ -441,8 +461,14 @@ const CareNotes = () => {
         </div>
         <div className='p-4 h-[38vh] overflow-auto'>
           {renderComponents()}
+          <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+          <TodaysADLs showTodaysADLs={showTodaysADLs} setShowTodaysADLs={setShowTodaysADLs}/>
+          <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications}/>
+          <TodaysObservations showTodaysObservations={showTodaysObservations} setShowTodaysObservations={setShowTodaysObservations}/>
+          <TodaysHandOffNotes showTodaysHandOffNotes={showTodaysHandOffNotes} setShowTodaysHandOffNotes={setShowTodaysHandOffNotes}/>
+          <TodaysIncidents showTodaysIncidents={showTodaysIncidents} setShowTodaysIncidents={setShowTodaysIncidents}/>
         </div>
-
+        
       </div>
     </div>
   );

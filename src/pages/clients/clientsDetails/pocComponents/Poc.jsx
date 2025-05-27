@@ -1,5 +1,4 @@
-import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { github } from 'react-syntax-highlighter/dist/esm/styles/hljs';
+import ClearIcon from '@mui/icons-material/Clear';
 
 import ThermostatIcon from '@mui/icons-material/Thermostat';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -38,7 +37,7 @@ export const PocVitals = ({ vitals }) => {
         { label: 'Oxygen Saturation', value: vitals.oxygenSaturation, icon: <OpacityIcon style={{ color: '#14b8a6' }} /> },
         { label: 'Pain Scale', value: vitals.painScale, icon: <SentimentSatisfiedAltIcon style={{ color: '#facc15' }} /> },
     ];
-
+    
     return (
         <div className="w-full mx-auto ">
             <div className="grid grid-cols-3 gap-4">
@@ -203,6 +202,108 @@ export const PocIncidents = ({ incidents = [] }) => {
                         </div>
                     </div>
                 ))}
+            </div>
+        </div>
+    );
+};
+
+export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysVitals ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysVitals ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysVitals(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays Vitals</h6>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export const TodaysADLs = ({ setShowTodaysADLs, showTodaysADLs, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysADLs ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysADLs ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysADLs(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays ADLs</h6>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedications, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysMedications ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysMedications ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysMedications(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays Medications</h6>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObservations, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysObservations ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysObservations ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysObservations(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays Observations</h6>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOffNotes, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays HandOff Notes</h6>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents, }) => {
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysIncidents ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysIncidents ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysIncidents(false)} />
+                        <h6 className='text-white text-nowrap'>Create Todays Incidents</h6>
+                    </div>
+
+                </div>
+
             </div>
         </div>
     );
