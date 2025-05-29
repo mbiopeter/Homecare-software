@@ -194,16 +194,7 @@ const createEmptyPocEntry = (date) => ({
       type: "PRN",
       reason: "Headache",
       status: "waiting",
-    },
-    {
-      name: "Ceftriaxone",
-      dose: "1g",
-      route: "IV",
-      timeGiven: "18:00",
-      givenBy: "RN004",
-      type: "Scheduled",
-      status: "administered",
-    },
+    }
   ],
   observation: "",
   handoffNotes: "",
