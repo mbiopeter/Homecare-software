@@ -12,6 +12,7 @@ import ElderlyIcon from '@mui/icons-material/Elderly';
 import ShowerIcon from '@mui/icons-material/Shower';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import HotelIcon from '@mui/icons-material/Hotel';
+import PsychologyIcon from '@mui/icons-material/Psychology';
 import WcIcon from '@mui/icons-material/Wc';
 import TransferWithinAStationIcon from '@mui/icons-material/TransferWithinAStation';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -100,12 +101,26 @@ export const PocADLs = ({ adls }) => {
     );
 };
 
-export const PocMedications = ({ medications = [] }) => {
+export const PocMedications = ({ medications = [], handleAdministerMedication }) => {
     return (
         <div className="w-full mx-auto">
+            <div className='flex flex-row gap-5 items-center pb-5'>
+                <div className='flex flex-row gap-2 items-center'>
+                    <div className='w-5 h-5 rounded-md bg-green-300'></div>
+                    <span className='text-gray-700 font-normal text-[16px] capitalize'>administered</span>
+                </div>
+                <div className='flex flex-row gap-2 items-center'>
+                    <div className='w-5 h-5 rounded-md bg-yellow-400'></div>
+                    <span className='text-gray-700 font-normal text-[16px] capitalize'>waiting</span>
+                </div>
+                <div className='flex flex-row gap-2 items-center'>
+                    <div className='w-5 h-5 rounded-md bg-red-300'></div>
+                    <span className='text-gray-700 font-normal text-[16px] capitalize'>overdued</span>
+                </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {medications.map((med, index) => (
-                    <div key={index} className="flex flex-col p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2">
+                    <div onClick={() => handleAdministerMedication(med)} key={index} className={`${med.status === 'administered' ? 'bg-green-300' :med.status === 'waiting' ? 'bg-yellow-400 cursor-pointer': 'bg-red-300'} flex flex-col p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
                         <div className="flex items-center text-lg font-semibold text-gray-800">
                             <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
                             {med.name}
@@ -301,112 +316,81 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
     );
 };
 
-
-export const TodaysADLs = ({ setShowTodaysADLs, showTodaysADLs }) => {
+export const TodaysADLs = () => {
     const [formData, setFormData] = useState({
         mobility: false,
         bathing: false,
         feeding: false,
-        toileting: false,
         dressing: false,
-        continence: false,
-        cognitiveStatus: false
+        toileting: false,
+        transferring: false,
     });
 
     const handleChange = (e) => {
         const { name, checked } = e.target;
-        setFormData(prev => ({ ...prev, [name]: checked }));
+        setFormData((prev) => ({ ...prev, [name]: checked }));
     };
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
     };
+
+    const adlItems = [
+        { label: 'Mobility', name: 'mobility', icon: <ElderlyIcon className="text-blue-500" /> },
+        { label: 'Bathing', name: 'bathing', icon: <ShowerIcon className="text-emerald-500" /> },
+        { label: 'Feeding', name: 'feeding', icon: <RestaurantIcon className="text-orange-500" /> },
+        { label: 'Dressing', name: 'dressing', icon: <HotelIcon className="text-violet-500" /> },
+        { label: 'Toileting', name: 'toileting', icon: <WcIcon className="text-teal-500" /> },
+        { label: 'Transferring', name: 'transferring', icon: <TransferWithinAStationIcon className="text-red-500" /> },
+    ];
+
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysADLs ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysADLs ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-            <div className='flex flex-col'>
-                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysADLs(false)} />
-                    <h6 className='text-white text-nowrap'>Create Today's ADLs</h6>
+        <div className="w-full">
+            <form onSubmit={handleSubmit}>
+                <div className="grid grid-cols-3 gap-4">
+                    {adlItems.map(({ label, name, icon }) => {
+                        const checked = formData[name];
+                        return (
+                            <div
+                                key={name}
+                                className="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
+                                <div className="flex items-center">
+                                    <div className="mr-4 text-2xl">{icon}</div>
+                                    <div>
+                                        <div className="text-sm text-gray-500">{label}</div>
+                                        <div className="text-lg font-semibold text-gray-800">
+                                            {checked ? 'Yes' : 'No'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="ml-4">
+                                    <input
+                                        type="checkbox"
+                                        name={name}
+                                        checked={checked}
+                                        onChange={handleChange}
+                                        className="w-5 h-5 text-blue-600"/>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
-    
-                <form onSubmit={handleSubmit} className='flex flex-col  w-full p-4'>
-                    <div className='h-[80vh] flex flex-col gap-5'>
-                        {[
-                            { label: 'Mobility (Independent)', name: 'mobility' },
-                            { label: 'Bathing (Independent)', name: 'bathing' },
-                            { label: 'Feeding (Independent)', name: 'feeding' },
-                            { label: 'Toileting (Independent)', name: 'toileting' },
-                            { label: 'Dressing (Independent)', name: 'dressing' },
-                            { label: 'Continence (No incontinence)', name: 'continence' },
-                            { label: 'Cognitive Status (Alert and Oriented)', name: 'cognitiveStatus' }
-                        ].map(({ label, name }) => (
-                            <label key={name} className='flex items-center gap-3 text-sm text-gray-700'>
-                            <input
-                                type="checkbox"
-                                name={name}
-                                checked={formData[name]}
-                                onChange={handleChange}
-                                className='w-4 h-4'/>
-                                {label}
-                            </label>
-                        ))}
-                    </div>
-                    <button
-                        type="submit"
-                        className='mt-4 p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 cursor-pointer'>
-                        Submit ADLs
-                    </button>
-                </form>
-            </div>
-            </div>
+                <button
+                    type="submit"
+                    className="mt-6 px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition text-sm cursor-pointer">
+                    Submit ADLs
+                </button>
+            </form>
         </div>
-    )
-}
+    );
+};
 
-export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedications }) => {
-    const [medications, setMedications] = useState([
-        {
-            name: '',
-            dose: '',
-            route: '',
-            timeGiven: '',
-            givenBy: '',
-            type: 'Scheduled'
-        }
-    ]);
-
-    const handleChange = (index, e) => {
-        const { name, value } = e.target;
-        setMedications(prev => {
-            const updated = [...prev];
-            updated[index][name] = value;
-            return updated;
-        });
-    };
-
-    const handleAddMedication = () => {
-        setMedications(prev => [
-            ...prev,
-            {
-                name: '',
-                dose: '',
-                route: '',
-                timeGiven: '',
-                givenBy: '',
-                type: 'Scheduled'
-            }
-        ]);
-    };
-
-    const handleDeleteMedication = (index) => {
-        setMedications(prev => prev.filter((_, i) => i !== index));
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-    };
+export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedications, details }) => {
+    const[status, setStatus] = useState();
+    const handleSubmitForm = () => {
+        setShowTodaysMedications(false);
+    }
+    
 
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysMedications ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -417,109 +401,45 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
                         <h6 className='text-white text-nowrap'>Create Today's Medications</h6>
                     </div>
 
-                    <form onSubmit={handleSubmit} className='flex flex-col gap-4 p-4 overflow-y-auto'>
-                        <div className='flex flex-col gap-4 h-[80vh] overflow-auto'>
-                            {medications.map((med, index) => (
-                                <fieldset key={index} className='relative border border-gray-300 p-3 rounded-md shadow-sm bg-gray-50 flex flex-col gap-2'>
-
-                                    {medications.length > 1 && (
-                                        <DeleteIcon
-                                            onClick={() => handleDeleteMedication(index)}
-                                            className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"/>
-                                    )}
-
-                                    <legend className='text-[14px] px-2 font-[600] text-gray-700'>Medications {index + 1}</legend>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Medication Name</label>
-                                        <input
-                                            type="text"
-                                            name="name"
-                                            value={med.name}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required/>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Dose</label>
-                                        <input
-                                            type="text"
-                                            name="dose"
-                                            value={med.dose}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required/>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Route</label>
-                                        <select
-                                            name="route"
-                                            value={med.route}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required>
-                                            <option value="">Select route</option>
-                                            <option value="oral">Oral</option>
-                                            <option value="iv">IV</option>
-                                            <option value="im">IM</option>
-                                            <option value="subcutaneous">Subcutaneous</option>
-                                        </select>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Time Given</label>
-                                        <input
-                                            type="time"
-                                            name="timeGiven"
-                                            value={med.timeGiven}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required/>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Given By (Staff ID)</label>
-                                        <input
-                                            type="text"
-                                            name="givenBy"
-                                            value={med.givenBy}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required/>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Type</label>
-                                        <select
-                                            name="type"
-                                            value={med.type}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-[14px] text-gray700 rounded-md text-sm'
-                                            required>
-                                            <option value="Scheduled">Scheduled</option>
-                                            <option value="PRN">PRN</option>
-                                            <option value="STAT">STAT</option>
-                                        </select>
-                                    </div>
-                                </fieldset>
-                            ))}
-
-                            <button
-                                type="button"
-                                onClick={handleAddMedication}
-                                className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                                Add Another Medication
-                            </button>
+                    <div className='p-4 flex flex-col gap-4'>
+                        <div className={` flex flex-col p-4 rounded-md shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
+                            <div className="flex items-center text-lg font-semibold text-gray-800">
+                                <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
+                                {details.name}
+                            </div>
+                            <div className="text-sm text-gray-500 flex items-center">
+                                <InfoIcon className="mr-1" fontSize="small" />
+                                {details.type} – {details.reason}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                                <span className="font-medium">Dose:</span> {details.dose}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                                <span className="font-medium">Route:</span> {details.route}
+                            </div>
+                            <div className="flex justify-between text-sm text-gray-600">
+                                <div className="flex items-center">
+                                    <AccessTimeIcon className="mr-1" fontSize="small" />
+                                    {details.timeGiven}
+                                </div>
+                                <div className="flex items-center">
+                                    <PersonIcon className="mr-1" fontSize="small" />
+                                    {details.givenBy}
+                                </div>
+                            </div>
                         </div>
-
+                        <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'>
+                            <option value="overdued">Overdued</option>
+                            <option value="odmininstered">Admininstered</option>
+                        </select>
                         <button
+                            onClick = {handleSubmitForm}
                             type="submit"
-                            className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                            Submit Medications
+                            className='p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700'>
+                            Submit
                         </button>
-                    </form>
+                    </div>
+
                 </div>
             </div>
         </div>

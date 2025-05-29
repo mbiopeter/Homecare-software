@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 
 const navLinks = ['Vitals','ADLs','Medications','Observations','Handoff Notes','Incidents'];
 
-const innitialpocData = [
+const initialPocData = [
   {
     date: "2025-05-22T08:30:00Z",
     vitals: {
@@ -20,13 +20,13 @@ const innitialpocData = [
       bloodGlucose: "110 mg/dL",
     },
     adls: {
-      mobility: false,       // Assisted ambulation = false (needs help)
-      bathing: false,        // Completed with 2-person assist = false
-      feeding: false,        // Self-fed with supervision = false (supervised)
-      toileting: false,      // Requires assistance = false
-      dressing: false,       // Partial assistance needed = false
-      continence: false,     // Occasional urge incontinence = false (impaired)
-      cognitiveStatus: true, // Alert and oriented x3 = true (normal)
+      mobility: false,
+      bathing: false,
+      feeding: false,
+      toileting: false,
+      dressing: false,
+      continence: false,
+      cognitiveStatus: true,
     },
     medications: [
       {
@@ -36,6 +36,7 @@ const innitialpocData = [
         timeGiven: "08:00",
         givenBy: "RN001",
         type: "Scheduled",
+        status: "administered",
       },
       {
         name: "Metformin",
@@ -44,6 +45,16 @@ const innitialpocData = [
         timeGiven: "08:00",
         givenBy: "RN001",
         type: "Scheduled",
+        status: "administered",
+      },
+      {
+        name: "Atorvastatin",
+        dose: "20 mg",
+        route: "oral",
+        timeGiven: "20:00",
+        givenBy: "RN002",
+        type: "Scheduled",
+        status: "overdued",
       },
     ],
     observation:
@@ -70,13 +81,13 @@ const innitialpocData = [
       painScale: "3/10",
     },
     adls: {
-      mobility: true,        // Ambulated with PT = true (independent or assisted but counted as functional)
-      bathing: true,         // No assistance needed = true
-      feeding: true,         // Ate 100% of lunch = true
-      toileting: true,       // Independent = true
-      dressing: true,        // Independent = true
-      continence: true,      // Continent = true
-      cognitiveStatus: true, // Alert and oriented x3 = true
+      mobility: true,
+      bathing: true,
+      feeding: true,
+      toileting: true,
+      dressing: true,
+      continence: true,
+      cognitiveStatus: true,
     },
     medications: [
       {
@@ -87,6 +98,26 @@ const innitialpocData = [
         givenBy: "RN002",
         type: "PRN",
         reason: "Knee pain",
+        status: "administered",
+      },
+      {
+        name: "Ibuprofen",
+        dose: "200 mg",
+        route: "oral",
+        timeGiven: "12:00",
+        givenBy: "RN002",
+        type: "PRN",
+        reason: "Back pain",
+        status: "administered",
+      },
+      {
+        name: "Vitamin D",
+        dose: "1000 IU",
+        route: "oral",
+        timeGiven: "08:00",
+        givenBy: "RN001",
+        type: "Scheduled",
+        status: "overdued",
       },
     ],
     observation:
@@ -101,142 +132,7 @@ const innitialpocData = [
       },
     ],
   },
-  {
-    date: "2025-05-24T18:45:00Z",
-    vitals: {
-      temperature: "38.3°C",
-      heartRate: "96 bpm",
-      respiratoryRate: "22 breaths/min",
-      bloodPressure: "130/84 mmHg",
-      oxygenSaturation: "95%",
-      painScale: "4/10",
-      bloodGlucose: "140 mg/dL",
-    },
-    adls: {
-      mobility: false,       // Bed rest ordered = false
-      bathing: false,        // Sponge bath provided = false (not independent)
-      feeding: false,        // Fed 50% of dinner, nausea noted = false (partially independent)
-      toileting: false,      // Bedpan used = false (dependent)
-      dressing: false,       // Assisted = false
-      continence: false,     // Urinary catheter in place = false (dependent)
-      cognitiveStatus: false,// Mildly confused = false
-    },
-    medications: [
-      {
-        name: "Ceftriaxone",
-        dose: "1g",
-        route: "IV",
-        timeGiven: "18:30",
-        givenBy: "RN003",
-        type: "Scheduled",
-      },
-    ],
-    observation:
-      "Febrile with flushed skin, mildly confused. Awaiting cultures. IV fluids started.",
-    handoffNotes:
-      "Watch for signs of sepsis. Maintain IV access and monitor vitals every 2 hours.",
-    incidents: [
-      {
-        time: "18:10",
-        description:
-          "Patient vomited after dinner; emesis basin provided. No aspiration observed.",
-        staffNotified: "RN003",
-        location: "Room 210",
-      },
-      {
-        time: "19:45",
-        description:
-          "Patient became mildly agitated; responded to verbal reassurance.",
-        staffNotified: "RN003",
-        location: "Room 210",
-      },
-    ],
-  },
-  {
-    date: "2025-05-25T02:00:00Z",
-    vitals: {
-      temperature: "37.0°C",
-      heartRate: "88 bpm",
-      respiratoryRate: "20 breaths/min",
-      bloodPressure: "124/82 mmHg",
-      oxygenSaturation: "96%",
-      painScale: "0/10",
-    },
-    adls: {
-      mobility: false,       // Transferred to wheelchair with assist = false
-      bathing: true,         // Not required at night = true (no bathing done but no assistance needed)
-      feeding: false,        // NPO = false
-      toileting: false,      // Urinary catheter in place = false
-      dressing: false,       // Changed into hospital gown = false (dependent)
-      continence: false,     // Catheterized = false
-      cognitiveStatus: false,// Alert but mildly agitated = false (impaired)
-    },
-    medications: [
-      {
-        name: "Ondansetron",
-        dose: "4 mg",
-        route: "IV",
-        timeGiven: "01:45",
-        givenBy: "RN004",
-        type: "PRN",
-        reason: "Nausea",
-      },
-    ],
-    observation:
-      "Resting comfortably, nausea resolved. Mild agitation noted during shift change.",
-    handoffNotes:
-      "Observe for return of GI symptoms. Patient to remain NPO until AM rounds.",
-    incidents: [
-      {
-        time: "02:15",
-        description: "Patient attempted to get out of bed unassisted, assisted back safely to bed.",
-        staffNotified: "RN004",
-        location: "Room 210",
-      },
-    ],
-  },
-  {
-    date: "2025-05-26T07:30:00Z",
-    vitals: {
-      temperature: "36.7°C",
-      heartRate: "76 bpm",
-      respiratoryRate: "16 breaths/min",
-      bloodPressure: "117/73 mmHg",
-      oxygenSaturation: "98%",
-      painScale: "0/10",
-    },
-    adls: {
-      mobility: true,        // Independent = true
-      bathing: true,         // Completed in shower with minimal supervision = true
-      feeding: true,         // Ate full breakfast = true
-      toileting: true,       // Independent = true
-      dressing: true,        // Independent = true
-      continence: true,      // Continent = true
-      cognitiveStatus: true, // Fully alert and oriented x3 = true
-    },
-    medications: [
-      {
-        name: "Levothyroxine",
-        dose: "50 mcg",
-        route: "oral",
-        timeGiven: "07:00",
-        givenBy: "RN005",
-        type: "Scheduled",
-      },
-    ],
-    observation:
-      "Patient appears in good spirits, cooperative, and fully oriented. Normal bowel movement reported.",
-    handoffNotes: "Patient stable; clear for discharge tomorrow pending labs.",
-    incidents: [
-      {
-        time: "06:50",
-        description: "Patient requested assistance to bathroom, assisted without issues.",
-        staffNotified: "RN005",
-        location: "Room 210",
-      },
-    ],
-  },
-]
+];
 
 const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder }, ref) => (
   <input
@@ -251,7 +147,7 @@ const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder },
 
 const createEmptyPocEntry = (date) => ({
   date: date.toISOString(),
-  notCreated:true,
+  notCreated: true,
   vitals: {
     temperature: "",
     heartRate: "",
@@ -270,17 +166,54 @@ const createEmptyPocEntry = (date) => ({
     continence: false,
     cognitiveStatus: false,
   },
-  medications: [],
+  medications: [
+    {
+      name: "Lisinopril",
+      dose: "10 mg",
+      route: "oral",
+      timeGiven: "08:00",
+      givenBy: "RN001",
+      type: "Scheduled",
+      status: "administered",
+    },
+    {
+      name: "Metformin",
+      dose: "500 mg",
+      route: "oral",
+      timeGiven: "08:00",
+      givenBy: "RN002",
+      type: "Scheduled",
+      status: "waiting",
+    },
+    {
+      name: "Acetaminophen",
+      dose: "650 mg",
+      route: "oral",
+      timeGiven: "12:00",
+      givenBy: "RN003",
+      type: "PRN",
+      reason: "Headache",
+      status: "waiting",
+    },
+    {
+      name: "Ceftriaxone",
+      dose: "1g",
+      route: "IV",
+      timeGiven: "18:00",
+      givenBy: "RN004",
+      type: "Scheduled",
+      status: "administered",
+    },
+  ],
   observation: "",
   handoffNotes: "",
   incidents: [],
 });
 
-
 const CareNotes = () => {
 
   const [pocData, setPocData] = useState(() => {
-    const data = innitialpocData;
+    const data = initialPocData;
     const todayStr = new Date().toISOString().slice(0, 10);
     if (!data.some(e => e.date.slice(0,10) === todayStr)) {
       data.push(createEmptyPocEntry(new Date()));
@@ -324,9 +257,10 @@ const CareNotes = () => {
     }
   };
 
-  //new poc usestates
+  const[medicationDetails, setMedicationDetails]  = useState({})
+
+  //new poc new pop ups usestates
   const [showTodaysVitals, setShowTodaysVitals] = useState(false);
-  const [showTodaysADLs, setShowTodaysADLs] = useState(false);
   const [showTodaysMedications, setShowTodaysMedications] = useState(false);
   const [showTodaysObservations, setShowTodaysObservations] = useState(false);
   const [showTodaysHandOffNotes, setShowTodaysHandOffNotes] = useState(false);
@@ -335,29 +269,73 @@ const CareNotes = () => {
   const handleNewPoc = () => {
     console.log('Function called!');
     activeTab === 'Vitals' ? setShowTodaysVitals(true):
-    activeTab === 'ADLs' ? setShowTodaysADLs(true):
-    activeTab === 'Medications' ? setShowTodaysMedications(true):
     activeTab === 'Observations' ? setShowTodaysObservations(true):
     activeTab === 'Handoff Notes' ? setShowTodaysHandOffNotes(true):
     activeTab === 'Incidents' ? setShowTodaysIncidents(true):
     null;
   }
 
+  const formatToDateOnly = (isoString) => {
+    const date = new Date(isoString);
+    if (isNaN(date.getTime())) return null;
+    return date.toISOString().split("T")[0];
+  };
+
+  const handleAdministerMedication = (details) => {
+    const medDate = formatToDateOnly(pocData[pocData.length - 1].date);
+    const todayDate = new Date().toISOString().split("T")[0];
+  
+    if (details.status === 'waiting' && medDate && medDate === todayDate) {
+      setShowTodaysMedications(true);
+      setMedicationDetails(details);
+    }
+  };
+
+
   const renderComponents = () => {
-    if (!activePocData || activePocData.notCreated) return <div className="text-center text-gray-500">
-        {activePocData ? 'Todays record not yet created' : 'No data available for the selected date.'}
-      </div>;
-    
-    return(
-        activeTab === 'Vitals' ? <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals} />:
-        activeTab === 'ADLs' ? <PocADLs adls={activePocData.adls} />:
-        activeTab === 'Medications' ? <PocMedications medications={activePocData.medications} />:
-        activeTab === 'Observations' ? <PocObservations observation={activePocData.observation} />:
-        activeTab === 'Handoff Notes' ? <PocHandOff handoffNotes={activePocData.handoffNotes} />:
-        activeTab === 'Incidents' ? <PocIncidents incidents={activePocData.incidents} />:
-        null
-    )
-  }
+    const isNotCreated = activePocData?.notCreated;
+  
+    // Find the last available (non-notCreated) data for each tab except ADLs
+    const getLastAvailableData = (key) => {
+      return [...pocData]
+        .filter(item => !item.notCreated && item[key])
+        .sort((a, b) => new Date(b.date) - new Date(a.date))[0]?.[key];
+    };
+  
+    if (isNotCreated) {
+      return (
+        activeTab === 'Vitals' ? (
+          <PocVitals vitals={getLastAvailableData('vitals')} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+        ) : activeTab === 'ADLs' ? (
+          <TodaysADLs />
+        ) : activeTab === 'Medications' ? (
+          <PocMedications medications={pocData[pocData.length - 1].medications} handleAdministerMedication={handleAdministerMedication}/>
+        ) : activeTab === 'Observations' ? (
+          <PocObservations observation={getLastAvailableData('observation')} />
+        ) : activeTab === 'Handoff Notes' ? (
+          <PocHandOff handoffNotes={getLastAvailableData('handoffNotes')} />
+        ) : activeTab === 'Incidents' ? (
+          <PocIncidents incidents={getLastAvailableData('incidents')} />
+        ) : null
+      );
+    }
+  
+    return (
+      activeTab === 'Vitals' ? (
+        <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+      ) : activeTab === 'ADLs' ? (
+        <PocADLs adls={activePocData.adls} />
+      ) : activeTab === 'Medications' ? (
+        <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication}/>
+      ) : activeTab === 'Observations' ? (
+        <PocObservations observation={activePocData.observation} />
+      ) : activeTab === 'Handoff Notes' ? (
+        <PocHandOff handoffNotes={activePocData.handoffNotes} />
+      ) : activeTab === 'Incidents' ? (
+        <PocIncidents incidents={activePocData.incidents} />
+      ) : null
+    );
+  };
 
 
   return (
@@ -450,7 +428,7 @@ const CareNotes = () => {
             ))}
           </div>
 
-          {activePocData && activePocData.notCreated ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
             Create Record
           </button>:
           <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
@@ -462,8 +440,7 @@ const CareNotes = () => {
         <div className='p-4 h-[38vh] overflow-auto'>
           {renderComponents()}
           <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
-          <TodaysADLs showTodaysADLs={showTodaysADLs} setShowTodaysADLs={setShowTodaysADLs}/>
-          <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications}/>
+          <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />
           <TodaysObservations showTodaysObservations={showTodaysObservations} setShowTodaysObservations={setShowTodaysObservations}/>
           <TodaysHandOffNotes showTodaysHandOffNotes={showTodaysHandOffNotes} setShowTodaysHandOffNotes={setShowTodaysHandOffNotes}/>
           <TodaysIncidents showTodaysIncidents={showTodaysIncidents} setShowTodaysIncidents={setShowTodaysIncidents}/>
