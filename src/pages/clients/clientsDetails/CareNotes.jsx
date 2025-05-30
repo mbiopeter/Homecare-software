@@ -258,7 +258,7 @@ const CareNotes = () => {
   const [showTodaysIncidents, setShowTodaysIncidents] = useState(false);
 
   const handleNewPoc = () => {
-    console.log('Function called!');
+    //console.log('Function called!');
     activeTab === 'Vitals' ? setShowTodaysVitals(true):
     activeTab === 'Observations' ? setShowTodaysObservations(true):
     activeTab === 'Handoff Notes' ? setShowTodaysHandOffNotes(true):
