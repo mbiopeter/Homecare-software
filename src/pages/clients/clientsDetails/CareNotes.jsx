@@ -57,10 +57,29 @@ const initialPocData = [
         status: "overdued",
       },
     ],
-    observation:
-      "Patient appears alert and oriented. Slight swelling observed in the left ankle. No signs of acute distress. Skin intact without wounds.",
-    handoffNotes:
-      "Monitor ankle swelling; continue diuretic therapy. Await imaging results. Encourage fluid intake.",
+    observation:"Patient appears alert and oriented. Slight swelling observed in the left ankle. No signs of acute distress. Skin intact without wounds.",
+    handoffNotes: [
+      "Monitor ankle swelling; continue diuretic therapy.",
+      "Await imaging results.",
+      "Encourage fluid intake."
+    ],
+    generalNotes: [
+      "Patient interacted well with staff.",
+      "Tolerated breakfast."
+    ],
+    patientRequestNotes: [
+      "Requested warm blanket in the morning."
+    ],
+    familyInputNotes: [
+      "Daughter called, asked about dietary restrictions."
+    ],
+    callLogNotes: [
+      "Call from pharmacy confirming prescription delivery."
+    ],
+    healthConcernNotes: [
+      "Monitor blood pressure trend.",
+      "Slight elevation noted past two mornings."
+    ],
     incidents: [
       {
         time: "07:45",
@@ -120,9 +139,29 @@ const initialPocData = [
         status: "overdued",
       },
     ],
-    observation:
-      "Pain reported at 3/10 in knees post-PT. No redness or signs of inflammation noted.",
-    handoffNotes: "Pain well managed; continue PT per schedule.",
+    observation: "Pain reported at 3/10 in knees post-PT. No redness or signs of inflammation noted.",
+    handoffNotes: [
+      "Monitor ankle swelling; continue diuretic therapy.",
+      "Await imaging results.",
+      "Encourage fluid intake."
+    ],
+    generalNotes: [
+      "Patient interacted well with staff.",
+      "Tolerated breakfast."
+    ],
+    patientRequestNotes: [
+      "Requested warm blanket in the morning."
+    ],
+    familyInputNotes: [
+      "Daughter called, asked about dietary restrictions."
+    ],
+    callLogNotes: [
+      "Call from pharmacy confirming prescription delivery."
+    ],
+    healthConcernNotes: [
+      "Monitor blood pressure trend.",
+      "Slight elevation noted past two mornings."
+    ],
     incidents: [
       {
         time: "12:50",
@@ -133,17 +172,6 @@ const initialPocData = [
     ],
   },
 ];
-
-const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder }, ref) => (
-  <input
-    ref={ref}
-    value={value}
-    onClick={onClick}
-    onChange={onChange}
-    placeholder={placeholder}
-    className='outline-none cursor-pointer'
-  />
-));
 
 const createEmptyPocEntry = (date) => ({
   date: date.toISOString(),
@@ -194,12 +222,28 @@ const createEmptyPocEntry = (date) => ({
       type: "PRN",
       reason: "Headache",
       status: "waiting",
-    }
+    },
   ],
   observation: "",
-  handoffNotes: "",
+  handoffNotes: [],
+  generalNotes: [],
+  patientRequestNotes: [],
+  familyInputNotes: [],
+  callLogNotes: [],
+  healthConcernNotes: [],
   incidents: [],
 });
+
+const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder }, ref) => (
+  <input
+    ref={ref}
+    value={value}
+    onClick={onClick}
+    onChange={onChange}
+    placeholder={placeholder}
+    className='outline-none cursor-pointer'
+  />
+));
 
 const CareNotes = () => {
 
@@ -304,7 +348,13 @@ const CareNotes = () => {
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
         ) : activeTab === 'Handoff Notes' ? (
-          <PocHandOff handoffNotes={getLastAvailableData('handoffNotes')} />
+          <PocHandOff
+            handoffNotes={getLastAvailableData('handoffNotes')}
+            generalNotes={getLastAvailableData('generalNotes')}
+            patientRequestNotes={getLastAvailableData('patientRequestNotes')}
+            familyInputNotes={getLastAvailableData('familyInputNotes')}
+            callLogNotes={getLastAvailableData('callLogNotes')}
+            healthConcernNotes={getLastAvailableData('healthConcernNotes')}/>
         ) : activeTab === 'Incidents' ? (
           <PocIncidents incidents={getLastAvailableData('incidents')} />
         ) : null

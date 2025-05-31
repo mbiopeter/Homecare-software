@@ -23,9 +23,13 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PersonIcon from '@mui/icons-material/Person';
 import InfoIcon from '@mui/icons-material/Info';
 
-import NotesIcon from '@mui/icons-material/Notes';
 
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
+import NotesIcon from '@mui/icons-material/Notes';
+import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOver';
+import PeopleIcon from '@mui/icons-material/People';
+import CallIcon from '@mui/icons-material/Call';
+import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -168,22 +172,68 @@ export const PocObservations = ({ observation = '' }) => {
     );
 };
 
-export const PocHandOff = ({ handoffNotes = '' }) => {
+
+export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequestNotes = [], familyInputNotes = [], callLogNotes = [], healthConcernNotes = [],}) => {
+    const noteSections = [
+        {
+            label: 'Handoff Notes',
+            content: handoffNotes,
+            icon: <SwapHorizIcon style={{ color: '#f59e0b' }} className="mr-2" />,
+        },
+        {
+            label: 'General Notes from Staff',
+            content: generalNotes,
+            icon: <NotesIcon style={{ color: '#3b82f6' }} className="mr-2" />,
+        },
+        {
+            label: 'Patient Request Notes',
+            content: patientRequestNotes,
+            icon: <RecordVoiceOverIcon style={{ color: '#10b981' }} className="mr-2" />,
+        },
+        {
+            label: 'Family Member Input Notes',
+            content: familyInputNotes,
+            icon: <PeopleIcon style={{ color: '#6366f1' }} className="mr-2" />,
+        },
+        {
+            label: 'Call Log Documentation Notes',
+            content: callLogNotes,
+            icon: <CallIcon style={{ color: '#ec4899' }} className="mr-2" />,
+        },
+        {
+            label: 'Health Concern Notes',
+            content: healthConcernNotes,
+            icon: <LocalHospitalIcon style={{ color: '#ef4444' }} className="mr-2" />,
+        },
+    ];
+
     return (
         <div className="w-full mx-auto">
-            <div className="p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
-            <div className="flex items-center mb-2">
-                <SwapHorizIcon style={{ color: '#f59e0b' }} className="mr-2" />
-                <span className="text-lg font-semibold text-gray-800">Handoff Notes</span>
-            </div>
-            <div className="text-sm text-gray-700 whitespace-pre-line leading-relaxed">
-                {handoffNotes || 'No handoff notes available.'}
-            </div>
+            <div className="p-4 rounded-xl shadow-md border border-gray-200 bg-white space-y-4">
+                {noteSections.map(({ label, content, icon }) => (
+                    <div key={label} className="p-3 rounded-lg border border-gray-100 bg-gray-50 shadow-sm hover:shadow-md transition">
+                        <div className="flex items-center mb-2">
+                            {icon}
+                            <span className="text-sm font-semibold text-gray-800">{label}</span>
+                        </div>
+        
+                        {Array.isArray(content) && content.length > 0 ? (
+                            <ul className="list-disc list-inside space-y-1 pl-4 text-sm text-gray-700">
+                            {content.map((note, idx) => (
+                                <li key={idx} className="whitespace-pre-line leading-relaxed">
+                                {note}
+                                </li>
+                            ))}
+                            </ul>
+                        ) : (
+                            <div className="text-sm pl-8 text-gray-500 italic">No notes available.</div>
+                        )}
+                    </div>
+                ))}
             </div>
         </div>
     );
 };
-
 export const PocIncidents = ({ incidents = [] }) => {
     if (incidents.length === 0) {
         return (
@@ -484,40 +534,98 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
     );
 };
 export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOffNotes }) => {
-    const [handoffNotes, setHandoffNotes] = useState('');
+    const [handoffNotes, setHandoffNotes] = useState(['']);
+    const [generalNotes, setGeneralNotes] = useState(['']);
+    const [patientRequestNotes, setPatientRequestNotes] = useState(['']);
+    const [familyInputNotes, setFamilyInputNotes] = useState(['']);
+    const [callLogNotes, setCallLogNotes] = useState(['']);
+    const [healthConcernNotes, setHealthConcernNotes] = useState(['']);
 
     const handleSubmit = (e) => {
         e.preventDefault();
 
+        const allNotes = {
+            handoffNotes,
+            generalNotes,
+            patientRequestNotes,
+            familyInputNotes,
+            callLogNotes,
+            healthConcernNotes,
+        };
+
+        console.log('Submitted Notes:', allNotes);
+        setShowTodaysHandOffNotes(false);
     };
 
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
-                        <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                        <label className='text-sm text-gray-700'>Handoff Notes</label>
-                        <textarea
-                            value={handoffNotes}
-                            onChange={(e) => setHandoffNotes(e.target.value)}
-                            rows={8}
-                            placeholder="e.g. Monitor ankle swelling; continue diuretic therapy..."
-                            className='p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500'
-                            required/>
-
-                        <button
-                            type="submit"
-                            className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                            Submit Handoff Notes
-                        </button>
-                    </form>
+            <div className='flex flex-col'>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
+                <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
                 </div>
+    
+                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
+                <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} />
+                <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} />
+                <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} />
+                <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} />
+                <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} />
+                <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} />
+    
+                <button
+                    type="submit"
+                    className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
+                    Submit All Notes
+                </button>
+                </form>
             </div>
+            </div>
+        </div>
+    );
+};
+
+const NoteField = ({ label, notes, setNotes }) => {
+    const handleNoteChange = (index, value) => {
+        const updated = [...notes];
+        updated[index] = value;
+        setNotes(updated);
+    };
+
+    const addNote = () => setNotes([...notes, '']);
+
+    const removeNote = (index) => {
+        const updated = notes.filter((_, i) => i !== index);
+        setNotes(updated);
+    };
+
+    return (
+        <div >
+            <label className='text-sm font-semibold text-gray-700'>{label}</label>
+            {notes.map((note, index) => (
+                <div key={index} className='relative'>
+                    <textarea
+                        value={note}
+                        onChange={(e) => handleNoteChange(index, e.target.value)}
+                        rows={3}
+                        placeholder={`Enter ${label.toLowerCase()}...`}
+                        className='mt-1 mb-2 p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500 w-full'
+                        required/>
+                        {notes.length > 1 && (
+                            <DeleteIcon
+                                fontSize='small'
+                                onClick={() => removeNote(index)}
+                                className="absolute top-2 right-2 text-red-500 cursor-pointer"/>
+                        )}
+                </div>
+            ))}
+            <button
+                type="button"
+                onClick={addNote}
+                className='text-xs text-blue-600 hover:underline cursor-pointer'>
+                Add Another Input
+            </button>
         </div>
     );
 };
