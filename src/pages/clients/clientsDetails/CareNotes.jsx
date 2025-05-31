@@ -427,7 +427,7 @@ const CareNotes = () => {
             dateFormat="MMMM d, yyyy"
             isClearable
             customInput={<CustomInput />}
-            />
+            includeDates={pocData.map(item => item.date)}/>
         </div>
 
       </div>
