@@ -1,165 +1,202 @@
 import React, { useState } from 'react';
-import { ArrowDownCircle, Calendar, CreditCard, Printer, FileText } from 'lucide-react';
-import DataTable from '../../../components/Table'
+import {
+  AttachMoney, DateRange, CheckCircle, Description,
+  AccountBalanceWallet, Healing, DirectionsCar,
+  Work, Assignment, PlaylistAddCheck, Note, CalendarToday
+} from '@mui/icons-material';
+import PrintIcon from '@mui/icons-material/Print';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
+import ClearIcon from '@mui/icons-material/Clear';
 
-const ClientBillingSection = () => {
-  // Sample data - in a real app this would come from props or API
-  const [client, setClient] = useState({
-    name: "Eleanor Johnson",
-    billingCycle: "Monthly",
-    insuranceCoverage: "Medicare Part B",
-    coPayAmount: "$25.00",
-    billingContactName: "Robert Johnson (Son)",
-    billingContactPhone: "(555) 123-4567",
-    invoices: [
-      { id: 1, date: "2025-03-01", amount: "$450.00", status: "Paid", paidDate: "2025-03-05", action: true },
-      { id: 2, date: "2025-02-01", amount: "$450.00", status: "Paid", paidDate: "2025-02-07", action: true },
-      { id: 3, date: "2025-04-01", amount: "$450.00", status: "Pending", paidDate: null, action: true },
-      { id: 4, date: "2025-01-01", amount: "$450.00", status: "Overdue", paidDate: null, action: true }
-    ]
+
+
+const BillingForm = ({ showBilling, setShowBilling }) => {
+  const [billingData, setBillingData] = useState({
+    billingStatus: '',
+    patientPayment: '',
+    paymentNotes: '',
+    paymentPostedDate: '',
+    preAuthApproval: '',
+    paymentProfile: '',
+    billingProfile: '',
+    billingPickList: '',
+    employmentRelated: 'No',
+    autoAccidentRelated: 'No',
+    otherAccidentRelated: 'No',
+    onsetDate: '',
+    lastVisitDate: '',
+    initialVisitDate: '',
   });
 
-  // Function to format date
-  const formatDate = (dateString) => {
-    if (!dateString) return "-";
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const handleChange = (key, value) => {
+    setBillingData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
   };
 
-  // Prepare data for DataTable
-  const invoiceData = client.invoices.map(invoice => ({
-    ...invoice,
-    date: formatDate(invoice.date),
-    paidDate: formatDate(invoice.paidDate)
-  }));
-
-  // Define columns for DataTable
-  const columns = [
-    { accessor: "date", Header: "Invoice Date" },
-    { accessor: "amount", Header: "Amount" },
-    { accessor: "status", Header: "Status" },
-    { accessor: "paidDate", Header: "Paid Date" },
-    { accessor: "action", Header: "Action" }
-  ];
-
-  // Handle print payment history
-  const handlePrintPaymentHistory = () => {
-    const printContent = document.createElement('div');
-    printContent.innerHTML = `
-      <h1>${client.name} - Payment History</h1>
-      <table border="1" cellpadding="8" style="border-collapse: collapse; width: 100%;">
-        <thead>
-          <tr>
-            <th>Invoice Date</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Paid Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${client.invoices.map(invoice => `
-            <tr>
-              <td>${formatDate(invoice.date)}</td>
-              <td>${invoice.amount}</td>
-              <td>${invoice.status}</td>
-              <td>${formatDate(invoice.paidDate)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-    
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Payment History - ${client.name}</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 20px; }
-            h1 { font-size: 18px; margin-bottom: 20px; }
-            table { width: 100%; border-collapse: collapse; }
-            th, td { padding: 8px; text-align: left; border: 1px solid #ddd; }
-            th { background-color: #f2f2f2; }
-          </style>
-        </head>
-        <body>
-          ${printContent.innerHTML}
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
+  const handleSave = () => {
+    console.log('Saved Billing Data:', billingData);
   };
 
   return (
-    <div className="overflow-auto" style={{ maxHeight: '100vh' }}>
-      <div className="bg-white rounded-lg shadow-md p-4 max-full px-8 overflow-hidden mx-auto">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-            <CreditCard className="mr-2" /> Billing
-          </h2>
-          <button 
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center text-sm font-medium"
-            onClick={handlePrintPaymentHistory}
-          >
-            <Printer className="w-4 h-4 mr-1" /> Print Payment History
-          </button>
+    <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showBilling ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all duration-300 ${showBilling ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
+        
+        {/* Header */}
+        <div className='sticky top-0 right-0 flex items-center justify-between p-2 bg-gray-700'>
+          <ClearIcon className='text-white cursor-pointer' onClick={() => setShowBilling(false)} />
+          <h2 className='text-white text-[16px] font-semibold'>Billing Information</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {/* Billing Cycle */}
-          <div className="bg-gray-50 p-4 rounded-md">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">Billing Cycle</h3>
-            <div className="flex items-center">
-              <Calendar className="w-5 h-5 text-blue-600 mr-2" />
-              <p className="text-gray-800 font-medium" style={{ fontSize: '13px' }}>{client.billingCycle}</p>
-            </div>
-          </div>
+        {/* Billing Fields */}
+        <div className='p-4 space-y-6'>
+          <fieldset className='space-y-3 border border-gray-300 p-4 rounded-md'>
+            <legend className='font-semibold text-gray-700 px-2 text-[14px]'>Billing Details</legend>
 
-          {/* Insurance Coverage */}
-          <div className="bg-gray-50 p-4 rounded-md">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">Insurance Coverage</h3>
-            <div className="flex items-center">
-              <FileText className="w-5 h-5 text-blue-600 mr-2" />
-              <p className="text-gray-800 font-medium" style={{ fontSize: '13px' }}>{client.insuranceCoverage}</p>
-            </div>
-          </div>
-
-          {/* Co-Pay Information */}
-          <div className="bg-gray-50 p-4 rounded-md">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">Co-Pay Amount</h3>
-            <div className="flex items-center">
-              <CreditCard className="w-5 h-5 text-blue-600 mr-2" />
-              <p className="text-gray-800 font-medium" style={{ fontSize: '13px' }}>{client.coPayAmount} per visit</p>
-            </div>
-          </div>
-
-          {/* Billing Contact */}
-          <div className="bg-gray-50 p-4 rounded-md">
-            <h3 className="text-sm font-medium text-gray-500 mb-1">Billing Contact</h3>
-            <div className="flex items-center">
-              <ArrowDownCircle className="w-5 h-5 text-blue-600 mr-2" />
-              <div>
-                <p className="text-gray-800 font-medium" style={{ fontSize: '13px' }}>{client.billingContactName}</p>
-                <p className="text-gray-600" style={{ fontSize: '13px' }}>{client.billingContactPhone}</p>
+            {[
+              { key: 'billingStatus', label: 'Billing Status' },
+              { key: 'patientPayment', label: 'Patient Payment' },
+              { key: 'paymentNotes', label: 'Payment Notes' },
+              { key: 'paymentPostedDate', label: 'Payment Posted Date', type: 'date' },
+              { key: 'preAuthApproval', label: 'Pre-Authorization #'},
+              { key: 'paymentProfile', label: 'Payment Profile' },
+              { key: 'billingProfile', label: 'Billing Profile' },
+              { key: 'billingPickList', label: 'Billing Pick List' }
+            ].map(({ key, label, type }) => (
+              <div key={key} className='flex flex-col gap-1'>
+                <label className='text-[14px] text-gray-700'>{label}</label>
+                <input
+                  type={type || 'text'}
+                  value={billingData[key]}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
+                />
               </div>
-            </div>
-          </div>
+            ))}
+          </fieldset>
+
+          <fieldset className='space-y-3 border border-gray-300 p-4 rounded-md'>
+            <legend className='font-semibold text-gray-700 px-2 text-[14px]'>Condition Related</legend>
+            {[
+              { key: 'employmentRelated', label: 'Employment Related' },
+              { key: 'autoAccidentRelated', label: 'Auto Accident Related' },
+              { key: 'otherAccidentRelated', label: 'Other Accident Related' }
+            ].map(({ key, label }) => (
+              <div key={key} className='flex flex-col gap-1'>
+                <label className='text-[14px] text-gray-700'>{label}</label>
+                <select
+                  value={billingData[key]}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
+                >
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </div>
+            ))}
+          </fieldset>
+
+          <fieldset className='space-y-3 border border-gray-300 p-4 rounded-md'>
+            <legend className='font-semibold text-gray-700 px-2 text-[14px]'>Visit Dates</legend>
+            {[
+              { key: 'onsetDate', label: 'Onset Date' },
+              { key: 'lastVisitDate', label: 'Last Related Visit Date' },
+              { key: 'initialVisitDate', label: 'Initial Visit Date' }
+            ].map(({ key, label }) => (
+              <div key={key} className='flex flex-col gap-1'>
+                <label className='text-[14px] text-gray-700'>{label}</label>
+                <input
+                  type='date'
+                  value={billingData[key]}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
+                />
+              </div>
+            ))}
+          </fieldset>
         </div>
 
-        {/* Invoices Section - Replaced with DataTable */}
-        <div className="mt-1 pb-5">
-          <h3 className="text-lg font-semibold text-gray-800 mb-1.5">Invoices</h3>
-          <div className="overflow-auto" style={{ height: 'calc(70vh - 280px)' }}>
-            <DataTable 
-              columns={columns} 
-              data={invoiceData} 
-              pageName='invoices'
-            />
-          </div>
+        {/* Footer Buttons */}
+        <div className='w-full p-4 flex items-center justify-end'>
+          <button onClick={() => setShowBilling(false)} className='mr-2 px-4 py-2 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300'>Cancel</button>
+          <button onClick={handleSave} className='px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700'>Save</button>
         </div>
       </div>
+    </div>
+  );
+};
+
+
+const DisplayItem = ({ icon: Icon, label, value, iconColor }) => (
+  <div className="flex items-start gap-3 p-4 bg-white shadow border border-gray-200 rounded-lg ">
+    <div className={`mt-1 ${iconColor}`}>
+      <Icon />
+    </div>
+    <div>
+      <div className="text-xs text-gray-500">{label}</div>
+      <div className="text-sm font-medium text-gray-800">{value || '—'}</div>
+    </div>
+  </div>
+);
+
+const ClientBillingSection = () => {
+  const billingData = {
+    billingStatus: 'Active',
+    patientPayment: '0.00',
+    paymentNotes: '',
+    paymentPostedDate: '01/07/2014',
+    preAuthApproval: '',
+    paymentProfile: 'Cash',
+    billingProfile: 'Default',
+    billingPickList: 'Standard Codes',
+
+    employmentRelated: 'No',
+    autoAccidentRelated: 'No',
+    otherAccidentRelated: 'No',
+
+    onsetDate: '',
+    lastRelatedVisitDate: '',
+    initialVisitDate: '',
+  };
+  const [showBilling, setShowBilling] = useState(false);
+
+  return (
+    <div className="p-6 h-[70vh] overflow-auto">
+      <div className='flex flex-row justify-between items-center py-4'>
+        <h2 className="text-[16px] font-semibold mb-4 text-gray-700">Client Billing Summary</h2>
+        <div className='flex flex-row gap-5'>
+          <button className='flex flex-row gap-2 p-2 text-[14px] text-white font-semibold bg-[#02166d] rounded-md'>
+            <PrintIcon />
+            Print
+          </button>
+          <button onClick={() => setShowBilling(true)} className='flex flex-row gap-2 p-2 text-[14px] text-white font-semibold bg-[#02166d] rounded-md'>
+            <CreditCardIcon />
+            Billing
+          </button>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-3 gap-4">
+        <DisplayItem icon={CheckCircle} label="Billing Status" value={billingData.billingStatus} iconColor="text-green-600" />
+        <DisplayItem icon={AttachMoney} label="Patient Payment" value={`$${billingData.patientPayment}`} iconColor="text-emerald-500" />
+        <DisplayItem icon={Note} label="Payment Notes" value={billingData.paymentNotes} iconColor="text-gray-500" />
+        <DisplayItem icon={DateRange} label="Payment Posted Date" value={billingData.paymentPostedDate} iconColor="text-indigo-500" />
+        <DisplayItem icon={Assignment} label="Pre-Auth Approval #" value={billingData.preAuthApproval} iconColor="text-purple-500" />
+        <DisplayItem icon={AccountBalanceWallet} label="Payment Profile" value={billingData.paymentProfile} iconColor="text-blue-500" />
+        <DisplayItem icon={PlaylistAddCheck} label="Billing Profile" value={billingData.billingProfile} iconColor="text-yellow-500" />
+        <DisplayItem icon={Description} label="Billing Pick List" value={billingData.billingPickList} iconColor="text-orange-500" />
+
+        <DisplayItem icon={Work} label="Employment Related" value={billingData.employmentRelated} iconColor="text-red-500" />
+        <DisplayItem icon={DirectionsCar} label="Auto Accident Related" value={billingData.autoAccidentRelated} iconColor="text-rose-600" />
+        <DisplayItem icon={Healing} label="Other Accident Related" value={billingData.otherAccidentRelated} iconColor="text-pink-500" />
+
+        <DisplayItem icon={CalendarToday} label="Onset Date" value={billingData.onsetDate} iconColor="text-sky-500" />
+        <DisplayItem icon={CalendarToday} label="Last Related Visit Date" value={billingData.lastRelatedVisitDate} iconColor="text-cyan-500" />
+        <DisplayItem icon={CalendarToday} label="Initial Visit Date" value={billingData.initialVisitDate} iconColor="text-teal-600" />
+      </div>
+
+      <BillingForm showBilling={showBilling} setShowBilling={setShowBilling}  />
     </div>
   );
 };
