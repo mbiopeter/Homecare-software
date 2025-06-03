@@ -550,16 +550,28 @@ const handleOpenVisitPop = (appointment) => {
                         caregiverId={caregiver.id}
                         dayIndex={dayIndex}
                         appointments={dayAppointments}
-                        moveAppointment={moveAppointment}
-                      >
+                        moveAppointment={moveAppointment}>
                         {dayAppointments.map((appointment, appIndex) => (
-                          <DraggableAppointment
-                            key={appointment.id}
-                            appointment={appointment}
-                            index={appIndex}
-                            moveAppointment={moveAppointment}
-                            onOpenVisitPop={handleOpenVisitPop}
-                          />
+                          <div key={appointment.id} className="mb-1">
+                            <DraggableAppointment
+                              appointment={appointment}
+                              index={appIndex}
+                              moveAppointment={moveAppointment}
+                              onOpenVisitPop={handleOpenVisitPop}
+                            />
+                            <div className="text-xs mt-1 text-gray-600">
+                              <div>Client: <strong>{appointment.client}</strong></div>
+                              {appointment.status === "UNASSIGNED" ? (
+                                <div className="text-red-600">Status: Unassigned</div>
+                              ) : (
+                                <>
+                                  <div>Caregiver: {appointment.caregiverDetails?.name}</div>
+                                  <div>Email: {appointment.caregiverDetails?.email}</div>
+                                  <div>Phone: {appointment.caregiverDetails?.phone}</div>
+                                </>
+                              )}
+                            </div>
+                          </div>
                         ))}
                       </DroppableCell>
                     );
