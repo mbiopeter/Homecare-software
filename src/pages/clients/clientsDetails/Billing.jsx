@@ -70,8 +70,7 @@ const BillingForm = ({ showBilling, setShowBilling }) => {
                   type={type || 'text'}
                   value={billingData[key]}
                   onChange={(e) => handleChange(key, e.target.value)}
-                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
-                />
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700'/>
               </div>
             ))}
           </fieldset>
@@ -88,8 +87,7 @@ const BillingForm = ({ showBilling, setShowBilling }) => {
                 <select
                   value={billingData[key]}
                   onChange={(e) => handleChange(key, e.target.value)}
-                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
-                >
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700'>
                   <option value="No">No</option>
                   <option value="Yes">Yes</option>
                 </select>
@@ -104,14 +102,13 @@ const BillingForm = ({ showBilling, setShowBilling }) => {
               { key: 'lastVisitDate', label: 'Last Related Visit Date' },
               { key: 'initialVisitDate', label: 'Initial Visit Date' }
             ].map(({ key, label }) => (
-              <div key={key} className='flex flex-col gap-1'>
+              <div key={key} className='flex flex-col gap-2'>
                 <label className='text-[14px] text-gray-700'>{label}</label>
                 <input
                   type='date'
                   value={billingData[key]}
                   onChange={(e) => handleChange(key, e.target.value)}
-                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-400 outline-blue-700'
-                />
+                  className='w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700'/>
               </div>
             ))}
           </fieldset>

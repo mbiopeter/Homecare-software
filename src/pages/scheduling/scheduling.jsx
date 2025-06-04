@@ -560,15 +560,12 @@ const handleOpenVisitPop = (appointment) => {
                               onOpenVisitPop={handleOpenVisitPop}
                             />
                             <div className="text-xs mt-1 text-gray-600">
-                              <div>Client: <strong>{appointment.client}</strong></div>
-                              {appointment.status === "UNASSIGNED" ? (
-                                <div className="text-red-600">Status: Unassigned</div>
-                              ) : (
-                                <>
-                                  <div>Caregiver: {appointment.caregiverDetails?.name}</div>
-                                  <div>Email: {appointment.caregiverDetails?.email}</div>
-                                  <div>Phone: {appointment.caregiverDetails?.phone}</div>
-                                </>
+                              {appointment.status !== "UNASSIGNED" &&  (
+                                <div className='bg-blue-100 p-1 rounded-md'>
+                                  <div className='text-[11px] font-[600]'>Caregiver: {appointment.caregiverDetails?.name}</div>
+                                  <div className='text-[11px] font-[600]'>Email: {appointment.caregiverDetails?.email}</div>
+                                  <div className='text-[11px] font-[600]'>Phone: {appointment.caregiverDetails?.phone}</div>
+                                </div>
                               )}
                             </div>
                           </div>
