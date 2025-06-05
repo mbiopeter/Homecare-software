@@ -1,87 +1,127 @@
-import React from 'react';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import DataTable from '../../components/Table';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import React, { useState } from 'react';
+import SearchIcon from '@mui/icons-material/Search';
+import { useNavigate } from 'react-router-dom';
 
-const IconsLayout = () => {
-    return (
-        <div className="flex justify-center flex-row gap-[10px] py-2">
-            <AccountCircleIcon fontSize="small" className="text-gray-600" /> 
-            <AccessTimeIcon fontSize="small" className="text-gray-600" /> 
-            <CalendarMonthIcon fontSize="small" className="text-gray-600" />
-        </div>
-    );
-};
+const payrollData = [
+    {
+        id:1,
+        firstName: 'John',
+        lastName: 'Doe',
+        hourlyRate: '$25.00/hr',
+        paymentMethod: 'Direct Deposit',
+        bankDetails: 'Chase Bank - ****1234',
+        taxId: 'XXX-XX-1234',
+        overtimeRate: '$37.50/hr',
+        paymentFrequency: 'Biweekly',
+    },
+    {
+        id:2,
+        firstName: 'Jane',
+        lastName: 'Smith',
+        hourlyRate: '$30.00/hr',
+        paymentMethod: 'Check',
+        bankDetails: 'Bank of America - ****5678',
+        taxId: 'XXX-XX-5678',
+        overtimeRate: '$45.00/hr',
+        paymentFrequency: 'Monthly',
+    },
+    {
+        id:3,
+        firstName: 'Emily',
+        lastName: 'Johnson',
+        hourlyRate: '$28.00/hr',
+        paymentMethod: 'Direct Deposit',
+        bankDetails: 'Wells Fargo - ****9876',
+        taxId: 'XXX-XX-9876',
+        overtimeRate: '$42.00/hr',
+        paymentFrequency: 'Weekly',
+    },
 
-const ActionLayout = () => {
-    return (
-        <div className="flex justify-center flex-row py-2">
-            <VisibilityOffIcon fontSize="small" className="text-[#296FB4FF] cursor-pointer"/>
-        </div>
+];
+
+const BillingTab = ({handleSingleBill}) => {
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const filteredData = payrollData.filter((client) =>
+        Object.values(client).some((value) =>
+            value?.toString().toLowerCase().includes(searchTerm.toLowerCase())
+        )
     );
-};
+
+    return(
+        <div className="p-6">
+
+            {/* Search bar */}
+            <div className='flex flex-row justify-between items-center'>
+                <span className='text-[18px] text-gray-700 font-bold'>Clients Billing</span>
+                <div className="relative mb-5 w-full max-w-md rounded-[30px]">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <SearchIcon className="text-gray-400" />
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="Search by any field..."
+                        className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}/>
+                </div>
+            </div>
+
+            {/* Scrollable table with sticky header */}
+            <div className="overflow-x-auto max-h-[500px] overflow-y-auto rounded-lg shadow-lg border border-gray-200">
+                <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50 sticky top-0 z-10">
+                        <tr>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">First Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Last Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Hourly Rate/Salary</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Payment Method</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Bank Details</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Tax ID/SSN</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Overtime Pay Rate</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Payment Frequency</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white">
+                        {filteredData.map((client, index) => (
+                            <tr key={index}>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.firstName}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.lastName}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.hourlyRate}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.paymentMethod}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.bankDetails}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.taxId}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.overtimeRate}</td>
+                                <td className="px-4 py-3 text-sm text-gray-800">{client.paymentFrequency}</td>
+                                <td onClick={() => handleSingleBill(client)} className="px-4 py-3 text-sm text-blue-700 cursor-pointer hover:underline">Start Billing</td>
+                            </tr>
+                            ))}
+                            {filteredData.length === 0 && (
+                            <tr>
+                                <td colSpan="8" className="text-center px-4 py-4 text-gray-500">
+                                No results found.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    )
+}
 
 const PayRoll = () => {
+    const[active, setActive] = useState('billing');
+    const navigate = useNavigate();
+    const handleSingleBill = (client) => {
+        navigate(`/payroll/${client.id}`);
+    }
 
-    const columns = [
-        { Header: '', accessor: 'icons' },
-        { Header: 'Hourly Rate/Salary', accessor: 'hourlyRate' },
-        { Header: 'Payment Method', accessor: 'paymentMethod' },
-        { Header: 'Bank Details', accessor: 'bankDetails' },
-        { Header: 'Tax ID/SSN', accessor: 'taxId' },
-        { Header: 'Overtime Pay Rate', accessor: 'overtimeRate' },
-        { Header: 'Payment Frequency', accessor: 'paymentFrequency' },
-        { Header: 'Action', accessor: 'action' },
-    ];
-    
-    const data = [
-        { 
-            icons:<IconsLayout />,hourlyRate: '$35/hour', paymentMethod: 'Direct deposit', bankDetails: 'Bank: Wells Fargo, Account: 123456789, Routing: 987654321',
-            taxId: '123-45-6789', overtimeRate: '$52.50/hour', paymentFrequency: 'Bi-weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$25/hour', paymentMethod: 'Check', bankDetails: 'Bank: Bank of America, Account: 234567890, Routing: 876543210',
-            taxId: '234-56-7890', overtimeRate: '$37.50/hour', paymentFrequency: 'Weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$28/hour', paymentMethod: 'Cash', bankDetails: 'Bank: Chase, Account: 345678901, Routing: 765432109',
-            taxId: '345-67-8901', overtimeRate: '$42/hour', paymentFrequency: 'Monthly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$30/hour', paymentMethod: 'Direct deposit', bankDetails: 'Bank: Citibank, Account: 456789012, Routing: 654321098',
-            taxId: '456-78-9012', overtimeRate: '$45/hour', paymentFrequency: 'Bi-weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$22/hour', paymentMethod: 'Check', bankDetails: 'Bank: PNC, Account: 567890123, Routing: 543210987',
-            taxId: '567-89-0123', overtimeRate: '$33/hour', paymentFrequency: 'Weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$40/hour', paymentMethod: 'Cash', bankDetails: 'Bank: TD Bank, Account: 678901234, Routing: 432109876',
-            taxId: '678-90-1234', overtimeRate: '$60/hour', paymentFrequency: 'Monthly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$45/hour', paymentMethod: 'Direct deposit', bankDetails: 'Bank: US Bank, Account: 789012345, Routing: 321098765',
-            taxId: '789-01-2345', overtimeRate: '$67.50/hour', paymentFrequency: 'Bi-weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$50/hour', paymentMethod: 'Check', bankDetails: 'Bank: Regions, Account: 890123456, Routing: 210987654',
-            taxId: '890-12-3456', overtimeRate: '$75/hour', paymentFrequency: 'Weekly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$38/hour', paymentMethod: 'Cash', bankDetails: 'Bank: BB&T, Account: 901234567, Routing: 109876543',
-            taxId: '901-23-4567', overtimeRate: '$57/hour', paymentFrequency: 'Monthly', action: <ActionLayout />
-        },
-        { 
-            icons:<IconsLayout />,hourlyRate: '$55/hour', paymentMethod: 'Direct deposit', bankDetails: 'Bank: HSBC, Account: 123789456, Routing: 987321654',
-            taxId: '012-34-5678', overtimeRate: '$82.50/hour', paymentFrequency: 'Bi-weekly', action: <ActionLayout />
-        }
-    ];
 
     return (
-        <div className={`h-[90vh] mt-5 overflow-y-auto relative px-[30px] py-[10px]`}>
-            <DataTable columns={columns} data={data} pageName='payRoll'/>          
+        <div>
+            <BillingTab handleSingleBill={handleSingleBill} />
         </div>
     );
 };

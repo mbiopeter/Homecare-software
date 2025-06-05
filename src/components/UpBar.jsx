@@ -25,7 +25,10 @@ const navLinks = [
     {name:"Alerts",link:"/alerts",},
     {name:"Messaging",link:"/messaging",},
     {name:"Telephony",link:"/telephony",},
-    {name:"Payroll/Billing",link:"/payroll",},
+    {name:"Payroll/Billing",link:"/payroll",dropdown: [
+        {name: "Payroll", link: "/payroll"},
+        {name: "Billing", link: "/payroll"}
+    ]},
     {name:"Claims",link:"/claims",},
     {name:"Help",link:"/help",},
 ];
@@ -40,11 +43,10 @@ const UpBar = ({user}) => {
     const navigate = useNavigate();
 
     const handleNavHover = (navName) => {
-        if (navName === 'Scheduling' || navName === 'Clients') {
+        if (['Scheduling', 'Clients', 'Payroll/Billing'].includes(navName)) {
             setOpenDropdown(navName);
         }
     };
-
     const handleNavLeave = () => {
         setOpenDropdown(null);
     };
