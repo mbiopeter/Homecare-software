@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  AttachMoney, DateRange, CheckCircle, Description,
-  AccountBalanceWallet, Healing, DirectionsCar,
-  Work, Assignment, PlaylistAddCheck, Note, CalendarToday
-} from '@mui/icons-material';
-import PrintIcon from '@mui/icons-material/Print';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
 import ClearIcon from '@mui/icons-material/Clear';
+import BillingPage from '../../payroll/BillingPage';
 
 
 
@@ -125,76 +119,15 @@ const BillingForm = ({ showBilling, setShowBilling }) => {
 };
 
 
-const DisplayItem = ({ icon: Icon, label, value, iconColor }) => (
-  <div className="flex items-start gap-3 p-4 bg-white shadow border border-gray-200 rounded-lg ">
-    <div className={`mt-1 ${iconColor}`}>
-      <Icon />
-    </div>
-    <div>
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-sm font-medium text-gray-800">{value || '—'}</div>
-    </div>
-  </div>
-);
-
 const ClientBillingSection = () => {
-  const billingData = {
-    billingStatus: 'Active',
-    patientPayment: '0.00',
-    paymentNotes: '',
-    paymentPostedDate: '01/07/2014',
-    preAuthApproval: '',
-    paymentProfile: 'Cash',
-    billingProfile: 'Default',
-    billingPickList: 'Standard Codes',
 
-    employmentRelated: 'No',
-    autoAccidentRelated: 'No',
-    otherAccidentRelated: 'No',
-
-    onsetDate: '',
-    lastRelatedVisitDate: '',
-    initialVisitDate: '',
-  };
   const [showBilling, setShowBilling] = useState(false);
 
   return (
-    <div className="p-6 h-[70vh] overflow-auto">
-      <div className='flex flex-row justify-between items-center py-4'>
-        <h2 className="text-[16px] font-semibold mb-4 text-gray-700">Client Billing Summary</h2>
-        <div className='flex flex-row gap-5'>
-          <button className='flex flex-row gap-2 p-2 text-[14px] text-white font-semibold bg-[#02166d] rounded-md'>
-            <PrintIcon />
-            Print
-          </button>
-          <button onClick={() => setShowBilling(true)} className='flex flex-row gap-2 p-2 text-[14px] text-white font-semibold bg-[#02166d] rounded-md'>
-            <CreditCardIcon />
-            Billing
-          </button>
-        </div>
-      </div>
-      
-      <div className="grid grid-cols-3 gap-4">
-        <DisplayItem icon={CheckCircle} label="Billing Status" value={billingData.billingStatus} iconColor="text-green-600" />
-        <DisplayItem icon={AttachMoney} label="Patient Payment" value={`$${billingData.patientPayment}`} iconColor="text-emerald-500" />
-        <DisplayItem icon={Note} label="Payment Notes" value={billingData.paymentNotes} iconColor="text-gray-500" />
-        <DisplayItem icon={DateRange} label="Payment Posted Date" value={billingData.paymentPostedDate} iconColor="text-indigo-500" />
-        <DisplayItem icon={Assignment} label="Pre-Auth Approval #" value={billingData.preAuthApproval} iconColor="text-purple-500" />
-        <DisplayItem icon={AccountBalanceWallet} label="Payment Profile" value={billingData.paymentProfile} iconColor="text-blue-500" />
-        <DisplayItem icon={PlaylistAddCheck} label="Billing Profile" value={billingData.billingProfile} iconColor="text-yellow-500" />
-        <DisplayItem icon={Description} label="Billing Pick List" value={billingData.billingPickList} iconColor="text-orange-500" />
-
-        <DisplayItem icon={Work} label="Employment Related" value={billingData.employmentRelated} iconColor="text-red-500" />
-        <DisplayItem icon={DirectionsCar} label="Auto Accident Related" value={billingData.autoAccidentRelated} iconColor="text-rose-600" />
-        <DisplayItem icon={Healing} label="Other Accident Related" value={billingData.otherAccidentRelated} iconColor="text-pink-500" />
-
-        <DisplayItem icon={CalendarToday} label="Onset Date" value={billingData.onsetDate} iconColor="text-sky-500" />
-        <DisplayItem icon={CalendarToday} label="Last Related Visit Date" value={billingData.lastRelatedVisitDate} iconColor="text-cyan-500" />
-        <DisplayItem icon={CalendarToday} label="Initial Visit Date" value={billingData.initialVisitDate} iconColor="text-teal-600" />
-      </div>
-
-      <BillingForm showBilling={showBilling} setShowBilling={setShowBilling}  />
+    <div className='h-[70vh] overflow-auto'>
+      <BillingPage />
     </div>
+    
   );
 };
 

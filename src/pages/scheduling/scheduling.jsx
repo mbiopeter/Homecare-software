@@ -19,7 +19,7 @@ const DraggableAppointment = ({ appointment, index, moveAppointment, onOpenVisit
       index, 
       caregiverId: appointment.caregiver,
       dayIndex: appointment.day,
-      originalCaregiverId: appointment.caregiver, // Track original position
+      originalCaregiverId: appointment.caregiver, 
       originalDayIndex: appointment.day
     },
     collect: (monitor) => ({
@@ -559,15 +559,6 @@ const handleOpenVisitPop = (appointment) => {
                               moveAppointment={moveAppointment}
                               onOpenVisitPop={handleOpenVisitPop}
                             />
-                            <div className="text-xs mt-1 text-gray-600">
-                              {appointment.status !== "UNASSIGNED" &&  (
-                                <div className='bg-blue-100 p-1 rounded-md'>
-                                  <div className='text-[11px] font-[600]'>Caregiver: {appointment.caregiverDetails?.name}</div>
-                                  <div className='text-[11px] font-[600]'>Email: {appointment.caregiverDetails?.email}</div>
-                                  <div className='text-[11px] font-[600]'>Phone: {appointment.caregiverDetails?.phone}</div>
-                                </div>
-                              )}
-                            </div>
                           </div>
                         ))}
                       </DroppableCell>

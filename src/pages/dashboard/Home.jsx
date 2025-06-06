@@ -17,7 +17,7 @@ const IconsLayout = () => {
 
 
 const Home = () => {
-    const [showVisits, setShowVisits] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const [visitData, setVisitData] = useState(null);
 
     const columns = [
@@ -46,7 +46,7 @@ const Home = () => {
 
     const onVisitTimeClick = (row) => {
         setVisitData(row);
-        setShowVisits(true);
+        setIsModalOpen(true);
     };
     const handleAssignCaregiver = (row) => {
         alert(`asign caregiver to ${row.client}`);
@@ -55,7 +55,7 @@ const Home = () => {
 
     return (
         <>
-            <VisitPop isOpen={showVisits} visitData={visitData} onClose={() => setShowVisits(false)} />
+            <VisitPop isModalOpen={isModalOpen} onClose={() => setIsModalOpen(false)} visitData={visitData} />
             <div className="h-[65vh] overflow-y-auto px-[30px] py-[10px]">
                 <DataTable columns={columns} data={data} pageName={'open visits'} onVisitTimeClick={onVisitTimeClick} handleAssignCaregiver={handleAssignCaregiver}/>
             </div>

@@ -175,7 +175,7 @@ export default function BillingPage() {
                 ))}
             </nav>
 
-            <div>
+            <div className='overflow-auto'>
                 {renderContent()}
             </div>
         </div>
@@ -217,59 +217,107 @@ const Client = ({fullName, dob, ssnOrMedicaidId, primaryPayer, secondaryPayer, a
 
 const Invoices = () => {
     const [showInvoiceModal, setShowInvoiceModal] = useState(false);
-
-    const invoices = [
+    const [invoiceList, setInvoiceList] = useState([
         {
             id: 'INV-1023',
             date: '2025-05-30',
-            services: 'Nursing Visit (3)',
-            icd10: 'J18.9',
+            service: 'Nursing Visit',
+            serviceDate: '2025-05-30',
+            duration: '3 hours',
+            diagnosis: 'J18.9',
+            providerName: 'Jane Smith, RN',
+            npi: '1234567890',
             amount: 600.0,
             status: 'Paid',
         },
         {
             id: 'INV-1024',
             date: '2025-05-25',
-            services: 'Therapy Session',
-            icd10: 'F32.0',
+            service: 'Therapy Session',
+            serviceDate: '2025-05-25',
+            duration: '1 hour',
+            diagnosis: 'F32.0',
+            providerName: 'Therapist Lee',
+            npi: '9876543210',
             amount: 200.0,
             status: 'Pending',
         },
-        {
-            id: 'INV-1025',
-            date: '2025-05-20',
-            services: 'Physical Exam',
-            icd10: 'Z00.0',
-            amount: 150.0,
-            status: 'Unpaid',
-        },
+    ]);
+
+    const invoiceInputs = [
+        { name: 'service', label: 'Service Provided', required: true },
+        { name: 'serviceDate', label: 'Service Date', required: true },
+        { name: 'duration', label: 'Duration / Quantity', required: false },
+        { name: 'diagnosis', label: 'Diagnosis (ICD-10)', required: true },
+        { name: 'providerName', label: 'Caregiver Name', required: true },
+        { name: 'npi', label: 'Provider NPI', required: false },
+        { name: 'amount', label: 'Amount ($)', required: true },
+        { name: 'status', label: 'Payment Status', required: true }
     ];
 
+    const [invoice, setInvoice] = useState({
+        service: '',
+        serviceDate: '',
+        duration: '',
+        diagnosis: '',
+        providerName: '',
+        npi: '',
+        amount: '',
+        status: 'unpaid'
+    });
+
     const getStatusColor = (status) => {
-        switch (status) {
-            case 'Paid':
+        switch (status.toLowerCase()) {
+            case 'paid':
                 return 'text-green-600';
-            case 'Pending':
+            case 'pending':
                 return 'text-yellow-600';
-            case 'Unpaid':
+            case 'unpaid':
                 return 'text-red-600';
             default:
                 return 'text-gray-600';
         }
     };
 
+    const handleInvoiceOnChange = (key, value) => {
+        setInvoice(prev => ({
+            ...prev,
+            [key]: value
+        }));
+    };
+
+    const handleGenerateInvoice = () => {
+        const newInvoice = {
+            ...invoice,
+            id: `INV-${Date.now()}`,
+            date: invoice.serviceDate,
+            amount: parseFloat(invoice.amount)
+        };
+        setInvoiceList(prev => [...prev, newInvoice]);
+        setShowInvoiceModal(false);
+        setInvoice({
+            service: '',
+            serviceDate: '',
+            duration: '',
+            diagnosis: '',
+            providerName: '',
+            npi: '',
+            amount: '',
+            status: 'unpaid'
+        });
+    };
+
     const handleDownload = (invoice) => {
-        const headers = ['Invoice ID', 'Date', 'Services', 'ICD-10', 'Amount', 'Status'];
+        const headers = [
+            'Invoice ID', 'Date', 'Service', 'Service Date', 'Duration',
+            'Diagnosis', 'Provider Name', 'NPI', 'Amount', 'Status'
+        ];
         const row = [
-            invoice.id,
-            invoice.date,
-            `"${invoice.services}"`,
-            invoice.icd10,
-            `$${invoice.amount.toFixed(2)}`,
-            invoice.status,
+            invoice.id, invoice.date, invoice.service, invoice.serviceDate,
+            invoice.duration, invoice.diagnosis, invoice.providerName,
+            invoice.npi, `$${invoice.amount.toFixed(2)}`, invoice.status
         ];
         const csvContent = [headers.join(','), row.join(',')].join('\n');
-    
         const blob = new Blob([csvContent], { type: 'text/csv' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -278,79 +326,47 @@ const Invoices = () => {
         a.click();
         URL.revokeObjectURL(url);
     };
-    const invoiceInputs = [
-        {
-            name:'service',
-            label:'Service',
-            required:true
-        },
-        {
-            name:'diagnosis',
-            label:'Diagnosis (ICD 10 Codes)',
-            required:false
-        },
-        {
-            name:'amount',
-            label:'Amount',
-            required:true,
-        },
-        {
-            name:'status',
-            label:'Status',
-            required:true
-        },
-    ]
-    const[invoice, setInvoice] = useState({
-        service:'',
-        diagnosis:'',
-        amount:'',
-        status:''
-    });
-    const handleInvoiceOnChange = (key, value) => {
-        setInvoice(prev => ({
-            ...prev,
-            [key]:value
-        }))
-    }
-    const handleGenerateInvoice = () => {
-        setShowInvoiceModal(false);
-    }
 
     return (
-        <section >
+        <section>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-[18px] font-semibold text-gray-800 flex items-center gap-2">
-                    🗂 Invoice History
-                </h2>
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-2 cursor-pointer py-1 rounded-md transition" onClick={() => setShowInvoiceModal(true)}>
+                <h2 className="text-lg font-semibold text-gray-800">🧾 Payment Invoice History</h2>
+                <button
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md"
+                    onClick={() => setShowInvoiceModal(true)}
+                >
                     + Generate Invoice
                 </button>
             </div>
-    
+
             <div className="overflow-x-auto rounded shadow">
                 <table className="w-full text-sm text-left border border-gray-200 bg-white">
-                    <thead className="bg-gray-100  text-gray-700">
+                    <thead className="bg-gray-100 text-gray-700">
                         <tr>
                             <th className="px-4 py-3 border-b">Date</th>
                             <th className="px-4 py-3 border-b">Invoice #</th>
-                            <th className="px-4 py-3 border-b">Services</th>
+                            <th className="px-4 py-3 border-b">Service</th>
                             <th className="px-4 py-3 border-b">ICD-10</th>
+                            <th className="px-4 py-3 border-b">Caregiver</th>
                             <th className="px-4 py-3 border-b text-right">Amount</th>
                             <th className="px-4 py-3 border-b">Status</th>
                             <th className="px-4 py-3 border-b">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                        {invoices.map((invoice) => (
+                        {invoiceList.map((invoice) => (
                             <tr key={invoice.id} className="hover:bg-gray-50">
                                 <td className="px-4 py-3">{invoice.date}</td>
                                 <td className="px-4 py-3">{invoice.id}</td>
-                                <td className="px-4 py-3">{invoice.services}</td>
-                                <td className="px-4 py-3">{invoice.icd10}</td>
+                                <td className="px-4 py-3">{invoice.service}</td>
+                                <td className="px-4 py-3">{invoice.diagnosis}</td>
+                                <td className="px-4 py-3">{invoice.providerName}</td>
                                 <td className="px-4 py-3 text-right">${invoice.amount.toFixed(2)}</td>
-                                <td className={`px-4 py-3 ${getStatusColor(invoice.status)}`}>{invoice.status}</td>
+                                <td className={`px-4 py-3 ${getStatusColor(invoice.status)}`}>
+                                    {invoice.status}
+                                </td>
                                 <td className="px-4 py-3">
-                                    <button onClick={() => handleDownload(invoice)} className="text-blue-600 hover:underline hover:text-blue-800 transition cursor-pointer">
+                                    <button onClick={() => handleDownload(invoice)} className="text-blue-600hover:underline">
                                         Download CSV
                                     </button>
                                 </td>
@@ -359,31 +375,43 @@ const Invoices = () => {
                     </tbody>
                 </table>
             </div>
-            
-            {/**Invoice Modal */}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showInvoiceModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showInvoiceModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden `}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+
+            {/* Modal */}
+            <div className={`fixed inset-0 bg-[#fff0] bg-opacity-30 z-9999 flex justify-end transition-opacity duration-300 ${showInvoiceModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg transition-all duration-300 ${showInvoiceModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col h-full'>
+                        <div className='flex items-center gap-2 p-3 bg-gray-800'>
                             <ClearIcon className='text-white cursor-pointer' onClick={() => setShowInvoiceModal(false)} />
-                            <h6 className='text-white text-nowrap'>Generate Invoice</h6>
+                            <h6 className='text-white font-medium'>Generate Invoice</h6>
                         </div>
-                        <div className='flex flex-col gap-2 p-4'>
+                        <div className='flex flex-col gap-3 p-4 overflow-y-auto'>
                             {invoiceInputs.map((input, index) => (
-                                <div key={index} className='flex flex-col gap-1'>
-                                    <span className='text-[14px] text-gray-700'>{input.label} {input.required &&<span className='text-red-700'>*</span>}</span>
-                                    {input.name !== 'status' ? (
-                                        <input type="text" value={invoice[input.name]} onChange={(e) => handleInvoiceOnChange(input.name,e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none' />
-                                    ): (
-                                        <select value={invoice[input.name]} onChange={(e) => handleInvoiceOnChange(input.name,e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none'>
-                                            <option value="unpaid">Upaid</option>
+                                <div key={index} className='flex flex-col'>
+                                    <label className='text-sm text-gray-700'>
+                                        {input.label} {input.required && <span className='text-red-600'>*</span>}
+                                    </label>
+                                    {input.name === 'status' ? (
+                                        <select
+                                            value={invoice[input.name]}
+                                            onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
+                                            className='border border-gray-300 rounded px-2 py-2 text-sm'>
+                                            <option value="unpaid">Unpaid</option>
                                             <option value="pending">Pending</option>
                                             <option value="paid">Paid</option>
                                         </select>
+                                    ) : (
+                                        <input
+                                            type={input.name.includes('Date') ? 'date' : input.name === 'amount' ? 'number' : 'text'}
+                                            value={invoice[input.name]}
+                                            onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
+                                            className='border border-gray-300 rounded px-2 py-2 text-sm'
+                                        />
                                     )}
                                 </div>
                             ))}
-                            <button onClick={handleGenerateInvoice} className='p-2 mt-4 rounded-sm bg-blue-900 cursor-pointer font-[700] text-[14px] text-white'>Generate Invoice</button>
+                            <button onClick={handleGenerateInvoice} className='mt-4 bg-blue-700 hover:bg-blue-800 text-white py-2 rounded text-sm font-semibold'>
+                                Generate Invoice
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -391,7 +419,6 @@ const Invoices = () => {
         </section>
     );
 };
-
 
 const Logs = () => {
     const logs = [
