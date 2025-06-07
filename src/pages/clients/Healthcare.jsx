@@ -1,68 +1,98 @@
 import React, { useState } from 'react';
-import DataTable from '../../components/Table';
-import NewHealthcareCardPop from '../../pages/clients/clientsDetails/popUps/NewHealthcareCardPop';
+import {
+  CalendarMonth as CalendarMonthIcon,
+  LocalHospital as LocalHospitalIcon,
+  Medication as MedicationIcon,
+  Vaccines as VaccinesIcon,
+  Description as DescriptionIcon,
+  Assignment as AssignmentIcon,
+  Info as InfoIcon,
+  Search as SearchIcon,
+} from '@mui/icons-material';
 
 const Healthcare = () => {
-    const [isNewHealthcareCardOpen, setIsNewHealthcareCardOpen] = useState(false);
-    const [healthcareData, setHealthcareData] = useState([
-        {id:1, date: '2025-03-01', chronicConditions: 'Diabetes', recentDiagnosis: 'Hypertension', prescribedMedications: 'Metformin', vaccinationStatus: 'Up to date', labReports: 'Normal', doctorRecommendations: 'Maintain diet', medicalHistoryOverview: 'Stable condition' },
-        {id:2, date: '2025-03-02', chronicConditions: 'Asthma', recentDiagnosis: 'Bronchitis', prescribedMedications: 'Albuterol', vaccinationStatus: 'Needs flu shot', labReports: 'Mild inflammation', doctorRecommendations: 'Use inhaler as needed', medicalHistoryOverview: 'Mild respiratory issues' },
-        {id:3, date: '2025-03-03', chronicConditions: 'Arthritis', recentDiagnosis: 'Osteoarthritis', prescribedMedications: 'Ibuprofen', vaccinationStatus: 'Pending booster', labReports: 'Joint degeneration', doctorRecommendations: 'Physical therapy', medicalHistoryOverview: 'Chronic joint pain' },
-        {id:4, date: '2025-03-04', chronicConditions: 'Heart Disease', recentDiagnosis: 'Arrhythmia', prescribedMedications: 'Beta blockers', vaccinationStatus: 'Up to date', labReports: 'ECG abnormal', doctorRecommendations: 'Regular checkups', medicalHistoryOverview: 'Monitored heart condition' },
-        {id:5, date: '2025-03-05', chronicConditions: 'None', recentDiagnosis: 'Seasonal Allergy', prescribedMedications: 'Antihistamines', vaccinationStatus: 'Needs update', labReports: 'Normal', doctorRecommendations: 'Avoid allergens', medicalHistoryOverview: 'Generally healthy' }
-    ]);
+    const [searchTerm, setSearchTerm] = useState('');
 
-    const columns = [
-        { Header: 'Date', accessor: 'date' },
-        { Header: 'Chronic Conditions', accessor: 'chronicConditions' },
-        { Header: 'Recent Diagnosis', accessor: 'recentDiagnosis' },
-        { Header: 'Prescribed Medications', accessor: 'prescribedMedications' },
-        { Header: 'Vaccination Status', accessor: 'vaccinationStatus' },
-        { Header: 'Lab Reports', accessor: 'labReports' },
-        { Header: 'Doctor Recommendations', accessor: 'doctorRecommendations' },
-        { Header: 'Medical History Overview', accessor: 'medicalHistoryOverview' }
+    const healthcareData = [
+        { id: 1, date: '2025-03-01', chronicConditions: 'Diabetes', recentDiagnosis: 'Hypertension', prescribedMedications: 'Metformin', vaccinationStatus: 'Up to date', labReports: 'Normal', doctorRecommendations: 'Maintain diet', medicalHistoryOverview: 'Stable condition' },
+        { id: 2, date: '2025-03-02', chronicConditions: 'Asthma', recentDiagnosis: 'Bronchitis', prescribedMedications: 'Albuterol', vaccinationStatus: 'Needs flu shot', labReports: 'Mild inflammation', doctorRecommendations: 'Use inhaler as needed', medicalHistoryOverview: 'Mild respiratory issues' },
+        { id: 3, date: '2025-03-03', chronicConditions: 'Arthritis', recentDiagnosis: 'Osteoarthritis', prescribedMedications: 'Ibuprofen', vaccinationStatus: 'Pending booster', labReports: 'Joint degeneration', doctorRecommendations: 'Physical therapy', medicalHistoryOverview: 'Chronic joint pain' },
+        { id: 4, date: '2025-03-04', chronicConditions: 'Heart Disease', recentDiagnosis: 'Arrhythmia', prescribedMedications: 'Beta blockers', vaccinationStatus: 'Up to date', labReports: 'ECG abnormal', doctorRecommendations: 'Regular checkups', medicalHistoryOverview: 'Monitored heart condition' },
+        { id: 5, date: '2025-03-05', chronicConditions: 'None', recentDiagnosis: 'Seasonal Allergy', prescribedMedications: 'Antihistamines', vaccinationStatus: 'Needs update', labReports: 'Normal', doctorRecommendations: 'Avoid allergens', medicalHistoryOverview: 'Generally healthy' }
     ];
 
-    const handleOpenNewHealthcareCard = () => {
-        setIsNewHealthcareCardOpen(true);
-    };
-
-    const handleCloseNewHealthcareCard = () => {
-        setIsNewHealthcareCardOpen(false);
-    };
-
-    const handleSaveNewHealthcare = (newHealthcareData) => {
-        // Add new healthcare record to the list
-        const newRecord = {
-            id: healthcareData.length + 1, // Simple ID generation
-            ...newHealthcareData
-        };
-        setHealthcareData([...healthcareData, newRecord]);
-        setIsNewHealthcareCardOpen(false);
-    };
+    const filteredData = healthcareData.filter((entry) =>
+        Object.values(entry)
+        .some((value) =>
+            typeof value === 'string' &&
+            value.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+    );
 
     return (
-        <div className="w-full flex items-center justify-center px-[40px] py-[60px]">
-            <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
-                <DataTable 
-                    columns={columns} 
-                    data={healthcareData} 
-                    pageName={'HEALTHCARE'} 
-                    handleNew={handleOpenNewHealthcareCard}
-                />
-                
-                {/* New Healthcare Card Popup */}
-                {isNewHealthcareCardOpen && (
-                    <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-                        <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleCloseNewHealthcareCard}></div>
-                        <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                            <NewHealthcareCardPop 
-                                onClose={handleCloseNewHealthcareCard} 
-                                onSave={handleSaveNewHealthcare} 
-                            />
-                        </div>
+        <div className="px-8 py-4">
+            {/* Search Input aligned right */}
+            <div className="flex justify-between mb-6">
+                <span>Health care</span>
+                <div className='border rounded-full px-2 overflow-hidden shadow-md flex flex-row items-center  border-gray-200'>
+                    <SearchIcon className='text-gray-700' fontSize='medium' />
+                    <input
+                    type="text"
+                    placeholder="Search by any field"
+                    className="px-3 py-2 border-none outline-none rounded-full text-sm w-full max-w-xs"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}/>
+                </div>
+            </div>
+
+            {/* Card List */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4 shadow-md max-h-[62vh] overflow-auto">
+                {filteredData.map((entry) => (
+                <div key={entry.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
+                    <div className="space-y-3 text-sm text-gray-700">
+                    <div className="flex items-center gap-3">
+                        <CalendarMonthIcon className="text-blue-600" />
+                        <span className="font-medium">Date:</span>
+                        <span>{entry.date}</span>
                     </div>
-                )}
+                    <div className="flex items-center gap-3">
+                        <InfoIcon className="text-rose-600" />
+                        <span className="font-medium">Chronic Conditions:</span>
+                        <span>{entry.chronicConditions}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <LocalHospitalIcon className="text-indigo-600" />
+                        <span className="font-medium">Recent Diagnosis:</span>
+                        <span>{entry.recentDiagnosis}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <MedicationIcon className="text-emerald-600" />
+                        <span className="font-medium">Prescribed Meds:</span>
+                        <span>{entry.prescribedMedications}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <VaccinesIcon className="text-yellow-600" />
+                        <span className="font-medium">Vaccination:</span>
+                        <span>{entry.vaccinationStatus}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <DescriptionIcon className="text-purple-600" />
+                        <span className="font-medium">Lab Reports:</span>
+                        <span>{entry.labReports}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <AssignmentIcon className="text-pink-600" />
+                        <span className="font-medium">Recommendations:</span>
+                        <span>{entry.doctorRecommendations}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <InfoIcon className="text-cyan-600" />
+                        <span className="font-medium">History:</span>
+                        <span>{entry.medicalHistoryOverview}</span>
+                    </div>
+                    </div>
+                </div>
+                ))}
             </div>
         </div>
     );

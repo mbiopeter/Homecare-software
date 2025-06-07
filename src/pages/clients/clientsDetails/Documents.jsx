@@ -1,169 +1,127 @@
-import React, { useEffect, useRef, useState } from 'react';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import MessageIcon from '@mui/icons-material/Message';
-import CallIcon from '@mui/icons-material/Call';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import EditIcon from '@mui/icons-material/Edit';
-import DownloadIcon from '@mui/icons-material/Download';
-import DataTable from '../../../components/Table';
+import React, { useState } from 'react';
+import {
+  AccountCircle as AccountCircleIcon,
+  AccessTime as AccessTimeIcon,
+  CalendarMonth as CalendarMonthIcon,
+  AttachFile as AttachFileIcon,
+  Edit as EditIcon,
+  Save as SaveIcon,
+  Delete as DeleteIcon,
+  Download as DownloadIcon,
+  Search as SearchIcon,
+} from '@mui/icons-material';
 import { ToastContainer, toast } from 'react-toastify';
 import NewDocumentForm from './popUps/NewDocumentForm';
 
-const FileViewButton = ({ fileName, onFileEdit, onFileDownload }) => {
-    return (
-        <div className="flex items-center justify-between space-x-2">
-            <div className='flex flex-row items-center gap-[10px]'>
-                <AttachFileIcon fontSize="small" className="mr-2" />
-                <span>{fileName ? fileName : 'No file uploaded'}</span>
-            </div>
-            <div className='flex flex-row items-center gap-[10px] pr-[10px]'>
-                <button
-                    onClick={onFileEdit}
-                    className="bg-blue-500 text-white py-1 px-2 rounded-md hover:bg-blue-700">
-                    <EditIcon fontSize="small" />
-                </button>
-                <button
-                    onClick={onFileDownload}
-                    className="bg-green-500 text-white py-1 px-2 rounded-md hover:bg-green-700">
-                    <DownloadIcon fontSize="small" />
-                </button>
-            </div>
+const FileViewButton = ({ fileName, onFileEdit, onFileDownload }) => (
+    <div className="flex items-center justify-between text-sm text-gray-700">
+        <div className="flex items-center gap-2">
+            <AttachFileIcon fontSize="small" className="text-blue-500" />
+            <span>{fileName || 'No file uploaded'}</span>
         </div>
-    );
-};
-
-const TextArea = ({text}) => {
-    return(
-        <textarea id="message" name="message" rows="2" className="w-full min-w-[200px] p-4 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700 leading-relaxed transition duration-200 ease-in-out" placeholder="Enter your message...">{text}</textarea>
-    )
-}
-
-const IconsLayout = () => {
-    return (
-        <div className="flex justify-center py-2 flex-row gap-[10px]">
-            <AccountCircleIcon fontSize="small" className="text-gray-600" />
-            <AccessTimeIcon fontSize="small" className="text-gray-600" />
-            <CalendarMonthIcon fontSize="small" className="text-gray-600" />
+        <div className="flex gap-2">
+            <button onClick={onFileEdit} className="p-1 rounded-full hover:bg-blue-100 text-blue-600">
+                <EditIcon fontSize="small" />
+            </button>
+            <button onClick={onFileDownload} className="p-1 rounded-full hover:bg-green-100 text-green-600">
+                <DownloadIcon fontSize="small" />
+            </button>
         </div>
-    );
-};
-
-const ActionLayout = () => {
-    return (
-        <div className="flex justify-center flex-row gap-[10px]">
-            <MessageIcon fontSize="small" className="text-blue-800 cursor-pointer" />
-            <CallIcon fontSize="small" className="text-blue-800 cursor-pointer" />
-        </div>
-    );
-};
+    </div>
+);
 
 const Documents = () => {
+    const initialData = [
+        {
+            id: 1,
+            documentType: 'Identity Verification',
+            date: '2025-03-01',
+            verificationStatus: 'Verified',
+            uploadedBy: 'John Doe',
+            remarks: "Driver's License, SSN verified.",
+            isEditing: false,
+        },
+        {
+            id: 2,
+            documentType: 'Certifications Uploaded',
+            date: '2025-03-02',
+            verificationStatus: 'Pending',
+            uploadedBy: 'Jane Smith',
+            remarks: 'CPR and First Aid certification uploaded.',
+            isEditing: false,
+        },
+        {
+            id: 3,
+            documentType: 'Employment Contract',
+            date: '2025-03-03',
+            verificationStatus: 'Not Verified',
+            uploadedBy: 'Michael Johnson',
+            remarks: 'Contract not signed yet.',
+            isEditing: false,
+        },
+        {
+            id: 4,
+            documentType: 'Background Check Report',
+            date: '2025-03-04',
+            verificationStatus: 'Verified',
+            uploadedBy: 'Emily White',
+            remarks: 'Background check report verified.',
+            isEditing: false,
+        },
+    ];
+
+    const [data, setData] = useState(initialData);
     const [fileData, setFileData] = useState({
         'Identity Verification': "Driver's License (Uploaded)",
         'Certifications Uploaded': 'CPR Certification (Uploaded)',
         'Employment Contract': 'Signed Contract (Uploaded)',
         'Background Check Report': 'Background Check Report (Uploaded)',
     });
-    
-    // State to control the visibility of the NewDocumentForm
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filterKey, setFilterKey] = useState('All');
+    const [filterValue, setFilterValue] = useState('All');
 
-    const columns = [
-        { Header: '', accessor: 'icons' },
-        { Header: 'Document Type', accessor: 'documentType' },
-        { Header: 'Uploaded Date', accessor: 'date' },
-        { Header: 'File', accessor: 'file' },
-        { Header: 'Verification Status', accessor: 'verificationStatus' },
-        { Header: 'Uploaded By', accessor: 'uploadedBy' },
-        { Header: 'Remarks', accessor: 'remarks' },
-        { Header: 'Action', accessor: 'save' }
-    ];
+    const columns = ['documentType', 'verificationStatus', 'uploadedBy'];
 
-    const rows = [
-        { 
-            id: 1,
-            icons: <IconsLayout />,
-            documentType: 'Identity Verification',
-            date: '2025-03-01',
-            file: <FileViewButton 
-                    fileName={fileData['Identity Verification']} 
-                    onFileEdit={() => handleFileEdit('Identity Verification')} 
-                    onFileDownload={() => handleFileDownload('Identity Verification')} />,
-            verificationStatus: 'Verified',
-            uploadedBy: 'John Doe',
-            remarks: <TextArea text="Driver's License, SSN verified."/>
-        },
-        { 
-            id: 2,
-            icons: <IconsLayout />,
-            documentType: 'Certifications Uploaded',
-            date: '2025-03-02',
-            file: <FileViewButton 
-                    fileName={fileData['Certifications Uploaded']} 
-                    onFileEdit={() => handleFileEdit('Certifications Uploaded')} 
-                    onFileDownload={() => handleFileDownload('Certifications Uploaded')} />,
-            verificationStatus: 'Pending',
-            uploadedBy: 'Jane Smith',
-            remarks: <TextArea text='CPR and First Aid certification uploaded.'/>
-        },
-        { 
-            id: 3,
-            icons: <IconsLayout />,
-            documentType: 'Employment Contract',
-            date: '2025-03-03',
-            file: <FileViewButton 
-                    fileName={fileData['Employment Contract']} 
-                    onFileEdit={() => handleFileEdit('Employment Contract')} 
-                    onFileDownload={() => handleFileDownload('Employment Contract')} />,
-            verificationStatus: 'Not Verified',
-            uploadedBy: 'Michael Johnson',
-            remarks: <TextArea text='Contract not signed yet.'/>
-        },
-        { 
-            id: 4,
-            icons: <IconsLayout />,
-            documentType: 'Background Check Report',
-            date: '2025-03-04',
-            file: <FileViewButton 
-                    fileName={fileData['Background Check Report']} 
-                    onFileEdit={() => handleFileEdit('Background Check Report')} 
-                    onFileDownload={() => handleFileDownload('Background Check Report')} />,
-            verificationStatus: 'Verified',
-            uploadedBy: 'Emily White',
-            remarks: <TextArea text='Background check report verified.'/>
-        }
-    ];
-
-    const [data, setData] = useState(rows);
-    
-    // Function to handle file replacement (edit)
-    const handleFileEdit = (documentType) => {
-        const fileInput = document.createElement("input");
-        fileInput.type = "file";
-        fileInput.accept = ".pdf, .doc, .docx, .jpg, .jpeg, .png"; 
-
-        fileInput.onchange = (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                setFileData((prevData) => ({
-                    ...prevData,
-                    [documentType]: file.name + ' (Uploaded)', 
-                }));
-            }
-        };
-        fileInput.click(); 
+    const getFilterOptions = (key) => {
+        const unique = [...new Set(data.map((doc) => doc[key]))];
+        return ['All', ...unique];
     };
 
-    // Function to download documents
+    const filteredData = data.filter((item) => {
+        const matchesFilter =
+        filterKey === 'All' || filterValue === 'All'
+            ? true
+            : item[filterKey] === filterValue;
+        const matchesSearch = Object.values(item).some((val) =>
+            String(val).toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        return matchesFilter && matchesSearch;
+    });
+
+    const handleFileEdit = (documentType) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+        input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setFileData((prev) => ({
+            ...prev,
+            [documentType]: file.name + ' (Uploaded)',
+            }));
+            toast.success(`${documentType} file updated!`);
+        }
+        };
+        input.click();
+    };
+
     const handleFileDownload = (documentType) => {
         const fileName = fileData[documentType];
         if (fileName && fileName !== 'No file uploaded') {
-            // Simulate download link
-            const fileUrl = `/path/to/your/files/${fileName.replace(' (Uploaded)', '')}`;
             const link = document.createElement('a');
-            link.href = fileUrl;
+            link.href = `/path/to/files/${fileName.replace(' (Uploaded)', '')}`;
             link.download = fileName.replace(' (Uploaded)', '');
             link.click();
         } else {
@@ -171,69 +129,141 @@ const Documents = () => {
         }
     };
 
-    const handleOnSave = (id) => {
-        toast.success("Item saved successfully!")
-    }
-    
-    const hadleOnDelete = (id) => {
-        const updatedData = data.filter(item => item.id !== id);
-        setData(updatedData);
-        toast.success("Item deleted successfully!")
-    }
+    const toggleEdit = (id) => {
+        setData((prev) =>
+        prev.map((item) =>
+            item.id === id ? { ...item, isEditing: !item.isEditing } : item
+        )
+        );
+    };
 
-    // Function to open the NewDocumentForm
-    const handleNew = () => {
-        setIsFormOpen(true);
-    }
+    const saveRemarks = (id, updatedText) => {
+        setData((prev) =>
+            prev.map((item) =>
+                item.id === id ? { ...item, remarks: updatedText, isEditing: false } : item
+            )
+        );
+        toast.success('Remarks saved!');
+    };
 
-    // Function to handle saving new document
+    const deleteDocument = (id) => {
+        setData((prev) => prev.filter((item) => item.id !== id));
+        toast.success('Document deleted!');
+    };
+
+    const handleNew = () => setIsFormOpen(true);
+
     const handleSaveDocument = (formData) => {
-        // Create a new document object
-        const newDocument = {
-            id: data.length + 1,
-            icons: <IconsLayout />,
+        const newId = data.length ? Math.max(...data.map((d) => d.id)) + 1 : 1;
+        const newDoc = {
+            id: newId,
             documentType: formData.documentType,
             date: formData.date,
-            file: <FileViewButton 
-                    fileName={formData.fileName} 
-                    onFileEdit={() => handleFileEdit(formData.documentType)} 
-                    onFileDownload={() => handleFileDownload(formData.documentType)} />,
             verificationStatus: formData.verificationStatus,
             uploadedBy: formData.uploadedBy,
-            remarks: <TextArea text={formData.remarks}/>
+            remarks: formData.remarks,
+            isEditing: false,
         };
-
-        // Update fileData state
-        setFileData(prevData => ({
-            ...prevData,
-            [formData.documentType]: formData.fileName
+        setData((prev) => [...prev, newDoc]);
+        setFileData((prev) => ({
+            ...prev,
+            [formData.documentType]: formData.fileName,
         }));
-
-        // Add the new document to the data state
-        setData(prevData => [...prevData, newDocument]);
-        
-        // Show success message
-        toast.success("New document added successfully!");
-    }
+        toast.success('New document added!');
+        setIsFormOpen(false);
+    };
 
     return (
-        <div className={`overflow-auto h-[70vh] mt-5 overflow-y-auto relative mx-[30px] py-[10px] shadow-2xl border-[1px] border-[#ddd] rounded-[10px]`}>
+        <div className="px-8 py-4">
             <ToastContainer />
-            <DataTable 
-                columns={columns} 
-                data={data} 
-                pageName={'Documents'} 
-                handleNew={handleNew} 
-                handleOnSave={handleOnSave} 
-                hadleOnDelete={hadleOnDelete}
-            />
-            
-            {/* Render the NewDocumentForm component */}
-            <NewDocumentForm 
-                isOpen={isFormOpen} 
-                onClose={() => setIsFormOpen(false)} 
-                onSave={handleSaveDocument}
-            />
+
+            {/* Heading + Filter + Search */}
+            <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <span>Documents</span>
+                <div className="flex items-center border border-gray-200 rounded-full px-3 py-1 shadow-sm">
+                    <SearchIcon fontSize="small" className="text-gray-600 mr-2" />
+                    <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search by any field" className="text-sm border-none py-1 outline-none w-full"/>
+                </div>
+            </div>
+
+            {/* Document Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-h-[60vh] shadow p-4 overflow-auto">
+                {filteredData.map((doc) => (
+                    <div key={doc.id} className="bg-white rounded-xl shadow border border-gray-200 p-5 space-y-4">
+                        {/* User Info */}
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-indigo-500 text-white rounded-full flex items-center justify-center">
+                                <AccountCircleIcon fontSize="small" />
+                            </div>
+                            <div>
+                                <p className="font-semibold">{doc.documentType}</p>
+                                <p className="text-sm text-gray-500">{doc.uploadedBy}</p>
+                            </div>
+                        </div>
+
+                        {/* Metadata */}
+                        <div className="text-sm text-gray-700 space-y-1">
+                            <div className="flex gap-2 items-center">
+                                <CalendarMonthIcon fontSize="small" className="text-blue-500" />
+                                <span>{doc.date}</span>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                                <AccessTimeIcon fontSize="small" className="text-amber-600" />
+                                <span>{doc.verificationStatus}</span>
+                            </div>
+                        </div>
+
+                        {/* File Actions */}
+                        <FileViewButton fileName={fileData[doc.documentType]} onFileEdit={() => handleFileEdit(doc.documentType)} onFileDownload={() => handleFileDownload(doc.documentType)}/>
+
+                        {/* Remarks Section */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">Remarks:</label>
+                            {doc.isEditing ? (
+                                <textarea
+                                className="w-full p-2 border rounded text-sm focus:ring-blue-500 focus:outline-none"
+                                rows={3}
+                                value={doc.remarks}
+                                onChange={(e) =>
+                                    setData((prev) =>
+                                    prev.map((item) =>
+                                        item.id === doc.id ? { ...item, remarks: e.target.value } : item
+                                    )
+                                    )
+                                }
+                                />
+                            ) : (
+                                <p className="text-gray-700 text-sm rounded p-2 bg-gray-50">{doc.remarks}</p>
+                            )}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-2 pt-2">
+                            {doc.isEditing ? (
+                                <button
+                                onClick={() => saveRemarks(doc.id, doc.remarks)}
+                                className="text-green-600 hover:bg-green-100 p-2 rounded-full"
+                                title="Save"
+                                >
+                                <SaveIcon fontSize="small" />
+                                </button>
+                            ) : (
+                                <button onClick={() => toggleEdit(doc.id)} className="text-blue-600 hover:bg-blue-100 p-2 rounded-full" title="Edit">
+                                    <EditIcon fontSize="small" />
+                                </button>
+                            )}
+                            <button onClick={() => deleteDocument(doc.id)} className="text-red-600 hover:bg-red-100 p-2 rounded-full" title="Delete">
+                                <DeleteIcon fontSize="small" />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* New Document Form (modal placeholder) */}
+            {isFormOpen && (
+                <NewDocumentForm onClose={() => setIsFormOpen(false)} onSave={handleSaveDocument}/>
+            )}
         </div>
     );
 };
