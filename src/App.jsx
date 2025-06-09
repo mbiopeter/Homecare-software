@@ -178,7 +178,7 @@ function App() {
               <Route path="/:category/billing/:clientName" element={<ClientBillingSection />} />
               <Route path="/:category/responsive-parties/:clientName" element={<ResponsibleParties />} />
               <Route path="/:category/care-notes/:clientName" element={<CareNotes />} />
-              <Route path="/:category/my-axis/:clientName" element={<MyAxis />} />
+            {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
 
               {/* Updated route with conditional rendering for NoteLogs */}
               <Route path="/:category/notesLog/:clientName" element={<NoteLogsRouter />} />

@@ -38,7 +38,7 @@ const ClientDetailsUpBar = () => {
         category !== 'caregiver' &&{ name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}` },
         { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}` },
         category !== 'caregiver' &&{ name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}` },
-        category !== 'caregiver' &&{ name: 'MY-AXIS', link: `/${category}/my-axis/${clientName}` },
+        /* category !== 'caregiver' &&{ name: 'MY-AXIS', link: `/${category}/my-axis/${clientName}` }, */
 
         category === 'caregiver' && { name: 'VISIT CHARTS', link: `/${category}/visitcharts/${clientName}` },
         category === 'caregiver' && { name: 'INVOICES', link: `/${category}/invoice/${clientName}` },

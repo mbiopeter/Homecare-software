@@ -11,6 +11,7 @@ import {
 import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import AddIncident from './clientsDetails/popUps/NewIncident';
 
 const ICONS = {
     Fall: <FallIcon fontSize="small" />,
@@ -152,32 +153,36 @@ const Incidents = () => {
         return matchesType && matchesSearch;
     });
 
+    const [showAddIncident, setShowAddIncident] = useState(false);
+
     return (
         <div className="w-full px-8 py-4">
             
             {/* Search & Filter */}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-3">
                 <span>Incidents</span>
-                <div className='flex flex-row items-center'>
-                    <div className='border rounded-full px-2 overflow-hidden shadow-md flex flex-row items-center  border-gray-200'>
-                        <SearchIcon className='text-gray-700' fontSize='medium' />
-                        <input
-                        type="text"
-                        placeholder="Search by any field"
-                        className="px-3 py-2 border-none outline-none rounded-full text-sm w-full max-w-xs"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}/>
-                        <select
-                            className="p-2 border-none outline-none rounded-lg text-sm"
-                            value={filterType}
-                            onChange={(e) => setFilterType(e.target.value)}>
-                            <option value="All">All Types</option>
-                            <option value="Fall">Fall</option>
-                            <option value="Injury">Injury</option>
-                            <option value="Health Decline">Health Decline</option>
-                        </select>
-                    </div>
-
+                <div className='border rounded-full px-2 overflow-hidden shadow-md flex flex-row items-center  border-gray-200'>
+                    <SearchIcon className='text-gray-700' fontSize='medium' />
+                    <input
+                    type="text"
+                    placeholder="Search by any field"
+                    className="px-3 py-2 border-none outline-none rounded-full text-sm w-full max-w-xs"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}/>
+                    <select
+                        className="p-2 border-none outline-none rounded-lg text-sm"
+                        value={filterType}
+                        onChange={(e) => setFilterType(e.target.value)}>
+                        <option value="All">All Types</option>
+                        <option value="Fall">Fall</option>
+                        <option value="Injury">Injury</option>
+                        <option value="Health Decline">Health Decline</option>
+                    </select>
+                    <button
+                        onClick={() => setShowAddIncident(true)}
+                        className="ml-2 px-3 text-nowrap py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
+                        + New
+                    </button>
                 </div>
             </div>
 
@@ -190,11 +195,11 @@ const Incidents = () => {
                     onSave={saveChanges}
                     onDelete={() => deleteItem(item.id)}
                     onEdit={() => startEditing(item)}
-                    onChange={updateField}
-                />
+                    onChange={updateField}/>
                 ))}
             </div>
 
+            <AddIncident showAddIncident={showAddIncident} setShowAddIncident={setShowAddIncident}/>
             <ToastContainer />
         </div>
     );

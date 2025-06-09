@@ -8,6 +8,7 @@ import {
 } from '@mui/icons-material';
 import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
+import AddNoteList from './clientsDetails/popUps/NewNoteList';
 
 const TextArea = ({ label, value, isEditing, onChange }) => (
     <div className="flex flex-col gap-1">
@@ -162,6 +163,8 @@ const NotesList = () => {
         item.tags.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const [showAddNoteList, setShowAddNoteList] = useState(false);
+
     return (
         <div className="w-full px-8 py-4">
         {/* Title + Search + Add New Button */}
@@ -176,7 +179,7 @@ const NotesList = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}/>
                 <button
-                    onClick={() => {}}
+                    onClick={() => setShowAddNoteList(true)}
                     className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
                     + New
                 </button>
@@ -199,6 +202,7 @@ const NotesList = () => {
         </div>
 
         <ToastContainer />
+        <AddNoteList showAddNoteList={showAddNoteList} setShowAddNoteList={setShowAddNoteList}/>
         </div>
     );
 };

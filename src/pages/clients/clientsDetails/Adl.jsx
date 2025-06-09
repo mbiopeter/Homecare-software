@@ -11,6 +11,7 @@ import {
 import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import AddAdls from './popUps/NewAdls';
 
 const ICONS = {
     Fall: <AccountCircleIcon fontSize="small" />,
@@ -179,6 +180,7 @@ const Adl = () => {
         return matchesType && matchesSearch;
     });
 
+    const [showAddAdls, setShowAddAdls] = useState(false);
     return (
         <div className="w-full px-8 py-4">
             {/**Search and filter */}
@@ -202,6 +204,11 @@ const Adl = () => {
                             <option value="Injury">Injury</option>
                             <option value="Health Decline">Health Decline</option>
                         </select>
+                        <button
+                            onClick={() => setShowAddAdls(true)}
+                            className="ml-2 px-3 text-nowrap py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
+                            + New
+                        </button>
                     </div>
 
                 </div>
@@ -220,6 +227,7 @@ const Adl = () => {
                 ))}
             </div>
 
+            <AddAdls showAddAdls={showAddAdls} setShowAddAdls={setShowAddAdls}/>
             <ToastContainer />
         </div>
     );

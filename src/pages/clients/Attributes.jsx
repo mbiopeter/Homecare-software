@@ -1,29 +1,28 @@
 import React, { useState } from 'react';
 import {
-  Edit as EditIcon,
-  Save as SaveIcon,
-  Delete as DeleteIcon,
-  Search as SearchIcon,
-  AccessTime as AccessTimeIcon,
+    Edit as EditIcon,
+    Save as SaveIcon,
+    Delete as DeleteIcon,
+    Search as SearchIcon,
+    AccessTime as AccessTimeIcon,
 } from '@mui/icons-material';
 import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
-import NewAttributeCardPop from '../../pages/clients/clientsDetails/popUps/NewAttributeCardPop';
+import AddAttributes from './clientsDetails/popUps/NewAttribute';
 
 const TextAreaField = ({ label, value, isEditing, onChange }) => (
-  <div className="flex flex-col gap-1">
-    <span className="font-medium text-sm text-gray-600">{label}</span>
-    {isEditing ? (
-      <textarea
-        className="w-full p-2 text-sm border border-gray-300 rounded-lg resize-none"
-        rows={2}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    ) : (
-      <p className="text-sm text-gray-700 bg-gray-100 p-2 rounded whitespace-pre-wrap">{value}</p>
-    )}
-  </div>
+    <div className="flex flex-col gap-1">
+        <span className="font-medium text-sm text-gray-600">{label}</span>
+        {isEditing ? (
+        <textarea
+            className="w-full p-2 text-sm border border-gray-300 rounded-lg resize-none"
+            rows={2}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}/>
+        ) : (
+            <p className="text-sm text-gray-700 bg-gray-100 p-2 rounded whitespace-pre-wrap">{value}</p>
+        )}
+    </div>
 );
 
 const AttributeCard = ({ item, isEditing, onEdit, onSave, onDelete, onFieldChange }) => (
@@ -99,7 +98,6 @@ const Attributes = () => {
     const [editingId, setEditingId] = useState(null);
     const [editBuffer, setEditBuffer] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
-    const [isNewAttributeCardOpen, setIsNewAttributeCardOpen] = useState(false);
 
     const startEditing = (item) => {
         setEditingId(item.id);
@@ -123,21 +121,12 @@ const Attributes = () => {
         setEditBuffer((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleSaveNewAttribute = (newAttributeData) => {
-        const newItem = {
-        id: data.length + 1,
-        title: newAttributeData.title || 'New Attribute',
-        date: new Date().toISOString().split('T')[0],
-        ...newAttributeData,
-        };
-        setData([...data, newItem]);
-        setIsNewAttributeCardOpen(false);
-        toast.success('New attribute added!');
-    };
 
     const filteredData = data.filter((item) =>
         Object.values(item).join(' ').toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    const [showAddAttributes, setShowAddAttributes] = useState(false);
 
     return (
         <div className="w-full px-8 py-4">
@@ -151,12 +140,10 @@ const Attributes = () => {
                     placeholder="Search..."
                     className="text-sm outline-none border-none bg-transparent"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
+                    onChange={(e) => setSearchTerm(e.target.value)}/>
                 <button
-                    onClick={() => setIsNewAttributeCardOpen(true)}
-                    className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700"
-                >
+                    onClick={() => setShowAddAttributes(true)}
+                    className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
                     + New
                 </button>
                 </div>
@@ -176,16 +163,7 @@ const Attributes = () => {
                 />
                 ))}
             </div>
-
-            {/* Popup for adding new attribute */}
-            {isNewAttributeCardOpen && (
-                <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-                    <div className="fixed inset-0 bg-transparent backdrop-blur-sm backdrop-brightness-50" onClick={() => setIsNewAttributeCardOpen(false)}/>
-                    <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                        <NewAttributeCardPop onClose={() => setIsNewAttributeCardOpen(false)} onSave={handleSaveNewAttribute}/>
-                    </div>
-                </div>
-            )}
+            <AddAttributes showAddAttributes={showAddAttributes} setShowAddAttributes={setShowAddAttributes}/>
             <ToastContainer />
         </div>
     );

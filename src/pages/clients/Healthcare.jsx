@@ -9,6 +9,7 @@ import {
   Info as InfoIcon,
   Search as SearchIcon,
 } from '@mui/icons-material';
+import AddHealthCare from './clientsDetails/popUps/NewHealthCare';
 
 const Healthcare = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -29,19 +30,26 @@ const Healthcare = () => {
         )
     );
 
+    const [showAddHealthCare, setShowAddHealthCare] = useState(false);
+
     return (
         <div className="px-8 py-4">
             {/* Search Input aligned right */}
             <div className="flex justify-between mb-6">
                 <span>Health care</span>
-                <div className='border rounded-full px-2 overflow-hidden shadow-md flex flex-row items-center  border-gray-200'>
-                    <SearchIcon className='text-gray-700' fontSize='medium' />
+                <div className="flex items-center gap-2 border border-gray-200 rounded-full px-3 py-1 shadow-sm">
+                    <SearchIcon className="text-gray-700" fontSize="small" />
                     <input
-                    type="text"
-                    placeholder="Search by any field"
-                    className="px-3 py-2 border-none outline-none rounded-full text-sm w-full max-w-xs"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}/>
+                        type="text"
+                        placeholder="Search..."
+                        className="text-sm outline-none border-none bg-transparent"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}/>
+                    <button
+                        onClick={() => setShowAddHealthCare(true)}
+                        className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
+                        + New
+                    </button>
                 </div>
             </div>
 
@@ -94,6 +102,9 @@ const Healthcare = () => {
                 </div>
                 ))}
             </div>
+
+            <AddHealthCare showAddHealthCare={showAddHealthCare} setShowAddHealthCare={setShowAddHealthCare} />
+
         </div>
     );
 };

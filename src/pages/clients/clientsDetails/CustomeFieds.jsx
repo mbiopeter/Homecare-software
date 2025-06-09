@@ -9,7 +9,8 @@ import {
 } from '@mui/icons-material';
 import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
-import NewCustomFieldPopup from './popUps/NewCustomFieldPopup';
+import AddCustomFields from './popUps/NewCustomFields';
+
 
 const TextAreaField = ({ label, value, isEditing, onChange }) => (
     <div className="flex flex-col gap-1">
@@ -125,20 +126,12 @@ const CustomFields = () => {
         setEditBuffer((prev) => ({ ...prev, [field]: value }));
     };
 
-    const handleSaveNewField = (newField) => {
-        const newItem = {
-        id: data.length + 1,
-        date: new Date().toISOString().split('T')[0],
-        ...newField,
-        };
-        setData([...data, newItem]);
-        setIsPopupOpen(false);
-        toast.success('New field added!');
-    };
 
     const filteredData = data.filter((item) =>
         Object.values(item).join(' ').toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    const [showAddCustomFields, setShowAddCustomFields] = useState(false);
 
     return (
         <div className="w-full px-8 py-4">
@@ -154,10 +147,10 @@ const CustomFields = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}/>
                 <button
-                    onClick={() => setIsPopupOpen(true)}
+                    onClick={() => setShowAddCustomFields(true)}
                     className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
                     <AddIcon fontSize="small" className="mr-1" />
-                    + New
+                    New
                 </button>
             </div>
         </div>
@@ -176,20 +169,7 @@ const CustomFields = () => {
             ))}
         </div>
 
-        {/* Popup for Adding New Field */}
-        {isPopupOpen && (
-            <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-            <div
-                className="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm"
-                onClick={() => setIsPopupOpen(false)}/>
-            <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                <NewCustomFieldPopup
-                onClose={() => setIsPopupOpen(false)}
-                onSave={handleSaveNewField}/>
-            </div>
-            </div>
-        )}
-
+        <AddCustomFields showAddCustomFields={showAddCustomFields} setShowAddCustomFields={setShowAddCustomFields}/>
         <ToastContainer />
         </div>
     );

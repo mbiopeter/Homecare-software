@@ -8,7 +8,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import DownloadIcon from '@mui/icons-material/Download';
 import DataTable from '../../../components/Table';
 import { ToastContainer, toast } from 'react-toastify';
-import NewAttachmentPopup from './popUps/NewAttachmentPopup';
 
 const FileViewButton = ({ fileName, onFileEdit, onFileDownload }) => {
     return (
@@ -174,56 +173,11 @@ const Documents = () => {
         setShowPopup(true);
     }
 
-    const handleClosePopup = () => {
-        setShowPopup(false);
-    }
-
-    const handleAddAttachment = (formData) => {
-        // Create new row with the form data from popup
-        const newRow = {
-            id: data.length + 1,
-            icons: <IconsLayout />,
-            name: formData.name,
-            patientDocuments: <FileViewButton 
-                                fileName={formData.patientDocuments ? formData.patientDocuments.name + ' (Uploaded)' : 'No file uploaded'} 
-                                onFileEdit={() => handleFileEdit('Patient Medical Forms')} 
-                                onFileDownload={() => handleFileDownload('Patient Medical Forms')} />,
-            photosUploaded: <FileViewButton 
-                                fileName={formData.photosUploaded ? formData.photosUploaded.name + ' (Uploaded)' : 'No file uploaded'} 
-                                onFileEdit={() => handleFileEdit('Photos Uploaded')} 
-                                onFileDownload={() => handleFileDownload('Photos Uploaded')} />,
-            signedConsentForms: <FileViewButton 
-                                    fileName={formData.consentForms ? formData.consentForms.name + ' (Uploaded)' : 'No file uploaded'} 
-                                        onFileEdit={() => handleFileEdit('Signed Consent Forms')} 
-                                    onFileDownload={() => handleFileDownload('Signed Consent Forms')} />,
-            date: formData.date,
-        };
-        
-        // Add the new row to the data
-        setData([...data, newRow]);
-        
-        // Show success message
-        toast.success("New attachment added successfully!");
-    }
-
     return (
         <div className={`overflow-auto h-[70vh] mt-5 overflow-y-auto relative mx-[30px] py-[10px] shadow-2xl border-[1px] border-[#ddd] rounded-[10px]`}>
             <ToastContainer />
             <DataTable columns={columns} data={data} pageName={'Attachments'} handleNew={handleNew} handleOnSave={handleOnSave} hadleOnDelete={hadleOnDelete}/>
 
-            {/* Modified popup display to match NewClientCardPop */}
-            {showPopup && (
-                <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-                    <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleClosePopup}></div>
-                    <div className="relative bg-white rounded-lg shadow-lg w-[500px] max-h-[90vh] overflow-y-auto z-[10000]">
-                        <NewAttachmentPopup 
-                            show={showPopup} 
-                            onClose={handleClosePopup} 
-                            onAdd={handleAddAttachment} 
-                        />
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import {
-  AccountCircle as AccountCircleIcon,
-  AccessTime as AccessTimeIcon,
-  CalendarMonth as CalendarMonthIcon,
-  AttachFile as AttachFileIcon,
-  Edit as EditIcon,
-  Save as SaveIcon,
-  Delete as DeleteIcon,
-  Download as DownloadIcon,
-  Search as SearchIcon,
+    AccountCircle as AccountCircleIcon,
+    AccessTime as AccessTimeIcon,
+    CalendarMonth as CalendarMonthIcon,
+    AttachFile as AttachFileIcon,
+    Edit as EditIcon,
+    Save as SaveIcon,
+    Delete as DeleteIcon,
+    Download as DownloadIcon,
+    Search as SearchIcon,
 } from '@mui/icons-material';
 import { ToastContainer, toast } from 'react-toastify';
-import NewDocumentForm from './popUps/NewDocumentForm';
+import AddDocuments from './popUps/NewDocuments';
 
 const FileViewButton = ({ fileName, onFileEdit, onFileDownload }) => (
     <div className="flex items-center justify-between text-sm text-gray-700">
@@ -69,7 +69,7 @@ const Documents = () => {
             isEditing: false,
         },
     ];
-
+    
     const [data, setData] = useState(initialData);
     const [fileData, setFileData] = useState({
         'Identity Verification': "Driver's License (Uploaded)",
@@ -77,17 +77,12 @@ const Documents = () => {
         'Employment Contract': 'Signed Contract (Uploaded)',
         'Background Check Report': 'Background Check Report (Uploaded)',
     });
-    const [isFormOpen, setIsFormOpen] = useState(false);
+
     const [searchTerm, setSearchTerm] = useState('');
     const [filterKey, setFilterKey] = useState('All');
     const [filterValue, setFilterValue] = useState('All');
 
-    const columns = ['documentType', 'verificationStatus', 'uploadedBy'];
 
-    const getFilterOptions = (key) => {
-        const unique = [...new Set(data.map((doc) => doc[key]))];
-        return ['All', ...unique];
-    };
 
     const filteredData = data.filter((item) => {
         const matchesFilter =
@@ -151,28 +146,7 @@ const Documents = () => {
         toast.success('Document deleted!');
     };
 
-    const handleNew = () => setIsFormOpen(true);
-
-    const handleSaveDocument = (formData) => {
-        const newId = data.length ? Math.max(...data.map((d) => d.id)) + 1 : 1;
-        const newDoc = {
-            id: newId,
-            documentType: formData.documentType,
-            date: formData.date,
-            verificationStatus: formData.verificationStatus,
-            uploadedBy: formData.uploadedBy,
-            remarks: formData.remarks,
-            isEditing: false,
-        };
-        setData((prev) => [...prev, newDoc]);
-        setFileData((prev) => ({
-            ...prev,
-            [formData.documentType]: formData.fileName,
-        }));
-        toast.success('New document added!');
-        setIsFormOpen(false);
-    };
-
+    const [showAddDocuments, setShowAddDocuments] = useState(false);
     return (
         <div className="px-8 py-4">
             <ToastContainer />
@@ -180,9 +154,19 @@ const Documents = () => {
             {/* Heading + Filter + Search */}
             <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
                 <span>Documents</span>
-                <div className="flex items-center border border-gray-200 rounded-full px-3 py-1 shadow-sm">
-                    <SearchIcon fontSize="small" className="text-gray-600 mr-2" />
-                    <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search by any field" className="text-sm border-none py-1 outline-none w-full"/>
+                <div className="flex items-center gap-2 border border-gray-200 rounded-full px-3 py-1 shadow-sm">
+                    <SearchIcon className="text-gray-700" fontSize="small" />
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        className="text-sm outline-none border-none bg-transparent"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}/>
+                    <button
+                        onClick={() =>  setShowAddDocuments(true)}
+                        className="ml-2 px-3 py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
+                        + New
+                    </button>
                 </div>
             </div>
 
@@ -259,11 +243,8 @@ const Documents = () => {
                     </div>
                 ))}
             </div>
-
-            {/* New Document Form (modal placeholder) */}
-            {isFormOpen && (
-                <NewDocumentForm onClose={() => setIsFormOpen(false)} onSave={handleSaveDocument}/>
-            )}
+            
+            <AddDocuments showAddDocuments={showAddDocuments} setShowAddDocuments={setShowAddDocuments} />
         </div>
     );
 };
