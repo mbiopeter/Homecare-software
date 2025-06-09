@@ -145,7 +145,7 @@ export default function BillingPage() {
             );
         case "Reports":
             return (
-            <section>
+            <section >
                 <Reports />
             </section>
             );
@@ -163,11 +163,13 @@ export default function BillingPage() {
             return null;
         }
     };
+    const pathSegments = window.location.pathname.split('/');
+    const secondItem = pathSegments[2];
 
     return (
-        <div className="bg-gray-100 h-[90vh] overflow-hidden p-6 font-sans">
+        <div className="bg-gray-100 h-[90vh] font-sans">
             {/* Navigation Bar */}
-            <nav className="mb-6 flex gap-4 bg-white p-4 rounded shadow">
+            <nav className="mb-6 sticky top-0 left-0  flex gap-4 bg-white py-4 px-6 rounded shadow">
                 {tabs.map(tab => (
                     <button key={tab} onClick={() => setActiveTab(tab)} className={`text-[16px] font-medium ${activeTab === tab ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}>
                         {tab}
@@ -175,7 +177,7 @@ export default function BillingPage() {
                 ))}
             </nav>
 
-            <div className='overflow-auto'>
+            <div className={`overflow-auto p-6`}>
                 {renderContent()}
             </div>
         </div>
