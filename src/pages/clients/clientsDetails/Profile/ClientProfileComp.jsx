@@ -13,6 +13,7 @@ import ProgNotes from './subPages/ProgNotes';
 import CarePlan from './subPages/CarePlan';
 import MDS from './subPages/MDS';
 import AbautAssessment from './subPages/AbautAssessment ';
+import Insights from './subPages/Insights';
 
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
@@ -45,6 +46,7 @@ const ClientProfileComp = () => {
         {name:'Assmnts'},
         {name:'Prog Notes'},
         {name:'Care Plan'},
+        {name:'Insights'},
     ];
 
     const RenderClientProfilePage = () => {
@@ -59,6 +61,7 @@ const ClientProfileComp = () => {
             activeTab === 'Assmnts' ? <AbautAssessment />:
             activeTab === 'Prog Notes' ? <ProgNotes />:
             activeTab === 'Care Plan' ? <CarePlan />:
+            activeTab === 'Insights' ? <Insights />:
             null
         )
     }

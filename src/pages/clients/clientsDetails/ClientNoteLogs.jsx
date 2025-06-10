@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 
 const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder }, ref) => (
   <input
@@ -106,7 +107,7 @@ const ClientNoteLogs = ({ clientId }) => {
   const [allNotesByDate, setAllNotesByDate] = useState(() => filterLast5Days(dummyNotesByDate)); // for date list
   const allDatesForPicker = dummyNotesByDate.map(entry => new Date(entry.date)); // all dates for datepicker input
 
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [filteredNotes, setFilteredNotes] = useState({
     generalNotes: [],
     patientRequests: [],
@@ -159,13 +160,10 @@ const ClientNoteLogs = ({ clientId }) => {
       setActivePocData({ date: formattedDate, notes: {} });
     }
   };
+  useEffect(() => {
+    filterByDate(selectedDate);
+  },[selectedDate])
 
-  // When user clicks a date from the date list (last 5 dates)
-  const handleDateClick = (entry) => {
-    setSelectedDate(new Date(entry.date));
-    setActivePocData(entry);
-    setFilteredNotes(entry.notes);
-  };
 
   const formatDate = (date) => {
     return new Date(date).toLocaleString();
@@ -179,55 +177,13 @@ const ClientNoteLogs = ({ clientId }) => {
     healthConcerns: "Health Concerns Raised"
   };
 
+
+
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
       {/* Date View - shows last 5 dates */}
-      <div className="flex flex-row p-3 overflow-auto h-auto w-full gap-2 items-center">
-        <div className="flex gap-2 overflow-x-auto flex-1">
-          {allNotesByDate
-            .sort((a, b) => new Date(a.date) - new Date(b.date))
-            .map((entry, index) => {
-              const dateObj = new Date(entry.date);
-              const isActive = activePocData && activePocData.date === entry.date;
-
-              const today = new Date();
-              const isToday = dateObj.toDateString() === today.toDateString();
-              const bgColor = isToday ? 'bg-yellow-300' : 'bg-green-300';
-
-              const borderColor = isActive ? 'border-blue-500' : 'border-gray-300';
-
-              return (
-                <div
-                  key={index}
-                  onClick={() => handleDateClick(entry)}
-                  className={`py-1 px-3 rounded-full border ${borderColor} cursor-pointer shadow-md ${bgColor}`}>
-                  <span className="text-[14px] whitespace-nowrap text-gray-700 font-normal">
-                    {dateObj.toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </span>
-                </div>
-              );
-            })}
-        </div>
-
-        {/* Datepicker - allows any date in the whole dataset */}
-        <div className="ml-4 shadow px-4 py-2 rounded-full border border-gray-200 cursor-pointer">
-          <DatePicker
-            selected={selectedDate}
-            onChange={(date) => {
-              setSelectedDate(date);
-              filterByDate(date);
-            }}
-            placeholderText="Filter by date"
-            dateFormat="MMMM d, yyyy"
-            isClearable
-            customInput={<CustomInput />}
-            includeDates={allDatesForPicker}/>
-        </div>
+      <div className="flex flex-row justify-end p-3 overflow-auto h-auto w-full gap-2 items-center">
+        <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
       </div>
 
       {/* Tab Navigation */}

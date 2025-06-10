@@ -27,7 +27,7 @@ const navLinks = [
     {name:"Telephony",link:"/telephony",},
     {name:"Payroll/Billing",link:"/payroll",dropdown: [
         {name: "Payroll", link: "/payroll"},
-        {name: "Billing", link: "/payroll"}
+        {name: "Billing", link: "/billing"}
     ]},
     {name:"Claims",link:"/claims",},
     {name:"Help",link:"/help",},

@@ -44,6 +44,14 @@ export const PocVitals = ({ vitals }) => {
         { label: 'Oxygen Saturation', value: vitals.oxygenSaturation, icon: <OpacityIcon style={{ color: '#14b8a6' }} /> },
         { label: 'Pain Scale', value: vitals.painScale, icon: <SentimentSatisfiedAltIcon style={{ color: '#facc15' }} /> },
     ];
+
+    if (!vitals || Object.keys(vitals).length === 0) {
+        return (
+            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+                No vitals registered.
+            </div>
+        );
+    }
     
     return (
         <div className="w-full mx-auto ">
@@ -73,6 +81,7 @@ export const PocADLs = ({ adls }) => {
         { label: 'Toileting', value: adls.toileting, icon: <WcIcon style={{ color: '#14b8a6' }} /> },
         { label: 'Transferring', value: adls.transferring, icon: <TransferWithinAStationIcon style={{ color: '#ef4444' }} /> },
     ];
+
 
     return (
         <div className="w-full mx-auto">
@@ -106,6 +115,13 @@ export const PocADLs = ({ adls }) => {
 };
 
 export const PocMedications = ({ medications = [], handleAdministerMedication }) => {
+    if (medications === null) {
+        return (
+            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+                No medication administered.
+            </div>
+        );
+    }
     return (
         <div className="w-full mx-auto">
             <div className='flex flex-row gap-5 items-center pb-5'>
@@ -235,7 +251,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
     );
 };
 export const PocIncidents = ({ incidents = [] }) => {
-    if (incidents.length === 0) {
+    if (incidents === null) {
         return (
             <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
                 No incidents reported.
@@ -366,7 +382,7 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
     );
 };
 
-export const TodaysADLs = () => {
+export const TodaysADLs = ({selectedDateStr,todayStr}) => {
     const [formData, setFormData] = useState({
         mobility: false,
         bathing: false,
@@ -385,6 +401,14 @@ export const TodaysADLs = () => {
         e.preventDefault();
     };
 
+    if (selectedDateStr !== todayStr) {
+        return (
+            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+                No incidents reported.
+            </div>
+        );
+    }
+
     const adlItems = [
         { label: 'Mobility', name: 'mobility', icon: <ElderlyIcon className="text-blue-500" /> },
         { label: 'Bathing', name: 'bathing', icon: <ShowerIcon className="text-emerald-500" /> },
@@ -393,6 +417,7 @@ export const TodaysADLs = () => {
         { label: 'Toileting', name: 'toileting', icon: <WcIcon className="text-teal-500" /> },
         { label: 'Transferring', name: 'transferring', icon: <TransferWithinAStationIcon className="text-red-500" /> },
     ];
+    
 
     return (
         <div className="w-full">

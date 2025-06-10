@@ -67,6 +67,7 @@ import AppInitializer from "./auth/AppInitializer";
 import PersonalInfoForm from "./pages/dashboard/form";
 import MultiStepForm from "./pages/dashboard/form";
 import BillingPage from "./pages/payroll/BillingPage";
+import PayrollPage from "./pages/payroll/PayrollPage";
 
 const NotFound = () => {
     return (
@@ -199,8 +200,9 @@ function App() {
             <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
             <Route path="/alerts" element={<Alerts page='alerts'/>} />  
             <Route path="/calls" element={<Calls page='calls'/>} />  
-            <Route path="/payroll" element={<PayRoll />} />  
-            <Route path="/payroll/:id" element={<BillingPage />} />  
+            <Route path="/payroll" element={<PayrollPage />} />  
+            <Route path="/billing" element={<PayRoll />} />  
+            <Route path="/billing/:id" element={<BillingPage />} />  
             <Route path="/massaging" element={<Message />} /> 
             <Route path="/marketing" element={<Marketing />} /> 
             <Route path="/reports" element={<Reports />} />  

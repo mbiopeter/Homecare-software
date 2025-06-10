@@ -361,6 +361,83 @@ export const NewProgNote = ({ showForm, setShowForm, addNote }) => {
     );
 };
 
+export const NewInsights = ({ showForm, setShowForm, addInsights }) => {
+    const [formFields, setFormFields] = useState({
+        dateSubmitted: new Date().toISOString().split('T')[0],
+        dateVisited: '',
+        caregiver: '',
+        question: '',
+    });
+
+    const handleChange = (name, value) => {
+        setFormFields(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = () => {
+        addInsights(formFields);
+        setShowForm(false);
+        setFormFields({
+            dateSubmitted: new Date().toISOString().split('T')[0],
+            dateVisited: '',
+            caregiver: '',
+            question: '',
+        });
+    };
+
+    const textInputs = [
+        { label: 'Date Visited', name: 'dateVisited', type: 'date' },
+        { label: 'Caregiver', name: 'caregiver' },
+        { label: 'Question', name: 'question' },
+    ];
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showForm ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${showForm ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowForm(false)} />
+                    <h6 className='text-white text-nowrap'>Add Insight</h6>
+                </div>
+                <div className='flex flex-col gap-5 p-4'>
+                    <span className='text-[14px] text-gray-700 font-[700]'>New Insight</span>
+
+                    <div className="flex flex-col min-w-[200px]">
+                    <label className="text-sm text-gray-600 mb-1">Caregiver</label>
+                    <select
+                        value={formFields.caregiver}
+                        onChange={e => handleChange('caregiver', e.target.value)}
+                        className="p-2 w-full text-sm rounded border outline-none border-gray-300">
+                        <option value="">Select a caregiver</option>
+                        <option value="Nurse Joy">Nurse Joy</option>
+                        <option value="John Doe">John Doe</option>
+                        <option value="Jane Roe">Jane Roe</option>
+                        <option value="Alex Kim">Alex Kim</option>
+                    </select>
+                </div>
+
+                {/* Remaining text inputs (excluding caregiver) */}
+                {textInputs
+                    .filter(field => field.name !== 'caregiver')
+                    .map((field, idx) => (
+                        <div key={idx} className="flex flex-col min-w-[200px]">
+                            <label className="text-sm text-gray-600 mb-1">{field.label}</label>
+                            <input
+                                type={field.type || 'text'}
+                                value={formFields[field.name]}
+                                onChange={e => handleChange(field.name, e.target.value)}
+                                className="p-2 w-full text-sm rounded border outline-none border-gray-300"
+                            />
+                        </div>
+                    ))}
+
+                    <button onClick={handleSubmit} className="bg-[#3f0aff] hover:bg-[#3f0aff] text-white text-[14px] px-4 py-2 rounded-sm cursor-pointer shadow">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 export const NewCarePlan = ({ setShowCarePlan, showCarePlan }) => {
     const [carePlanFields, setCarePlanFields] = useState({
         goal: '',

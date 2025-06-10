@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 
 
 const navLinks = ['Vitals','ADLs','Medications','Observations','Handoff Notes','Incidents'];
@@ -234,16 +233,6 @@ const createEmptyPocEntry = (date) => ({
   incidents: [],
 });
 
-const CustomInput = React.forwardRef(({ value, onClick, onChange, placeholder }, ref) => (
-  <input
-    ref={ref}
-    value={value}
-    onClick={onClick}
-    onChange={onChange}
-    placeholder={placeholder}
-    className='outline-none cursor-pointer'
-  />
-));
 
 const CareNotes = () => {
 
@@ -256,41 +245,25 @@ const CareNotes = () => {
     return data;
   });
 
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const lastSevenItems = pocData.slice(-5);
-  const [activePocData, setActivePocData] = useState(lastSevenItems[lastSevenItems.length - 1]);
+  const [activePocData, setActivePocData] = useState(() => {
+    const selectedDateStr = selectedDate.toISOString().slice(0, 10);
+    return pocData.find(item => item.date.slice(0, 10) === selectedDateStr) || createEmptyPocEntry(selectedDate);
+  });
+  
+  // Keep activePocData in sync with selectedDate
+  useEffect(() => {
+    const selectedDateStr = selectedDate.toISOString().slice(0, 10);
+    const found = pocData.find(item => item.date.slice(0, 10) === selectedDateStr);
+    if (found) {
+      setActivePocData(found);
+    } else {
+      setActivePocData(createEmptyPocEntry(selectedDate));
+    }
+  }, [selectedDate, pocData]);
 
   const [activeTab, setActiveTab] = useState('Vitals')
-
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [filteredData, setFilteredData] = useState(pocData.slice(-5)); 
-  
-
-  const filterByDate = (date) => {
-    if (!date) {
-      setFilteredData(pocData.slice(-5));
-      setActivePocData(pocData[pocData.length - 1]);
-      return;
-    }
-  
-    // Filter entries where date matches (ignoring time)
-    const filtered = pocData.filter(item => {
-      const itemDate = new Date(item.date);
-      return (
-        itemDate.getFullYear() === date.getFullYear() &&
-        itemDate.getMonth() === date.getMonth() &&
-        itemDate.getDate() === date.getDate()
-      );
-    });
-  
-    if (filtered.length === 0) {
-      setFilteredData([]);
-      setActivePocData(null);
-    } else {
-      setFilteredData(filtered);
-      setActivePocData(filtered[0]);
-    }
-  };
 
   const[medicationDetails, setMedicationDetails]  = useState({})
 
@@ -302,7 +275,6 @@ const CareNotes = () => {
   const [showTodaysIncidents, setShowTodaysIncidents] = useState(false);
 
   const handleNewPoc = () => {
-    //console.log('Function called!');
     activeTab === 'Vitals' ? setShowTodaysVitals(true):
     activeTab === 'Observations' ? setShowTodaysObservations(true):
     activeTab === 'Handoff Notes' ? setShowTodaysHandOffNotes(true):
@@ -326,25 +298,33 @@ const CareNotes = () => {
     }
   };
 
-
+  const selectedDateStr = selectedDate.toISOString().slice(0, 10);
+  const todayStr = new Date().toISOString().slice(0, 10);
   const renderComponents = () => {
     const isNotCreated = activePocData?.notCreated;
   
     // Find the last available (non-notCreated) data for each tab except ADLs
     const getLastAvailableData = (key) => {
-      return [...pocData]
+
+      const sorted = [...pocData]
         .filter(item => !item.notCreated && item[key])
-        .sort((a, b) => new Date(b.date) - new Date(a.date))[0]?.[key];
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+      const exactMatch = sorted.find(item => item.date.slice(0, 10) === selectedDateStr);
+      if (exactMatch) return exactMatch[key];
+      if (selectedDateStr === todayStr && sorted.length > 0) {
+        return sorted[0][key];
+      }
+      return null;
     };
-  
+    
     if (isNotCreated) {
       return (
         activeTab === 'Vitals' ? (
-          <PocVitals vitals={getLastAvailableData('vitals')} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+          <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
         ) : activeTab === 'ADLs' ? (
-          <TodaysADLs />
+          <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
         ) : activeTab === 'Medications' ? (
-          <PocMedications medications={pocData[pocData.length - 1].medications} handleAdministerMedication={handleAdministerMedication}/>
+          <PocMedications medications={selectedDateStr === todayStr ? pocData[pocData.length - 1].medications: getLastAvailableData('medication')} handleAdministerMedication={handleAdministerMedication}/>
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
         ) : activeTab === 'Handoff Notes' ? (
@@ -378,62 +358,13 @@ const CareNotes = () => {
     );
   };
 
+  console.log(selectedDate);
 
   return (
     <div className="flex flex-col gap-2 p-4 overflow-auto">
 
-      {/** Date View */}
-      <div className="flex flex-row p-3 overflow-auto h-auto w-full gap-2 items-center">
-        <div className="flex gap-2 overflow-x-auto flex-1">
-          {[...filteredData]
-            .sort((a, b) => new Date(a.date) - new Date(b.date))
-            .map((entry, index) => {
-              const dateObj = new Date(entry.date);
-              const isActive = activePocData && activePocData.date === entry.date;
-
-              const today = new Date();
-              const isToday = dateObj.toDateString() === today.toDateString();
-              const bgColor = isToday ? 'bg-yellow-300' : 'bg-green-300';
-
-              const borderColor = isActive ? 'border-blue-500' : 'border-gray-300';
-
-              return (
-                <div
-                  key={index}
-                  onClick={() => setActivePocData(entry)}
-                  className={`py-1 px-3 rounded-full border ${borderColor} cursor-pointer shadow-md ${bgColor}`}>
-                  <span className="text-[14px] whitespace-nowrap text-gray-700 font-normal">
-                    {dateObj.toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </span>
-                </div>
-              );
-          })}
-        </div>
-
-        {/* Datepicker */}
-        <div className="ml-4 shadow px-4 py-2 rounded-full border border-gray-200 cursor-pointer">
-          <DatePicker
-            selected={selectedDate}
-            onChange={(date) => {
-              setSelectedDate(date);
-              filterByDate(date);
-            }}
-            placeholderText="Filter by date"
-            dateFormat="MMMM d, yyyy"
-            isClearable
-            customInput={<CustomInput />}
-            includeDates={pocData.map(item => item.date)}/>
-        </div>
-
-      </div>
-
       {/** Basic info view */}
-      <div className='w-full px-4 py-2 '>
+      <div className='w-full px-4 py-2 flex justify-between items-center'>
         <div className='flex flex-row gap-4'>
           <div className='p-2 h-12 w-12 rounded-full text-gray-700 text-[20px] flex items-center justify-center uppercase font-bold bg-gray-300'>
             SJ
@@ -454,6 +385,9 @@ const CareNotes = () => {
               )}
           </div>
         </div>
+
+        {/** Date Filter */}
+        <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
       </div>
 
       {/** Main specific info view */}
@@ -469,7 +403,7 @@ const CareNotes = () => {
             ))}
           </div>
 
-          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' ?<button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
             Create Record
           </button>:
           <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
@@ -478,7 +412,7 @@ const CareNotes = () => {
           </button>}
 
         </div>
-        <div className='p-4 h-[38vh] overflow-auto'>
+        <div className='p-4 h-[48vh] overflow-auto'>
           {renderComponents()}
           <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
           <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />
