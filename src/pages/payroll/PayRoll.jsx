@@ -115,7 +115,7 @@ const PayRoll = () => {
     const[active, setActive] = useState('billing');
     const navigate = useNavigate();
     const handleSingleBill = (client) => {
-        navigate(`/payroll/${client.id}`);
+        navigate(`/billing/${client.id}`);
     }
 
 

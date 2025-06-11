@@ -126,12 +126,7 @@ const UpBar = ({user}) => {
                     <div className="flex items-center gap-2 px-3 bg-gray-300 rounded-full">
                         <SearchOutlinedIcon className="text-gray-800 text-[10px]" />
                         <input
-                            type="text"
-                            placeholder="Jump to anyone"
-                            value={searchQuery}
-                            onChange={handleSearch}
-                            className="w-[90%] bg-transparent text-[13px] outline-none"
-                        />
+                            type="text" placeholder="Jump to anyone" value={searchQuery} onChange={handleSearch} className="w-[90%] bg-transparent text-[13px] outline-none"/>
                     </div>  
                     <ChatOutlinedIcon 
                         className="text-white cursor-pointer" 

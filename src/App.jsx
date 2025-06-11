@@ -22,7 +22,6 @@ import AllClients from "./pages/clients/AllClients";
 
 import ClientCalendar from "./pages/clients/clientsDetails/ClientCalender";
 import ClientProfile from "./pages/clients/clientsDetails/ClientProfile";
-import ClientDetailsUpBar from './components/clients/ClientDetailsUpBar';
 import ClientSchedule from "./pages/clients/clientsDetails/ClientSchedule";
 import ClientCareNote from "./pages/clients/clientsDetails/ClientCareNote";
 import ClientDeletedEventsCalendar from "./pages/clients/clientsDetails/ClientDeletedEventsCalendar";
@@ -44,7 +43,6 @@ import Documents from "./pages/clients/clientsDetails/Documents";
 import Task from "./pages/clients/clientsDetails/Task";
 import Attachments from "./pages/clients/clientsDetails/Attachments";
 import CustomField from "./pages/clients/clientsDetails/CustomeFieds";
-import NoteLogs from "./pages/clients/clientsDetails/ClientNoteLogs";
 import EMRChart from "./pages/clients/clientsDetails/EMRChart";
 import ClientBillingSection from "./pages/clients/clientsDetails/Billing";
 import ResponsibleParties from "./pages/clients/clientsDetails/ResponsibleParties";
@@ -61,13 +59,12 @@ import Healthcare from "./pages/clients/Healthcare";
 import Incidents from "./pages/clients/Incidents";
 import Attributes from "./pages/clients/Attributes";
 import NotesList from "./pages/clients/NotesList";
-import MyAxis from "./pages/clients/MyAxis";
 import AdminProfile from "./pages/adminProfile/AdminProfile";
 import AppInitializer from "./auth/AppInitializer";
-import PersonalInfoForm from "./pages/dashboard/form";
 import MultiStepForm from "./pages/dashboard/form";
 import BillingPage from "./pages/payroll/BillingPage";
 import PayrollPage from "./pages/payroll/PayrollPage";
+import ClientCaregiverDetailsUpBar from "./components/clients/ClientCaregiverDetailsUpBar";
 
 const NotFound = () => {
     return (
@@ -115,7 +112,7 @@ const DashboardLayout = () => (
 
 const ClientdLayout = () => (
   <div>
-    <ClientDetailsUpBar />
+    <ClientCaregiverDetailsUpBar />
     <Outlet />
   </div>
 );
