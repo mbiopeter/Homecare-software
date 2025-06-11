@@ -65,6 +65,7 @@ import MultiStepForm from "./pages/dashboard/form";
 import BillingPage from "./pages/payroll/BillingPage";
 import PayrollPage from "./pages/payroll/PayrollPage";
 import ClientCaregiverDetailsUpBar from "./components/clients/ClientCaregiverDetailsUpBar";
+import CaregiverCertifications from "./pages/careGiver/careGiverDetails/CaregiverCertifications";
 
 const NotFound = () => {
     return (
@@ -176,6 +177,7 @@ function App() {
               <Route path="/:category/billing/:clientName" element={<ClientBillingSection />} />
               <Route path="/:category/responsive-parties/:clientName" element={<ResponsibleParties />} />
               <Route path="/:category/care-notes/:clientName" element={<CareNotes />} />
+              <Route path="/:category/certifications/:clientName" element={<CaregiverCertifications />} />
             {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
 
               {/* Updated route with conditional rendering for NoteLogs */}
