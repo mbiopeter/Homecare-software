@@ -45,9 +45,9 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'CALENDER', link: `/caregiver/calendar/${clientName}` },
         { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}` },
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}` },
-        { name: 'PAY DETAILS', link: `/caregiver/pay/${clientName}` },
+        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}` },
         { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}` },
-        { name: 'FORMS', link: `/caregiver/forms/${clientName}` },
+        { name: 'FORMS', link: `/caregiver/form/${clientName}` },
         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}`,

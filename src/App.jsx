@@ -66,6 +66,9 @@ import BillingPage from "./pages/payroll/BillingPage";
 import PayrollPage from "./pages/payroll/PayrollPage";
 import ClientCaregiverDetailsUpBar from "./components/clients/ClientCaregiverDetailsUpBar";
 import CaregiverCertifications from "./pages/careGiver/careGiverDetails/CaregiverCertifications";
+import CaregiverPayDetails from "./pages/careGiver/careGiverDetails/CaregiverPayDetails";
+import CaregiverAvailability from "./pages/careGiver/careGiverDetails/CaregiverAvailability";
+import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 
 const NotFound = () => {
     return (
@@ -178,6 +181,9 @@ function App() {
               <Route path="/:category/responsive-parties/:clientName" element={<ResponsibleParties />} />
               <Route path="/:category/care-notes/:clientName" element={<CareNotes />} />
               <Route path="/:category/certifications/:clientName" element={<CaregiverCertifications />} />
+              <Route path="/:category/payDetails/:clientName" element={<CaregiverPayDetails />} />
+              <Route path="/:category/availability/:clientName" element={<CaregiverAvailability />} />
+              <Route path="/:category/form/:clientName" element={<CaregiverForm />} />
             {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
 
               {/* Updated route with conditional rendering for NoteLogs */}
