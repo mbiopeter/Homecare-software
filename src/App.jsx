@@ -69,6 +69,7 @@ import CaregiverCertifications from "./pages/careGiver/careGiverDetails/Caregive
 import CaregiverPayDetails from "./pages/careGiver/careGiverDetails/CaregiverPayDetails";
 import CaregiverAvailability from "./pages/careGiver/careGiverDetails/CaregiverAvailability";
 import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
+import PayrollBilling from "./pages/payroll/PayrollBilling";
 
 const NotFound = () => {
     return (
@@ -207,6 +208,7 @@ function App() {
             <Route path="/calls" element={<Calls page='calls'/>} />  
             <Route path="/payroll" element={<PayrollPage />} />  
             <Route path="/billing" element={<PayRoll />} />  
+            <Route path="/PayrollBilling" element={<PayrollBilling />} />  
             <Route path="/billing/:id" element={<BillingPage />} />  
             <Route path="/massaging" element={<Message />} /> 
             <Route path="/marketing" element={<Marketing />} /> 

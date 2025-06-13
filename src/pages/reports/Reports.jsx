@@ -1,205 +1,220 @@
+// src/pages/Reports.jsx or Reports.tsx (if using TypeScript)
 import React, { useState, useEffect } from 'react';
-import DataTable from '../../components/Table';
-import BarChartComponent from '../../components/graphs/BarChart';
-import LineChartComponent from '../../components/graphs/LineChart';
+import { DataGrid } from '@mui/x-data-grid';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 import { useLocation } from 'react-router-dom';
 
 const Reports = () => {
-    const [columns, setColumns] = useState([]);
-    const [data, setData] = useState([]);
-    const [title, setTitle] = useState('');
-    const [monthlyReporstCompleted, setMonthlyReporstCompleted] = useState({});
-    const [monthlyAdmissionsData, setMonthlyAdmissionsData] = useState({});
 
     const location = useLocation();
     const pathSegments = location.pathname.split('/');
-    const reportCategory = pathSegments.length > 3 ? pathSegments[3] :null;
+    const reportType = pathSegments.length > 3 ? pathSegments[3] :null;
 
-    // Report data configurations
-    const reportDetails = [
-        {
-            name: 'monthly',
-            title:'monthly report',
-            reportsCompleted:{
-                labels: ['January', 'February', 'March', 'April'],
-                datasetLabel: 'Monthly Reports Completed',
-                data: [30, 45, 25, 50]
+    console.log(reportType);
+
+
+    const [title, setTitle] = useState('');
+    const [columns, setColumns] = useState([]);
+    const [rows, setRows] = useState([]);
+
+    const reportMap = {
+        monthly: {
+          title: `Monthly Visit Report`,
+          columns: [
+            { field: 'date', headerName: 'Date', width: 130 },
+            { field: 'caregiver', headerName: 'Caregiver', width: 180 },
+            { field: 'visitTime', headerName: 'Visit Time', width: 140 },
+            { field: 'duration', headerName: 'Duration (hrs)', width: 140 },
+            { field: 'location', headerName: 'Location', width: 180 },
+            { field: 'serviceType', headerName: 'Service Type', width: 160 },
+            { field: 'status', headerName: 'Status', width: 120 },
+            { field: 'clientFeedback', headerName: 'Client Feedback', width: 200 },
+            { field: 'notes', headerName: 'Notes', width: 220 }
+          ],
+          data: [
+            {
+              id: 1, date: '2025-05-01', caregiver: 'Jane Doe', visitTime: '8:00 AM',
+              duration: 2, location: '123 Oak St', serviceType: 'Personal Care',
+              status: 'Completed', clientFeedback: 'Very satisfied', notes: 'Routine hygiene and light cleaning'
             },
-            patientAdminsions:{
-                labels: [
-                    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                    'August', 'September', 'October', 'November', 'December'
-                ],
-                datasetLabel: 'Monthly Patient Admissions',
-                data: [120, 115, 130, 125, 140, 135, 150, 160, 155, 170, 165, 180]
+            {
+              id: 2, date: '2025-05-02', caregiver: 'Lana Patel', visitTime: '10:00 AM',
+              duration: 1.5, location: '456 Maple Ave', serviceType: 'Vital Checks',
+              status: 'Completed', clientFeedback: 'Helpful and on time', notes: 'Checked blood pressure and temperature'
             },
-            col: [
-                { Header: 'Report ID', accessor: 'reportId' },
-                { Header: 'Patient Name', accessor: 'patientName' },
-                { Header: 'Visit Date', accessor: 'visitDate' },
-                { Header: 'Visit Type', accessor: 'visitType' },
-                { Header: 'Diagnosis Code', accessor: 'diagnosisCode' },
-                { Header: 'Date', accessor: 'date' }
-            ],
-            dat: [
-                { reportId: 'RPT001', patientName: 'John Doe', visitDate: '2025-03-01', visitType: 'Routine Checkup', diagnosisCode: 'Z00.00', date: '2025-03-01' },
-                { reportId: 'RPT002', patientName: 'Jane Doe', visitDate: '2025-03-02', visitType: 'Follow-up', diagnosisCode: 'R50.9', date: '2025-03-02' },
-                { reportId: 'RPT003', patientName: 'Robert Brown', visitDate: '2025-03-03', visitType: 'Emergency', diagnosisCode: 'S50.9', date: '2025-03-03' },
-                { reportId: 'RPT004', patientName: 'Emily White', visitDate: '2025-03-04', visitType: 'Annual Checkup', diagnosisCode: 'Z00.00', date: '2025-03-04' },
-                { reportId: 'RPT005', patientName: 'Michael Green', visitDate: '2025-03-05', visitType: 'Consultation', diagnosisCode: 'J10.1', date: '2025-03-05' },
-                { reportId: 'RPT006', patientName: 'Sarah Black', visitDate: '2025-03-06', visitType: 'Routine Checkup', diagnosisCode: 'Z00.00', date: '2025-03-06' },
-                { reportId: 'RPT007', patientName: 'David Lee', visitDate: '2025-03-07', visitType: 'Follow-up', diagnosisCode: 'I10', date: '2025-03-07' },
-                { reportId: 'RPT008', patientName: 'Laura Kim', visitDate: '2025-03-08', visitType: 'Emergency', diagnosisCode: 'E11.9', date: '2025-03-08' },
-                { reportId: 'RPT009', patientName: 'James White', visitDate: '2025-03-09', visitType: 'Annual Checkup', diagnosisCode: 'Z00.00', date: '2025-03-09' },
-                { reportId: 'RPT010', patientName: 'Patricia Jones', visitDate: '2025-03-10', visitType: 'Consultation', diagnosisCode: 'M54.5', date: '2025-03-10' }
-            ]
+            {
+              id: 3, date: '2025-05-03', caregiver: 'Samuel Torres', visitTime: '9:00 AM',
+              duration: 0, location: '789 Pine Rd', serviceType: 'Medication Reminder',
+              status: 'Cancelled', clientFeedback: '', notes: 'Client not home on arrival'
+            }
+          ]
         },
-        {
-            name: 'payroll',
-            title:'payroll report',
-            reportsCompleted:{
-                labels: ['January', 'February', 'March', 'April'],
-                datasetLabel: 'Monthly Reports Completed',
-                data: [32, 42, 16, 68]
+      
+        payroll: {
+          title: `Payroll Report`,
+          columns: [
+            { field: 'caregiver', headerName: 'Caregiver', width: 180 },
+            { field: 'role', headerName: 'Role', width: 150 },
+            { field: 'payPeriod', headerName: 'Pay Period', width: 160 },
+            { field: 'hoursWorked', headerName: 'Hours Worked', width: 140 },
+            { field: 'hourlyRate', headerName: 'Hourly Rate ($)', width: 140 },
+            { field: 'overtimeHours', headerName: 'OT Hours', width: 130 },
+            { field: 'bonuses', headerName: 'Bonuses ($)', width: 130 },
+            { field: 'deductions', headerName: 'Deductions ($)', width: 130 },
+            { field: 'totalPay', headerName: 'Total Pay ($)', width: 150 },
+            { field: 'paymentStatus', headerName: 'Payment Status', width: 150 }
+          ],
+          data: [
+            {
+              id: 1, caregiver: 'Jane Doe', role: 'Care Aide', payPeriod: 'May 1–15',
+              hoursWorked: 80, hourlyRate: 20, overtimeHours: 5, bonuses: 100, deductions: 50,
+              totalPay: 1650, paymentStatus: 'Paid'
             },
-            patientAdminsions:{
-                labels: [
-                    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                    'August', 'September', 'October', 'November', 'December'
-                ],
-                datasetLabel: 'Monthly Patient Admissions',
-                data: [60, 73, 81, 115, 134, 122, 110, 145, 166, 189, 133, 176]
+            {
+              id: 2, caregiver: 'Lana Patel', role: 'Senior Assistant', payPeriod: 'May 1–15',
+              hoursWorked: 85, hourlyRate: 22, overtimeHours: 3, bonuses: 150, deductions: 0,
+              totalPay: 2020, paymentStatus: 'Paid'
             },
-            col: [
-                { Header: 'Report ID', accessor: 'reportId' },
-                { Header: 'Employee Name', accessor: 'employeeName' },
-                { Header: 'Hours Worked', accessor: 'hoursWorked' },
-                { Header: 'Hourly Rate', accessor: 'hourlyRate' },
-                { Header: 'Total Pay', accessor: 'totalPay' },
-                { Header: 'Date', accessor: 'date' }
-            ],
-            dat: [
-                { reportId: 'RPT006', employeeName: 'Dr. Smith', hoursWorked: 160, hourlyRate: 100, totalPay: 16000, date: '2025-03-06' },
-                { reportId: 'RPT007', employeeName: 'Dr. Williams', hoursWorked: 150, hourlyRate: 95, totalPay: 14250, date: '2025-03-07' },
-                { reportId: 'RPT008', employeeName: 'Dr. Adams', hoursWorked: 170, hourlyRate: 105, totalPay: 17850, date: '2025-03-08' },
-                { reportId: 'RPT009', employeeName: 'Dr. Johnson', hoursWorked: 160, hourlyRate: 110, totalPay: 17600, date: '2025-03-09' },
-                { reportId: 'RPT010', employeeName: 'Dr. Lee', hoursWorked: 155, hourlyRate: 98, totalPay: 15190, date: '2025-03-10' },
-                { reportId: 'RPT011', employeeName: 'Dr. Brown', hoursWorked: 165, hourlyRate: 102, totalPay: 16830, date: '2025-03-11' },
-                { reportId: 'RPT012', employeeName: 'Dr. Davis', hoursWorked: 160, hourlyRate: 99, totalPay: 15840, date: '2025-03-12' },
-                { reportId: 'RPT013', employeeName: 'Dr. Wilson', hoursWorked: 150, hourlyRate: 96, totalPay: 14400, date: '2025-03-13' },
-                { reportId: 'RPT014', employeeName: 'Dr. Moore', hoursWorked: 175, hourlyRate: 107, totalPay: 18725, date: '2025-03-14' },
-                { reportId: 'RPT015', employeeName: 'Dr. Taylor', hoursWorked: 160, hourlyRate: 100, totalPay: 16000, date: '2025-03-15' }
-            ]
+            {
+              id: 3, caregiver: 'Samuel Torres', role: 'Caregiver', payPeriod: 'May 1–15',
+              hoursWorked: 76, hourlyRate: 18, overtimeHours: 8, bonuses: 0, deductions: 20,
+              totalPay: 1468, paymentStatus: 'Pending'
+            }
+          ]
         },
-        {
-            name: 'missed',
-            title:'missed visits report',
-            reportsCompleted:{
-                labels: ['January', 'February', 'March', 'April'],
-                datasetLabel: 'Monthly Reports Completed',
-                data: [15, 24, 14, 25]
+      
+        missed: {
+          title: `Missed Visits Report`,
+          columns: [
+            { field: 'date', headerName: 'Date', width: 130 },
+            { field: 'caregiver', headerName: 'Caregiver', width: 180 },
+            { field: 'scheduledTime', headerName: 'Scheduled Time', width: 140 },
+            { field: 'location', headerName: 'Location', width: 180 },
+            { field: 'reason', headerName: 'Reason Missed', width: 220 },
+            { field: 'contactAttempted', headerName: 'Contact Attempted?', width: 180 },
+            { field: 'rescheduled', headerName: 'Rescheduled?', width: 160 },
+            { field: 'clientStatus', headerName: 'Client Status', width: 180 }
+          ],
+          data: [
+            {
+              id: 1, date: '2025-05-04', caregiver: 'Jane Doe', scheduledTime: '9:00 AM',
+              location: '123 Oak St', reason: 'Client hospitalized', contactAttempted: 'Yes',
+              rescheduled: 'No', clientStatus: 'In Hospital'
             },
-            patientAdminsions:{
-                labels: [
-                    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                    'August', 'September', 'October', 'November', 'December'
-                ],
-                datasetLabel: 'Monthly Patient Admissions',
-                data: [232, 234, 534, 132, 234, 344, 123, 422, 132, 123, 234, 345]
-            },
-            col: [
-                { Header: 'Report ID', accessor: 'reportId' },
-                { Header: 'Patient Name', accessor: 'patientName' },
-                { Header: 'Scheduled Date', accessor: 'scheduledDate' },
-                { Header: 'Missed Reason', accessor: 'missedReason' },
-                { Header: 'Rescheduled Date', accessor: 'rescheduledDate' },
-                { Header: 'Date', accessor: 'date' }
-            ],
-            dat: [
-                { reportId: 'RPT011', patientName: 'Linda Gray', scheduledDate: '2025-03-01', missedReason: 'No-show', rescheduledDate: '2025-03-10', date: '2025-03-01' },
-                { reportId: 'RPT012', patientName: 'Samuel White', scheduledDate: '2025-03-02', missedReason: 'Cancellation', rescheduledDate: '2025-03-12', date: '2025-03-02' },
-                { reportId: 'RPT013', patientName: 'Olivia Blue', scheduledDate: '2025-03-03', missedReason: 'Emergency', rescheduledDate: '2025-03-15', date: '2025-03-03' },
-                { reportId: 'RPT014', patientName: 'Matthew Black', scheduledDate: '2025-03-04', missedReason: 'Travel', rescheduledDate: '2025-03-18', date: '2025-03-04' },
-                { reportId: 'RPT015', patientName: 'Sophia Green', scheduledDate: '2025-03-05', missedReason: 'Health Issues', rescheduledDate: '2025-03-20', date: '2025-03-05' },
-                { reportId: 'RPT016', patientName: 'Liam Red', scheduledDate: '2025-03-06', missedReason: 'No-show', rescheduledDate: '2025-03-22', date: '2025-03-06' },
-                { reportId: 'RPT017', patientName: 'Emma Yellow', scheduledDate: '2025-03-07', missedReason: 'Cancellation', rescheduledDate: '2025-03-25', date: '2025-03-07' },
-                { reportId: 'RPT018', patientName: 'Noah Purple', scheduledDate: '2025-03-08', missedReason: 'Health Issues', rescheduledDate: '2025-03-28', date: '2025-03-08' },
-                { reportId: 'RPT019', patientName: 'Ava Pink', scheduledDate: '2025-03-09', missedReason: 'No-show', rescheduledDate: '2025-04-01', date: '2025-03-09' },
-                { reportId: 'RPT020', patientName: 'Mason Gray', scheduledDate: '2025-03-10', missedReason: 'Unforeseen Circumstances', rescheduledDate: '2025-04-05', date: '2025-03-10' }
-            ]
+            {
+              id: 2, date: '2025-05-07', caregiver: 'Lana Patel', scheduledTime: '11:00 AM',
+              location: '456 Maple Ave', reason: 'Staff sick leave', contactAttempted: 'Yes',
+              rescheduled: 'Yes', clientStatus: 'Stable at home'
+            }
+          ]
         },
-        {
-            name: 'patient',
-            title:'patient satisfaction report',
-            reportsCompleted:{
-                labels: ['January', 'February', 'March', 'April'],
-                datasetLabel: 'Monthly Reports Completed',
-                data: [32, 56, 13, 23]
+      
+        patient: {
+          title: `Patient Activity Report`,
+          columns: [
+            { field: 'date', headerName: 'Date', width: 130 },
+            { field: 'caregiver', headerName: 'Caregiver', width: 180 },
+            { field: 'activity', headerName: 'Activity', width: 200 },
+            { field: 'serviceType', headerName: 'Service Type', width: 180 },
+            { field: 'duration', headerName: 'Duration (mins)', width: 160 },
+            { field: 'outcome', headerName: 'Outcome', width: 200 },
+            { field: 'vitalsChecked', headerName: 'Vitals Checked?', width: 160 },
+            { field: 'notes', headerName: 'Notes', width: 250 }
+          ],
+          data: [
+            {
+              id: 1, date: '2025-05-01', caregiver: 'Jane Doe', activity: 'Bathing Assistance',
+              serviceType: 'Personal Care', duration: 45, outcome: 'Completed',
+              vitalsChecked: 'No', notes: 'Patient needed assistance entering shower'
             },
-            patientAdminsions:{
-                labels: [
-                    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                    'August', 'September', 'October', 'November', 'December'
-                ],
-                datasetLabel: 'Monthly Patient Admissions',
-                data: [532, 233, 231, 532, 234, 133, 423, 532, 239, 170, 435, 180]
-            },
-            col: [
-                { Header: 'Patient ID', accessor: 'patientId' },
-                { Header: 'Patient Name', accessor: 'patientName' },
-                { Header: 'Age', accessor: 'age' },
-                { Header: 'Gender', accessor: 'gender' },
-                { Header: 'Contact', accessor: 'contact' },
-                { Header: 'Date', accessor: 'date' }
-            ],
-            dat: [
-                { patientId: 'P001', patientName: 'John Doe', age: 30, gender: 'Male', contact: '123-456-7890', date: '2025-03-01' },
-                { patientId: 'P002', patientName: 'Jane Doe', age: 28, gender: 'Female', contact: '234-567-8901', date: '2025-03-02' },
-                { patientId: 'P003', patientName: 'Robert Brown', age: 45, gender: 'Male', contact: '345-678-9012', date: '2025-03-03' },
-                { patientId: 'P004', patientName: 'Emily White', age: 38, gender: 'Female', contact: '456-789-0123', date: '2025-03-04' },
-                { patientId: 'P005', patientName: 'Michael Green', age: 50, gender: 'Male', contact: '567-890-1234', date: '2025-03-05' },
-                { patientId: 'P006', patientName: 'Sarah Black', age: 60, gender: 'Female', contact: '678-901-2345', date: '2025-03-06' },
-                { patientId: 'P007', patientName: 'David Lee', age: 35, gender: 'Male', contact: '789-012-3456', date: '2025-03-07' },
-                { patientId: 'P008', patientName: 'Laura Kim', age: 25, gender: 'Female', contact: '890-123-4567', date: '2025-03-08' },
-                { patientId: 'P009', patientName: 'James White', age: 40, gender: 'Male', contact: '901-234-5678', date: '2025-03-09' },
-                { patientId: 'P010', patientName: 'Patricia Jones', age: 55, gender: 'Female', contact: '012-345-6789', date: '2025-03-10' }
-            ]
+            {
+              id: 2, date: '2025-05-02', caregiver: 'Samuel Torres', activity: 'Medication Reminder',
+              serviceType: 'Health Monitoring', duration: 20, outcome: 'Meds Taken',
+              vitalsChecked: 'Yes', notes: 'Vitals normal, no issues reported'
+            }
+          ]
         }
-    ];
+    };
 
 
     useEffect(() => {
-        const report = reportDetails.find(item => item.name === reportCategory);
-        if (report) {
-            setColumns(report.col);
-            setData(report.dat);
-            setTitle(report.title);
-            setMonthlyReporstCompleted(report.reportsCompleted);
-            setMonthlyAdmissionsData(report.patientAdminsions);
-        }
-    }, [reportCategory]);
+        const report = reportType === 'missed' ? reportMap.missed:
+        reportType === 'payroll' ? reportMap.payroll:
+        reportType === 'patient' ? reportMap.patient:
+        reportMap.monthly
+        setTitle(report.title);
+        setColumns(report.columns);
+        setRows(report.data);
+    }, [reportType]);
+
+    const exportCSV = () => {
+        const csvContent = [
+        columns.map(col => `"${col.headerName}"`).join(','),
+        ...rows.map(row => columns.map(col => `"${row[col.field] || ''}"`).join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${title.replace(/\s+/g, '_')}.csv`;
+        link.click();
+    };
+
+    const exportPDF = () => {
+        const doc = new jsPDF();
+        doc.text(title, 14, 16);
+        const tableColumn = columns.map(col => col.headerName);
+        const tableRows = rows.map(row => columns.map(col => row[col.field]));
+
+        doc.autoTable({
+        head: [tableColumn],
+        body: tableRows,
+        startY: 20,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [22, 160, 133] }
+        });
+
+        doc.save(`${title.replace(/\s+/g, '_')}.pdf`);
+    };
 
     return (
-        <div className="h-[70vh] px-[20px] flex flex-row gap-[20px]">
-            <div className="w-[60%] h-full overflow-auto my-[30px] shadow-sm border-[1px] border-[#ddd] rounded-[10px]">
-                {data.length > 0 && <DataTable columns={columns} data={data} pageName={title} />}
+        <div className="p-6">
+        <div className="flex items-center justify-between mb-4">
+            <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
+            <div className="space-x-2">
+            <button onClick={exportCSV} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+                Export CSV
+            </button>
+            <button onClick={exportPDF} className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+                Export PDF
+            </button>
             </div>
-            <div className="w-[37%] flex flex-col gap-[10px] h-full overflow-auto my-[30px]">
-                <div className="h-1/2 p-[10px] overflow-auto shadow-sm border-[1px] border-[#ddd] rounded-[10px]">
-                    <BarChartComponent
-                        labels={monthlyReporstCompleted.labels}
-                        datasetLabel={monthlyReporstCompleted.datasetLabel}
-                        data={monthlyReporstCompleted.data}
-                    />
-                </div>
-                <div className="h-1/2 p-[10px] overflow-auto shadow-sm border-[1px] border-[#ddd] rounded-[10px]">
-                    <LineChartComponent
-                        labels={monthlyAdmissionsData.labels}
-                        datasetLabel={monthlyAdmissionsData.datasetLabel}
-                        data={monthlyAdmissionsData.data}
-                    />
-                </div>
-            </div>
+        </div>
+
+        <div className="bg-white shadow border border-gray-200 rounded-xl overflow-hidden h-[70vh]">
+            <DataGrid
+            rows={rows}
+            columns={columns}
+            pageSize={10}
+            rowsPerPageOptions={[5, 10, 25]}
+            disableSelectionOnClick
+            sx={{
+                fontSize: '0.85rem',
+                '& .MuiDataGrid-columnHeaders': {
+                backgroundColor: '#f3f4f6',
+                fontWeight: 'bold',
+                },
+                '& .MuiDataGrid-row:hover': {
+                backgroundColor: '#f9fafb',
+                },
+                '& .MuiDataGrid-cell': {
+                padding: '8px',
+                }
+            }}
+            />
+        </div>
         </div>
     );
 };
