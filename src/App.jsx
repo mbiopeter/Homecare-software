@@ -70,6 +70,7 @@ import CaregiverPayDetails from "./pages/careGiver/careGiverDetails/CaregiverPay
 import CaregiverAvailability from "./pages/careGiver/careGiverDetails/CaregiverAvailability";
 import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 import PayrollBilling from "./pages/payroll/PayrollBilling";
+import ShedulingCalender from "./pages/scheduling/scheduling";
 
 const NotFound = () => {
     return (
@@ -199,7 +200,7 @@ function App() {
             {/* <Route path="/caregivers/profile/:careGiverName" element={<CareGiverProfile />} /> */}
 
             {/* Other routes */}
-            <Route path="/scheduling" element={<AxisCareSchedule />} />
+            <Route path="/scheduling" element={<ShedulingCalender />} />
             <Route path="/scheduling/tasks" element={<TaskCalendar />} />
             <Route path="/scheduling/visits" element={<VisitCalendar />} />
             
