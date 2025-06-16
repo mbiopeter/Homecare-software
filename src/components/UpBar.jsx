@@ -82,7 +82,7 @@ const UpBar = ({user}) => {
     return (
         <>
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
-            <div className="flex z-1000 justify-between sticky top-0 items-center px-[10px] py-[2px] bg-[#272727FF]">
+            <div className="flex z-1000 justify-between sticky top-0 items-center px-[10px] h-10.5 bg-[#272727FF]">
                 <div className="flex flex-row gap-[10px]">
                     {navLinks.map((item, index) => (
                         <div 

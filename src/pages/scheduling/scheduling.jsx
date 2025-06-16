@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
-import { DndProvider, useDrag, useDrop } from 'react-dnd';
+import { DndProvider} from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import WifiTetheringIcon from '@mui/icons-material/WifiTethering';
-import PushPinIcon from '@mui/icons-material/PushPin';
-
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import ContentPasteIcon from '@mui/icons-material/ContentPaste';
@@ -14,13 +12,9 @@ import SendIcon from '@mui/icons-material/Send';
 import PrintIcon from '@mui/icons-material/Print';
 import BackupIcon from '@mui/icons-material/Backup';
 import SettingsIcon from '@mui/icons-material/Settings';
-
 import DoneIcon from '@mui/icons-material/Done';
-
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import { OpenVisits, VisitsModification } from './CalenderPop';
-
-const ITEM_TYPE = 'VISIT';
+import { DateCell, Filters } from './SchedulingComponents';
 
 const caregivers = ['Zone 1', 'Adams, Douglas', 'Adams, Walldy', 'Alao, Gabriel', 'Allimont, Jeremy'];
 const clients = ['Wilson Martin', 'Cornelius Abbott', 'Jeremy Carter', 'Olivia Miles', 'Samuel Green', 'Cynthia Beck', 'Tina Alvarez', 'Mario Salazar', 'Jennifer Hope'];
@@ -45,199 +39,261 @@ const initialVisits = [
   {
     id: 1,
     visitCode: 'PC001',
-    date: '2025-06-09',
+    date: '2025-06-16', // Monday
     time: '8:00 AM – 10:00 AM',
     type: 'Verified',
-    millage: 12.5,
+    totalMillage: '15.0',
+    usedMillage: '12.5',
     visitDuration: '2h',
-    travelDuration: '30m',
     caregiver: 'Zone 1',
     client: 'Wilson Martin',
     careType: 'Personal Care',
+    clientAdmin: 'CA001',
+    clientRegion: 'Region 1',
+    clientClass: 'Class A',
+    caregiverAdmin: 'CRA 001',
+    caregiverRegion: 'Zone 1',
+    caregiverClass: 'Class Z',
   },
   {
     id: 2,
     visitCode: 'PC002',
-    date: '2025-06-10',
+    date: '2025-06-17', // Tuesday
     time: '10:00 AM – 11:30 AM',
     type: 'Scheduled',
-    millage: 8.0,
+    totalMillage: '9.6',
+    usedMillage: '8.0',
     visitDuration: '1h 30m',
-    travelDuration: '20m',
     caregiver: 'Adams, Douglas',
     client: 'Cornelius Abbott',
     careType: 'Companionship',
+    clientAdmin: 'CA002',
+    clientRegion: 'Region 2',
+    clientClass: 'Class B',
+    caregiverAdmin: 'CRA 002',
+    caregiverRegion: 'Region D',
+    caregiverClass: 'Class D',
   },
   {
     id: 3,
     visitCode: 'PC003',
-    date: '2025-06-11',
+    date: '2025-06-18', // Wednesday
     time: '1:00 PM – 2:00 PM',
     type: 'Unassigned',
     visitDuration: '1h',
     caregiver: 'Adams, Walldy',
     client: 'UNASSIGNED',
-    careType: 'Personal Care'
+    careType: 'Personal Care',
+    clientAdmin: 'CA000',
+    clientRegion: 'Region X',
+    clientClass: 'Class X',
+    caregiverAdmin: 'CRA 003',
+    caregiverRegion: 'Region W',
+    caregiverClass: 'Class W',
   },
   {
     id: 4,
     visitCode: 'PC004',
-    date: '2025-06-12',
+    date: '2025-06-18', // Wednesday
     time: '2:30 PM – 4:00 PM',
     type: 'Completed',
-    millage: 10.2,
+    totalMillage: '12.24',
+    usedMillage: '10.2',
     visitDuration: '1h 30m',
-    travelDuration: '25m',
     caregiver: 'Alao, Gabriel',
     client: 'Jeremy Carter',
     careType: 'Medication Support',
+    clientAdmin: 'CA003',
+    clientRegion: 'Region 3',
+    clientClass: 'Class C',
+    caregiverAdmin: 'CRA 004',
+    caregiverRegion: 'Region G',
+    caregiverClass: 'Class G',
   },
   {
     id: 5,
     visitCode: 'PC005',
-    date: '2025-06-13',
+    date: '2025-06-19', // Thursday
     time: '4:00 PM – 5:30 PM',
     type: 'Standalone',
-    millage: 7.4,
+    totalMillage: '8.88',
+    usedMillage: '7.4',
     visitDuration: '1h 30m',
-    travelDuration: '15m',
     caregiver: 'Allimont, Jeremy',
     client: 'Olivia Miles',
     careType: 'Domestic Assistance',
+    clientAdmin: 'CA004',
+    clientRegion: 'Region 4',
+    clientClass: 'Class D',
+    caregiverAdmin: 'CRA 005',
+    caregiverRegion: 'Region J',
+    caregiverClass: 'Class J',
   },
   {
     id: 6,
     visitCode: 'PC006',
-    date: '2025-06-14',
+    date: '2025-06-20', // Friday
     time: '9:00 AM – 10:30 AM',
     type: 'Inprogress',
-    millage: 5.6,
+    totalMillage: '6.72',
+    usedMillage: '5.6',
     visitDuration: '1h 30m',
-    travelDuration: '10m',
     caregiver: 'Adams, Douglas',
     client: 'Samuel Green',
     careType: 'Personal Care',
+    clientAdmin: 'CA005',
+    clientRegion: 'Region 5',
+    clientClass: 'Class E',
+    caregiverAdmin: 'CRA 002',
+    caregiverRegion: 'Region D',
+    caregiverClass: 'Class D',
   },
   {
     id: 7,
     visitCode: 'PC007',
-    date: '2025-06-15',
+    date: '2025-06-20', // Friday
     time: '11:00 AM – 12:00 PM',
     type: 'Missed',
-    millage: 6.8,
+    totalMillage: '8.16',
+    usedMillage: '6.8',
     visitDuration: '1h',
-    travelDuration: '15m',
     caregiver: 'Zone 1',
     client: 'Cynthia Beck',
     careType: 'Respite Care',
+    clientAdmin: 'CA006',
+    clientRegion: 'Region 6',
+    clientClass: 'Class F',
+    caregiverAdmin: 'CRA 001',
+    caregiverRegion: 'Zone 1',
+    caregiverClass: 'Class Z',
   },
   {
     id: 8,
     visitCode: 'PC008',
-    date: '2025-06-10',
+    date: '2025-06-21', // Saturday
     time: '3:00 PM – 4:00 PM',
     type: 'Verified',
-    millage: 9.3,
+    totalMillage: '11.16',
+    usedMillage: '9.3',
     visitDuration: '1h',
-    travelDuration: '18m',
     caregiver: 'Adams, Walldy',
     client: 'Tina Alvarez',
     careType: 'Companionship',
+    clientAdmin: 'CA007',
+    clientRegion: 'Region 7',
+    clientClass: 'Class G',
+    caregiverAdmin: 'CRA 003',
+    caregiverRegion: 'Region W',
+    caregiverClass: 'Class W',
   },
   {
     id: 9,
     visitCode: 'PC009',
-    date: '2025-06-11',
+    date: '2025-06-21', // Saturday
     time: '5:00 PM – 6:00 PM',
     type: 'Scheduled',
-    millage: 11.1,
+    totalMillage: '13.32',
+    usedMillage: '11.1',
     visitDuration: '1h',
-    travelDuration: '22m',
     caregiver: 'Alao, Gabriel',
     client: 'Mario Salazar',
     careType: 'Medication Support',
+    clientAdmin: 'CA008',
+    clientRegion: 'Region 8',
+    clientClass: 'Class H',
+    caregiverAdmin: 'CRA 004',
+    caregiverRegion: 'Region G',
+    caregiverClass: 'Class G',
   },
   {
     id: 10,
     visitCode: 'PC010',
-    date: '2025-06-13',
+    date: '2025-06-22', // Sunday
     time: '6:00 PM – 7:00 PM',
     type: 'Inprogress',
-    millage: 4.9,
+    totalMillage: '5.88',
+    usedMillage: '4.9',
     visitDuration: '1h',
-    travelDuration: '12m',
     caregiver: 'Allimont, Jeremy',
     client: 'Jennifer Hope',
     careType: 'Domestic Assistance',
+    clientAdmin: 'CA009',
+    clientRegion: 'Region 9',
+    clientClass: 'Class I',
+    caregiverAdmin: 'CRA 005',
+    caregiverRegion: 'Region J',
+    caregiverClass: 'Class J',
   }
 ];
 
+const caregiverFilterData = [
+  { title: 'Visit Date', desc: 'Mar 3 - Mar 9' },
+  { title: 'Caregiver', desc: 'All' },
+  { title: 'Clients Admin', desc: 'All' },
+  { title: 'Clients Region', desc: 'All' },
+  { title: 'Clients Clases', desc: 'All' },
+  { title: 'Care Note status', desc: 'All' },
+  { title: 'Millage', desc: 'All' },
+];
 
-const statusColor = {
-  Unassigned: 'bg-red-300 ',
-  Verified: 'bg-green-200 ',
-  Completed: 'bg-green-400 ',
-  Scheduled: 'bg-blue-200 ',
-  Standalone: 'bg-blue-400 ',
-  Inprogress: 'bg-blue-300 ',
-  Missed: 'bg-yellow-500 ',
-};
+const clientsFilterData = [
+  { title: 'Visit Date', desc: 'Mar 3 - Mar 9' },
+  { title: 'Clients', desc: 'All' },
+  { title: 'Caregiver Admin', desc: 'All' },
+  { title: 'Caregiver Region', desc: 'All' },
+  { title: 'Caregiver Clases', desc: 'All' },
+  { title: 'Care Note status', desc: 'All' },
+  { title: 'Millage', desc: 'All' },
+];
 
-const VisitCard = ({ visit, calenderType, handleModifyCell }) => {
-  const [{ isDragging }, dragRef] = useDrag({
-    type: ITEM_TYPE,
-    item: visit,
-    collect: (monitor) => ({
-      isDragging: monitor.isDragging(),
-    }),
-  });
 
-  return (
-    <div ref={dragRef} onClick={() => handleModifyCell(visit)} className={`rounded-[2px] ${statusColor[visit.type]} text-xs cursor-move transition-opacity`} style={{opacity: isDragging ? 0.5 : 1,  }}>
-      {visit.millage && <div className='w-full flex flex-row items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400'><DirectionsCarOutlinedIcon style={{fontSize:12}} />{visit.millage} ml</div>}
-      <div className='px-2 py-1'>
-        <div className='text-[9px]'><span className='font-[600]'>{visit.time}</span> {visit.visitDuration}</div>
-        {visit.visitCode &&<div className='text-[10px]'>{visit.visitCode}</div>}
-        {visit.careType &&<div className='text-[11px]'>{visit.careType}</div>}
-        <div className='text-[11px]'>{calenderType === 'Caregivers' ? visit.client: visit.caregiver}</div>
-      </div>
-      {visit.travelDuration && <div className='w-full flex flex-row items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400'><DirectionsCarOutlinedIcon style={{fontSize:12}} />{visit.travelDuration}</div>}
-    </div>
-  );
-};
-
-const DateCell = ({ caregiver, client, dateStr, visits, onDropVisit,calenderType, handleModifyCell }) => {
-  const [, dropRef] = useDrop({
-    accept: ITEM_TYPE,
-    drop: (item) => {
-      const target = caregiver || client;
-      onDropVisit(item.id, target, dateStr);
-    },
-  });
-
-  const target = caregiver || client;
-
-  const cellVisits = visits.filter(
-    (v) =>
-      (caregiver ? v.caregiver === caregiver : v.client === client) &&
-      v.date === dateStr
-  );
-
-  return (
-    <div ref={dropRef} className="min-h-[60px] border-l w-40 p-1 flex flex-col gap-1">
-      {cellVisits.map((visit) => (
-        <VisitCard key={visit.id} visit={visit} calenderType={calenderType} handleModifyCell={handleModifyCell} />
-      ))}
-    </div>
-  );
-};
 const SchedulingCalender = () => {
+
+  const [activeFilter, setActiveFilter] = useState({
+    'Visit Date': true,
+    'Clients': true,
+    'Clients Admin': false,
+    'Clients Clases': false,
+    'Clients Regions': false,
+    'Caregiver': true,
+    'Caregiver Admin': false,
+    'Caregiver Clases': false,
+    'Care Note status': false,
+    'Millage': false,
+  });
+
+  const alwaysActiveKeys = ['Visit Date', 'Clients', 'Caregiver'];
+
+
+  const handleFilterChange = (key) => {
+    if (alwaysActiveKeys.includes(key)) return; 
+  
+    setActiveFilter(prev => ({
+      ...prev,
+      [key]: !prev[key],
+      ...Object.fromEntries(alwaysActiveKeys.map(k => [k, true])),
+    }));
+  };
+  
+  const handleClearFilter = () => {
+    setActiveFilter(prev => ({
+      ...Object.fromEntries(
+        Object.keys(prev).map(key => [
+          key,
+          alwaysActiveKeys.includes(key) ? true : false
+        ])
+      )
+    }));
+  };
+
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset);
   const [visits, setVisits] = useState(initialVisits);
   const [calenderType, setCalenderType] = useState('Caregivers');
   
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
+
+  const filterData = calenderType === 'Caregivers' ? caregiverFilterData : clientsFilterData;  
 
   const handleDropVisit = (visitId, newCaregiver, newDate) => {
     setVisits((prev) =>
@@ -248,6 +304,7 @@ const SchedulingCalender = () => {
       )
     );
   };
+
   const[activeBtn, setActiveBtn] = useState('');
   const [ showOpenVisits, setShowOpenVisits ] =useState(false);
   const [ showVisitsModification, setShowVisitsModification ] =useState(false);
@@ -275,7 +332,7 @@ const SchedulingCalender = () => {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className={`px-4 py-2 ${showVisitsModification && 'h-[94vh] overflow-hidden'}`}>
+      <div className={`px-4 py-2 }`}>
 
         <div className='w-full flex flex-row justify-between mb-3 items-center'>
           {/**left hand side */}
@@ -285,7 +342,7 @@ const SchedulingCalender = () => {
               <WifiTetheringIcon fontSize='small' className='p-[2px]' />
               <span className='text-[8px] font-bold text-blue-700'>LIVE</span>
             </div>
-            <span className='text-[10px] font-bold text-blue-700 cursor-pointer'>CLEAR FILTERS</span>
+            <span onClick={handleClearFilter} className='text-[10px] font-bold text-blue-700 cursor-pointer'>CLEAR FILTERS</span>
           </div>
 
           {/**Calender week navigations */}
@@ -305,11 +362,11 @@ const SchedulingCalender = () => {
           <div className='w-[70%] flex flex-col gap-3'>
             <div className='w-full flex flex-row gap-3 flex-wrap'>
               {filterData.map((item, index) => (
-                <Filters key={index} title={item.title} desc={item.desc}/>
+                <Filters key={index} title={item.title} active={activeFilter[item.title]} handleFilterChange={handleFilterChange}  desc={item.desc}/>
               ))}
-              <div className='p-2 rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
+            {/*   <div className='p-2 rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
                 <AddIcon />
-              </div>
+              </div> */}
             </div>
             <div className='flex flex-row gap-2 items-center'>
               {btnData.map((btn, index) => (
@@ -351,107 +408,110 @@ const SchedulingCalender = () => {
             </div>
           </div>
         </div>
-
-        {/* Calendar Heading 1 */}
-        <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-          <div className="w-40 flex flex-row gap-2 justify-center py-1">
-            <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
-            <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
-              <option selected value="Caregivers">Caregivers</option>
-              <option value="Clients">Clients</option>
-            </select>
-          </div>
-          {weekDates.map((day) => (
-            <div key={day.toISOString()} className="text-center border-l py-1 w-40">
-              {format(day, 'EEE dd MMM')}
+        <div className='h-[63vh] min-w-320 overflow-auto'>    
+          {/* Calendar Heading 1 */}
+          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
+            <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
+              <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
+              <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
+                <option selected value="Caregivers">Caregivers</option>
+                <option value="Clients">Clients</option>
+              </select>
             </div>
-          ))}
-        </div>
-        {/** Calender Heading 2 */}
-        <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-          <div className="w-40 flex flex-row justify-around">
-            {[
-              {name:'Visits', value:'259'},
-              {name:'Caregivers', value:'66'},
-              {name:'Clients', value:'59'},
-            ].map((item,index) => (
-              <div key={index} className='flex flex-col items-start'>
-                <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                <span className='text-[12px] text-gray-700'>{item.value}</span>
+            {weekDates.map((day) => (
+              <div key={day.toISOString()} className="text-center border-l py-1 w-40">
+                {format(day, 'EEE dd MMM')}
               </div>
             ))}
           </div>
-          {weekDates.map((day) => (
-            <div key={day.toISOString()} className="text-center border-l w-40">
-              <div className="w-40 flex flex-row justify-around">
-                {[
-                  { name: 'Visits', value: Math.floor(Math.random() * 500) },
-                  { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
-                  { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 }, 
-                ].map((item,index) => (
-                  <div key={index} className='flex flex-col items-start'>
-                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                    <span className='text-[12px] text-gray-700'>{item.value}</span>
-                  </div>
-                ))}
-              </div>
+          {/** Calender Heading 2 */}
+          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
+            <div className="min-w-40 flex flex-row justify-around">
+              {[
+                {name:'Visits', value:'259'},
+                {name:'Caregivers', value:'66'},
+                {name:'Clients', value:'59'},
+              ].map((item,index) => (
+                <div key={index} className='flex flex-col items-start'>
+                  <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                  <span className='text-[12px] text-gray-700'>{item.value}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        {/** Calender Heading 3 */}
-        <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-          <div className="w-40 flex flex-row justify-around">
-            {[
-              {name:'Billable', value:'325 hrs'},
-              {name:'Payable', value:'646 hrs'},
-              {name:'Scheduled', value:'132 hrs'},
-            ].map((item,index) => (
-              <div key={index} className='flex flex-col items-start'>
-                <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                <span className='text-[12px] text-gray-700'>{item.value}</span>
+            {weekDates.map((day) => (
+              <div key={day.toISOString()} className="text-center border-l w-40">
+                <div className="w-40 flex flex-row justify-around">
+                  {[
+                    { name: 'Visits', value: Math.floor(Math.random() * 500) },
+                    { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
+                    { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 }, 
+                  ].map((item,index) => (
+                    <div key={index} className='flex flex-col items-start'>
+                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                      <span className='text-[12px] text-gray-700'>{item.value}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
-          {weekDates.map((day) => (
-            <div key={day.toISOString()} className="text-center border-l w-40">
-              <div className="w-40 flex flex-row justify-around">
-                {[
-                  { name: 'Billable', value: Math.floor(Math.random() * 10) },
-                  { name: 'Payable', value: Math.floor(Math.random() * 13) + 50  },
-                  { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45  }, 
-                ].map((item,index) => (
-                  <div key={index} className='flex flex-col items-start'>
-                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                    <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
-                  </div>
-                ))}
+          {/** Calender Heading 3 */}
+          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
+            <div className="min-w-40 flex flex-row justify-around">
+              {[
+                {name:'Billable', value:'325 hrs'},
+                {name:'Payable', value:'646 hrs'},
+                {name:'Scheduled', value:'132 hrs'},
+              ].map((item,index) => (
+                <div key={index} className='flex flex-col items-start'>
+                  <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                  <span className='text-[12px] text-gray-700'>{item.value}</span>
+                </div>
+              ))}
+            </div>
+            {weekDates.map((day) => (
+              <div key={day.toISOString()} className="text-center border-l w-40">
+                <div className="w-40 flex flex-row justify-around">
+                  {[
+                    { name: 'Billable', value: Math.floor(Math.random() * 10) },
+                    { name: 'Payable', value: Math.floor(Math.random() * 13) + 50  },
+                    { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45  }, 
+                  ].map((item,index) => (
+                    <div key={index} className='flex flex-col items-start'>
+                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                      <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
+                    </div>
+                  ))}
+                </div>
               </div>
+            ))}
+          </div>
+
+
+          {/* Caregiver Rows */}
+          {displayDataType.map((entity, index) => (
+            <div key={index} className={`grid grid-cols-8 gap-2 border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`}>
+              <div className="font-normal p-2 bg-gray-200 w-40">{entity}</div>
+              {weekDates.map((day) => {
+                const dateStr = format(day, 'yyyy-MM-dd');
+                return (
+                  <DateCell
+                  key={dateStr + entity}
+                  caregiver={calenderType === 'Caregivers' ? entity : undefined}
+                  client={calenderType === 'Clients' ? entity : undefined}
+                  dateStr={dateStr}
+                  visits={visits}
+                  setVisits={setVisits}
+                  onDropVisit={handleDropVisit}
+                  calenderType={calenderType}
+                  handleModifyCell={handleModifyCell}
+                  activeFilter={activeFilter}
+                />
+                );
+              })}
             </div>
           ))}
-        </div>
-
-
-        {/* Caregiver Rows */}
-        {displayDataType.map((entity, index) => (
-          <div key={index} className={`grid grid-cols-8 gap-2 border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`}>
-            <div className="font-normal p-2 bg-gray-200 w-40">{entity}</div>
-            {weekDates.map((day) => {
-              const dateStr = format(day, 'yyyy-MM-dd');
-              return (
-                <DateCell
-                key={dateStr + entity}
-                caregiver={calenderType === 'Caregivers' ? entity : undefined}
-                client={calenderType === 'Clients' ? entity : undefined}
-                dateStr={dateStr}
-                visits={visits}
-                onDropVisit={handleDropVisit}
-                calenderType={calenderType}
-                handleModifyCell={handleModifyCell}
-              />
-              );
-            })}
-          </div>
-        ))}
+        </div>  
       </div>
       { renderPopups() }
     </DndProvider>
@@ -460,28 +520,5 @@ const SchedulingCalender = () => {
 
 export default SchedulingCalender;
 
-const filterData = [
-  {title:'Visit Date',desc:'Mar 3 - Mar 9'},
-  {title:'Clients',desc:'All'},
-  {title:'Clients Admin',desc:'All'},
-  {title:'Clients Clases',desc:'All'},
-  {title:'Clients Regions',desc:'All'},
-  {title:'Caregiver',desc:'All'},
-  {title:'Caregiver Admin',desc:'All'},
-  {title:'Caregiver Clases',desc:'All'},
-  {title:'Care Note status',desc:'All'},
-  {title:'Conflict',desc:'All'},
-];
 
-const Filters = ({title,desc}) => {
-  return(
-    <div className='relative flex flex-col pr-6 border border-gray-300 rounded-sm p-1 shadow'>
-      <span className='text-[10px] font-semibold text-blue-700 capitalize text-nowrap'>{title}</span>
-      <span className='text-[11px] text-gray-700  text-nowrap'>{desc}</span>
-      <div className='absolute z-2 h-5 w-5 flex items-center bg-white justify-center border border-gray-300 -right-2 -top-2 rounded-full text-blue-700'>
-        <PushPinIcon fontSize='small' className='p-[3px]'/>
-      </div>
-    </div>
-  )
-}
 
