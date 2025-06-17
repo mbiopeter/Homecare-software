@@ -129,7 +129,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
     {/* Hover Actions */}
     {hovered && (
-      <div className="absolute z-10 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
+      <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
         <div onClick={() => setHovered(false)} className="cursor-pointer">
           <CloseOutlinedIcon className="p-[6px] text-gray-500" />
         </div>

@@ -412,7 +412,7 @@ const SchedulingCalender = () => {
         </div>
 
         <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
-          <div className='sticky top-0 z-10'>
+          <div className='sticky top-0 z-2'>
             {/* Calendar Heading 1 */}
             <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
               <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
