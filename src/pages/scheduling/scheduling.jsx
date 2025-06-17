@@ -14,10 +14,8 @@ import BackupIcon from '@mui/icons-material/Backup';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DoneIcon from '@mui/icons-material/Done';
 import { OpenVisits, VisitsModification } from './CalenderPop';
-import { DateCell, Filters } from './SchedulingComponents';
+import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 
-const caregivers = ['Zone 1', 'Adams, Douglas', 'Adams, Walldy', 'Alao, Gabriel', 'Allimont, Jeremy'];
-const clients = ['Wilson Martin', 'Cornelius Abbott', 'Jeremy Carter', 'Olivia Miles', 'Samuel Green', 'Cynthia Beck', 'Tina Alvarez', 'Mario Salazar', 'Jennifer Hope'];
 
 const btnData = [
   {icon:<AddIcon fontSize='small' className='p-[2px]' />,name:'Add a visit' },
@@ -26,7 +24,6 @@ const btnData = [
   {icon:<SendIcon fontSize='small' className='p-[2px]' />, name:'Open visits' },
   {icon:<PrintIcon fontSize='small' className='p-[2px]' />, name:'Print' },
   {icon:<BackupIcon fontSize='small' className='p-[2px]' />, name:'Export' },
-  {icon:<SettingsIcon fontSize='small' className='p-[2px]' />, name:'Settings' },
 ]
 
 const generateWeekDates = (weekOffset) => {
@@ -226,74 +223,30 @@ const initialVisits = [
   }
 ];
 
-const caregiverFilterData = [
-  { title: 'Visit Date', desc: 'Mar 3 - Mar 9' },
-  { title: 'Caregiver', desc: 'All' },
+const allFilters = [
   { title: 'Clients Admin', desc: 'All' },
   { title: 'Clients Region', desc: 'All' },
   { title: 'Clients Clases', desc: 'All' },
   { title: 'Care Note status', desc: 'All' },
-  { title: 'Millage', desc: 'All' },
-];
-
-const clientsFilterData = [
-  { title: 'Visit Date', desc: 'Mar 3 - Mar 9' },
-  { title: 'Clients', desc: 'All' },
   { title: 'Caregiver Admin', desc: 'All' },
   { title: 'Caregiver Region', desc: 'All' },
   { title: 'Caregiver Clases', desc: 'All' },
-  { title: 'Care Note status', desc: 'All' },
   { title: 'Millage', desc: 'All' },
 ];
 
 
 const SchedulingCalender = () => {
 
-  const [activeFilter, setActiveFilter] = useState({
-    'Visit Date': true,
-    'Clients': true,
-    'Clients Admin': false,
-    'Clients Clases': false,
-    'Clients Regions': false,
-    'Caregiver': true,
-    'Caregiver Admin': false,
-    'Caregiver Clases': false,
-    'Care Note status': false,
-    'Millage': false,
-  });
-
-  const alwaysActiveKeys = ['Visit Date', 'Clients', 'Caregiver'];
-
-
-  const handleFilterChange = (key) => {
-    if (alwaysActiveKeys.includes(key)) return; 
-  
-    setActiveFilter(prev => ({
-      ...prev,
-      [key]: !prev[key],
-      ...Object.fromEntries(alwaysActiveKeys.map(k => [k, true])),
-    }));
-  };
-  
-  const handleClearFilter = () => {
-    setActiveFilter(prev => ({
-      ...Object.fromEntries(
-        Object.keys(prev).map(key => [
-          key,
-          alwaysActiveKeys.includes(key) ? true : false
-        ])
-      )
-    }));
-  };
-
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset);
   const [visits, setVisits] = useState(initialVisits);
+  const caregivers = [...new Set(visits.map(v => v.caregiver).filter(Boolean))];
+  const clients = [...new Set(visits.map(v => v.client).filter(Boolean))];
   const [calenderType, setCalenderType] = useState('Caregivers');
   
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
 
-  const filterData = calenderType === 'Caregivers' ? caregiverFilterData : clientsFilterData;  
+  const [filterData, setFilterData] = useState(allFilters);  
 
   const handleDropVisit = (visitId, newCaregiver, newDate) => {
     setVisits((prev) =>
@@ -319,9 +272,12 @@ const SchedulingCalender = () => {
     );
   }
 
+  const[searchFilter, setSearchFilter] = useState(false);
+
   const handleBtnClick = (name) => {
     setActiveBtn(name);
     name === 'Add a visit' ? setShowOpenVisits(true):
+    name === 'Search' ? setSearchFilter(true):
     null
   }
 
@@ -330,9 +286,40 @@ const SchedulingCalender = () => {
     setShowVisitsModification(true);
   }
 
+  const visitDates = `${format(weekDates[0],'MMM dd')} - ${format(weekDates[6], 'MMM dd')}`;
+  const[systemFilters,setSystemFilters] = useState(false);
+  const [activeFilters,setActiveFilters] = useState([
+    { title: 'Visit Date', desc: visitDates },
+    { title: 'Clients', desc: 'All' },
+    { title: 'Caregiver', desc: 'All' },
+  ]);
+
+  const handleAddFilter = (value) => {
+    if (activeFilters.some(filter => filter.title === value)) return;
+    const selected = filterData.find(item => item.title === value);
+    if (!selected) return;
+    setActiveFilters([...activeFilters, selected]);
+    setFilterData(filterData.filter(item => item.title !== value));
+    setSystemFilters(false);
+  };
+
+  const handleClearFilter = () => {
+    const alwaysActive = [
+      'Visit Date',
+      'Clients',
+      'Caregiver'
+    ];
+  
+    setActiveFilters(prev =>
+      prev.filter(f => alwaysActive.includes(f.title))
+    );
+    setVisits(initialVisits);
+    setFilterData(allFilters);
+  };  
+
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className={`px-4 py-2 }`}>
+      <div className={`px-4 py-2}`}>
 
         <div className='w-full flex flex-row justify-between mb-3 items-center'>
           {/**left hand side */}
@@ -346,7 +333,7 @@ const SchedulingCalender = () => {
           </div>
 
           {/**Calender week navigations */}
-          <div className="flex flex-row gap-2 items-center">
+          <div className="flex flex-row gap-2 pt-1 items-center">
             <div className="p-1 px-2 flex items-center justify-center cursor-pointer bg-gray-100 text-gray-700 rounded  border border-gray-400" onClick={() => setWeekOffset((prev) => prev - 1)}>
               <ArrowBackIosIcon fontSize='small' className='p-[2px]'/>
             </div>
@@ -361,15 +348,30 @@ const SchedulingCalender = () => {
           {/** Filters and btns */}
           <div className='w-[70%] flex flex-col gap-3'>
             <div className='w-full flex flex-row gap-3 flex-wrap'>
-              {filterData.map((item, index) => (
-                <Filters key={index} title={item.title} active={activeFilter[item.title]} handleFilterChange={handleFilterChange}  desc={item.desc}/>
+              {activeFilters.map((item, index) => (
+                <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits}/>
               ))}
-            {/*   <div className='p-2 rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
-                <AddIcon />
-              </div> */}
+              <div >
+                {!systemFilters ? <div className='p-2  rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
+                  <AddIcon onClick={() => setSystemFilters(true)}/>
+                </div>:
+                <select onChange={(e) => handleAddFilter(e.target.value)}
+                  className="border h-full border-gray-300 text-gray-700 text-[14px] outline-none rounded-[2px] w-40 py-2 px-3"
+                  defaultValue="">
+                  <option value="" disabled>Select filter</option>
+                  {filterData.map((item, index) => (
+                    <option key={index} value={item.title}>{item.title}</option>
+                  ))}
+                </select>}
+              </div>
             </div>
+
             <div className='flex flex-row gap-2 items-center'>
               {btnData.map((btn, index) => (
+                btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
+                  {btn.icon && btn.icon}
+                  {btn.name}
+                </button>: btn.name === 'Search' && searchFilter ?<SearchInputFilter setVisits={setVisits} visits={visits} />:
                 <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                   {btn.icon && btn.icon}
                   {btn.name}
@@ -408,89 +410,91 @@ const SchedulingCalender = () => {
             </div>
           </div>
         </div>
-        <div className='h-[63vh] min-w-320 overflow-auto'>    
-          {/* Calendar Heading 1 */}
-          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-            <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
-              <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
-              <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
-                <option selected value="Caregivers">Caregivers</option>
-                <option value="Clients">Clients</option>
-              </select>
-            </div>
-            {weekDates.map((day) => (
-              <div key={day.toISOString()} className="text-center border-l py-1 w-40">
-                {format(day, 'EEE dd MMM')}
-              </div>
-            ))}
-          </div>
-          {/** Calender Heading 2 */}
-          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-            <div className="min-w-40 flex flex-row justify-around">
-              {[
-                {name:'Visits', value:'259'},
-                {name:'Caregivers', value:'66'},
-                {name:'Clients', value:'59'},
-              ].map((item,index) => (
-                <div key={index} className='flex flex-col items-start'>
-                  <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                  <span className='text-[12px] text-gray-700'>{item.value}</span>
-                </div>
-              ))}
-            </div>
-            {weekDates.map((day) => (
-              <div key={day.toISOString()} className="text-center border-l w-40">
-                <div className="w-40 flex flex-row justify-around">
-                  {[
-                    { name: 'Visits', value: Math.floor(Math.random() * 500) },
-                    { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
-                    { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 }, 
-                  ].map((item,index) => (
-                    <div key={index} className='flex flex-col items-start'>
-                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                      <span className='text-[12px] text-gray-700'>{item.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          {/** Calender Heading 3 */}
-          <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px] ">
-            <div className="min-w-40 flex flex-row justify-around">
-              {[
-                {name:'Billable', value:'325 hrs'},
-                {name:'Payable', value:'646 hrs'},
-                {name:'Scheduled', value:'132 hrs'},
-              ].map((item,index) => (
-                <div key={index} className='flex flex-col items-start'>
-                  <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                  <span className='text-[12px] text-gray-700'>{item.value}</span>
-                </div>
-              ))}
-            </div>
-            {weekDates.map((day) => (
-              <div key={day.toISOString()} className="text-center border-l w-40">
-                <div className="w-40 flex flex-row justify-around">
-                  {[
-                    { name: 'Billable', value: Math.floor(Math.random() * 10) },
-                    { name: 'Payable', value: Math.floor(Math.random() * 13) + 50  },
-                    { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45  }, 
-                  ].map((item,index) => (
-                    <div key={index} className='flex flex-col items-start'>
-                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                      <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
 
+        <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
+          <div className='sticky top-0 z-10'>
+            {/* Calendar Heading 1 */}
+            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+              <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
+                <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
+                <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
+                  <option selected value="Caregivers">Caregivers</option>
+                  <option value="Clients">Clients</option>
+                </select>
+              </div>
+              {weekDates.map((day) => (
+                <div key={day.toISOString()} className="text-center border-l py-1 w-40">
+                  {format(day, 'EEE dd MMM')}
+                </div>
+              ))}
+            </div>
+            {/** Calender Heading 2 */}
+            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+              <div className="min-w-40 flex flex-row justify-around">
+                {[
+                  {name:'Visits', value:'259'},
+                  {name:'Caregivers', value:'66'},
+                  {name:'Clients', value:'59'},
+                ].map((item,index) => (
+                  <div key={index} className='flex flex-col items-start'>
+                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                    <span className='text-[12px] text-gray-700'>{item.value}</span>
+                  </div>
+                ))}
+              </div>
+              {weekDates.map((day) => (
+                <div key={day.toISOString()} className="text-center border-l w-40">
+                  <div className="w-40 flex flex-row justify-around">
+                    {[
+                      { name: 'Visits', value: Math.floor(Math.random() * 500) },
+                      { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
+                      { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 }, 
+                    ].map((item,index) => (
+                      <div key={index} className='flex flex-col items-start'>
+                        <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                        <span className='text-[12px] text-gray-700'>{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {/** Calender Heading 3 */}
+            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+              <div className="min-w-40 flex flex-row justify-around">
+                {[
+                  {name:'Billable', value:'325 hrs'},
+                  {name:'Payable', value:'646 hrs'},
+                  {name:'Scheduled', value:'132 hrs'},
+                ].map((item,index) => (
+                  <div key={index} className='flex flex-col items-start'>
+                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                    <span className='text-[12px] text-gray-700'>{item.value}</span>
+                  </div>
+                ))}
+              </div>
+              {weekDates.map((day) => (
+                <div key={day.toISOString()} className="text-center border-l w-40">
+                  <div className="w-40 flex flex-row justify-around">
+                    {[
+                      { name: 'Billable', value: Math.floor(Math.random() * 10) },
+                      { name: 'Payable', value: Math.floor(Math.random() * 13) + 50  },
+                      { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45  }, 
+                    ].map((item,index) => (
+                      <div key={index} className='flex flex-col items-start'>
+                        <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                        <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* Caregiver Rows */}
           {displayDataType.map((entity, index) => (
-            <div key={index} className={`grid grid-cols-8 gap-2 border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`}>
+            <div key={index} className={`grid grid-cols-8 gap-2   border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`}>
               <div className="font-normal p-2 bg-gray-200 w-40">{entity}</div>
               {weekDates.map((day) => {
                 const dateStr = format(day, 'yyyy-MM-dd');
@@ -505,7 +509,7 @@ const SchedulingCalender = () => {
                   onDropVisit={handleDropVisit}
                   calenderType={calenderType}
                   handleModifyCell={handleModifyCell}
-                  activeFilter={activeFilter}
+                  activeFilter={activeFilters}
                 />
                 );
               })}
@@ -514,6 +518,9 @@ const SchedulingCalender = () => {
         </div>  
       </div>
       { renderPopups() }
+      <div className='w-15 h-12 bg-white flex items-center justify-center shadow-md border border-gray-200 rounded-bl-full rounded-tl-full fixed z-10 right-0 top-1/2 transform -translate-y-1/2'>
+        <SettingsIcon className='text-blue-700 cursor-pointer' fontSize='medium' />
+      </div>
     </DndProvider>
   );
 };

@@ -1,5 +1,5 @@
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import DownloadIcon from '@mui/icons-material/Download'
@@ -9,6 +9,7 @@ import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { useDrag, useDrop } from 'react-dnd';
 import { useState } from 'react';
 import { jsPDF } from "jspdf";
+import { Search, Cancel } from '@mui/icons-material';
 
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 
@@ -70,7 +71,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   className={`relative rounded-[2px] text-xs cursor-move transition-opacity ${statusColor[visit.type] || statusColor.default}`}
   style={{ opacity: isDragging ? 0.5 : 1 }}>
     {/* Top Millage Section */}
-    {visit.usedMillage && visit.totalMillage && activeFilter["Millage"] && (
+    {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
       <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
         <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
         {visit.usedMillage} / {visit.totalMillage} ml
@@ -83,17 +84,17 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         {visit.time} ({visit.visitDuration})
       </div>
 
-      {visit.careType && activeFilter["Care Note status"] && (
+      {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
         <div className="text-[11px]">Care Type: {visit.careType}</div>
       )}
 
-      {activeFilter["Clients"] && calenderType === "Caregivers" && ( 
+      {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
         <div className="text-[11px] font-medium">
           {visit.client}
         </div>
       )}
 
-      {activeFilter["Caregiver"] && calenderType === "Clients" &&(
+      {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
         <div className="text-[11px] font-medium">
           {visit.caregiver}
         </div>
@@ -102,24 +103,24 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       {/* Full Client Details */}
       {calenderType === "Caregivers" && (
         <>
-          {activeFilter["Clients Admin"] &&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
-          {activeFilter["Clients Region"] &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
-          {activeFilter["Clients Clases"] &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
+          {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
+          {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
+          {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
         </>
       )}
 
       {/* Full Caregiver Details */}
       {calenderType === "Clients" && (
         <>
-          {activeFilter["Caregiver Admin"] &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
-          {activeFilter["Caregiver Region"] &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
-          {activeFilter["Caregiver Clases"] &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
+          {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
+          {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
+          {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
         </>
       )}
     </div>
 
     {/* Bottom Millage */}
-    {visit.usedMillage && activeFilter["Millage"] && (
+    {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
       <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
         <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
         {visit.usedMillage}
@@ -199,16 +200,183 @@ export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropV
   );
 };
 
-export const Filters = ({title,desc,active, handleFilterChange}) => {
-  return(
-    <div className={`relative flex flex-col pr-6 border rounded-sm p-1 shadow ${active ? 'bg-[#240CFF2D] border-blue-300': 'border-gray-300'}`}>
+export const Filters = ({ title, desc, active, handleFilterChange, visitDates, visits, setVisits }) => {
+  const keyMap = {
+    'Clients': 'client',
+    'Caregiver': 'caregiver',
+    'Clients Clases': 'clientClass',
+    'Clients Admin': 'clientAdmin',
+    'Clients Region': 'clientRegion',
+    'Care Note status': 'careType',
+    'Caregiver Admin': 'caregiverAdmin',
+    'Caregiver Region': 'caregiverRegion',
+    'Caregiver Clases': 'caregiverClass',
+    'Millage': 'usedMillage'
+  };
+
+  const filterKey = keyMap[title];
+
+  const filterOptions = filterKey
+    ? Array.from(new Set(visits.map(v => v[filterKey]).filter(Boolean)))
+    : [];
+;
+  return (
+    <div className={`relative flex flex-col pr-6 border rounded-sm p-1 shadow ${active ? 'bg-[#240CFF2D] border-blue-300' : 'border-gray-300'}`}>
       <span className='text-[10px] font-semibold text-blue-700 capitalize text-nowrap'>{title}</span>
-      <span className='text-[11px] text-gray-700  text-nowrap'>{desc}</span>
-      <div onClick={(e) => handleFilterChange(title)} className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center  justify-center border -right-2 -top-2 rounded-full text-blue-700 ${active ? 'bg-[#240CFF2D] border-blue-300': 'bg-white border-gray-300'}`}>
-        {active ? <PushPinIcon fontSize='small' className='p-[3px]'/>:
-        <PushPinOutlinedIcon fontSize='small' className='p-[3px]'/>}
+      <span className='text-[11px] text-gray-700 text-nowrap'>
+        {title == 'Visit Date' ? visitDates :
+        filterOptions.length === 0 ? desc:
+        <SearchableSelect
+        options={filterOptions}
+        setVisits={setVisits}
+        visits={visits}
+        filterKey={filterKey}/>}
+      </span>
+      <div
+        onClick={() => handleFilterChange(title)}
+        className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center justify-center border -right-2 -top-2 rounded-full text-blue-700 ${
+          active ? 'bg-[#240CFF2D] border-blue-300' : 'bg-white border-gray-300'
+        }`}>
+        {active ? (
+          <PushPinIcon fontSize='small' className='p-[3px]' />
+        ) : (
+          <PushPinOutlinedIcon fontSize='small' className='p-[3px]' />
+        )}
       </div>
     </div>
-  )
-}
+  );
+};
 
+
+const SearchableSelect = ({ options, setVisits, visits, filterKey }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedOption, setSelectedOption] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
+  const [originalVisits, setOriginalVisits] = useState([]);
+  const containerRef = useRef(null);
+
+  // Store the original visits only once when the component mounts
+  useEffect(() => {
+    setOriginalVisits(visits);
+  }, [visits]);
+
+  // Filter options for the dropdown
+  const filteredOptions = (options || []).filter((option) =>
+    option.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Handle selection from dropdown
+  const handleSelect = (option) => {
+    setSelectedOption(option);
+    setSearchTerm(option);
+    setShowOptions(false);
+
+    if (filterKey && originalVisits && setVisits) {
+      const filteredVisits = originalVisits.filter(
+        (visit) =>
+          visit[filterKey]?.toLowerCase() === option.toLowerCase()
+      );
+      setVisits(filteredVisits);
+    }
+  };
+
+  // Reset visits if the user clears the search term
+  useEffect(() => {
+    if (searchTerm === "" && originalVisits.length > 0) {
+      setSelectedOption("");
+      setVisits(originalVisits);
+    }
+  }, [searchTerm]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setShowOptions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={containerRef} className="w-auto relative">
+      <input
+        type="text"
+        className="border border-gray-100 text-[11px] placeholder-gray-700 text-gray-700 outline-none w-15"
+        placeholder="All"
+        value={searchTerm}
+        onChange={(e) => {
+          setSearchTerm(e.target.value);
+          setShowOptions(true);
+        }}
+        onClick={() => setShowOptions(true)}/>
+      {showOptions && (
+        <ul className="absolute z-10 w-25 bg-white border border-gray-300 mt-1 max-h-40 overflow-y-auto rounded shadow">
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((option) => (
+              <li
+                key={option}
+                onClick={() => handleSelect(option)}
+                className="p-1 text-[11px] hover:bg-gray-100 cursor-pointer">
+                {option}
+              </li>
+            ))
+          ) : (
+            <li className="p-2 text-gray-500 text-[10px]">No results found</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+
+
+export const SearchInputFilter = ({ setVisits, visits }) => {
+  const [query, setQuery] = useState('');
+
+/*   useEffect(() => {
+    const lowerQuery = query.toLowerCase();
+
+    const filtered = visits.filter((visit) =>
+      Object.values(visit).some((value) => {
+        if (Array.isArray(value)) {
+          return value.some((item) =>
+            typeof item === 'object'
+              ? Object.values(item).some((nestedValue) =>
+                  String(nestedValue).toLowerCase().includes(lowerQuery)
+                )
+              : String(item).toLowerCase().includes(lowerQuery)
+          );
+        }
+        return String(value).toLowerCase().includes(lowerQuery);
+      })
+    );
+
+    setVisits(query.trim() ? filtered : visits);
+  }, [query, visits, setVisits]); */
+
+  return (
+    <div className="flex items-center gap-2 px-2 py-[2px] border border-gray-400 rounded-full shadow-sm w-50 bg-white">
+      <Search className="text-gray-500" fontSize="small" />
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search..."
+        className="flex-grow text-[12px] text-gray-800 placeholder-gray-400 focus:outline-none w-30"
+      />
+      {query && (
+        <Cancel
+          className="text-red-400 cursor-pointer hover:text-red-500"
+          fontSize="small"
+          onClick={() => setQuery('')}
+        />
+      )}
+    </div>
+  );
+};
