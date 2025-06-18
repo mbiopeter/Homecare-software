@@ -29,6 +29,7 @@ const btnData = [
 ]
 
 const defaultColors = {
+  tableBg: '#FFFFFF',       // soft blue-gray for calm headers
   tableHeader: '#e8f0fe',       // soft blue-gray for calm headers
   tableBorder: '#d0d7de',       // subtle cool gray for neutral borders
   textColor: '#2e3a59',         // dark slate for high readability
@@ -555,6 +556,7 @@ const SchedulingCalender = () => {
               borderRightColor: colors.tableBorder,
               borderTopColor: colors.tableBorder,
               borderBottomColor: colors.tableBorder,
+              backgroundColor:colors.tableBg
             }}>
               <div className="font-normal p-2 w-40" style={{ backgroundColor: colors.tableHeader}}>{entity}</div>
               {weekDates.map((day) => {

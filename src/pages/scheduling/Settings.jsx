@@ -70,6 +70,7 @@ export default Settings;
 const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
 
+    const [tableBg, setTableBg] = useState(defaultColors.tableBg);
     const [tableHeader, setTableHeader] = useState(defaultColors.tableHeader);
     const [tableBorder, setTableBorder] = useState(defaultColors.tableBorder);
     const [textColor, setTextColor] = useState(defaultColors.textColor);
@@ -87,6 +88,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
     useEffect(() => {
         const savedTheme = JSON.parse(localStorage.getItem('customTheme'));
         if (savedTheme) {
+            setTableBg(savedTheme.tableBg);
             setTableHeader(savedTheme.tableHeader);
             setTableBorder(savedTheme.tableBorder);
             setUnassigned(savedTheme.unassigned);
@@ -101,6 +103,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
     const handleSaveTheme = () => {
         const theme = {
+            tableBg,
             tableHeader,
             tableBorder,
             textColor,
@@ -119,6 +122,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
     };
 
     const handleReset = () => {
+        setTableBg(defaultColors.tableBg);
         setTableHeader(defaultColors.tableHeader);
         setTableBorder(defaultColors.tableBorder);
         setTextColor(defaultColors.textColor);
@@ -138,6 +142,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
     };
 
     const colorOptions = [
+        { label: 'Cander Bg Color', color: tableBg, setColor: setTableBg },
         { label: 'Table Header Color', color: tableHeader, setColor: setTableHeader },
         { label: 'Table Border Color', color: tableBorder, setColor: setTableBorder },
         { label: 'Text Color', color: textColor, setColor: setTextColor },

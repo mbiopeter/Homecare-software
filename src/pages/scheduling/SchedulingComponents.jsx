@@ -404,3 +404,4 @@ export const SearchInputFilter = ({ setVisits, visits }) => {
     </div>
   );
 };
+
