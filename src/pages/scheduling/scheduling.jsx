@@ -348,7 +348,7 @@ const SchedulingCalender = () => {
   //get saved theme
   return (
     <DndProvider backend={HTML5Backend}>
-      <ToastContainer position='top-left' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
+      <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
       <div className={`px-4 py-2}`}>
 
         <div className='w-full flex flex-row justify-between mb-3 items-center'>
