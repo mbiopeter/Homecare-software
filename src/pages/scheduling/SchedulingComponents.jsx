@@ -15,18 +15,41 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 
 const ITEM_TYPE = 'VISIT';
 
-const statusColor = {
-  Unassigned: 'bg-red-300  border border-red-400',
-  Verified: 'bg-green-200 border border-green-300',
-  Completed: 'bg-green-400 border border-gree-500',
-  Scheduled: 'bg-blue-200 border border-blue-300',
-  Standalone: 'bg-blue-400 border border-blue-500',
-  Inprogress: 'bg-blue-300 border border-blue-400',
-  Missed: 'bg-yellow-500 border border-yellow-600',
-};
+export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors }) => {
 
+  const statusConfig = {
+    Unassigned: {
+      className: 'border border-red-400',
+      style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
+    },
+    Verified: {
+      className: 'border border-green-300',
+      style: { backgroundColor: colors ? colors.verified :defaultColors.verified },
+    },
+    Completed: {
+      className: 'border border-green-500',
+      style: { backgroundColor: colors ? colors.completed :defaultColors.completed },
+    },
+    Scheduled: {
+      className: 'border border-blue-300',
+      style: { backgroundColor: colors ? colors.scheduled :defaultColors.scheduled },
+    },
+    Standalone: {
+      className: 'border border-blue-500',
+      style: { backgroundColor: colors ? colors.standalone :defaultColors.standalone },
+    },
+    Inprogress: {
+      className: 'border border-blue-400',
+      style: { backgroundColor: colors ? colors.inProgress :defaultColors.inProgress },
+    },
+    Missed: {
+      className: 'bg-yellow-500 border border-yellow-600',
+      style: { backgroundColor: colors ? colors.missed :defaultColors.missed },
+    },
+  };
 
-export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter }) => {
+  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
+
   const [confirm, setConfirm] = useState(false);
   const [{ isDragging }, dragRef] = useDrag({
     type: ITEM_TYPE,
@@ -68,8 +91,9 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     setHovered(false);
     setConfirm(false);
   }}
-  className={`relative rounded-[2px] text-xs cursor-move transition-opacity ${statusColor[visit.type] || statusColor.default}`}
-  style={{ opacity: isDragging ? 0.5 : 1 }}>
+  className={`relative rounded-[2px] text-xs cursor-move transition-opacity ${cfg.className}`}
+  style={{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, }}>
+
     {/* Top Millage Section */}
     {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
       <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
@@ -174,7 +198,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   );
 };
 
-export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropVisit,calenderType, handleModifyCell, activeFilter }) => {
+export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropVisit,calenderType, handleModifyCell, activeFilter,colors,defaultColors }) => {
   const [, dropRef] = useDrop({
     accept: ITEM_TYPE,
     drop: (item) => {
@@ -192,9 +216,9 @@ export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropV
   );
 
   return (
-    <div ref={dropRef} className="min-h-[60px] border-l pb-5 min-w-40 p-1 flex flex-col gap-1">
+    <div ref={dropRef} className="min-h-[60px] border-l pb-5 min-w-40 p-1 flex flex-col gap-1" style={{ borderLeftColor: colors.tableBorder,}}>
       {cellVisits.map((visit) => (
-        <VisitCard key={visit.id} visit={visit} setVisits={setVisits} calenderType={calenderType} handleModifyCell={handleModifyCell}  activeFilter={activeFilter}/>
+        <VisitCard key={visit.id} visit={visit} setVisits={setVisits} calenderType={calenderType} handleModifyCell={handleModifyCell}  activeFilter={activeFilter} colors={colors} defaultColors={defaultColors}/>
       ))}
     </div>
   );

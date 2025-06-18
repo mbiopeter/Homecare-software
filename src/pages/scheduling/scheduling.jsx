@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
 import { DndProvider} from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -15,6 +15,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DoneIcon from '@mui/icons-material/Done';
 import { OpenVisits, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
+import Settings from './Settings';
+import { ToastContainer,toast } from 'react-toastify';
 
 
 const btnData = [
@@ -25,6 +27,19 @@ const btnData = [
   {icon:<PrintIcon fontSize='small' className='p-[2px]' />, name:'Print' },
   {icon:<BackupIcon fontSize='small' className='p-[2px]' />, name:'Export' },
 ]
+
+const defaultColors = {
+  tableHeader: '#e8f0fe',       // soft blue-gray for calm headers
+  tableBorder: '#d0d7de',       // subtle cool gray for neutral borders
+  textColor: '#2e3a59',         // dark slate for high readability
+  unassigned: '#f4b400',        // golden yellow for attention without alarm
+  verified: '#34a853',          // confident green for verified status
+  completed: '#4285f4',         // strong blue for clarity and completeness
+  scheduled: '#a142f4',         // soft purple indicating planned events
+  standalone: '#009688',        // Teal — calm, professional, and distinct from others
+  inProgress: '#fb8c00',        // warm amber for active/in-progress
+  missed: '#d93025',            // strong red to signify critical/missed events
+};
 
 const generateWeekDates = (weekOffset) => {
   const today = new Date();
@@ -236,6 +251,8 @@ const allFilters = [
 
 
 const SchedulingCalender = () => {
+  //customeThemes
+  const [colors,setColors] = useState(defaultColors);
 
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset);
@@ -316,9 +333,22 @@ const SchedulingCalender = () => {
     setVisits(initialVisits);
     setFilterData(allFilters);
   };  
+  const[showSettings,setShowSettings] = useState(false);
+  const[reload,setReload] = useState(false);
 
+  useEffect(() => {
+    const themes = JSON.parse(localStorage.getItem('customTheme'));
+    if(!themes){
+      localStorage.setItem('customTheme', JSON.stringify(defaultColors));
+    }else{
+      setColors(themes);
+    }
+  },[reload])
+
+  //get saved theme
   return (
     <DndProvider backend={HTML5Backend}>
+      <ToastContainer position='top-left' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
       <div className={`px-4 py-2}`}>
 
         <div className='w-full flex flex-row justify-between mb-3 items-center'>
@@ -393,20 +423,28 @@ const SchedulingCalender = () => {
               </div>
             </div>
             <div className='grid grid-cols-3 gap-2'>
-              {[
-                {name:'Unassigned',bgColor:'bg-red-300',color:'text-white'},
-                {name:'Verrified',bgColor:'bg-green-200',color:'text-gray-700'},
-                {name:'Completed',bgColor:'bg-green-400',color:'text-gray-700'},
-                {name:'Scheduled',bgColor:'bg-blue-200',color:'text-gray-700'},
-                {name:'Standalone',bgColor:'bg-blue-400',color:'text-white'},
-                {name:'Inprogress',bgColor:'bg-blue-300',color:'text-gray-700'},
-                {name:'Missed',bgColor:'bg-yellow-500',color:'text-gray-700'},
-              ].map((key,index) => (
-                <button key={index} onClick={() => setActiveBtn(btn.name)} className={`${key.bgColor} ${key.color} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1 text-[10px] font-bold  cursor-pointer`}>
-                  <DoneIcon fontSize='small' className='p-[2px]' />
-                  {key.name}
+            {[
+              { name: 'Unassigned', key: 'unassigned', color: 'text-white' },
+              { name: 'Verified', key: 'verified', color: 'text-gray-700' },
+              { name: 'Completed', key: 'completed', color: 'text-gray-700' },
+              { name: 'Scheduled', key: 'scheduled', color: 'text-gray-700' },
+              { name: 'Standalone', key: 'standalone', color: 'text-white' },
+              { name: 'Inprogress', key: 'inProgress', color: 'text-gray-700' },
+              { name: 'Missed', key: 'missed', color: 'text-gray-700' },
+            ].map((btn, index) => {
+              const bg = colors?.[btn.key] || defaultColors[btn.key];
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => setActiveBtn(btn.name)}
+                  style={{ backgroundColor: bg }}
+                  className={`${btn.color} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1 text-[10px] font-bold cursor-pointer`}>
+                  <DoneIcon fontSize="small" className="p-[2px]" />
+                  {btn.name}
                 </button>
-              ))}
+              );
+            })}
             </div>
           </div>
         </div>
@@ -414,7 +452,13 @@ const SchedulingCalender = () => {
         <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
           <div className='sticky top-0 z-2'>
             {/* Calendar Heading 1 */}
-            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+              style={{
+                backgroundColor: colors.tableHeader,
+                borderRightColor: colors.tableBorder,
+                borderLeftColor: colors.tableBorder,
+                borderTopColor: colors.tableBorder,
+              }}>
               <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
                 <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
                 <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
@@ -423,13 +467,19 @@ const SchedulingCalender = () => {
                 </select>
               </div>
               {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l py-1 w-40">
+                <div key={day.toISOString()} className="text-center border-l py-1 w-40" style={{borderLeftColor: colors.tableBorder}}>
                   {format(day, 'EEE dd MMM')}
                 </div>
               ))}
             </div>
             {/** Calender Heading 2 */}
-            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+              style={{
+                backgroundColor: colors.tableHeader,
+                borderRightColor: colors.tableBorder,
+                borderLeftColor: colors.tableBorder,
+                borderTopColor: colors.tableBorder,
+              }}>
               <div className="min-w-40 flex flex-row justify-around">
                 {[
                   {name:'Visits', value:'259'},
@@ -443,7 +493,7 @@ const SchedulingCalender = () => {
                 ))}
               </div>
               {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l w-40">
+                <div key={day.toISOString()} className="text-center border-l w-40" style={{borderLeftColor: colors.tableBorder}}>
                   <div className="w-40 flex flex-row justify-around">
                     {[
                       { name: 'Visits', value: Math.floor(Math.random() * 500) },
@@ -459,8 +509,14 @@ const SchedulingCalender = () => {
                 </div>
               ))}
             </div>
-            {/** Calender Heading 3 */}
-            <div className="grid grid-cols-8 gap-2  font-normal bg-gray-200 border-r border-l  border-t text-[12px]  ">
+
+            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+              style={{
+                backgroundColor: colors.tableHeader,
+                borderRightColor: colors.tableBorder,
+                borderLeftColor: colors.tableBorder,
+                borderTopColor: colors.tableBorder,
+              }}>
               <div className="min-w-40 flex flex-row justify-around">
                 {[
                   {name:'Billable', value:'325 hrs'},
@@ -474,7 +530,7 @@ const SchedulingCalender = () => {
                 ))}
               </div>
               {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l w-40">
+                <div key={day.toISOString()} className="text-center border-l w-40" style={{borderLeftColor: colors.tableBorder}}>
                   <div className="w-40 flex flex-row justify-around">
                     {[
                       { name: 'Billable', value: Math.floor(Math.random() * 10) },
@@ -494,8 +550,13 @@ const SchedulingCalender = () => {
 
           {/* Caregiver Rows */}
           {displayDataType.map((entity, index) => (
-            <div key={index} className={`grid grid-cols-8 gap-2   border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`}>
-              <div className="font-normal p-2 bg-gray-200 w-40">{entity}</div>
+            <div key={index} className={`grid grid-cols-8 gap-2   border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`} style={{
+              borderLeftColor: colors.tableBorder,
+              borderRightColor: colors.tableBorder,
+              borderTopColor: colors.tableBorder,
+              borderBottomColor: colors.tableBorder,
+            }}>
+              <div className="font-normal p-2 w-40" style={{ backgroundColor: colors.tableHeader}}>{entity}</div>
               {weekDates.map((day) => {
                 const dateStr = format(day, 'yyyy-MM-dd');
                 return (
@@ -510,6 +571,8 @@ const SchedulingCalender = () => {
                   calenderType={calenderType}
                   handleModifyCell={handleModifyCell}
                   activeFilter={activeFilters}
+                  colors={colors}
+                  defaultColors={defaultColors}
                 />
                 );
               })}
@@ -518,8 +581,9 @@ const SchedulingCalender = () => {
         </div>  
       </div>
       { renderPopups() }
+      <Settings showSettings={showSettings} setShowSettings={setShowSettings} reload={reload} setReload={setReload} defaultColors={defaultColors} />
       <div className='w-15 h-12 bg-white flex items-center justify-center shadow-md border border-gray-200 rounded-bl-full rounded-tl-full fixed z-10 right-0 top-1/2 transform -translate-y-1/2'>
-        <SettingsIcon className='text-blue-700 cursor-pointer' fontSize='medium' />
+        <SettingsIcon className='text-blue-700 cursor-pointer animate-spin [animation-duration:5s]' fontSize='medium' onClick={() => setShowSettings(true)}/>
       </div>
     </DndProvider>
   );
