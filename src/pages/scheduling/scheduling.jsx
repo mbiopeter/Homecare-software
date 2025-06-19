@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
 import { DndProvider} from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -17,6 +17,7 @@ import { OpenVisits, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
 import { ToastContainer,toast } from 'react-toastify';
+import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 
 
 const btnData = [
@@ -29,17 +30,18 @@ const btnData = [
 ]
 
 const defaultColors = {
-  tableBg: '#FFFFFF',       // soft blue-gray for calm headers
-  tableHeader: '#e8f0fe',       // soft blue-gray for calm headers
-  tableBorder: '#d0d7de',       // subtle cool gray for neutral borders
-  textColor: '#2e3a59',         // dark slate for high readability
-  unassigned: '#f4b400',        // golden yellow for attention without alarm
-  verified: '#34a853',          // confident green for verified status
-  completed: '#4285f4',         // strong blue for clarity and completeness
-  scheduled: '#a142f4',         // soft purple indicating planned events
-  standalone: '#009688',        // Teal — calm, professional, and distinct from others
-  inProgress: '#fb8c00',        // warm amber for active/in-progress
-  missed: '#d93025',            // strong red to signify critical/missed events
+  tableBg: '#FFFFFF',           
+  tableHeader: '#e8f0fe',      
+  tableBorder: '#d0d7de',       
+  textColor: '#2e3a59', 
+  //visit status
+  unassigned: '#d93025',      
+  verified: '#8bc34a',          
+  completed: '#2e7d32',      
+  scheduled: '#4285f4',     
+  standalone: '#1565c0',    
+  inProgress: '#f4b400',      
+  missed: '#a142f4',            
 };
 
 const generateWeekDates = (weekOffset) => {
@@ -240,6 +242,7 @@ const initialVisits = [
 ];
 
 const allFilters = [
+  {title: 'Status', desc: 'All'},
   { title: 'Clients Admin', desc: 'All' },
   { title: 'Clients Region', desc: 'All' },
   { title: 'Clients Clases', desc: 'All' },
@@ -254,16 +257,13 @@ const allFilters = [
 const SchedulingCalender = () => {
   //customeThemes
   const [colors,setColors] = useState(defaultColors);
-
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset);
   const [visits, setVisits] = useState(initialVisits);
   const caregivers = [...new Set(visits.map(v => v.caregiver).filter(Boolean))];
   const clients = [...new Set(visits.map(v => v.client).filter(Boolean))];
   const [calenderType, setCalenderType] = useState('Caregivers');
-  
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
-
   const [filterData, setFilterData] = useState(allFilters);  
 
   const handleDropVisit = (visitId, newCaregiver, newDate) => {
@@ -346,7 +346,57 @@ const SchedulingCalender = () => {
     }
   },[reload])
 
+  const wrapperRef = useRef(null);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        if (searchFilter) {
+          setSearchFilter(false);
+        }
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [searchFilter]);  
+
   //get saved theme
+  const legends =[
+    { name: 'Unassigned', key: 'unassigned'},
+    { name: 'Verified', key: 'verified'},
+    { name: 'Completed', key: 'completed'},
+    { name: 'Scheduled', key: 'scheduled'},
+    { name: 'Standalone', key: 'standalone'},
+    { name: 'Inprogress', key: 'inProgress'},
+    { name: 'Missed', key: 'missed'},
+  ];
+  const [StatusLegends, setlegendStatus] = useState(legends);
+  const [removedLegends, setRemovedLegends] = useState([]);  
+  const [includeRemoved, setIncludeRemoved] = useState(false);
+  const [hideAllChecked, setHideAllChecked] = useState(false);
+
+  const handleHideOneLegend = (key) => {
+    const toRemove = StatusLegends.find((l) => l.key === key);
+    if (toRemove) {
+      setlegendStatus((prev) => prev.filter((l) => l.key !== key));
+      setRemovedLegends((prev) => [...prev, toRemove]);
+    }
+  };
+  
+  const handleHideAllLegend = () => {
+    setRemovedLegends(StatusLegends);
+    setlegendStatus([]);
+    setHideAllChecked(true);
+  };
+  
+  const handleShowAllLegend = () => {
+    setlegendStatus(legends);
+    setRemovedLegends([]);
+    setHideAllChecked(false);
+    setIncludeRemoved(false);
+  };  
   return (
     <DndProvider backend={HTML5Backend}>
       <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
@@ -380,7 +430,7 @@ const SchedulingCalender = () => {
           <div className='w-[70%] flex flex-col gap-3'>
             <div className='w-full flex flex-row gap-3 flex-wrap'>
               {activeFilters.map((item, index) => (
-                <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits}/>
+                <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits} initialVisits={initialVisits}/>
               ))}
               <div >
                 {!systemFilters ? <div className='p-2  rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
@@ -397,7 +447,7 @@ const SchedulingCalender = () => {
               </div>
             </div>
 
-            <div className='flex flex-row gap-2 items-center'>
+            <div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
               {btnData.map((btn, index) => (
                 btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                   {btn.icon && btn.icon}
@@ -415,34 +465,53 @@ const SchedulingCalender = () => {
             <div className='flex flex-row gap-4'>
               <span className='text-gray-700 font-bold text-[12px]'>Legend</span>
               <div className='flex flex-row items-center gap-1'>
-                <input type="checkbox" className='h-2.5 w-2.5' />
+              <input type="checkbox" checked={hideAllChecked}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    handleHideAllLegend();
+                  } else {
+                    handleShowAllLegend();
+                  }
+                }}
+                className='h-2.5 w-2.5'/>
                 <label className='text-blue-700 font-bold text-[10px] uppercase'>HIDE ALL</label>
               </div>
+
+              {/* INCLUDE REMOVED */}
               <div className='flex flex-row items-center gap-1'>
-                <input type="checkbox" className='h-2.5 w-2.5' />
+                <input type="checkbox" checked={includeRemoved}
+                  onChange={(e) => {
+                    setIncludeRemoved(e.target.checked);
+                    if (e.target.checked) {
+                      const merged = [...StatusLegends, ...removedLegends].filter(
+                        (v, i, self) => i === self.findIndex((x) => x.key === v.key)
+                      );
+                      setlegendStatus(merged);
+                    } else {
+                      const filtered = StatusLegends.filter(
+                        (l) => !removedLegends.some((r) => r.key === l.key)
+                      );
+                      setlegendStatus(filtered);
+                    }
+                  }}
+                  className='h-2.5 w-2.5'/>
                 <label className='text-blue-700 font-bold text-[10px] uppercase'>INCLUDE REMOVED</label>
               </div>
             </div>
-            <div className='grid grid-cols-3 gap-2'>
-            {[
-              { name: 'Unassigned', key: 'unassigned', color: 'text-white' },
-              { name: 'Verified', key: 'verified', color: 'text-gray-700' },
-              { name: 'Completed', key: 'completed', color: 'text-gray-700' },
-              { name: 'Scheduled', key: 'scheduled', color: 'text-gray-700' },
-              { name: 'Standalone', key: 'standalone', color: 'text-white' },
-              { name: 'Inprogress', key: 'inProgress', color: 'text-gray-700' },
-              { name: 'Missed', key: 'missed', color: 'text-gray-700' },
-            ].map((btn, index) => {
+            <div className='grid grid-cols-3 gap-3'>
+            {StatusLegends.map((btn, index) => {
               const bg = colors?.[btn.key] || defaultColors[btn.key];
-
               return (
                 <button
                   key={index}
                   onClick={() => setActiveBtn(btn.name)}
                   style={{ backgroundColor: bg }}
-                  className={`${btn.color} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1 text-[10px] font-bold cursor-pointer`}>
+                  className={`text-white group px-2 relative py-[2px] rounded-[2px] flex flex-row items-center gap-1 text-[10px] font-bold`}>
                   <DoneIcon fontSize="small" className="p-[2px]" />
                   {btn.name}
+                  <div onClick={() => handleHideOneLegend(btn.key)} className='h-4 w-4 hidden group-hover:flex items-center justify-center rounded-full border-gray-300 bg-gray-200 absolute cursor-pointer -top-1.5 -right-1.5'>
+                    <CloseOutlinedIcon className='text-red-500' style={{fontSize:10}} />
+                  </div>
                 </button>
               );
             })}

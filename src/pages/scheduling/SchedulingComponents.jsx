@@ -224,10 +224,11 @@ export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropV
   );
 };
 
-export const Filters = ({ title, desc, active, handleFilterChange, visitDates, visits, setVisits }) => {
+export const Filters = ({ title, desc, active, handleFilterChange, visitDates, visits, setVisits, initialVisits }) => {
   const keyMap = {
     'Clients': 'client',
     'Caregiver': 'caregiver',
+    'Status': 'type',
     'Clients Clases': 'clientClass',
     'Clients Admin': 'clientAdmin',
     'Clients Region': 'clientRegion',
@@ -254,6 +255,7 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
         options={filterOptions}
         setVisits={setVisits}
         visits={visits}
+        initialVisits={initialVisits}
         filterKey={filterKey}/>}
       </span>
       <div
@@ -271,8 +273,7 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
   );
 };
 
-
-const SearchableSelect = ({ options, setVisits, visits, filterKey }) => {
+const SearchableSelect = ({ options, setVisits, visits,initialVisits, filterKey }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOption, setSelectedOption] = useState("");
   const [showOptions, setShowOptions] = useState(false);
@@ -285,17 +286,19 @@ const SearchableSelect = ({ options, setVisits, visits, filterKey }) => {
   }, [visits]);
 
   // Filter options for the dropdown
-  const filteredOptions = (options || []).filter((option) =>
-    option.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredOptions = ["All", ...(options || [])].filter((option) => {
+    return option.toLowerCase().includes(searchTerm.toLowerCase());
+  });
 
   // Handle selection from dropdown
   const handleSelect = (option) => {
     setSelectedOption(option);
     setSearchTerm(option);
     setShowOptions(false);
-
-    if (filterKey && originalVisits && setVisits) {
+  
+    if (option === "All") {
+      setVisits(initialVisits);
+    } else if (filterKey && originalVisits && setVisits) {
       const filteredVisits = originalVisits.filter(
         (visit) =>
           visit[filterKey]?.toLowerCase() === option.toLowerCase()
@@ -358,31 +361,10 @@ const SearchableSelect = ({ options, setVisits, visits, filterKey }) => {
   );
 };
 
-
-
 export const SearchInputFilter = ({ setVisits, visits }) => {
   const [query, setQuery] = useState('');
 
-/*   useEffect(() => {
-    const lowerQuery = query.toLowerCase();
 
-    const filtered = visits.filter((visit) =>
-      Object.values(visit).some((value) => {
-        if (Array.isArray(value)) {
-          return value.some((item) =>
-            typeof item === 'object'
-              ? Object.values(item).some((nestedValue) =>
-                  String(nestedValue).toLowerCase().includes(lowerQuery)
-                )
-              : String(item).toLowerCase().includes(lowerQuery)
-          );
-        }
-        return String(value).toLowerCase().includes(lowerQuery);
-      })
-    );
-
-    setVisits(query.trim() ? filtered : visits);
-  }, [query, visits, setVisits]); */
 
   return (
     <div className="flex items-center gap-2 px-2 py-[2px] border border-gray-400 rounded-full shadow-sm w-50 bg-white">
@@ -404,4 +386,3 @@ export const SearchInputFilter = ({ setVisits, visits }) => {
     </div>
   );
 };
-
