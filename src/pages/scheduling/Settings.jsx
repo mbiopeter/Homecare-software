@@ -20,19 +20,19 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
     const[activeTab, setActiveTab] = useState('Themes');
 
     const navItems = [
-        { label: 'Default View', icon: <CalendarTodayIcon /> },
-        { label: 'Working Hours', icon: <AccessTimeIcon /> },
-        { label: 'Shift Templates', icon: <DragHandleIcon /> },
-        { label: 'Assignment Rules', icon: <GroupIcon /> },
-        { label: 'Availability', icon: <CalendarTodayIcon /> },
-        { label: 'Overbooking', icon: <WarningAmberIcon /> },
-        { label: 'Reminders', icon: <NotificationsActiveIcon /> },
-        { label: 'Location', icon: <MapIcon /> },
-        { label: 'Themes', icon: <ColorLensIcon /> },
-        { label: 'Calendar Sync', icon: <SyncAltIcon /> },
-        { label: 'Permissions', icon: <AdminPanelSettingsIcon /> },
-        { label: 'Visit Types', icon: <LocalHospitalIcon /> },
-        { label: 'Auto Refresh', icon: <RefreshIcon /> },
+        { label: 'Default View', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
+        { label: 'Working Hours', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
+        { label: 'Shift Templates', view: 'Templates', icon: <DragHandleIcon className='p-[2px]' /> },
+        { label: 'Assignment Rules', view: 'Rules', icon: <GroupIcon className='p-[2px]' /> },
+        { label: 'Availability', icon: <CalendarTodayIcon className='p-[2px]' /> },
+        { label: 'Overbooking', icon: <WarningAmberIcon className='p-[2px]' /> },
+        { label: 'Reminders', icon: <NotificationsActiveIcon className='p-[2px]' /> },
+        { label: 'Location', icon: <MapIcon className='p-[2px]' /> },
+        { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
+        { label: 'Calendar Sync',view: 'Calender', icon: <SyncAltIcon className='p-[2px]' /> },
+        { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
+        { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
+        { label: 'Auto Refresh',view: 'Refresh', icon: <RefreshIcon className='p-[2px]' /> },
     ];    
 
     const renderComponents = () => {
@@ -51,11 +51,15 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             </div>
 
             {/* Sidebar on Right */}
-            <div className="w-16 bg-gray-100 h-full flex flex-col items-center py-4 gap-6 border-l border-l-gray-200">
-                <MenuOpenOutlinedIcon className='rotate-180' onClick={() => setShowSettings(false)} /> 
+            <div className="w-16 bg-gray-100 h-full flex flex-col items-center py-1 gap-2 border-l border-l-gray-200">
+                <div className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
+                    <MenuOpenOutlinedIcon className='rotate-180' onClick={() => setShowSettings(false)} /> 
+                    <span className={`text-gray-600 text-[10px]`}>Collapse</span>
+                </div>
                 {navItems.map((item, idx) => (
-                    <div onClick={() => setActiveTab(item.label)} key={idx} className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors`} title={item.label}>
+                    <div onClick={() => setActiveTab(item.label)} key={idx} className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} flex flex-col group items-center cursor-pointer hover:text-blue-500 transition-colors`} title={item.label}>
                         {item.icon}
+                        <span className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} group-hover:text-blue-500 text-[10px]`}>{item.view || item.label}</span>
                     </div>
                 ))}
             </div>
@@ -159,8 +163,8 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
     return (
         <div className="w-full">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-gray-200 mb-2'>
-                <h6 className="text-[16px] font-semibold ">Theme Customization</h6>
+            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Theme Customization</h6>
             </div>
 
             {/* Color Options Grid */}

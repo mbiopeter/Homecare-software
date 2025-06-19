@@ -8,7 +8,7 @@ import Main from './charts/Main';
 import AdminProfileDropdown from './AdminProfileDropdown';
 
 const navLinks = [
-    {name:"AxisCare",link:"/",},
+    {name:"ClockInCare",link:"/",},
     {name:"Marketing",link:"/marketing",},
     {name:"Scheduling",link:"/scheduling", dropdown: [
         {name: "Scheduling", link: "/scheduling"},
