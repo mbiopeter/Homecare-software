@@ -296,7 +296,7 @@ const DefaultView = ({reload,setReload}) => {
                         Reset to Default
                     </label>
                     <Switch
-                    checked={settings.startOnMonday}
+                    checked={reset}
                     onChange={() => setReset(true)}
                     color="primary"/>
                 </div>
