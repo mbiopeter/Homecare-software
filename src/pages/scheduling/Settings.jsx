@@ -26,6 +26,7 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import BlockIcon from '@mui/icons-material/Block';
 import ScheduleIcon from '@mui/icons-material/Schedule'; 
 import EventBusyIcon from '@mui/icons-material/EventBusy';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
@@ -291,7 +292,7 @@ const DefaultView = ({reload,setReload}) => {
                 {/* Default settings */}
                 <div className="flex justify-between items-center w-full">
                     <label className="flex items-center gap-2 text-sm font-medium">
-                        <CalendarViewDayIcon fontSize="small" className='text-blue-700' />
+                        <SettingsIcon fontSize="small" className='text-blue-700' />
                         Reset to Default
                     </label>
                     <Switch
