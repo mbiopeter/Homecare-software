@@ -6,22 +6,34 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import MapIcon from '@mui/icons-material/Map';
 import ColorLensIcon from '@mui/icons-material/ColorLens';
-import SyncAltIcon from '@mui/icons-material/SyncAlt';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import DragHandleIcon from '@mui/icons-material/DragHandle';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined';
-import {ToastContainer ,toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { ChromePicker } from 'react-color';
+
+import Switch from '@mui/material/Switch';
+
+import AutorenewIcon from '@mui/icons-material/Autorenew';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import CalendarViewDayIcon from '@mui/icons-material/CalendarViewDay';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import PaletteIcon from '@mui/icons-material/Palette';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+
+import BlockIcon from '@mui/icons-material/Block';
+import ScheduleIcon from '@mui/icons-material/Schedule'; 
+import EventBusyIcon from '@mui/icons-material/EventBusy';
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
-    const[activeTab, setActiveTab] = useState('Themes');
+    const[activeTab, setActiveTab] = useState('Calendar & Defaults');
 
     const navItems = [
-        { label: 'Default View', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
-        { label: 'Working Hours', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
+        { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
+        { label: 'Working Hours & Availability', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
         { label: 'Shift Templates', view: 'Templates', icon: <DragHandleIcon className='p-[2px]' /> },
         { label: 'Assignment Rules', view: 'Rules', icon: <GroupIcon className='p-[2px]' /> },
         { label: 'Availability', icon: <CalendarTodayIcon className='p-[2px]' /> },
@@ -29,7 +41,6 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
         { label: 'Reminders', icon: <NotificationsActiveIcon className='p-[2px]' /> },
         { label: 'Location', icon: <MapIcon className='p-[2px]' /> },
         { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
-        { label: 'Calendar Sync',view: 'Calender', icon: <SyncAltIcon className='p-[2px]' /> },
         { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
         { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
         { label: 'Auto Refresh',view: 'Refresh', icon: <RefreshIcon className='p-[2px]' /> },
@@ -38,6 +49,8 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
     const renderComponents = () => {
         return(
             activeTab === 'Themes' ? <Themes setReload={setReload} reload={reload} defaultColors={defaultColors} setShowSettings={setShowSettings}/>:
+            activeTab === 'Calendar & Defaults' ? <DefaultView reload={reload} setReload={setReload}/>:
+            activeTab === 'Working Hours & Availability' ? <Shift reload={reload} setReload={setReload}/>:
             null 
         )
     }
@@ -208,18 +221,272 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
             {/* Action Buttons */}
             <div className="mt-6 px-4 pb-4 flex gap-4">
-                <button
-                    onClick={handleSaveTheme}
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-                >
+                <button onClick={handleSaveTheme} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
                     Save Theme
                 </button>
-                <button
-                    onClick={handleReset}
-                    className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400"
-                >
+                <button onClick={handleReset} className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400">
                     Reset to Default
                 </button>
+            </div>
+        </div>
+    );
+};
+
+const DefaultView = ({reload,setReload}) => {
+    const [settings, setSettings] = useState(() => {
+        const saved = localStorage.getItem('calendar_settings');
+        return saved ? JSON.parse(saved) : {
+            startOnMonday: true,
+            use24Hour: true,
+            autoRefreshInterval: '',
+            enableDrag: true,
+            showButtons: true,
+            showLegends: true,
+            enableWeekNav: true,
+        };
+    });
+
+    // Save settings to localStorage
+    useEffect(() => {
+        localStorage.setItem('calendar_settings', JSON.stringify(settings));
+    }, [settings]);
+
+    const handleToggle = (key) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: !prev[key],
+        }));
+        setReload(!reload)
+    };
+
+    const handleInput = (key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Calendar Display & Defaults</h6>
+            </div>
+    
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+                {/* Start of Week */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <CalendarViewDayIcon fontSize="small" className='text-blue-700' />
+                        Start on Monday
+                    </label>
+                    <Switch
+                    checked={settings.startOnMonday}
+                    onChange={() => handleToggle('startOnMonday')}
+                    color="primary"/>
+                </div>
+    
+                {/* Time Format */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <AccessTimeIcon fontSize="small" className='text-blue-700'/>
+                        24-Hour Format
+                    </label>
+                    <Switch
+                    checked={settings.use24Hour}
+                    onChange={() => handleToggle('use24Hour')}
+                    color="primary"/>
+                </div>
+    
+                {/* Auto-refresh Interval */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <AutorenewIcon fontSize="small" className='text-blue-700'/>
+                        Auto-refresh Calendar (minutes)
+                    </label>
+                    <input
+                    type="number"
+                    min="1"
+                    value={settings.autoRefreshInterval}
+                    onChange={(e) => handleInput('autoRefreshInterval', e.target.value)}
+                    className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
+                    placeholder="e.g. 5"/>
+                </div>
+        
+                {/* Show Buttons */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <VisibilityIcon fontSize="small" className='text-blue-700'/>
+                        Show Buttons
+                    </label>
+                    <Switch
+                    checked={settings.showButtons}
+                    onChange={() => handleToggle('showButtons')}
+                    color="primary"/>
+                </div>
+    
+                {/* Show Legends */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <PaletteIcon fontSize="small" className='text-blue-700'/>
+                        Show Legends
+                    </label>
+                    <Switch
+                    checked={settings.showLegends}
+                    onChange={() => handleToggle('showLegends')}
+                    color="primary"/>
+                </div>
+    
+                {/* Week Navigation */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <NavigateNextIcon fontSize="small" className='text-blue-700'/>
+                        Enable Week Navigation
+                    </label>
+                    <Switch
+                    checked={settings.enableWeekNav}
+                    onChange={() => handleToggle('enableWeekNav')}
+                    color="primary"/>
+                </div>
+    
+                {/* Drag-to-Reschedule */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <DragIndicatorIcon fontSize="small" className='text-blue-700'/>
+                        Enable Drag-to-Reschedule
+                    </label>
+                    <Switch
+                    checked={settings.enableDrag}
+                    onChange={() => handleToggle('enableDrag')}
+                    color="primary"/>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+const Shift = ({ reload, setReload }) => {
+    const [settings, setSettings] = useState({
+        workingStart: '08:00',
+        workingEnd: '17:00',
+        allowOutsideHours: false,
+        caregiversSetAvailability: false,
+        blockWeekdays: false,
+        blockWeekends: false,
+        blockHolidays: false,
+    });
+
+    const handleToggle = (key) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: !prev[key],
+        }));
+        setReload(!reload);
+    };
+
+    const handleInput = (key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Shift Settings</h6>
+            </div>
+
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+
+                {/* Working Hours */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <ScheduleIcon fontSize="small" className='text-blue-700' />
+                        Default Working Hours
+                    </label>
+                    <div className="flex items-center gap-4">
+                        <input
+                            type="time"
+                            value={settings.workingStart}
+                            onChange={(e) => handleInput('workingStart', e.target.value)}
+                            className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
+                        />
+                        <span className="text-sm text-gray-500">to</span>
+                        <input
+                            type="time"
+                            value={settings.workingEnd}
+                            onChange={(e) => handleInput('workingEnd', e.target.value)}
+                            className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+                </div>
+
+                {/* Allow Outside Hours */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <ScheduleIcon fontSize="small" className='text-blue-700' />
+                        Allow scheduling outside working hours
+                    </label>
+                    <Switch
+                        checked={settings.allowOutsideHours}
+                        onChange={() => handleToggle('allowOutsideHours')}
+                        color="primary"
+                    />
+                </div>
+
+                {/* Caregiver Availability */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <ScheduleIcon fontSize="small" className='text-blue-700' />
+                        Caregivers can set availability
+                    </label>
+                    <Switch
+                        checked={settings.caregiversSetAvailability}
+                        onChange={() => handleToggle('caregiversSetAvailability')}
+                        color="primary"
+                    />
+                </div>
+
+                {/* Block Scheduling */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <EventBusyIcon fontSize="small" className='text-blue-700' />
+                        Block scheduling on:
+                    </label>
+
+                    <div className="flex flex-col gap-4">
+
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Weekdays</span>
+                            <Switch
+                                checked={settings.blockWeekdays}
+                                onChange={() => handleToggle('blockWeekdays')}
+                                color="primary"
+                            />
+                        </div>
+
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Weekends</span>
+                            <Switch
+                                checked={settings.blockWeekends}
+                                onChange={() => handleToggle('blockWeekends')}
+                                color="primary"
+                            />
+                        </div>
+
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Holidays</span>
+                            <Switch
+                                checked={settings.blockHolidays}
+                                onChange={() => handleToggle('blockHolidays')}
+                                color="primary"
+                            />
+                        </div>
+
+                    </div>
+                </div>
+
             </div>
         </div>
     );

@@ -44,9 +44,11 @@ const defaultColors = {
   missed: '#a142f4',            
 };
 
-const generateWeekDates = (weekOffset) => {
+const generateWeekDates = (weekOffset, startOnMonday) => {
   const today = new Date();
-  const weekStart = startOfWeek(addWeeks(today, weekOffset), { weekStartsOn: 1 });
+  const weekStart = startOfWeek(addWeeks(today, weekOffset), {
+    weekStartsOn: startOnMonday ? 1 : 0, // 1 = Monday, 0 = Sunday
+  });
   return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 };
 
@@ -255,10 +257,32 @@ const allFilters = [
 
 
 const SchedulingCalender = () => {
+
+  const[reload,setReload] = useState(false);
+  // load defaukt settings from localStorage
+  const [defaultSettings, setDefaultSettings] = useState(() => {
+    const saved = localStorage.getItem('calendar_settings');
+    return saved ? JSON.parse(saved) : {
+        startOnMonday: true,
+        use24Hour: true,
+        autoRefreshInterval: '',
+        enableDrag: true,
+        showButtons: true,
+        showLegends: true,
+        enableWeekNav: true,
+    };
+  });
+  useEffect(() => {
+    const saved = localStorage.getItem('calendar_settings');
+    if (saved) {
+      setDefaultSettings(JSON.parse(saved));
+    }
+  }, [reload]);
+
   //customeThemes
   const [colors,setColors] = useState(defaultColors);
   const [weekOffset, setWeekOffset] = useState(0);
-  const weekDates = generateWeekDates(weekOffset);
+  const weekDates = generateWeekDates(weekOffset,defaultSettings.startOnMonday);
   const [visits, setVisits] = useState(initialVisits);
   const caregivers = [...new Set(visits.map(v => v.caregiver).filter(Boolean))];
   const clients = [...new Set(visits.map(v => v.client).filter(Boolean))];
@@ -335,7 +359,6 @@ const SchedulingCalender = () => {
     setFilterData(allFilters);
   };  
   const[showSettings,setShowSettings] = useState(false);
-  const[reload,setReload] = useState(false);
 
   useEffect(() => {
     const themes = JSON.parse(localStorage.getItem('customTheme'));
@@ -397,6 +420,8 @@ const SchedulingCalender = () => {
     setHideAllChecked(false);
     setIncludeRemoved(false);
   };  
+
+
   return (
     <DndProvider backend={HTML5Backend}>
       <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
@@ -404,7 +429,7 @@ const SchedulingCalender = () => {
 
         <div className='w-full flex flex-row justify-between mb-3 items-center'>
           {/**left hand side */}
-          <div className='flex flex-row gap-2 items-center '>
+          <div className='flex flex-row gap-2 items-center pt-2 '>
             <span className='text-[14px] text-gray-700 font-bold'>Real Time View</span>
             <div className='py-[1px] px-2 cursor-pointer flex flex-row text-blue-700 items-center gap-1 rounded-full bg-[#240CFF2D] '>
               <WifiTetheringIcon fontSize='small' className='p-[2px]' />
@@ -415,19 +440,28 @@ const SchedulingCalender = () => {
 
           {/**Calender week navigations */}
           <div className="flex flex-row gap-2 pt-1 items-center">
-            <div className="p-1 px-2 flex items-center justify-center cursor-pointer bg-gray-100 text-gray-700 rounded  border border-gray-400" onClick={() => setWeekOffset((prev) => prev - 1)}>
+            <div className={`${defaultSettings.enableWeekNav ? 'cursor-pointer': 'cursor-not-allowed'} p-1 px-2 flex items-center justify-center bg-gray-100 text-gray-700 rounded  border border-gray-400`} onClick={() => {
+                if (defaultSettings.enableWeekNav) {
+                  setWeekOffset((prev) => prev - 1)
+                }
+              }}>
               <ArrowBackIosIcon fontSize='small' className='p-[2px]'/>
             </div>
             <span className="text-[12px] font-normal text-gray-700">{format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}</span>
-            <div className="p-1 px-2 flex items-center justify-center cursor-pointer bg-gray-100 text-gray-700 rounded border border-gray-400" onClick={() => setWeekOffset((prev) => prev + 1)}>
+            <div className={`${defaultSettings.enableWeekNav ? 'cursor-pointer': 'cursor-not-allowed'} p-1 px-2 flex items-center justify-center  bg-gray-100 text-gray-700 rounded border border-gray-400`} onClick={() => {
+                if (defaultSettings.enableWeekNav) {
+                  setWeekOffset((prev) => prev + 1)
+                }
+              }}>
               <ArrowForwardIosIcon fontSize='small' className='p-[2px]'/>
             </div>
           </div>
+
         </div>
 
         <div className='w-full flex flex-row justify-between mb-3'>
           {/** Filters and btns */}
-          <div className='w-[70%] flex flex-col gap-3'>
+          <div className={`${defaultSettings.showLegends ? 'w-[70%]': 'w-full'}  flex flex-col gap-3`}>
             <div className='w-full flex flex-row gap-3 flex-wrap'>
               {activeFilters.map((item, index) => (
                 <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits} initialVisits={initialVisits}/>
@@ -447,7 +481,7 @@ const SchedulingCalender = () => {
               </div>
             </div>
 
-            <div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
+            {defaultSettings.showButtons &&<div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
               {btnData.map((btn, index) => (
                 btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                   {btn.icon && btn.icon}
@@ -458,10 +492,11 @@ const SchedulingCalender = () => {
                   {btn.name}
                 </button>
               ))}
-            </div>
+            </div>}
+
           </div>
           {/**Key labels */}
-          <div className='w-auto flex flex-col justify-end gap-1'>
+          {defaultSettings.showLegends &&<div className='w-auto flex flex-col justify-end gap-1'>
             <div className='flex flex-row gap-4'>
               <span className='text-gray-700 font-bold text-[12px]'>Legend</span>
               <div className='flex flex-row items-center gap-1'>
@@ -516,7 +551,7 @@ const SchedulingCalender = () => {
               );
             })}
             </div>
-          </div>
+          </div>}
         </div>
 
         <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
@@ -644,6 +679,7 @@ const SchedulingCalender = () => {
                   activeFilter={activeFilters}
                   colors={colors}
                   defaultColors={defaultColors}
+                  defaultSettings={defaultSettings}
                 />
                 );
               })}

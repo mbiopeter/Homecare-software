@@ -15,7 +15,7 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 
 const ITEM_TYPE = 'VISIT';
 
-export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors }) => {
+export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
 
   const statusConfig = {
     Unassigned: {
@@ -83,122 +83,141 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     doc.save(`Visit_${visit.visitCode || visit.time}.pdf`);
   };
 
+  const convertTimeRangeTo24Hour = (rangeStr) => {
+    const parts = rangeStr.split('–').map(part => part.trim());
+    if (parts.length !== 2) return rangeStr; // Fallback for malformed input
+  
+    const [start, end] = parts;
+    return `${to24Hour(start)} – ${to24Hour(end)}`;
+  };
+  
+  const to24Hour = (time12h) => {
+    const [time, modifier] = time12h.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+  
+    if (modifier === 'PM' && hours !== 12) hours += 12;
+    if (modifier === 'AM' && hours === 12) hours = 0;
+  
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  };
+
   return (
-<div
-  ref={dragRef}
-  onMouseEnter={() => setHovered(true)}
-  onMouseLeave={() => {
-    setHovered(false);
-    setConfirm(false);
-  }}
-  className={`relative rounded-[2px] text-xs cursor-move transition-opacity ${cfg.className}`}
-  style={{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, }}>
+    <div
+      ref={defaultSettings.enableDrag? dragRef: null}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setConfirm(false);
+      }}
+      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
+      style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
+      {...cfg.style,  color: colors.textColor}}>
 
-    {/* Top Millage Section */}
-    {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
-      <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
-        <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-        {visit.usedMillage} / {visit.totalMillage} ml
-      </div>
-    )}
+        {/* Top Millage Section */}
+        {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
+          <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
+            <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
+            {visit.usedMillage} / {visit.totalMillage} ml
+          </div>
+        )}
 
-    {/* Main Info Section */}
-    <div className="px-2 py-1 space-y-[2px]">
-      <div className="text-[9px] font-semibold">
-        {visit.time} ({visit.visitDuration})
-      </div>
-
-      {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
-        <div className="text-[11px]">Care Type: {visit.careType}</div>
-      )}
-
-      {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
-        <div className="text-[11px] font-medium">
-          {visit.client}
-        </div>
-      )}
-
-      {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
-        <div className="text-[11px] font-medium">
-          {visit.caregiver}
-        </div>
-      )}
-
-      {/* Full Client Details */}
-      {calenderType === "Caregivers" && (
-        <>
-          {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
-          {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
-          {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
-        </>
-      )}
-
-      {/* Full Caregiver Details */}
-      {calenderType === "Clients" && (
-        <>
-          {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
-          {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
-          {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
-        </>
-      )}
-    </div>
-
-    {/* Bottom Millage */}
-    {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
-      <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
-        <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-        {visit.usedMillage}
-      </div>
-    )}
-
-    {/* Hover Actions */}
-    {hovered && (
-      <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
-        <div onClick={() => setHovered(false)} className="cursor-pointer">
-          <CloseOutlinedIcon className="p-[6px] text-gray-500" />
-        </div>
-
-        <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-          <EditIcon className="p-[5px] text-gray-500" />
-        </div>
-
-        <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-          <DownloadIcon className="p-1 text-green-500" />
-        </div>
-
-        <div className="relative">
-          <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-            <DeleteIcon className="p-1 text-red-400" />
+        {/* Main Info Section */}
+        <div className="px-2 py-1 space-y-[2px]">
+          <div className="text-[9px] font-semibold">
+            {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
           </div>
 
-          {/* Confirmation */}
-          {confirm && (
-            <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
-              <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
-              <div className="flex justify-between">
-                <button
-                  onClick={accept}
-                  className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
-                >
-                  Confirm
-                </button>
-                <button
-                  onClick={reject}
-                  className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
-                >
-                  Cancel
-                </button>
-              </div>
+          {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
+            <div className="text-[11px]">Care Type: {visit.careType}</div>
+          )}
+
+          {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
+            <div className="text-[11px] font-medium">
+              {visit.client}
             </div>
           )}
+
+          {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
+            <div className="text-[11px] font-medium">
+              {visit.caregiver}
+            </div>
+          )}
+
+          {/* Full Client Details */}
+          {calenderType === "Caregivers" && (
+            <>
+              {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
+              {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
+              {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
+            </>
+          )}
+
+          {/* Full Caregiver Details */}
+          {calenderType === "Clients" && (
+            <>
+              {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
+              {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
+              {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
+            </>
+          )}
         </div>
-      </div>
-    )}
-</div>
+
+        {/* Bottom Millage */}
+        {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
+          <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
+            <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
+            {visit.usedMillage}
+          </div>
+        )}
+
+        {/* Hover Actions */}
+        {hovered && (
+          <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
+            <div onClick={() => setHovered(false)} className="cursor-pointer">
+              <CloseOutlinedIcon className="p-[6px] text-gray-500" />
+            </div>
+
+            <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+              <EditIcon className="p-[5px] text-gray-500" />
+            </div>
+
+            <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+              <DownloadIcon className="p-1 text-green-500" />
+            </div>
+
+            <div className="relative">
+              <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                <DeleteIcon className="p-1 text-red-400" />
+              </div>
+
+              {/* Confirmation */}
+              {confirm && (
+                <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
+                  <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
+                  <div className="flex justify-between">
+                    <button
+                      onClick={accept}
+                      className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      onClick={reject}
+                      className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+    </div>
   );
 };
 
-export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropVisit,calenderType, handleModifyCell, activeFilter,colors,defaultColors }) => {
+export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropVisit,calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
   const [, dropRef] = useDrop({
     accept: ITEM_TYPE,
     drop: (item) => {
@@ -218,7 +237,7 @@ export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropV
   return (
     <div ref={dropRef} className="min-h-[60px] border-l pb-5 min-w-40 p-1 flex flex-col gap-1" style={{ borderLeftColor: colors.tableBorder,}}>
       {cellVisits.map((visit) => (
-        <VisitCard key={visit.id} visit={visit} setVisits={setVisits} calenderType={calenderType} handleModifyCell={handleModifyCell}  activeFilter={activeFilter} colors={colors} defaultColors={defaultColors}/>
+        <VisitCard key={visit.id} visit={visit} setVisits={setVisits} calenderType={calenderType} handleModifyCell={handleModifyCell}  activeFilter={activeFilter} colors={colors} defaultColors={defaultColors}  defaultSettings={defaultSettings}/>
       ))}
     </div>
   );
