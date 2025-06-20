@@ -233,6 +233,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 };
 
 const DefaultView = ({reload,setReload}) => {
+    const [reset, setReset] = useState(false);
     const [settings, setSettings] = useState(() => {
         const saved = localStorage.getItem('calendar_settings');
         return saved ? JSON.parse(saved) : {
@@ -250,6 +251,20 @@ const DefaultView = ({reload,setReload}) => {
     useEffect(() => {
         localStorage.setItem('calendar_settings', JSON.stringify(settings));
     }, [settings]);
+
+    useEffect(() => {
+        if(reset){
+            setSettings( {
+                startOnMonday: true,
+                use24Hour: false,
+                autoRefreshInterval: '',
+                enableDrag: false,
+                showButtons: true,
+                showLegends: true,
+                enableWeekNav: true,
+            })
+        }
+    },[reset])
 
     const handleToggle = (key) => {
         setSettings(prev => ({
@@ -273,6 +288,18 @@ const DefaultView = ({reload,setReload}) => {
             </div>
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+                {/* Default settings */}
+                <div className="flex justify-between items-center w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <CalendarViewDayIcon fontSize="small" className='text-blue-700' />
+                        Reset to Default
+                    </label>
+                    <Switch
+                    checked={settings.startOnMonday}
+                    onChange={() => setReset(true)}
+                    color="primary"/>
+                </div>
+
                 {/* Start of Week */}
                 <div className="flex justify-between items-center w-full">
                     <label className="flex items-center gap-2 text-sm font-medium">
