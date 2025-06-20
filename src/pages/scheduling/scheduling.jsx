@@ -264,9 +264,9 @@ const SchedulingCalender = () => {
     const saved = localStorage.getItem('calendar_settings');
     return saved ? JSON.parse(saved) : {
         startOnMonday: true,
-        use24Hour: true,
+        use24Hour: false,
         autoRefreshInterval: '',
-        enableDrag: true,
+        enableDrag: false,
         showButtons: true,
         showLegends: true,
         enableWeekNav: true,
