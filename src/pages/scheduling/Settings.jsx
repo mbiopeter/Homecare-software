@@ -240,7 +240,7 @@ const DefaultView = ({reload,setReload}) => {
         return saved ? JSON.parse(saved) : {
             startOnMonday: true,
             use24Hour: false,
-            autoRefreshInterval: '',
+            autoRefreshInterval: 5,
             enableDrag: false,
             showButtons: true,
             showLegends: true,
@@ -258,7 +258,7 @@ const DefaultView = ({reload,setReload}) => {
             setSettings( {
                 startOnMonday: true,
                 use24Hour: false,
-                autoRefreshInterval: '',
+                autoRefreshInterval: 5,
                 enableDrag: false,
                 showButtons: true,
                 showLegends: true,
