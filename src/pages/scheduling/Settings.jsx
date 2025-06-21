@@ -27,6 +27,9 @@ import BlockIcon from '@mui/icons-material/Block';
 import ScheduleIcon from '@mui/icons-material/Schedule'; 
 import EventBusyIcon from '@mui/icons-material/EventBusy';
 import SettingsIcon from '@mui/icons-material/Settings';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import CloseIcon from '@mui/icons-material/Close';
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
@@ -52,6 +55,7 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             activeTab === 'Themes' ? <Themes setReload={setReload} reload={reload} defaultColors={defaultColors} setShowSettings={setShowSettings}/>:
             activeTab === 'Calendar & Defaults' ? <DefaultView reload={reload} setReload={setReload}/>:
             activeTab === 'Working Hours & Availability' ? <Shift reload={reload} setReload={setReload}/>:
+            activeTab === 'Shift Templates' ? <Templates />:
             null 
         )
     }
@@ -515,6 +519,222 @@ const Shift = ({ reload, setReload }) => {
                     </div>
                 </div>
 
+            </div>
+        </div>
+    );
+};
+
+const Templates = () => {
+    const getRandomColor = () => {
+        const rgbaColors = [
+            'rgba(252, 211, 77, 0.5)',  // Amber
+            'rgba(251, 191, 36, 0.5)',  // Orange
+            'rgba(96, 165, 250, 0.5)',  // Blue
+            'rgba(129, 140, 248, 0.5)', // Indigo
+            'rgba(248, 113, 113, 0.5)', // Red
+            'rgba(110, 231, 183, 0.5)', // Teal
+            'rgba(244, 114, 182, 0.5)'  // Pink
+        ];
+        return rgbaColors[Math.floor(Math.random() * rgbaColors.length)];
+    };
+
+
+    const COLORS = ['Blue', 'Green', 'Red', 'Orange', 'Purple'];
+    const [shiftTemplates, setShiftTemplates] = useState([
+        { code: 'DAY', label: 'Day Shift', duration: 8, color: 'Blue' },
+        { code: 'EVE', label: 'Evening Shift', duration: 6, color: 'Green' },
+        { code: 'NOC', label: 'Night Shift', duration: 10, color: 'Red' },
+    ]);
+
+    const [newTemplate, setNewTemplate] = useState({
+        code: '',
+        label: '',
+        duration: '',
+        color: 'Blue'
+    });
+
+    const [defaultDuration, setDefaultDuration] = useState('');
+    const [minGap, setMinGap] = useState('');
+    const [visitTypes, setVisitTypes] = useState([
+        { label: 'Regular', color: getRandomColor() },
+        { label: 'Assessment', color: getRandomColor() },
+        { label: 'Emergency', color: getRandomColor() },
+        { label: 'Follow-up', color: getRandomColor() }
+    ]);
+    const [newVisitType, setNewVisitType] = useState('');
+    const [allowNewVisitTypes, setAllowNewVisitTypes] = useState(true);
+
+
+    const handleRemove = (index) => {
+        const updated = [...shiftTemplates];
+        updated.splice(index, 1);
+        setShiftTemplates(updated);
+    };
+
+    const handleAddTemplate = () => {
+        if (!newTemplate.code || !newTemplate.label || !newTemplate.duration) return;
+        setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
+        setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });
+    };
+
+    const handleAddVisitType = () => {
+        if (!newVisitType.trim()) return;
+        setVisitTypes([...visitTypes, { label: newVisitType.trim(), color: getRandomColor() }]);
+        setNewVisitType('');
+    };
+
+    const handleRemoveVisitType = (index) => {
+        const updated = [...visitTypes];
+        updated.splice(index, 1);
+        setVisitTypes(updated);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Manage Shift Templates</h6>
+            </div>
+
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
+
+                {/* Shift Template Form */}
+                <div className="overflow-x-auto">
+                    <table className="min-w-full shadow rounded-sm text-sm border border-gray-200">
+                        <thead className="bg-gray-100 text-left">
+                            <tr>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Code</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Label</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Duration</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Color</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {shiftTemplates.map((template, index) => (
+                                <tr key={index} className="hover:bg-gray-50">
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.code}</td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.label}</td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.duration} hrs</td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
+                                        <span className={`inline-block w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: template.color.toLowerCase() }}></span>
+                                        {template.color}
+                                    </td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
+                                        <DeleteIcon
+                                            fontSize="small"
+                                            onClick={() => handleRemove(index)}
+                                            className="text-red-600 cursor-pointer hover:text-red-800"/>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Add New Template */}
+                <div className="border-t border-t-gray-200 pt-3 ">
+                    <label className="text-sm text-gray-700 font-medium mb-2 block">
+                        Add New Template
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2 items-center">
+                        <input
+                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                            placeholder="Code"
+                            value={newTemplate.code}
+                            onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
+                        <input
+                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                            placeholder="Label"
+                            value={newTemplate.label}
+                            onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
+                        <input
+                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                            type="number"
+                            placeholder="Duration"
+                            value={newTemplate.duration}
+                            onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
+                        <div>    
+                            <select
+                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded w-[79%] text-sm"
+                                value={newTemplate.color}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
+                                {COLORS.map(color => (
+                                    <option key={color} value={color}>{color}</option>
+                                ))}
+                            </select>
+                            <AddBoxIcon
+                                fontSize='large'
+                                onClick={handleAddTemplate}
+                                className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Shift Settings and Visit Types */}
+                <div className="border-t border-t-gray-200 pt-3">
+                    <label className="text-sm text-gray-700 font-medium mb-2 block">
+                        Shift Settings & Visit Types
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2 mb-4">
+                        <input
+                            type="number"
+                            placeholder="Default Duration (hrs)"
+                            value={defaultDuration}
+                            onChange={(e) => setDefaultDuration(e.target.value)}
+                            className="border border-gray-300 p-2 outline-blue-700 text-gray-700 rounded text-sm"/>
+                        <input
+                            type="number"
+                            placeholder="Minimum Gap Between Visits (hrs)"
+                            value={minGap}
+                            onChange={(e) => setMinGap(e.target.value)}
+                            className="border border-gray-300 p-2 outline-blue-700 text-gray-700 rounded  text-sm"/>
+                    </div>
+
+                    <div className="mb-2">
+                        <div className="flex gap-2 flex-wrap">
+                            {visitTypes.map((type, i) => (
+                                <div
+                                    key={i}
+                                    className="group flex items-center px-2 py-1 text-xs rounded-full border border-gray-300 relative hover:brightness-110 transition"
+                                    style={{
+                                        backgroundColor: type.color,
+                                        color: '#1F2937' 
+                                    }}>
+                                    <span>{type.label}</span>
+                                    <CloseIcon
+                                        fontSize="small"
+                                        onClick={() => handleRemoveVisitType(i)}
+                                        className="ml-1 p-[3px] text-gray-700 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-red-500 transition-opacity duration-200"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <label className="flex items-center py-2 gap-2 mb-2 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={allowNewVisitTypes}
+                            onChange={() => setAllowNewVisitTypes(!allowNewVisitTypes)}/>
+                        Allow admin to create new visit types
+                    </label>
+
+                    {allowNewVisitTypes && (
+                        <div className="flex flex-row gap-2 items-center">
+                            <input
+                                className="border border-gray-300 w-[95%] outline-blue-700 p-2 rounded text-sm "
+                                placeholder="e.g., Telehealth"
+                                value={newVisitType}
+                                onChange={(e) => setNewVisitType(e.target.value)}/>
+                            <AddBoxIcon
+                                fontSize='large'
+                                onClick={handleAddVisitType}
+                                className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

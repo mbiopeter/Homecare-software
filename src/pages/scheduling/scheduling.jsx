@@ -53,15 +53,16 @@ const generateWeekDates = (weekOffset, startOnMonday) => {
 };
 
 const initialVisits = [
+  // Monday - 1 visit
   {
     id: 1,
-    visitCode: 'PC001',
-    date: '2025-06-16', // Monday
-    time: '8:00 AM – 10:00 AM',
+    visitCode: 'PC001-DAY',
+    date: '2025-06-16',
+    time: '8:00 AM – 4:00 PM',
     type: 'Verified',
     totalMillage: '15.0',
     usedMillage: '12.5',
-    visitDuration: '2h',
+    visitDuration: '8h',
     caregiver: 'Zone 1',
     client: 'Wilson Martin',
     careType: 'Personal Care',
@@ -71,16 +72,19 @@ const initialVisits = [
     caregiverAdmin: 'CRA 001',
     caregiverRegion: 'Zone 1',
     caregiverClass: 'Class Z',
+    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
+
+  // Tuesday - 1 visit
   {
-    id: 2,
-    visitCode: 'PC002',
-    date: '2025-06-17', // Tuesday
-    time: '10:00 AM – 11:30 AM',
+    id: 5,
+    visitCode: 'PC002-EVE',
+    date: '2025-06-17',
+    time: '4:30 PM – 10:30 PM',
     type: 'Scheduled',
     totalMillage: '9.6',
     usedMillage: '8.0',
-    visitDuration: '1h 30m',
+    visitDuration: '6h',
     caregiver: 'Adams, Douglas',
     client: 'Cornelius Abbott',
     careType: 'Companionship',
@@ -90,14 +94,19 @@ const initialVisits = [
     caregiverAdmin: 'CRA 002',
     caregiverRegion: 'Region D',
     caregiverClass: 'Class D',
+    shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
   },
+
+  // Wednesday - 2 visits
   {
-    id: 3,
-    visitCode: 'PC003',
-    date: '2025-06-18', // Wednesday
-    time: '1:00 PM – 2:00 PM',
+    id: 8,
+    visitCode: 'PC003-EVE',
+    date: '2025-06-18',
+    time: '4:30 PM – 10:30 PM',
     type: 'Unassigned',
-    visitDuration: '1h',
+    totalMillage: '',
+    usedMillage: '',
+    visitDuration: '6h',
     caregiver: 'Adams, Walldy',
     client: 'UNASSIGNED',
     careType: 'Personal Care',
@@ -107,11 +116,12 @@ const initialVisits = [
     caregiverAdmin: 'CRA 003',
     caregiverRegion: 'Region W',
     caregiverClass: 'Class W',
+    shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
   },
   {
-    id: 4,
+    id: 10,
     visitCode: 'PC004',
-    date: '2025-06-18', // Wednesday
+    date: '2025-06-18',
     time: '2:30 PM – 4:00 PM',
     type: 'Completed',
     totalMillage: '12.24',
@@ -125,17 +135,19 @@ const initialVisits = [
     clientClass: 'Class C',
     caregiverAdmin: 'CRA 004',
     caregiverRegion: 'Region G',
-    caregiverClass: 'Class G',
+    caregiverClass: 'Class G'
   },
+
+  // Thursday - 1 visit
   {
-    id: 5,
-    visitCode: 'PC005',
-    date: '2025-06-19', // Thursday
-    time: '4:00 PM – 5:30 PM',
+    id: 11,
+    visitCode: 'PC005-DAY',
+    date: '2025-06-19',
+    time: '8:00 AM – 4:00 PM',
     type: 'Standalone',
     totalMillage: '8.88',
     usedMillage: '7.4',
-    visitDuration: '1h 30m',
+    visitDuration: '8h',
     caregiver: 'Allimont, Jeremy',
     client: 'Olivia Miles',
     careType: 'Domestic Assistance',
@@ -145,16 +157,19 @@ const initialVisits = [
     caregiverAdmin: 'CRA 005',
     caregiverRegion: 'Region J',
     caregiverClass: 'Class J',
+    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
+
+  // Friday - 2 visits
   {
-    id: 6,
-    visitCode: 'PC006',
-    date: '2025-06-20', // Friday
-    time: '9:00 AM – 10:30 AM',
+    id: 16,
+    visitCode: 'PC006-NOC',
+    date: '2025-06-20',
+    time: '11:00 PM – 7:00 AM',
     type: 'Inprogress',
     totalMillage: '6.72',
     usedMillage: '5.6',
-    visitDuration: '1h 30m',
+    visitDuration: '8h',
     caregiver: 'Adams, Douglas',
     client: 'Samuel Green',
     careType: 'Personal Care',
@@ -164,11 +179,12 @@ const initialVisits = [
     caregiverAdmin: 'CRA 002',
     caregiverRegion: 'Region D',
     caregiverClass: 'Class D',
+    shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
   },
   {
-    id: 7,
+    id: 17,
     visitCode: 'PC007',
-    date: '2025-06-20', // Friday
+    date: '2025-06-20',
     time: '11:00 AM – 12:00 PM',
     type: 'Missed',
     totalMillage: '8.16',
@@ -182,17 +198,19 @@ const initialVisits = [
     clientClass: 'Class F',
     caregiverAdmin: 'CRA 001',
     caregiverRegion: 'Zone 1',
-    caregiverClass: 'Class Z',
+    caregiverClass: 'Class Z'
   },
+
+  // Saturday - 1 visit
   {
-    id: 8,
-    visitCode: 'PC008',
-    date: '2025-06-21', // Saturday
-    time: '3:00 PM – 4:00 PM',
+    id: 18,
+    visitCode: 'PC008-DAY',
+    date: '2025-06-21',
+    time: '8:00 AM – 4:00 PM',
     type: 'Verified',
     totalMillage: '11.16',
     usedMillage: '9.3',
-    visitDuration: '1h',
+    visitDuration: '8h',
     caregiver: 'Adams, Walldy',
     client: 'Tina Alvarez',
     careType: 'Companionship',
@@ -202,35 +220,19 @@ const initialVisits = [
     caregiverAdmin: 'CRA 003',
     caregiverRegion: 'Region W',
     caregiverClass: 'Class W',
+    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
+
+  // Sunday - 1 visit
   {
-    id: 9,
-    visitCode: 'PC009',
-    date: '2025-06-21', // Saturday
-    time: '5:00 PM – 6:00 PM',
-    type: 'Scheduled',
-    totalMillage: '13.32',
-    usedMillage: '11.1',
-    visitDuration: '1h',
-    caregiver: 'Alao, Gabriel',
-    client: 'Mario Salazar',
-    careType: 'Medication Support',
-    clientAdmin: 'CA008',
-    clientRegion: 'Region 8',
-    clientClass: 'Class H',
-    caregiverAdmin: 'CRA 004',
-    caregiverRegion: 'Region G',
-    caregiverClass: 'Class G',
-  },
-  {
-    id: 10,
-    visitCode: 'PC010',
-    date: '2025-06-22', // Sunday
-    time: '6:00 PM – 7:00 PM',
+    id: 24,
+    visitCode: 'PC010-NOC',
+    date: '2025-06-22',
+    time: '11:00 PM – 7:00 AM',
     type: 'Inprogress',
     totalMillage: '5.88',
     usedMillage: '4.9',
-    visitDuration: '1h',
+    visitDuration: '8h',
     caregiver: 'Allimont, Jeremy',
     client: 'Jennifer Hope',
     careType: 'Domestic Assistance',
@@ -240,9 +242,9 @@ const initialVisits = [
     caregiverAdmin: 'CRA 005',
     caregiverRegion: 'Region J',
     caregiverClass: 'Class J',
+    shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
   }
 ];
-
 const allFilters = [
   {title: 'Status', desc: 'All'},
   { title: 'Clients Admin', desc: 'All' },

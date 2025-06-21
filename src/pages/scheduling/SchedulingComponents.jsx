@@ -101,6 +101,16 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
 
+  const colorMap = {
+    red: 'border-red-500',
+    blue: 'border-blue-500',
+    green: 'border-green-500',
+    // Add all expected colors
+  };
+  
+  const borderColor = colorMap[visit.shiftType?.color?.toLowerCase()] || null;
+  
+
   return (
     <div
       ref={defaultSettings.enableDrag? dragRef: null}
@@ -109,7 +119,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         setHovered(false);
         setConfirm(false);
       }}
-      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
+      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} border-2 ${borderColor} relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
       style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
       {...cfg.style,  color: colors.textColor}}>
 
@@ -133,7 +143,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
           {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
             <div className="text-[11px] font-medium">
-              {visit.client}
+              {visit.client}: {visit.shiftType?.code}
             </div>
           )}
 
