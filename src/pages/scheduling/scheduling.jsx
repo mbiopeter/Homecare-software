@@ -53,7 +53,6 @@ const generateWeekDates = (weekOffset, startOnMonday) => {
 };
 
 const initialVisits = [
-  // Monday - 1 visit
   {
     id: 1,
     visitCode: 'PC001-DAY',
@@ -74,10 +73,8 @@ const initialVisits = [
     caregiverClass: 'Class Z',
     shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
-
-  // Tuesday - 1 visit
   {
-    id: 5,
+    id: 2,
     visitCode: 'PC002-EVE',
     date: '2025-06-17',
     time: '4:30 PM – 10:30 PM',
@@ -96,10 +93,8 @@ const initialVisits = [
     caregiverClass: 'Class D',
     shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
   },
-
-  // Wednesday - 2 visits
   {
-    id: 8,
+    id: 3,
     visitCode: 'PC003-EVE',
     date: '2025-06-18',
     time: '4:30 PM – 10:30 PM',
@@ -107,8 +102,8 @@ const initialVisits = [
     totalMillage: '',
     usedMillage: '',
     visitDuration: '6h',
-    caregiver: 'Adams, Walldy',
-    client: 'UNASSIGNED',
+    caregiver: 'UNASSIGNED',
+    client: 'Adams, Walldy',
     careType: 'Personal Care',
     clientAdmin: 'CA000',
     clientRegion: 'Region X',
@@ -119,7 +114,7 @@ const initialVisits = [
     shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
   },
   {
-    id: 10,
+    id: 4,
     visitCode: 'PC004',
     date: '2025-06-18',
     time: '2:30 PM – 4:00 PM',
@@ -127,7 +122,7 @@ const initialVisits = [
     totalMillage: '12.24',
     usedMillage: '10.2',
     visitDuration: '1h 30m',
-    caregiver: 'Alao, Gabriel',
+    caregiver: 'Alao Gabriel',
     client: 'Jeremy Carter',
     careType: 'Medication Support',
     clientAdmin: 'CA003',
@@ -135,12 +130,11 @@ const initialVisits = [
     clientClass: 'Class C',
     caregiverAdmin: 'CRA 004',
     caregiverRegion: 'Region G',
-    caregiverClass: 'Class G'
+    caregiverClass: 'Class G',
+    shiftType: { gap: '30min', color: 'Gray', code: 'NOC' }
   },
-
-  // Thursday - 1 visit
   {
-    id: 11,
+    id: 5,
     visitCode: 'PC005-DAY',
     date: '2025-06-19',
     time: '8:00 AM – 4:00 PM',
@@ -159,10 +153,8 @@ const initialVisits = [
     caregiverClass: 'Class J',
     shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
-
-  // Friday - 2 visits
   {
-    id: 16,
+    id: 6,
     visitCode: 'PC006-NOC',
     date: '2025-06-20',
     time: '11:00 PM – 7:00 AM',
@@ -182,7 +174,7 @@ const initialVisits = [
     shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
   },
   {
-    id: 17,
+    id: 7,
     visitCode: 'PC007',
     date: '2025-06-20',
     time: '11:00 AM – 12:00 PM',
@@ -198,12 +190,11 @@ const initialVisits = [
     clientClass: 'Class F',
     caregiverAdmin: 'CRA 001',
     caregiverRegion: 'Zone 1',
-    caregiverClass: 'Class Z'
+    caregiverClass: 'Class Z',
+    shiftType: { gap: '30min', color: 'Gray', code: 'EVE' }
   },
-
-  // Saturday - 1 visit
   {
-    id: 18,
+    id: 8,
     visitCode: 'PC008-DAY',
     date: '2025-06-21',
     time: '8:00 AM – 4:00 PM',
@@ -222,10 +213,8 @@ const initialVisits = [
     caregiverClass: 'Class W',
     shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
   },
-
-  // Sunday - 1 visit
   {
-    id: 24,
+    id: 9,
     visitCode: 'PC010-NOC',
     date: '2025-06-22',
     time: '11:00 PM – 7:00 AM',
@@ -245,6 +234,7 @@ const initialVisits = [
     shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
   }
 ];
+
 const allFilters = [
   {title: 'Status', desc: 'All'},
   { title: 'Clients Admin', desc: 'All' },
@@ -286,8 +276,17 @@ const SchedulingCalender = () => {
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset,defaultSettings.startOnMonday);
   const [visits, setVisits] = useState(initialVisits);
-  const caregivers = [...new Set(visits.map(v => v.caregiver).filter(Boolean))];
-  const clients = [...new Set(visits.map(v => v.client).filter(Boolean))];
+  const caregivers = [...new Set(
+    visits
+      .map(v => v.caregiver)
+      .filter(c => c && c !== 'UNASSIGNED')
+  )];
+  
+  const clients = [...new Set(
+    visits
+      .map(v => v.client)
+      .filter(Boolean)
+  )];
   const [calenderType, setCalenderType] = useState('Caregivers');
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
   const [filterData, setFilterData] = useState(allFilters);  
@@ -423,6 +422,7 @@ const SchedulingCalender = () => {
     setIncludeRemoved(false);
   };  
 
+  const shifts = ['DAY', 'EVE', 'NOC']; 
 
   return (
     <DndProvider backend={HTML5Backend}>
@@ -557,9 +557,9 @@ const SchedulingCalender = () => {
         </div>
 
         <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
-          <div className='sticky top-0 z-2'>
+          <div className='sticky top-0 z-2  border-l' style={{borderLeftColor: colors.tableBorder,}}>
             {/* Calendar Heading 1 */}
-            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
               style={{
                 backgroundColor: colors.tableHeader,
                 borderRightColor: colors.tableBorder,
@@ -580,7 +580,7 @@ const SchedulingCalender = () => {
               ))}
             </div>
             {/** Calender Heading 2 */}
-            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
               style={{
                 backgroundColor: colors.tableHeader,
                 borderRightColor: colors.tableBorder,
@@ -617,7 +617,7 @@ const SchedulingCalender = () => {
               ))}
             </div>
 
-            <div className="grid grid-cols-8 gap-2 font-normal border-r border-l border-t text-[12px]"
+            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
               style={{
                 backgroundColor: colors.tableHeader,
                 borderRightColor: colors.tableBorder,
@@ -655,36 +655,63 @@ const SchedulingCalender = () => {
             </div>
           </div>
 
+
           {/* Caregiver Rows */}
           {displayDataType.map((entity, index) => (
-            <div key={index} className={`grid grid-cols-8 gap-2   border-t border-l text-[12px] border-r ${index === displayDataType.length - 1 && 'border-b'}`} style={{
-              borderLeftColor: colors.tableBorder,
-              borderRightColor: colors.tableBorder,
-              borderTopColor: colors.tableBorder,
-              borderBottomColor: colors.tableBorder,
-              backgroundColor:colors.tableBg
-            }}>
-              <div className="font-normal p-2 w-40" style={{ backgroundColor: colors.tableHeader}}>{entity}</div>
-              {weekDates.map((day) => {
-                const dateStr = format(day, 'yyyy-MM-dd');
-                return (
-                  <DateCell
-                  key={dateStr + entity}
-                  caregiver={calenderType === 'Caregivers' ? entity : undefined}
-                  client={calenderType === 'Clients' ? entity : undefined}
-                  dateStr={dateStr}
-                  visits={visits}
-                  setVisits={setVisits}
-                  onDropVisit={handleDropVisit}
-                  calenderType={calenderType}
-                  handleModifyCell={handleModifyCell}
-                  activeFilter={activeFilters}
-                  colors={colors}
-                  defaultColors={defaultColors}
-                  defaultSettings={defaultSettings}
-                />
-                );
-              })}
+            <div
+              key={entity}
+              className="grid w-full border-t  border-l border-r"
+              style={{ gridTemplateColumns: '107px repeat(7, 1fr)', backgroundColor:colors.tableBg,borderColor:colors.tableBorder, }}>
+              {/* LEFT: ENTITY NAME */}
+              <div
+                className="flex text-gray-700 text-[14px] items-center justify-start px-4 font-semibold bg-blue-50 border-r"
+                style={{ gridRow: `span ${shifts.length}`,backgroundColor:colors.tableHeader,borderRightColor:colors.tableBorder }}>
+                {entity}
+              </div>
+
+              {/* RIGHT: SHIFT ROWS */}
+              <div className="flex flex-col w-full col-span-7">
+                {shifts.map((shiftCode, idx) => (
+                  <div
+                    key={`${entity}-${shiftCode}`}
+                    style={{borderBottomColor:colors.tableBorder}}
+                    className={`grid grid-cols-[60px_repeat(7,minmax(0,1fr))] ${
+                      idx !== shifts.length - 1 ? 'border-b' : ''
+                    } border-gray-300 text-[12px]`}>
+                    {/* SHIFT LABEL */}
+                    <div className="flex items-center justify-center bg-blue-100 text-gray-700 text-xs  border-gray-300" 
+                    style={{
+                      backgroundColor:colors.tableHeader,
+                      borderRightColor:colors.tableBorder
+                      }}>
+                      {shiftCode}
+                    </div>
+
+                    {/* DATE CELLS */}
+                    {weekDates.map((day, index) => {
+                      const dateStr = format(day, 'yyyy-MM-dd');
+                      return (
+                        <DateCell
+                          key={index}
+                          caregiver={calenderType === 'Caregivers' ? entity : undefined}
+                          client={calenderType === 'Clients' ? entity : undefined}
+                          dateStr={dateStr}
+                          shift={shiftCode}
+                          visits={visits}
+                          setVisits={setVisits}
+                          onDropVisit={handleDropVisit}
+                          calenderType={calenderType}
+                          handleModifyCell={handleModifyCell}
+                          activeFilter={activeFilters}
+                          colors={colors}
+                          defaultColors={defaultColors}
+                          defaultSettings={defaultSettings}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>  

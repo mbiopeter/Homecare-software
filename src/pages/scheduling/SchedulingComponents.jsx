@@ -122,7 +122,6 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} border-2 ${borderColor} relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
       style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
       {...cfg.style,  color: colors.textColor}}>
-
         {/* Top Millage Section */}
         {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
           <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
@@ -227,7 +226,21 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   );
 };
 
-export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropVisit,calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
+export const DateCell = ({
+  caregiver,
+  client,
+  dateStr,
+  shift,
+  visits,
+  setVisits,
+  onDropVisit,
+  calenderType,
+  handleModifyCell,
+  activeFilter,
+  colors,
+  defaultColors,
+  defaultSettings
+}) => {
   const [, dropRef] = useDrop({
     accept: ITEM_TYPE,
     drop: (item) => {
@@ -236,18 +249,30 @@ export const DateCell = ({ caregiver, client, dateStr, visits,setVisits, onDropV
     },
   });
 
-  const target = caregiver || client;
-
-  const cellVisits = visits.filter(
-    (v) =>
-      (caregiver ? v.caregiver === caregiver : v.client === client) &&
-      v.date === dateStr
-  );
+  // Filter visits for the current cell (date + shift)
+  const cellVisits = visits.filter((v) => {
+    const isCaregiverMatch = caregiver && v.caregiver === caregiver && v.caregiver !== 'UNASSIGNED';
+    const isClientMatch = !caregiver && client && v.client === client;
+    return (isCaregiverMatch || isClientMatch) && v.date === dateStr && v.shiftType?.code === shift;
+  });
 
   return (
-    <div ref={dropRef} className="min-h-[60px] border-l pb-5 min-w-40 p-1 flex flex-col gap-1" style={{ borderLeftColor: colors.tableBorder,}}>
+    <div
+      ref={dropRef}
+      className="min-h-[60px] border-l border-gray-300 px-2 py-1 w-40 flex flex-col gap-1"
+      style={{ borderLeftColor: colors.tableBorder }}>
       {cellVisits.map((visit) => (
-        <VisitCard key={visit.id} visit={visit} setVisits={setVisits} calenderType={calenderType} handleModifyCell={handleModifyCell}  activeFilter={activeFilter} colors={colors} defaultColors={defaultColors}  defaultSettings={defaultSettings}/>
+        <VisitCard
+          key={visit.id}
+          visit={visit}
+          setVisits={setVisits}
+          calenderType={calenderType}
+          handleModifyCell={handleModifyCell}
+          activeFilter={activeFilter}
+          colors={colors}
+          defaultColors={defaultColors}
+          defaultSettings={defaultSettings}
+        />
       ))}
     </div>
   );
