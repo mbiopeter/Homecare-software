@@ -13,7 +13,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined';
 import { toast } from 'react-toastify';
 import { ChromePicker } from 'react-color';
-
+import CloudSyncIcon from '@mui/icons-material/CloudSync';
 import Switch from '@mui/material/Switch';
 
 import AutorenewIcon from '@mui/icons-material/Autorenew';
@@ -31,6 +31,21 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import CloseIcon from '@mui/icons-material/Close';
 
+import UpdateIcon from '@mui/icons-material/Update';
+import CancelIcon from '@mui/icons-material/Cancel';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
+import PublicIcon from '@mui/icons-material/Public';
+
+import SyncIcon from '@mui/icons-material/Sync';
+import LinkIcon from '@mui/icons-material/Link';
+import ShieldIcon from '@mui/icons-material/Shield';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
     const[activeTab, setActiveTab] = useState('Calendar & Defaults');
@@ -39,11 +54,10 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
         { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
         { label: 'Working Hours & Availability', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
         { label: 'Shift Templates', view: 'Templates', icon: <DragHandleIcon className='p-[2px]' /> },
-        { label: 'Assignment Rules', view: 'Rules', icon: <GroupIcon className='p-[2px]' /> },
-        { label: 'Availability', icon: <CalendarTodayIcon className='p-[2px]' /> },
-        { label: 'Overbooking', icon: <WarningAmberIcon className='p-[2px]' /> },
+
         { label: 'Reminders', icon: <NotificationsActiveIcon className='p-[2px]' /> },
         { label: 'Location', icon: <MapIcon className='p-[2px]' /> },
+        { label: 'Sync', icon: <CloudSyncIcon className='p-[2px]' /> },
         { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
         { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
         { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
@@ -56,6 +70,10 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             activeTab === 'Calendar & Defaults' ? <DefaultView reload={reload} setReload={setReload}/>:
             activeTab === 'Working Hours & Availability' ? <Shift reload={reload} setReload={setReload}/>:
             activeTab === 'Shift Templates' ? <Templates />:
+            activeTab === 'Reminders' ? <Notifications reload={reload} setReload={setReload}/>:
+            activeTab === 'Location' ? <Location reload={reload} setReload={setReload}/>:
+            activeTab === 'Sync' ? <IntegrationAccess reload={reload} setReload={setReload}/>:
+            //activeTab === 'Permissions' ? <Permissions reload={reload} setReload={setReload}/>:
             null 
         )
     }
@@ -740,3 +758,600 @@ const Templates = () => {
     );
 };
 
+const Notifications = ({ reload, setReload }) => {
+    const [settings, setSettings] = useState({
+        notifyCaregivers: false,
+        notifyClients: false,
+        reminderLeadTime: '30m',
+        notifyCaregiversScheduleChanges: false,
+        notifyClientsScheduleChanges: false,
+        notifyCaregiversCancelled: false,
+        notifyClientsCancelled: false,
+        notifyAdminCheckIn: false,
+        notifyAdminCheckOut: false,
+        notifyClientsVisitConfirmed: false,
+        alertAdminNoShow: false,
+        alertClientNoShow: false,
+    });
+
+    const [newMethod, setNewMethod] = useState('email');
+    const [notificationMethods, setNotificationMethods] = useState(['email']);
+
+    const handleToggle = (key) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: !prev[key],
+        }));
+        setReload(!reload);
+    };
+
+    const handleInput = (key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    const handleAddMethod = () => {
+        if (!notificationMethods.includes(newMethod)) {
+            setNotificationMethods(prev => [...prev, newMethod]);
+            setReload(!reload);
+        }
+    };
+
+    const handleRemoveMethod = (method) => {
+        setNotificationMethods(prev => prev.filter(m => m !== method));
+        setReload(!reload);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className='sticky z-10 py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Notification Settings</h6>
+            </div>
+
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+
+                {/* Visit Reminders */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <NotificationsActiveIcon fontSize="small" className='text-blue-700' />
+                        Send visit reminders to:
+                    </label>
+
+                    <div className="flex flex-col gap-4">
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Caregivers</span>
+                            <Switch
+                                checked={settings.notifyCaregivers}
+                                onChange={() => handleToggle('notifyCaregivers')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Clients / Family</span>
+                            <Switch
+                                checked={settings.notifyClients}
+                                onChange={() => handleToggle('notifyClients')}
+                                color="primary"/>
+                        </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-row items-center justify-between">
+                        <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                            <AccessTimeIcon fontSize="small" className='text-blue-700' />
+                            Reminder lead time
+                        </label>
+                        <select
+                            value={settings.reminderLeadTime}
+                            onChange={(e) => handleInput('reminderLeadTime', e.target.value)}
+                            className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="15m">15 minutes</option>
+                            <option value="30m">30 minutes</option>
+                            <option value="1hr">1 hour</option>
+                            <option value="24hr">24 hours</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Schedule Changes */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <UpdateIcon fontSize="small" className='text-blue-700' />
+                        Notify on schedule changes
+                    </label>
+                    <div className="flex flex-col gap-4">
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Caregivers</span>
+                            <Switch
+                                checked={settings.notifyCaregiversScheduleChanges}
+                                onChange={() => handleToggle('notifyCaregiversScheduleChanges')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Clients / Family</span>
+                            <Switch
+                                checked={settings.notifyClientsScheduleChanges}
+                                onChange={() => handleToggle('notifyClientsScheduleChanges')}
+                                color="primary"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Visit Cancellations */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <CancelIcon fontSize="small" className='text-blue-700' />
+                        Notify on visit cancellations
+                    </label>
+                    <div className="flex flex-col gap-4">
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Caregivers</span>
+                            <Switch
+                                checked={settings.notifyCaregiversCancelled}
+                                onChange={() => handleToggle('notifyCaregiversCancelled')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Clients / Family</span>
+                            <Switch
+                                checked={settings.notifyClientsCancelled}
+                                onChange={() => handleToggle('notifyClientsCancelled')}
+                                color="primary"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Confirmations & Check-ins */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <CheckCircleIcon fontSize="small" className='text-blue-700' />
+                        Visit confirmations & check-ins
+                    </label>
+                    <div className="flex flex-col gap-4">
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Notify admin on check-in</span>
+                            <Switch
+                                checked={settings.notifyAdminCheckIn}
+                                onChange={() => handleToggle('notifyAdminCheckIn')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Notify admin on check-out</span>
+                            <Switch
+                                checked={settings.notifyAdminCheckOut}
+                                onChange={() => handleToggle('notifyAdminCheckOut')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex justify-between items-center w-full">
+                            <span className="text-sm">Notify family when visit is confirmed</span>
+                            <Switch
+                                checked={settings.notifyClientsVisitConfirmed}
+                                onChange={() => handleToggle('notifyClientsVisitConfirmed')}
+                                color="primary"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Notification Methods */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <NotificationsActiveIcon fontSize="small" className='text-blue-700' />
+                        Notification Methods
+                    </label>
+
+                    <div className="flex items-center gap-4 mb-4">
+                        <select
+                            value={newMethod}
+                            onChange={(e) => setNewMethod(e.target.value)}
+                            className="border w-[90%] border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="email">Email</option>
+                            <option value="sms">SMS</option>
+                            <option value="push">App Push Notification</option>
+                        </select>
+                        <button onClick={handleAddMethod} type="button" className="text-blue-600 hover:text-blue-800">
+                            <AddCircleOutlineIcon fontSize="medium" />
+                        </button>
+                    </div>
+
+                    <ul className="flex flex-col gap-2">
+                        {notificationMethods.map((method, idx) => (
+                            <li
+                                key={idx}
+                                className="flex items-center justify-between border border-gray-200 rounded p-2 bg-gray-50">
+                                <span className="text-sm capitalize">{method}</span>
+                                <button
+                                    onClick={() => handleRemoveMethod(method)}
+                                    className="text-red-500 hover:text-red-700">
+                                    <DeleteOutlineIcon fontSize="small" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+
+const timeZones = [
+    { label: "GMT -12:00 (Baker Island)", value: "-12:00" },
+    { label: "GMT -11:00 (American Samoa)", value: "-11:00" },
+    { label: "GMT -10:00 (Hawaii)", value: "-10:00" },
+    { label: "GMT -09:30 (Marquesas Islands)", value: "-09:30" },
+    { label: "GMT -09:00 (Alaska)", value: "-09:00" },
+    { label: "GMT -08:00 (Pacific Time - US & Canada)", value: "-08:00" },
+    { label: "GMT -07:00 (Mountain Time - US & Canada)", value: "-07:00" },
+    { label: "GMT -06:00 (Central Time - US & Canada, Mexico City)", value: "-06:00" },
+    { label: "GMT -05:00 (Eastern Time - US & Canada, Bogota, Lima)", value: "-05:00" },
+    { label: "GMT -04:00 (Atlantic Time - Canada, Caracas, La Paz)", value: "-04:00" },
+    { label: "GMT -03:30 (Newfoundland)", value: "-03:30" },
+    { label: "GMT -03:00 (Brazil, Buenos Aires, Georgetown)", value: "-03:00" },
+    { label: "GMT -02:00 (Mid-Atlantic)", value: "-02:00" },
+    { label: "GMT -01:00 (Azores, Cape Verde Islands)", value: "-01:00" },
+    { label: "GMT +00:00 (Greenwich Mean Time, London)", value: "+00:00" },
+    { label: "GMT +01:00 (Central Europe - Berlin, Paris, Rome)", value: "+01:00" },
+    { label: "GMT +02:00 (Eastern Europe - Athens, Cairo, Jerusalem)", value: "+02:00" },
+    { label: "GMT +03:00 (Moscow, Baghdad, Nairobi)", value: "+03:00" },
+    { label: "GMT +03:30 (Tehran)", value: "+03:30" },
+    { label: "GMT +04:00 (Dubai, Baku, Yerevan)", value: "+04:00" },
+    { label: "GMT +04:30 (Kabul)", value: "+04:30" },
+    { label: "GMT +05:00 (Pakistan, Yekaterinburg)", value: "+05:00" },
+    { label: "GMT +05:30 (India, Sri Lanka)", value: "+05:30" },
+    { label: "GMT +05:45 (Nepal)", value: "+05:45" },
+    { label: "GMT +06:00 (Bangladesh, Bhutan, Novosibirsk)", value: "+06:00" },
+    { label: "GMT +06:30 (Cocos Islands, Myanmar)", value: "+06:30" },
+    { label: "GMT +07:00 (Thailand, Vietnam, Jakarta)", value: "+07:00" },
+    { label: "GMT +08:00 (China, Singapore, Perth)", value: "+08:00" },
+    { label: "GMT +08:45 (Australia - Eucla)", value: "+08:45" },
+    { label: "GMT +09:00 (Japan, Korea, Yakutsk)", value: "+09:00" },
+    { label: "GMT +09:30 (Australia - Adelaide, Darwin)", value: "+09:30" },
+    { label: "GMT +10:00 (Australia - Sydney, Guam, Vladivostok)", value: "+10:00" },
+    { label: "GMT +10:30 (Lord Howe Island)", value: "+10:30" },
+    { label: "GMT +11:00 (Solomon Islands, Magadan)", value: "+11:00" },
+    { label: "GMT +12:00 (New Zealand, Fiji, Kamchatka)", value: "+12:00" },
+    { label: "GMT +12:45 (Chatham Islands)", value: "+12:45" },
+    { label: "GMT +13:00 (Phoenix Islands, Tonga)", value: "+13:00" },
+    { label: "GMT +14:00 (Line Islands - Kiribati)", value: "+14:00" },
+];
+
+const Location = ({ reload, setReload }) => {
+    const [settings, setSettings] = useState({
+        travelTimeMinutes: 15,
+        timeZone: '+00:00',
+    });
+
+    const [zoneInput, setZoneInput] = useState('');
+    const [serviceZones, setServiceZones] = useState(['90210', 'Downtown']);
+
+    const handleInput = (key, value) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: value,
+        }));
+        setReload(!reload);
+    };
+
+    const handleAddZone = () => {
+        const trimmed = zoneInput.trim();
+        if (trimmed && !serviceZones.includes(trimmed)) {
+            setServiceZones(prev => [...prev, trimmed]);
+            setZoneInput('');
+            setReload(!reload);
+        }
+    };
+
+    const handleRemoveZone = (zone) => {
+        setServiceZones(prev => prev.filter(z => z !== zone));
+        setReload(!reload);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+                <h6 className="text-[17px] font-semibold text-white">Location Settings</h6>
+            </div>
+
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+
+                {/* Service Zones */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <TravelExploreIcon fontSize="small" className='text-blue-700' />
+                        Define service zones (zip code or region)
+                    </label>
+
+                    <div className="flex items-center gap-4 mb-4">
+                        <input
+                            type="text"
+                            value={zoneInput}
+                            onChange={(e) => setZoneInput(e.target.value)}
+                            placeholder="e.g., 90210 or Downtown"
+                            className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
+                        <button
+                            onClick={handleAddZone}
+                            className="text-blue-600 hover:text-blue-800"
+                            type="button">
+                            <AddCircleOutlineIcon fontSize="medium" />
+                        </button>
+                    </div>
+
+                    <ul className="flex flex-col gap-2">
+                        {serviceZones.map((zone, idx) => (
+                            <li
+                                key={idx}
+                                className="flex items-center justify-between border border-gray-200 rounded p-2 bg-gray-50">
+                                <span className="text-sm capitalize">{zone}</span>
+                                <button
+                                    onClick={() => handleRemoveZone(zone)}
+                                    className="text-red-500 hover:text-red-700">
+                                    <DeleteOutlineIcon fontSize="small" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {/* Travel Time Estimate */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-1">
+                        <AccessTimeIcon fontSize="small" className='text-blue-700' />
+                        Estimated travel time between visits (in minutes)
+                    </label>
+                    <input
+                        type="number"
+                        min="0"
+                        value={settings.travelTimeMinutes}
+                        onChange={(e) => handleInput('travelTimeMinutes', e.target.value)}
+                        className="border w-full mt-2 border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 "
+                    />
+                </div>
+
+                {/* Time Zone */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-1">
+                        <PublicIcon fontSize="small" className='text-blue-700' />
+                        Select Time Zone (GMT)
+                    </label>
+                    <select
+                        value={settings.timeZone}
+                        onChange={(e) => handleInput('timeZone', e.target.value)}
+                        className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"
+                    >
+                        {timeZones.map((tz) => (
+                            <option key={tz.value} value={tz.value}>{tz.label}</option>
+                        ))}
+                    </select>
+                </div>
+
+            </div>
+        </div>
+    );
+};
+
+const IntegrationAccess = ({ reload, setReload }) => {
+    const [settings, setSettings] = useState({
+        syncGoogle: false,
+        syncOutlook: false,
+        calendarFeeds: [],
+        accessControl: ['Admin'],
+        auditLogging: true,
+    });
+
+    const [feedInput, setFeedInput] = useState('');
+    const [roleInput, setRoleInput] = useState('Admin');
+
+    const handleToggle = (key) => {
+        setSettings(prev => ({
+            ...prev,
+            [key]: !prev[key],
+        }));
+        setReload(!reload);
+    };
+
+    const handleArrayToggle = (key, value) => {
+        setSettings(prev => {
+            const list = prev[key];
+            const updated = list.includes(value)
+                ? list.filter(item => item !== value)
+                : [...list, value];
+            return { ...prev, [key]: updated };
+        });
+        setReload(!reload);
+    };
+
+    const handleAddFeed = () => {
+        const trimmed = feedInput.trim();
+        if (trimmed && !settings.calendarFeeds.includes(trimmed)) {
+            setSettings(prev => ({
+                ...prev,
+                calendarFeeds: [...prev.calendarFeeds, trimmed],
+            }));
+            setFeedInput('');
+            setReload(!reload);
+        }
+    };
+
+    const handleRemoveFeed = (feed) => {
+        setSettings(prev => ({
+            ...prev,
+            calendarFeeds: prev.calendarFeeds.filter(f => f !== feed),
+        }));
+        setReload(!reload);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
+                <h6 className="text-[17px] font-semibold text-white">Integration & Access Control</h6>
+            </div>
+
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+
+                {/* Calendar Sync */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <SyncIcon fontSize="small" className="text-blue-700" />
+                        Sync with Calendars
+                    </label>
+                    <div className="flex gap-6">
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm">Google</span>
+                            <Switch
+                                checked={settings.syncGoogle}
+                                onChange={() => handleToggle('syncGoogle')}
+                                color="primary"/>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm">Outlook</span>
+                            <Switch
+                                checked={settings.syncOutlook}
+                                onChange={() => handleToggle('syncOutlook')}
+                                color="primary"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Calendar Feeds */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <LinkIcon fontSize="small" className="text-blue-700" />
+                        Generate Calendar Feeds (Public/Private)
+                    </label>
+                    <div className="flex items-center gap-4 mb-2">
+                        <input
+                            type="text"
+                            value={feedInput}
+                            onChange={(e) => setFeedInput(e.target.value)}
+                            placeholder="Enter feed label (e.g., Public)"
+                            className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
+                        <button onClick={handleAddFeed} className="text-blue-600 hover:text-blue-800">
+                            <AddCircleOutlineIcon fontSize="medium" />
+                        </button>
+                    </div>
+
+                    <ul className="flex flex-col gap-2">
+                        {settings.calendarFeeds.map((feed, idx) => (
+                            <li key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded border">
+                                <span className="text-sm capitalize">{feed}</span>
+                                <button onClick={() => handleRemoveFeed(feed)} className="text-red-500 hover:text-red-700">
+                                    <DeleteOutlineIcon fontSize="small" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {/* Access Control */}
+                <div className="w-full">
+                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <ShieldIcon fontSize="small" className="text-blue-700" />
+                        Who can view/edit
+                    </label>
+                    <div className="flex flex-wrap gap-4">
+                        {['Admin', 'Coordinator', 'Caregiver'].map(role => (
+                            <label key={role} className="flex items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.accessControl.includes(role)}
+                                    onChange={() => handleArrayToggle('accessControl', role)}/>
+                                {role}
+                            </label>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Audit Logging */}
+                <div className="w-full flex justify-between items-center">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                        <AssessmentIcon fontSize="small" className="text-blue-700" />
+                        Enable Audit Logging
+                    </label>
+                    <Switch
+                        checked={settings.auditLogging}
+                        onChange={() => handleToggle('auditLogging')}
+                        color="primary"/>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const initialPermissions = {
+    Admin: {
+        viewSchedules: true,
+        editSchedules: true,
+        manageCaregivers: true,
+        manageClients: true,
+        accessReports: true,
+    },
+    Coordinator: {
+        viewSchedules: true,
+        editSchedules: true,
+        manageCaregivers: true,
+        manageClients: true,
+        accessReports: false,
+    },
+    Caregiver: {
+        viewSchedules: true,
+        editSchedules: false,
+        manageCaregivers: false,
+        manageClients: false,
+        accessReports: false,
+    },
+};
+
+const permissionLabels = {
+    viewSchedules: 'View Schedules',
+    editSchedules: 'Edit Schedules',
+    manageCaregivers: 'Manage Caregivers',
+    manageClients: 'Manage Clients',
+    accessReports: 'Access Reports',
+};
+
+const Permissions = ({ reload, setReload }) => {
+    const [permissions, setPermissions] = useState(initialPermissions);
+
+    const handleToggle = (role, permissionKey) => {
+        setPermissions((prev) => ({
+            ...prev,
+            [role]: {
+                ...prev[role],
+                [permissionKey]: !prev[role][permissionKey],
+            },
+        }));
+        setReload(!reload);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
+                <h6 className="text-[17px] font-semibold text-white">Permissions</h6>
+            </div>
+    
+            <div className="flex flex-col gap-8 px-4 py-6 max-w-3xl">
+                {Object.entries(permissions).map(([role, perms]) => (
+                    <div key={role} className="border border-gray-200 p-4 rounded-md shadow-sm">
+                        <h4 className="text-md font-semibold mb-4 flex items-center gap-2">
+                            <ShieldIcon fontSize="small" className="text-blue-700" />
+                            {role}
+                        </h4>
+                        <div className="flex flex-col gap-3">
+                            {Object.entries(perms).map(([permKey, value]) => (
+                            <div key={permKey} className="flex justify-between items-center w-full">
+                                <span className="text-sm">{permissionLabels[permKey]}</span>
+                                <Switch
+                                checked={value}
+                                onChange={() => handleToggle(role, permKey)}
+                                color="primary"
+                                />
+                            </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};

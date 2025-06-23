@@ -101,15 +101,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
 
-  const colorMap = {
-    red: 'border-red-500',
-    blue: 'border-blue-500',
-    green: 'border-green-500',
-    // Add all expected colors
-  };
-  
-  const borderColor = colorMap[visit.shiftType?.color?.toLowerCase()] || null;
-  
+
 
   return (
     <div
@@ -119,7 +111,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         setHovered(false);
         setConfirm(false);
       }}
-      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} border-2 ${borderColor} relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
+      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
       style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
       {...cfg.style,  color: colors.textColor}}>
         {/* Top Millage Section */}
@@ -259,8 +251,7 @@ export const DateCell = ({
   return (
     <div
       ref={dropRef}
-      className="min-h-[60px] border-l border-gray-300 px-2 py-1 w-40 flex flex-col gap-1"
-      style={{ borderLeftColor: colors.tableBorder }}>
+      className="min-h-[60px]  border-gray-300 px-2 py-1  flex flex-col gap-1">
       {cellVisits.map((visit) => (
         <VisitCard
           key={visit.id}

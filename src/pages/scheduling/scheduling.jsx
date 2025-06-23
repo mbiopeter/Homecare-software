@@ -18,6 +18,7 @@ import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
 import { ToastContainer,toast } from 'react-toastify';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
+import { color } from 'framer-motion';
 
 
 const btnData = [
@@ -51,6 +52,7 @@ const generateWeekDates = (weekOffset, startOnMonday) => {
   });
   return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 };
+
 
 const initialVisits = [
   {
@@ -422,14 +424,14 @@ const SchedulingCalender = () => {
     setIncludeRemoved(false);
   };  
 
-  const shifts = ['DAY', 'EVE', 'NOC']; 
+  const shifts = [{name:'DAY',color:'#f73816'},{ name:'EVE',color:'#161a91'}, {name:'NOC',color:'#32CD32'}]; 
 
   return (
     <DndProvider backend={HTML5Backend}>
       <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
       <div className={`px-4 py-2}`}>
 
-        <div className='w-full flex flex-row justify-between mb-3 items-center'>
+        <div className='w-full  flex flex-row justify-between mb-3 items-center'>
           {/**left hand side */}
           <div className='flex flex-row gap-2 items-center pt-2 '>
             <span className='text-[14px] text-gray-700 font-bold'>Real Time View</span>
@@ -556,165 +558,187 @@ const SchedulingCalender = () => {
           </div>}
         </div>
 
-        <div className='min-w-322 relative max-h-[65vh] overflow-auto'>    
-          <div className='sticky top-0 z-2  border-l' style={{borderLeftColor: colors.tableBorder,}}>
-            {/* Calendar Heading 1 */}
-            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
-              style={{
-                backgroundColor: colors.tableHeader,
-                borderRightColor: colors.tableBorder,
-                borderLeftColor: colors.tableBorder,
-                borderTopColor: colors.tableBorder,
+        <div className="max-h-[65vh] overflow-auto">
+          <table className='w-full border-collapse'>
+            <thead className='sticky top-0 z-10' style={{
+              borderColor:colors.tableBorder,
+              backgroundColor:colors.tableHeader
               }}>
-              <div className="min-w-40 flex flex-row gap-2 justify-center py-1">
-                <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
-                <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
-                  <option selected value="Caregivers">Caregivers</option>
-                  <option value="Clients">Clients</option>
-                </select>
-              </div>
-              {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l py-1 w-40" style={{borderLeftColor: colors.tableBorder}}>
-                  {format(day, 'EEE dd MMM')}
-                </div>
-              ))}
-            </div>
-            {/** Calender Heading 2 */}
-            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
-              style={{
-                backgroundColor: colors.tableHeader,
-                borderRightColor: colors.tableBorder,
-                borderLeftColor: colors.tableBorder,
-                borderTopColor: colors.tableBorder,
-              }}>
-              <div className="min-w-40 flex flex-row justify-around">
-                {[
-                  {name:'Visits', value:'259'},
-                  {name:'Caregivers', value:'66'},
-                  {name:'Clients', value:'59'},
-                ].map((item,index) => (
-                  <div key={index} className='flex flex-col items-start'>
-                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                    <span className='text-[12px] text-gray-700'>{item.value}</span>
-                  </div>
-                ))}
-              </div>
-              {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l w-40" style={{borderLeftColor: colors.tableBorder}}>
-                  <div className="w-40 flex flex-row justify-around">
-                    {[
-                      { name: 'Visits', value: Math.floor(Math.random() * 500) },
-                      { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
-                      { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 }, 
-                    ].map((item,index) => (
-                      <div key={index} className='flex flex-col items-start'>
-                        <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                        <span className='text-[12px] text-gray-700'>{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
 
-            <div className="grid grid-cols-8 gap-2 font-normal border-r  border-t text-[12px]"
-              style={{
-                backgroundColor: colors.tableHeader,
-                borderRightColor: colors.tableBorder,
-                borderLeftColor: colors.tableBorder,
-                borderTopColor: colors.tableBorder,
-              }}>
-              <div className="min-w-40 flex flex-row justify-around">
-                {[
-                  {name:'Billable', value:'325 hrs'},
-                  {name:'Payable', value:'646 hrs'},
-                  {name:'Scheduled', value:'132 hrs'},
-                ].map((item,index) => (
-                  <div key={index} className='flex flex-col items-start'>
-                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                    <span className='text-[12px] text-gray-700'>{item.value}</span>
+              <tr className="font-normal border text-[12px]" style={{
+                  borderColor:colors.tableBorder,
+                  }}>
+                <td className='border-t border-b border-l sticky top-0 ' style={{
+                  borderBottomColor:colors.tableBorder,
+                  borderTopColor:colors.tableBorder,
+                  borderLeftColor:colors.tableBorder
+                  }}>
+                  <div className="flex flex-row gap-2 justify-center py-1">
+                      <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
+                      <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
+                          <option selected value="Caregivers">Caregivers</option>
+                          <option value="Clients">Clients</option>
+                      </select>
                   </div>
-                ))}
-              </div>
-              {weekDates.map((day) => (
-                <div key={day.toISOString()} className="text-center border-l w-40" style={{borderLeftColor: colors.tableBorder}}>
-                  <div className="w-40 flex flex-row justify-around">
-                    {[
-                      { name: 'Billable', value: Math.floor(Math.random() * 10) },
-                      { name: 'Payable', value: Math.floor(Math.random() * 13) + 50  },
-                      { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45  }, 
-                    ].map((item,index) => (
-                      <div key={index} className='flex flex-col items-start'>
-                        <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                        <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-
-          {/* Caregiver Rows */}
-          {displayDataType.map((entity, index) => (
-            <div
-              key={entity}
-              className="grid w-full border-t  border-l border-r"
-              style={{ gridTemplateColumns: '107px repeat(7, 1fr)', backgroundColor:colors.tableBg,borderColor:colors.tableBorder, }}>
-              {/* LEFT: ENTITY NAME */}
-              <div
-                className="flex text-gray-700 text-[14px] items-center justify-start px-4 font-semibold bg-blue-50 border-r"
-                style={{ gridRow: `span ${shifts.length}`,backgroundColor:colors.tableHeader,borderRightColor:colors.tableBorder }}>
-                {entity}
-              </div>
-
-              {/* RIGHT: SHIFT ROWS */}
-              <div className="flex flex-col w-full col-span-7">
-                {shifts.map((shiftCode, idx) => (
-                  <div
-                    key={`${entity}-${shiftCode}`}
-                    style={{borderBottomColor:colors.tableBorder}}
-                    className={`grid grid-cols-[60px_repeat(7,minmax(0,1fr))] ${
-                      idx !== shifts.length - 1 ? 'border-b' : ''
-                    } border-gray-300 text-[12px]`}>
-                    {/* SHIFT LABEL */}
-                    <div className="flex items-center justify-center bg-blue-100 text-gray-700 text-xs  border-gray-300" 
-                    style={{
-                      backgroundColor:colors.tableHeader,
-                      borderRightColor:colors.tableBorder
+                </td>
+                <td ></td>
+                {weekDates.map((day) => (
+                    <td key={day.toISOString()} className="text-center sticky top-0  py-1 border" style={{
+                      borderColor:colors.tableBorder,
                       }}>
-                      {shiftCode}
-                    </div>
-
-                    {/* DATE CELLS */}
-                    {weekDates.map((day, index) => {
-                      const dateStr = format(day, 'yyyy-MM-dd');
-                      return (
-                        <DateCell
-                          key={index}
-                          caregiver={calenderType === 'Caregivers' ? entity : undefined}
-                          client={calenderType === 'Clients' ? entity : undefined}
-                          dateStr={dateStr}
-                          shift={shiftCode}
-                          visits={visits}
-                          setVisits={setVisits}
-                          onDropVisit={handleDropVisit}
-                          calenderType={calenderType}
-                          handleModifyCell={handleModifyCell}
-                          activeFilter={activeFilters}
-                          colors={colors}
-                          defaultColors={defaultColors}
-                          defaultSettings={defaultSettings}
-                        />
-                      );
-                    })}
-                  </div>
+                        {format(day, 'EEE dd MMM')}
+                    </td>
                 ))}
-              </div>
-            </div>
-          ))}
-        </div>  
+              </tr>
+              
+
+              <tr className="font-normal  text-[12px] border-l " style={{
+                borderLeftColor:colors.tableBorder
+              }}>
+                <td className="flex flex-row gap-2 justify-center">
+                    {[
+                        { name: 'Visits', value: '259' },
+                        { name: 'Caregivers', value: '66' },
+                        { name: 'Clients', value: '59' },
+                    ].map((item, index) => (
+                        <div key={index} className='flex flex-col items-start'>
+                            <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                            <span className='text-[12px] text-gray-700'>{item.value}</span>
+                        </div>
+                    ))}
+                </td>
+                <td className='border-b' style={{
+                  borderBottomColor:colors.tableBorder,
+                  }}></td>
+                {weekDates.map((day) => (
+                    <td key={day.toISOString()} className="text-center border" style={{
+                      borderColor:colors.tableBorder,
+                      }}>
+                        <div className="flex flex-row justify-around">
+                            {[
+                                { name: 'Visits', value: Math.floor(Math.random() * 500) },
+                                { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
+                                { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 },
+                            ].map((item, index) => (
+                                <div key={index} className='flex flex-col items-start'>
+                                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                                    <span className='text-[12px] text-gray-700'>{item.value}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </td>
+                ))}
+              </tr>            
+
+              <tr className="font-normal  text-[12px] border-l" style={{
+                borderLeftColor:colors.tableBorder
+              }}>
+                <td className="flex flex-row gap-2 border-t  justify-center " style={{
+                  borderTopColor:colors.tableBorder,
+                  }}>
+                    {[
+                        { name: 'Billable', value: '325 hrs' },
+                        { name: 'Payable', value: '646 hrs' },
+                        { name: 'Scheduled', value: '132 hrs' },
+                    ].map((item, index) => (
+                        <div key={index} className='flex flex-col items-start'>
+                            <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                            <span className='text-[12px] text-gray-700'>{item.value}</span>
+                        </div>
+                    ))}
+                </td>
+                <td className='border-b' style={{
+                  borderBottomColor:colors.tableBorder,
+                  }}></td>
+                {weekDates.map((day) => (
+                    <td key={day.toISOString()} className="text-center border" style={{
+                        borderColor:colors.tableBorder,
+                      }}>
+                        <div className="flex flex-row justify-center gap-2">
+                            {[
+                                { name: 'Billable', value: Math.floor(Math.random() * 10) },
+                                { name: 'Payable', value: Math.floor(Math.random() * 13) + 50 },
+                                { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45 },
+                            ].map((item, index) => (
+                                <div key={index} className='flex flex-col items-start'>
+                                    <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
+                                    <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
+                                </div>
+                            ))}
+                        </div>
+                    </td>
+                ))}
+              </tr>  
+
+            </thead>
+
+            <tbody>
+              {displayDataType.map((entity, entityIndex) => (
+                <>
+                  {shifts.map((shift, shiftIndex) => (
+                    <tr key={`${entityIndex}-${shiftIndex}`} className={`${shiftIndex === shifts.length-1 && 'border-b'} ${shiftIndex === 0 && 'border-t'} h-full border-l`} style={{
+                      borderBottomColor:colors.tableBorder,
+                      borderTopColor:colors.tableBorder,
+                      borderLeftColor:colors.tableBorder,
+                      }}>
+                      <td className="p-0 " style={{
+                        backgroundColor:colors.tableHeader,
+                      }}>
+                        <div className="flex flex-row justify-between items-stretch w-full h-full" >
+                          {/* Left: entity name (only once) or placeholder */}
+                          {shiftIndex === 1 ? (
+                            <div className="font-bold text-gray-700 text-[14px] flex items-center pl-2" >
+                              {entity}
+                            </div>
+                          ) : (
+                            <div className="pl-2 w-[100px]" ></div>
+                          )}
+                        </div>
+                      </td>
+                      <td className='h-full border ' style={{
+                        borderColor:colors.tableBorder,
+                        backgroundColor:colors.tableHeader
+                        }}>
+                        <div className={`w-20 bg-transparent  flex items-center justify-center h-full font-bold text-[14px]`} style={{color:shift.color}} >
+                            {shift.name}
+                          </div>
+                      </td>
+
+                      {/* Date cells */}
+                      {weekDates.map((day, dayIndex) => {
+                        const dateStr = format(day, 'yyyy-MM-dd');
+                        return (
+                          <td key={`${entityIndex}-${shiftIndex}-${dayIndex}`} className='border' style={{
+                            borderColor:colors.tableBorder,
+                            backgroundColor:colors.tableBg
+                            }}>
+                            <DateCell
+                              caregiver={calenderType === 'Caregivers' ? entity : undefined}
+                              client={calenderType === 'Clients' ? entity : undefined}
+                              dateStr={dateStr}
+                              shift={shift.name}
+                              visits={visits}
+                              setVisits={setVisits}
+                              onDropVisit={handleDropVisit}
+                              calenderType={calenderType}
+                              handleModifyCell={handleModifyCell}
+                              activeFilter={activeFilters}
+                              colors={colors}
+                              defaultColors={defaultColors}
+                              defaultSettings={defaultSettings}
+                            />
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </>
+              ))}
+            </tbody>
+
+          </table>
+        </div>
+
       </div>
       { renderPopups() }
       <Settings showSettings={showSettings} setShowSettings={setShowSettings} reload={reload} setReload={setReload} defaultColors={defaultColors} />
