@@ -58,7 +58,7 @@ const initialVisits = [
   {
     id: 1,
     visitCode: 'PC001-DAY',
-    date: '2025-06-16',
+    date: '2025-06-23',
     time: '8:00 AM – 4:00 PM',
     type: 'Verified',
     totalMillage: '15.0',
@@ -78,7 +78,7 @@ const initialVisits = [
   {
     id: 2,
     visitCode: 'PC002-EVE',
-    date: '2025-06-17',
+    date: '2025-06-24',
     time: '4:30 PM – 10:30 PM',
     type: 'Scheduled',
     totalMillage: '9.6',
@@ -98,7 +98,7 @@ const initialVisits = [
   {
     id: 3,
     visitCode: 'PC003-EVE',
-    date: '2025-06-18',
+    date: '2025-06-25',
     time: '4:30 PM – 10:30 PM',
     type: 'Unassigned',
     totalMillage: '',
@@ -118,7 +118,7 @@ const initialVisits = [
   {
     id: 4,
     visitCode: 'PC004',
-    date: '2025-06-18',
+    date: '2025-06-25',
     time: '2:30 PM – 4:00 PM',
     type: 'Completed',
     totalMillage: '12.24',
@@ -138,7 +138,7 @@ const initialVisits = [
   {
     id: 5,
     visitCode: 'PC005-DAY',
-    date: '2025-06-19',
+    date: '2025-06-26',
     time: '8:00 AM – 4:00 PM',
     type: 'Standalone',
     totalMillage: '8.88',
@@ -158,7 +158,7 @@ const initialVisits = [
   {
     id: 6,
     visitCode: 'PC006-NOC',
-    date: '2025-06-20',
+    date: '2025-06-27',
     time: '11:00 PM – 7:00 AM',
     type: 'Inprogress',
     totalMillage: '6.72',
@@ -178,7 +178,7 @@ const initialVisits = [
   {
     id: 7,
     visitCode: 'PC007',
-    date: '2025-06-20',
+    date: '2025-06-27',
     time: '11:00 AM – 12:00 PM',
     type: 'Missed',
     totalMillage: '8.16',
@@ -198,7 +198,7 @@ const initialVisits = [
   {
     id: 8,
     visitCode: 'PC008-DAY',
-    date: '2025-06-21',
+    date: '2025-06-28',
     time: '8:00 AM – 4:00 PM',
     type: 'Verified',
     totalMillage: '11.16',
@@ -218,7 +218,7 @@ const initialVisits = [
   {
     id: 9,
     visitCode: 'PC010-NOC',
-    date: '2025-06-22',
+    date: '2025-06-29',
     time: '11:00 PM – 7:00 AM',
     type: 'Inprogress',
     totalMillage: '5.88',
@@ -236,6 +236,7 @@ const initialVisits = [
     shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
   }
 ];
+
 
 const allFilters = [
   {title: 'Status', desc: 'All'},
