@@ -582,7 +582,7 @@ const SchedulingCalender = () => {
                       </select>
                   </div>
                 </td>
-                <td ></td>
+                <td className='max-w-6'></td>
                 {weekDates.map((day) => (
                     <td key={day.toISOString()} className="text-center sticky top-0  py-1 border" style={{
                       borderColor:colors.tableBorder,
@@ -644,13 +644,13 @@ const SchedulingCalender = () => {
                     ].map((item, index) => (
                         <div key={index} className='flex flex-col items-start'>
                             <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                            <span className='text-[12px] text-gray-700'>{item.value}</span>
+                            <span className='text-[10px] text-gray-700'>{item.value}</span>
                         </div>
                     ))}
                 </td>
-                <td className='border-b' style={{
+                <td className='border-b pl-1 text-[12px]' style={{
                   borderBottomColor:colors.tableBorder,
-                  }}></td>
+                  }}>CODES</td>
                 {weekDates.map((day) => (
                     <td key={day.toISOString()} className="text-center border" style={{
                         borderColor:colors.tableBorder,
@@ -663,7 +663,7 @@ const SchedulingCalender = () => {
                             ].map((item, index) => (
                                 <div key={index} className='flex flex-col items-start'>
                                     <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                                    <span className='text-[12px] text-gray-700'>{item.value} hrs</span>
+                                    <span className='text-[12px] text-gray-700'>{item.value}hrs</span>
                                 </div>
                             ))}
                         </div>
@@ -682,10 +682,10 @@ const SchedulingCalender = () => {
                       borderTopColor:colors.tableBorder,
                       borderLeftColor:colors.tableBorder,
                       }}>
-                      <td className="p-0 " style={{
+                      <td className="p-0  w-20" style={{
                         backgroundColor:colors.tableHeader,
                       }}>
-                        <div className="flex flex-row justify-between items-stretch w-full h-full" >
+                        <div className="flex flex-row justify-between items-stretch h-full" >
                           {/* Left: entity name (only once) or placeholder */}
                           {shiftIndex === 1 ? (
                             <div className="font-bold text-gray-700 text-[14px] flex items-center pl-2" >
@@ -700,7 +700,7 @@ const SchedulingCalender = () => {
                         borderColor:colors.tableBorder,
                         backgroundColor:colors.tableHeader
                         }}>
-                        <div className={`w-20 bg-transparent  flex items-center justify-center h-full font-bold text-[14px]`} style={{color:shift.color}} >
+                        <div className={`bg-transparent w-10 flex items-center justify-center h-full font-bold text-[12px]`} style={{color:shift.color}} >
                             {shift.name}
                           </div>
                       </td>

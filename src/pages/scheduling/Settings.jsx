@@ -47,6 +47,7 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
 
+
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
     const[activeTab, setActiveTab] = useState('Calendar & Defaults');
 
@@ -61,7 +62,6 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
         { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
         { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
         { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
-        { label: 'Auto Refresh',view: 'Refresh', icon: <RefreshIcon className='p-[2px]' /> },
     ];    
 
     const renderComponents = () => {
@@ -73,7 +73,8 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             activeTab === 'Reminders' ? <Notifications reload={reload} setReload={setReload}/>:
             activeTab === 'Location' ? <Location reload={reload} setReload={setReload}/>:
             activeTab === 'Sync' ? <IntegrationAccess reload={reload} setReload={setReload}/>:
-            //activeTab === 'Permissions' ? <Permissions reload={reload} setReload={setReload}/>:
+            activeTab === 'Permissions' ? <Permissions reload={reload} setReload={setReload}/>:
+            activeTab === 'Visit Types' ? <VisitTypes reload={reload} setReload={setReload}/>:
             null 
         )
     }
@@ -98,6 +99,10 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
                         <span className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} group-hover:text-blue-500 text-[10px]`}>{item.view || item.label}</span>
                     </div>
                 ))}
+                <div className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
+                    <RefreshIcon className='p-[2px]'/> 
+                    <span className={`text-gray-600 text-[10px]`}>Refresh</span>
+                </div>
             </div>
         </div>
         </div>
@@ -1351,6 +1356,68 @@ const Permissions = ({ reload, setReload }) => {
                         </div>
                     </div>
                 ))}
+            </div>
+        </div>
+    );
+};
+
+
+
+
+const VisitTypes = ({ reload, setReload }) => {
+    const [visitTypeInput, setVisitTypeInput] = useState('');
+    const [visitTypes, setVisitTypes] = useState(['Home Visit', 'Phone Consultation', 'In-Clinic']);
+
+    const handleAddVisitType = () => {
+        const trimmed = visitTypeInput.trim();
+        if (trimmed && !visitTypes.includes(trimmed)) {
+            setVisitTypes(prev => [...prev, trimmed]);
+            setVisitTypeInput('');
+            setReload(!reload);
+        }
+    };
+
+    const handleDeleteVisitType = (type) => {
+        setVisitTypes(prev => prev.filter(v => v !== type));
+        setReload(!reload);
+    };
+
+    return (
+        <div className="w-full bg-white text-gray-700 min-h-screen">
+            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
+            <h6 className="text-[17px] font-semibold text-white">Visit Types</h6>
+            </div>
+    
+            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+    
+            {/* Add Visit Type */}
+            <div className="w-full">
+                <label className="text-sm font-medium mb-2 block">Visit Types</label>
+                <div className="flex items-center gap-3 mb-4">
+                <input
+                    type="text"
+                    value={visitTypeInput}
+                    onChange={(e) => setVisitTypeInput(e.target.value)}
+                    placeholder="Enter visit type"
+                    className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
+                <button onClick={handleAddVisitType} className="text-blue-600 hover:text-blue-800">
+                    <AddCircleOutlineIcon fontSize="medium" />
+                </button>
+                </div>
+    
+                <ul className="flex flex-col gap-2">
+                {visitTypes.map((type, idx) => (
+                    <li
+                    key={idx}
+                    className="flex justify-between items-center p-2 bg-gray-50 rounded border border-gray-300">
+                    <span className="text-sm capitalize">{type}</span>
+                    <button onClick={() => handleDeleteVisitType(type)} className="text-red-500 hover:text-red-700">
+                        <DeleteOutlineIcon fontSize="small" />
+                    </button>
+                    </li>
+                ))}
+                </ul>
+            </div>
             </div>
         </div>
     );
