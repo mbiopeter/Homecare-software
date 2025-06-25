@@ -231,7 +231,7 @@ export const DateCell = ({
   activeFilter,
   colors,
   defaultColors,
-  defaultSettings
+  defaultSettings,
 }) => {
   const [, dropRef] = useDrop({
     accept: ITEM_TYPE,

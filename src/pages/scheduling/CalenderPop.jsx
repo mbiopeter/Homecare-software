@@ -114,7 +114,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
 };
 
 
-export const VisitsModification = ({ showVisitsModification, setShowVisitsModification, data }) => {
+export const VisitsModification = ({ showVisitsModification, setShowVisitsModification, data, type }) => {
     const [formData, setFormData] = useState({
         reason: '',
         date: data && data.date,
@@ -223,25 +223,25 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
                 </label>
                 </div>
     
-                <label>
-                <div className="mb-1 font-semibold">Client</div>
-                <input
-                    type="text"
-                    name="client"
-                    value={formData.client}
-                    onChange={handleChange}
-                    className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
-                </label>
+                {type === undefined &&<label>
+                    <div className="mb-1 font-semibold">Client</div>
+                    <input
+                        type="text"
+                        name="client"
+                        value={formData.client}
+                        onChange={handleChange}
+                        className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
+                </label>}
     
-                <label>
-                <div className="mb-1 font-semibold">Caregiver</div>
-                <input
-                    type="text"
-                    name="caregiver"
-                    value={formData.caregiver}
-                    onChange={handleChange}
-                    className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
-                </label>
+                {type === undefined &&<label>
+                    <div className="mb-1 font-semibold">Caregiver</div>
+                    <input
+                        type="text"
+                        name="caregiver"
+                        value={formData.caregiver}
+                        onChange={handleChange}
+                        className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
+                </label>}
     
                 <label>
                 <div className="mb-1 font-semibold">Care Type</div>

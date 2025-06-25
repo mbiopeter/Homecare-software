@@ -251,7 +251,7 @@ const allFilters = [
 ];
 
 
-const SchedulingCalender = () => {
+const SchedulingCalender = ({type, data, name}) => {
 
   const[reload,setReload] = useState(false);
   // load defaukt settings from localStorage
@@ -274,11 +274,12 @@ const SchedulingCalender = () => {
     }
   }, [reload]);
 
+  const calenderData = type ? data :initialVisits
   //customeThemes
   const [colors,setColors] = useState(defaultColors);
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset,defaultSettings.startOnMonday);
-  const [visits, setVisits] = useState(initialVisits);
+  const [visits, setVisits] = useState(calenderData);
   const caregivers = [...new Set(
     visits
       .map(v => v.caregiver)
@@ -290,7 +291,7 @@ const SchedulingCalender = () => {
       .map(v => v.client)
       .filter(Boolean)
   )];
-  const [calenderType, setCalenderType] = useState('Caregivers');
+  const [calenderType, setCalenderType] = useState(type === 'clients' ? 'Clients' : 'Caregivers' );
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
   const [filterData, setFilterData] = useState(allFilters);  
 
@@ -309,11 +310,12 @@ const SchedulingCalender = () => {
   const [ showVisitsModification, setShowVisitsModification ] =useState(false);
   const [activeVisit, setActiveVisit] = useState();
 
+  console.log(type);
   const renderPopups = () => {
     return(
       <>
         <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
-        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit}/>
+        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type}/>
       </>
     );
   }
@@ -359,7 +361,7 @@ const SchedulingCalender = () => {
     setActiveFilters(prev =>
       prev.filter(f => alwaysActive.includes(f.title))
     );
-    setVisits(initialVisits);
+    setVisits(calenderData);
     setFilterData(allFilters);
   };  
   const[showSettings,setShowSettings] = useState(false);
@@ -469,7 +471,7 @@ const SchedulingCalender = () => {
           <div className={`${defaultSettings.showLegends ? 'w-[70%]': 'w-full'}  flex flex-col gap-3`}>
             <div className='w-full flex flex-row gap-3 flex-wrap'>
               {activeFilters.map((item, index) => (
-                <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits} initialVisits={initialVisits}/>
+                <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits} initialVisits={calenderData}/>
               ))}
               <div >
                 {!systemFilters ? <div className='p-2  rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
@@ -559,7 +561,7 @@ const SchedulingCalender = () => {
           </div>}
         </div>
 
-        <div className="max-h-[65vh] overflow-auto">
+        <div className={`${type ? 'max-h-[45vh]': 'max-h-[65vh]'}  overflow-auto`}>
           <table className='w-full border-collapse'>
             <thead className='sticky top-0 z-10' style={{
               borderColor:colors.tableBorder,
@@ -569,7 +571,7 @@ const SchedulingCalender = () => {
               <tr className="font-normal border text-[12px]" style={{
                   borderColor:colors.tableBorder,
                   }}>
-                <td className='border-t border-b border-l sticky top-0 ' style={{
+                {!type &&<td className='border-t border-b border-l sticky top-0 ' style={{
                   borderBottomColor:colors.tableBorder,
                   borderTopColor:colors.tableBorder,
                   borderLeftColor:colors.tableBorder
@@ -581,8 +583,10 @@ const SchedulingCalender = () => {
                           <option value="Clients">Clients</option>
                       </select>
                   </div>
-                </td>
-                <td className='max-w-6'></td>
+                </td>}
+                <td className='max-w-6 px-1 text-blue-600 font-bold border' style={{
+                  borderColor:colors.tableBorder,
+                }}>{type === 'clients' ? 'Client': type === 'caregivers' ? 'Caregiver': null}</td>
                 {weekDates.map((day) => (
                     <td key={day.toISOString()} className="text-center sticky top-0  py-1 border" style={{
                       borderColor:colors.tableBorder,
@@ -596,7 +600,7 @@ const SchedulingCalender = () => {
               <tr className="font-normal  text-[12px] border-l " style={{
                 borderLeftColor:colors.tableBorder
               }}>
-                <td className="flex flex-row gap-2 justify-center">
+                {!type &&<td className="flex flex-row gap-2 justify-center">
                     {[
                         { name: 'Visits', value: '259' },
                         { name: 'Caregivers', value: '66' },
@@ -607,10 +611,10 @@ const SchedulingCalender = () => {
                             <span className='text-[12px] text-gray-700'>{item.value}</span>
                         </div>
                     ))}
-                </td>
-                <td className='border-b' style={{
-                  borderBottomColor:colors.tableBorder,
-                  }}></td>
+                </td>}
+                <td className='border px-1 text-blue-600 font-bold' style={{
+                  borderColor:colors.tableBorder,
+                  }}>{type && name}</td>
                 {weekDates.map((day) => (
                     <td key={day.toISOString()} className="text-center border" style={{
                       borderColor:colors.tableBorder,
@@ -631,10 +635,10 @@ const SchedulingCalender = () => {
                 ))}
               </tr>            
 
-              <tr className="font-normal  text-[12px] border-l" style={{
+              <tr className="font-normal text-[12px] border-l" style={{
                 borderLeftColor:colors.tableBorder
               }}>
-                <td className="flex flex-row gap-2 border-t  justify-center " style={{
+                {!type &&<td className="flex flex-row gap-2 border-t  justify-center " style={{
                   borderTopColor:colors.tableBorder,
                   }}>
                     {[
@@ -647,10 +651,10 @@ const SchedulingCalender = () => {
                             <span className='text-[10px] text-gray-700'>{item.value}</span>
                         </div>
                     ))}
-                </td>
-                <td className='border-b pl-1 text-[12px]' style={{
-                  borderBottomColor:colors.tableBorder,
-                  }}>CODES</td>
+                </td>}
+                <td className='border px-[2px] text-[12px]' style={{
+                  borderColor:colors.tableBorder,
+                  }}>{!type ? 'CODES': 'SHIFT CODES'}</td>
                 {weekDates.map((day) => (
                     <td key={day.toISOString()} className="text-center border" style={{
                         borderColor:colors.tableBorder,
@@ -682,7 +686,7 @@ const SchedulingCalender = () => {
                       borderTopColor:colors.tableBorder,
                       borderLeftColor:colors.tableBorder,
                       }}>
-                      <td className="p-0  w-20" style={{
+                      {!type &&<td className="p-0  w-20" style={{
                         backgroundColor:colors.tableHeader,
                       }}>
                         <div className="flex flex-row justify-between items-stretch h-full" >
@@ -695,7 +699,8 @@ const SchedulingCalender = () => {
                             <div className="pl-2 w-[100px]" ></div>
                           )}
                         </div>
-                      </td>
+                      </td>}
+
                       <td className='h-full border ' style={{
                         borderColor:colors.tableBorder,
                         backgroundColor:colors.tableHeader

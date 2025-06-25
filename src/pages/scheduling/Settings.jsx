@@ -46,6 +46,8 @@ import LinkIcon from '@mui/icons-material/Link';
 import ShieldIcon from '@mui/icons-material/Shield';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
+import Button from "@mui/material/Button";
+
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
@@ -1135,6 +1137,19 @@ const Location = ({ reload, setReload }) => {
     );
 };
 
+const auditLogs = [
+    { user: "Admin", time: "2025-06-22 08:40 AM", action: "Updated calendar feed settings." },
+    { user: "Coordinator", time: "2025-06-21 04:15 PM", action: "Removed caregiver access." },
+    { user: "Caregiver", time: "2025-06-20 09:22 AM", action: "Viewed calendar sync settings." },
+    { user: "Admin", time: "2025-06-19 10:05 AM", action: "Enabled audit logging." },
+    { user: "Admin", time: "2025-06-18 01:40 PM", action: "Added private feed: TeamOnly." },
+    { user: "Coordinator", time: "2025-06-17 02:10 PM", action: "Synced with Google Calendar." },
+    { user: "Admin", time: "2025-06-16 11:00 AM", action: "Synced with Outlook Calendar." },
+    { user: "Caregiver", time: "2025-06-15 05:33 PM", action: "Attempted to remove feed (access denied)." },
+    { user: "Admin", time: "2025-06-14 07:20 AM", action: "Edited role access control list." },
+    { user: "Coordinator", time: "2025-06-13 03:47 PM", action: "Viewed audit logs." },
+];
+
 const IntegrationAccess = ({ reload, setReload }) => {
     const [settings, setSettings] = useState({
         syncGoogle: false,
@@ -1145,7 +1160,6 @@ const IntegrationAccess = ({ reload, setReload }) => {
     });
 
     const [feedInput, setFeedInput] = useState('');
-    const [roleInput, setRoleInput] = useState('Admin');
 
     const handleToggle = (key) => {
         setSettings(prev => ({
@@ -1200,53 +1214,52 @@ const IntegrationAccess = ({ reload, setReload }) => {
                         <SyncIcon fontSize="small" className="text-blue-700" />
                         Sync with Calendars
                     </label>
-                    <div className="flex gap-6">
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm">Google</span>
-                            <Switch
-                                checked={settings.syncGoogle}
-                                onChange={() => handleToggle('syncGoogle')}
-                                color="primary"/>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm">Outlook</span>
-                            <Switch
-                                checked={settings.syncOutlook}
-                                onChange={() => handleToggle('syncOutlook')}
-                                color="primary"/>
-                        </div>
+                    <div className="flex gap-4">
+                        <Button
+                            variant={settings.syncGoogle ? "contained" : "outlined"}
+                            color="primary"
+                            onClick={() => handleToggle("syncGoogle")}>
+                            Google
+                        </Button>
+                        <Button
+                            variant={settings.syncOutlook ? "contained" : "outlined"}
+                            style={{ borderColor: 'red', color: settings.syncOutlook ? "#fff" : "red", backgroundColor: settings.syncOutlook ? "red" : "transparent" }}
+                            onClick={() => handleToggle("syncOutlook")}>
+                            Outlook
+                        </Button>
                     </div>
                 </div>
 
-                {/* Calendar Feeds */}
-                <div className="w-full">
-                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
-                        <LinkIcon fontSize="small" className="text-blue-700" />
-                        Generate Calendar Feeds (Public/Private)
-                    </label>
-                    <div className="flex items-center gap-4 mb-2">
-                        <input
-                            type="text"
-                            value={feedInput}
-                            onChange={(e) => setFeedInput(e.target.value)}
-                            placeholder="Enter feed label (e.g., Public)"
-                            className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
-                        <button onClick={handleAddFeed} className="text-blue-600 hover:text-blue-800">
-                            <AddCircleOutlineIcon fontSize="medium" />
-                        </button>
+                {/* Calendar Feeds - Conditional */}
+                {(settings.syncGoogle || settings.syncOutlook) && (
+                    <div className="w-full">
+                        <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                            <LinkIcon fontSize="small" className="text-blue-700" />
+                            Generate Calendar Feeds (Public/Private)
+                        </label>
+                        <div className="flex items-center gap-4 mb-2">
+                            <input
+                                type="text"
+                                value={feedInput}
+                                onChange={(e) => setFeedInput(e.target.value)}
+                                placeholder="Enter feed label (e.g., Public)"
+                                className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
+                            <button onClick={handleAddFeed} className="text-blue-600 hover:text-blue-800">
+                                <AddCircleOutlineIcon fontSize="medium" />
+                            </button>
+                        </div>
+                        <ul className="flex flex-col gap-2">
+                            {settings.calendarFeeds.map((feed, idx) => (
+                                <li key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded border">
+                                    <span className="text-sm capitalize">{feed}</span>
+                                    <button onClick={() => handleRemoveFeed(feed)} className="text-red-500 hover:text-red-700">
+                                        <DeleteOutlineIcon fontSize="small" />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-
-                    <ul className="flex flex-col gap-2">
-                        {settings.calendarFeeds.map((feed, idx) => (
-                            <li key={idx} className="flex justify-between items-center p-2 bg-gray-50 rounded border">
-                                <span className="text-sm capitalize">{feed}</span>
-                                <button onClick={() => handleRemoveFeed(feed)} className="text-red-500 hover:text-red-700">
-                                    <DeleteOutlineIcon fontSize="small" />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+                )}
 
                 {/* Access Control */}
                 <div className="w-full">
@@ -1254,15 +1267,16 @@ const IntegrationAccess = ({ reload, setReload }) => {
                         <ShieldIcon fontSize="small" className="text-blue-700" />
                         Who can view/edit
                     </label>
-                    <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-col gap-2">
                         {['Admin', 'Coordinator', 'Caregiver'].map(role => (
-                            <label key={role} className="flex items-center gap-2 text-sm">
-                                <input
-                                    type="checkbox"
+                            <div key={role} className="flex justify-between items-center">
+                                <span className="text-sm">{role}</span>
+                                <Switch
                                     checked={settings.accessControl.includes(role)}
-                                    onChange={() => handleArrayToggle('accessControl', role)}/>
-                                {role}
-                            </label>
+                                    onChange={() => handleArrayToggle('accessControl', role)}
+                                    color="primary"
+                                />
+                            </div>
                         ))}
                     </div>
                 </div>
@@ -1276,12 +1290,31 @@ const IntegrationAccess = ({ reload, setReload }) => {
                     <Switch
                         checked={settings.auditLogging}
                         onChange={() => handleToggle('auditLogging')}
-                        color="primary"/>
+                        color="primary"
+                    />
                 </div>
+
+                {/* Audit Log Viewer */}
+                {settings.auditLogging && (
+                    <div className="max-h-60 overflow-y-auto border border-gray-200 shadow-lg p-4 rounded bg-gray-50 text-sm ">
+                        <div className="flex flex-col gap-2 pb-2">
+                            <p className="font-medium text-gray-800">📄 Audit Logging</p>
+                            <p className="text-gray-600">Track who made changes to calendar settings and feeds.</p>
+                        </div>
+                        {auditLogs.map((log, idx) => (
+                            <div key={idx} className={`border-b border-b-gray-200 p-1 ${idx %2 === 0 && 'bg-blue-100'}`}>
+                                <div className="text-gray-800 font-semibold">{log.user}</div>
+                                <div className="text-gray-500 text-xs">{log.time}</div>
+                                <div className="text-gray-600 mt-1">{log.action}</div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
 };
+
 
 const initialPermissions = {
     Admin: {
@@ -1360,8 +1393,6 @@ const Permissions = ({ reload, setReload }) => {
         </div>
     );
 };
-
-
 
 
 const VisitTypes = ({ reload, setReload }) => {
