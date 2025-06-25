@@ -349,7 +349,7 @@ const PayrollPage = () => {
             {/* Table */}
             <div className="overflow-auto border max-h-[55vh] border-gray-200 rounded">
                 <table className="w-full text-[12px] text-gray-700 border-collapse">
-                    <thead className="bg-blue-50 sticky top-0 z-10  text-left">
+                    <thead className="bg-blue-100 sticky top-0 z-10  text-left">
                         <tr>
                             <th className="border border-gray-200 px-2 py-1">Caregiver</th>
                             <th className="border border-gray-200 px-2 py-1">Visit Date</th>
