@@ -1,66 +1,332 @@
 import React, { useState } from 'react';
-import DataTable from '../../components/Table';
-import VisitPop from '../../components/dashboard/VisitPop';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import { Link } from 'react-router-dom';
+import { Assignment, CalendarToday } from '@mui/icons-material';
+import { TextField, MenuItem, Select } from '@mui/material';
+import Autocomplete from '@mui/material/Autocomplete';
+import { OpenVisits } from '../scheduling/CalenderPop';
 
-const IconsLayout = () => {
-    return (
-        <div className="flex justify-center flex-row gap-[10px]">
-            <AccountCircleIcon fontSize="small" className="text-gray-600" /> 
-            <AccessTimeIcon fontSize="small" className="text-gray-600" /> 
-            <CalendarMonthIcon fontSize="small" className="text-gray-600" />
-        </div>
-    )
-}
+const selectOptions = [
+    'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
+];
 
+const clients = [
+    { name: "Acuff, Roy", status: "Active", admin: "Will Martin", gender: "Male", phone: "5555551234", email: "", location: "3315 Austin Ave., Waco, 76710", exeStatus: "Pending", class: "A", respParty1: "Party A", respParty2: "Party B" },
+    { name: "Aldean, Jason", status: "Active", admin: "Will Martin", gender: "Male", phone: "2545413714", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "Completed", class: "B", respParty1: "Party C", respParty2: "Party D" },
+    { name: "Bettis, Jerome", status: "Pending", admin: "Johnny Marketing Rep", gender: "Male", phone: "64654", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "In Progress", class: "C", respParty1: "Party E", respParty2: "Party F" },
+    { name: "Aldean, Jason", status: "Assigned", admin: "Will Martin", gender: "Male", phone: "2545413714", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "Pending", class: "A", respParty1: "Party M", respParty2: "Party N" },
+    { name: "Bettis, Jerome", status: "Unassigned", admin: "Johnny Marketing Rep", gender: "Male", phone: "64654", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "Completed", class: "B", respParty1: "Party O", respParty2: "Party P" }
+];
+
+const caregivers =[
+    {
+        id: 1,
+        name: 'John Doe',
+        status: 'Active',
+        background: 'Experienced RN with 5 years in emergency care.',
+        role: 'RN',
+        phone: '123-456-7890',
+        email: 'john@example.com',
+        address: '123 Main St',
+        certifications: 'CPR, CNA',
+        administrator: 'Admin 1',
+    },
+    {
+        id: 2,
+        name: 'Jane Smith',
+        status: 'Inactive',
+        background: 'CNA with 3 years of experience, currently on leave.',
+        role: 'CNA',
+        phone: '234-567-8901',
+        email: 'jane@example.com',
+        address: '456 Elm St',
+        certifications: 'CPR',
+        administrator: 'Admin 2',
+    },
+    {
+        id: 3,
+        name: 'Mark Johnson',
+        status: 'Active',
+        background: 'Home Health Aide with expertise in elderly care.',
+        role: 'Home Health Aide',
+        phone: '345-678-9012',
+        email: 'mark@example.com',
+        address: '789 Oak St',
+        certifications: 'CPR, CNA',
+        administrator: 'Admin 1',
+    },
+];
+
+const cardData = [
+    { count: 8, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
+    { count: 39, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
+    { count: 18, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
+    { count: 13, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
+    { count: 0, name: 'Completed Visit', icon: <CheckCircleOutlineIcon fontSize="large" /> },
+    { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
+];
+
+const alerts = [
+    {
+        id: 1,
+        type: 'license',
+        name: 'MATT ABBOT',
+        title: "LPN License",
+        number: "#212315364654",
+        date: "04/30/2021",
+    },
+    {
+        id: 2,
+        type: 'certification',
+        name: 'MATT ABBOT',
+        title: "CPR Certification",
+        number: "#13654789",
+        date: "04/29/2021",
+    },
+    {
+        id: 3,
+        type: 'clockin',
+        name: 'MARY ANN',
+        shiftWith: 'Amy Smith',
+        date: '01/30/2021',
+        employeeContact: '(305) 454-5400',
+        clientContact: '(212) 111-3213',
+    },
+    {
+        id: 4,
+        type: 'clockin',
+        name: 'MARY ANN',
+        shiftWith: 'Amy Smith',
+        date: '01/12/2021',
+        employeeContact: '(305) 454-5400',
+        clientContact: '(212) 111-3213',
+    },
+];
+
+const birthdayData = [
+    { name: "WEST, ADAM", age: 28, date: "Today", phone: "(214) 821-0913" },
+    { name: "ADAMS, KAITLYN", age: 36, date: "Today", phone: "(465) 886-8565" },
+    { name: "DENT, JOE", age: 60, date: "February 4", phone: "(876) 545-8787" },
+    { name: "KHOD, SHAHIRA", age: 75, date: "February 6", phone: "(465) 444-7778" },
+    { name: "KRINGLE, CHRIS", age: 43, date: "February 6", phone: "(987) 654-0123" },
+];
 
 const Home = () => {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [visitData, setVisitData] = useState(null);
+    const [selectedClient, setSelectedClient] = useState(null);
+    const [selectedCaregiver, setSelectedCaregiver] = useState(null);
+    const [selectedForm, setSelectedForm] = useState(null);
+    const [showOpenVisits, setShowOpenVisits] = useState(false);
 
-    const columns = [
-        { Header: '', accessor: 'icons' },
-        { Header: 'Visit Time', accessor: 'visitTime' },
-        { Header: 'Status', accessor: 'status' },
-        { Header: 'Client', accessor: 'client' },
-        { Header: 'Client Class', accessor: 'clientClass' },
-        { Header: 'Caregiver', accessor: 'caregiver' },
-        { Header: 'Service', accessor: 'service' },
-        { Header: 'Admin', accessor: 'admin' },
-    ];
+    const clientProfileRoute = selectedClient ? `/clients/profile/${selectedClient}`: '#';
+    const clientBillingRoute = selectedClient ? `/clients/billing/${selectedClient}`: '#';
+    const clientScheduleRoute = selectedClient ? `/clients/shedule/${selectedClient}`: '#';
 
-    const data = [
-        { icons:<IconsLayout /> , date: '2025-02-26', visitTime: '5:45am - 11:15am', status: 'Unassigned', client: 'Stewart, Martha', clientClass: 'Medicaid and VA', caregiver: 'Unassigned', service: '$28.12/hour', admin: '[None Set]',  },
-        {icons:<IconsLayout/> , date: '2025-02-26', visitTime: '7:00am - 10:00am', status: 'Unassigned', client: 'Pacino, Al', clientClass: '[None Set]', caregiver: 'Unassigned', service: '$16.76/hour', admin: '[None Set]' },
-        {icons:<IconsLayout/> , date: '2025-02-27', visitTime: '8:00am - 12:00pm', status: 'Unassigned', client: 'Doe, Jane', clientClass: 'Medicaid', caregiver: 'Unassigned', service: '$18.00/hour', admin: '[None Set]' },
-        {icons:<IconsLayout/> , date: '2025-02-27', visitTime: '9:30am - 1:30pm', status: 'Unassigned', client: 'Doe, John', clientClass: 'Private Pay', caregiver: 'Unassigned', service: '$20.50/hour', admin: 'Michael Brown' },
-        {icons:<IconsLayout/> , date: '2025-02-28', visitTime: '10:00am - 2:00pm', status: 'Unassigned', client: 'White, Walter', clientClass: 'VA', caregiver: 'Unassigned', service: '$25.00/hour', admin: '[None Set]' },
-        {icons:<IconsLayout/> , date: '2025-03-01', visitTime: '1:00pm - 5:00pm', status: 'Unassigned', client: 'Snow, Jon', clientClass: 'Medicaid', caregiver: 'Unassigned', service: '$22.30/hour', admin: 'Tyrion Lannister' },
-        {icons:<IconsLayout/> , date: '2025-03-02', visitTime: '3:00pm - 6:00pm', status: 'Unassigned', client: 'Lannister, Cersei', clientClass: 'Private Pay', caregiver: 'Unassigned', service: '$30.00/hour', admin: '[None Set]' },
-        {icons:<IconsLayout/> , date: '2025-03-03', visitTime: '4:00pm - 8:00pm', status: 'Unassigned', client: 'Potter, Harry', clientClass: 'McC', caregiver: 'Unassigned', service: '$19.75/hour', admin: 'Dumbledore, Albus' },
-        {icons:<IconsLayout/> , date: '2025-03-04', visitTime: '7:00am - 12:00pm', status: 'Unassigned', client: 'Skywalker, Luke', clientClass: 'VA', caregiver: 'Unassigned', service: '$26.50/hour', admin: '[None Set]' },
-        {icons:<IconsLayout/> , date: '2025-03-05', visitTime: '9:00am - 1:00pm', status: 'Unassigned', client: 'Solo, Han', clientClass: 'Private Pay', caregiver: 'Unassigned', service: '$24.00/hour', admin: 'Leia Organa' },
-    ];
+    const scheduleCaregiverToClientRoute = selectedCaregiver ? `/caregiver/calendar/${selectedCaregiver}`: '#';
+    const scheduleCaregiverProfileRoute = selectedCaregiver ? `/caregiver/profile/${selectedCaregiver}`: '#';
 
-    const onVisitTimeClick = (row) => {
-        setVisitData(row);
-        setIsModalOpen(true);
-    };
-    const handleAssignCaregiver = (row) => {
-        alert(`asign caregiver to ${row.client}`);
-        //logic to show a pop up to assign caregiver
-    }
 
     return (
-        <>
-            <VisitPop isModalOpen={isModalOpen} onClose={() => setIsModalOpen(false)} visitData={visitData} />
-            <div className="h-[65vh] overflow-y-auto px-[30px] py-[10px]">
-                <DataTable columns={columns} data={data} pageName={'open visits'} onVisitTimeClick={onVisitTimeClick} handleAssignCaregiver={handleAssignCaregiver}/>
+        <div className="bg-gray-50 min-h-screen">
+            <div className="w-full px-4 py-2 flex flex-row gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
+                <HomeOutlinedIcon />
+                <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>
             </div>
-        </>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {cardData.map((item, index) => (
+                        <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} />
+                    ))}
+                </div>
+
+                <Panel title="Clients">
+                    <Autocomplete
+                        options={clients.map(client => client.name)}
+                        value={selectedClient}
+                        onChange={(e, newValue) => setSelectedClient(newValue)}
+                        renderInput={(params) => (
+                            <TextField {...params} label="Search Clients" size="small" variant="outlined" className="mb-2" />
+                        )}/>
+                    <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
+                        <Link to={clientProfileRoute}>Client Profile</Link>
+                        <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
+                        <Link to={clientBillingRoute}>Billing Log</Link>
+                        <Link to={clientScheduleRoute}>Client Schedule</Link>
+                    </div>
+                </Panel>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 px-4 py-2">
+                <Panel title="Caregivers">
+                    <Autocomplete
+                        options={caregivers.map(caregiver => caregiver.name)}
+                        value={selectedCaregiver}
+                        onChange={(e, newValue) => setSelectedCaregiver(newValue)}
+                        renderInput={(params) => (
+                            <TextField {...params} label="Search Caregivers" size="small" variant="outlined" />
+                        )}/>
+                    <div className="grid grid-cols-2 pt-3 gap-2 text-sm text-blue-600">
+                        <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
+                        <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
+                        <Link to="#">Payroll</Link>
+                    </div>
+                </Panel>
+
+                <Panel title="Libraries">
+                    <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
+                        <Link to="#">Users</Link>
+                        <Link to="#">Payer/Insurance</Link>
+                        <Link to="#">Cosigners</Link>
+                        <Link to="#">Case Managers Info</Link>
+                        <Link to="#">Physicians</Link>
+                        <Link to="#">Referral Source</Link>
+                        <Link to="#">Billing Code</Link>
+                    </div>
+                </Panel>
+
+                <Panel title="Alerts">
+                    <ul className="space-y-3">
+                        {alerts.map((alert) => (
+                            <li key={alert.id} className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
+                                <div className="flex gap-2">
+                                    {alert.type === 'clockin' ? (
+                                        <CalendarToday fontSize="small" className="text-gray-600 mt-[2px]" />
+                                    ) : (
+                                        <Assignment fontSize="small" className="text-blue-600 mt-[2px]" />
+                                    )}
+                                    <div className="text-[13px]">
+                                        {alert.type === 'clockin' ? (
+                                            <>
+                                                <span className="text-gray-700 font-bold">{alert.name}</span> has still not clocked into their 8:00 AM shift with{' '}
+                                                <span className="text-blue-600">{alert.shiftWith}</span> on {alert.date}.
+                                                <br />
+                                                <span className="text-xs text-gray-700">
+                                                    Employee Contact: {alert.employeeContact} <br />
+                                                    Client Contact: {alert.clientContact}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="text-gray-700 font-bold">{alert.name}</span>'s {alert.title} (
+                                                <span className="text-blue-600 hover:underline cursor-pointer">{alert.number}</span>) expires on {alert.date}.
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                                <button className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap">Mark as Viewed</button>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="pt-3 text-sm">
+                        <button className="text-blue-600 hover:underline">View All Alerts</button>
+                    </div>
+                </Panel>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
+                <Panel title="Recent Applications">
+                    <table className="w-full text-[13px] border-collapse text-gray-700">
+                        <thead>
+                            <tr className="text-left">
+                                <th className='py-[1px] px-1 border border-gray-300'>Name</th>
+                                <th className='py-[1px] px-1 border border-gray-300'>Job Title</th>
+                                <th className='py-[1px] px-1 border border-gray-300'>City</th>
+                                <th className='py-[1px] px-1 border border-gray-300'>Created</th>
+                                <th className='py-[1px] px-1 border border-gray-300'>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
+                                <tr key={i} className="border-b">
+                                    <td className='py-[1px] px-1 border border-gray-300'>{item.name}</td>
+                                    <td className='py-[1px] px-1 border border-gray-300'>{item.job}</td>
+                                    <td className='py-[1px] px-1 border border-gray-300'>{item.city}</td>
+                                    <td className='py-[1px] px-1 border border-gray-300'>{item.date}</td>
+                                    <td className='py-[1px] px-1 border border-gray-300'>
+                                        <span className={`text-[10px] font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </Panel>
+
+                <Panel title="Office Forms">
+                    <Autocomplete
+                        options={selectOptions}
+                        value={selectedForm}
+                        onChange={(e, newValue) => setSelectedForm(newValue)}
+                        renderInput={(params) => (
+                            <TextField {...params} label="Search Forms" size="small" variant="outlined" className="mb-2" />
+                        )}
+                    />
+                    <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
+                        <Link to="/apply-online">application portal</Link>
+                        <Link to="#">care results</Link>
+                        <Link to="#">6-Weeks</Link>
+                        <Link to="#">Job Checklist</Link>
+                        <Link to="#">Other Form</Link>
+                    </div>
+                </Panel>
+            </div>
+            <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
+            <div className='px-4 py-2'>
+                <Birthdays />
+            </div>
+        </div>
+    );
+};
+export default Home;
+
+// Components
+const CardContainer = ({ count, name, icon }) => {
+    return (
+        <div className="p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 bg-white ">
+            <div className="flex flex-col">
+                <span className="text-[15px] font-bold text-gray-800">{count}</span>
+                <span className="text-[13px] font-medium text-gray-600">{name}</span>
+            </div>
+            <div className="text-blue-600">{icon}</div>
+        </div>
     );
 };
 
-export default Home;
+const Panel = ({ title, children }) => {
+    return (
+        <div className="p-2 shadow-sm rounded-[2px] border border-gray-200 bg-white max-h-[200px] overflow-auto">
+            <div className="bg-blue-500 text-white px-3 py-1 font-semibold text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
+                {title}
+            </div>
+            {children}
+        </div>
+    );
+};
+
+const Birthdays = () => {
+    return (
+        <div className="w-full rounded-md shadow-md border border-gray-200 p-3 bg-white">
+            <h2 className="font-semibold text-[14px] mb-2">Client Birthdays</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-[13px]">
+                {birthdayData.map((item, index) => (
+                    <div key={index} className="border border-gray-200 rounded p-2 shadow-[12px] h-full">
+                        <div className="font-medium text-gray-900">
+                            {item.name}: {item.age}
+                        </div>
+                        <div className="flex items-center text-gray-700">
+                            <CalendarToday className="text-blue-500 mr-1" fontSize="small" />
+                            {item.date}
+                        </div>
+                        <div className="text-blue-600">{item.phone}</div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+

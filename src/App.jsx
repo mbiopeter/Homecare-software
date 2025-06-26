@@ -108,13 +108,6 @@ const MainLayout = ({user}) => (
   </div>
 );
 
-const DashboardLayout = () => (
-  <div>
-    <NavBar />
-    <Outlet />
-    <Footer />
-  </div>
-);
 
 const ClientdLayout = () => (
   <div>
@@ -138,16 +131,7 @@ function App() {
 
           {/* Wrap all routes requiring UpBar inside MainLayout */}
           <Route element={<MainLayout user={user !== undefined && user} />}>
-            {/* Dashboard related routes */}
-            <Route path="/" element={<DashboardLayout />}>
-              <Route index element={<Home />} />
-              <Route path="/dashboard/careVision" element={<CareVision />} />
-              <Route path="/dashboard/schedule" element={<Schedule />} />
-              <Route path="/dashboard/calls" element={<Calls />} />
-              <Route path="/dashboard/alerts" element={<Alerts />} />
-              <Route path="/dashboard/birthdays" element={<Birthdays />} />
-              <Route path="/dashboard/apply" element={<Apply />} />
-            </Route>
+            <Route path="/" element={<Home />} />
 
             {/* Clients related routes */}
             <Route path="/clients" element={<AllClients />} />

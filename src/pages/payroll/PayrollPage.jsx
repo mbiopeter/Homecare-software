@@ -377,18 +377,18 @@ const PayrollPage = () => {
                                                 {group.caregiver}
                                             </td>
                                         )}
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{`${visit.date} ${visit.time}`}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.client}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.service}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-500'}`}>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{`${visit.date} ${visit.time}`}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
                                             {visit.overtime > 0 ? visit.overtime.toFixed(2) : ''}
                                         </td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-500'}`}>{visit.hours}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-500'}`}>{visit.days}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.interVisitMileage}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.mileage}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.expenses}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-500'}`}>{visit.qbStatus}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
+                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
                                     </tr>
                                 ))
                             )}
