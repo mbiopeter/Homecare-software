@@ -10,6 +10,7 @@ import { Assignment, CalendarToday } from '@mui/icons-material';
 import { TextField, MenuItem, Select } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import { OpenVisits } from '../scheduling/CalenderPop';
+import { CaregiverModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, PayerModal, PhysicianModal, ScheduledVisitModal, SystemUsersModal } from './DashboardModals';
 
 const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
@@ -120,7 +121,19 @@ const Home = () => {
     const [selectedClient, setSelectedClient] = useState(null);
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
     const [selectedForm, setSelectedForm] = useState(null);
+    /* modal usestates */
     const [showOpenVisits, setShowOpenVisits] = useState(false);
+    const [showClientsModal, setShowClientsModal] = useState(false);
+    const [showVerifiedModal, setShowVerifiedModal] = useState(false);
+    const [showUnverifiedModal, setShowUnverifiedModal] = useState(false);
+    const [showScheduledVisitModal, setShowScheduledVisitModal] = useState(false);
+    const [showCompletedVisitModal, setShowCompletedVisitModal] = useState(false);
+    const [showExpDocs, setShowExpDocs] = useState(false);
+    const [showUsersModal,setShowUsersModal] = useState(false);
+    const [showCosignerModal, setShowCosignerModal] = useState(false);
+    const [showPhysicianModal, setShowPhysicianModal] = useState(false);
+    const [showPayerModal, setShowPayerModal] = useState(false);
+    const [showCaseManagerModal, setShowCaseManagerModal] = useState(false);
 
     const clientProfileRoute = selectedClient ? `/clients/profile/${selectedClient}`: '#';
     const clientBillingRoute = selectedClient ? `/clients/billing/${selectedClient}`: '#';
@@ -128,6 +141,16 @@ const Home = () => {
 
     const scheduleCaregiverToClientRoute = selectedCaregiver ? `/caregiver/calendar/${selectedCaregiver}`: '#';
     const scheduleCaregiverProfileRoute = selectedCaregiver ? `/caregiver/profile/${selectedCaregiver}`: '#';
+
+    const onCardClick = (name) => {
+        name === 'Clients' ? setShowClientsModal(true):
+        name === 'Unverified Caregivers' ? setShowUnverifiedModal(true):
+        name === 'Verified Caregivers' ? setShowVerifiedModal(true):
+        name === 'Scheduled Visit' ? setShowScheduledVisitModal(true):
+        name === 'Completed Visit' ? setShowCompletedVisitModal(true):
+        name === 'Expiring Documents' ? setShowExpDocs(true):
+        null
+    }
 
 
     return (
@@ -140,7 +163,7 @@ const Home = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {cardData.map((item, index) => (
-                        <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} />
+                        <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
                     ))}
                 </div>
 
@@ -179,11 +202,11 @@ const Home = () => {
 
                 <Panel title="Libraries">
                     <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
-                        <Link to="#">Users</Link>
-                        <Link to="#">Payer/Insurance</Link>
-                        <Link to="#">Cosigners</Link>
-                        <Link to="#">Case Managers Info</Link>
-                        <Link to="#">Physicians</Link>
+                        <Link onClick={() => setShowUsersModal(true)}>Users</Link>
+                        <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
+                        <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
+                        <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
+                        <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
                         <Link to="#">Referral Source</Link>
                         <Link to="#">Billing Code</Link>
                     </div>
@@ -274,7 +297,20 @@ const Home = () => {
                     </div>
                 </Panel>
             </div>
+            {/** Modals */}
             <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
+            <ClientsModal showClientsModal={showClientsModal} setShowClientsModal={setShowClientsModal}/>
+            <CaregiverModal showModal={showVerifiedModal} setShowModal={setShowVerifiedModal} type="verified"/>
+            <CaregiverModal showModal={showUnverifiedModal} setShowModal={setShowUnverifiedModal} type="unverified"/>
+            <ScheduledVisitModal showModal={showScheduledVisitModal} setShowModal={setShowScheduledVisitModal} type="scheduled" />
+            <ScheduledVisitModal showModal={showCompletedVisitModal} setShowModal={setShowCompletedVisitModal} type="completed" />
+            <SystemUsersModal showModal={showUsersModal} setShowModal={setShowUsersModal} />
+            <ExpiringDocumentsModal showModal={showExpDocs} setShowModal={setShowExpDocs} />
+            <CosignersModal showModal={showCosignerModal} setShowModal={setShowCosignerModal} />
+            <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
+            <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
+            <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
+
             <div className='px-4 py-2'>
                 <Birthdays />
             </div>
@@ -284,9 +320,9 @@ const Home = () => {
 export default Home;
 
 // Components
-const CardContainer = ({ count, name, icon }) => {
+const CardContainer = ({ count, name, icon, onCardClick }) => {
     return (
-        <div className="p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 bg-white ">
+        <div onClick={() => onCardClick(name)} className="p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 bg-white ">
             <div className="flex flex-col">
                 <span className="text-[15px] font-bold text-gray-800">{count}</span>
                 <span className="text-[13px] font-medium text-gray-600">{name}</span>
