@@ -9,8 +9,9 @@ import { Link } from 'react-router-dom';
 import { Assignment, CalendarToday } from '@mui/icons-material';
 import { TextField, MenuItem, Select } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { OpenVisits } from '../scheduling/CalenderPop';
-import { CaregiverModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, PayerModal, PhysicianModal, ScheduledVisitModal, SystemUsersModal } from './DashboardModals';
+import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
 
 const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
@@ -65,10 +66,10 @@ const caregivers =[
 
 const cardData = [
     { count: 8, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
-    { count: 39, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
-    { count: 18, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
-    { count: 13, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
-    { count: 0, name: 'Completed Visit', icon: <CheckCircleOutlineIcon fontSize="large" /> },
+    { count: 9, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
+    { count: 8, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
+    { count: 3, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
+    { count: 2, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
     { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
 ];
 
@@ -134,6 +135,12 @@ const Home = () => {
     const [showPhysicianModal, setShowPhysicianModal] = useState(false);
     const [showPayerModal, setShowPayerModal] = useState(false);
     const [showCaseManagerModal, setShowCaseManagerModal] = useState(false);
+    const [showOpenVisitsModal, setShowOpenVisitsModal] = useState(false);
+    const [showOpenJobModal, setShowOpenJobModal] = useState(false);
+    const [showOpenResultsModal, setShowOpenResultsModal] = useState(false);
+    const [showOpenJobChecklistModal, setShowOpenJobChecklistModal] = useState(false);
+    const [showOpenReferalModal, setShowOpenReferalModal] = useState(false);
+    const [showOpenBillingCodesModal, setShowOpenBillingCodesModal] = useState(false);
 
     const clientProfileRoute = selectedClient ? `/clients/profile/${selectedClient}`: '#';
     const clientBillingRoute = selectedClient ? `/clients/billing/${selectedClient}`: '#';
@@ -149,9 +156,14 @@ const Home = () => {
         name === 'Scheduled Visit' ? setShowScheduledVisitModal(true):
         name === 'Completed Visit' ? setShowCompletedVisitModal(true):
         name === 'Expiring Documents' ? setShowExpDocs(true):
+        name === 'open visits' ? setShowOpenVisitsModal(true):
         null
     }
-
+    const[applicant, setApplicant] = useState()
+    const handleApprove = (data) => {
+        setApplicant(data);
+        setShowOpenJobModal(true);
+    }
 
     return (
         <div className="bg-gray-50 min-h-screen">
@@ -207,8 +219,8 @@ const Home = () => {
                         <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
                         <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
                         <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
-                        <Link to="#">Referral Source</Link>
-                        <Link to="#">Billing Code</Link>
+                        <Link onClick={() => setShowOpenReferalModal(true)}>Referral Source</Link>
+                        <Link onClick={() => setShowOpenBillingCodesModal(true)}>Billing Code</Link>
                     </div>
                 </Panel>
 
@@ -271,7 +283,7 @@ const Home = () => {
                                     <td className='py-[1px] px-1 border border-gray-300'>{item.city}</td>
                                     <td className='py-[1px] px-1 border border-gray-300'>{item.date}</td>
                                     <td className='py-[1px] px-1 border border-gray-300'>
-                                        <span className={`text-[10px] font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
+                                        <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
                                     </td>
                                 </tr>
                             ))}
@@ -286,14 +298,11 @@ const Home = () => {
                         onChange={(e, newValue) => setSelectedForm(newValue)}
                         renderInput={(params) => (
                             <TextField {...params} label="Search Forms" size="small" variant="outlined" className="mb-2" />
-                        )}
-                    />
+                        )}/>
                     <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
                         <Link to="/apply-online">application portal</Link>
-                        <Link to="#">care results</Link>
-                        <Link to="#">6-Weeks</Link>
-                        <Link to="#">Job Checklist</Link>
-                        <Link to="#">Other Form</Link>
+                        <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
+                        <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
                     </div>
                 </Panel>
             </div>
@@ -310,6 +319,12 @@ const Home = () => {
             <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
             <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
             <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
+            <OpenVisitsModal showModal={showOpenVisitsModal} setShowModal={setShowOpenVisitsModal} />
+            <SingleJobApplicationModal showModal={showOpenJobModal} setShowModal={setShowOpenJobModal} dummyApplicant={applicant} />
+            <CareResultsModal showModal={showOpenResultsModal} setShowModal={setShowOpenResultsModal}  />
+            <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
+            <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
+            <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
 
             <div className='px-4 py-2'>
                 <Birthdays />
@@ -322,9 +337,9 @@ export default Home;
 // Components
 const CardContainer = ({ count, name, icon, onCardClick }) => {
     return (
-        <div onClick={() => onCardClick(name)} className="p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 bg-white ">
+        <div onClick={() => onCardClick(name)} className={`${name === 'open visits' ? 'bg-[#c519194d]' : 'bg-white'} p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 `}>
             <div className="flex flex-col">
-                <span className="text-[15px] font-bold text-gray-800">{count}</span>
+                <span className="text-[15px] font-bold text-red-600">{count}</span>
                 <span className="text-[13px] font-medium text-gray-600">{name}</span>
             </div>
             <div className="text-blue-600">{icon}</div>
