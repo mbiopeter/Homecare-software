@@ -50,7 +50,10 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import CategoryIcon from '@mui/icons-material/Category';
 
-
+import CallIcon from '@mui/icons-material/Call';
+import IconButton from '@mui/material/IconButton';
+import MessageIcon from '@mui/icons-material/Message';
+import Tooltip from '@mui/material/Tooltip';
 
 
 
@@ -1468,6 +1471,22 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
     const [expandedVisitId, setExpandedVisitId] = useState(null);
     const [scheduleFormData, setScheduleFormData] = useState({});
 
+    const caregivers = [
+        { name: 'Emily Nurse', duration: 45, mileage: 12 },
+        { name: 'Sophia Helper', duration: 50, mileage: 14 },
+        { name: 'Daniel Care', duration: 42, mileage: 11 },
+        { name: 'Rachel Support', duration: 55, mileage: 13 },
+        { name: 'Tom Health', duration: 60, mileage: 10 },
+        { name: 'Mark Caregiver', duration: 25, mileage: 10 },     
+        { name: 'Laura Nurse', duration: 38, mileage: 9 },         
+        { name: 'Jake Assist', duration: 32, mileage: 7 },        
+        { name: 'Olivia Aid', duration: 39, mileage: 8 },          
+        { name: 'Ethan Supporter', duration: 30, mileage: 5 }      
+    ];
+
+    const durationThreshold = 40;
+    const mileageThreshold = 6;
+
     const filteredVisits = dummyOpenVisits.filter(visit =>
         visit.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         visit.serviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1485,10 +1504,22 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
         }));
     };
 
+    const handleSuggest = (visitId) => {
+        const eligibleCaregivers = caregivers.filter(
+            c => c.duration >= durationThreshold && c.mileage >= mileageThreshold
+        );
+    
+        if (eligibleCaregivers.length > 0) {
+            const randomIndex = Math.floor(Math.random() * eligibleCaregivers.length);
+            const suggested = eligibleCaregivers[randomIndex];
+    
+            handleChange(visitId, 'caregiver', suggested.name);
+        }
+    };
+
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-
                 {/* Header */}
                 <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
                     <div className='flex items-center gap-1'>
@@ -1522,7 +1553,6 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
 
                         return (
                             <div key={visit.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-2 text-sm text-gray-700">
-
                                 {/* Visit Info */}
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1570,15 +1600,25 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                         <div className="font-medium text-gray-800">Schedule Visit</div>
 
                                         <div>
-                                            <label className="text-xs font-semibold">Caregiver</label>
+                                            <label className="text-xs font-semibold flex items-center justify-between">
+                                                <span>Caregiver</span>
+                                                <button
+                                                    onClick={() => handleSuggest(visit.id)}
+                                                    className="text-blue-600 text-xs underline hover:text-blue-800"
+                                                >
+                                                    Suggest
+                                                </button>
+                                            </label>
                                             <select
                                                 value={formData.caregiver || ''}
                                                 onChange={e => handleChange(visit.id, 'caregiver', e.target.value)}
                                                 className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1">
                                                 <option value="">— Select —</option>
-                                                <option>Emily Nurse</option>
-                                                <option>Mark Caregiver</option>
-                                                <option>Sophia Helper</option>
+                                                {caregivers.map(c => (
+                                                    <option key={c.name} value={c.name}>
+                                                        {c.name} (Dur: {c.duration}min, Mi: {c.mileage}mi)
+                                                    </option>
+                                                ))}
                                             </select>
                                         </div>
 
@@ -1618,7 +1658,20 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                                 className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1"
                                                 rows={2}/>
                                         </div>
-
+                                        {/* Communication Icons */}
+                                        <div className="flex justify-end items-center gap-3 mt-2">
+                                            <Tooltip title="Call Caregiver">
+                                                <IconButton size="small" className="text-blue-600">
+                                                    <PhoneIcon fontSize="small" />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title="Message Caregiver">
+                                                <IconButton size="small" className="text-green-600">
+                                                    <MessageIcon fontSize="small" />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </div>
+                                        
                                         <button
                                             disabled={!formData.caregiver || !formData.date || !formData.timeFrom || !formData.timeTo}
                                             onClick={() =>
@@ -1627,6 +1680,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                             className="w-full bg-blue-600 text-white py-2 rounded disabled:opacity-50 hover:bg-blue-700">
                                             Confirm Schedule
                                         </button>
+
                                     </div>
                                 )}
                             </div>

@@ -71,6 +71,7 @@ import CaregiverAvailability from "./pages/careGiver/careGiverDetails/CaregiverA
 import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 import PayrollBilling from "./pages/payroll/PayrollBilling";
 import ShedulingCalender from "./pages/scheduling/scheduling";
+import Libraries from "./pages/libraries/Libraries";
 
 const NotFound = () => {
     return (
@@ -201,6 +202,7 @@ function App() {
             <Route path="/telephony" element={<Telephony />} />
             <Route path="/help" element={<Help />} />
             <Route path="/claims" element={<Claims />} />
+            <Route path="/libraries" element={<Libraries />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>

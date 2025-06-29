@@ -7,10 +7,11 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import { Link } from 'react-router-dom';
 import { Assignment, CalendarToday } from '@mui/icons-material';
-import { TextField, MenuItem, Select } from '@mui/material';
+import { TextField, MenuItem, Select, Tooltip } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { OpenVisits } from '../scheduling/CalenderPop';
+import ReadMoreIcon from '@mui/icons-material/ReadMore';
 import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
 
 const selectOptions = [
@@ -350,8 +351,15 @@ const CardContainer = ({ count, name, icon, onCardClick }) => {
 const Panel = ({ title, children }) => {
     return (
         <div className="p-2 shadow-sm rounded-[2px] border border-gray-200 bg-white max-h-[200px] overflow-auto">
-            <div className="bg-blue-500 text-white px-3 py-1 font-semibold text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
-                {title}
+            <div className="bg-blue-500 flex flex-row items-center justify-between text-white px-3 py-1 font-semibold text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
+                <span>{title}</span>
+                {title === 'Libraries' &&
+                    <Link to='/libraries'>
+                        <Tooltip title='Manage Libraries'>
+                            <ReadMoreIcon className='cursor-pointer'/>
+                        </Tooltip>
+                    </Link>
+                }
             </div>
             {children}
         </div>
