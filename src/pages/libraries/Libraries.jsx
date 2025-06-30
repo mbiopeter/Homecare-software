@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
     AccountCircle as AccountCircleIcon,
     LocalAtm as LocalAtmIcon,
@@ -14,66 +14,73 @@ import {
     AdminPanelSettings as AdminPanelSettingsIcon,
 } from '@mui/icons-material';
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
+import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
+import { handleFetchSpecificUser } from '../../Roles';
 
-const DataTable = ({ columns, rows, enableSelection = false }) => {
-    const [selected, setSelected] = useState([]);
+const roles = handleFetchSpecificUser();
+const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
+
+    const isRowSelected = (row) => selected.some(sel => sel.id === row.id);
 
     const handleSelectAllClick = (e) => {
-        setSelected(e.target.checked ? rows.map((row) => row.id) : []);
+        setSelected(e.target.checked ? [...rows] : []);
     };
 
-    const handleRowClick = (id) => {
-        setSelected((prev) =>
-        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        );
+    const handleRowClick = (row) => {
+        setSelected((prev) => {
+            const exists = prev.find((r) => r.id === row.id);
+            return exists ? prev.filter((r) => r.id !== row.id) : [...prev, row];
+        });
     };
 
     return (
         <div className="w-full">
-            <div className="overflow-auto h-[63vh] rounded-sm shadow border border-gray-200">
+            <div className="overflow-auto h-[60vh] rounded-sm shadow border border-gray-200">
                 <table className="min-w-full text-sm text-left">
                     <thead className="font-semibold sticky top-0 left-0 z-2 text-gray-600">
                         <tr className="bg-gray-200 capitalize">
-                        {enableSelection && (
-                            <th className="p-2">
-                            <input
-                                type="checkbox"
-                                checked={selected.length === rows.length}
-                                onChange={handleSelectAllClick}
-                                className="accent-blue-600"/>
-                            </th>
-                        )}
-                        {columns.map((col) => (
-                            <th key={col.key} className="p-2 text-[13px] whitespace-nowrap">
-                                {col.label}
-                            </th>
-                        ))}
+                            {enableSelection && (
+                                <th className="p-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={selected.length === rows.length}
+                                        onChange={handleSelectAllClick}
+                                        className="accent-blue-600"
+                                    />
+                                </th>
+                            )}
+                            {columns.map((col) => (
+                                <th key={col.key} className="p-2 text-[13px] whitespace-nowrap">
+                                    {col.label}
+                                </th>
+                            ))}
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row) => (
-                            <tr
-                                key={row.id}
-                                className={`border-t border-gray-200 hover:bg-blue-50 ${
-                                selected.includes(row.id) ? 'bg-purple-100' : ''
-                                }`}
-                                onClick={() => enableSelection && handleRowClick(row.id)}>
-                                {enableSelection && (
-                                <td className="p-2">
-                                    <input
-                                        type="checkbox"
-                                        checked={selected.includes(row.id)}
-                                        onChange={() => handleRowClick(row.id)}
-                                        className="accent-blue-600"/>
-                                </td>
-                                )}
-                                {columns.map((col) => (
-                                <td key={col.key} className="p-2">
-                                    {row[col.key]}
-                                </td>
-                                ))}
-                            </tr>
-                        ))}
+                        {rows.map((row) => {
+                            const selectedRow = isRowSelected(row);
+                            return (
+                                <tr
+                                    key={row.id}
+                                    className={`border-t border-gray-200 hover:bg-blue-50 ${selectedRow ? 'bg-purple-100' : ''}`}
+                                    onClick={() => enableSelection && handleRowClick(row)}>
+                                    {enableSelection && (
+                                        <td className="p-2">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedRow}
+                                                onChange={() => handleRowClick(row)}
+                                                className="accent-blue-600"/>
+                                        </td>
+                                    )}
+                                    {columns.map((col) => (
+                                        <td key={col.key} className="p-2">
+                                            {row[col.key]}
+                                        </td>
+                                    ))}
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -81,7 +88,7 @@ const DataTable = ({ columns, rows, enableSelection = false }) => {
     );
 };
 
-// Reusable DataTable with Filters
+
 const DataTableWithFilters = ({
     columns,
     rows,
@@ -89,6 +96,8 @@ const DataTableWithFilters = ({
     iconMap = {},
     colorMap = {},
     enableSelection = true,
+    selected, 
+    setSelected
 }) => {
     const [filters, setFilters] = useState({ search: '', ...Object.fromEntries(filterableKeys.map(k => [k, ''])) });
 
@@ -146,7 +155,7 @@ const DataTableWithFilters = ({
                 })}
             </div>
 
-            <DataTable columns={columns} rows={filteredRows} enableSelection={enableSelection} />
+            <DataTable columns={columns} rows={filteredRows} enableSelection={enableSelection} selected={selected} setSelected={setSelected}/>
         </div>
     );
 };
@@ -819,12 +828,27 @@ const librariesData = [
 ];
 
 const Libraries = () => {
+    const [selected, setSelected] = useState([]);
     const [activeTab, setActiveTab] = useState('Users');
     const [rows, setRows] = useState(userRows);
     const [columns, setColumns] = useState(userColumns);
     const [filterableKeys, setFilterableKeys] = useState(["role", "department", "status", "accessLevel"]);
     const [iconMap, setIconMap] = useState(libraryMap["Users"].iconMap);
     const [colorMap, setColorMap] = useState(libraryMap["Users"].colorMap);
+
+    const [showRoleModal, setShowRoleModal] = useState(false);
+    const [showNewUseModal, setShowNewUserModal] = useState(false);
+    const [showEditUserModal, setShowEditUserModal] = useState(false);
+    const [showNewPayerModal, setShowNewPayerModal] = useState(false);
+    const [showEditPayerModal, setShowEditPayerModal] = useState(false);
+    const [showNewCosignerModal, setShowNewCosignerModal] = useState(false);
+    const [showEditCosignerModal, setShowEditCosignerModal] = useState(false);
+    const [showNewCaseManagerModal, setShowNewCaseManagerModal] = useState(false);
+    const [showEditCaseManagerModal, setShowEditCaseManagerModal] = useState(false);
+    const [showNewPhysicianModal, setShowNewPhysicianModal] = useState(false);
+    const [showEditPhysicianModal, setShowEditPhysicianModal] = useState(false);
+    const [showNewReferralModal, setShowNewReferralModal] = useState(false);
+    const [showEditReferralModal, setShowEditReferralModal] = useState(false);
 
     const handleChangeLibrary = (name) => {
         setActiveTab(name);
@@ -837,6 +861,27 @@ const Libraries = () => {
         setIconMap(library.iconMap || {});
         setColorMap(library.colorMap || {});
     };
+
+    const handleCreateNew = () => {
+        activeTab === 'Users' ? setShowNewUserModal(true):
+        activeTab === 'Payer/Insurance' ? setShowNewPayerModal(true):
+        activeTab === 'Cosigners' ? setShowNewCosignerModal(true):
+        activeTab === 'Case Managers Info' ? setShowNewCaseManagerModal(true):
+        activeTab === 'Physicians' ? setShowNewPhysicianModal(true):
+        activeTab === 'Referral Source' ? setShowNewReferralModal(true):
+        null
+    }
+    const handleEdit = () => {
+        activeTab === 'Users' ? setShowEditUserModal(true):
+        activeTab === 'Payer/Insurance' ? setShowEditPayerModal(true):
+        activeTab === 'Cosigners' ? setShowEditCosignerModal(true):
+        activeTab === 'Case Managers Info' ? setShowEditCaseManagerModal(true):
+        activeTab === 'Physicians' ? setShowEditPhysicianModal(true):
+        activeTab === 'Referral Source' ? setShowEditReferralModal(true):
+        null
+    }
+
+
 
     return (
         <div className="w-full p-4 space-y-4">
@@ -860,7 +905,9 @@ const Libraries = () => {
                 rows={rows}
                 filterableKeys={filterableKeys}
                 iconMap={iconMap}
-                colorMap={colorMap}/>
+                colorMap={colorMap}
+                selected={selected} 
+                setSelected={setSelected}/>
             
             <div className='w-full  flex items-center justify-between'>
                 <div className='flex flex-row items-center gap-2'>
@@ -869,12 +916,25 @@ const Libraries = () => {
                 </div>
                 <div className='flex flex-row gap-2 items-center'>
 
-                    {activeTab === 'Users' &&<button className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>}
-                    <button className='px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm'>New</button>
-                    <button className='px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm'>Edit</button>
+                    {activeTab === 'Users' &&<button onClick={() => setShowRoleModal(true)} className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>}
+                    <button onClick={handleCreateNew} className='px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm'>New</button>
+                    <button onClick={handleEdit} className='px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm'>Edit</button>
                     <button className='px-2 py-1 text-[14px] text-white font-[600] bg-red-500 cursor-pointer rounded-sm'>Close</button>
                 </div>
             </div>
+            <RolesModal showModal={showRoleModal} setShowModal={setShowRoleModal} users={selected} />
+            <NewUserModal showModal={showNewUseModal} setShowModal={setShowNewUserModal}/>
+            <EditUserModal showModal={showEditUserModal} setShowModal={setShowEditUserModal} users={selected} />
+            <NewPayerModal showModal={showNewPayerModal} setShowModal={setShowNewPayerModal}/>
+            <EditPayerModal showModal={showEditPayerModal} setShowModal={setShowEditPayerModal} payers={selected} />
+            <CreateCosignerModal showModal={showNewCosignerModal} setShowModal={setShowNewCosignerModal}/>
+            <EditCosignerModal showModal={showEditCosignerModal} setShowModal={setShowEditCosignerModal} cosigners={selected} />
+            <CreateCaseManagerModal showModal={showNewCaseManagerModal} setShowModal={setShowNewCaseManagerModal}/>
+            <EditCaseManagerModal showModal={showEditCaseManagerModal} setShowModal={setShowEditCaseManagerModal} caseManagers={selected} />
+            <CreatePhysicianModal showModal={showNewPhysicianModal} setShowModal={setShowNewPhysicianModal}/>
+            <EditPhysicianModal showModal={showEditPhysicianModal} setShowModal={setShowEditPhysicianModal} physicians={selected} />
+            <CreateReferralSourceModal showModal={showNewReferralModal} setShowModal={setShowNewReferralModal}/>
+            <EditReferralSourceModal showModal={showEditReferralModal} setShowModal={setShowEditReferralModal} referrals={selected} />
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -13,6 +13,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { OpenVisits } from '../scheduling/CalenderPop';
 import ReadMoreIcon from '@mui/icons-material/ReadMore';
 import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
+import { handleFetchRoles } from '../../Roles';
 
 const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
@@ -120,6 +121,9 @@ const birthdayData = [
 ];
 
 const Home = () => {
+
+    const[userRoles, setUserRoles] = useState(handleFetchRoles());
+
     const [selectedClient, setSelectedClient] = useState(null);
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
     const [selectedForm, setSelectedForm] = useState(null);
@@ -165,12 +169,29 @@ const Home = () => {
         setApplicant(data);
         setShowOpenJobModal(true);
     }
+    const [currentUser, setCurrentUser] = useState();
+
+    useEffect(() => {
+        localStorage.setItem('UserId',currentUser)
+    },[currentUser])
+
 
     return (
         <div className="bg-gray-50 min-h-screen">
-            <div className="w-full px-4 py-2 flex flex-row gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
-                <HomeOutlinedIcon />
-                <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>
+            <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
+                <div className='flex flex-row items-center justify-center gap-2'>
+                    <HomeOutlinedIcon className='text-gray-700'/>
+                    <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>                    
+                </div>
+                <div className='flex flex-row gap-2 items-center'>
+                    <span className="text-[14px] text-gray-700 ">Users</span>
+                    <select onChange={(e) => setCurrentUser(e.target.value)} className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
+                        <option value="">Select</option>
+                        {userRoles.map((item,index) => (
+                            <option value={item.id}>{item.name}</option>
+                        ))}
+                    </select>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
