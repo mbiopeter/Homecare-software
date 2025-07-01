@@ -15,9 +15,8 @@ import {
 } from '@mui/icons-material';
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
 import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
-import { handleFetchSpecificUser } from '../../Roles';
+import { handleFetchSpecificUser, userRolesAndPermissions } from '../../Roles';
 
-const roles = handleFetchSpecificUser();
 const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
 
     const isRowSelected = (row) => selected.some(sel => sel.id === row.id);
@@ -862,8 +861,9 @@ const Libraries = () => {
         setColorMap(library.colorMap || {});
     };
 
+    
     const handleCreateNew = () => {
-        activeTab === 'Users' ? setShowNewUserModal(true):
+        activeTab === 'Users' && userRolesAndPermissions?.manageUsers ? setShowNewUserModal(true):
         activeTab === 'Payer/Insurance' ? setShowNewPayerModal(true):
         activeTab === 'Cosigners' ? setShowNewCosignerModal(true):
         activeTab === 'Case Managers Info' ? setShowNewCaseManagerModal(true):
@@ -872,7 +872,7 @@ const Libraries = () => {
         null
     }
     const handleEdit = () => {
-        activeTab === 'Users' ? setShowEditUserModal(true):
+        activeTab === 'Users' && userRolesAndPermissions?.manageUsers ? setShowEditUserModal(true):
         activeTab === 'Payer/Insurance' ? setShowEditPayerModal(true):
         activeTab === 'Cosigners' ? setShowEditCosignerModal(true):
         activeTab === 'Case Managers Info' ? setShowEditCaseManagerModal(true):
@@ -916,9 +916,17 @@ const Libraries = () => {
                 </div>
                 <div className='flex flex-row gap-2 items-center'>
 
-                    {activeTab === 'Users' &&<button onClick={() => setShowRoleModal(true)} className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>}
-                    <button onClick={handleCreateNew} className='px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm'>New</button>
-                    <button onClick={handleEdit} className='px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm'>Edit</button>
+                    {activeTab === 'Users' && userRolesAndPermissions?.manageUsers && (
+                        <button onClick={() => setShowRoleModal(true)} className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>
+                    )}
+                    <button onClick={handleCreateNew} 
+                    className={`${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
+                    px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm`}>
+                    New</button>
+                    <button onClick={handleEdit} 
+                    className={`
+                        ${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
+                        px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm`}>Edit</button>
                     <button className='px-2 py-1 text-[14px] text-white font-[600] bg-red-500 cursor-pointer rounded-sm'>Close</button>
                 </div>
             </div>

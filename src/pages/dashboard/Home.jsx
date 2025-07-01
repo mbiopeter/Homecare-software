@@ -13,7 +13,8 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { OpenVisits } from '../scheduling/CalenderPop';
 import ReadMoreIcon from '@mui/icons-material/ReadMore';
 import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
-import { handleFetchRoles } from '../../Roles';
+import { handleFetchRoles, handleFetchSpecificUser } from '../../Roles';
+import { permissionSchema } from '../libraries/LibarariesModal';
 
 const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
@@ -169,13 +170,45 @@ const Home = () => {
         setApplicant(data);
         setShowOpenJobModal(true);
     }
-    const [currentUser, setCurrentUser] = useState();
-
+    const [currentUser, setCurrentUser] = useState(() => {
+        return localStorage.getItem('UserId') || null;
+    });
+    
     useEffect(() => {
-        localStorage.setItem('UserId',currentUser)
-    },[currentUser])
+        if (currentUser) {
+            localStorage.setItem('UserId', currentUser);
+        }
+    }, [currentUser]);
 
 
+    const resetToMichelleOnly = () => {
+        const LOCAL_STORAGE_KEY = 'userRolesPermissions';
+        const michelle = {
+            id: 1,
+            name: "Michelle Anderson",
+            role: "Nurse"
+        };
+        
+        const allPermissionKeys = Object.values(permissionSchema)
+            .flat()
+            .reduce((acc, { key }) => {
+                acc[key] = true;
+                return acc;
+            }, {});
+    
+        const michelleWithAllPermissions = {
+            ...michelle,
+            permissions: allPermissionKeys
+        };
+    
+        // Set only Michelle to localStorage
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([michelleWithAllPermissions]));
+        setUserRoles([]);
+        localStorage.setItem('UserId', 1);
+    }
+    const [userRolesAndPermissions, setUserRolesAndPermissions] = useState(handleFetchSpecificUser())
+
+    useEffect(() => {setUserRolesAndPermissions(handleFetchSpecificUser())},[currentUser])
     return (
         <div className="bg-gray-50 min-h-screen">
             <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
@@ -185,23 +218,40 @@ const Home = () => {
                 </div>
                 <div className='flex flex-row gap-2 items-center'>
                     <span className="text-[14px] text-gray-700 ">Users</span>
-                    <select onChange={(e) => setCurrentUser(e.target.value)} className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
-                        <option value="">Select</option>
-                        {userRoles.map((item,index) => (
-                            <option value={item.id}>{item.name}</option>
+                    <select
+                        value={currentUser}
+                        onChange={(e) => {
+                            const selectedId = e.target.value;
+                            
+                            if (selectedId == 1) {
+                                resetToMichelleOnly();
+                            }
+
+                            setCurrentUser(selectedId);
+                        }}
+                        className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
+                        <option selected value="">Select</option>
+                        <option value={1}>Michelle Anderson</option>
+
+                        {userRoles
+                            .filter((user) => user.id !== 1)
+                            .map((item, index) => (
+                            <option key={index} value={item.id}>
+                                {item.name}
+                            </option>
                         ))}
                     </select>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className={` ${userRolesAndPermissions?.clients ? 'grid grid-cols-1 lg:grid-cols-2':'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                <div className={`${userRolesAndPermissions?.clients ? 'grid grid-cols-1 md:grid-cols-2': 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6'}  gap-2`}>
                     {cardData.map((item, index) => (
                         <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
                     ))}
                 </div>
 
-                <Panel title="Clients">
+                {userRolesAndPermissions?.clients && <Panel title="Clients">
                     <Autocomplete
                         options={clients.map(client => client.name)}
                         value={selectedClient}
@@ -215,11 +265,12 @@ const Home = () => {
                         <Link to={clientBillingRoute}>Billing Log</Link>
                         <Link to={clientScheduleRoute}>Client Schedule</Link>
                     </div>
-                </Panel>
+                </Panel>}
+
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 px-4 py-2">
-                <Panel title="Caregivers">
+            <div className={`${userRolesAndPermissions?.alerts && userRolesAndPermissions?.caregivers ? 'grid grid-cols-1 lg:grid-cols-3':userRolesAndPermissions?.caregivers || userRolesAndPermissions?.alerts ? 'grid grid-cols-1 lg:grid-cols-2': 'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                {userRolesAndPermissions?.caregivers &&<Panel title="Caregivers">
                     <Autocomplete
                         options={caregivers.map(caregiver => caregiver.name)}
                         value={selectedCaregiver}
@@ -232,9 +283,9 @@ const Home = () => {
                         <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
                         <Link to="#">Payroll</Link>
                     </div>
-                </Panel>
+                </Panel>}
 
-                <Panel title="Libraries">
+                <Panel title="Libraries" userRolesAndPermissions={userRolesAndPermissions}>
                     <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
                         <Link onClick={() => setShowUsersModal(true)}>Users</Link>
                         <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
@@ -246,7 +297,7 @@ const Home = () => {
                     </div>
                 </Panel>
 
-                <Panel title="Alerts">
+                {userRolesAndPermissions?.alerts &&<Panel title="Alerts">
                     <ul className="space-y-3">
                         {alerts.map((alert) => (
                             <li key={alert.id} className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
@@ -282,7 +333,7 @@ const Home = () => {
                     <div className="pt-3 text-sm">
                         <button className="text-blue-600 hover:underline">View All Alerts</button>
                     </div>
-                </Panel>
+                </Panel>}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
@@ -369,12 +420,12 @@ const CardContainer = ({ count, name, icon, onCardClick }) => {
     );
 };
 
-const Panel = ({ title, children }) => {
+const Panel = ({ title,userRolesAndPermissions, children }) => {
     return (
         <div className="p-2 shadow-sm rounded-[2px] border border-gray-200 bg-white max-h-[200px] overflow-auto">
             <div className="bg-blue-500 flex flex-row items-center justify-between text-white px-3 py-1 font-semibold text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
                 <span>{title}</span>
-                {title === 'Libraries' &&
+                {title === 'Libraries' && userRolesAndPermissions?.manageLibraries &&
                     <Link to='/libraries'>
                         <Tooltip title='Manage Libraries'>
                             <ReadMoreIcon className='cursor-pointer'/>

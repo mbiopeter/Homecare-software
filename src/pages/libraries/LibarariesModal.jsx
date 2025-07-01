@@ -6,55 +6,66 @@ import PersonIcon from '@mui/icons-material/Person';
 import ShieldIcon from '@mui/icons-material/Shield';
 
 
-const permissionSchema = {
+export const permissionSchema = {
     Executives: [
         { key: 'manageUsers', label: 'Manage Users & Roles' },
-        { key: 'viewCompanyReports', label: 'View Company Reports' },
-        { key: 'managePolicies', label: 'Manage Company Policies' },
-        { key: 'accessAuditLogs', label: 'Access Audit Logs' },
-        { key: 'systemSettings', label: 'Configure System Settings' }
+        { key: 'dashboard', label: 'Access Dashboard' },
+        { key: 'manageLibraries', label: 'Manage Libraries' },
+        { key: 'alerts', label: 'View System Alerts' },
+        { key: 'clients', label: 'View All Clients' },
+        { key: 'caregivers', label: 'View All Caregivers' },
+        { key: 'applications', label: 'Manage Applications' },
+        { key: 'payrollBilling', label: 'Access Payroll & Billing' }
     ],
     OfficeManagers: [
-        { key: 'overseeSchedules', label: 'Oversee All Schedules' },
-        { key: 'assignStaff', label: 'Assign Staff to Clients' },
-        { key: 'clientRelations', label: 'Manage Client Relations' },
-        { key: 'handleEscalations', label: 'Handle Escalations' }
+        { key: 'clientsSchedule', label: 'Manage Client Schedules' },
+        { key: 'clientsDocuments', label: 'Access Client Documents' },
+        { key: 'clientsPOC', label: 'Access Plan of Care (POC)' },
+        { key: 'clientsNotes', label: 'Manage Client Notes' },
+        { key: 'responsivePatients', label: 'Manage Responsive Patients' },
+        { key: 'incidents', label: 'Oversee Incident Reports' }
     ],
     SalesMarketing: [
-        { key: 'manageLeads', label: 'Manage Leads & Prospects' },
-        { key: 'createCampaigns', label: 'Create Marketing Campaigns' },
-        { key: 'trackConversions', label: 'Track Conversions' },
-        { key: 'referralPartners', label: 'Manage Referral Partners' }
+        { key: 'marketing', label: 'Manage Marketing Activities' },
+        { key: 'applicationsAccess', label: 'Access Applications' },
+        { key: 'birthdaysView', label: 'View Client Birthdays' }
     ],
     Schedulers: [
-        { key: 'createSchedules', label: 'Create Visit Schedules' },
-        { key: 'modifyVisits', label: 'Modify Visit Times' },
-        { key: 'assignCaregivers', label: 'Assign Caregivers' },
-        { key: 'calendarView', label: 'Access Master Calendar' },
-        { key: 'handleCallOffs', label: 'Handle Call-Offs & Reassignments' }
+        { key: 'scheduling', label: 'Manage Visit Scheduling' },
+        { key: 'scheduleHours', label: 'Configure Schedule Hours' },
+        { key: 'scheduleTemplates', label: 'Use Scheduling Templates' },
+        { key: 'scheduleReminders', label: 'Set Visit Reminders' },
+        { key: 'scheduleLocation', label: 'Assign Visit Locations' },
+        { key: 'scheduleSync', label: 'Enable Calendar Sync' },
+        { key: 'visitTypes', label: 'Define Visit Types' }
     ],
     Billing: [
-        { key: 'generateInvoices', label: 'Generate Invoices' },
-        { key: 'processPayments', label: 'Process Payments' },
-        { key: 'insuranceClaims', label: 'Submit Insurance Claims' },
-        { key: 'editRates', label: 'Edit Billing Rates' },
-        { key: 'adjustments', label: 'Apply Adjustments & Credits' }
+        { key: 'clientBilling', label: 'Manage Client Billing' },
+        { key: 'walletAccess', label: 'Access Client Wallet' },
+        { key: 'transactionsView', label: 'View Transaction History' }
     ],
     Caregivers: [
-        { key: 'viewAssignedVisits', label: 'View Assigned Visits' },
-        { key: 'submitCareNotes', label: 'Submit Care Notes' },
-        { key: 'logMileage', label: 'Log Mileage & Time' },
-        { key: 'communicateOffice', label: 'Communicate with Office' },
-        { key: 'trainingAccess', label: 'Access Training Materials' }
+        { key: 'caregiverCalendar', label: 'View Personal Calendar' },
+        { key: 'certificationsManage', label: 'Manage Certifications' },
+        { key: 'availabilitySet', label: 'Set Work Availability' },
+        { key: 'payDetailsView', label: 'View Pay Details' },
+        { key: 'caregiverDocuments', label: 'View Required Documents' },
+        { key: 'caregiverForms', label: 'Submit Assigned Forms' },
+        { key: 'caregiverReports', label: 'Access Caregiver Reports' }
     ],
     ClientsFamilies: [
-        { key: 'viewCarePlan', label: 'View Care Plan' },
-        { key: 'viewVisitHistory', label: 'View Visit History' },
-        { key: 'rateCaregivers', label: 'Rate Caregivers' },
-        { key: 'requestChanges', label: 'Request Visit Changes' },
-        { key: 'billingInquiries', label: 'Billing Inquiries' }
+        { key: 'medicationsView', label: 'View Medications' },
+        { key: 'healthHistory', label: 'Access Health History' },
+        { key: 'clientCalendar', label: 'View Care Calendar' },
+        { key: 'carePlan', label: 'Access Care Plan' },
+        { key: 'billingInfo', label: 'Review Billing Info' },
+        { key: 'adls', label: 'Review ADLs' },
+        { key: 'attributesFormView', label: 'View Attributes Form' },
+        { key: 'customFields', label: 'View Custom Fields' },
+        { key: 'noteList', label: 'Access Note List' }
     ]
 };
+
 
 const LOCAL_STORAGE_KEY = 'userRolesPermissions';
 
@@ -69,7 +80,7 @@ export const RolesModal = ({ showModal, setShowModal, users }) => {
     
         const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
         let parsedStored = stored ? JSON.parse(stored) : [];
-    
+
         const updatedUserRoles = users.map((user) => {
             const existing = parsedStored.find((u) => u.id === user.id);
             if (existing) return existing;
@@ -85,9 +96,10 @@ export const RolesModal = ({ showModal, setShowModal, users }) => {
             parsedStored.push(newUser);
             return newUser;
         });
-    
+        
         setUserRoles(updatedUserRoles);
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(parsedStored));
+        const allUsersRoles = [...parsedStored, ...userRoles]
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allUsersRoles));
     }, [users]);
 
     const togglePermission = (userId, key) => {

@@ -6,29 +6,25 @@ import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import Main from './charts/Main';
 import AdminProfileDropdown from './AdminProfileDropdown';
+import { userRolesAndPermissions } from '../Roles';
 
 const navLinks = [
     {name:"Dashboard",link:"/",},
-    {name:"Marketing",link:"/marketing",},
-    {name:"Scheduling",link:"/scheduling", dropdown: [
-        {name: "Scheduling", link: "/scheduling"},
-        {name: "Calendar", link: "/scheduling/calendar"},
-        {name: "Tasks", link: "/scheduling/tasks"},
-        {name: "Visits", link: "/scheduling/visits"}
-    ]},
-    {name:"Clients",link:"/clients", dropdown: [
+    userRolesAndPermissions?.marketing && {name:"Marketing",link:"/marketing",},
+    userRolesAndPermissions?.clientsSchedule &&{name:"Scheduling",link:"/scheduling"},
+    userRolesAndPermissions?.clients &&{name:"Clients",link:"/clients", dropdown: [
         {name: "All Clients", link: "/clients"},
         {name: "Referrals", link: "/clients/referrals"}
     ]},
-    {name:"Caregivers",link:"/caregivers",},
+    userRolesAndPermissions?.caregivers &&{name:"Caregivers",link:"/caregivers",},
     {name:"Calls",link:"/calls",},
-    {name:"Alerts",link:"/alerts",},
+    userRolesAndPermissions?.alerts &&{name:"Alerts",link:"/alerts",},
     {name:"Messaging",link:"/messaging",},
     {name:"Telephony",link:"/telephony",},
-    {name:"Payroll/Billing",link:"/PayrollBilling"},
+    userRolesAndPermissions?.payrollBilling &&{name:"Payroll/Billing",link:"/PayrollBilling"},
     {name:"Claims",link:"/claims",},
     {name:"Help",link:"/help",},
-];
+].filter(Boolean);
 
 const UpBar = ({user}) => {
     const [activeNav, setActiveNav] = useState('AxisCare');

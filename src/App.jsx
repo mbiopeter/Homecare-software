@@ -72,6 +72,7 @@ import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 import PayrollBilling from "./pages/payroll/PayrollBilling";
 import ShedulingCalender from "./pages/scheduling/scheduling";
 import Libraries from "./pages/libraries/Libraries";
+import { userRolesAndPermissions } from "./Roles";
 
 const NotFound = () => {
     return (
@@ -180,29 +181,28 @@ function App() {
             </Route>
 
             {/* CareGiver related routes */}
-            <Route path="/caregivers" element={<CareGiver page='caregivers'/>} />  
-            {/* The below route is no longer needed as we're using the conditional route above */}
-            {/* <Route path="/caregivers/profile/:careGiverName" element={<CareGiverProfile />} /> */}
+            {userRolesAndPermissions?.caregivers &&<Route path="/caregivers" element={<CareGiver page='caregivers'/>} /> } 
+
 
             {/* Other routes */}
-            <Route path="/scheduling" element={<ShedulingCalender />} />
+            {userRolesAndPermissions?.clientsSchedule && <Route path="/scheduling" element={<ShedulingCalender />} />}
             <Route path="/scheduling/tasks" element={<TaskCalendar />} />
             <Route path="/scheduling/visits" element={<VisitCalendar />} />
             
             <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
-            <Route path="/alerts" element={<Alerts page='alerts'/>} />  
+            {userRolesAndPermissions?.alerts &&<Route path="/alerts" element={<Alerts page='alerts'/>} /> } 
             <Route path="/calls" element={<Calls page='calls'/>} />  
             <Route path="/payroll" element={<PayrollPage />} />  
             <Route path="/billing" element={<PayRoll />} />  
-            <Route path="/PayrollBilling" element={<PayrollBilling />} />  
+            {userRolesAndPermissions?.payrollBilling && <Route path="/PayrollBilling" element={<PayrollBilling />} /> }
             <Route path="/billing/:id" element={<BillingPage />} />  
             <Route path="/massaging" element={<Message />} /> 
-            <Route path="/marketing" element={<Marketing />} /> 
+            {userRolesAndPermissions?.marketing && <Route path="/marketing" element={<Marketing />} /> }
             <Route path="/reports" element={<Reports />} />  
             <Route path="/telephony" element={<Telephony />} />
             <Route path="/help" element={<Help />} />
             <Route path="/claims" element={<Claims />} />
-            <Route path="/libraries" element={<Libraries />} />
+            {userRolesAndPermissions?.manageLibraries &&<Route path="/libraries" element={<Libraries />} />}
 
             <Route path="*" element={<NotFound />} />
           </Route>

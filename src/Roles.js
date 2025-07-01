@@ -9,10 +9,11 @@ export const handleFetchRoles = () => {
 export const handleFetchSpecificUser = () => {
     const id = Number(localStorage.getItem('UserId'));
     const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!stored || isNaN(id)) return null;
+    if (!stored || !id) return null;
 
     const parsed = JSON.parse(stored);
     const user = parsed.find((u) => u.id === id);
 
     return user?.permissions || null;
 };
+export const userRolesAndPermissions = handleFetchSpecificUser();
