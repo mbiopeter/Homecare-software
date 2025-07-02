@@ -50,6 +50,7 @@ import TaskAltIcon from '@mui/icons-material/TaskAlt';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import CategoryIcon from '@mui/icons-material/Category';
 
+
 import CallIcon from '@mui/icons-material/Call';
 import IconButton from '@mui/material/IconButton';
 import MessageIcon from '@mui/icons-material/Message';
@@ -57,6 +58,8 @@ import Tooltip from '@mui/material/Tooltip';
 
 import SendIcon from '@mui/icons-material/Send';
 
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 
 
@@ -2323,6 +2326,288 @@ export const BillingCodeModal = ({ showModal, setShowModal }) => {
                         </div>
                     ))
                     )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+
+export const CreateNotesModal = ({ showModal, setShowModal }) => {
+        const getToday = () => new Date().toISOString().split('T')[0];
+    const [notes, setNotes] = useState([
+        { id: Date.now(), date: getToday(), name: '', role: 'Client', description: '', shift: 'DAY' },
+    ]);
+
+    const handleChange = (id, field, value) => {
+        setNotes((prev) =>
+        prev.map((note) =>
+            note.id === id ? { ...note, [field]: value } : note
+        )
+        );
+    };
+
+    const addNote = () => {
+        setNotes((prev) => [
+        ...prev,
+        {
+            id: Date.now() + Math.random(),
+            date: getToday(),
+            name: '',
+            role: 'Client',
+            description: '',
+            shift: 'DAY',
+        },
+        ]);
+    };
+
+    const removeNote = (id) => {
+        setNotes((prev) => prev.filter((n) => n.id !== id));
+    };
+
+    const handleSubmit = () => {
+        console.log('Submitted Notes:', notes);
+        setShowModal(false);
+    };
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
+
+                {/* Header */}
+                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
+                    <div className='flex items-center gap-1'>
+                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
+                        <h6 className='text-white text-sm font-bold'>Create Notes</h6>
+                    </div>
+                </div>
+
+                {/* Add Note Button */}
+                <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
+                    <button
+                        onClick={addNote}
+                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline">
+                        <AddIcon fontSize="small" /> Add Note
+                    </button>
+                </div>
+
+                {/* Note Forms */}
+                <div className="p-3 space-y-4">
+                    {notes.map((note, index) => (
+                        <div key={note.id} className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
+                        
+                        {notes.length > 1 && (
+                            <DeleteIcon
+                            style={{padding:4}}
+                            className="absolute top-0 cursor-pointer right-[1px] text-xs text-red-500 hover:underline"
+                            onClick={() => removeNote(note.id)}/>
+                        )}
+
+                        <div className="flex justify-between pr-2">
+                            <div><span className="text-gray-500 text-[13px]">Date:</span> {note.date}</div>
+                            <div><span className="text-gray-500 text-[13px]">Shift:</span> {note.shift}</div>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Name</label>
+                            <input
+                                type="text"
+                                placeholder="Client or Caregiver name"
+                                value={note.name}
+                                onChange={(e) => handleChange(note.id, 'name', e.target.value)}
+                                className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"/>
+                        </div>
+
+                        <div className="flex gap-2">
+                            <div className="flex-1 flex flex-col gap-1">
+                                <label className="text-gray-600">Role</label>
+                                <select
+                                    value={note.role}
+                                    onChange={(e) => handleChange(note.id, 'role', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm">
+                                    <option value="Client">Client</option>
+                                    <option value="Caregiver">Caregiver</option>
+                                </select>
+                            </div>
+
+                            <div className="flex-1 flex flex-col gap-1">
+                                <label className="text-gray-600">Shift</label>
+                                <select
+                                    value={note.shift}
+                                    onChange={(e) => handleChange(note.id, 'shift', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-smtext-sm">
+                                    <option value="DAY">DAY</option>
+                                    <option value="EVE">EVE</option>
+                                    <option value="NOC">NOC</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Description</label>
+                            <textarea
+                                placeholder="Enter note details..."
+                                value={note.description}
+                                onChange={(e) => handleChange(note.id, 'description', e.target.value)}
+                                className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
+                                rows={2}/>
+                        </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Submit Button */}
+                <div className="p-3 mt-auto border-t border-gray-200 bg-white">
+                    <button
+                        onClick={handleSubmit}
+                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold">
+                        Save Notes
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+export const CreateAlertModal = ({ showModal, setShowModal }) => {
+    const getToday = () => new Date().toISOString().split('T')[0];
+
+    const [alerts, setAlerts] = useState([
+        {
+            id: Date.now(),
+            type: 'license',
+            name: '',
+            title: '',
+            number: '',
+            date: getToday(),
+            description:''
+        },
+    ]);
+
+    const handleChange = (id, field, value) => {
+        setAlerts((prev) =>
+            prev.map((alert) =>
+                alert.id === id ? { ...alert, [field]: value } : alert
+            )
+        );
+    };
+
+    const addAlert = () => {
+        setAlerts((prev) => [
+            ...prev,
+            {
+                id: Date.now() + Math.random(),
+                type: 'license',
+                name: '',
+                title: '',
+                number: '',
+                date: getToday(),
+                description:''
+            },
+        ]);
+    };
+
+    const removeAlert = (id) => {
+        setAlerts((prev) => prev.filter((a) => a.id !== id));
+    };
+
+    const handleSubmit = () => {
+        console.log('Submitted Alerts:', alerts);
+        setShowModal(false);
+    };
+
+    return (
+        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
+
+                {/* Header */}
+                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
+                    <div className='flex items-center gap-1'>
+                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
+                        <h6 className='text-white text-sm font-bold'>Create Alert</h6>
+                    </div>
+                </div>
+
+                {/* Add Alert Button */}
+                <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
+                    <button
+                        onClick={addAlert}
+                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline">
+                        <AddIcon fontSize="small" /> Add Alert
+                    </button>
+                </div>
+
+                {/* Alert Form */}
+                <div className="p-3 space-y-4">
+                    {alerts.map((alert) => (
+                        <div key={alert.id} className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
+
+                            {alerts.length > 1 && (
+                                <DeleteIcon
+                                    style={{ padding: 4 }}
+                                    className="absolute top-0 cursor-pointer right-[1px] text-xs text-red-500 hover:underline"
+                                    onClick={() => removeAlert(alert.id)} />
+                            )}
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Name</label>
+                                <input
+                                    type="text"
+                                    value={alert.name}
+                                    onChange={(e) => handleChange(alert.id, 'name', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
+                                    placeholder="e.g. MATT ABBOT"/>
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Title</label>
+                                <input
+                                    type="text"
+                                    value={alert.title}
+                                    onChange={(e) => handleChange(alert.id, 'title', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
+                                    placeholder="e.g. LPN License"/>
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">License Number</label>
+                                <input
+                                    type="text"
+                                    value={alert.number}
+                                    onChange={(e) => handleChange(alert.id, 'number', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
+                                    placeholder="e.g. #212315364654"/>
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Date</label>
+                                <input
+                                    type="date"
+                                    value={alert.date}
+                                    onChange={(e) => handleChange(alert.id, 'date', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"/>
+                            </div>
+
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Description</label>
+                                <textarea
+                                    value={alert.description}
+                                    onChange={(e) => handleChange(alert.id, 'description', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"></textarea>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Submit Button */}
+                <div className="p-3 mt-auto border-t border-gray-200 bg-white">
+                    <button
+                        onClick={handleSubmit}
+                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold">
+                        Save Alerts
+                    </button>
                 </div>
             </div>
         </div>

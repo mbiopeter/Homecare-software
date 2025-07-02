@@ -1,7 +1,43 @@
-import React, { useState } from 'react';
-import { Delete as DeleteIcon } from '@mui/icons-material';
+import React, { useState, useEffect } from 'react';
+import DownloadIcon from '@mui/icons-material/Download';
+import DeleteIcon from '@mui/icons-material/Delete';
+import UploadIcon from '@mui/icons-material/Upload';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import DescriptionIcon from '@mui/icons-material/Description';
 
 const CaregiverCertifications = () => {
+    const[activeTab, setActiveTab] = useState('Certifications');
+    const [certifications, setCertifications] = useState([]);
+    const renderCOmponents = () => {
+        return(
+            activeTab === 'Certifications'? <Certifications certifications={certifications} setCertifications={setCertifications}/>:
+            <EvaluateCertifications Mapcertifications={certifications} />
+        )
+    }
+    
+    return(
+        <div className='flex flex-col'>
+            <div className='px-4 py-3 shadow border-b border-b-gray-200 flex flex-row gap-5'>
+                <div className='relative' onClick={() => setActiveTab('Certifications')}>
+                    <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>Certifications</span>
+                    {activeTab === 'Certifications' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+                </div>
+                <div className='relative' onClick={() => setActiveTab('Evaluation')}>
+                    <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>Evaluation</span>
+                    {activeTab === 'Evaluation' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+                </div>
+            </div>
+            <div className='p-4 max-h-[67vh]  overflow-auto'>
+                {renderCOmponents()}
+            </div>
+        </div>
+    )
+};
+
+export default CaregiverCertifications;
+
+
+const EvaluateCertifications = ({Mapcertifications}) => {
     const [showCompleted, setShowCompleted] = useState(false);
 
     const [certifications, setCertifications] = useState([
@@ -48,7 +84,7 @@ const CaregiverCertifications = () => {
     };
 
     return (
-        <div className="py-6 w-full px-10 mx-auto space-y-6 h-[70vh] overflow-auto">
+        <div className="py-6 w-full px-10 mx-auto space-y-6">
             <div className='flex flex-row justify-end items-center'>
                 <div >
                     <button
@@ -75,9 +111,10 @@ const CaregiverCertifications = () => {
                                 onChange={(e) => handleChange(setCertifications, certifications, index, 'type', e.target.value)}
                                 className="border border-gray-300 outline-blue-400 p-2 rounded w-60 text-gray-700">
                                 <option value="">Select a Certification...</option>
-                                <option value="CPR">CPR</option>
-                                <option value="First Aid">First Aid</option>
-                                <option value="HIPAA">HIPAA</option>
+                                {Mapcertifications.map((item, index) => (
+                                    <option key={index} value={item.name}>{item.name}</option>
+                                ))}
+
                             </select>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
@@ -243,6 +280,120 @@ const CaregiverCertifications = () => {
             </section>
         </div>
     );
-};
+}
 
-export default CaregiverCertifications;
+
+const Certifications = ({certifications, setCertifications}) => {
+
+    useEffect(() => {
+        const dummyData = [
+            {
+                id: '1',
+                name: 'Nursing_Certificate.pdf',
+                icon: <PictureAsPdfIcon fontSize="large" className="text-red-500" />,
+                fileUrl: '/path/to/Nursing_Certificate.pdf'
+            },
+            {
+                id: '2',
+                name: 'CPR_Training.docx',
+                icon: <DescriptionIcon fontSize="large" className="text-blue-500" />,
+                fileUrl: '/path/to/CPR_Training.docx'
+            }
+        ];
+        setCertifications(dummyData);
+    }, []);
+
+    const getFileIcon = (fileName) => {
+        const ext = fileName.split('.').pop().toLowerCase();
+
+        if (ext === 'pdf') {
+            return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
+        } else if (['doc', 'docx'].includes(ext)) {
+            return <DescriptionIcon fontSize="large" className="text-blue-500" />;
+        } else if (['csv', 'xls', 'xlsx'].includes(ext)) {
+            return <DescriptionIcon fontSize="large" className="text-lime-500" />;
+        } else {
+            return <DescriptionIcon fontSize="large" className="text-yellow-500" />;
+        }
+    };
+
+    const handleUpload = (event) => {
+        const files = Array.from(event.target.files);
+        const documentFiles = files.filter(file => file.type.includes('application'));
+
+        const newCerts = documentFiles.map(file => ({
+            id: URL.createObjectURL(file),
+            file,
+            name: file.name,
+            icon: getFileIcon(file.name)
+        }));
+
+        setCertifications(prev => [...prev, ...newCerts]);
+    };
+
+    const handleDelete = (id) => {
+        setCertifications(prev => prev.filter(cert => cert.id !== id));
+    };
+
+    const handleDownload = (cert) => {
+        if (cert.file) {
+            const url = URL.createObjectURL(cert.file);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', cert.name);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        } else if (cert.fileUrl) {
+            const link = document.createElement('a');
+            link.href = cert.fileUrl;
+            link.setAttribute('download', cert.name);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+    return (
+        <div className="w-full flex flex-col gap-5 p-4 ">
+
+            <div className="flex w-full justify-center">
+                <label className="w-full border-2 border-dashed border-blue-400 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
+                    <UploadIcon className="text-blue-600" fontSize="large" />
+                    <div>
+                        <p className="font-semibold text-gray-800">Upload Certification</p>
+                        <p className="text-sm text-gray-500">Select Here To Upload</p>
+                    </div>
+                    <input
+                        type="file"
+                        accept="application/*"
+                        multiple
+                        className="hidden"
+                        onChange={handleUpload}/>
+                </label>
+            </div>
+
+            <div className="flex flex-row flex-wrap gap-6 text-center">
+                {certifications.map(cert => (
+                    <div key={cert.id} className="flex flex-col items-center bg-white p-4 rounded-sm border border-gray-200 shadow-md hover:shadow-lg transition-all">
+                        <div className="mb-2">{cert.icon}</div>
+                        <p className="text-sm font-medium truncate w-full">{cert.name}</p>
+                        <div className="flex gap-2 mt-3">
+                            <button
+                                onClick={() => handleDownload(cert)}
+                                className="text-blue-600 hover:text-blue-800">
+                                <DownloadIcon fontSize="small" />
+                            </button>
+                            <button
+                                onClick={() => handleDelete(cert.id)}
+                                className="text-red-600 hover:text-red-800">
+                                <DeleteIcon fontSize="small" />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
