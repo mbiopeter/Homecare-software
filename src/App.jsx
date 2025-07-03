@@ -73,6 +73,8 @@ import PayrollBilling from "./pages/payroll/PayrollBilling";
 import ShedulingCalender from "./pages/scheduling/scheduling";
 import Libraries from "./pages/libraries/Libraries";
 import { userRolesAndPermissions } from "./Roles";
+import Communication from "./pages/dashboard/Communication";
+import ClientAlertPage from "./pages/clients/Alerts";
 
 const NotFound = () => {
     return (
@@ -151,6 +153,7 @@ function App() {
               <Route path="/:category/documents/:clientName" element={<Documents />} />
               <Route path="/:category/tasks/:clientName" element={<Task />} />
               <Route path="/:category/adl/:clientName" element={<Adl />} />
+              <Route path="/:category/alerts/:clientName" element={<ClientAlertPage />} />
               <Route path="/:category/attachments/:clientName" element={<Attachments />} />
               <Route path="/:category/customeFields/:clientName" element={<CustomField />} />
               <Route path="/:category/reports/:clientName" element={<Reports />} />
@@ -202,6 +205,7 @@ function App() {
             <Route path="/telephony" element={<Telephony />} />
             <Route path="/help" element={<Help />} />
             <Route path="/claims" element={<Claims />} />
+            <Route path="/Communication" element={<Communication />} />
             {userRolesAndPermissions?.manageLibraries &&<Route path="/libraries" element={<Libraries />} />}
 
             <Route path="*" element={<NotFound />} />

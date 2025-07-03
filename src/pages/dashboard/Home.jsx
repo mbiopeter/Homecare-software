@@ -12,11 +12,22 @@ import Autocomplete from '@mui/material/Autocomplete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { OpenVisits } from '../scheduling/CalenderPop';
 import ReadMoreIcon from '@mui/icons-material/ReadMore';
-import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, CreateAlertModal, CreateNotesModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
+import { BillingCodeModal, CaregiverModal, CareResultsModal, CaseManagerModal, ClientsModal, CosignersModal, CreateAlertModal, ExpiringDocumentsModal, JobChecklistModal, OpenVisitsModal, PayerModal, PhysicianModal, ReferralSourceModal, ScheduledVisitModal, SingleJobApplicationModal, SystemUsersModal } from './DashboardModals';
 import { handleFetchRoles, handleFetchSpecificUser } from '../../Roles';
 import { permissionSchema } from '../libraries/LibarariesModal';
 import { FilterList } from '@mui/icons-material';
 import FilterListOffIcon from '@mui/icons-material/FilterListOff';
+import { initialAlerts } from '../clients/Alerts';
+
+import InfoIcon from '@mui/icons-material/Info';
+import WarningIcon from '@mui/icons-material/Warning';
+import ErrorIcon from '@mui/icons-material/Error';
+
+const alertIcons = {
+    info: <InfoIcon className="text-blue-500" />,
+    warning: <WarningIcon className="text-yellow-500" />,
+    urgent: <ErrorIcon className="text-red-500" />,
+};
 
 const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
@@ -149,7 +160,6 @@ const Home = () => {
     const [showOpenJobChecklistModal, setShowOpenJobChecklistModal] = useState(false);
     const [showOpenReferalModal, setShowOpenReferalModal] = useState(false);
     const [showOpenBillingCodesModal, setShowOpenBillingCodesModal] = useState(false);
-    const [showCreateModal, setShowCreateModal] = useState(false);
     const [showCreateAlerts, setShowCreateAlerts] = useState(false);
 
     const clientProfileRoute = selectedClient ? `/clients/profile/${selectedClient}`: '#';
@@ -302,37 +312,38 @@ const Home = () => {
                 </Panel>
 
                 {userRolesAndPermissions?.alerts &&<Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
-                    <ul className="space-y-3">
-                        {alerts.map((alert) => (
-                            <li key={alert.id} className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
-                                <div className="flex gap-2">
-                                    {alert.type === 'clockin' ? (
-                                        <CalendarToday fontSize="small" className="text-gray-600 mt-[2px]" />
-                                    ) : (
-                                        <Assignment fontSize="small" className="text-blue-600 mt-[2px]" />
-                                    )}
-                                    <div className="text-[13px]">
-                                        {alert.type === 'clockin' ? (
-                                            <>
-                                                <span className="text-gray-700 font-bold">{alert.name}</span> has still not clocked into their 8:00 AM shift with{' '}
-                                                <span className="text-blue-600">{alert.shiftWith}</span> on {alert.date}.
-                                                <br />
-                                                <span className="text-xs text-gray-700">
-                                                    Employee Contact: {alert.employeeContact} <br />
-                                                    Client Contact: {alert.clientContact}
-                                                </span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span className="text-gray-700 font-bold">{alert.name}</span>'s {alert.title} (
-                                                <span className="text-blue-600 hover:underline cursor-pointer">{alert.number}</span>) expires on {alert.date}.
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-                                <button className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap">Mark as Viewed</button>
-                            </li>
-                        ))}
+                <ul className="space-y-3">
+                    {initialAlerts.map((alert, index) => (
+                        <li
+                        key={alert.id || index}
+                        className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
+                        <div className="flex gap-2">
+                            {alertIcons[alert.type]}
+                            <div className="text-[13px] text-gray-700">
+                                <span className="font-bold">{alert.title}</span>:&nbsp;
+                                <Link
+                                    to={`/clients/alerts/${alert.name}`}
+                                    className="text-blue-600 hover:underline cursor-pointer">
+                                    {alert.name}
+                                </Link>
+                                <br />
+                                <span className="text-xs text-gray-600">
+                                    {alert.date} at {alert.time}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Mark as Viewed */}
+                        {alert.status === 'unread' && (
+                            <button
+                            onClick={() => markAsRead(alert.id)}
+                            className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap"
+                            >
+                            Mark as Viewed
+                            </button>
+                        )}
+                        </li>
+                    ))}
                     </ul>
                     <div className="pt-3 text-sm">
                         <button className="text-blue-600 hover:underline">View All Alerts</button>
@@ -340,7 +351,7 @@ const Home = () => {
                 </Panel>}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 px-4 py-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
                 <Panel title="Recent Applications">
                     <table className="w-full text-[13px] border-collapse text-gray-700">
                         <thead>
@@ -367,8 +378,6 @@ const Home = () => {
                         </tbody>
                     </table>
                 </Panel>
-
-                <NotesPanel showCreateModal={showCreateModal} setShowCreateModal={setShowCreateModal}/>
 
                 <Panel title="Office Forms">
                     <Autocomplete
@@ -404,7 +413,6 @@ const Home = () => {
             <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
             <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
             <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
-            <CreateNotesModal showModal={showCreateModal} setShowModal={setShowCreateModal} />
             <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
 
             <div className='px-4 py-2'>
@@ -440,7 +448,6 @@ const Panel = ({ title,userRolesAndPermissions,setShowCreateAlerts, children }) 
                         </Tooltip>
                     </Link>
                 }
-                {title === 'Alerts' &&<button onClick={() => setShowCreateAlerts(true)} className='px-2 py-[2px] text-gray-700 text-[12px] cursor-pointer rounded-sm bg-gray-200'>New</button>}
             </div>
             {children}
         </div>
@@ -469,102 +476,4 @@ const Birthdays = () => {
     );
 };
 
-
-
-const dummyNotes = [
-    {
-        id: 1,
-        date: '2025-07-01',
-        name: 'John Doe',
-        role: 'Client',
-        description: 'Assistance provided with morning hygiene.',
-        shift: 'DAY',
-    },
-    {
-        id: 2,
-        date: '2025-07-01',
-        name: 'Mary Ann',
-        role: 'Caregiver',
-        description: 'Late arrival reported.',
-        shift: 'EVE',
-    },
-    {
-        id: 3,
-        date: '2025-06-30',
-        name: 'David Smith',
-        role: 'Client',
-        description: 'Refused medication.',
-        shift: 'NOC',
-    },
-];
-
-const NotesPanel = ({showCreateModal, setShowCreateModal}) => {
-    const [selectedDate, setSelectedDate] = useState('');
-    const [selectedShift, setSelectedShift] = useState('');
-    const [checkedItems, setCheckedItems] = useState({});
-
-    const [filter,setFilter] = useState(false);
-
-    const handleCheckboxChange = (id) => {
-        setCheckedItems((prev) => ({ ...prev, [id]: !prev[id] }));
-    };
-
-    const filteredNotes = dummyNotes.filter((note) => {
-        const matchDate = selectedDate ? note.date === selectedDate : true;
-        const matchShift = selectedShift ? note.shift === selectedShift : true;
-        return matchDate && matchShift;
-    });
-
-    return (
-        <div className=" max-h-[200px] overflow-auto bg-white p-2 rounded-md shadow-md border border-gray-200">
-            <div className="flex top-0 left-0 sticky z-2 items-center rounded-sm justify-between mb-4 bg-blue-500 ">
-                <h2 className="text-[14px] font-semibold text-white px-2">Notes</h2>
-                <div className="flex items-center py-1 gap-2 pr-2">
-                    {!filter &&<FilterList className="text-white cursor-pointer" onClick={() => setFilter(!filter)} />}
-                    {filter &&<FilterListOffIcon className="text-white cursor-pointer" onClick={() => setFilter(!filter)} />}
-                    {filter &&<input
-                        type="date"
-                        className="border outline-none  border-gray-200 px-2 text-white rounded-sm "
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}/>}
-                    {filter &&<select
-                        className="border border-gray-200 outline-none px-2 text-white rounded-sm "
-                        value={selectedShift}
-                        onChange={(e) => setSelectedShift(e.target.value)}>
-                        <option className='text-gray-700' value="">All Shifts</option>
-                        <option className='text-gray-700' value="DAY">DAY</option>
-                        <option className='text-gray-700' value="EVE">EVE</option>
-                        <option className='text-gray-700' value="NOC">NOC</option>
-                    </select>}
-                    {!filter &&<button onClick={() => setShowCreateModal(true)} className='px-2 py-[2px] text-gray-700 text-[12px] cursor-pointer rounded-sm bg-gray-200'>New</button>}
-                </div>                
-            </div>
-    
-            <ul className="divide-y divide-gray-200 max-h-[400px] overflow-y-auto">
-                {filteredNotes.map((note) => (
-                    <li key={note.id} className="py-1 flex items-start gap-2">
-                        <input
-                            type="checkbox"
-                            checked={!!checkedItems[note.id]}
-                            onChange={() => handleCheckboxChange(note.id)}
-                            className="mt-1"/>
-                        <div className="flex-1">
-                            <div className="flex justify-between text-sm text-gray-600">
-                                <span className='text-[13px]'>{note.date}</span>
-                                <span className="font-medium text-blue-600 text-[13px]">{note.shift}</span>
-                            </div>
-                            <div className="font-semibold text-[13px] text-gray-800">
-                                {note.name} <span className="text-[12px] text-gray-500">({note.role})</span>
-                            </div>
-                            <p className="text-[13px] text-gray-700">{note.description}</p>
-                        </div>
-                    </li>
-                ))}
-                {filteredNotes.length === 0 && (
-                    <li className="text-[13px] text-gray-700 pY-1">No notes match your filters.</li>
-                )}
-            </ul>
-        </div>
-    );
-};
 

@@ -37,6 +37,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}` },
         { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}` },
         { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}` },
+        { name: 'ALERTS', link: `/${category}/alerts/${clientName}` },
     ];
 
     // Caregiver-specific navlinks

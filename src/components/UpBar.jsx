@@ -9,7 +9,10 @@ import AdminProfileDropdown from './AdminProfileDropdown';
 import { userRolesAndPermissions } from '../Roles';
 
 const navLinks = [
-    {name:"Dashboard",link:"/",},
+    {name:"Dashboard",link:"/",dropdown: [
+        {name: "Home", link: "/"},
+        {name: "Communication", link: "/communication"},
+    ]},
     userRolesAndPermissions?.marketing && {name:"Marketing",link:"/marketing",},
     userRolesAndPermissions?.clientsSchedule &&{name:"Scheduling",link:"/scheduling"},
     userRolesAndPermissions?.clients &&{name:"Clients",link:"/clients", dropdown: [
@@ -36,7 +39,7 @@ const UpBar = ({user}) => {
     const navigate = useNavigate();
 
     const handleNavHover = (navName) => {
-        if (['Scheduling', 'Clients', 'Payroll/Billing'].includes(navName)) {
+        if ([ 'Dashboard','Scheduling', 'Clients', 'Payroll/Billing'].includes(navName)) {
             setOpenDropdown(navName);
         }
     };

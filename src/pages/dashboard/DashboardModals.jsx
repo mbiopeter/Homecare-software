@@ -247,7 +247,7 @@ const dummyCaregivers = [
         languages: ['English', 'Spanish'],
         availability: 'Mon–Fri, 9am–5pm',
         assignedClients: ['John Doe', 'Alice Johnson'],
-        notes: 'Strong in medication handling and dementia care.',
+        communication: 'Strong in medication handling and dementia care.',
         verified: true
     },
     {
@@ -264,7 +264,7 @@ const dummyCaregivers = [
         languages: ['English'],
         availability: 'Weekends only',
         assignedClients: [],
-        notes: 'Pending background check. Good with elderly mobility assistance.',
+        communication: 'Pending background check. Good with elderly mobility assistance.',
         verified: false
     },
     {
@@ -281,7 +281,7 @@ const dummyCaregivers = [
         languages: ['English', 'French'],
         availability: 'Full time (24/7 on-call)',
         assignedClients: ['Alice Johnson'],
-        notes: 'Excellent bedside manner, fluent in French for bilingual clients.',
+        communication: 'Excellent bedside manner, fluent in French for bilingual clients.',
         verified: true
     },
     {
@@ -298,7 +298,7 @@ const dummyCaregivers = [
         languages: ['English', 'Creole'],
         availability: 'Evenings and nights',
         assignedClients: [],
-        notes: 'Recently joined, strong in nighttime monitoring.',
+        communication: 'Recently joined, strong in nighttime monitoring.',
         verified: false
     }
 ];
@@ -415,7 +415,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
         
                         <div className="pt-2 border-t border-gray-300">
                             <p><span className="font-medium">Availability:</span> {cg.availability}</p>
-                            <p><span className="font-medium">Notes:</span> {cg.notes}</p>
+                            <p><span className="font-medium">communication:</span> {cg.communication}</p>
                         </div>
                         </div>
                     ))
@@ -438,7 +438,7 @@ const dummyScheduledVisits = [
         location: '12 Care St, Wellness City, CA',
         status: 'Confirmed',
         purpose: 'Medication and meal preparation',
-        notes: 'Client needs assistance with insulin injection.',
+        communication: 'Client needs assistance with insulin injection.',
         visitType: 'In-Home',
         recurring: true,
         caregiverClass: 'Class B',
@@ -453,7 +453,7 @@ const dummyScheduledVisits = [
         location: '78 Assist Ave, Careville, TX',
         status: 'Pending',
         purpose: 'Physical therapy session',
-        notes: 'Bring mobility support equipment.',
+        communication: 'Bring mobility support equipment.',
         visitType: 'Physical Therapy',
         recurring: false,
         caregiverClass: 'Class C',
@@ -468,7 +468,7 @@ const dummyScheduledVisits = [
         location: '34 Hope Blvd, Healthtown, NY',
         status: 'Completed',
         purpose: 'Companionship and monitoring',
-        notes: 'All went well, client was very happy.',
+        communication: 'All went well, client was very happy.',
         visitType: 'Check-In',
         recurring: false,
         caregiverClass: 'Class A',
@@ -585,7 +585,7 @@ export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
                         </div>
         
                         <div className="pt-2 border-t border-gray-300">
-                            <p><span className="font-medium">Notes:</span> {visit.notes}</p>
+                            <p><span className="font-medium">communication:</span> {visit.communication}</p>
                         </div>
         
                         </div>
@@ -609,7 +609,7 @@ const dummyExpiringDocuments = [
         status: 'upcoming',
         issuedBy: 'American Heart Association',
         documentType: 'Certification',
-        notes: 'Needs renewal within 5 days',
+        communication: 'Needs renewal within 5 days',
     },
     {
         id: 2,
@@ -619,7 +619,7 @@ const dummyExpiringDocuments = [
         status: 'expired',
         issuedBy: 'State Board of Nursing',
         documentType: 'License',
-        notes: 'Expired last month, awaiting renewal submission',
+        communication: 'Expired last month, awaiting renewal submission',
     },
     {
         id: 3,
@@ -629,7 +629,7 @@ const dummyExpiringDocuments = [
         status: 'upcoming',
         issuedBy: 'DMV Texas',
         documentType: 'ID',
-        notes: 'Required for transportation tasks',
+        communication: 'Required for transportation tasks',
     },
     {
         id: 4,
@@ -639,7 +639,7 @@ const dummyExpiringDocuments = [
         status: 'expired',
         issuedBy: 'HealthPro Academy',
         documentType: 'Certification',
-        notes: 'Missing from caregiver record',
+        communication: 'Missing from caregiver record',
     }
 ];
 
@@ -721,7 +721,7 @@ export const ExpiringDocumentsModal = ({ showModal, setShowModal }) => {
                             </div>
             
                             <div className="pt-2 border-t border-gray-300">
-                                <p><span className="font-medium">Notes:</span> {doc.notes}</p>
+                                <p><span className="font-medium">communication:</span> {doc.communication}</p>
                             </div>
             
                             </div>
@@ -1452,7 +1452,7 @@ const dummyOpenVisits = [
         priority: 'High',
         recurring: true,
         visitWindow: '08:00 AM – 12:00 PM',
-        notes: 'Client uses walker; watch for fall risk.',
+        communication: 'Client uses walker; watch for fall risk.',
     },
     {
         id: 2,
@@ -1469,7 +1469,7 @@ const dummyOpenVisits = [
         priority: 'Medium',
         recurring: false,
         visitWindow: '01:00 PM – 05:00 PM',
-        notes: 'Ensure proper disposal of sharps. Monitor blood sugar closely.',
+        communication: 'Ensure proper disposal of sharps. Monitor blood sugar closely.',
     }
 ];
 
@@ -2334,125 +2334,148 @@ export const BillingCodeModal = ({ showModal, setShowModal }) => {
 
 
 
-export const CreateNotesModal = ({ showModal, setShowModal }) => {
-        const getToday = () => new Date().toISOString().split('T')[0];
-    const [notes, setNotes] = useState([
-        { id: Date.now(), date: getToday(), name: '', role: 'Client', description: '', shift: 'DAY' },
+
+export const NewCommunicationModal = ({ showModal, setShowModal }) => {
+    const getToday = () => new Date().toISOString().split('T')[0];
+
+    const [communications, setCommunications] = useState([
+        {
+            id: Date.now(),
+            date: getToday(),
+            name: '',
+            role: '',
+            description: '',
+            afterDate: '',
+        },
     ]);
 
     const handleChange = (id, field, value) => {
-        setNotes((prev) =>
-        prev.map((note) =>
-            note.id === id ? { ...note, [field]: value } : note
-        )
+        setCommunications((prev) =>
+            prev.map((item) =>
+                item.id === id ? { ...item, [field]: value } : item
+            )
         );
     };
 
-    const addNote = () => {
-        setNotes((prev) => [
-        ...prev,
-        {
-            id: Date.now() + Math.random(),
-            date: getToday(),
-            name: '',
-            role: 'Client',
-            description: '',
-            shift: 'DAY',
-        },
+    const addCommunication = () => {
+        setCommunications((prev) => [
+            ...prev,
+            {
+                id: Date.now() + Math.random(),
+                date: getToday(),
+                name: '',
+                role: '',
+                description: '',
+                afterDate: '',
+            },
         ]);
     };
 
-    const removeNote = (id) => {
-        setNotes((prev) => prev.filter((n) => n.id !== id));
+    const removeCommunication = (id) => {
+        setCommunications((prev) => prev.filter((item) => item.id !== id));
     };
 
     const handleSubmit = () => {
-        console.log('Submitted Notes:', notes);
+        console.log('Submitted Communication:', communications);
         setShowModal(false);
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-
+        <div
+            className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        >
+            <div
+                className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}
+            >
                 {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
-                    <div className='flex items-center gap-1'>
-                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                        <h6 className='text-white text-sm font-bold'>Create Notes</h6>
+                <div className="w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10">
+                    <div className="flex items-center gap-1">
+                        <ClearIcon className="text-white cursor-pointer p-1" onClick={() => setShowModal(false)} />
+                        <h6 className="text-white text-sm font-bold">Create Communication</h6>
                     </div>
                 </div>
 
-                {/* Add Note Button */}
+                {/* Add Communication Button */}
                 <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
                     <button
-                        onClick={addNote}
-                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline">
-                        <AddIcon fontSize="small" /> Add Note
+                        onClick={addCommunication}
+                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline"
+                    >
+                        <AddIcon fontSize="small" /> Add Communication
                     </button>
                 </div>
 
-                {/* Note Forms */}
+                {/* Communication Form List */}
                 <div className="p-3 space-y-4">
-                    {notes.map((note, index) => (
-                        <div key={note.id} className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
-                        
-                        {notes.length > 1 && (
-                            <DeleteIcon
-                            style={{padding:4}}
-                            className="absolute top-0 cursor-pointer right-[1px] text-xs text-red-500 hover:underline"
-                            onClick={() => removeNote(note.id)}/>
-                        )}
+                    {communications.map((item) => (
+                        <div
+                            key={item.id}
+                            className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700"
+                        >
+                            {communications.length > 1 && (
+                                <DeleteIcon
+                                    style={{ padding: 1 }}
+                                    className="absolute top-2 right-2 cursor-pointer text-xs text-red-500 hover:underline"
+                                    onClick={() => removeCommunication(item.id)}
+                                />
+                            )}
 
-                        <div className="flex justify-between pr-2">
-                            <div><span className="text-gray-500 text-[13px]">Date:</span> {note.date}</div>
-                            <div><span className="text-gray-500 text-[13px]">Shift:</span> {note.shift}</div>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <label className="text-gray-600">Name</label>
-                            <input
-                                type="text"
-                                placeholder="Client or Caregiver name"
-                                value={note.name}
-                                onChange={(e) => handleChange(note.id, 'name', e.target.value)}
-                                className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"/>
-                        </div>
-
-                        <div className="flex gap-2">
-                            <div className="flex-1 flex flex-col gap-1">
-                                <label className="text-gray-600">Role</label>
-                                <select
-                                    value={note.role}
-                                    onChange={(e) => handleChange(note.id, 'role', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm">
-                                    <option value="Client">Client</option>
-                                    <option value="Caregiver">Caregiver</option>
-                                </select>
+                            <div className="flex justify-between pr-2">
+                                <div>
+                                    <span className="text-gray-500 text-[13px]">Date:</span> {item.date}
+                                </div>
                             </div>
 
-                            <div className="flex-1 flex flex-col gap-1">
-                                <label className="text-gray-600">Shift</label>
-                                <select
-                                    value={note.shift}
-                                    onChange={(e) => handleChange(note.id, 'shift', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-smtext-sm">
-                                    <option value="DAY">DAY</option>
-                                    <option value="EVE">EVE</option>
-                                    <option value="NOC">NOC</option>
-                                </select>
+                            {/* Name Input */}
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="Created By"
+                                    value={item.name}
+                                    onChange={(e) => handleChange(item.id, 'name', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
+                                />
                             </div>
-                        </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-gray-600">Description</label>
-                            <textarea
-                                placeholder="Enter note details..."
-                                value={note.description}
-                                onChange={(e) => handleChange(note.id, 'description', e.target.value)}
-                                className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
-                                rows={2}/>
-                        </div>
+                            {/* Role & After Date */}
+                            <div className="flex gap-2">
+                                <div className="flex-1 flex flex-col gap-1">
+                                    <label className="text-gray-600">Position</label>
+                                    <select
+                                        value={item.role}
+                                        onChange={(e) => handleChange(item.id, 'role', e.target.value)}
+                                        className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
+                                    >
+                                        <option value="">Select Position</option>
+                                        <option value="HR Manager">HR Manager</option>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Scheduler">Scheduler</option>
+                                    </select>
+                                </div>
+
+                                <div className="flex-1 flex flex-col gap-1">
+                                    <label className="text-gray-600">Don't Show After</label>
+                                    <input
+                                        type="date"
+                                        value={item.afterDate}
+                                        onChange={(e) => handleChange(item.id, 'afterDate', e.target.value)}
+                                        className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Message */}
+                            <div className="flex flex-col gap-1">
+                                <label className="text-gray-600">Message</label>
+                                <textarea
+                                    placeholder="Enter message details..."
+                                    value={item.description}
+                                    onChange={(e) => handleChange(item.id, 'description', e.target.value)}
+                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
+                                    rows={2}
+                                />
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -2461,8 +2484,9 @@ export const CreateNotesModal = ({ showModal, setShowModal }) => {
                 <div className="p-3 mt-auto border-t border-gray-200 bg-white">
                     <button
                         onClick={handleSubmit}
-                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold">
-                        Save Notes
+                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold"
+                    >
+                        Save Communication
                     </button>
                 </div>
             </div>
