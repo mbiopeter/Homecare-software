@@ -223,6 +223,14 @@ const Home = () => {
     const [userRolesAndPermissions, setUserRolesAndPermissions] = useState(handleFetchSpecificUser())
 
     useEffect(() => {setUserRolesAndPermissions(handleFetchSpecificUser())},[currentUser])
+    const [alerts, setAlerts] = useState(initialAlerts);
+    const markAsRead = (id) => {
+        setAlerts((prev) =>
+        prev.map((a) =>
+            a.id === id && a.status === 'unread' ? { ...a, status: 'read' } : a
+        )
+        );
+    };
     return (
         <div className="bg-gray-50 min-h-screen">
             <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
@@ -313,7 +321,7 @@ const Home = () => {
 
                 {userRolesAndPermissions?.alerts &&<Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
                 <ul className="space-y-3">
-                    {initialAlerts.map((alert, index) => (
+                    {alerts.map((alert, index) => (
                         <li
                         key={alert.id || index}
                         className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
