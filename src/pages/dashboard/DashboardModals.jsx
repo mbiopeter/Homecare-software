@@ -1435,7 +1435,6 @@ export const CaseManagerModal = ({ showModal, setShowModal }) => {
     );
 };
 
-
 const dummyOpenVisits = [
     {
         id: 1,
@@ -2382,11 +2381,9 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
 
     return (
         <div
-            className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        >
+            className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div
-                className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}
-            >
+                className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
                 {/* Header */}
                 <div className="w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10">
                     <div className="flex items-center gap-1">
@@ -2410,8 +2407,7 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
                     {communications.map((item) => (
                         <div
                             key={item.id}
-                            className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700"
-                        >
+                            className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
                             {communications.length > 1 && (
                                 <DeleteIcon
                                     style={{ padding: 1 }}
@@ -2442,16 +2438,11 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
                             <div className="flex gap-2">
                                 <div className="flex-1 flex flex-col gap-1">
                                     <label className="text-gray-600">Position</label>
-                                    <select
+                                    <input
+                                        type='text'
                                         value={item.role}
                                         onChange={(e) => handleChange(item.id, 'role', e.target.value)}
-                                        className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
-                                    >
-                                        <option value="">Select Position</option>
-                                        <option value="HR Manager">HR Manager</option>
-                                        <option value="Admin">Admin</option>
-                                        <option value="Scheduler">Scheduler</option>
-                                    </select>
+                                        className="p-1 w-full border border-gray-300 outline-blue-500 rounded-sm text-sm"/>
                                 </div>
 
                                 <div className="flex-1 flex flex-col gap-1">
