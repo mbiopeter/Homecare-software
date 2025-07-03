@@ -123,7 +123,7 @@ const Communication = () => {
                             filteredMessages.map((msg) => (
                                 <tr key={msg.id} className="align-top border-t">
                                     <td className="px-3 py-2">{msg.datePosted.toLocaleString()}</td>
-                                    <td className="px-3 py-2">{msg.createdBy}</td>
+                                    <td className="px-3 text-blue-500 font-semibold py-2">{msg.createdBy}</td>
                                     <td className="px-3 py-2">{msg.position}</td>
                                     <td className="px-3 py-2 align-top">
                                         <div className="bg-gray-50 rounded-md p-3 text-gray-800 whitespace-pre-line">
