@@ -2341,7 +2341,7 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
         {
             id: Date.now(),
             date: getToday(),
-            name: '',
+            name: 'John Doe',
             role: '',
             description: '',
             afterDate: '',
@@ -2362,7 +2362,7 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
             {
                 id: Date.now() + Math.random(),
                 date: getToday(),
-                name: '',
+                name: 'John Doe',
                 role: '',
                 description: '',
                 afterDate: '',
@@ -2427,10 +2427,11 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
                                 <label className="text-gray-600">Name</label>
                                 <input
                                     type="text"
+                                    readOnly
                                     placeholder="Created By"
                                     value={item.name}
                                     onChange={(e) => handleChange(item.id, 'name', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
+                                    className="p-1 border cursor-not-allowed border-gray-300 outline-none rounded-sm w-full text-sm"
                                 />
                             </div>
 
