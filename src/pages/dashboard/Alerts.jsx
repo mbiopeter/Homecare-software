@@ -1,110 +1,87 @@
-import React, { useState, useMemo } from 'react';
-import { Calendar } from 'primereact/calendar';
-import { TextField, Autocomplete } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import ReplayIcon from '@mui/icons-material/Replay';
+import React, { useEffect, useMemo, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
-import DataTable from '../../components/Table';
+import { ReusableDataTable } from '../../components/datatable/Datatable';
 
-const initialAlerts = [
-    { alertType: "Warning", description: "System overload detected.", dateTime: "2025-03-01T08:30:00", clientAlert: "Client A", action: true },
-    { alertType: "Error", description: "Database connection failed.", dateTime: "2025-03-01T09:00:00", clientAlert: "Client B", action: true },
-    { alertType: "Info", description: "User login successful.", dateTime: "2025-03-01T09:15:00", clientAlert: "Client C", action: true },
-    { alertType: "Warning", description: "Low disk space on server.", dateTime: "2025-03-01T10:00:00", clientAlert: "Client D", action: true },
-    { alertType: "Critical", description: "Security breach detected.", dateTime: "2025-03-02T11:00:00", clientAlert: "Client E", action: true },
-    { alertType: "Notification", description: "New feature available.", dateTime: "2025-03-02T12:00:00", clientAlert: "Client F", action: true },
-    { alertType: "Alert", description: "High CPU usage detected.", dateTime: "2025-03-02T13:30:00", clientAlert: "Client G", action: true },
-    { alertType: "Reminder", description: "Backup scheduled for midnight.", dateTime: "2025-03-02T14:00:00", clientAlert: "Client H", action: true },
+const ActionLayout = () => (
+  <div className="flex items-center justify-center">
+    {/* Placeholder for alert actions if needed */}
+  </div>
+);
+
+    const initialAlerts = [
+    { id:1, alertType: "Warning", description: "System overload detected.", dateTime: "2025-03-01T08:30:00", clientAlert: "Client A" },
+    { id:2, alertType: "Error", description: "Database connection failed.", dateTime: "2025-03-01T09:00:00", clientAlert: "Client B" },
+    { id:3, alertType: "Info", description: "User login successful.", dateTime: "2025-03-01T09:15:00", clientAlert: "Client C" },
+    { id:4, alertType: "Warning", description: "Low disk space on server.", dateTime: "2025-03-01T10:00:00", clientAlert: "Client D" },
+    { id:5, alertType: "Critical", description: "Security breach detected.", dateTime: "2025-03-02T11:00:00", clientAlert: "Client E" },
+    { id:6, alertType: "Notification", description: "New feature available.", dateTime: "2025-03-02T12:00:00", clientAlert: "Client F" },
+    { id:7, alertType: "Alert", description: "High CPU usage detected.", dateTime: "2025-03-02T13:30:00", clientAlert: "Client G" },
+    { id:8, alertType: "Reminder", description: "Backup scheduled for midnight.", dateTime: "2025-03-02T14:00:00", clientAlert: "Client H" },
 ];
 
-const Alerts = ({page}) => {
-    const [date, setDate] = useState(null);
-    const [searchType, setSearchType] = useState('All');
-    const [searchQuery, setSearchQuery] = useState('');
-    const alertTypes = ["All", ...new Set(initialAlerts.map(alert => alert.alertType))];
-
-    const columns = [
-        { Header: 'Alert Type', accessor: 'alertType' },
-        { Header: 'Description', accessor: 'description' },
-        { Header: 'Date', accessor: 'date' }, 
-        { Header: 'Date Time', accessor: 'dateTime' },
-        { Header: 'Client', accessor: 'clientAlert' },
-        { Header: 'Action', accessor: 'action' }
-    ];
+const Alerts = () => {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selected, setSelected] = useState([]);
 
     const alerts = useMemo(() => {
         return initialAlerts.map(alert => {
-            const [date] = alert.dateTime.split('T');
-            return { ...alert, date };
+        const [date] = alert.dateTime.split('T');
+        return {
+            ...alert,
+            date,
+            action: <ActionLayout />,
+        };
         });
     }, []);
 
-    const filteredAlerts = useMemo(() => {
-        return alerts.filter(alert => {
-            const isDateMatch = date ? alert.date === date.toISOString().split('T')[0] : true;
-            const isTypeMatch = searchType !== 'All' ? alert.alertType === searchType : true;
-            const isSearchMatch = searchQuery
-                ? Object.values(alert).some(value => value.toString().toLowerCase().includes(searchQuery.toLowerCase()))
-                : true;
-            return isDateMatch && isTypeMatch && isSearchMatch;
-        });
-    }, [alerts, date, searchType, searchQuery]);
+    const [filteredAlerts, setFilteredAlerts] = useState(alerts);
 
-    const alertCounts = useMemo(() => {
-        const counts = {};
-        alerts.forEach(alert => {
-            counts[alert.alertType] = (counts[alert.alertType] || 0) + 1;
-        });
-        return Object.entries(counts).map(([name, count]) => ({ name, count }));
-    }, [alerts]);
+    useEffect(() => {
+        const lower = searchTerm.toLowerCase();
+        const filtered = alerts.filter(alert =>
+        Object.values(alert).some(value =>
+            typeof value === 'string' && value.toLowerCase().includes(lower)
+        )
+        );
+        setFilteredAlerts(filtered);
+    }, [searchTerm, alerts]);
+
+    const columns = [
+        { key: 'alertType', label: 'Alert Type' },
+        { key: 'description', label: 'Description' },
+        { key: 'date', label: 'Date' },
+        { key: 'dateTime', label: 'Date & Time' },
+        { key: 'clientAlert', label: 'Client' },
+        { key: 'action', label: 'Action' }
+    ];
 
     return (
-        <div className={`${page === 'alerts' ? 'h-auto':'h-[65vh]' } overflow-y-auto flex-col gap-[20px] px-[30px] py-[10px]`}>
-            <div className="flex flex-row items-center justify-between">
-                <div className="flex flex-col gap-[5px]">
-                    <span className="text-gray-800 text-[18px] font-bold">{page === 'alerts'?'All Alerts':'Dashboard Alerts'}</span>
-                    <div className="flex flex-row items-center gap-[10px]">
-                        <Calendar value={date} placeholder="Select Date" onChange={(e) => setDate(e.value)} className="w-[200px]" showIcon />
-                        <Autocomplete
-                            options={alertTypes}
-                            value={searchType}
-                            onChange={(event, newValue) => setSearchType(newValue || 'All')}
-                            renderInput={(params) => <TextField {...params} variant="standard" placeholder="Alert Type" />}
-                            className="w-[200px]"
-                        />
-                        <AddCircleOutlineIcon fontSize='large' className="text-gray-400 cursor-pointer"/>
-                    </div>
-                </div>
-                <div className="flex flex-col gap-[5px]">
-                    <div className="flex justify-end">
-                        <span className="text-gray-800 text-[18px] font-bold">{page === 'alerts'?'All Alerts':'Dashboard Alerts'}</span>
-                    </div>
-                    <div className="flex flex-row gap-[10px] items-start">
-                        <ReplayIcon fontSize='large' className="text-gray-400 cursor-pointer"/>
-                        <div className="flex flex-row justify-between items-center border border-gray-300 p-2 shadow-md bg-white">
-                            <input
-                                type="text"
-                                placeholder="Search"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="text-sm px-2 text-gray-700 outline-none flex-1 bg-transparent"
-                            />
-                            <SearchIcon className="text-gray-500 cursor-pointer" />
-                        </div>
-                        <div className="grid grid-cols-4 grid-rows-2 gap-[5px]">
-                            {alertCounts.map((item, index) => (
-                                <div key={index} className="flex flex-row bg-[#acc4c5] border-[1px] border-gray-700 w-[120px] text-black cursor-pointer items-center px-[5px] py-[4px] justify-between">
-                                    <span className="text-[10px] w-[60%] overflow-hidden text-ellipsis whitespace-nowrap">{item.name}</span>
-                                    <span className="text-[10px]">{item.count}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+        <div className="w-full flex items-center justify-center p-4">
+        <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
+            {/* Header - same style as Calls */}
+            <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
+            <span className="text-white text-[16px] font-semibold">All Alerts</span>
+            <div className="relative">
+                <input
+                type="text"
+                placeholder="Search alerts..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300 text-gray-700 placeholder-gray-500"
+                />
+                <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
             </div>
-            <div className={`w-full`}>
-                <DataTable columns={columns} data={filteredAlerts} pageName={"Alerts"} />
             </div>
+
+            {/* Table */}
+            <ReusableDataTable
+            columns={columns}
+            rows={filteredAlerts}
+            enableSelection={true}
+            selected={selected}
+            setSelected={setSelected}
+            />
+        </div>
         </div>
     );
 };

@@ -25,6 +25,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'CALENDER', link: `/${category}/calendar/${clientName}` },
         { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}` },
         { name: 'POC', link: `/${category}/care-notes/${clientName}` },
+        { name: 'ALERTS', link: `/${category}/alerts/${clientName}` },
         { name: 'NOTES', link: `/${category}/notesLog/${clientName}` },
         { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}` },
         { name: 'BILLING', link: `/${category}/billing/${clientName}` },
@@ -37,7 +38,6 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}` },
         { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}` },
         { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}` },
-        { name: 'ALERTS', link: `/${category}/alerts/${clientName}` },
     ];
 
     // Caregiver-specific navlinks
