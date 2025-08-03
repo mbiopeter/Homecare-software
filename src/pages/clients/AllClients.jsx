@@ -17,6 +17,17 @@ const AllClients = () => {
     const [filteredData, setFilteredData] = useState([]);
     const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
     const [selected, setSelected] = useState([]);
+
+    const handleFetcAllClients = async () => {
+        try{
+            //const 
+        }catch (error) {
+
+        }finally{
+
+        }
+    }
+
     const [clients, setClients] = useState([
         { id: 1, name: "Acuff, Roy", status: "Active", admin: "Will Martin", gender: "Male", phone: "5555551234", email: "", location: "3315 Austin Ave., Waco, 76710", exeStatus: "Pending", class: "A", respParty1: "Party A", respParty2: "Party B" },
         { id: 2, name: "Aldean, Jason", status: "Active", admin: "Will Martin", gender: "Male", phone: "2545413714", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "Completed", class: "B", respParty1: "Party C", respParty2: "Party D" },

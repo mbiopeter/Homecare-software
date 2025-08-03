@@ -108,15 +108,16 @@ const LoginPage = () => {
               <span className='text-[13px] font-bold text-center text-[#b80000]'>{error && errorMessage}</span>
             </div>
             <div>
+              <div className='flex flex-col gap-1 '>
+                <p className='text-sm'>Username: jemima@gmail.com</p>
+                <p className='text-sm'>Password: jemima@gmail.com</p>
+              </div>
               <button
                 type="submit"
                 className="w-full mt-2  bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer transition duration-200 font-medium">
                 {loading ? <CircularProgress color="white" size={15} /> :'Sign in'}
               </button>
-              <div className='flex flex-col gap-1'>
-                <p className='text-sm'>Username: jemima@gmail.com</p>
-                <p className='text-sm'>Password: jemima@gmail.com</p>
-              </div>
+
               <div className='flex justify-center pt-2'>
                 <p  className="block text-sm font-medium text-gray-700 mb-1">Cant Login? Contact your administrator</p>
               </div>
