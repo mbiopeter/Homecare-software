@@ -9,13 +9,13 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4200,
     historyApiFallback: true,
-    proxy: {
+/*     proxy: {
       '/auth': {
         target: 'https://api.clockincare.com',
         changeOrigin: true,
         secure: false,
       }
-    }
+    } */
   },
   build: {
     rollupOptions: {
