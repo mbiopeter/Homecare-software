@@ -20,6 +20,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/Caregiver': {
+        target: 'https://api.clockincare.com',
+        changeOrigin: true,
+        secure: false,
+      },
     }
   },
   build: {

@@ -6,6 +6,8 @@ import PersonIcon from '@mui/icons-material/Person';
 import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
+import axios from 'axios';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -20,47 +22,32 @@ const CareGiver = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
-    const [caregivers, setCaregivers] = useState([
-        {
-        id: 1,
-        name: 'John Doe',
-        status: 'Active',
-        background: 'Experienced RN with 5 years in emergency care.',
-        role: 'RN',
-        phone: '123-456-7890',
-        email: 'john@example.com',
-        address: '123 Main St',
-        certifications: 'CPR, CNA',
-        administrator: 'Admin 1',
-        action: <ActionLayout />
-        },
-        {
-        id: 2,
-        name: 'Jane Smith',
-        status: 'Inactive',
-        background: 'CNA with 3 years of experience, currently on leave.',
-        role: 'CNA',
-        phone: '234-567-8901',
-        email: 'jane@example.com',
-        address: '456 Elm St',
-        certifications: 'CPR',
-        administrator: 'Admin 2',
-        action: <ActionLayout />
-        },
-        {
-        id: 3,
-        name: 'Mark Johnson',
-        status: 'Active',
-        background: 'Home Health Aide with expertise in elderly care.',
-        role: 'Home Health Aide',
-        phone: '345-678-9012',
-        email: 'mark@example.com',
-        address: '789 Oak St',
-        certifications: 'CPR, CNA',
-        administrator: 'Admin 1',
-        action: <ActionLayout />
-        },
-    ]);
+    const [caregivers, setCaregivers] = useState([]);
+
+    const [loading, setLoading] = useState(true);
+
+
+    useEffect(() => {
+        const handleFetchAllClients = async () => {
+            try {
+            setLoading(true);
+            const response = await axios.get('/Caregiver/Size1/list');
+            
+            const enrichedData = response.data.map(item => ({
+                ...item,
+                actions: <ActionLayout />
+            }));
+
+            setCaregivers(enrichedData);
+            } catch (error) {
+            console.error('Failed to fetch caregivers:', error);
+            } finally {
+            setLoading(false);
+            }
+        };
+
+        handleFetchAllClients();
+    }, []);
 
     const [filteredData, setFilteredData] = useState(caregivers);
 
@@ -88,67 +75,70 @@ const CareGiver = () => {
     };
 
     const columns = [
-        { key: 'name', label: 'Name' },
-        { key: 'status', label: 'Status' },
-        { key: 'background', label: 'Background' },
-        { key: 'role', label: 'Role' },
-        { key: 'phone', label: 'Phone' },
-        { key: 'email', label: 'Email' },
-        { key: 'address', label: 'Mailing Address' },
-        { key: 'certifications', label: 'Certifications' },
-        { key: 'administrator', label: 'Administrator' },
-        { key: 'action', label: 'Action' }
+        { key: "name", label: "Name" },
+        { key: "gender", label: "Gender" },
+        { key: "dateOfBirth", label: "Date of Birth" },
+        { key: "phone", label: "Phone" },
+        { key: "email", label: "Email" },
+        { key: "countryName", label: "Country" },
+        { key: "specialization", label: "Specialization" },
+        { key: "skills", label: "Skills" },
+        { key: "experience", label: "Experience" },
+        { key: "hourlyRateUSD", label: "Hourly Rate (USD)" },
+        { key: "actions", label: "Actions" },
     ];
 
     return (
-        <div className="w-full flex items-center justify-center p-4">
-            <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
-                {/* Header */}
-                <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
-                    <span className="text-white text-[16px] font-semibold">All Caregivers</span>
-                    <div className="flex items-center gap-4">
-                        <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="Search caregivers..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300 text-gray-700 placeholder-gray-500"/>
-                        <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
+        loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }}size={40} /></div>  :(
+            <div className="w-full flex items-center justify-center p-4">
+                <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
+                    {/* Header */}
+                    <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
+                        <span className="text-white text-[16px] font-semibold">All Caregivers</span>
+                        <div className="flex items-center gap-4">
+                            <div className="relative">
+                            <input
+                                type="text"
+                                placeholder="Search caregivers..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300 text-gray-700 placeholder-gray-500"/>
+                            <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                            </div>
+
+                            <button
+                            onClick={handleOpenPopup}
+                            className="bg-white text-[14px] text-blue-600 font-normal px-3 py-1 rounded-sm hover:bg-blue-100 transition"
+                            >
+                            + New Caregiver
+                            </button>
                         </div>
-
-                        <button
-                        onClick={handleOpenPopup}
-                        className="bg-white text-[14px] text-blue-600 font-normal px-3 py-1 rounded-sm hover:bg-blue-100 transition"
-                        >
-                        + New Caregiver
-                        </button>
                     </div>
-                </div>
 
-                <ReusableDataTable
-                    columns={columns}
-                    rows={filteredData}
-                    enableSelection={true}
-                    selected={selected}
-                    setSelected={setSelected}
-                    route={'/caregiver/profile'}
-                    routeColumn='name'/>
+                    <ReusableDataTable
+                        columns={columns}
+                        rows={filteredData}
+                        enableSelection={true}
+                        selected={selected}
+                        setSelected={setSelected}
+                        route={'/caregiver/profile'}
+                        routeColumn='name'/>
 
-                {/* New Caregiver Popup */}
-                {isPopupOpen && (
-                <div className="fixed inset-0 flex items-center justify-end z-[9999]">
-                    <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleClosePopup}></div>
-                    <div className="transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]">
-                    <NewCaregiverPopup
-                        onClose={handleClosePopup}
-                        onSubmit={handleSaveCaregiver}
-                    />
+                    {/* New Caregiver Popup */}
+                    {isPopupOpen && (
+                    <div className="fixed inset-0 flex items-center justify-end z-[9999]">
+                        <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleClosePopup}></div>
+                        <div className="transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]">
+                        <NewCaregiverPopup
+                            onClose={handleClosePopup}
+                            onSubmit={handleSaveCaregiver}
+                        />
+                        </div>
                     </div>
+                    )}
                 </div>
-                )}
             </div>
-        </div>
+        )
     );
 };
 

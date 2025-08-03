@@ -22,7 +22,7 @@ const AllClients = () => {
 
     const [loading, setLoading] = useState(true);
 
-        const [clients, setClients] = useState([]);
+    const [clients, setClients] = useState([]);
 
     useEffect(() => {
         const handleFetchAllClients = async () => {
@@ -99,7 +99,7 @@ const AllClients = () => {
     }, [searchTerm, clients]);
 
     return (
-        loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress color="#0516FFFF" size={40} /></div>  :(
+        loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>  :(
             <div className="w-full flex items-center justify-center p-4">
                 <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                     <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
