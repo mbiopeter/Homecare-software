@@ -109,8 +109,8 @@ const LoginPage = () => {
             </div>
             <div>
               <div className='flex flex-col gap-1 '>
-                <p className='text-sm'>Username: jemima@gmail.com</p>
-                <p className='text-sm'>Password: jemima@gmail.com</p>
+                <p className='text-sm'><span className='font-bold'>Username:</span> jemima@gmail.com</p>
+                <p className='text-sm'><span className='font-bold'>Password:</span> jemima@gmail.com</p>
               </div>
               <button
                 type="submit"
