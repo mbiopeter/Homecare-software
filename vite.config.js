@@ -11,7 +11,7 @@ export default defineConfig({
     historyApiFallback: true,
     proxy: {
       '/auth': {
-        target: 'https://92.113.27.233:18800',
+        target: 'https://api.clockincare.com',
         changeOrigin: true,
         secure: false,
       }
