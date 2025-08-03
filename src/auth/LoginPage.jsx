@@ -55,7 +55,7 @@ const LoginPage = () => {
             <p className="text-blue-600 font-medium mt-4">Sign in to access your portal</p>
           </div>
           
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-2">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                 Username
