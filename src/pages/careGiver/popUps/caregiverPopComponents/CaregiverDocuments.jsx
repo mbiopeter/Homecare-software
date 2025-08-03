@@ -2,65 +2,133 @@ import React, { useEffect, useState } from 'react';
 import { Delete } from '@mui/icons-material';
 import { FormInput } from '../../../clients/components/InputFields';
 
-const CaregiverDocuments = ({setCaregiverData}) => {
-    const [Caregiverdocuments, setCaregiverDocuments] = useState([{ title: '',expiery:'', file: null }]);
+const CaregiverDocuments = ({ setCaregiverData }) => {
+    const [documents, setDocuments] = useState([
+        {
+            fileName: '',
+            fileExtension: '',
+            fileData: '',
+            fileType: '',
+            fileSizeInBytes: '',
+            tag: '',
+            description: ''
+        }
+    ]);
+
+    const readFileAsBase64 = (file) => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64 = reader.result.split(',')[1]; 
+                resolve(base64);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    };
 
     const handleAddDocument = () => {
-        setCaregiverDocuments(prev => [...prev, { title: '', file: null }]);
+        setDocuments((prev) => [
+            ...prev,
+            {
+                fileName: '',
+                fileExtension: '',
+                fileData: '',
+                fileType: '',
+                fileSizeInBytes: '',
+                tag: '',
+                description: ''
+            }
+        ]);
     };
 
-    const handleRemoveDocument = (i) => {
-        setCaregiverDocuments(prev => prev.filter((_, index) => index !== i));
+    const handleRemoveDocument = (index) => {
+        setDocuments((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleDocumentChange = (i, key, value) => {
-        const updatedDocs = [...Caregiverdocuments];
-        updatedDocs[i][key] = value;
-        setCaregiverDocuments(updatedDocs);
+    const handleDocumentChange = async (index, key, value) => {
+        const updatedDocs = [...documents];
+
+        if (key === 'file') {
+            const file = value;
+            const base64 = await readFileAsBase64(file);
+            const extension = file.name.split('.').pop();
+
+            updatedDocs[index] = {
+                ...updatedDocs[index],
+                fileName: file.name,
+                fileExtension: extension,
+                fileData: base64,
+                fileType: file.type,
+                fileSizeInBytes: file.size.toString()
+            };
+        } else {
+            updatedDocs[index][key] = value;
+        }
+
+        setDocuments(updatedDocs);
     };
 
     useEffect(() => {
         setCaregiverData((prev) => ({
             ...prev,
-            caregiverdocuments: Caregiverdocuments
+            caregiverdocuments: documents
         }));
-    }, [ Caregiverdocuments]);
+    }, [documents]);
 
     return (
         <div className="flex flex-col gap-5">
-            {Caregiverdocuments.map((doc, i) => (
-                <fieldset key={i} className="border flex flex-col gap-2 border-gray-300 p-4 rounded relative">
-                    <legend className="text-sm font-semibold text-gray-700 px-1">Document {i+1}</legend>
+            {documents.map((doc, i) => (
+                <fieldset
+                    key={i}
+                    className="border flex flex-col gap-2 border-gray-300 p-4 rounded relative">
+                    <legend className="text-sm font-semibold text-gray-700 px-1">
+                        Document {i + 1}
+                    </legend>
+
                     <FormInput
-                        label="Document Title"
-                        name={`documentTitle-${i}`}
-                        value={doc.title}
-                        onChange={e => handleDocumentChange(i, 'title', e.target.value)}
-                        required/>
+                        label="Tag (Document Title)"
+                        name={`tag-${i}`}
+                        value={doc.tag}
+                        onChange={(e) => handleDocumentChange(i, 'tag', e.target.value)}
+                        required
+                    />
+
                     <FormInput
-                        label="Document Expiery"
-                        name={`documentExpiery-${i}`}
-                        value={doc.expiery}
-                        type='date'
-                        onChange={e => handleDocumentChange(i, 'expiery', e.target.value)}
-                        required/>
+                        label="Description"
+                        name={`description-${i}`}
+                        value={doc.description}
+                        onChange={(e) => handleDocumentChange(i, 'description', e.target.value)}
+                        required
+                    />
+
                     <input
                         type="file"
-                        onChange={e => handleDocumentChange(i, 'file', e.target.files[0])}
-                        className="mt-2"/>
-                    {doc.file && (
-                        <p className="text-sm mt-1 text-gray-600">{doc.file.name}</p>
+                        onChange={(e) =>
+                            handleDocumentChange(i, 'file', e.target.files[0])
+                        }
+                        className="mt-2"
+                    />
+
+                    {doc.fileName && (
+                        <p className="text-sm mt-1 text-gray-600">{doc.fileName}</p>
                     )}
+
                     <button
+                        type="button"
                         onClick={() => handleRemoveDocument(i)}
-                        className="text-red-500 text-sm absolute top-2 right-2">
+                        className="text-red-500 text-sm absolute top-2 right-2"
+                    >
                         <Delete />
                     </button>
                 </fieldset>
             ))}
+
             <button
+                type="button"
                 onClick={handleAddDocument}
-                className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200">
+                className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+            >
                 + Add Document
             </button>
         </div>

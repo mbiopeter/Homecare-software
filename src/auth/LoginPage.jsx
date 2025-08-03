@@ -28,6 +28,7 @@ const LoginPage = () => {
           navigate('/');
       }
       } catch (error) {
+        console.log(error);
         setErrorMessage(error.response?.data?.message || 'An error occurred');
         setError(true);
         setTimeout(() => {
@@ -49,15 +50,6 @@ const LoginPage = () => {
           <div className="text-center mb-10">
             <div className="flex justify-center">
               <img src={logo}alt="" className='h-20'/>
-{/*               <svg viewBox="0 0 100 30" className="h-12 w-auto text-blue-600">
-                <path 
-                  d="M10,20 Q25,5 40,20 T70,20" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="4"
-                />
-                <circle cx="85" cy="15" r="10" fill="currentColor" />
-              </svg> */}
             </div>
             <h1 className="text-3xl font-bold text-gray-800">ClockInCare</h1>
             <p className="text-blue-600 font-medium mt-4">Sign in to access your portal</p>

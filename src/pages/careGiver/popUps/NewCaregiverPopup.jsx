@@ -4,9 +4,12 @@ import CaregiverDocuments from './caregiverPopComponents/CaregiverDocuments';
 import EducationPop from './caregiverPopComponents/EducationPop';
 import EmploymentHistory from './caregiverPopComponents/EmploymentHistory';
 import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees ';
+import axios from 'axios';
 
 
 const NewCaregiverCardPop = ({ onClose, onSave }) => {
+    const[loading,setLoading] = useState(false);
+    const [errorMessage,setErrorMessage] = useState();
     const pages = ['profile', 'education','employment','Professional Referees', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [caregiverData, setCaregiverData] = useState({
@@ -24,8 +27,17 @@ const NewCaregiverCardPop = ({ onClose, onSave }) => {
         return true;
     };
 
-    const handleSubmit = (data) => {
-      console.log(JSON.stringify(data, null, 2));
+    const handleSubmit = async (data) => {
+        //console.log(JSON.stringify(data, null, 2));
+
+        try {
+            const response = await axios.post('/auth/authenticate', data);
+            console.log(JSON.stringify(response, null, 2));
+        } catch (error) {
+            setErrorMessage(error.response?.data?.message || 'An error occurred');
+        }finally{
+        setLoading(false);
+        }
     }
 
     const renderFields = () => {
