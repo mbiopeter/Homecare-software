@@ -25,6 +25,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/Custom': {
+        target: 'https://api.clockincare.com',
+        changeOrigin: true,
+        secure: false,
+      },
     }
   },
   build: {

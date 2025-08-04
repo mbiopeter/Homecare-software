@@ -23,6 +23,7 @@ const CareGiver = () => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
     const [caregivers, setCaregivers] = useState([]);
+    const [fetchCaregivers, setFetchCaregivers] = useState(true);
 
     const [loading, setLoading] = useState(true);
 
@@ -47,7 +48,7 @@ const CareGiver = () => {
         };
 
         handleFetchAllClients();
-    }, []);
+    }, [fetchCaregivers]);
 
     const [filteredData, setFilteredData] = useState(caregivers);
 
@@ -132,6 +133,8 @@ const CareGiver = () => {
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}
+                            fetchCaregivers={fetchCaregivers}
+                            setFetchCaregivers={setFetchCaregivers}
                         />
                         </div>
                     </div>

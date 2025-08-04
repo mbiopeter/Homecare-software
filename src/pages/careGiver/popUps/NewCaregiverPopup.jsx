@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ProfileCaregiverPop } from './caregiverPopComponents/ProfileCaregiverPop';
 import CaregiverDocuments from './caregiverPopComponents/CaregiverDocuments';
 import EducationPop from './caregiverPopComponents/EducationPop';
@@ -7,32 +7,133 @@ import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees 
 import axios from 'axios';
 
 
-const NewCaregiverCardPop = ({ onClose, onSave }) => {
+const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregivers }) => {
     const[loading,setLoading] = useState(false);
     const [errorMessage,setErrorMessage] = useState();
     const pages = ['profile', 'education','employment','Professional Referees', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [caregiverData, setCaregiverData] = useState({
         profile:{},
-        education:{},
-        employmentHistory:{},
-        professionalReferees:{},
-        caregiverdocuments:{}
+        education:[],
+        employmentHistory:[],
+        professionalReferees:[],
+        caregiverdocuments:[]
     });
 
-    
+    const requestBody = {
+        firstName: caregiverData.profile.firstName,
+        middleName: caregiverData.profile.middleName,
+        lastName: caregiverData.profile.lastName,
+        email: caregiverData.profile.email,
+        userName: caregiverData.profile.email,
+        phone: caregiverData.profile.phone,
+        timeZone: null,
+        dateOfBirth: caregiverData.profile.dateOfBirth,
+        gender: caregiverData.profile.gender,
+        password: null,
+        chatName:  caregiverData.profile.firstName,
+        location: {
+            name: caregiverData.profile.city,
+            description: null,
+            latitude: null,
+            longitude: null,
+            region: null,
+            city: caregiverData.profile.city,
+            state: caregiverData.profile.state,
+            countryName: null
+        },
+        address: {
+            street: caregiverData.profile.street,
+            apartment: null,
+            city: caregiverData.profile.city,
+            state: caregiverData.profile.state,
+            country: null,
+            postalCode: null,
+            addressLine1: null,
+            addressLine2: null
+        },
+        caregiver: {
+            name: `${caregiverData.profile.firstName}${caregiverData.profile.middleName}${caregiverData.profile.lastName}`,
+            bio: null,
+            countryName: null,
+            experience: null,
+            skills: null,
+            hourlyRateUSD: null,
+            portfolioUrl: null,
+            specialization: null,
+            workingHours: null,
+            rating: null,
+            reviewsCount: null,
+            hiredDate: null,
+            isActive: false,
+
+            firstName: caregiverData.profile.firstName,
+            middleName: caregiverData.profile.middleName,
+            lastName: caregiverData.profile.lastName,
+            nickName: caregiverData.profile.nickName,
+            gender: caregiverData.profile.gender,
+            dateOfBirth: caregiverData.profile.dateOfBirth,
+            race: caregiverData.profile.race,
+            nationality: caregiverData.profile.nationality,
+            occupation: caregiverData.profile.occupation,
+            maritalStatus: caregiverData.profile.maritalStatus,
+            phone: caregiverData.profile.phone,
+            email: caregiverData.profile.email,
+            street: caregiverData.profile.street,
+            city: caregiverData.profile.city,
+            state: caregiverData.profile.state,
+            zip: caregiverData.profile.zip,
+
+            caregiverEducations: caregiverData.education.map(edu => ({
+                school: edu.school,
+                degree: edu.degree,
+                fieldOfStudy: edu.fieldOfStudy,
+                educationLevel: edu.educationLevel,
+                startDate: edu.startDate,
+                endDate: edu.endDate,
+                grade: edu.grade
+            })),
+
+            caregiverEmploymentHistorys: caregiverData.employmentHistory.map(emp => ({
+                companyName: emp.companyName,
+                jobTitle: emp.jobTitle,
+                employmentType: emp.employmentType,
+                startDate: emp.startDate,
+                endDate: emp.endDate
+            })),
+
+            caregiverProfessionalReferees: caregiverData.professionalReferees.map(ref => ({
+                fullName: ref.fullName,
+                relationship: ref.relationship,
+                company: ref.company,
+                phone: ref.phone,
+                email: ref.email
+            })),
+
+            caregiverAttachments: caregiverData.caregiverdocuments.map(doc => ({
+                fileName: doc.fileName,
+                fileExtension: doc.fileExtension,
+                fileData: doc.fileData,
+                fileType: doc.fileType,
+                fileSizeInBytes: doc.fileSizeInBytes,
+                tag: doc.tag,
+                description: doc.description
+            }))
+        }
+    };
 
     const isCurrentPageValid = () => {
-        // Stubbed validation – assume true for now or replace with actual checks
+        
         return true;
     };
 
-    const handleSubmit = async (data) => {
-        //console.log(JSON.stringify(data, null, 2));
+    
+    const handleSubmit = async () => {
 
         try {
-            const response = await axios.post('/auth/authenticate', data);
-            console.log(JSON.stringify(response, null, 2));
+            const response = await axios.post('/Custom/User/Caregiver/add', requestBody);
+            console.log(response.data);
+            setFetchCaregivers(!fetchCaregivers);
         } catch (error) {
             setErrorMessage(error.response?.data?.message || 'An error occurred');
         }finally{
