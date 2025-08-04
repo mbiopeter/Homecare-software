@@ -131,8 +131,12 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
     const handleSubmit = async () => {
 
         try {
-            const response = await axios.post('/Custom/User/Caregiver/add', requestBody);
-            //console.log(response.data);
+            const response = await axios.post('/Custom/User/Caregiver/add', requestBody,{
+                    headers:{
+                        Authorization:`Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+            console.log(response.data);
             setFetchCaregivers(!fetchCaregivers);
         } catch (error) {
             setErrorMessage(error.response?.data?.message || 'An error occurred');
