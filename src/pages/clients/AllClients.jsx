@@ -28,9 +28,16 @@ const AllClients = () => {
         const handleFetchAllClients = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get('https://api.clockincare.com/Client/Size1/list');
-                console.log(response.data);
-                setClients(response.data);
+                const response = await axios.get('/Client/Size1/list');
+                console.log('Fetched clients:', response.data);
+
+                const clientsData = Array.isArray(response.data)
+                    ? response.data
+                    : Array.isArray(response.data?.data)
+                        ? response.data.data
+                        : [];
+
+                setClients(clientsData);
             } catch (error) {
                 console.error('Failed to fetch clients:', error);
             } finally {
@@ -56,9 +63,12 @@ const AllClients = () => {
         if (!selectedStatus || selectedStatus.length === 0) {
             setFilteredData(clients);
         } else {
-            const filtered = clients.filter(client =>
-                selectedStatus.some(status => status.name === client.status)
-            );
+            const filtered = Array.isArray(clients)
+                ? clients.filter(client =>
+                    selectedStatus.some(status => status.name === client.status)
+                )
+                : [];
+
             setFilteredData(filtered);
         }
     }, [selectedStatus, clients]);

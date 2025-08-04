@@ -31,19 +31,26 @@ const CareGiver = () => {
     useEffect(() => {
         const handleFetchAllClients = async () => {
             try {
-            setLoading(true);
-            const response = await axios.get('/Caregiver/Size1/list');
-            console.log(response.data);
-            const enrichedData = response.data.map(item => ({
-                ...item,
-                actions: <ActionLayout />
-            }));
+                setLoading(true);
+                const response = await axios.get('/Caregiver/Size1/list');
+                console.log('API response:', response.data);
 
-            setCaregivers(enrichedData);
+                const rawData = Array.isArray(response.data)
+                    ? response.data
+                    : Array.isArray(response.data?.data)
+                    ? response.data.data
+                    : [];
+
+                const enrichedData = rawData.map(item => ({
+                    ...item,
+                    actions: <ActionLayout />
+                }));
+
+                setCaregivers(enrichedData);
             } catch (error) {
-            console.error('Failed to fetch caregivers:', error);
+                console.error('Failed to fetch caregivers:', error);
             } finally {
-            setLoading(false);
+                setLoading(false);
             }
         };
 
