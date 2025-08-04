@@ -32,7 +32,11 @@ const CareGiver = () => {
         const handleFetchAllClients = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get('https://api.clockincare.com/Caregiver/Size1/list');
+                const response = await axios.get('https://api.clockincare.com/Caregiver/Size1/list',{
+                    headers:{
+                        Authorization:`Bearer ${localStorage.getItem('token')}`
+                    }
+                });
                 console.log('API response:', response.data);
 
                 const rawData = Array.isArray(response.data)
