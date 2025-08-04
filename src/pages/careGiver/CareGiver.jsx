@@ -116,14 +116,14 @@ const CareGiver = () => {
                         </div>
                     </div>
 
-                    {filteredData.length > 1 &&<ReusableDataTable
+                    <ReusableDataTable
                         columns={columns}
                         rows={filteredData}
                         enableSelection={true}
                         selected={selected}
                         setSelected={setSelected}
                         route={'/caregiver/profile'}
-                        routeColumn='name'/>}
+                        routeColumn='name'/>
 
                     {/* New Caregiver Popup */}
                     {isPopupOpen && (

@@ -38,7 +38,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row, index) => {
+                        {rows.length > 0 ? rows.map((row, index) => {
                             const selectedRow = isRowSelected(row);
                             const isLastRow = index === rows.length - 1;
                             return (
@@ -63,7 +63,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                     ))}
                                 </tr>
                             );
-                        })}
+                        }):<div className="p-4 w-full justify-center text-center text-gray-500">No data available</div>}
                     </tbody>
                 </table>
             </div>
