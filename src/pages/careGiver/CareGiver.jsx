@@ -33,7 +33,7 @@ const CareGiver = () => {
             try {
             setLoading(true);
             const response = await axios.get('/Caregiver/Size1/list');
-            
+            console.log(response.data);
             const enrichedData = response.data.map(item => ({
                 ...item,
                 actions: <ActionLayout />

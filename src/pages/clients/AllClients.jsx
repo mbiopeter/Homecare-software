@@ -29,6 +29,7 @@ const AllClients = () => {
             try {
                 setLoading(true);
                 const response = await axios.get('/Client/Size1/list');
+                console.log(response.data);
                 setClients(response.data);
             } catch (error) {
                 console.error('Failed to fetch clients:', error);
