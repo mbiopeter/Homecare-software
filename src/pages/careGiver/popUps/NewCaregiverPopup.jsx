@@ -53,7 +53,7 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             addressLine2: null
         },
         caregiver: {
-            name: `${caregiverData.profile.firstName}${caregiverData.profile.middleName}${caregiverData.profile.lastName}`,
+            name: `${caregiverData.profile.firstName} ${caregiverData.profile.middleName} ${caregiverData.profile.lastName}`,
             bio: null,
             countryName: null,
             experience: null,
@@ -132,7 +132,7 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
 
         try {
             const response = await axios.post('/Custom/User/Caregiver/add', requestBody);
-            console.log(response.data);
+            //console.log(response.data);
             setFetchCaregivers(!fetchCaregivers);
         } catch (error) {
             setErrorMessage(error.response?.data?.message || 'An error occurred');
