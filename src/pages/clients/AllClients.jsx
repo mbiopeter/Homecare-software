@@ -28,7 +28,12 @@ const AllClients = () => {
         const handleFetchAllClients = async () => {
             try {
                 setLoading(true);
-                const response = await axios.get('https://api.clockincare.com/Client/Size1/list');
+                const response = await axios.get('https://api.clockincare.com/Client/Size1/list',{
+                    headers:{
+                        Authorization:`Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+            
                 console.log('Fetched clients:', response.data);
 
                 const clientsData = Array.isArray(response.data)
