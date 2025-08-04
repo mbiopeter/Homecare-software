@@ -21,6 +21,7 @@ const AllClients = () => {
     const [selected, setSelected] = useState([]);
 
     const [loading, setLoading] = useState(true);
+    const [setFetchClients, fetchClients] = useState(true);
 
     const [clients, setClients] = useState([]);
 
@@ -159,6 +160,8 @@ const AllClients = () => {
                                 <NewClientCardPop
                                     onClose={handleCloseNewClientCard}
                                     onSave={handleSaveNewClient}
+                                    setFetchClients={setFetchClients} 
+                                    fetchClients={fetchClients}
                                 />
                             </div>
                         </div>

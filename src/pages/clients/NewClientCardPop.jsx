@@ -5,8 +5,9 @@ import HealthHistory from './components/HealthHistory';
 import Medications from './components/Medications';
 import { VitalCard } from './components/Vitals';
 import Documents from './components/Documents';
+import axios from 'axios';
 
-const NewClientCardPop = ({ onClose, onSave }) => {
+const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [clientData, setClientData] = useState({
@@ -15,14 +16,285 @@ const NewClientCardPop = ({ onClose, onSave }) => {
         HealthHistory:{},
         medications:{},
         vitals:{},
-        documents:{}
+        documents:[]
     });
 
-    console.log(JSON.stringify(clientData, null, 2));
-    const treatmentHistory = [];
+
+    const requestBody = {
+        firstName: clientData?.profile?.firstName ?? null,
+        middleName: clientData?.profile?.middleName ?? null,
+        lastName: clientData?.profile?.lastName ?? null,
+        email: clientData?.profile?.email ?? null,
+        userName: clientData?.profile?.email ?? null,
+        phone: clientData?.profile?.phone ?? null,
+        timeZone: null,
+        dateOfBirth: clientData?.profile?.dateOfBirth ?? null,
+        gender: clientData?.profile?.gender ?? null,
+        password: null,
+        chatName: null,
+        location: {
+            name: null,
+            description: null,
+            latitude: null,
+            longitude: null,
+            region: null,
+            city: clientData?.profile?.city ?? null,
+            state: clientData?.profile?.state ?? null,
+            countryName: null
+        },
+        address: {
+            street: clientData?.profile?.street ?? null,
+            apartment: null,
+            city: clientData?.profile?.city ?? null,
+            state: clientData?.profile?.state ?? null,
+            country: null,
+            postalCode: clientData?.profile?.zip ?? null,
+            addressLine1: null,
+            addressLine2: null
+        },
+        client: {
+            firstName: clientData?.profile?.firstName ?? null,
+            middleName: clientData?.profile?.middleName ?? null,
+            lastName: clientData?.profile?.lastName ?? null,
+            nickName: clientData?.profile?.nickName ?? null,
+            gender: clientData?.profile?.gender ?? null,
+            dateOfBirth: clientData?.profile?.dateOfBirth ?? null,
+            age: clientData?.profile?.age ?? null,
+            race: clientData?.profile?.race ?? null,
+            occupation: clientData?.profile?.occupation ?? null,
+            maritalStatus: clientData?.profile?.maritalStatus ?? null,
+            phone: clientData?.profile?.phone ?? null,
+            email: clientData?.profile?.email ?? null,
+            primaryInsuarance: clientData?.profile?.primaryInsuarance ?? null,
+            policyNumber: clientData?.profile?.policyNumber ?? null,
+            billingStreet: clientData?.profile?.billingStreet ?? null,
+            billingCity: clientData?.profile?.billingCity ?? null,
+            billingState: clientData?.profile?.billingState ?? null,
+            billingZip: clientData?.profile?.billingZip ?? null,
+            admin: clientData?.profile?.admin ?? null,
+            status: clientData?.profile?.status ?? null,
+            exeStatus: clientData?.profile?.exeStatus ?? null,
+            location: clientData?.profile?.location ?? null,
+            class: clientData?.profile?.class ?? null,
+            street: clientData?.profile?.street ?? null,
+            city: clientData?.profile?.city ?? null,
+            state: clientData?.profile?.state ?? null,
+            zip: clientData?.profile?.zip ?? null,
+
+            clientResponsibleParty: {
+            clientFamilyMembers: clientData?.responsibleParty?.familyMembers?.map(family => ({
+                firstName: family?.firstName ?? null,
+                middleName: family?.middleName ?? null,
+                lastName: family?.lastName ?? null,
+                phone: family?.phone ?? null,
+                email: family?.email ?? null,
+                relationship: family?.relationship ?? null
+            })) ?? [],
+            powerOfAntony: {
+                name: clientData?.responsibleParty?.powerOfAntony?.name ?? null,
+                relationship: clientData?.responsibleParty?.powerOfAntony?.relationship ?? null,
+                phone: clientData?.responsibleParty?.powerOfAntony?.phone ?? null,
+                email: clientData?.responsibleParty?.powerOfAntony?.email ?? null,
+                expiry: clientData?.responsibleParty?.powerOfAntony?.expiry ?? null,
+                type: clientData?.responsibleParty?.powerOfAntony?.type ?? null
+            },
+            billingDetails: {
+                fullName: clientData?.responsibleParty?.billingDetails?.fullName ?? null,
+                relationship: clientData?.responsibleParty?.billingDetails?.relationship ?? null,
+                email: clientData?.responsibleParty?.billingDetails?.email ?? null,
+                phone: clientData?.responsibleParty?.billingDetails?.phone ?? null,
+                address: clientData?.responsibleParty?.billingDetails?.address ?? null
+            },
+            communicationPrefs: {
+                method: clientData?.responsibleParty?.communicationPrefs?.method ?? null,
+                time: clientData?.responsibleParty?.communicationPrefs?.time ?? null,
+                frequency: clientData?.responsibleParty?.communicationPrefs?.frequency ?? null,
+                instructions: clientData?.responsibleParty?.communicationPrefs?.instructions ?? null
+            },
+            emergencyContacts: clientData?.responsibleParty?.emergencyContacts?.map(emer => ({
+                fullName: emer?.fullName ?? null,
+                relationship: emer?.relationship ?? null,
+                phone: emer?.phone ?? null,
+                alternatePhone: emer?.alternatePhone ?? null,
+                street: emer?.street ?? null,
+                city: emer?.city ?? null,
+                state: emer?.state ?? null,
+                zip: emer?.zip ?? null
+            })) ?? []
+            },
+
+            clientHealthHistory: {
+            reasonForSeekingHomeCare: clientData?.HealthHistory?.overView?.reasonForSeekingHomeCare ?? null,
+            presentingHealthStatus: clientData?.HealthHistory?.overView?.presentingHealthStatus ?? null,
+            tobaccoUse: clientData?.HealthHistory?.overView?.lifestyleHabits?.tobaccoUse ?? null,
+            packsPerDay: clientData?.HealthHistory?.overView?.lifestyleHabits?.packsPerDay ?? null,
+            yearsSmoked: clientData?.HealthHistory?.overView?.lifestyleHabits?.yearsSmoked ?? null,
+            alcoholIntake: clientData?.HealthHistory?.overView?.lifestyleHabits?.alcoholIntake ?? null,
+            drinksPerDay: clientData?.HealthHistory?.overView?.lifestyleHabits?.drinksPerDay ?? null,
+            drugUse: clientData?.HealthHistory?.overView?.lifestyleHabits?.drugUse ?? null,
+            recreationalDrugDescription: clientData?.HealthHistory?.overView?.lifestyleHabits?.recreationalDrugDescription ?? null,
+            deniesAll: clientData?.HealthHistory?.overView?.lifestyleHabits?.deniesAll ?? false,
+
+            clientMedicalHistorys: clientData?.HealthHistory?.medicalHistory?.medicalHistory?.map(med => ({
+                date: med?.date ?? null,
+                title: med?.title ?? null,
+                treatmentName: med?.treatmentName ?? null,
+                treatedBy: med?.treatedBy ?? null,
+                description: med?.description ?? null
+            })) ?? [],
+
+            chronicIllnesses: clientData?.HealthHistory?.medicalHistory?.chronicIllnesses?.chronicIllnesses?.map(chron => ({
+                name: chron ?? null,
+                type: null,
+                description: null,
+                tag: null
+            })) ?? [],
+
+            allergys: clientData?.HealthHistory?.medicalHistory?.allergies?.map(aller => ({
+                allergicTo: aller?.allergicTo ?? null,
+                typeOfReaction: aller?.typeOfReaction ?? null,
+                tag: aller?.allergicTo ?? null
+            })) ?? [],
+
+            childhoodIllnesses: clientData?.HealthHistory?.medicalHistory?.childhoodIllness?.map(child => ({
+                name: child ?? null,
+                type: null,
+                description: null,
+                tag: null
+            })) ?? [],
+
+            clientPreviousMedicalCondition: {
+                name: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousMedicalconditionOrProblem?.NameAndType ?? null,
+                type: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousMedicalconditionOrProblem?.NameAndType ?? null,
+                date: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousMedicalconditionOrProblem?.DateAndYear ?? null,
+                resedualProblems: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousMedicalconditionOrProblem?.ResedualProblems ?? null
+            },
+
+            clientPreviousHospitalization: {
+                name: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousHospitalization?.NameAndType ?? null,
+                type: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousHospitalization?.NameAndType ?? null,
+                date: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousHospitalization?.DateAndYear ?? null,
+                resedualProblems: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.previousHospitalization?.ResedualProblems ?? null
+            },
+
+            clientSugerys: [
+                {
+                name: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.sugeries?.NameAndType ?? null,
+                type: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.sugeries?.NameAndType ?? null,
+                date: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.sugeries?.DateAndYear ?? null,
+                resedualProblems: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.sugeries?.ResedualProblems ?? null
+                }
+            ],
+
+            clientAcidentsOrInjurys: [
+                {
+                name: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.acidentsOrInjuries?.NameAndType ?? null,
+                type: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.acidentsOrInjuries?.NameAndType ?? null,
+                date: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.acidentsOrInjuries?.DateAndYear ?? null,
+                resedualProblems: clientData?.HealthHistory?.medicalHistory?.majorHealthHistory?.acidentsOrInjuries?.ResedualProblems ?? null
+                }
+            ],
+
+            clientImmunizations: clientData?.HealthHistory?.HospitalizationAndSugeries?.immunizations?.map(imune => ({
+                label: imune?.label ?? null,
+                date: imune?.date ?? null,
+                outcome: imune?.outcome ?? null
+            })) ?? [],
+
+            clientFamilyHealthHistorys: [
+                {
+                label: 'N/A',
+                age: 'N/A',
+                healthStatus: 'N/A'
+                }
+            ],
+
+            clientReviewOfSystems: Object.entries(clientData?.HealthHistory?.ReviewAndSexualHealth?.ReviewOfSystem ?? {}).map(
+            ([systemName, systemData]) => ({
+                systemName,
+                comment: systemData?.comment ?? '',
+                clientReviewOfSystemValues: Array.isArray(systemData?.values)
+                ? systemData.values.map(item => ({
+                    value: item,
+                    description: ''
+                    }))
+                : []
+            })
+            ),
+
+            clientLastExaminations: clientData?.HealthHistory?.HospitalizationAndSugeries?.lastExaminations?.map(last => ({
+                label: last?.label ?? null,
+                date: last?.date ?? null,
+                outcome: last?.outcome ?? null
+            })) ?? [],
+
+            clientWomenHealths: clientData?.HealthHistory?.HospitalizationAndSugeries?.womenHealth?.map(wom => ({
+                label: wom?.label ?? null,
+                date: wom?.date ?? null,
+                outcome: wom?.outcome ?? null
+            })) ?? []
+            },
+
+            clientMedications: [
+            {
+                medicationName: clientData?.medications?.medicationName ?? null,
+                dateFilled: clientData?.medications?.dateFilled ?? null,
+                strengthValue: clientData?.medications?.strengthValue ?? null,
+                strengthUnit: clientData?.medications?.strengthUnit ?? null,
+                dosageValue: clientData?.medications?.dosageValue ?? null,
+                dosageUnit: clientData?.medications?.dosageUnit ?? null,
+                frequency: clientData?.medications?.frequency ?? null,
+                time: clientData?.medications?.time ?? null,
+                route: clientData?.medications?.route ?? null,
+                duration: clientData?.medications?.duration ?? null,
+                dateDiscontinued: clientData?.medications?.dateDiscontinued ?? null,
+                enterPrescription: clientData?.medications?.enterPrescription ?? null,
+                genericName: clientData?.medications?.genericName ?? null,
+                sideEffect: clientData?.medications?.sideEffect ?? null,
+                notes: clientData?.medications?.notes ?? null
+            }
+            ],
+
+            clientVitals: [
+            {
+                bloodPressure: clientData?.vitals?.bloodPressure ?? null,
+                heartRate: clientData?.vitals?.heartRate ?? null,
+                temperature: clientData?.vitals?.temperature ?? null,
+                pulse: clientData?.vitals?.palse ?? null,
+                weight: clientData?.vitals?.weight ?? null
+            }
+            ],
+
+            calientsAttachments: clientData?.documents?.map(doc => ({
+            fileName: doc?.fileName ?? null,
+            fileExtension: doc?.fileExtension ?? null,
+            fileData: doc?.fileData ?? null,
+            fileType: doc?.fileType ?? null,
+            fileSizeInBytes: doc?.fileSizeInBytes ?? null,
+            tag: doc?.tag ?? null,
+            description: doc?.description ?? null
+            })) ?? []
+        }
+    };
+
+
+    const handleSubmit = async () => {
+        console.log(JSON.stringify(requestBody, null, 2));
+        try {
+            const response = await axios.post('https://api.clockincare.com/Custom/User/Client/add', requestBody,{
+                headers:{
+                    Authorization:`Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            console.log(response.data);
+            setFetchClients(!fetchClients);
+        } catch (error) {
+            console.log(error.response?.data?.message || 'An error occurred');
+        }
+    }
+
 
     const isCurrentPageValid = () => {
-        // Stubbed validation – assume true for now or replace with actual checks
         return true;
     };
 
@@ -76,7 +348,7 @@ const NewClientCardPop = ({ onClose, onSave }) => {
                 <div className="flex gap-3">
                     {currentPage === pages.length - 1 ? (
                         <button
-                            onClick={() => onSave({ ...clientData, treatmentHistory })}
+                            onClick={() => handleSubmit(requestBody)}
                             disabled={!isCurrentPageValid()}
                             className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
                                 ? 'bg-gray-300 text-gray-600 cursor-not-allowed'

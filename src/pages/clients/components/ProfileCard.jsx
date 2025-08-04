@@ -8,7 +8,7 @@ const profileFields = [
     { name: 'lastName', label: 'Last Name', type: 'text', required: true },
     { name: 'nickName', label: 'Nick Name', type: 'text' },
     { name: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'], required: true },
-    { name: 'dateOfBirth', label: 'Date of Birth', type: 'text', required: true },
+    { name: 'dateOfBirth', label: 'Date of Birth', type: 'date', required: true },
     { name: 'age', label: 'Age', type: 'text', required: true },
     { name: 'race', label: 'Race', type: 'select', options: ['American', 'Asian', 'African', 'Latin'] },
     { name: 'occupation', label: 'Occupation', type: 'text' },
