@@ -56,9 +56,10 @@ const AllClients = () => {
         if (!selectedStatus || selectedStatus.length === 0) {
             setFilteredData(clients);
         } else {
-            setFilteredData(clients.length > 0 && clients.filter(client =>
+            const filtered = clients.filter(client =>
                 selectedStatus.some(status => status.name === client.status)
-            ));
+            );
+            setFilteredData(filtered);
         }
     }, [selectedStatus, clients]);
 
