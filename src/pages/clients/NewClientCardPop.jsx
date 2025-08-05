@@ -105,12 +105,14 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
                 phone: clientData?.responsibleParty?.billingDetails?.phone ?? null,
                 address: clientData?.responsibleParty?.billingDetails?.address ?? null
             },
-            communicationPrefs: {
-                method: clientData?.responsibleParty?.communicationPrefs?.method ?? null,
-                time: clientData?.responsibleParty?.communicationPrefs?.time ?? null,
-                frequency: clientData?.responsibleParty?.communicationPrefs?.frequency ?? null,
-                instructions: clientData?.responsibleParty?.communicationPrefs?.instructions ?? null
-            },
+            communicationPrefs:[ 
+                {
+                    method: clientData?.responsibleParty?.communicationPrefs?.method ?? null,
+                    time: clientData?.responsibleParty?.communicationPrefs?.time ?? null,
+                    frequency: clientData?.responsibleParty?.communicationPrefs?.frequency ?? null,
+                    instructions: clientData?.responsibleParty?.communicationPrefs?.instructions ?? null
+                }
+            ],
             emergencyContacts: clientData?.responsibleParty?.emergencyContacts?.map(emer => ({
                 fullName: emer?.fullName ?? null,
                 relationship: emer?.relationship ?? null,
@@ -284,12 +286,13 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
             const response = await axios.post('https://api.clockincare.com/Custom/User/Client/add', requestBody,{
                 headers:{
                     Authorization:`Bearer ${localStorage.getItem('token')}`
-                }
+                },
+                timeout: 600000
             });
             console.log(response.data);
             setFetchClients(!fetchClients);
         } catch (error) {
-            console.log(error.response?.data?.message || 'An error occurred');
+            console.log(error.response.data.message);
         }
     }
 
