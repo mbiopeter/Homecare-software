@@ -57,7 +57,7 @@ const generateWeekDates = (weekOffset, startOnMonday) => {
 };
 
 
-const initialVisits = [
+const initialVisit = [
   {
     id: 1,
     visitCode: 'PC001-DAY',
@@ -241,6 +241,7 @@ const initialVisits = [
 ];
 
 
+
 const allFilters = [
   {title: 'Status', desc: 'All'},
   { title: 'Clients Admin', desc: 'All' },
@@ -255,37 +256,51 @@ const allFilters = [
 
 
 const SchedulingCalender = ({type, data, name}) => {
-  const [caregiverLoading, setCaregiverLoading] = useState(true);
-  const [allCaregivers,setAllCaregivers ] = useState([])
+  const [loading, setLoading] = useState(true);
+
+  const [allCaregivers, setAllCaregivers] = useState([]);
   const fetchCaregivers = async () => {
-    setCaregiverLoading(true);
+    setLoading(true);
     try{
       const caregiverData = await AllCaregiversApi()
       setAllCaregivers(caregiverData);
     }catch (error) {
       console.error('Failed to fetch caregivers:', error);
     }finally{
-      setCaregiverLoading(false);
+      setLoading(false);
     }
   }
 
-  const [Clientsloading, setClientsLoading] = useState(true);
+  const [initialVisits, setInitialVisits] = useState(initialVisit);
+  const fetchVisits = async () => {
+    setLoading(true);
+    try{
+      const caregiverData = await AllVisitsApi()
+      setInitialVisits(caregiverData);
+    }catch (error) {
+      console.error('Failed to fetch caregivers:', error);
+    }finally{
+      setLoading(false);
+    }
+  }
+
   const [allClients,setAllClients ] = useState([])
   const fetchClients = async () => {
-    setClientsLoading(true);
+    setLoading(true);
     try{
       const clientData = await AllClientsApi();
       setAllClients(clientData);
     }catch (error) {
       console.error('Failed to fetch Clients:', error);
     }finally{
-      setClientsLoading(false);
+      setLoading(false);
     }
   }
 
 useEffect(() => {
   fetchCaregivers();
   fetchClients();
+  fetchVisits();
 }, []);
 
   const[reload,setReload] = useState(false);
@@ -465,7 +480,7 @@ useEffect(() => {
   const shifts = [{name:'DAY',color:'#f73816'},{ name:'EVE',color:'#161a91'}, {name:'NOC',color:'#32CD32'}]; 
 
   return (
-    caregiverLoading || Clientsloading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>:
+    loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>:
       <DndProvider backend={HTML5Backend}>
         <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
         <div className={`px-4 py-2}`}>
