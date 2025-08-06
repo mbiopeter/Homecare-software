@@ -8,6 +8,7 @@ import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
+import { currentGeoData } from '../../api/GeoDataApi';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -24,6 +25,7 @@ const CareGiver = () => {
     const [selected, setSelected] = useState([]);
     const [caregivers, setCaregivers] = useState([]);
     const [fetchCaregivers, setFetchCaregivers] = useState(true);
+    const [currentGeo, setCurrentGeo] = useState(null);
 
     const [loading, setLoading] = useState(true);
 
@@ -93,12 +95,30 @@ const CareGiver = () => {
         { key: "phone", label: "Phone" },
         { key: "email", label: "Email" },
         { key: "countryName", label: "Country" },
-        { key: "specialization", label: "Specialization" },
-        { key: "skills", label: "Skills" },
-        { key: "experience", label: "Experience" },
-        { key: "hourlyRateUSD", label: "Hourly Rate (USD)" },
+        { key: "race", label: "Race" },
+        { key: "zip", label: "Zip" },
+        { key: "nationality", label: "Nationality" },
+        { key: "city", label: "City" },
+        { key: "state", label: "Actions" },
         { key: "actions", label: "Actions" },
     ];
+    
+    useEffect(() => {
+        const fetchGeo = async () => {
+            setLoading(true);
+            try{
+                const geo = await currentGeoData();
+            setCurrentGeo(geo);
+            }catch (error) {
+                console.error('Failed to fetch geolocation details:', error);
+            }finally{
+                setLoading(false);
+            }
+            
+        };
+
+        fetchGeo();
+    }, []);
 
     return (
         loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }}size={40} /></div>  :(
@@ -146,6 +166,7 @@ const CareGiver = () => {
                             onSubmit={handleSaveCaregiver}
                             fetchCaregivers={fetchCaregivers}
                             setFetchCaregivers={setFetchCaregivers}
+                            currentGeo={currentGeo}
                         />
                         </div>
                     </div>

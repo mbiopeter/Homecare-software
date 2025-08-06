@@ -233,11 +233,60 @@ export const DateCell = ({
   defaultColors,
   defaultSettings,
 }) => {
-  const [, dropRef] = useDrop({
-    accept: ITEM_TYPE,
-    drop: (item) => {
+
+  const[loading,setLoading] = useState(false);
+  const handleSave = async (requestBody) => {
+      setLoading(true);
+      try{
+          const reponse = await axios.patch(`https://api.clockincare.com/Visit${requestBody.visitId}`, requestBody, {
+              headers: {
+                  Authorization: `Bearer ${localStorage.getItem('token')}`
+              }
+          });
+          console.log('Visit saved successfully:', reponse.data);
+      }catch (error) {
+          console.error('Failed to save visit:', error);
+      }finally{
+          setLoading(false);
+      }
+  };
+
+
+  const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
       const target = caregiver || client;
       onDropVisit(item.id, target, dateStr);
+/*         const requestBody = {
+          reasonForModification: formData.reason || null,
+          service: formData.careType || null,
+          visitId: null,
+          startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
+          endingTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
+          clockInTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
+          clockOutTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
+          visitStatus: "SCHEDULED",
+          visitType: formData.type || "REGULAR",
+          visitNotes: null,
+          wasLate: false,
+          isNoShow: false,
+          mileage: formData.millage !== '' ? parseFloat(formData.millage) : null,
+          extraExpensesUSD: null,
+          isBilled: false,
+          isPaid: false,
+          ratePerHour: null,
+          travelTimeInMinutes: formData.travelDuration !== '' ? parseInt(formData.travelDuration) : null,
+          carePlan: null,
+          caregiver: {caregiverId: formData.caregiver || null},
+          client: {clientId: formData.client || null},
+          aDLs: [],
+          vitals: [],
+          visitScheduleHistorys: [],
+          visitAlerts: [],
+          clockInQuestions: [],
+          clockOutQuestions: [],
+        }; */
+        console.log(JSON.stringify(item, null, 2));
+        //handleSave(requestBody);
+        console.log(`Dropped visit ${item.id} for ${target} on ${dateStr}`);
     },
   });
 

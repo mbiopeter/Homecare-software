@@ -7,7 +7,7 @@ import { VitalCard } from './components/Vitals';
 import Documents from './components/Documents';
 import axios from 'axios';
 
-const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => {
+const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients,currentGeo }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [clientData, setClientData] = useState({
@@ -33,26 +33,28 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
         password: null,
         chatName: null,
         location: {
-            name: null,
+            name: currentGeo.city ?? null,
             description: null,
-            latitude: null,
-            longitude: null,
-            region: null,
+            latitude: currentGeo.latitude ?? null,
+            longitude: currentGeo.longitude ?? null,
+            region: currentGeo.state ?? null,
             city: clientData?.profile?.city ?? null,
             state: clientData?.profile?.state ?? null,
-            countryName: null
+            countryName: currentGeo.country ?? null,
         },
         address: {
             street: clientData?.profile?.street ?? null,
             apartment: null,
             city: clientData?.profile?.city ?? null,
             state: clientData?.profile?.state ?? null,
-            country: null,
-            postalCode: clientData?.profile?.zip ?? null,
+            country: geoData?.country ?? null,
+            postalCode: clientData?.profile?.zip ?? currentGeo.zip ?? null,
             addressLine1: null,
             addressLine2: null
         },
         client: {
+            name:`${clientData?.profile?.firstName ?? ''} ${clientData?.profile?.middleName ?? ''} ${clientData?.profile?.lastName ?? ''}`,
+            region: currentGeo.state ?? null,
             firstName: clientData?.profile?.firstName ?? null,
             middleName: clientData?.profile?.middleName ?? null,
             lastName: clientData?.profile?.lastName ?? null,

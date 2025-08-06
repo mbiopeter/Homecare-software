@@ -5,9 +5,10 @@ import EducationPop from './caregiverPopComponents/EducationPop';
 import EmploymentHistory from './caregiverPopComponents/EmploymentHistory';
 import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees ';
 import axios from 'axios';
+import CircularProgress from '@mui/material/CircularProgress';
 
 
-const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregivers }) => {
+const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregivers, currentGeo }) => {
     const[loading,setLoading] = useState(false);
     const [errorMessage,setErrorMessage] = useState();
     const pages = ['profile', 'education','employment','Professional Referees', 'document'];
@@ -35,27 +36,27 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
         location: {
             name: caregiverData.profile.city,
             description: null,
-            latitude: null,
-            longitude: null,
-            region: null,
+            latitude: currentGeo.latitude,
+            longitude: currentGeo.longitude,
+            region: currentGeo.city,
             city: caregiverData.profile.city,
             state: caregiverData.profile.state,
-            countryName: null
+            countryName: currentGeo.country,
         },
         address: {
             street: caregiverData.profile.street,
             apartment: null,
-            city: caregiverData.profile.city,
-            state: caregiverData.profile.state,
-            country: null,
-            postalCode: null,
+            city: caregiverData.profile.city || currentGeo.city,
+            state: caregiverData.profile.state || currentGeo.state,
+            country: currentGeo.country,
+            postalCode: currentGeo.zip,
             addressLine1: null,
             addressLine2: null
         },
         caregiver: {
             name: `${caregiverData.profile.firstName} ${caregiverData.profile.middleName} ${caregiverData.profile.lastName}`,
             bio: null,
-            countryName: null,
+            countryName: currentGeo.country,
             experience: null,
             skills: null,
             hourlyRateUSD: null,
@@ -66,7 +67,7 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             reviewsCount: null,
             hiredDate: null,
             isActive: false,
-
+            class: null,
             firstName: caregiverData.profile.firstName,
             middleName: caregiverData.profile.middleName,
             lastName: caregiverData.profile.lastName,
@@ -80,9 +81,9 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             phone: caregiverData.profile.phone,
             email: caregiverData.profile.email,
             street: caregiverData.profile.street,
-            city: caregiverData.profile.city,
-            state: caregiverData.profile.state,
-            zip: caregiverData.profile.zip,
+            city: caregiverData.profile.city || currentGeo.city,
+            state: caregiverData.profile.state || currentGeo.state,
+            zip: caregiverData.profile.zip || currentGeo.zip,
 
             caregiverEducations: caregiverData.education.map(edu => ({
                 school: edu.school,
@@ -121,7 +122,7 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             }))
         }
     };
-
+    
     const isCurrentPageValid = () => {
         
         return true;
@@ -129,17 +130,21 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
 
     
     const handleSubmit = async () => {
-
+        setLoading(true);
         try {
+            console.log(JSON.stringify(requestBody, null, 2));
+            
             const response = await axios.post('https://api.clockincare.com/Custom/User/Caregiver/add', requestBody,{
-                    headers:{
-                        Authorization:`Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-            console.log(response.data);
+                headers:{
+                    Authorization:`Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            
+            console.log(response);
+            
             setFetchCaregivers(!fetchCaregivers);
         } catch (error) {
-            setErrorMessage(error.response?.data?.message || 'An error occurred');
+            console.log(error);
         }finally{
         setLoading(false);
         }
@@ -199,7 +204,7 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
                                 ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
                                 : 'bg-green-600 text-white hover:bg-green-700'
                                 }`}>
-                            Submit
+                            {loading ?<CircularProgress sx={{ color: '#0516FF' }}size={20} /> :'Submit'}
                         </button>
                     ) : (
                         <>

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
+import dayjs from 'dayjs';
+import axios from 'axios';
 
-export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
+export const OpenVisits = ({ showOpenVisits, setShowOpenVisits,allCaregivers,allClients }) => {
     const [formData, setFormData] = useState({
         reason: '',
         date: '2019-09-28',
@@ -12,14 +14,57 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
         service: '3-5 HR: Elite Care Service: $22.00 per hour',
     });
 
+    const requestBody = {
+        reasonForModification: formData.reason || null,
+        service: formData.service || null,
+        visitId: null,
+        startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
+        endingTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00`: null,
+        clockInTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00`: null,
+        clockOutTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
+        visitStatus: "SCHEDULED",
+        visitType: "REGULAR",
+        visitNotes: null,
+        wasLate: false,
+        isNoShow: false,
+        mileage: null,
+        extraExpensesUSD: null,
+        isBilled: false,
+        isPaid: false,
+        ratePerHour: null,
+        travelTimeInMinutes: null,
+        carePlan: null,
+        caregiver: { caregiverId: formData.caregiver || null},
+        client: {clientId: formData.client || null},
+        aDLs: [],
+        vitals: [],
+        visitScheduleHistorys: [],
+        visitAlerts: [],
+        clockInQuestions: [],
+        clockOutQuestions: [],
+    };
+
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
-
-    const handleSave = () => {
-        console.log('Saved data:', formData);
-        setShowOpenVisits(false);
+    const[loading,setLoading] = useState(false);
+    const handleSave = async () => {
+        setLoading(true);
+        try{
+            const reponse = await axios.post('https://api.clockincare.com/Visit', requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            console.log('Visit saved successfully:', reponse.data);
+        }catch (error) {
+            console.error('Failed to save visit:', error);
+        }finally{
+            setLoading(false);
+            setShowOpenVisits(false);
+        }
     };
 
     return (
@@ -82,7 +127,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
                             value={formData.client}
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
-                            <option>Charles II, Ray</option>
+                            {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
                         </select>
                     </label>
 
@@ -93,7 +138,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
                             value={formData.caregiver}
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
-                            <option>Wayne, John</option>
+                            {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
                     </label>
 
@@ -114,7 +159,30 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits }) => {
 };
 
 
-export const VisitsModification = ({ showVisitsModification, setShowVisitsModification, data, type }) => {
+function calculateVisitDuration(startTime, endTime) {
+    if (!startTime || !endTime) return '';
+
+    const [startHours, startMinutes] = startTime.split(':').map(Number);
+    const [endHours, endMinutes] = endTime.split(':').map(Number);
+
+    const startDate = new Date(0, 0, 0, startHours, startMinutes);
+    const endDate = new Date(0, 0, 0, endHours, endMinutes);
+
+    let diffMs = endDate - startDate;
+
+    if (diffMs < 0) {
+        diffMs += 24 * 60 * 60 * 1000;
+    }
+
+    const diffMinutes = Math.floor(diffMs / 60000);
+    const hours = Math.floor(diffMinutes / 60);
+    const minutes = diffMinutes % 60;
+
+    return `${hours}h ${minutes}m`;
+}
+
+
+export const VisitsModification = ({ showVisitsModification, setShowVisitsModification, data, type ,allCaregivers,allClients}) => {
     const [formData, setFormData] = useState({
         reason: '',
         date: data && data.date,
@@ -128,6 +196,42 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
         travelDuration: '',
         type: '',
     });
+
+    useEffect(() => {
+        const visitDuration = calculateVisitDuration(formData.startTime, formData.endTime);
+        setFormData(prev => ({ ...prev, visitDuration }));
+    }, [formData.startTime, formData.endTime]);
+    const visitTypes=['REGULAR','PRN','FOLLOW_UP', 'WELLNESS', 'HOSPICE']
+    const requestBody = {
+        reasonForModification: formData.reason || null,
+        service: formData.careType || null,
+        visitId: null,
+        startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
+        endingTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
+        clockInTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
+        clockOutTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
+        visitStatus: "SCHEDULED",
+        visitType: formData.type || "REGULAR",
+        visitNotes: null,
+        wasLate: false,
+        isNoShow: false,
+        mileage: formData.millage !== '' ? parseFloat(formData.millage) : null,
+        extraExpensesUSD: null,
+        isBilled: false,
+        isPaid: false,
+        ratePerHour: null,
+        travelTimeInMinutes: formData.travelDuration !== '' ? parseInt(formData.travelDuration) : null,
+        carePlan: null,
+        caregiver: {caregiverId: formData.caregiver || null},
+        client: {clientId: formData.client || null},
+        aDLs: [],
+        vitals: [],
+        visitScheduleHistorys: [],
+        visitAlerts: [],
+        clockInQuestions: [],
+        clockOutQuestions: [],
+    };
+
 
     useEffect(() => {
         if (data) {
@@ -166,8 +270,21 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSave = () => {
-        setShowVisitsModification(false);
+    const[loading,setLoading] = useState(false);
+    const handleSave = async () => {
+        setLoading(true);
+        try{
+            const reponse = await axios.patch(`https://api.clockincare.com/Visit${requestBody.visitId}`, requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            console.log('Visit saved successfully:', reponse.data);
+        }catch (error) {
+            console.error('Failed to save visit:', error);
+        }finally{
+            setLoading(false);
+        }
     };
 
     return (
@@ -223,25 +340,27 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
                 </label>
                 </div>
     
-                {type === undefined &&<label>
-                    <div className="mb-1 font-semibold">Client</div>
-                    <input
-                        type="text"
-                        name="client"
-                        value={formData.client}
-                        onChange={handleChange}
-                        className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
-                </label>}
+                {type === undefined && <label>
+                        <div className="mb-1 font-semibold">Caregiver</div>
+                        <select
+                            name="caregiver"
+                            value={formData.caregiver}
+                            onChange={handleChange}
+                            className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                            { Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
+                        </select>
+                    </label>}
     
                 {type === undefined &&<label>
-                    <div className="mb-1 font-semibold">Caregiver</div>
-                    <input
-                        type="text"
-                        name="caregiver"
-                        value={formData.caregiver}
-                        onChange={handleChange}
-                        className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
-                </label>}
+                        <div className="mb-1 font-semibold">Client</div>
+                        <select
+                            name="client"
+                            value={formData.client}
+                            onChange={handleChange}
+                            className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                            {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
+                        </select>
+                    </label>}
     
                 <label>
                 <div className="mb-1 font-semibold">Care Type</div>
@@ -271,6 +390,7 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
                     name="visitDuration"
                     value={formData.visitDuration}
                     onChange={handleChange}
+                    readOnly
                     className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
                 </label>
     
@@ -286,12 +406,13 @@ export const VisitsModification = ({ showVisitsModification, setShowVisitsModifi
     
                 <label>
                 <div className="mb-1 font-semibold">Visit Type</div>
-                <input
-                    type="text"
-                    name="type"
-                    value={formData.type}
-                    onChange={handleChange}
-                    className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
+                    <select
+                        name="client"
+                        value={formData.type}
+                        onChange={handleChange}
+                        className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                        {visitTypes.length > 0 && visitTypes.map((item, index) => (<option value={item} key={index}>{item}</option>))}
+                    </select>
                 </label>
             </div>
             </div>

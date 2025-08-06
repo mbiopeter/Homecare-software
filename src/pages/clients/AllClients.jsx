@@ -11,6 +11,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
+import { currentGeoData } from '../../api/GeoDataApi';
 
 const AllClients = () => {
     const [statusList, setStatusList] = useState([]);
@@ -35,7 +36,7 @@ const AllClients = () => {
                     }
                 });
             
-                console.log('Fetched clients:', response.data);
+                console.log(JSON.stringify(response.data, null, 2));
 
                 const clientsData = Array.isArray(response.data)
                     ? response.data
@@ -116,6 +117,24 @@ const AllClients = () => {
         setFilteredData(filtered);
     }, [searchTerm, clients]);
 
+    const [currentGeo, setCurrentGeo] = useState(null);
+    useEffect(() => {
+        const fetchGeo = async () => {
+            setLoading(true);
+            try{
+                const geo = await currentGeoData();
+            setCurrentGeo(geo);
+            }catch (error) {
+                console.error('Failed to fetch geolocation details:', error);
+            }finally{
+                setLoading(false);
+            }
+            
+        };
+
+        fetchGeo();
+    }, []);
+
     return (
         loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>  :(
             <div className="w-full flex items-center justify-center p-4">
@@ -162,6 +181,7 @@ const AllClients = () => {
                                     onSave={handleSaveNewClient}
                                     setFetchClients={setFetchClients} 
                                     fetchClients={fetchClients}
+                                    currentGeo={currentGeo}
                                 />
                             </div>
                         </div>
