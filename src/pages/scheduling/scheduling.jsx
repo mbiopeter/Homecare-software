@@ -100,7 +100,7 @@ const initialVisit = [
     shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
   },
   {
-    id: 3,
+    id: 3,// i mean this, ikue interger
     visitCode: 'PC003-EVE',
     date: '2025-06-25',
     time: '4:30 PM – 10:30 PM',
@@ -530,7 +530,7 @@ const SchedulingCalender = ({type, data, name}) => {
 
               {defaultSettings.showButtons &&<div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
                 {btnData.map((btn, index) => (
-                  btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
+                  btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name || btn.name === 'Add a visit add' ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                     {btn.icon && btn.icon}
                     {btn.name}
                   </button>: btn.name === 'Search' && searchFilter ?<SearchInputFilter setVisits={setVisits} visits={visits} />:
@@ -580,7 +580,7 @@ const SchedulingCalender = ({type, data, name}) => {
                   <label className='text-blue-700 font-bold text-[10px] uppercase'>INCLUDE REMOVED</label>
                 </div>
               </div>
-              <div className='grid grid-cols-3 gap-3'>
+              <div className='grid grid-cols-4 gap-3'>
               {StatusLegends.map((btn, index) => {
                 const bg = colors?.[btn.key] || defaultColors[btn.key];
                 return (

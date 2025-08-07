@@ -30,7 +30,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       className: 'border border-green-500',
       style: { backgroundColor: colors ? colors.completed :defaultColors.completed },
     },
-    Scheduled: {
+    SCHEDULED: {
       className: 'border border-blue-300',
       style: { backgroundColor: colors ? colors.scheduled :defaultColors.scheduled },
     },
