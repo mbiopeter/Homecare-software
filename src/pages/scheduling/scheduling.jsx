@@ -22,6 +22,7 @@ import { color } from 'framer-motion';
 import { AllCaregiversApi } from '../../api/AllCaregiversApi';
 import { AllClientsApi } from '../../api/AllClientsApi';
 import CircularProgress from '@mui/material/CircularProgress';
+import { AllVisitsApi } from '../../api/AllVisistsApi';
 
 
 const btnData = [
@@ -257,51 +258,31 @@ const allFilters = [
 
 const SchedulingCalender = ({type, data, name}) => {
   const [loading, setLoading] = useState(true);
-
   const [allCaregivers, setAllCaregivers] = useState([]);
-  const fetchCaregivers = async () => {
-    setLoading(true);
-    try{
-      const caregiverData = await AllCaregiversApi()
-      setAllCaregivers(caregiverData);
-    }catch (error) {
-      console.error('Failed to fetch caregivers:', error);
-    }finally{
-      setLoading(false);
-    }
-  }
-
   const [initialVisits, setInitialVisits] = useState(initialVisit);
-  const fetchVisits = async () => {
-    setLoading(true);
-    try{
-      const caregiverData = await AllVisitsApi()
-      setInitialVisits(caregiverData);
-    }catch (error) {
-      console.error('Failed to fetch caregivers:', error);
-    }finally{
-      setLoading(false);
-    }
-  }
-
   const [allClients,setAllClients ] = useState([])
-  const fetchClients = async () => {
-    setLoading(true);
-    try{
-      const clientData = await AllClientsApi();
-      setAllClients(clientData);
-    }catch (error) {
-      console.error('Failed to fetch Clients:', error);
-    }finally{
-      setLoading(false);
-    }
-  }
 
-useEffect(() => {
-  fetchCaregivers();
-  fetchClients();
-  fetchVisits();
-}, []);
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const [caregivers, clients, visits] = await Promise.all([
+          AllCaregiversApi(),
+          AllClientsApi(),
+          AllVisitsApi(),
+        ]);
+
+        setAllCaregivers(caregivers);
+        setAllClients(clients);
+        setInitialVisits(visits);
+      } catch (error) {
+        console.error('Failed to fetch data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData()
+  }, []);
 
   const[reload,setReload] = useState(false);
   // load defaukt settings from localStorage
@@ -324,12 +305,20 @@ useEffect(() => {
     }
   }, [reload]);
 
-  const calenderData = type ? data :initialVisits
+  const calenderData = type ? data : initialVisits
   //customeThemes
   const [colors,setColors] = useState(defaultColors);
   const [weekOffset, setWeekOffset] = useState(0);
   const weekDates = generateWeekDates(weekOffset,defaultSettings.startOnMonday);
   const [visits, setVisits] = useState(calenderData);
+
+  useEffect(() => {
+    if(!loading && !data){
+      setVisits(initialVisits);
+    }
+  },[loading]);  
+
+
   const caregivers = [...new Set(
     visits
       .map(v => v.caregiver)
@@ -807,6 +796,3 @@ useEffect(() => {
 };
 
 export default SchedulingCalender;
-
-
-
