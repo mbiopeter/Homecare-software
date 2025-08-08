@@ -10,7 +10,7 @@ const profileFields = [
     { name: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'], required: true },
     { name: 'dateOfBirth', label: 'Date of Birth', type: 'date', required: true },
     { name: 'race', label: 'Race', type: 'select', options: ['American', 'Asian', 'African', 'Latin'] },
-    { name: 'nationality', label: 'Nationality', type: 'text' },
+    { name: 'nationality', label: 'Nationality', type: 'text',required: true },
     { name: 'occupation', label: 'Occupation', type: 'text' },
     { name: 'maritalStatus', label: 'Marital Status', type: 'select', options: ['Married', 'Single', 'Others'] },
     { name: 'phone', label: 'Phone', type: 'text', required: true },
@@ -18,16 +18,16 @@ const profileFields = [
 
 
     // Personal Address
-    { name: 'street', label: 'Street', type: 'text' },
-    { name: 'city', label: 'City', type: 'text' },
-    { name: 'state', label: 'State', type: 'text' },
-    { name: 'zip', label: 'ZIP Code', type: 'text' },
+    { name: 'street', label: 'Street', type: 'text',required: true },
+    { name: 'city', label: 'City', type: 'text',required: true },
+    { name: 'state', label: 'State', type: 'text',required: true },
+    { name: 'zip', label: 'ZIP Code', type: 'text',required: true },
 ];
 
-export const ProfileCaregiverPop = ({ setCaregiverData }) => {
+export const ProfileCaregiverPop = ({ setCaregiverData, profileData,errors  }) => {
     const [inputData, setInputData] = useState(() =>
         profileFields.reduce((acc, field) => {
-        acc[field.name] = '';
+        acc[field.name] = profileData?.[field.name] || '';
         return acc;
         }, {})
     );
@@ -39,6 +39,7 @@ export const ProfileCaregiverPop = ({ setCaregiverData }) => {
         [name]: value,
         }));
     };
+
 
     useEffect(() => {
         setCaregiverData((prev) => ({
@@ -56,9 +57,11 @@ export const ProfileCaregiverPop = ({ setCaregiverData }) => {
                 key={field.name}
                 label={field.label}
                 name={field.name}
-                value={inputData[field.name]}
+                value={inputData[field.name] || profileData.name}
                 options={field.options}
                 onChange={(name, newValue) => handleChange(name, newValue)}
+                required={field.required}
+                error={errors?.[field.name]} 
             />
             ) : (
             <FormInput
@@ -69,6 +72,7 @@ export const ProfileCaregiverPop = ({ setCaregiverData }) => {
                 onChange={(e) => handleChange(field.name, e.target.value)}
                 type={field.type}
                 required={field.required}
+                error={errors?.[field.name]} 
             />
         )
     );

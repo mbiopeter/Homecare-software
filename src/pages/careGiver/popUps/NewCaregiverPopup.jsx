@@ -6,12 +6,14 @@ import EmploymentHistory from './caregiverPopComponents/EmploymentHistory';
 import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees ';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
+ import { ToastContainer, toast } from 'react-toastify';
+ import "react-toastify/dist/ReactToastify.css";
 
 
-const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregivers, currentGeo }) => {
+const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
     const[loading,setLoading] = useState(false);
-    const [errorMessage,setErrorMessage] = useState();
-    const pages = ['profile', 'education','employment','Professional Referees', 'document'];
+    const [errors, setErrors] = useState({});
+    const pages = ['profile', 'education','employmentHistory','professionalReferees', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [caregiverData, setCaregiverData] = useState({
         profile:{},
@@ -36,27 +38,27 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
         location: {
             name: caregiverData.profile.city,
             description: null,
-            latitude: currentGeo.latitude,
-            longitude: currentGeo.longitude,
-            region: currentGeo.city,
+            latitude: null,
+            longitude: null,
+            region: `${caregiverData.profile.city} ${caregiverData.profile.state}`,
             city: caregiverData.profile.city,
             state: caregiverData.profile.state,
-            countryName: currentGeo.country,
+            countryName: caregiverData.profile.nationality,
         },
         address: {
             street: caregiverData.profile.street,
             apartment: null,
-            city: caregiverData.profile.city || currentGeo.city,
-            state: caregiverData.profile.state || currentGeo.state,
-            country: currentGeo.country,
-            postalCode: currentGeo.zip,
+            city: caregiverData.profile.city,
+            state: caregiverData.profile.state ,
+            country: caregiverData.profile.nationality,
+            postalCode: null,
             addressLine1: null,
             addressLine2: null
         },
         caregiver: {
             name: `${caregiverData.profile.firstName} ${caregiverData.profile.middleName} ${caregiverData.profile.lastName}`,
             bio: null,
-            countryName: currentGeo.country,
+            countryName: caregiverData.profile.nationality,
             experience: null,
             skills: null,
             hourlyRateUSD: null,
@@ -81,9 +83,9 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             phone: caregiverData.profile.phone,
             email: caregiverData.profile.email,
             street: caregiverData.profile.street,
-            city: caregiverData.profile.city || currentGeo.city,
-            state: caregiverData.profile.state || currentGeo.state,
-            zip: caregiverData.profile.zip || currentGeo.zip,
+            city: caregiverData.profile.city,
+            state: caregiverData.profile.state,
+            zip: caregiverData.profile.zip,
 
             caregiverEducations: caregiverData.education.map(edu => ({
                 school: edu.school,
@@ -122,17 +124,54 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
             }))
         }
     };
+
+    const requiredFields = {
+        profile:['firstName','lastName','gender','dateOfBirth','nationality','phone','email','state','city','street','zip'],
+        education:['school','degree','fieldOfStudy','educationLevel','startDate'],
+        employmentHistory:['companyName','jobTitle','employmentType','startDate'],
+        professionalReferees:['fullName','relationship','company','phone','email'],
+        caregiverdocuments:[]
+
+    }
     
     const isCurrentPageValid = () => {
-        
-        return true;
+        const current = pages[currentPage]; 
+        const currentData = caregiverData[current];
+        const required = requiredFields[current] || [];
+        const newErrors = {};
+
+        if (Array.isArray(currentData)) {
+            currentData.forEach((item, index) => {
+                required.forEach(field => {
+                    const value = item[field];
+                    const isEmpty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+                    if (isEmpty) {
+                        const label = field.replace(/([A-Z])/g, ' $1');
+                        if (!newErrors[index]) newErrors[index] = {};
+                        newErrors[index][field] = `${label.charAt(0).toUpperCase() + label.slice(1)} is required`;
+                    }
+                });
+            });
+        } else if (typeof currentData === 'object' && currentData !== null) {
+            required.forEach(field => {
+                const value = currentData[field];
+                const isEmpty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+                if (isEmpty) {
+                    const label = field.replace(/([A-Z])/g, ' $1');
+                    newErrors[field] = `${label.charAt(0).toUpperCase() + label.slice(1)} is required`;
+                }
+            });
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
     };
+
 
     
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            console.log(JSON.stringify(requestBody, null, 2));
             
             const response = await axios.post('https://api.clockincare.com/Custom/User/Caregiver/add', requestBody,{
                 headers:{
@@ -140,11 +179,19 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
                 }
             });
             
-            console.log(response);
-            
-            setFetchCaregivers(!fetchCaregivers);
+            if(response){
+                toast.success('Caregiver successfully added!' , {
+                    position: "top-left",
+                });
+                const userId = response.data.userId
+                onSubmit(requestBody, userId);
+            }
+        
         } catch (error) {
-            console.log(error);
+            toast.error(error.response.data.message , {
+                position: "top-left",
+            });
+            console.log();
         }finally{
         setLoading(false);
         }
@@ -154,20 +201,21 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
         const current = pages[currentPage];
         switch (current) {
             case 'education':
-                return <EducationPop setCaregiverData={setCaregiverData} />;
+                return <EducationPop setCaregiverData={setCaregiverData} educationData={caregiverData.education} errors={errors}/>;
             case 'document':
-                return <CaregiverDocuments setCaregiverData={setCaregiverData} />;
-            case 'employment':
-                return <EmploymentHistory setCaregiverData={setCaregiverData} />;
-            case 'Professional Referees':
-                return <ProfessionalReferees setCaregiverData={setCaregiverData} />;
+                return <CaregiverDocuments setCaregiverData={setCaregiverData} documentsData ={caregiverData.caregiverdocuments} errors={errors}/>;
+            case 'employmentHistory':
+                return <EmploymentHistory setCaregiverData={setCaregiverData} employmentData={caregiverData.employmentHistory} errors={errors} />;
+            case 'professionalReferees':
+                return <ProfessionalReferees setCaregiverData={setCaregiverData} refereeData ={caregiverData.professionalReferees} errors={errors}/>;
             default:
-                return <ProfileCaregiverPop setCaregiverData={setCaregiverData} />;
+                return <ProfileCaregiverPop setCaregiverData={setCaregiverData} profileData={caregiverData.profile} errors={errors}/>;
         }
     };
 
     return (
         <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+            <ToastContainer />
             <div className="h-[80%]">
                 <div className="bg-gray-100 p-4 border-b border-gray-300">
                     <h2 className="text-lg font-semibold text-gray-800">
@@ -198,32 +246,39 @@ const NewCaregiverCardPop = ({ onClose, onSave,fetchCaregivers, setFetchCaregive
                 <div className="flex gap-3">
                     {currentPage === pages.length - 1 ? (
                         <button
-                            onClick={() => handleSubmit(caregiverData)}
-                            disabled={!isCurrentPageValid()}
-                            className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
-                                ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                                : 'bg-green-600 text-white hover:bg-green-700'
-                                }`}>
-                            {loading ?<CircularProgress sx={{ color: '#0516FF' }}size={20} /> :'Submit'}
+                            onClick={() => {
+                                const valid = isCurrentPageValid();
+                                if (valid) {
+                                    handleSubmit(caregiverData);
+                                }
+                            }}
+                            className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
+                        >
+                            {loading ? 'Submiting...' : 'Submit'}
                         </button>
                     ) : (
                         <>
                             <button
-                                onClick={() => {setCurrentPage(p => p + 1)}}
-                                disabled={!isCurrentPageValid()}
-                                className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
-                                    ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                                    : 'bg-blue-500 text-white hover:bg-blue-600'
-                                    }`}>
+                                onClick={() => {
+                                    const valid = isCurrentPageValid();
+                                    if (valid) {
+                                        setErrors({});
+                                        setCurrentPage((p) => p + 1);
+                                    }
+                                }}
+                                className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
+                            >
                                 Next
                             </button>
                             <button
                                 onClick={() => setCurrentPage(p => p + 1)}
-                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600">
+                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
+                            >
                                 Skip
                             </button>
                         </>
-                    )}
+)}
+
                     <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
                         Cancel
                     </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
 import { DndProvider} from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -23,6 +23,7 @@ import { AllCaregiversApi } from '../../api/AllCaregiversApi';
 import { AllClientsApi } from '../../api/AllClientsApi';
 import CircularProgress from '@mui/material/CircularProgress';
 import { AllVisitsApi } from '../../api/AllVisistsApi';
+import { FetchItemsProvider, ItemsContext } from '../../api/FetchContextApi';
 
 
 const btnData = [
@@ -257,32 +258,8 @@ const allFilters = [
 
 
 const SchedulingCalender = ({type, data, name}) => {
-  const [loading, setLoading] = useState(true);
-  const [allCaregivers, setAllCaregivers] = useState([]);
-  const [initialVisits, setInitialVisits] = useState(initialVisit);
-  const [allClients,setAllClients ] = useState([])
+  const {loading, allCaregivers, allClients, initialVisits} = useContext(ItemsContext);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const [caregivers, clients, visits] = await Promise.all([
-          AllCaregiversApi(),
-          AllClientsApi(),
-          AllVisitsApi(),
-        ]);
-
-        setAllCaregivers(caregivers);
-        setAllClients(clients);
-        setInitialVisits(visits);
-      } catch (error) {
-        console.error('Failed to fetch data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData()
-  }, []);
 
   const[reload,setReload] = useState(false);
   // load defaukt settings from localStorage

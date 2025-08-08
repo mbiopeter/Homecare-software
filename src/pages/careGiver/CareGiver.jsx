@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
 import NewCaregiverPopup from './popUps/NewCaregiverPopup';
@@ -6,9 +6,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
-import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
-import { currentGeoData } from '../../api/GeoDataApi';
+import { ItemsContext } from '../../api/FetchContextApi';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -16,6 +16,7 @@ const ActionLayout = () => (
         <ListIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
         <InsertInvitationIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
         <EmailIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <DeleteOutlineOutlinedIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
     </div>
 );
 
@@ -23,70 +24,70 @@ const CareGiver = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
-    const [caregivers, setCaregivers] = useState([]);
     const [fetchCaregivers, setFetchCaregivers] = useState(true);
-    const [currentGeo, setCurrentGeo] = useState(null);
 
-    const [loading, setLoading] = useState(true);
+    const {loading, allCaregivers,setAllCaregivers} = useContext(ItemsContext);
 
-
-    useEffect(() => {
-        const handleFetchAllClients = async () => {
-            try {
-                setLoading(true);
-                const response = await axios.get('https://api.clockincare.com/Caregiver/Size1/list',{
-                    headers:{
-                        Authorization:`Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-                console.log('API response:', response.data);
-
-                const rawData = Array.isArray(response.data)
-                    ? response.data
-                    : Array.isArray(response.data?.data)
-                    ? response.data.data
-                    : [];
-
-                const enrichedData = rawData.map(item => ({
-                    ...item,
-                    actions: <ActionLayout />
-                }));
-
-                setCaregivers(enrichedData);
-            } catch (error) {
-                console.error('Failed to fetch caregivers:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        handleFetchAllClients();
-    }, [fetchCaregivers]);
-
-    const [filteredData, setFilteredData] = useState(caregivers);
+    const caregiversWithActions = allCaregivers.map(cg => ({
+        ...cg,
+        actions: <ActionLayout />
+    }));
+    const [filteredData, setFilteredData] = useState(caregiversWithActions);
 
     useEffect(() => {
         const lower = searchTerm.toLowerCase();
-        const filtered = caregivers.filter(cg =>
+        const filtered = caregiversWithActions.filter(cg =>
         Object.values(cg).some(val =>
             typeof val === 'string' && val.toLowerCase().includes(lower)
         )
         );
         setFilteredData(filtered);
-    }, [searchTerm, caregivers]);
+        console.log(JSON.stringify(allCaregivers, null, 2));
+    }, [searchTerm, allCaregivers]);
 
     const handleOpenPopup = () => setIsPopupOpen(true);
     const handleClosePopup = () => setIsPopupOpen(false);
 
-    const handleSaveCaregiver = (newData) => {
+    const handleSaveCaregiver = (newData, userId) => {
+        const cg = newData.caregiver || {};
+        console.log(userId);
         const newCaregiver = {
-            id: caregivers.length + 1,
-            ...newData,
-            action: <ActionLayout />
+            caregiverId: userId,
+            name: `${cg.firstName || ''} ${cg.middleName || ''} ${cg.lastName || ''}`.trim(),
+            bio: cg.bio || null,
+            countryName: cg.nationality || '',
+            experience: cg.experience || null,
+            skills: cg.skills || null,
+            hourlyRateUSD: cg.hourlyRateUSD || null,
+            portfolioUrl: cg.portfolioUrl || null,
+            specialization: cg.specialization || null,
+            workingHours: cg.workingHours || null,
+            rating: cg.rating || null,
+            reviewsCount: cg.reviewsCount || null,
+            hiredDate: cg.hiredDate || null,
+            isActive: cg.isActive || false,
+            firstName: cg.firstName || '',
+            middleName: cg.middleName || '',
+            lastName: cg.lastName || '',
+            nickName: cg.nickName || '',
+            gender: cg.gender || '',
+            dateOfBirth: cg.dateOfBirth || '',
+            race: cg.race || '',
+            nationality: cg.nationality || '',
+            occupation: cg.occupation || '',
+            maritalStatus: cg.maritalStatus || '',
+            phone: cg.phone || '',
+            email: cg.email || '',
+            street: cg.street || '',
+            city: cg.city || '',
+            state: cg.state || '',
+            zip: cg.zip || '',
+            actions: <ActionLayout />
         };
-        setCaregivers(prev => [...prev, newCaregiver]);
-        setIsPopupOpen(false);
+
+        setAllCaregivers(prev => [...prev, newCaregiver]);
     };
+
 
     const columns = [
         { key: "name", label: "Name" },
@@ -99,26 +100,9 @@ const CareGiver = () => {
         { key: "zip", label: "Zip" },
         { key: "nationality", label: "Nationality" },
         { key: "city", label: "City" },
-        { key: "state", label: "Actions" },
+        { key: "state", label: "Sate" },
         { key: "actions", label: "Actions" },
     ];
-    
-    useEffect(() => {
-        const fetchGeo = async () => {
-            setLoading(true);
-            try{
-                const geo = await currentGeoData();
-            setCurrentGeo(geo);
-            }catch (error) {
-                console.error('Failed to fetch geolocation details:', error);
-            }finally{
-                setLoading(false);
-            }
-            
-        };
-
-        fetchGeo();
-    }, []);
 
     return (
         loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }}size={40} /></div>  :(
@@ -159,14 +143,13 @@ const CareGiver = () => {
                     {/* New Caregiver Popup */}
                     {isPopupOpen && (
                     <div className="fixed inset-0 flex items-center justify-end z-[9999]">
-                        <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30" onClick={handleClosePopup}></div>
+                        <div className="fixed inset-0 bg-transparent  backdrop-brightness-70" onClick={handleClosePopup}></div>
                         <div className="transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]">
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}
                             fetchCaregivers={fetchCaregivers}
                             setFetchCaregivers={setFetchCaregivers}
-                            currentGeo={currentGeo}
                         />
                         </div>
                     </div>

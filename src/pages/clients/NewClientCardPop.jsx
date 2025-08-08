@@ -7,7 +7,7 @@ import { VitalCard } from './components/Vitals';
 import Documents from './components/Documents';
 import axios from 'axios';
 
-const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients, currentGeo }) => {
+const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => {
     const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
     const [currentPage, setCurrentPage] = useState(0);
     const [clientData, setClientData] = useState({

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { AutoComplete } from "primereact/autocomplete";
 import { useLocation } from 'react-router-dom';
 import "primereact/resources/themes/lara-light-blue/theme.css";
@@ -12,8 +12,9 @@ import { ReusableDataTable } from '../../components/datatable/Datatable';
 import axios from 'axios';
 import CircularProgress from '@mui/material/CircularProgress';
 import { currentGeoData } from '../../api/GeoDataApi';
+import { ItemsContext } from '../../api/FetchContextApi';
 
-const AllClients = () => {
+const allClients = () => {
     const [statusList, setStatusList] = useState([]);
     const [selectedStatus, setSelectedStatus] = useState([]);
     const [filteredStatus, setFilteredStatus] = useState([]);
@@ -21,41 +22,11 @@ const AllClients = () => {
     const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
     const [selected, setSelected] = useState([]);
 
-    const [loading, setLoading] = useState(true);
-    const [setFetchClients, fetchClients] = useState(true);
+    const [setFetchallClients, fetchallClients] = useState(true);
 
-    const [clients, setClients] = useState([]);
 
-    useEffect(() => {
-        const handleFetchAllClients = async () => {
-            try {
-                setLoading(true);
-                const response = await axios.get('https://api.clockincare.com/Client/Size1/list',{
-                    headers:{
-                        Authorization:`Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-            
-                console.log(JSON.stringify(response.data, null, 2));
 
-                const clientsData = Array.isArray(response.data)
-                    ? response.data
-                    : Array.isArray(response.data?.data)
-                        ? response.data.data
-                        : [];
-
-                setClients(clientsData);
-            } catch (error) {
-                console.error('Failed to fetch clients:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        handleFetchAllClients();
-    }, []);
-
-    const location = useLocation();
+    const {loading, allClients,setallClients} = useContext(ItemsContext);
 
     useEffect(() => {
         setStatusList([
@@ -68,17 +39,17 @@ const AllClients = () => {
 
     useEffect(() => {
         if (!selectedStatus || selectedStatus.length === 0) {
-            setFilteredData(clients);
+            setFilteredData(allClients);
         } else {
-            const filtered = Array.isArray(clients)
-                ? clients.filter(client =>
+            const filtered = Array.isArray(allClients)
+                ? allClients.filter(client =>
                     selectedStatus.some(status => status.name === client.status)
                 )
                 : [];
 
             setFilteredData(filtered);
         }
-    }, [selectedStatus, clients]);
+    }, [selectedStatus, allClients]);
 
 
     const handleOpenNewClientCard = () => setIsNewClientCardOpen(true);
@@ -86,10 +57,10 @@ const AllClients = () => {
 
     const handleSaveNewClient = (newClientData) => {
         const newClient = {
-            id: clients.length + 1,
+            id: allClients.length + 1,
             ...newClientData,
         };
-        setClients(prev => [...prev, newClient]);
+        setallClients(prev => [...prev, newClient]);
         setIsNewClientCardOpen(false);
     };
 
@@ -109,45 +80,27 @@ const AllClients = () => {
 
     useEffect(() => {
         const lowerSearch = searchTerm.toLowerCase();
-        const filtered = clients.filter((client) =>
+        const filtered = allClients.filter((client) =>
             Object.values(client).some((val) =>
             val?.toString().toLowerCase().includes(lowerSearch)
             )
         );
         setFilteredData(filtered);
-    }, [searchTerm, clients]);
-
-    const [currentGeo, setCurrentGeo] = useState(null);
-    useEffect(() => {
-        const fetchGeo = async () => {
-            setLoading(true);
-            try{
-                const geo = await currentGeoData();
-            setCurrentGeo(geo);
-            }catch (error) {
-                console.error('Failed to fetch geolocation details:', error);
-            }finally{
-                setLoading(false);
-            }
-            
-        };
-
-        fetchGeo();
-    }, []);
+    }, [searchTerm, allClients]);
 
     return (
         loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>  :(
             <div className="w-full flex items-center justify-center p-4">
                 <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                     <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
-                        <span className="text-white text-[16px] font-semibold">All Clients</span>
+                        <span className="text-white text-[16px] font-semibold">All allClients</span>
                         <div className="flex items-center gap-4">
                             
                             {/* Search Field with Icon */}
                             <div className="relative">
                                 <input
                                     type="text"
-                                    placeholder="Search clients..."
+                                    placeholder="Search allClients..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300   text-gray-700 placeholder-gray-500"/>
@@ -169,7 +122,7 @@ const AllClients = () => {
                         enableSelection={true}
                         selected={selected}
                         setSelected={setSelected}
-                        route={'/clients/profile'}
+                        route={'/allClients/profile'}
                         routeColumn='name'/>
 
                     {isNewClientCardOpen && (
@@ -179,9 +132,8 @@ const AllClients = () => {
                                 <NewClientCardPop
                                     onClose={handleCloseNewClientCard}
                                     onSave={handleSaveNewClient}
-                                    setFetchClients={setFetchClients} 
-                                    fetchClients={fetchClients}
-                                    currentGeo={currentGeo}
+                                    setFetchallClients={setFetchallClients} 
+                                    fetchallClients={fetchallClients}
                                 />
                             </div>
                         </div>
@@ -192,4 +144,4 @@ const AllClients = () => {
     );
 };
 
-export default AllClients;
+export default allClients;
