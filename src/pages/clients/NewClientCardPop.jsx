@@ -322,6 +322,16 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             'temperature',
             'pulse',
             'weight'
+        ],
+        responsibleParty: [
+            'name',
+            'relationship',
+            'phone',
+            'email',
+            'expiry',
+            'type',
+            'fullName',
+            'address'
         ]
     };
 

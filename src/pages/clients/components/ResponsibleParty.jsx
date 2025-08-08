@@ -8,7 +8,7 @@ const contactMethods = ['Phone Call', 'Text Message', 'Email', 'Client Portal'];
 const bestTimes = ['Morning (8am - 12pm)', 'Afternoon (12pm - 5pm)', 'Evening (5pm - 8pm)', 'Anytime'];
 const frequencies = ['Daily', 'Weekly', 'Bi-weekly', 'Monthly', 'As needed'];
 
-const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleData = {} }) => {
+const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleData = {},  errors = {} }) => {
     const [powerOfAntonyAsClient, setPowerOfAntonyAsClient] = useState(false);
 
     const [familyMembers, setFamilyMembers] = useState(responsibleData.familyMembers || []);
@@ -106,6 +106,7 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
                     options={field.options}
                     onChange={(name, value) => handleSelectChange(setState)(name, value)}
                     required={field.required}
+                    error={errors?.[field.name]}
                 />
             ) : (
                 <FormInput
@@ -116,25 +117,26 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
                     onChange={handleInputChange(setState)}
                     type={field.type}
                     required={field.required}
+                    error={errors?.[field.name]}
                 />
             )
         );
 
     const poaFields = [
         { name: 'name', label: 'POA Name', type: 'text', required: true },
-        { name: 'relationship', label: 'Relationship', type: 'text' },
-        { name: 'phone', label: 'Phone Number', type: 'tel' },
-        { name: 'email', label: 'Email', type: 'email' },
-        { name: 'expiry', label: 'Document Expiry Date', type: 'date' },
-        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes }
+        { name: 'relationship', label: 'Relationship', type: 'text',required: true  },
+        { name: 'phone', label: 'Phone Number', type: 'tel',required: true  },
+        { name: 'email', label: 'Email', type: 'email',required: true  },
+        { name: 'expiry', label: 'Document Expiry Date', type: 'date',required: true  },
+        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes,required: true  }
     ];
 
     const billingFields = [
         { name: 'fullName', label: 'Full Name', type: 'text', required: true },
-        { name: 'relationship', label: 'Relationship', type: 'text' },
-        { name: 'email', label: 'Email', type: 'email' },
-        { name: 'phone', label: 'Phone Number', type: 'tel' },
-        { name: 'address', label: 'Billing Address', type: 'textarea' }
+        { name: 'relationship', label: 'Relationship', type: 'text',required: true  },
+        { name: 'email', label: 'Email', type: 'email',required: true  },
+        { name: 'phone', label: 'Phone Number', type: 'tel',required: true  },
+        { name: 'address', label: 'Billing Address', type: 'textarea',required: true  }
     ];
 
     const commPrefFields = [
