@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MuiSelectInput, FormInput } from './InputFields';
+import { FormInput } from './InputFields';
 
 const vitalFields = [
     { name: 'bloodPressure', label: 'Blood Pressure', type: 'text', required: true },
@@ -9,40 +9,41 @@ const vitalFields = [
     { name: 'weight', label: 'Weight', type: 'text', required: true },
 ];
 
-export const VitalCard = ({setClientData, finishedMedications}) => {
-    const [vitals, setVitals] = useState(() =>
-        vitalFields.reduce((acc, field) => {
-            acc[field.name] = '';
+export const VitalCard = ({ setClientData, vitalsData = {}, errors = {}, finishedMedications = false }) => {
+    const [vitals, setVitals] = useState(() => {
+        return vitalFields.reduce((acc, field) => {
+            acc[field.name] = vitalsData[field.name] || '';
             return acc;
-        }, {})
-    );
+        }, {});
+    });
 
     const handleChange = (name, value) => {
-        setVitals((prev) => ({
+        setVitals(prev => ({
             ...prev,
             [name]: value,
         }));
     };
 
     useEffect(() => {
-        setClientData((prev) => ({
+        setClientData(prev => ({
             ...prev,
-            vitals: vitals
+            vitals,
         }));
-    }, [finishedMedications, vitals]);
+    }, [vitals, finishedMedications]);
 
     return (
         <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
             <legend className="text-sm font-semibold text-gray-700 px-1">Current Vitals</legend>
-            {vitalFields.map((field, index) => (
+            {vitalFields.map((field) => (
                 <FormInput
-                    key={index}
+                    key={field.name}
                     label={field.label}
                     name={field.name}
                     value={vitals[field.name]}
                     onChange={(e) => handleChange(field.name, e.target.value)}
                     type={field.type}
                     required={field.required}
+                    error={errors?.[field.name]}
                 />
             ))}
         </fieldset>

@@ -2,18 +2,25 @@ import React, { useEffect, useState } from 'react';
 import { Delete } from '@mui/icons-material';
 import { FormInput } from './InputFields';
 
-const Documents = ({ setClientData, finishedMedications }) => {
-    const [documents, setDocuments] = useState([
-        {
-            fileName: '',
-            fileExtension: '',
-            fileData: '',
-            fileType: '',
-            fileSizeInBytes: '',
-            tag: '',
-            description: ''
-        }
-    ]);
+const defaultDoc = () => ({
+    fileName: '',
+    fileExtension: '',
+    fileData: '',
+    fileType: '',
+    fileSizeInBytes: '',
+    tag: '',
+    description: ''
+});
+
+const Documents = ({
+    setClientData,
+    documentsData = [],
+    errors = {},
+    finishedMedications = false
+}) => {
+    const [documents, setDocuments] = useState(() =>
+        documentsData.length > 0 ? documentsData : [defaultDoc()]
+    );
 
     const readFileAsBase64 = (file) => {
         return new Promise((resolve, reject) => {
@@ -28,18 +35,7 @@ const Documents = ({ setClientData, finishedMedications }) => {
     };
 
     const handleAddDocument = () => {
-        setDocuments((prev) => [
-            ...prev,
-            {
-                fileName: '',
-                fileExtension: '',
-                fileData: '',
-                fileType: '',
-                fileSizeInBytes: '',
-                tag: '',
-                description: ''
-            }
-        ]);
+        setDocuments((prev) => [...prev, defaultDoc()]);
     };
 
     const handleRemoveDocument = (index) => {
@@ -51,17 +47,19 @@ const Documents = ({ setClientData, finishedMedications }) => {
 
         if (key === 'file') {
             const file = value;
-            const base64 = await readFileAsBase64(file);
-            const extension = file.name.split('.').pop();
+            if (file) {
+                const base64 = await readFileAsBase64(file);
+                const extension = file.name.split('.').pop();
 
-            updatedDocs[index] = {
-                ...updatedDocs[index],
-                fileName: file.name,
-                fileExtension: extension,
-                fileData: base64,
-                fileType: file.type,
-                fileSizeInBytes: file.size.toString()
-            };
+                updatedDocs[index] = {
+                    ...updatedDocs[index],
+                    fileName: file.name,
+                    fileExtension: extension,
+                    fileData: base64,
+                    fileType: file.type,
+                    fileSizeInBytes: file.size.toString()
+                };
+            }
         } else {
             updatedDocs[index][key] = value;
         }
@@ -72,7 +70,7 @@ const Documents = ({ setClientData, finishedMedications }) => {
     useEffect(() => {
         setClientData((prev) => ({
             ...prev,
-            documents: documents
+            documents
         }));
     }, [documents, finishedMedications]);
 
@@ -92,6 +90,7 @@ const Documents = ({ setClientData, finishedMedications }) => {
                         value={doc.tag}
                         onChange={(e) => handleDocumentChange(i, 'tag', e.target.value)}
                         required
+                        error={errors?.documents?.[i]?.tag}
                     />
 
                     <FormInput
@@ -100,15 +99,18 @@ const Documents = ({ setClientData, finishedMedications }) => {
                         value={doc.description}
                         onChange={(e) => handleDocumentChange(i, 'description', e.target.value)}
                         required
+                        error={errors?.documents?.[i]?.description}
                     />
 
                     <input
                         type="file"
-                        onChange={(e) =>
-                            handleDocumentChange(i, 'file', e.target.files[0])
-                        }
+                        onChange={(e) => handleDocumentChange(i, 'file', e.target.files[0])}
                         className="mt-2"
                     />
+
+                    {errors?.documents?.[i]?.fileData && (
+                        <p className="text-red-500 text-xs mt-1">{errors.documents[i].fileData}</p>
+                    )}
 
                     {doc.fileName && (
                         <p className="text-sm mt-1 text-gray-600">{doc.fileName}</p>

@@ -14,7 +14,7 @@ const profileFields = [
     { name: 'occupation', label: 'Occupation', type: 'text' },
     { name: 'maritalStatus', label: 'Marital Status', type: 'select', options: ['Married', 'Single', 'Others'] },
     { name: 'phone', label: 'Phone', type: 'text', required: true },
-    { name: 'email', label: 'Email', type: 'text', required: true },
+    { name: 'email', label: 'Email', type: 'email', required: true },
 
 
     // Personal Address

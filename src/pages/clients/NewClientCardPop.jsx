@@ -6,9 +6,13 @@ import Medications from './components/Medications';
 import { VitalCard } from './components/Vitals';
 import Documents from './components/Documents';
 import axios from 'axios';
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
-const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => {
-    const pages = ['profile', 'respParty', 'health_History', 'medications', 'vital', 'document'];
+const NewClientCardPop = ({ onClose, onSubmit, }) => {
+    const pages = ['profile', 'responsibleParty', 'health_History', 'medications', 'vitals', 'document'];
+    const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(false)
     const [currentPage, setCurrentPage] = useState(0);
     const [clientData, setClientData] = useState({
         profile:{},
@@ -239,25 +243,23 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
             })) ?? []
             },
 
-            clientMedications: [
-            {
-                medicationName: clientData?.medications?.medicationName ?? null,
-                dateFilled: clientData?.medications?.dateFilled ?? null,
-                strengthValue: clientData?.medications?.strengthValue ?? null,
-                strengthUnit: clientData?.medications?.strengthUnit ?? null,
-                dosageValue: clientData?.medications?.dosageValue ?? null,
-                dosageUnit: clientData?.medications?.dosageUnit ?? null,
-                frequency: clientData?.medications?.frequency ?? null,
-                time: clientData?.medications?.time ?? null,
-                route: clientData?.medications?.route ?? null,
-                duration: clientData?.medications?.duration ?? null,
-                dateDiscontinued: clientData?.medications?.dateDiscontinued ?? null,
-                enterPrescription: clientData?.medications?.enterPrescription ?? null,
-                genericName: clientData?.medications?.genericName ?? null,
-                sideEffect: clientData?.medications?.sideEffect ?? null,
-                notes: clientData?.medications?.notes ?? null
-            }
-            ],
+            clientMedications: clientData.medications.length > 0 ? clientData?.medications?.map(med => ({
+                medicationName: med?.medicationName ?? null,
+                dateFilled: med?.dateFilled ?? null,
+                strengthValue: med?.strengthValue ?? null,
+                strengthUnit: med?.strengthUnit ?? null,
+                dosageValue: med?.dosageValue ?? null,
+                dosageUnit: med?.dosageUnit ?? null,
+                frequency: med?.frequency ?? null,
+                time: med?.time ?? null,
+                route: med?.route ?? null,
+                duration: med?.duration ?? null,
+                dateDiscontinued: med?.dateDiscontinued ?? null,
+                enterPrescription: med?.enterPrescription ?? null,
+                genericName: med?.genericName ?? null,
+                sideEffect: med?.sideEffect ?? null,
+                notes: med?.notes ?? null
+            })) : [],
 
             clientVitals: [
             {
@@ -282,47 +284,149 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
     };
 
 
-    const handleSubmit = async () => {
-        console.log(JSON.stringify(requestBody, null, 2));
+    const requiredFields = {
+        profile: [
+            'firstName',
+            'lastName',
+            'gender',
+            'dateOfBirth',
+            'age',
+            'phone',
+            'email',
+            'primaryInsuarance',
+            'policyNumber',
+            'billingStreet',
+            'billingCity',
+            'billingState',
+            'billingZip',
+            'admin',
+            'status',
+            'state',
+            'city',
+            'street',
+            'zip'
+        ],
+        medications: [
+            'medicationName',
+            'dateFilled',
+            'strengthValue',
+            'strengthUnit',
+            'dosageValue',
+            'dosageUnit',
+            'frequency',
+            'route'
+        ],
+        vitals: [
+            'bloodPressure',
+            'heartRate',
+            'temperature',
+            'pulse',
+            'weight'
+        ]
+    };
+
+    
+    const isCurrentPageValid = () => {
+        const current = pages[currentPage]; 
+        const currentData = clientData[current];
+        const required = requiredFields[current] || [];
+        const newErrors = {};
+
+
+        const validateField = (field, value) => {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const phoneRegex = /^\+?[0-9\s\-().]{7,}$/;
+
+            if (field.toLowerCase().includes('email') && !emailRegex.test(value)) {
+                return 'Invalid email format';
+            }
+
+            if (field.toLowerCase().includes('phone') && !phoneRegex.test(value)) {
+                return 'Invalid phone number format';
+            }
+
+            return null; 
+        };
+
+
+        if (Array.isArray(currentData)) {
+            currentData.forEach((item, index) => {
+                required.forEach(field => {
+                    const value = item[field];
+                    const isEmpty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+                    if (isEmpty) {
+                        const label = field.replace(/([A-Z])/g, ' $1');
+                        if (!newErrors[index]) newErrors[index] = {};
+                        newErrors[index][field] = `${label.charAt(0).toUpperCase() + label.slice(1)} is required`;
+                    }
+                });
+            });
+        } else if (typeof currentData === 'object' && currentData !== null) {
+            required.forEach(field => {
+                const value = currentData[field];
+                const isEmpty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+                if (isEmpty) {
+                    const label = field.replace(/([A-Z])/g, ' $1');
+                    newErrors[field] = `${label.charAt(0).toUpperCase() + label.slice(1)} is required`;
+                }
+            });
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+
+
+    const handleSubmit = async (requestBody) => {
+        console.log(JSON.stringify(clientData, null, 2));
         try {
+            setLoading(true);
             const response = await axios.post('https://api.clockincare.com/Custom/User/Client/add', requestBody,{
                 headers:{
                     Authorization:`Bearer ${localStorage.getItem('token')}`
                 },
-                timeout: 600000
             });
-            console.log(response.data);
-            setFetchClients(!fetchClients);
+            if(response){
+                toast.success('Caregiver successfully added!' , {
+                    position: "top-left",
+                });
+                const userId = response.data.userId
+                onSubmit(requestBody, userId);
+            }
+                    
         } catch (error) {
-            console.log(error.response.data.message);
+            toast.error(error.response.data.message , {
+                position: "top-left",
+            });
+        }finally{
+            setLoading(false);
         }
     }
 
 
-    const isCurrentPageValid = () => {
-        return true;
-    };
 
     const renderFields = () => {
         const current = pages[currentPage];
         switch (current) {
             case 'medications':
-                return <Medications setClientData={setClientData} finishedMedications={pages[currentPage] === 'medications' && true}/>;
-            case 'respParty':
-                return <ResponsiblePartyPop setClientData={setClientData} finishedMedications={pages[currentPage] === 'respParty' && true}/>;
+                return <Medications setClientData={setClientData} medicalData={clientData.medications} errors={errors} finishedMedications={pages[currentPage] === 'medications' && true}/>;
+            case 'responsibleParty':
+                return <ResponsiblePartyPop setClientData={setClientData} responsibleData={clientData.responsibleParty} errors={errors}/>;
             case 'health_History':
-                return <HealthHistory setClientData={setClientData} finishedMedications={pages[currentPage] === 'health_History' && true} />;
-            case 'vital':
-                return <VitalCard setClientData={setClientData} finishedMedications={pages[currentPage] === 'vital' && true} />;
+                return <HealthHistory setClientData={setClientData} finishedMedications={pages[currentPage] === 'health_History' && true} healthHistoryData={clientData.HealthHistory} errors={errors}/>;
+            case 'vitals':
+                return <VitalCard setClientData={setClientData}  vitalsData={clientData.vitals} errors={errors} finishedMedications={pages[currentPage] === 'vital' && true} />;
             case 'document':
-                return <Documents setClientData={setClientData} finishedMedications={pages[currentPage] === 'document' && true} />;
+                return <Documents setClientData={setClientData} documentsData ={clientData.documents} errors={errors} finishedMedications={pages[currentPage] === 'document' && true} />;
             default:
-                return <ProfileCardPop setClientData={setClientData} finishedMedications={ true}/>;
+                return <ProfileCardPop setClientData={setClientData}  profileData={clientData.profile} errors={errors}/>;
         }
     };
 
     return (
         <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+            <ToastContainer />
             <div className="h-[80%]">
                 <div className="bg-gray-100 p-4 border-b border-gray-300">
                     <h2 className="text-lg font-semibold text-gray-800">
@@ -353,31 +457,37 @@ const NewClientCardPop = ({ onClose, onSave,setFetchClients, fetchClients }) => 
                 <div className="flex gap-3">
                     {currentPage === pages.length - 1 ? (
                         <button
-                            onClick={() => handleSubmit(requestBody)}
-                            disabled={!isCurrentPageValid()}
-                            className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
-                                ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                                : 'bg-green-600 text-white hover:bg-green-700'
-                                }`}>
-                            Submit
+                            onClick={() => {
+                                const valid = isCurrentPageValid();
+                                if (valid) {
+                                    handleSubmit(requestBody);
+                                }
+                            }}
+                            className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
+                        >
+                            {loading ? 'Submiting...' : 'Submit'}
                         </button>
                     ) : (
                         <>
                             <button
-                                onClick={() => {setCurrentPage(p => p + 1)}}
-                                disabled={!isCurrentPageValid()}
-                                className={`px-4 py-2 text-sm rounded ${!isCurrentPageValid()
-                                    ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                                    : 'bg-blue-500 text-white hover:bg-blue-600'
-                                    }`}>
+                                onClick={() => {
+                                    const valid = isCurrentPageValid();
+                                    if (valid) {
+                                        setErrors({});
+                                        setCurrentPage((p) => p + 1);
+                                    }
+                                }}
+                                className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
+                            >
                                 Next
                             </button>
                             <button
                                 onClick={() => setCurrentPage(p => p + 1)}
-                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600">
+                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
+                            >
                                 Skip
                             </button>
-                        </>
+                        </> 
                     )}
                     <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
                         Cancel

@@ -5,9 +5,8 @@ import EducationPop from './caregiverPopComponents/EducationPop';
 import EmploymentHistory from './caregiverPopComponents/EmploymentHistory';
 import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees ';
 import axios from 'axios';
-import CircularProgress from '@mui/material/CircularProgress';
- import { ToastContainer, toast } from 'react-toastify';
- import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
 
 const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {

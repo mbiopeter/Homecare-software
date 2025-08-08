@@ -11,16 +11,21 @@ const childHoodIllness = [
     'Measles','Mumps','Rubeils','Chicken pox','Pertusis','Influenza','Ear infection','Throat infection'
 ];
 
-const HealthHistory = ({setClientData,finishedMedications}) => {
+const HealthHistory = ({setClientData,finishedMedications,healthHistoryData}) => {
     const [expandChronic, setExpandChronic] = useState(false);
     const [expandEarly, setExpandEarly] = useState(false);
-    const [healthHistoryChangeStatus, setHealthHistoryChangeStatus] = useState(false);
 
     //collect user inputs
-    const[reasonForSeekingHomeCare, setReasonForSeekingHomeCare] = useState('');
-    const[presentingHealthStatus, setPresentingHealthStatus] = useState('');
+    const[reasonForSeekingHomeCare, setReasonForSeekingHomeCare] = useState(
+        healthHistoryData?.overView?.reasonForSeekingHomeCare || ''
+    );
+    const[presentingHealthStatus, setPresentingHealthStatus] = useState(
+        healthHistoryData?.overView?.presentingHealthStatus || ''
+    );
 
-    const [selectedChronicIllnesses, setSelectedChronicIllnesses] = useState([]);
+    const [selectedChronicIllnesses, setSelectedChronicIllnesses] = useState(
+        healthHistoryData?.medicalHistory?.chronicIllnesses?.chronicIllnesses || []
+    );
     const handleChronicChange = (option) => {
         setSelectedChronicIllnesses((prevSelected) =>
             prevSelected.includes(option)
@@ -29,7 +34,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         );
     };
     
-    const [selectedFemaleChronicIllnesses, setSelectedFemaleChronicIllnesses] = useState([]);
+    const [selectedFemaleChronicIllnesses, setSelectedFemaleChronicIllnesses] = useState(
+        healthHistoryData?.medicalHistory?.chronicIllnesses?.femaleChronicIllnesses || []
+    );
     const handleFemaleChronicChange = (option) => {
         setSelectedFemaleChronicIllnesses((prevSelected) =>
             prevSelected.includes(option)
@@ -38,7 +45,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         );
     };
 
-    const [selectedMaleChronicIllnesses, setSelectedMaleChronicIllnesses] = useState([]);
+    const [selectedMaleChronicIllnesses, setSelectedMaleChronicIllnesses] = useState(
+        healthHistoryData?.medicalHistory?.chronicIllnesses?.maleChronicIllnesses || []
+    );
     const handleMaleChronicChange = (option) => {
         setSelectedMaleChronicIllnesses((prevSelected) =>
             prevSelected.includes(option)
@@ -47,21 +56,30 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         );
     };
 
-    const [allergies, setAllergies] = useState([
-        { allergicTo: '', typeOfReaction: '' },
-        { allergicTo: '', typeOfReaction: '' },
-        { allergicTo: '', typeOfReaction: '' },
-        { allergicTo: '', typeOfReaction: '' }
-    ]);
+    const [allergies, setAllergies] = useState(() =>
+        healthHistoryData?.medicalHistory?.allergies?.length > 0
+            ? healthHistoryData?.medicalHistory?.allergies
+            : [
+                { allergicTo: '', typeOfReaction: '' },
+                { allergicTo: '', typeOfReaction: '' },
+                { allergicTo: '', typeOfReaction: '' },
+                { allergicTo: '', typeOfReaction: '' }
+            ]
+    );
+
     const handleAlergicChange = (index, field, value) => {
         const updatedAllergies = [...allergies];
         updatedAllergies[index][field] = value;
         setAllergies(updatedAllergies);
     };
 
-    const [medicalHistory, setMedicalHistory] = useState([
-        {date: '', title: '', treatmentName: '', treatedBy: '', description: '' }
-    ]);
+    const [medicalHistory, setMedicalHistory] = useState(() =>
+        healthHistoryData.medicalHistory?.medicalHistory?.length > 0
+            ? healthHistoryData.medicalHistory.medicalHistory
+            : [
+                { date: '', title: '', treatmentName: '', treatedBy: '', description: '' }
+            ]
+    );
     const handleTreatmentChange = (index, field, value) => {
         setMedicalHistory(prev => 
             prev.map((entry, i) => 
@@ -72,7 +90,11 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
     const handleAddTreatment = () => setMedicalHistory(prev => [...prev, { date: '', title: '', treatmentName: '', treatedBy: '', description: '' }]);
     const handleRemoveTreatment = (i) => setMedicalHistory(prev => prev.filter((_, index) => index !== i));
 
-    const [selectedChildhoodIllnesses, setSelectedChildhoodIllnesses] = useState([]);
+    const [selectedChildhoodIllnesses, setSelectedChildhoodIllnesses] = useState(() =>
+        healthHistoryData.medicalHistory?.childhoodIllness?.length > 0
+            ? healthHistoryData.medicalHistory.childhoodIllness
+            : []
+    );
     const handleChildhoodChange = (option) => {
         setSelectedChildhoodIllnesses((prevSelected) =>
             prevSelected.includes(option)
@@ -81,12 +103,14 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         );
     };
 
-    const [majorHealthHistory, setMajorHealthHistory] = useState({
-        previousMedicalconditionOrProblem: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
-        acidentsOrInjuries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
-        previousHospitalization: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
-        sugeries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
-    });
+    const [majorHealthHistory, setMajorHealthHistory] = useState(() =>
+        healthHistoryData.medicalHistory?.majorHealthHistory || {
+            previousMedicalconditionOrProblem: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+            acidentsOrInjuries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+            previousHospitalization: { NameAndType: '', DateAndYear: '', ResedualProblems: '' },
+            sugeries: { NameAndType: '', DateAndYear: '', ResedualProblems: '' }
+        }
+    );
     const handleMajorHealthHistoryChange = (sectionKey, field, value) => {
         setMajorHealthHistory(prev => ({
             ...prev,
@@ -103,23 +127,27 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         sugeries: 'Surgeries'
     };
 
-    const [immunizations, setImmunizations] = useState(
-        [
-            'Diphtheria',
-            'Pertusis',
-            'Tetanus',
-            'Inactivated poliomyclitis(IPV)',
-            'Haemophilus influenza type b (Hib)',
-            'Hepatitis B',
-            'Meningococcal conjugate vaccine (MCV)',
-            'Pneumococcal',
-            'Measles, mumps, rubella (MMR)',
-            'Varicella',
-            'Influenza vaccine',
-            'Hepatitis A',
-            'Human papillomavirus(HPV)'
-        ].map(label => ({ label, date: '', outcome: '' }))
+    const [immunizations, setImmunizations] = useState(() =>
+        healthHistoryData.HospitalizationAndSugeries?.immunizations?.length > 0
+            ? healthHistoryData.HospitalizationAndSugeries.immunizations
+            : [
+                'Diphtheria',
+                'Pertusis',
+                'Tetanus',
+                'Inactivated poliomyclitis(IPV)',
+                'Haemophilus influenza type b (Hib)',
+                'Hepatitis B',
+                'Meningococcal conjugate vaccine (MCV)',
+                'Pneumococcal',
+                'Measles, mumps, rubella (MMR)',
+                'Varicella',
+                'Influenza vaccine',
+                'Hepatitis A',
+                'Human papillomavirus(HPV)'
+            ].map(label => ({ label, date: '', outcome: '' }))
     );
+
+    
     const handleImmunizationChange = (index, field, value) => {
         setImmunizations(prev => {
             const updated = [...prev];
@@ -128,20 +156,25 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         });
     };
 
-    const [examinations, setExaminations] = useState(
-        [
-            'Last Physical',
-            'Last Vision',
-            'Last Dental',
-            'other(describe)'
-        ].map(label => ({ label, date: '', outcome: '' }))
+    const [examinations, setExaminations] = useState(() =>
+        healthHistoryData.WomenHealth?.lastExaminations?.length > 0
+            ? healthHistoryData.WomenHealth.lastExaminations
+            : [
+                'Last Physical',
+                'Last Vision',
+                'Last Dental',
+                'other(describe)'
+            ].map(label => ({ label, date: '', outcome: '' }))
     );
-    const [womenOnly, setWomenOnly] = useState(
-        [
-            'Last Mestrual Period (LMP)',
-            'Last Pregnancy',
-            'Last Pap Smear'
-        ].map(label => ({ label, date: '', outcome: '' }))
+
+    const [womenOnly, setWomenOnly] = useState(() =>
+        healthHistoryData.WomenHealth?.womenHealth?.length > 0
+            ? healthHistoryData.WomenHealth.womenHealth
+            : [
+                'Last Mestrual Period (LMP)',
+                'Last Pregnancy',
+                'Last Pap Smear'
+            ].map(label => ({ label, date: '', outcome: '' }))
     );
     const handleExaminationChange = (index, field, value) => {
         setExaminations(prev => {
@@ -158,17 +191,19 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         });
     };
 
-    const [familyHistory, setFamilyHistory] = useState(
-        [
-            'Mother', 'Father', 'Maternal Grandmother', 'Marternal GrandFather',
-            'Paternal Grandmother', 'Paternal Grandmother', 'Maternal Aunts/Uncles',
-            'Paternal Aunts/Uncles', 'Sister 1', 'Sister 2', 'Sister 3',
-            'Brother 1', 'Brother 2', 'Brother 3'
-        ].map(label => ({
-            label,
-            age: '',
-            healthStatus: ''
-        }))
+    const [familyHistory, setFamilyHistory] = useState(() =>
+        healthHistoryData.FunctionalHistory?.familyHistory?.length > 0
+            ? healthHistoryData.FunctionalHistory.familyHistory
+            : [
+                'Mother', 'Father', 'Maternal Grandmother', 'Marternal GrandFather',
+                'Paternal Grandmother', 'Paternal Grandmother', 'Maternal Aunts/Uncles',
+                'Paternal Aunts/Uncles', 'Sister 1', 'Sister 2', 'Sister 3',
+                'Brother 1', 'Brother 2', 'Brother 3'
+            ].map(label => ({
+                label,
+                age: '',
+                healthStatus: ''
+            }))
     );
     const handleFamilyHistoryChange = (index, field, value) => {
         setFamilyHistory(prev => {
@@ -179,10 +214,16 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
     };
 
     //wkgdeg
-    const[socialRelationship, setSocialRelationship] = useState('');
-    const[personalAndPhychologicalHistory, setPersonalAndPhychologicalHistory] = useState('');
+    const [socialRelationship, setSocialRelationship] = useState(() =>
+        healthHistoryData.FunctionalHistory?.socialRelationship || ''
+    );
+    const [personalAndPhychologicalHistory, setPersonalAndPhychologicalHistory] = useState(() =>
+        healthHistoryData.FunctionalHistory?.socialRelationship || ''
+    );
 
-    const [selectedFunctionalAbility, setSelectedFunctionalAbility] = useState([]);
+    const [selectedFunctionalAbility, setSelectedFunctionalAbility] = useState(() =>
+        healthHistoryData.FunctionalHistory?.functionalAbility || []
+    );
     const handleFunctionalAbilityChange = (option) => {
         setSelectedFunctionalAbility((prevSelected) =>
             prevSelected.includes(option)
@@ -190,20 +231,28 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [selectedFunctionalAbilityUnableComment,setSelectedFunctionalAbilityUnableComment] = useState('');
 
-    const [mentalHealth,setMentalHealth] = useState('');
+    const [selectedFunctionalAbilityUnableComment, setSelectedFunctionalAbilityUnableComment] = useState(() =>
+        healthHistoryData.FunctionalHistory?.functionalAbilityUnableComment || ''
+    );
 
-    const [lifestyleHabits, setLifestyleHabits] = useState({
-        tobaccoUse: false,
-        packsPerDay: '',
-        yearsSmoked: '',
-        alcoholIntake: false,
-        drinksPerDay: '',
-        drugUse: false,
-        recreationalDrugDescription: '',
-        deniesAll: false,
-    });
+    const [mentalHealth, setMentalHealth] = useState(() =>
+        healthHistoryData.FunctionalHistory?.mentalHealth || ''
+    );
+
+    const [lifestyleHabits, setLifestyleHabits] = useState(() =>
+        healthHistoryData.overView?.lifestyleHabits || {
+            tobaccoUse: false,
+            packsPerDay: '',
+            yearsSmoked: '',
+            alcoholIntake: false,
+            drinksPerDay: '',
+            drugUse: false,
+            recreationalDrugDescription: '',
+            deniesAll: false,
+        }
+    );
+
     const handleLifestyleChange = (field, value) => {
         setLifestyleHabits(prev => ({
             ...prev,
@@ -211,13 +260,15 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         }));
     };
 
-    const [healthPromotion, setHealthPromotion] = useState({
-        exercise: '',
-        selfExamination: '',
-        oralHygiene: '',
-        lastScreeningDate: '',
-        environment: '',
-    });
+    const [healthPromotion, setHealthPromotion] = useState(() =>
+        healthHistoryData.FunctionalHistory?.healthPromotion || {
+            exercise: '',
+            selfExamination: '',
+            oralHygiene: '',
+            lastScreeningDate: '',
+            environment: '',
+        }
+    );
     const handleHealthPromotionChange = (field, value) => {
         setHealthPromotion(prev => ({
             ...prev,
@@ -225,7 +276,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         }));
     };
 
-    const [selectedGeneralSystem, setSelectedGeneralSystem] = useState([]);
+    const [selectedGeneralSystem, setSelectedGeneralSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.generalSystem || []
+    );
     const handleGeneralSystemChange = (option) => {
         setSelectedGeneralSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -234,7 +287,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         );
     };
 
-    const [selectedIntegumentarySystem, setSelectedIntegumentarySystem] = useState([]);
+    const [selectedIntegumentarySystem, setSelectedIntegumentarySystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.integumentarySystem?.values || []
+    );
     const handleIntegumentarySystemChange = (option) => {
         setSelectedIntegumentarySystem((prevSelected) =>
             prevSelected.includes(option)
@@ -242,9 +297,14 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [integumentarySystemComment,setIntegumentarySystemComment] = useState('');
+    const [integumentarySystemComment, setIntegumentarySystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.integumentarySystem?.comment || ''
+    );
     
-    const [selectedEyes, setSelectedEyes] = useState([]);
+    const [selectedEyes, setSelectedEyes] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.eyes?.values || []
+    );
+
     const handleEyesChange = (option) => {
         setSelectedEyes((prevSelected) =>
             prevSelected.includes(option)
@@ -252,9 +312,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [eyeComment,setEyeComment] = useState('');
+    const [eyeComment, setEyeComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.eyes?.comment || ''
+    );
 
-    const [selectedEar, setSelectedEar] = useState([]);
+    const [selectedEar, setSelectedEar] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.ear?.values || []
+    );
     const handleEarChange = (option) => {
         setSelectedEar((prevSelected) =>
             prevSelected.includes(option)
@@ -262,9 +326,14 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [earComment,setEarComment] = useState('');
 
-    const [selectedNoseNasopharynxSinuses, setSelectedNoseNasopharynxSinuses] = useState([]);
+    const [earComment, setEarComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.ear?.comment || ''
+    );
+
+    const [selectedNoseNasopharynxSinuses, setSelectedNoseNasopharynxSinuses] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.noseNasopharynxSinuses?.values || []
+    );
     const handleNoseNasopharynxSinusesChange = (option) => {
         setSelectedNoseNasopharynxSinuses((prevSelected) =>
             prevSelected.includes(option)
@@ -272,9 +341,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [noseNasopharynxSinusesComment,setNoseNasopharynxSinusesComment] = useState('');
+    const [noseNasopharynxSinusesComment, setNoseNasopharynxSinusesComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.noseNasopharynxSinuses?.comment || ''
+    );
 
-    const [selectedMouth, setSelectedMouth] = useState([]);
+    const [selectedMouth, setSelectedMouth] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.mouth?.values || []
+    );
     const handleMouthChange = (option) => {
         setSelectedMouth((prevSelected) =>
             prevSelected.includes(option)
@@ -282,9 +355,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [mouthComment,setMouthComment] = useState('');
+    const [mouthComment, setMouthComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.mouth?.comment || ''
+    );
 
-    const [selectedNeck, setSelectedNeck] = useState([]);
+    const [selectedNeck, setSelectedNeck] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.neck?.values || []
+    );
     const handleNeckChange = (option) => {
         setSelectedNeck((prevSelected) =>
             prevSelected.includes(option)
@@ -292,9 +369,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [neckComment,setNeckComment] = useState('');
+    const [neckComment, setNeckComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.neck?.comment || ''
+    );
 
-    const [selectedBreasts, setSelectedBreasts] = useState([]);
+    const [selectedBreasts, setSelectedBreasts] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.breasts?.values || []
+    );
     const handleBreastsChange = (option) => {
         setSelectedBreasts((prevSelected) =>
             prevSelected.includes(option)
@@ -302,9 +383,14 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [breastsComment,setBreastsComment] = useState('');
+    const [breastsComment, setBreastsComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.breasts?.comment || ''
+    );
 
-    const [selectedRespiratorySystem, setSelectedRespiratorySystem] = useState([]);
+    const [selectedRespiratorySystem, setSelectedRespiratorySystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.respiratorySystem?.values || []
+    );
+
     const handleRespiratorySystemChange = (option) => {
         setSelectedRespiratorySystem((prevSelected) =>
             prevSelected.includes(option)
@@ -312,9 +398,15 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [respiratorySystemComment,setRespiratorySystemComment] = useState('');
 
-    const [selectedCardiovascularSystem, setSelectedCardiovascularSystem] = useState([]);
+    const [respiratorySystemComment, setRespiratorySystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.respiratorySystem?.comment || ''
+    );
+
+    const [selectedCardiovascularSystem, setSelectedCardiovascularSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.cardiovascularSystem?.values || []
+    );
+
     const handleCardiovascularSystemChange = (option) => {
         setSelectedCardiovascularSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -322,9 +414,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [cardiovascularSystemComment,setCardiovascularSystemComment] = useState('');
+    const [cardiovascularSystemComment, setCardiovascularSystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.cardiovascularSystem?.comment || ''
+    );
 
-    const [selectedGastrointestinalSystem, setSelectedGastrointestinalSystem] = useState([]);
+    const [selectedGastrointestinalSystem, setSelectedGastrointestinalSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.gastrointestinalSystem?.values || []
+    );
     const handleGastrointestinalSystemChange = (option) => {
         setSelectedGastrointestinalSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -332,9 +428,14 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [gastrointestinalSystemComment,setGastrointestinalSystemComment] = useState('');
+    const [gastrointestinalSystemComment, setGastrointestinalSystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.gastrointestinalSystem?.comment || ''
+    );
 
-    const [selectedUrinarySystem, setSelectedUrinarySystem] = useState([]);
+
+    const [selectedUrinarySystem, setSelectedUrinarySystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.urinarySystem?.values || []
+    );
     const handleUrinarySystemChange = (option) => {
         setSelectedUrinarySystem((prevSelected) =>
             prevSelected.includes(option)
@@ -342,9 +443,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [urinarySystemComment,setUrinarySystemComment] = useState('');
+    const [urinarySystemComment, setUrinarySystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.urinarySystem?.comment || ''
+    );
 
-    const [selectedMusculoskeletalSystem, setSelectedMusculoskeletalSystem] = useState([]);
+    const [selectedMusculoskeletalSystem, setSelectedMusculoskeletalSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.musculoskeletalSystem?.values || []
+    );
     const handleMusculoskeletalSystemChange = (option) => {
         setSelectedMusculoskeletalSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -352,9 +457,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [musculoskeletalSystemComment,setMusculoskeletalSystemComment] = useState('');
+    const [musculoskeletalSystemComment, setMusculoskeletalSystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.musculoskeletalSystem?.comment || ''
+    );
 
-    const [selectedNeurologicSystem, setSelectedNeurologicSystem] = useState([]);
+    const [selectedNeurologicSystem, setSelectedNeurologicSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.neurologicSystem?.values || []
+    );
     const handleNeurologicSystemChange = (option) => {
         setSelectedNeurologicSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -362,9 +471,15 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [neurologicSystemComment,setNeurologicSystemComment] = useState('');
 
-    const [selectedReproductiveSystem, setSelectedReproductiveSystem] = useState([]);
+    const [neurologicSystemComment, setNeurologicSystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.neurologicSystem?.comment || ''
+    );
+
+
+    const [selectedReproductiveSystem, setSelectedReproductiveSystem] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.reproductiveSystem?.values || []
+    );
     const handleReproductiveSystemChange = (option) => {
         setSelectedReproductiveSystem((prevSelected) =>
             prevSelected.includes(option)
@@ -372,9 +487,13 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [reproductiveSystemComment,setReproductiveSystemComment] = useState('');
+    const [reproductiveSystemComment, setReproductiveSystemComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.reproductiveSystem?.comment || ''
+    );
 
-    const [selectedFemales, setSelectedFemales] = useState([]);
+    const [selectedFemales, setSelectedFemales] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.females?.values || []
+    );
     const handleFemalesChange = (option) => {
         setSelectedFemales((prevSelected) =>
             prevSelected.includes(option)
@@ -382,17 +501,23 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [femalesComment,setFemalesComment] = useState('');
 
-    const [sexualActivity, setSexualActivity] = useState({
-        currentlyInvolved: '',
-        relationshipNature: '',
-        partnersIn3Months: '',
-        protectsFromSTD: '',
-        protectionMethods: '',
-        usesBirthControl: '',
-        birthControlMethods: '',
-    });
+    const [femalesComment, setFemalesComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.ReviewOfSystem?.females?.comment || ''
+    );
+
+    const [sexualActivity, setSexualActivity] = useState(() =>
+        healthHistoryData?.ReviewAndSexualHealth?.sexualHealth?.sexualActivity || {
+            currentlyInvolved: '',
+            relationshipNature: '',
+            partnersIn3Months: '',
+            protectsFromSTD: '',
+            protectionMethods: '',
+            usesBirthControl: '',
+            birthControlMethods: '',
+        }
+    );
+
     const handleSexualActivityChange = (field, value) => {
         setSexualActivity(prev => ({
             ...prev,
@@ -400,7 +525,10 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
         }));
     };
 
-    const [selectedProblemsWithSexualActivity, setSelectedProblemsWithSexualActivity] = useState([]);
+    const [selectedProblemsWithSexualActivity, setSelectedProblemsWithSexualActivity] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.sexualHealth?.problemsWithSexualActivity?.values || []
+    );
+
     const handleProblemsWithSexualActivityChange = (option) => {
         setSelectedProblemsWithSexualActivity((prevSelected) =>
             prevSelected.includes(option)
@@ -408,7 +536,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 : [...prevSelected, option]
         );
     };
-    const [problemsWithSexualActivityComment,setProblemsWithSexualActivityComment] = useState('');
+    const [problemsWithSexualActivityComment, setProblemsWithSexualActivityComment] = useState(() =>
+        healthHistoryData.ReviewAndSexualHealth?.sexualHealth?.problemsWithSexualActivity?.comment || ''
+    );
 
 
     useEffect(() => {
@@ -637,9 +767,10 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                         className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'
                         value={entry.NameAndType}
                         onChange={e => handleMajorHealthHistoryChange(key, 'NameAndType', e.target.value)}/>
-                    <textarea
+                    <input
                         className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-gray-400 p-1'
                         value={entry.DateAndYear}
+                        type='date'
                         onChange={e => handleMajorHealthHistoryChange(key, 'DateAndYear', e.target.value)}/>
                     <textarea
                         className='w-full h-full text-[12px] text-gray-700 resize-none outline-none border border-r-[2px] border-gray-400 p-1'
@@ -661,9 +792,11 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 {immunizations.map((entry, index) => (
                     <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
                         <span className='text-sm text-gray-700 font-normal border-r border-gray-400 p-2'>{entry.label}</span>
-                        <textarea
+                        <input
                             className='w-full py-2 resize-none border-r-gray-400 border-r text-[15px] text-gray-700 outline-none'
+                            placeholder='date'
                             value={entry.date}
+                            type='date'
                             onChange={e => handleImmunizationChange(index, 'date', e.target.value)}/>
                         <textarea
                             className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
@@ -686,8 +819,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                     <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
                     <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item.label}</span>
                     <div className='border-r border-r-gray-400'>
-                        <textarea
+                        <input
                         className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        type='date'
                         value={item.date}
                         onChange={e => handleExaminationChange(index, 'date', e.target.value)}/>
                     </div>
@@ -708,8 +842,9 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                     <div key={index} className='grid grid-cols-3 gap-2 border border-gray-400 h-20'>
                     <span className='text-sm text-gray-700 font-normal border-r border-r-gray-400 p-2'>{item.label}</span>
                     <div className='border-r border-r-gray-400'>
-                        <textarea
+                        <input
                         className='w-full py-2 resize-none border-none text-[15px] text-gray-700 outline-none'
+                        type='date'
                         value={item.date}
                         onChange={e => handleWomenOnlyChange(index, 'date', e.target.value)}/>
                     </div>
@@ -767,9 +902,7 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                         </div>
                     ))}
                 </div>
-                <FormInput label="If unable Indicate" value={selectedFunctionalAbilityUnableComment} onChange={(e) => setSelectedFunctionalAbilityUnableComment(e.target.value)}/>
-                <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Mental Health</span>
-                <textarea className='w-full py-2 border border-gray-300 p-2 resize-none  text-[15px] text-gray-700 outline-none' value={mentalHealth} onChange={(e) => setMentalHealth(e.target.value)} type="text" />
+
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>Personal Habits</span>
                 <div className='flex flex-row justify-between'>
                     <div className='pt-3 flex-row justify-center wrap gap-2 item-center'>
@@ -895,11 +1028,12 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 Date of last screening examination (blood pressure, prostrate, breast, glucose)
                 </span>
 
-                <textarea
+                <input
                 className='w-full py-2 border border-gray-300 p-2 resize-none text-[15px] text-gray-700 outline-none'
+                type='date'
                 value={healthPromotion.lastScreeningDate}
                 onChange={(e) => handleHealthPromotionChange('lastScreeningDate', e.target.value)}
-                type="text"/>
+                />
 
                 <span className='text-sm -p-l-1 capitalize text-gray-700 border-gray-400'>
                 Environment (include living and work environment)
@@ -924,7 +1058,6 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment"  /><br />
                 <span className='text-sm  capitalize text-gray-700 border-gray-400'>Integumentary System:</span>
                 <div className={`h-auto w-full grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
                     {['Changes in skin Color/texture','Excessive bruising','Itching','Skin lesions','Sores that do not heal','changes in mole','Recent hair loss','changes in nails or hair texture','Do you see sunscreen?','How much sun exposure do you experience?','Excessive diaphoresis','Areas of breakdown','denies all of the above'].map((item,index) => (
@@ -1052,7 +1185,7 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                         </div>
                     ))}
                 </div>
-                <FormInput label="Comment" name="comment_cardiovascular" value={cardiovascularSystemComment} onChnage={(e) => setCardiovascularSystemComment(e.target.value)} /><br />
+                <FormInput label="Comment" name="comment_cardiovascular" value={cardiovascularSystemComment} onChange={(e) => setCardiovascularSystemComment(e.target.value)} /><br />
 
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Gastrointestinal System</span>
                 <div className={`h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300`}>
@@ -1100,7 +1233,7 @@ const HealthHistory = ({setClientData,finishedMedications}) => {
                 <FormInput label="Comment" name="comment" value={musculoskeletalSystemComment} onChange={(e) => setMusculoskeletalSystemComment(e.target.value)} /><br />
         
                 <span className='text-sm capitalize text-gray-700 border-gray-400'>Neurologic System</span>
-                <div className='h-auto w-full grid grid-cols-3 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
+                <div className='h-auto w-full grid grid-cols-2 px-4 pt-2 gap-2 transition-all ease-linear duration-300'>
                     {[
                         'Pain','Seizures','Fainting','Changes in cognition','Changes in memory','Problems with coordination/movement','Tremor','Spasms',
                         'Changes in sensation','Dizziness or blackouts','Tingling/numbness/weakness','Headaches',

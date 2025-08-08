@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export const ReusableDataTable = ({ columns, rows, enableSelection = false, selected, setSelected , route, routeColumn}) => {
 
-    const isRowSelected = (row) => selected.some(sel => sel.id === row.id);
+    const isRowSelected = (row) => selected.some(sel => sel.clientId === row.clientId);
 
     const handleSelectAllClick = (e) => {
         setSelected(e.target.checked ? [...rows] : []);
@@ -10,8 +10,8 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
 
     const handleRowClick = (row) => {
         setSelected((prev) => {
-            const exists = prev.find((r) => r.id === row.id);
-            return exists ? prev.filter((r) => r.id !== row.id) : [...prev, row];
+            const exists = prev.find((r) => r.clientId === row.clientId);
+            return exists ? prev.filter((r) => r.clientId !== row.clientId) : [...prev, row];
         });
     };
 
@@ -43,7 +43,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                             const isLastRow = index === rows.length - 1;
                             return (
                                 <tr
-                                    key={row.id}
+                                    key={index}
                                     className={`border-t  ${isLastRow ? 'border-b border-gray-300' : ''} border-gray-200 hover:bg-blue-50 ${selectedRow ? 'bg-purple-100' : ''}`}
                                     onClick={() => enableSelection && handleRowClick(row)}>
                                     {enableSelection && (
