@@ -12,8 +12,6 @@ export const AllCaregiversApi = async () => {
             : Array.isArray(response.data?.data)
                 ? response.data.data
                 : [];
-
-
         return rawData;
     } catch (error) {
         console.error('Failed to fetch caregivers:', error);

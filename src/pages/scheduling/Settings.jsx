@@ -56,13 +56,12 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
     const navItems = [
         { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
         { label: 'Working Hours & Availability', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
-        { label: 'Shift Templates', view: 'Templates', icon: <DragHandleIcon className='p-[2px]' /> },
-
         { label: 'Reminders', icon: <NotificationsActiveIcon className='p-[2px]' /> },
         { label: 'Location', icon: <MapIcon className='p-[2px]' /> },
         { label: 'Sync', icon: <CloudSyncIcon className='p-[2px]' /> },
         { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
         { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
+        { label: 'Shift Templates', view: 'Shift Types', icon: <DragHandleIcon className='p-[2px]' /> },
         { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
     ];    
 
@@ -450,8 +449,9 @@ const Shift = ({ reload, setReload }) => {
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+            <div className='sticky flex justify-between items-center py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
                 <h6 className="text-[17px] font-semibold text-white">Shift Settings</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
@@ -549,45 +549,47 @@ const Shift = ({ reload, setReload }) => {
     );
 };
 
-const Templates = () => {
-    const getRandomColor = () => {
-        const rgbaColors = [
-            'rgba(252, 211, 77, 0.5)',  // Amber
-            'rgba(251, 191, 36, 0.5)',  // Orange
-            'rgba(96, 165, 250, 0.5)',  // Blue
-            'rgba(129, 140, 248, 0.5)', // Indigo
-            'rgba(248, 113, 113, 0.5)', // Red
-            'rgba(110, 231, 183, 0.5)', // Teal
-            'rgba(244, 114, 182, 0.5)'  // Pink
-        ];
-        return rgbaColors[Math.floor(Math.random() * rgbaColors.length)];
-    };
+const calculateDuration = (starttime, endtime, format = true) => {
+    if (!starttime || !endtime) return '';
+    const [startHour, startMin] = starttime.split(":").map(Number);
+    const [endHour, endMin] = endtime.split(":").map(Number);
+    const start = new Date();
+    start.setHours(startHour, startMin, 0, 0);
+    const end = new Date();
+    end.setHours(endHour, endMin, 0, 0);
+    let diff = (end - start) / 1000 / 60;
+    if (diff < 0) diff += 24 * 60;
+    if (format) {
+        const hours = Math.floor(diff / 60);
+        const minutes = Math.round(diff % 60);
+        return `${hours}h ${minutes}m`;
+    } else {
+        return (diff / 60).toFixed(2);
+    }
+};
 
+const Templates = () => {
 
     const COLORS = ['Blue', 'Green', 'Red', 'Orange', 'Purple'];
     const [shiftTemplates, setShiftTemplates] = useState([
-        { code: 'DAY', label: 'Day Shift', duration: 8, color: 'Blue' },
-        { code: 'EVE', label: 'Evening Shift', duration: 6, color: 'Green' },
-        { code: 'NOC', label: 'Night Shift', duration: 10, color: 'Red' },
+        { code: 'DAY', label: 'Day Shift', start:'8:00AM', end:'4:00PM', duration: 6, color: 'Blue' },
+        { code: 'EVE', label: 'Evening Shift', start:'5:00PM', end:'11:00PM', duration: 6, color: 'Green' },
+        { code: 'NOC', label: 'Night Shift', start:'12:00AM', end:'6:00PM', duration: 6, color: 'Red' },
     ]);
 
     const [newTemplate, setNewTemplate] = useState({
         code: '',
         label: '',
+        start:null,
+        end:null,
         duration: '',
         color: 'Blue'
     });
 
-    const [defaultDuration, setDefaultDuration] = useState('');
-    const [minGap, setMinGap] = useState('');
-    const [visitTypes, setVisitTypes] = useState([
-        { label: 'Regular', color: getRandomColor() },
-        { label: 'Assessment', color: getRandomColor() },
-        { label: 'Emergency', color: getRandomColor() },
-        { label: 'Follow-up', color: getRandomColor() }
-    ]);
-    const [newVisitType, setNewVisitType] = useState('');
-    const [allowNewVisitTypes, setAllowNewVisitTypes] = useState(true);
+    useEffect(() => {
+        const duration = calculateDuration(newTemplate.start, newTemplate.end);
+        setNewTemplate((prev) => ({ ...prev, duration }));
+    }, [newTemplate.start, newTemplate.end]);
 
 
     const handleRemove = (index) => {
@@ -602,22 +604,12 @@ const Templates = () => {
         setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });
     };
 
-    const handleAddVisitType = () => {
-        if (!newVisitType.trim()) return;
-        setVisitTypes([...visitTypes, { label: newVisitType.trim(), color: getRandomColor() }]);
-        setNewVisitType('');
-    };
-
-    const handleRemoveVisitType = (index) => {
-        const updated = [...visitTypes];
-        updated.splice(index, 1);
-        setVisitTypes(updated);
-    };
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+            <div className='sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2'>
                 <h6 className="text-[17px] font-semibold text-white">Manage Shift Templates</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
@@ -629,6 +621,8 @@ const Templates = () => {
                             <tr>
                                 <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Code</th>
                                 <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Label</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Start</th>
+                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">End</th>
                                 <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Duration</th>
                                 <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Color</th>
                                 <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Actions</th>
@@ -639,6 +633,8 @@ const Templates = () => {
                                 <tr key={index} className="hover:bg-gray-50">
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.code}</td>
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.label}</td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.start}</td>
+                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.end}</td>
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.duration} hrs</td>
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
                                         <span className={`inline-block w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: template.color.toLowerCase() }}></span>
@@ -675,7 +671,20 @@ const Templates = () => {
                             onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
                         <input
                             className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
-                            type="number"
+                            type="time"
+                            placeholder="Start Time"
+                            value={newTemplate.start}
+                            onChange={(e) => setNewTemplate({ ...newTemplate, start: e.target.value })}/>
+                        <input
+                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                            type="time"
+                            placeholder="End Time"
+                            value={newTemplate.end}
+                            onChange={(e) => setNewTemplate({ ...newTemplate, end: e.target.value })}/>
+                        <input
+                            className="border border-gray-300 cursor-not-allowed outline-none p-2 text-gray-700 rounded  text-sm"
+                            type="text"
+                            readOnly
                             placeholder="Duration"
                             value={newTemplate.duration}
                             onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
@@ -695,75 +704,11 @@ const Templates = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Shift Settings and Visit Types */}
-                <div className="border-t border-t-gray-200 pt-3">
-                    <label className="text-sm text-gray-700 font-medium mb-2 block">
-                        Shift Settings & Visit Types
-                    </label>
-
-                    <div className="grid grid-cols-2 gap-2 mb-4">
-                        <input
-                            type="number"
-                            placeholder="Default Duration (hrs)"
-                            value={defaultDuration}
-                            onChange={(e) => setDefaultDuration(e.target.value)}
-                            className="border border-gray-300 p-2 outline-blue-700 text-gray-700 rounded text-sm"/>
-                        <input
-                            type="number"
-                            placeholder="Minimum Gap Between Visits (hrs)"
-                            value={minGap}
-                            onChange={(e) => setMinGap(e.target.value)}
-                            className="border border-gray-300 p-2 outline-blue-700 text-gray-700 rounded  text-sm"/>
-                    </div>
-
-                    <div className="mb-2">
-                        <div className="flex gap-2 flex-wrap">
-                            {visitTypes.map((type, i) => (
-                                <div
-                                    key={i}
-                                    className="group flex items-center px-2 py-1 text-xs rounded-full border border-gray-300 relative hover:brightness-110 transition"
-                                    style={{
-                                        backgroundColor: type.color,
-                                        color: '#1F2937' 
-                                    }}>
-                                    <span>{type.label}</span>
-                                    <CloseIcon
-                                        fontSize="small"
-                                        onClick={() => handleRemoveVisitType(i)}
-                                        className="ml-1 p-[3px] text-gray-700 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-red-500 transition-opacity duration-200"
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <label className="flex items-center py-2 gap-2 mb-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={allowNewVisitTypes}
-                            onChange={() => setAllowNewVisitTypes(!allowNewVisitTypes)}/>
-                        Allow admin to create new visit types
-                    </label>
-
-                    {allowNewVisitTypes && (
-                        <div className="flex flex-row gap-2 items-center">
-                            <input
-                                className="border border-gray-300 w-[95%] outline-blue-700 p-2 rounded text-sm "
-                                placeholder="e.g., Telehealth"
-                                value={newVisitType}
-                                onChange={(e) => setNewVisitType(e.target.value)}/>
-                            <AddBoxIcon
-                                fontSize='large'
-                                onClick={handleAddVisitType}
-                                className="text-blue-600 cursor-pointer hover:text-blue-800"/>
-                        </div>
-                    )}
-                </div>
             </div>
         </div>
     );
 };
+
 
 const Notifications = ({ reload, setReload }) => {
     const [settings, setSettings] = useState({
@@ -813,8 +758,9 @@ const Notifications = ({ reload, setReload }) => {
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky z-10 py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+            <div className='sticky flex justify-between items-between z-10 py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
                 <h6 className="text-[17px] font-semibold text-white">Notification Settings</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
@@ -1056,8 +1002,9 @@ const Location = ({ reload, setReload }) => {
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
+            <div className='sticky flex justify-between items-center py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
                 <h6 className="text-[17px] font-semibold text-white">Location Settings</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
@@ -1364,8 +1311,9 @@ const Permissions = ({ reload, setReload }) => {
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
+            <div className="sticky flex items-center justify-between  py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
                 <h6 className="text-[17px] font-semibold text-white">Permissions</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
     
             <div className="flex flex-col gap-8 px-4 py-6 max-w-3xl">
@@ -1415,8 +1363,9 @@ const VisitTypes = ({ reload, setReload }) => {
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
-            <h6 className="text-[17px] font-semibold text-white">Visit Types</h6>
+            <div className="sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2">
+                <h6 className="text-[17px] font-semibold text-white">Visit Types</h6>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
             </div>
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">

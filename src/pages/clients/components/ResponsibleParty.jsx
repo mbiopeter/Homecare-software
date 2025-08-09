@@ -152,7 +152,7 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
             <fieldset className="border border-gray-300 p-3 rounded">
                 <legend className="text-sm font-semibold text-gray-700 px-1">Family Members & Guardians</legend>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-                    <FormInput label="First Name" name="firstName" value={newFamilyMember.firstName} onChange={handleFamilyChange} />
+                    <FormInput label="First Name" name="firstName" value={newFamilyMember.firstName} onChange={handleFamilyChange}/>
                     <FormInput label="Middle Name" name="middleName" value={newFamilyMember.middleName} onChange={handleFamilyChange} />
                     <FormInput label="Last Name" name="lastName" value={newFamilyMember.lastName} onChange={handleFamilyChange} />
                     <MuiSelectInput label="Relationship" name="relationship" value={newFamilyMember.relationship} options={familyRelationships} onChange={(name, value) => handleSelectChange(setNewFamilyMember)(name, value)} />

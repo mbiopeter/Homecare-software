@@ -8,6 +8,24 @@ import Documents from './components/Documents';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
+import FormProgressBar from './components/FormProgressBar';
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import PersonIcon from "@mui/icons-material/Person";
+import GroupIcon from "@mui/icons-material/Group";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
+import MedicationIcon from "@mui/icons-material/Medication";
+import MonitorHeartIcon from "@mui/icons-material/MonitorHeart";
+import DescriptionIcon from "@mui/icons-material/Description";
+
+const iconMap = {
+    profile: { icon: PersonIcon, label: "Profile" },
+    responsibleParty: { icon: GroupIcon, label: "Responsible Party" },
+    health_History: { icon: LocalHospitalIcon, label: "Health History" },
+    medications: { icon: MedicationIcon, label: "Medications" },
+    vitals: { icon: MonitorHeartIcon, label: "Vitals" },
+    document: { icon: DescriptionIcon, label: "Documents" },
+};
+
 
 const NewClientCardPop = ({ onClose, onSubmit, }) => {
     const pages = ['profile', 'responsibleParty', 'health_History', 'medications', 'vitals', 'document'];
@@ -331,7 +349,8 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             'expiry',
             'type',
             'fullName',
-            'address'
+            'address',
+            'firstName'
         ]
     };
 
@@ -435,23 +454,13 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     };
 
     return (
-        <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+        <div className="w-full max-w-[700px] h-[100%] bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-auto">
             <ToastContainer />
-            <div className="h-[80%]">
-                <div className="bg-gray-100 p-4 border-b border-gray-300">
-                    <h2 className="text-lg font-semibold text-gray-800">
-                        New Client - {pages[currentPage].toUpperCase()}
-                    </h2>
-                    <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                            style={{ width: `${((currentPage + 1) / pages.length) * 100}%` }}
-                            className="h-full bg-blue-500 transition-all duration-300"
-                        />
-                    </div>
-                </div>
-                <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
-                    {renderFields()}
-                </div>
+            <div className="bg-gray-100 w-full flex justify-center items-center p-4 border-b border-gray-300">
+                <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
+            </div>
+            <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
+                {renderFields()}
             </div>
 
             <div className="flex justify-between items-center mt-4 px-5 my-6">

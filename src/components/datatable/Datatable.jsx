@@ -1,8 +1,30 @@
 import { Link } from "react-router-dom";
+import PersonIcon from '@mui/icons-material/Person';
+import ListIcon from '@mui/icons-material/List';
+import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
+import EmailIcon from '@mui/icons-material/Email';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
-export const ReusableDataTable = ({ columns, rows, enableSelection = false, selected, setSelected , route, routeColumn}) => {
 
-    const isRowSelected = (row) => selected.some(sel => sel.clientId === row.clientId);
+const handleDeleteUser = (row, datatype) => {
+    console.log(JSON.stringify(row, null, 2));
+}
+
+const ActionLayout = ({row, datatype}) => (
+    <div className="flex flex-row gap-[10px] py-2 items-center justify-center" onClick={() => handleDeleteUser(row, datatype)}>
+        <PersonIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <ListIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <InsertInvitationIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <EmailIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <DeleteOutlineOutlinedIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+    </div>
+);
+
+
+export const ReusableDataTable = ({ columns, rows, enableSelection = false, selected, setSelected , route, routeColumn, datatype}) => {
+    const idKey = datatype === 'Client' ? 'clientId' : 'caregiverId';
+
+    const isRowSelected = (row) => selected.some(sel => sel[idKey] === row[idKey]);
 
     const handleSelectAllClick = (e) => {
         setSelected(e.target.checked ? [...rows] : []);
@@ -10,8 +32,10 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
 
     const handleRowClick = (row) => {
         setSelected((prev) => {
-            const exists = prev.find((r) => r.clientId === row.clientId);
-            return exists ? prev.filter((r) => r.clientId !== row.clientId) : [...prev, row];
+            const exists = prev.find((r) => r[idKey] === row[idKey]);
+            return exists
+                ? prev.filter((r) => r[idKey] !== row[idKey])
+                : [...prev, row];
         });
     };
 
@@ -35,6 +59,9 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                     {col.label}
                                 </th>
                             ))}
+                            <th>
+                                Action
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -61,6 +88,9 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                             : row[col.key]}
                                         </td>
                                     ))}
+                                    <td>
+                                        <ActionLayout userId={row} datatype={datatype}/>
+                                    </td>
                                 </tr>
                             );
                         }):<div className="p-4 w-full justify-center text-center text-gray-500">No data available</div>}

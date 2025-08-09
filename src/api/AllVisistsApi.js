@@ -1,7 +1,6 @@
 import axios from "axios";
 
 export const AllVisitsApi = async () => {
-    console.log('Fetching visits...');
     try {
         const response = await axios.get('https://api.clockincare.com/Custom/Visit/schedules?filterTime=THIS_YEAR', {
             headers: {
@@ -15,6 +14,7 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
         return rawData;
+
 
     } catch (error) {
         console.error('Failed to fetch Client:', error);

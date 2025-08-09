@@ -30,7 +30,7 @@ const CareGiver = () => {
 
     const caregiversWithActions = allCaregivers.map(cg => ({
         ...cg,
-        actions: <ActionLayout />
+        /* actions: <ActionLayout /> */
     }));
     const [filteredData, setFilteredData] = useState(caregiversWithActions);
 
@@ -82,7 +82,6 @@ const CareGiver = () => {
             city: cg.city || '',
             state: cg.state || '',
             zip: cg.zip || '',
-            actions: <ActionLayout />
         };
 
         setAllCaregivers(prev => [...prev, newCaregiver]);
@@ -101,7 +100,6 @@ const CareGiver = () => {
         { key: "nationality", label: "Nationality" },
         { key: "city", label: "City" },
         { key: "state", label: "Sate" },
-        { key: "actions", label: "Actions" },
     ];
 
     return (
@@ -133,6 +131,7 @@ const CareGiver = () => {
 
                     <ReusableDataTable
                         columns={columns}
+                        datatype='Caregiver'
                         rows={filteredData}
                         enableSelection={true}
                         selected={selected}

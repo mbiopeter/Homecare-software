@@ -59,191 +59,6 @@ const generateWeekDates = (weekOffset, startOnMonday) => {
 };
 
 
-const initialVisit = [
-  {
-    id: 1,
-    visitCode: 'PC001-DAY',
-    date: '2025-06-23',
-    time: '8:00 AM – 4:00 PM',
-    type: 'Verified',
-    totalMillage: '15.0',
-    usedMillage: '12.5',
-    visitDuration: '8h',
-    caregiver: 'Zone 1',
-    client: 'Wilson Martin',
-    careType: 'Personal Care',
-    clientAdmin: 'CA001',
-    clientRegion: 'Region 1',
-    clientClass: 'Class A',
-    caregiverAdmin: 'CRA 001',
-    caregiverRegion: 'Zone 1',
-    caregiverClass: 'Class Z',
-    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
-  },
-  {
-    id: 2,
-    visitCode: 'PC002-EVE',
-    date: '2025-06-24',
-    time: '4:30 PM – 10:30 PM',
-    type: 'Scheduled',
-    totalMillage: '9.6',
-    usedMillage: '8.0',
-    visitDuration: '6h',
-    caregiver: 'Adams, Douglas',
-    client: 'Cornelius Abbott',
-    careType: 'Companionship',
-    clientAdmin: 'CA002',
-    clientRegion: 'Region 2',
-    clientClass: 'Class B',
-    caregiverAdmin: 'CRA 002',
-    caregiverRegion: 'Region D',
-    caregiverClass: 'Class D',
-    shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
-  },
-  {
-    id: 3,// i mean this, ikue interger
-    visitCode: 'PC003-EVE',
-    date: '2025-06-25',
-    time: '4:30 PM – 10:30 PM',
-    type: 'Unassigned',
-    totalMillage: '',
-    usedMillage: '',
-    visitDuration: '6h',
-    caregiver: 'UNASSIGNED',
-    client: 'Adams, Walldy',
-    careType: 'Personal Care',
-    clientAdmin: 'CA000',
-    clientRegion: 'Region X',
-    clientClass: 'Class X',
-    caregiverAdmin: 'CRA 003',
-    caregiverRegion: 'Region W',
-    caregiverClass: 'Class W',
-    shiftType: { gap: '30min', color: 'Green', code: 'EVE' }
-  },
-  {
-    id: 4,
-    visitCode: 'PC004',
-    date: '2025-06-25',
-    time: '2:30 PM – 4:00 PM',
-    type: 'Completed',
-    totalMillage: '12.24',
-    usedMillage: '10.2',
-    visitDuration: '1h 30m',
-    caregiver: 'Alao Gabriel',
-    client: 'Jeremy Carter',
-    careType: 'Medication Support',
-    clientAdmin: 'CA003',
-    clientRegion: 'Region 3',
-    clientClass: 'Class C',
-    caregiverAdmin: 'CRA 004',
-    caregiverRegion: 'Region G',
-    caregiverClass: 'Class G',
-    shiftType: { gap: '30min', color: 'Gray', code: 'NOC' }
-  },
-  {
-    id: 5,
-    visitCode: 'PC005-DAY',
-    date: '2025-06-26',
-    time: '8:00 AM – 4:00 PM',
-    type: 'Standalone',
-    totalMillage: '8.88',
-    usedMillage: '7.4',
-    visitDuration: '8h',
-    caregiver: 'Allimont, Jeremy',
-    client: 'Olivia Miles',
-    careType: 'Domestic Assistance',
-    clientAdmin: 'CA004',
-    clientRegion: 'Region 4',
-    clientClass: 'Class D',
-    caregiverAdmin: 'CRA 005',
-    caregiverRegion: 'Region J',
-    caregiverClass: 'Class J',
-    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
-  },
-  {
-    id: 6,
-    visitCode: 'PC006-NOC',
-    date: '2025-06-27',
-    time: '11:00 PM – 7:00 AM',
-    type: 'Inprogress',
-    totalMillage: '6.72',
-    usedMillage: '5.6',
-    visitDuration: '8h',
-    caregiver: 'Adams, Douglas',
-    client: 'Samuel Green',
-    careType: 'Personal Care',
-    clientAdmin: 'CA005',
-    clientRegion: 'Region 5',
-    clientClass: 'Class E',
-    caregiverAdmin: 'CRA 002',
-    caregiverRegion: 'Region D',
-    caregiverClass: 'Class D',
-    shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
-  },
-  {
-    id: 7,
-    visitCode: 'PC007',
-    date: '2025-06-27',
-    time: '11:00 AM – 12:00 PM',
-    type: 'Missed',
-    totalMillage: '8.16',
-    usedMillage: '6.8',
-    visitDuration: '1h',
-    caregiver: 'Zone 1',
-    client: 'Cynthia Beck',
-    careType: 'Respite Care',
-    clientAdmin: 'CA006',
-    clientRegion: 'Region 6',
-    clientClass: 'Class F',
-    caregiverAdmin: 'CRA 001',
-    caregiverRegion: 'Zone 1',
-    caregiverClass: 'Class Z',
-    shiftType: { gap: '30min', color: 'Gray', code: 'EVE' }
-  },
-  {
-    id: 8,
-    visitCode: 'PC008-DAY',
-    date: '2025-06-28',
-    time: '8:00 AM – 4:00 PM',
-    type: 'Verified',
-    totalMillage: '11.16',
-    usedMillage: '9.3',
-    visitDuration: '8h',
-    caregiver: 'Adams, Walldy',
-    client: 'Tina Alvarez',
-    careType: 'Companionship',
-    clientAdmin: 'CA007',
-    clientRegion: 'Region 7',
-    clientClass: 'Class G',
-    caregiverAdmin: 'CRA 003',
-    caregiverRegion: 'Region W',
-    caregiverClass: 'Class W',
-    shiftType: { gap: '30min', color: 'Blue', code: 'DAY' }
-  },
-  {
-    id: 9,
-    visitCode: 'PC010-NOC',
-    date: '2025-06-29',
-    time: '11:00 PM – 7:00 AM',
-    type: 'Inprogress',
-    totalMillage: '5.88',
-    usedMillage: '4.9',
-    visitDuration: '8h',
-    caregiver: 'Allimont, Jeremy',
-    client: 'Jennifer Hope',
-    careType: 'Domestic Assistance',
-    clientAdmin: 'CA009',
-    clientRegion: 'Region 9',
-    clientClass: 'Class I',
-    caregiverAdmin: 'CRA 005',
-    caregiverRegion: 'Region J',
-    caregiverClass: 'Class J',
-    shiftType: { gap: '30min', color: 'Red', code: 'NOC' }
-  }
-];
-
-
-
 const allFilters = [
   {title: 'Status', desc: 'All'},
   { title: 'Clients Admin', desc: 'All' },
@@ -258,7 +73,7 @@ const allFilters = [
 
 
 const SchedulingCalender = ({type, data, name}) => {
-  const {loading, allCaregivers, allClients, initialVisits} = useContext(ItemsContext);
+  const {loading, allCaregivers, allClients, initialVisits, setInitialVisits} = useContext(ItemsContext);
 
 
   const[reload,setReload] = useState(false);
@@ -307,7 +122,15 @@ const SchedulingCalender = ({type, data, name}) => {
       .map(v => v.client)
       .filter(Boolean)
   )];
-  const [calenderType, setCalenderType] = useState(type === 'clients' ? 'Clients' : 'Caregivers' );
+  const [calenderType, setCalenderType] = useState(
+    localStorage.getItem('calenderType') || 'Caregivers'
+  );
+
+  
+  useEffect(() => {
+      localStorage.setItem('calenderType',calenderType)
+  },[calenderType])
+  
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
   const [filterData, setFilterData] = useState(allFilters);  
 
@@ -330,8 +153,8 @@ const SchedulingCalender = ({type, data, name}) => {
   const renderPopups = () => {
     return(
       <>
-        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} allCaregivers={allCaregivers} allClients={allClients}/>
-        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients}/>
+        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} allCaregivers={allCaregivers} allClients={allClients}  setInitialVisits={setInitialVisits}/>
+        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients} setInitialVisits={setInitialVisits}/>
       </>
     );
   }
@@ -448,7 +271,7 @@ const SchedulingCalender = ({type, data, name}) => {
   return (
     loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>:
       <DndProvider backend={HTML5Backend}>
-        <ToastContainer position='top-right' autoClose={3000} pauseOnHover={false} pauseOnFocusLoss={false} />
+        <ToastContainer />
         <div className={`px-4 py-2}`}>
 
           <div className='w-full  flex flex-row justify-between mb-3 items-center'>
@@ -507,11 +330,11 @@ const SchedulingCalender = ({type, data, name}) => {
 
               {defaultSettings.showButtons &&<div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
                 {btnData.map((btn, index) => (
-                  btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name || btn.name === 'Add a visit add' ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
+                  btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name  ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                     {btn.icon && btn.icon}
                     {btn.name}
                   </button>: btn.name === 'Search' && searchFilter ?<SearchInputFilter setVisits={setVisits} visits={visits} />:
-                  <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
+                  <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px ${btn.name == 'Add a visit add' && 'bg-blue-700'}] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
                     {btn.icon && btn.icon}
                     {btn.name}
                   </button>

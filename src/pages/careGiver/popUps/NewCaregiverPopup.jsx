@@ -7,6 +7,12 @@ import ProfessionalReferees from './caregiverPopComponents/ProfessionalReferees 
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
+import PersonIcon from "@mui/icons-material/Person";
+import SchoolIcon from "@mui/icons-material/School";
+import WorkIcon from "@mui/icons-material/Work";
+import PeopleIcon from "@mui/icons-material/People";
+import DescriptionIcon from "@mui/icons-material/Description";
+import FormProgressBar from '../../clients/components/FormProgressBar';
 
 
 const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
@@ -212,24 +218,33 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
         }
     };
 
+    const caregiverSteps = [
+        "profile",
+        "education",
+        "employmentHistory",
+        "professionalReferees",
+        "document"
+    ];
+
+    const caregiverIcons = {
+        profile: { icon: PersonIcon, label: "Profile" },
+        education: { icon: SchoolIcon, label: "Education" },
+        employmentHistory: { icon: WorkIcon, label: "Employment History" },
+        professionalReferees: { icon: PeopleIcon, label: "Professional Referees" },
+        document: { icon: DescriptionIcon, label: "Documents" }
+    };
     return (
-        <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-between overflow-hidden">
+        <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-hidden">
             <ToastContainer />
-            <div className="h-[80%]">
-                <div className="bg-gray-100 p-4 border-b border-gray-300">
-                    <h2 className="text-lg font-semibold text-gray-800">
-                        New Caregiver - {pages[currentPage].toUpperCase()}
-                    </h2>
-                    <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                            style={{ width: `${((currentPage + 1) / pages.length) * 100}%` }}
-                            className="h-full bg-blue-500 transition-all duration-300"
-                        />
-                    </div>
-                </div>
-                <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
-                    {renderFields()}
-                </div>
+            <div className="bg-gray-100 w-full flex justify-center items-center p-4 border-b border-gray-300">
+                <FormProgressBar
+                    steps={caregiverSteps}
+                    currentStep={currentPage}
+                    iconMap={caregiverIcons}
+                />
+            </div>
+            <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
+                {renderFields()}
             </div>
 
             <div className="flex justify-between items-center mt-4 px-5 my-6">

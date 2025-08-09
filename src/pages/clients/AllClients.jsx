@@ -30,7 +30,6 @@ const AllClients = () => {
 
     const clientsWithActions = allClients.map(client => ({
         ...client,
-        actions: <ActionLayout />
     }));
 
     const [filteredData, setFilteredData] = useState(clientsWithActions);
@@ -44,7 +43,7 @@ const AllClients = () => {
         );
         const filteredWithActions = filtered.map(client => ({
             ...client,
-            actions: <ActionLayout />
+
         }));
         setFilteredData(filteredWithActions);
     }, [searchTerm, allClients]);
@@ -115,7 +114,6 @@ const AllClients = () => {
         { key: "maritalStatus", label: "Marital Status" },
         { key: "primaryInsuarance", label: "Insurance Provider" },
         { key: "policyNumber", label: "Policy Number" },
-        { key: "actions", label: "Actions" }
     ];
 
     return loading ? (
@@ -150,6 +148,7 @@ const AllClients = () => {
                 <ReusableDataTable
                     columns={columns}
                     rows={filteredData}
+                    datatype='Client'
                     enableSelection={true}
                     selected={selected}
                     setSelected={setSelected}
