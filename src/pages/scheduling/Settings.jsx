@@ -91,8 +91,8 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             {/* Sidebar on Right */}
             <div className="w-16 bg-gray-100 h-full flex flex-col items-center py-1 gap-2 border-l border-l-gray-200">
                 <div className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
-                    <MenuOpenOutlinedIcon className='rotate-180' onClick={() => setShowSettings(false)} /> 
-                    <span className={`text-gray-600 text-[10px]`}>Collapse</span>
+                    <MenuOpenOutlinedIcon className='rotate-180 text-red-600'  onClick={() => setShowSettings(false)} /> 
+                    <span className={`text-red-600 text-[10px]`}>Collapse</span>
                 </div>
                 {navItems.map((item, idx) => (
                     <div onClick={() => setActiveTab(item.label)} key={idx} className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} flex flex-col group items-center cursor-pointer hover:text-blue-500 transition-colors`} title={item.label}>

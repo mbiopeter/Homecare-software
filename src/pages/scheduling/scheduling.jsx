@@ -278,9 +278,9 @@ const SchedulingCalender = ({type, data, name}) => {
             {/**left hand side */}
             <div className='flex flex-row gap-2 items-center pt-2 '>
               <span className='text-[14px] text-gray-700 font-bold'>Real Time View</span>
-              <div className='py-[1px] px-2 cursor-pointer flex flex-row text-blue-700 items-center gap-1 rounded-full bg-[#240CFF2D] '>
+              <div className='py-[1px] px-2 cursor-pointer flex flex-row text-red-600 items-center gap-1 rounded-full bg-[#240CFF2D] '>
                 <WifiTetheringIcon fontSize='small' className='p-[2px]' />
-                <span className='text-[8px] font-bold text-blue-700'>LIVE</span>
+                <span className='text-[8px] font-bold text-red-600'>LIVE</span>
               </div>
               <span onClick={handleClearFilter} className='text-[10px] font-bold text-blue-700 cursor-pointer'>CLEAR FILTERS</span>
             </div>
