@@ -355,7 +355,7 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
   const filterKey = keyMap[title];
 
   const filterOptions = filterKey
-    ? Array.from(new Set(visits.map(v => v[filterKey]).filter(Boolean)))
+    ? Array.from(new Set((visits || []).map(v => v[filterKey]).filter(Boolean)))
     : [];
 ;
   return (

@@ -17,6 +17,6 @@ export const AllVisitsApi = async () => {
 
 
     } catch (error) {
-        console.error('Failed to fetch Client:', error);
+        console.error('Failed to fetch Visits:', error);
     }
 };

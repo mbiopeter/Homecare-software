@@ -54,15 +54,15 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
     const[activeTab, setActiveTab] = useState('Calendar & Defaults');
 
     const navItems = [
-        { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
-        { label: 'Working Hours & Availability', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
+        { label: 'Set up the cander default view', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
+        { label: 'Set Reminders', view:'Hours', icon: <AccessTimeIcon className='p-[2px]' /> },
         { label: 'Reminders', icon: <NotificationsActiveIcon className='p-[2px]' /> },
-        { label: 'Location', icon: <MapIcon className='p-[2px]' /> },
+        { label: 'Location Settings', icon: <MapIcon className='p-[2px]' /> },
         { label: 'Sync', icon: <CloudSyncIcon className='p-[2px]' /> },
-        { label: 'Themes', icon: <ColorLensIcon className='p-[2px]' /> },
-        { label: 'Permissions', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
-        { label: 'Shift Templates', view: 'Shift Types', icon: <DragHandleIcon className='p-[2px]' /> },
-        { label: 'Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
+        { label: 'Set Themes and Colors', icon: <ColorLensIcon className='p-[2px]' /> },
+        { label: 'Permissions Settings', icon: <AdminPanelSettingsIcon className='p-[2px]' /> },
+        { label: 'Set Up Codes and Time', view: 'Shift Types', icon: <DragHandleIcon className='p-[2px]' /> },
+        { label: 'Adjust Visit Types', icon: <LocalHospitalIcon className='p-[2px]' /> },
     ];    
 
     const renderComponents = () => {

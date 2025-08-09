@@ -97,7 +97,7 @@ const SchedulingCalender = ({type, data, name}) => {
     }
   }, [reload]);
 
-  const calenderData = type ? data : initialVisits
+  const calenderData = type ? data : initialVisits;
   //customeThemes
   const [colors,setColors] = useState(defaultColors);
   const [weekOffset, setWeekOffset] = useState(0);
@@ -112,13 +112,13 @@ const SchedulingCalender = ({type, data, name}) => {
 
 
   const caregivers = [...new Set(
-    visits
+    (visits || [])
       .map(v => v.caregiver)
       .filter(c => c && c !== 'UNASSIGNED')
   )];
   
   const clients = [...new Set(
-    visits
+    (visits || [])
       .map(v => v.client)
       .filter(Boolean)
   )];
