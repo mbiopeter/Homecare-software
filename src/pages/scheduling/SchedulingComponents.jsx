@@ -10,8 +10,10 @@ import { useDrag, useDrop } from 'react-dnd';
 import { useState } from 'react';
 import { jsPDF } from "jspdf";
 import { Search, Cancel } from '@mui/icons-material';
-
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
+import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -59,10 +61,27 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     }),
   });
   const [hovered, setHovered] = useState(false);
-
-  const accept = () => {
-    setVisits(prev => prev.filter(v => v !== visit));
-    setConfirm(false);
+  const[loading, setLoading] = useState(false);
+  //delete function
+  const accept = async () => {
+    setLoading(true);
+    try{
+      const reponse = await DeleteCaregiverApi(visit.visitCode, 'Visit');
+      if(reponse){
+        toast.success('Visit Schedule successfully deleted!', {
+            position: "top-left",
+        });   
+      setVisits(prev => prev.filter(v => v !== visit));
+      setConfirm(false);
+      }
+    }catch(error){
+      console.log(error);
+      toast.error(error.response?.data?.message || "An error occurred", {
+          position: "top-left",
+      });
+    }finally{
+        setLoading(false);
+    }
   };
 
   const reject = () => {
@@ -115,6 +134,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
       {...cfg.style,  color: colors.textColor}}>
         {/* Top Millage Section */}
+        <ToastContainer />
         {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
           <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
             <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
@@ -198,9 +218,8 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                   <div className="flex justify-between">
                     <button
                       onClick={accept}
-                      className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600"
-                    >
-                      Confirm
+                      className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
+                      {loading ? 'Deleting...': 'Confirm'}
                     </button>
                     <button
                       onClick={reject}
