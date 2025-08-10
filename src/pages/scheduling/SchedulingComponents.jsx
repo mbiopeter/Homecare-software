@@ -14,6 +14,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
+import axios from 'axios';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -134,7 +135,6 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
       {...cfg.style,  color: colors.textColor}}>
         {/* Top Millage Section */}
-        <ToastContainer />
         {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
           <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
             <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
@@ -251,61 +251,98 @@ export const DateCell = ({
   colors,
   defaultColors,
   defaultSettings,
+  caregiverId,
+  clientId
 }) => {
 
   const[loading,setLoading] = useState(false);
-  const handleSave = async (requestBody) => {
+  const handleSave = async (requestBody,visitId ) => {
+      console.log("request body");
+      console.log(JSON.stringify(requestBody, null, 2))
       setLoading(true);
       try{
-          const reponse = await axios.patch(`https://api.clockincare.com/Visit${requestBody.visitId}`, requestBody, {
-              headers: {
-                  Authorization: `Bearer ${localStorage.getItem('token')}`
+          const response = await axios.patch(
+              `https://api.clockincare.com/Visit/${visitId}`,
+              requestBody,
+              {
+                  headers: {
+                      Authorization: `Bearer ${localStorage.getItem("token")}`,
+                  },
               }
-          });
-          console.log('Visit saved successfully:', reponse.data);
+          );
+          return response;
       }catch (error) {
-          console.error('Failed to save visit:', error);
+        console.log(error);
+        toast.error(
+            error.response?.data?.message || "An error occurred",
+            { position: "top-left" }
+        );
       }finally{
           setLoading(false);
       }
   };
 
+  function formatDateTime(isoString) {
+      const date = new Date(isoString);
+      const pad = (n) => n.toString().padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+
 
   const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
       const target = caregiver || client;
       onDropVisit(item.id, target, dateStr);
-/*         const requestBody = {
-          reasonForModification: formData.reason || null,
-          service: formData.careType || null,
-          visitId: null,
-          startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
-          endingTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
-          clockInTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
-          clockOutTime: formData.date && formData.endTime ? `${formData.date}T${formData.endTime}:00` : null,
-          visitStatus: "SCHEDULED",
-          visitType: formData.type || "REGULAR",
-          visitNotes: null,
-          wasLate: false,
-          isNoShow: false,
-          mileage: formData.millage !== '' ? parseFloat(formData.millage) : null,
-          extraExpensesUSD: null,
-          isBilled: false,
-          isPaid: false,
-          ratePerHour: null,
-          travelTimeInMinutes: formData.travelDuration !== '' ? parseInt(formData.travelDuration) : null,
-          carePlan: null,
-          caregiver: {caregiverId: formData.caregiver || null},
-          client: {clientId: formData.client || null},
-          aDLs: [],
-          vitals: [],
-          visitScheduleHistorys: [],
-          visitAlerts: [],
-          clockInQuestions: [],
-          clockOutQuestions: [],
-        }; */
-        console.log(JSON.stringify(item, null, 2));
-        //handleSave(requestBody);
-        console.log(`Dropped visit ${item.id} for ${target} on ${dateStr}`);
+      const currentVisitData = visits.find(v => v.id === item.id);
+    if (!currentVisitData) {
+      console.error(`Visit with id ${item.id} not found`);
+      return;
+    }
+
+    const startTimePart = currentVisitData.startingTime.split(" ")[1].split(".")[0];
+    const endTimePart = currentVisitData.endingTime.split(" ")[1].split(".")[0];
+
+    const startingTime = `${dateStr}T${startTimePart}`;
+    const endingTime = `${dateStr}T${endTimePart}`;
+
+    const requestBody = {
+      reasonForModification: currentVisitData.reasonForModification || null,
+      service: currentVisitData.service || null,
+      visitId: currentVisitData.visitCode || null,
+      startingTime,
+      endingTime,
+      clockInTime: startingTime,
+      clockOutTime: endingTime,
+      visitStatus: currentVisitData.type || "SCHEDULED",
+      visitType: currentVisitData.visitType || "REGULAR",
+      visitNotes: null,
+      wasLate: currentVisitData.wasLate ?? false,
+      isNoShow: currentVisitData.isNoShow ?? false,
+      mileage: currentVisitData.totalMillage ?? null,
+      extraExpensesUSD: currentVisitData.extraExpensesUSD ?? null,
+      isBilled: currentVisitData.isBilled ?? false,
+      isPaid: currentVisitData.isPaid ?? false,
+      ratePerHour: currentVisitData.ratePerHour ?? null,
+      travelTimeInMinutes: currentVisitData.travelTimeInMinutes ?? null,
+      carePlan: currentVisitData.carePlan ?? null,
+      caregiver: { caregiverId: caregiverId || currentVisitData.caregiverId || null,},
+      client: { clientId: clientId || currentVisitData.clientId || null },
+      aDLs: [],
+      vitals: [],
+      visitScheduleHistorys: [],
+      visitAlerts: [],
+      clockInQuestions: [],
+      clockOutQuestions: [],
+      visitShiftType: {
+        visitShiftTypeId: currentVisitData.shiftType?.visitShiftTypeId || null
+      }
+    };
+
+    console.log('Caregiver', caregiver)
+    console.log("Updated requestBody from drop:", JSON.stringify(requestBody, null, 2));
+
+    handleSave(requestBody, currentVisitData.visitCode);
+    console.log(`Dropped visit ${item.id} for ${target} on ${dateStr}`);
+
     },
   });
 

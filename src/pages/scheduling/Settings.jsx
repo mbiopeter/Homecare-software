@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import GroupIcon from '@mui/icons-material/Group';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
@@ -47,6 +47,8 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import Button from "@mui/material/Button";
+import { ItemsContext } from '../../api/FetchContextApi';
+import axios from 'axios';
 
 
 
@@ -549,9 +551,9 @@ const Shift = ({ reload, setReload }) => {
     );
 };
 
-const calculateDuration = (starttime, endtime, format = true) => {
-    if (!starttime || !endtime) return '';
-    const [startHour, startMin] = starttime.split(":").map(Number);
+const calculateDuration = (startime, endtime, format = true) => {
+    if (!startime || !endtime) return '';
+    const [startHour, startMin] = startime.split(":").map(Number);
     const [endHour, endMin] = endtime.split(":").map(Number);
     const start = new Date();
     start.setHours(startHour, startMin, 0, 0);
@@ -569,16 +571,13 @@ const calculateDuration = (starttime, endtime, format = true) => {
 };
 
 const Templates = () => {
+    const {shiftTemplates, setShiftTemplates} = useContext(ItemsContext);
 
     const COLORS = ['Blue', 'Green', 'Red', 'Orange', 'Purple'];
-    const [shiftTemplates, setShiftTemplates] = useState([
-        { code: 'DAY', label: 'Day Shift', start:'8:00AM', end:'4:00PM', duration: 6, color: 'Blue' },
-        { code: 'EVE', label: 'Evening Shift', start:'5:00PM', end:'11:00PM', duration: 6, color: 'Green' },
-        { code: 'NOC', label: 'Night Shift', start:'12:00AM', end:'6:00PM', duration: 6, color: 'Red' },
-    ]);
 
     const [newTemplate, setNewTemplate] = useState({
         code: '',
+        gap:'',
         label: '',
         start:null,
         end:null,
@@ -592,16 +591,43 @@ const Templates = () => {
     }, [newTemplate.start, newTemplate.end]);
 
 
-    const handleRemove = (index) => {
-        const updated = [...shiftTemplates];
-        updated.splice(index, 1);
-        setShiftTemplates(updated);
-    };
+    const handleRemove = async (index, visitShiftTypeId) => {
+        try {
+            const response = await axios.delete(`https://api.clockincare.com/VisitShiftType/${visitShiftTypeId}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
 
-    const handleAddTemplate = () => {
-        if (!newTemplate.code || !newTemplate.label || !newTemplate.duration) return;
-        setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
-        setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });
+            if(response){
+                const updated = [...shiftTemplates];
+                updated.splice(index, 1);
+                setShiftTemplates(updated);             
+            }
+        } catch (error) {
+            console.error('Failed to Delete Shifts:', error);
+        }
+    };
+    const[loading,setLoading] = useState(false);
+    const handleAddTemplate = async () => {
+        setLoading(true);
+        try {
+            const response = await axios.post('https://api.clockincare.com/VisitShiftType',newTemplate, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            if(response){
+                setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
+                setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });                
+            }
+        } catch (error) {
+            console.error('Failed to add Shifts:', error);
+        }finally{
+            setLoading(false)
+        }
+
     };
 
 
@@ -609,13 +635,13 @@ const Templates = () => {
         <div className="w-full bg-white text-gray-700 min-h-screen">
             <div className='sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2'>
                 <h6 className="text-[17px] font-semibold text-white">Manage Shift Templates</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>{loading ? 'Saving':'Save'}</button>
             </div>
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
 
                 {/* Shift Template Form */}
-                <div className="overflow-x-auto">
+                <div className="overflow-auto  max-h-1/2">
                     <table className="min-w-full shadow rounded-sm text-sm border border-gray-200">
                         <thead className="bg-gray-100 text-left">
                             <tr>
@@ -643,7 +669,7 @@ const Templates = () => {
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
                                         <DeleteIcon
                                             fontSize="small"
-                                            onClick={() => handleRemove(index)}
+                                            onClick={() => handleRemove(index, template.visitShiftTypeId)}
                                             className="text-red-600 cursor-pointer hover:text-red-800"/>
                                     </td>
                                 </tr>

@@ -5,63 +5,8 @@ import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
 
-const getShiftType = (date, time) => {
-    if (!date || !time) return null;
 
-    const dateTime = new Date(`${date}T${time}:00`);
-    const hours = dateTime.getHours();
-    const minutes = dateTime.getMinutes();
-
-    const totalMinutes = hours * 60 + minutes;
-
-    const inRange = (start, end) => {
-        // Support overnight ranges like 22:00–06:00
-        if (start > end) {
-            return totalMinutes >= start || totalMinutes <= end;
-        }
-        return totalMinutes >= start && totalMinutes <= end;
-    };
-
-    const shifts = [
-        {
-            code: "DAY",
-            start: 7 * 60,    // 07:00
-            end: 15 * 60,     // 15:00
-            color: "Blue",
-            gap: "1hr"
-        },
-        {
-            code: "EVE",
-            start: 16 * 60,   // 16:00
-            end: 24 * 60 - 1, // 23:59
-            color: "Green",
-            gap: "1hr"
-        },
-        {
-            code: "NOC",
-            start: 0,         // 00:00
-            end: 6 * 60,      // 06:00
-            color: "Purple",
-            gap: "1hr"
-        }
-    ];
-
-    const match = shifts.find(shift => inRange(shift.start, shift.end));
-
-    if (match) {
-        const { code, color, gap } = match;
-        return { code, color, gap };
-    }
-
-    return {
-        code: "UNKNOWN",
-        color: "Gray",
-        gap: "1hr"
-    };
-};
-
-
-export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, allClients, setInitialVisits }) => {
+export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, allClients, setInitialVisits,shiftTemplates }) => {
     const today = new Date().toISOString().split('T')[0];
     const [formData, setFormData] = useState({
         reason: '',
@@ -72,12 +17,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
         client: '',
         caregiver: '',
         service: '',
+        visitShiftTypeId:''
     });
-
-    const shifColor = (shift) => {
-        const color =  shift === 'DAY'? 'Blue': shift === 'EVE' ? 'Green': shift === 'NOC' ? 'Purple': 'Gray';
-        return color;
-    }
 
     const requestBody = {
         reasonForModification: formData.reason || null,
@@ -124,9 +65,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
         clockInQuestions: [],
         clockOutQuestions: [],
         visitShiftType: {
-            code:formData.shift,
-            color:shifColor(formData.shift),
-            gap:'1 hr'
+            visitShiftTypeId:formData.visitShiftTypeId
         }
     };
 
@@ -134,26 +73,19 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
         const { name, value } = e.target;
 
         if (name === "shift") {
-            let start = "";
-            let end = "";
-            switch (value) {
-                case "DAY":
-                    start = "08:00";
-                    end = "16:00";
-                    break;
-                case "EVE":
-                    start = "17:00";
-                    end = "23:00";
-                    break;
-                case "NOC":
-                    start = "00:00";
-                    end = "07:00";
-                    break;
-                default:
-                    start = "";
-                    end = "";
-            }
-            setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end }));
+        const selectedShift = shiftTemplates?.find(template => template.code === value);
+        let start = "";
+        let end = "";
+        let visitShiftTypeId = "";
+
+
+        if (selectedShift) {
+            start = selectedShift.start;
+            end = selectedShift.end;
+            visitShiftTypeId = selectedShift.visitShiftTypeId
+        }
+
+            setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end,visitShiftTypeId: visitShiftTypeId }));
         } else {
             setFormData(prev => ({ ...prev, [name]: value }));
         }
@@ -161,6 +93,22 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
 
     const [loading, setLoading] = useState(false);
 
+    function formatDateTime(isoString) {
+        const date = new Date(isoString);
+        const pad = (n) => n.toString().padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function extractDate(isoString) {
+        return isoString.split("T")[0];
+    }
+    function extractTimeRange(startIso, endIso) {
+        const start = new Date(startIso);
+        const end = new Date(endIso);
+        const options = { hour: 'numeric', minute: '2-digit', hour12: true };
+        return `${start.toLocaleTimeString('en-US', options)} – ${end.toLocaleTimeString('en-US', options)}`;
+    }
+    
     const handleSave = async () => {
         setLoading(true);
         try {
@@ -173,60 +121,66 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
             );
 
             if (response) {
-                const data = response.data;
+                const responseData = response.data;
+                const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
+                const client = allClients.find(s => s.clientId === formData.client);
+                const caregiver = allCaregivers.find(s => s.caregiverId === formData.caregiver);
+
                 const newVisit = {
-                    createdDate: data.visitShiftType?.visit?.createdDate || null,
-                    visitCode: data.visitId,
-                    startingTime: data.startingTime ? data.startingTime.replace("T", " ") + ".000000" : null,
-                    endingTime: data.endingTime ? data.endingTime.replace("T", " ") + ".000000" : null,
-                    type: data.visitStatus,
-                    visitType: data.visitType,
-                    wasLate: data.wasLate,
-                    isNoShow: data.isNoShow,
-                    totalMillage: data.mileage,
-                    usedMileage: data.usedMileage,
-                    extraExpensesUSD: data.extraExpensesUSD,
-                    isBilled: data.isBilled,
-                    isPaid: data.isPaid,
-                    ratePerHour: data.ratePerHour,
-                    travelTimeInMinutes: data.travelTimeInMinutes,
-                    carePlan: data.carePlan,
-                    reasonForModification: data.reasonForModification,
-                    service: data.service,
-                    careType: data.careType,
-                    client: data.client?.name || null,
-                    caregiver: data.caregiver?.name || null,
-                    shiftType: {
-                        visitShiftTypeId: data.visitShiftType?.visitShiftTypeId,
-                        gap: data.visitShiftType?.gap,
-                        color: data.visitShiftType?.color,
-                        code: data.visitShiftType?.code,
-                        start: data.visitShiftType?.start,
-                        end: data.visitShiftType?.end,
-                        createdDate: data.visitShiftType?.createdDate,
-                        lastModifiedDate: data.visitShiftType?.lastModifiedDate,
-                        createdBy: data.visitShiftType?.createdBy,
-                        lastModifiedBy: data.visitShiftType?.lastModifiedBy,
+                    createdDate: formatDateTime(new Date()),
+                    visitCode: responseData.visitId, 
+                    startingTime: formatDateTime(requestBody.startingTime),
+                    endingTime: formatDateTime(requestBody.endingTime),
+                    type: requestBody.visitStatus,
+                    visitType: requestBody.visitType,
+                    wasLate: requestBody.wasLate,
+                    isNoShow: requestBody.isNoShow,
+                    totalMillage: requestBody.mileage,
+                    usedMileage: null,
+                    extraExpensesUSD: requestBody.extraExpensesUSD,
+                    isBilled: requestBody.isBilled,
+                    isPaid: requestBody.isPaid,
+                    ratePerHour: requestBody.ratePerHour,
+                    travelTimeInMinutes: requestBody.travelTimeInMinutes,
+                    carePlan: requestBody.carePlan,
+                    reasonForModification: requestBody.reasonForModification,
+                    service: requestBody.service,
+                    careType: responseData.careType,
+                    client:client.name,
+                    caregiver: caregiver.name,
+                    shiftType:{
+                        visitShiftTypeId: shift?.visitShiftTypeId,
+                        gap: shift?.gap,
+                        color: shift?.color,
+                        code:  shift?.code,
+                        label:  shift?.label,
+                        duration:  shift?.duration,
+                        start: formatDateTime(requestBody.startingTime),
+                        end: formatDateTime(requestBody.endingTime),
                     },
-                    id: Date.now(), // temporary local ID
-                    clientRegion: data.client?.region || null,
-                    clientClass: data.client?.classX || null,
-                    clientAdmin: data.client?.admin || null,
-                    caregiverClass: data.caregiver?.classX || null,
-                    caregiverAdmin: data.caregiver?.admin || null,
-                    caregiverRegion: data.caregiver?.region || null,
-                    visitDuration: data.visitDuration || null,
-                    date: data.date || null,
-                    time: data.time || null,
+                    id: Math.floor(Math.random() * 1000000) + 1000000,
+                    clientRegion: null,
+                    clientClass: null,
+                    clientId: requestBody.client.clientId,
+                    clientAdmin: null,
+                    caregiverId: requestBody.caregiver.caregiverId,
+                    caregiverClass: null,
+                    caregiverAdmin: null,
+                    caregiverRegion: null,
+                    visitDuration: shift?.duration || null,
+                    date: extractDate(requestBody.startingTime),
+                    time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
                 };
 
-                setInitialVisits((prev) => [...prev, newVisit]);
-                //console.log(JSON.stringify(newVisit, null, 2));
+                setInitialVisits(prevVisits => [...prevVisits, newVisit]);
+
+            
                 toast.success('Visit Schedule successfully opened!', {
                     position: "top-left",
                 });
             }
         } catch (error) {
+            console.log(error)
             toast.error(error.response?.data?.message || "An error occurred", {
                 position: "top-left",
             });
@@ -275,9 +229,11 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
                             <option value="">Select</option>
-                            <option value="DAY">DAY(8:00AM-4:00PM)</option>
-                            <option value="EVE">EVE(5:00PM-11:00pm)</option>
-                            <option value="NOC">NOC(12:00AM-7:00AM)</option>
+                            {shiftTemplates?.map((item,index) => (
+                                <option key={index} value={item.code}>
+                                    {item.code} ({item.start}-{item.end})
+                                    </option>
+                            ))}
                         </select>
                     </label>
 
@@ -355,12 +311,13 @@ export const  VisitsModification = ({
     allCaregivers = [],
     allClients = [],
     visitTypes = [],
-    type
+    type,
+    shiftTemplates
 }) => {
     const [formData, setFormData] = useState({
         reason: '',
         date: null,
-        shift: '',
+        shift: {},
         startTime: '',
         endTime: '',
         client: '',
@@ -409,6 +366,7 @@ export const  VisitsModification = ({
             visitDuration: data?.visitDuration || '',
             travelDuration: data?.travelTimeInMinutes || '',
             type: data.visitType || '',
+            visitShiftTypeId:data?.shiftType?.visitShiftTypeId
         });
         console.log(data?.client);
     }, [data]);
@@ -417,15 +375,6 @@ export const  VisitsModification = ({
     const initialDataRef = useRef({});
     const [loading, setLoading] = useState(false);
 
-    const shiftColor = (shift) => {
-        return shift === 'DAY'
-            ? 'Blue'
-            : shift === 'EVE'
-            ? 'Green'
-            : shift === 'NOC'
-            ? 'Purple'
-            : 'Gray';
-    };
     useEffect(() => {
         const duration = calculateVisitDuration(formData.startTime, formData.endTime);
         setFormData((prev) => ({ ...prev, visitDuration: duration }));
@@ -434,29 +383,23 @@ export const  VisitsModification = ({
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        if (name === 'shift') {
-            let start = '';
-            let end = '';
-            switch (value) {
-                case 'DAY':
-                    start = '08:00';
-                    end = '16:00';
-                    break;
-                case 'EVE':
-                    start = '17:00';
-                    end = '23:00';
-                    break;
-                case 'NOC':
-                    start = '00:00';
-                    end = '07:00';
-                    break;
-                default:
-                    start = '';
-                    end = '';
-            }
-            setFormData((prev) => ({ ...prev, shift: value, startTime: start, endTime: end }));
+
+        if (name === "shift") {
+        const selectedShift = shiftTemplates?.find(template => template.code === value);
+        let start = "";
+        let end = "";
+        let visitShiftTypeId = "";
+
+
+        if (selectedShift) {
+            start = selectedShift.start;
+            end = selectedShift.end;
+            visitShiftTypeId = selectedShift.visitShiftTypeId
+        }
+
+            setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end,visitShiftTypeId: visitShiftTypeId }));
         } else {
-            setFormData((prev) => ({ ...prev, [name]: value }));
+            setFormData(prev => ({ ...prev, [name]: value }));
         }
     };
 
@@ -520,14 +463,30 @@ export const  VisitsModification = ({
 
         if (formData.shift) {
             body.visitShiftType = {
-                code: formData.shift,
-                color: shiftColor(formData.shift),
-                gap: '1 hr'
+                visitShiftTypeId:formData?.visitShiftTypeId,
+                shiftCode:formData?.shift
             };
         }
 
         return body;
     };
+
+    function formatDateTime(isoString) {
+        const date = new Date(isoString);
+        const pad = (n) => n.toString().padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function extractDate(isoString) {
+        return isoString.split("T")[0];
+    }
+    function extractTimeRange(startIso, endIso) {
+        const start = new Date(startIso);
+        const end = new Date(endIso);
+        const options = { hour: 'numeric', minute: '2-digit', hour12: true };
+        return `${start.toLocaleTimeString('en-US', options)} – ${end.toLocaleTimeString('en-US', options)}`;
+    }    
+
 
     const handleSave = async () => {
         const visitId = data?.visitCode || data?.id;
@@ -535,6 +494,8 @@ export const  VisitsModification = ({
 
         const requestBody = buildRequestBody();
         setLoading(true);
+            console.log('requestBody');
+            console.log(JSON.stringify(requestBody, null, 2));
 
         try {
             const response = await axios.patch(
@@ -546,10 +507,68 @@ export const  VisitsModification = ({
                     },
                 }
             );
+            if(response){
+                const responseData = response.data;
+                const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
+                const client = allClients.find(s => s.clientId === formData.client);
+                const caregiver = allCaregivers.find(s => s.caregiverId === formData.caregiver);
 
-            toast.success("Visit updated successfully", { position: "top-left" });
-            setShowVisitsModification(false);
+                const modifiedVisit = {
+                    createdDate: formatDateTime(new Date()),
+                    visitCode: responseData.visitId, 
+                    startingTime: formatDateTime(requestBody.startingTime),
+                    endingTime: formatDateTime(requestBody.endingTime),
+                    type: requestBody.visitStatus,
+                    visitType: requestBody.visitType,
+                    wasLate: requestBody.wasLate,
+                    isNoShow: requestBody.isNoShow,
+                    totalMillage: requestBody.mileage,
+                    usedMileage: null,
+                    extraExpensesUSD: requestBody.extraExpensesUSD,
+                    isBilled: requestBody.isBilled,
+                    isPaid: requestBody.isPaid,
+                    ratePerHour: requestBody.ratePerHour,
+                    travelTimeInMinutes: requestBody.travelTimeInMinutes,
+                    carePlan: requestBody.carePlan,
+                    reasonForModification: requestBody.reasonForModification,
+                    service: requestBody.service,
+                    careType: responseData.careType,
+                    client:client.name,
+                    caregiver: caregiver.name,
+                    shiftType:{
+                        visitShiftTypeId: shift?.visitShiftTypeId,
+                        gap: shift?.gap,
+                        color: shift?.color,
+                        code:  shift?.code,
+                        label:  shift?.label,
+                        duration:  shift?.duration,
+                        start: formatDateTime(requestBody.startingTime),
+                        end: formatDateTime(requestBody.endingTime),
+                    },
+                    id: Math.floor(Math.random() * 1000000) + 1000000,
+                    clientRegion: null,
+                    clientClass: null,
+                    clientId: requestBody.client.clientId,
+                    clientAdmin: null,
+                    caregiverId: requestBody.caregiver.caregiverId,
+                    caregiverClass: null,
+                    caregiverAdmin: null,
+                    caregiverRegion: null,
+                    visitDuration: shift?.duration || null,
+                    date: extractDate(requestBody.startingTime),
+                    time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
+                };
+                setInitialVisits(prevVisits =>
+                    prevVisits.map(visit =>
+                        visit.visitCode === modifiedVisit.visitCode ? modifiedVisit : visit
+                    )
+                );
+                toast.success("Visit updated successfully", { position: "top-left" });
+                setShowVisitsModification(false);
+            }
+
         } catch (error) {
+            console.log(error);
             toast.error(
                 error.response?.data?.message || "An error occurred",
                 { position: "top-left" }
@@ -604,9 +623,11 @@ export const  VisitsModification = ({
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
                             <option value="">Select</option>
-                            <option value="DAY">DAY(8:00AM-4:00PM)</option>
-                            <option value="EVE">EVE(5:00PM-11:00pm)</option>
-                            <option value="NOC">NOC(12:00AM-7:00AM)</option>
+                            {shiftTemplates?.map((item,index) => (
+                                <option key={index} value={item.code}>
+                                    {item.code} ({item.start}-{item.end})
+                                    </option>
+                            ))}
                         </select>
                     </label>
                     <div className="flex gap-2">

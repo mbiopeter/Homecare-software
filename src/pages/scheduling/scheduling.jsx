@@ -73,7 +73,7 @@ const allFilters = [
 
 
 const SchedulingCalender = ({type, data, name}) => {
-  const {loading, allCaregivers, allClients, initialVisits, setInitialVisits} = useContext(ItemsContext);
+  const {loading, allCaregivers, allClients, initialVisits, setInitialVisits, shiftTemplates} = useContext(ItemsContext);
 
 
   const[reload,setReload] = useState(false);
@@ -108,10 +108,10 @@ const SchedulingCalender = ({type, data, name}) => {
     if(!loading && !data){
       setVisits(initialVisits);
     }
-  },[loading]);  
+  },[loading, initialVisits]);  
 
 
-  const caregivers = [...new Set(
+/*   const caregivers = [...new Set(
     (visits || [])
       .map(v => v.caregiver)
       .filter(c => c && c !== 'UNASSIGNED')
@@ -121,7 +121,24 @@ const SchedulingCalender = ({type, data, name}) => {
     (visits || [])
       .map(v => v.client)
       .filter(Boolean)
-  )];
+  )]; */
+
+const caregivers = [
+  ...new Map(
+    (visits || [])
+      .filter(v => v.caregiver && v.caregiver !== 'UNASSIGNED')
+      .map(v => [v.caregiverId, { name: v.caregiver, id: v.caregiverId }])
+  ).values()
+];
+
+// Clients
+const clients = [
+  ...new Map(
+    (visits || [])
+      .filter(v => v.client)
+      .map(v => [v.clientId, { name: v.client, id: v.clientId }])
+  ).values()
+];
   const [calenderType, setCalenderType] = useState(
     localStorage.getItem('calenderType') || 'Caregivers'
   );
@@ -153,8 +170,8 @@ const SchedulingCalender = ({type, data, name}) => {
   const renderPopups = () => {
     return(
       <>
-        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} allCaregivers={allCaregivers} allClients={allClients}  setInitialVisits={setInitialVisits}/>
-        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients} setInitialVisits={setInitialVisits}/>
+        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} allCaregivers={allCaregivers} allClients={allClients}  setInitialVisits={setInitialVisits} shiftTemplates={shiftTemplates}/>
+        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients} setInitialVisits={setInitialVisits} shiftTemplates={shiftTemplates}/>
       </>
     );
   }
@@ -266,7 +283,10 @@ const SchedulingCalender = ({type, data, name}) => {
     setIncludeRemoved(false);
   };  
 
-  const shifts = [{name:'DAY',color:'#f73816'},{ name:'EVE',color:'#161a91'}, {name:'NOC',color:'#32CD32'}]; 
+  const shifts = shiftTemplates?.map(({ code, color }) => ({
+    name: code,
+    color: color
+  }));
 
   return (
     loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>:
@@ -533,7 +553,7 @@ const SchedulingCalender = ({type, data, name}) => {
                             {/* Left: entity name (only once) or placeholder */}
                             {shiftIndex === 1 ? (
                               <div className="font-bold text-gray-700 text-[14px] flex items-center pl-2" >
-                                {entity}
+                                {entity.name}
                               </div>
                             ) : (
                               <div className="pl-2 w-[100px]" ></div>
@@ -559,8 +579,10 @@ const SchedulingCalender = ({type, data, name}) => {
                               backgroundColor:colors.tableBg
                               }}>
                               <DateCell
-                                caregiver={calenderType === 'Caregivers' ? entity : undefined}
-                                client={calenderType === 'Clients' ? entity : undefined}
+                                caregiver={calenderType === 'Caregivers' ? entity.name : undefined}
+                                client={calenderType === 'Clients' ? entity.name : undefined}
+                                caregiverId={calenderType === 'Caregivers' ? entity.id : undefined}
+                                clientId={calenderType === 'Clients' ? entity.id : undefined}
                                 dateStr={dateStr}
                                 shift={shift.name}
                                 visits={visits}
@@ -572,6 +594,7 @@ const SchedulingCalender = ({type, data, name}) => {
                                 colors={colors}
                                 defaultColors={defaultColors}
                                 defaultSettings={defaultSettings}
+                                setInitialVisits={setInitialVisits}
                               />
                             </td>
                           );

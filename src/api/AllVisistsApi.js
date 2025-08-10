@@ -14,11 +14,12 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
 
-        console.log(JSON.stringify(rawData, null, 2))
+        //console.log('peter');
+        //console.log(JSON.stringify(rawData, null, 2))
         return rawData;
 
 
     } catch (error) {
-        console.error('Failed to fetch Visits:', error);
+        console.error('Failed to fetch Visits:', error?.response?.data?.message);
     }
 };

@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import SchedulingCalender from '../../scheduling/scheduling';
 import { useLocation } from 'react-router-dom';
+import { ItemsContext } from '../../../api/FetchContextApi';
 
 const clientVisits = [
   {
@@ -210,6 +211,10 @@ const caregiverVisits = [
 
 
 const ClientCalender = () => {
+  const {loading, allCaregivers, allClients, initialVisits, setInitialVisits, shiftTemplates} = useContext(ItemsContext);
+
+  
+
   const location = useLocation();
   const pathSegments = location.pathname.split('/');
   const secondSegment = pathSegments[1]; 
