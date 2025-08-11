@@ -1,45 +1,65 @@
-import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientsApi } from './AllClientsApi';
-import { AllVisitsApi } from './AllVisistsApi';
+import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
 
 export const ItemsContext = createContext();
 
 export const FetchItemsProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
+    const [refresh, setRefresh] = useState(0);
 
     const [allCaregivers, setAllCaregivers] = useState([]);
     const [allClients, setAllClients] = useState([]);
     const [initialVisits, setInitialVisits] = useState([]);
     const [shiftTemplates, setShiftTemplates] = useState([]);
+    const [visitTypes, setVisitTypes] = useState([]);
 
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const [caregivers, clients, visits, shifts] = await Promise.all([
-                    AllCaregiversApi(),
-                    AllClientsApi(),
-                    AllVisitsApi(),
-                    ShiftTyppesApi()
-                ]);
-
-                setAllCaregivers(caregivers);
-                setAllClients(clients);
-                setInitialVisits(visits);
-                setShiftTemplates(shifts);
-            } catch (error) {
-                console.error('Failed to fetch data:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData()
+    const fetchData = useCallback(async () => {
+        setLoading(true);
+        try {
+            const [caregivers, clients, visits, shifts, visitType] = await Promise.all([
+                AllCaregiversApi(),
+                AllClientsApi(),
+                AllVisitsApi(),
+                ShiftTyppesApi(),
+                AllVisitTypesApi(),
+            ]);
+            setAllCaregivers(caregivers);
+            setAllClients(clients);
+            setInitialVisits(visits);
+            setShiftTemplates(shifts);
+            setVisitTypes(visitType);
+        } catch (error) {
+            console.error('Failed to fetch data:', error);
+        } finally {
+            setLoading(false);
+        }
     }, []);
 
+    useEffect(() => {
+        fetchData();
+    }, [refresh, fetchData]);
+
+    useEffect(() => {
+        const saved = localStorage.getItem('calendar_settings');
+        const parsed = saved ? JSON.parse(saved) : { autoRefreshInterval: 5 };
+
+        const intervalMinutes = parsed.autoRefreshInterval || 5;
+        const intervalMs = intervalMinutes * 60 * 1000;
+
+        const interval = setInterval(() => {
+            setRefresh(prev => prev + 1);
+        }, intervalMs);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const manualRefresh = () => {
+        setRefresh(prev => prev + 1);
+    };
 
     return (
         <ItemsContext.Provider value={{
@@ -47,7 +67,9 @@ export const FetchItemsProvider = ({ children }) => {
             allCaregivers, setAllCaregivers,
             allClients, setAllClients,
             initialVisits, setInitialVisits,
-            shiftTemplates, setShiftTemplates
+            shiftTemplates, setShiftTemplates,
+            visitTypes, setVisitTypes,
+            manualRefresh
         }}>
             {children}
         </ItemsContext.Provider>

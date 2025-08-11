@@ -19,11 +19,8 @@ import Settings from './Settings';
 import { ToastContainer,toast } from 'react-toastify';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { color } from 'framer-motion';
-import { AllCaregiversApi } from '../../api/AllCaregiversApi';
-import { AllClientsApi } from '../../api/AllClientsApi';
 import CircularProgress from '@mui/material/CircularProgress';
-import { AllVisitsApi } from '../../api/AllVisistsApi';
-import { FetchItemsProvider, ItemsContext } from '../../api/FetchContextApi';
+import { ItemsContext } from '../../api/FetchContextApi';
 
 
 const btnData = [
@@ -111,34 +108,22 @@ const SchedulingCalender = ({type, data, name}) => {
   },[loading, initialVisits]);  
 
 
-/*   const caregivers = [...new Set(
-    (visits || [])
-      .map(v => v.caregiver)
-      .filter(c => c && c !== 'UNASSIGNED')
-  )];
-  
-  const clients = [...new Set(
-    (visits || [])
-      .map(v => v.client)
-      .filter(Boolean)
-  )]; */
+  const caregivers = [
+    ...new Map(
+      (visits || [])
+        .filter(v => v.caregiver && v.caregiver !== 'UNASSIGNED')
+        .map(v => [v.caregiverId, { name: v.caregiver, id: v.caregiverId }])
+    ).values()
+  ];
 
-const caregivers = [
-  ...new Map(
-    (visits || [])
-      .filter(v => v.caregiver && v.caregiver !== 'UNASSIGNED')
-      .map(v => [v.caregiverId, { name: v.caregiver, id: v.caregiverId }])
-  ).values()
-];
-
-// Clients
-const clients = [
-  ...new Map(
-    (visits || [])
-      .filter(v => v.client)
-      .map(v => [v.clientId, { name: v.client, id: v.clientId }])
-  ).values()
-];
+  // Clients
+  const clients = [
+    ...new Map(
+      (visits || [])
+        .filter(v => v.client)
+        .map(v => [v.clientId, { name: v.client, id: v.clientId }])
+    ).values()
+  ];
   const [calenderType, setCalenderType] = useState(
     localStorage.getItem('calenderType') || 'Caregivers'
   );
@@ -170,7 +155,7 @@ const clients = [
   const renderPopups = () => {
     return(
       <>
-        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} allCaregivers={allCaregivers} allClients={allClients}  setInitialVisits={setInitialVisits} shiftTemplates={shiftTemplates}/>
+        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type}/>
         <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients} setInitialVisits={setInitialVisits} shiftTemplates={shiftTemplates}/>
       </>
     );
@@ -289,7 +274,6 @@ const clients = [
   }));
 
   return (
-    loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }} size={40} /></div>:
       <DndProvider backend={HTML5Backend}>
         <ToastContainer />
         <div className={`px-4 py-2}`}>

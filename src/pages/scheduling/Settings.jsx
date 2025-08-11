@@ -11,7 +11,6 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import DragHandleIcon from '@mui/icons-material/DragHandle';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined';
-import { toast } from 'react-toastify';
 import { ChromePicker } from 'react-color';
 import CloudSyncIcon from '@mui/icons-material/CloudSync';
 import Switch from '@mui/material/Switch';
@@ -50,10 +49,13 @@ import Button from "@mui/material/Button";
 import { ItemsContext } from '../../api/FetchContextApi';
 import axios from 'axios';
 
+import { ToastContainer, toast } from 'react-toastify';
+
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
     const[activeTab, setActiveTab] = useState('Calendar & Defaults');
+    const {manualRefresh} = useContext(ItemsContext);
 
     const navItems = [
         { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
@@ -102,7 +104,7 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
                         <span className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} group-hover:text-blue-500 text-[10px]`}>{item.view || item.label}</span>
                     </div>
                 ))}
-                <div className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
+                <div onClick={manualRefresh} className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
                     <RefreshIcon className='p-[2px]'/> 
                     <span className={`text-gray-600 text-[10px]`}>Refresh</span>
                 </div>
@@ -572,6 +574,16 @@ const calculateDuration = (startime, endtime, format = true) => {
 
 const Templates = () => {
     const {shiftTemplates, setShiftTemplates} = useContext(ItemsContext);
+    const [openDelete, setOpenDelete] = useState(false);
+    const [idx, setIndex] = useState();
+    const [shiftId, setShiftId] = useState();
+
+    const handleDeleteClick = (idx,shiftId ) => {
+        setIndex(idx);
+        setShiftId(shiftId);
+        setOpenDelete(true);
+    }
+
 
     const COLORS = ['Blue', 'Green', 'Red', 'Orange', 'Purple'];
 
@@ -602,7 +614,8 @@ const Templates = () => {
             if(response){
                 const updated = [...shiftTemplates];
                 updated.splice(index, 1);
-                setShiftTemplates(updated);             
+                setShiftTemplates(updated); 
+                setOpenDelete(false);            
             }
         } catch (error) {
             console.error('Failed to Delete Shifts:', error);
@@ -620,10 +633,15 @@ const Templates = () => {
 
             if(response){
                 setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
-                setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });                
+                setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
+                toast.success(response?.data?.message || "successfully added a a shift type", {
+                    position: "top-left",
+                });
             }
         } catch (error) {
-            console.error('Failed to add Shifts:', error);
+            toast.error(error.response?.data?.message || "An error occurred", {
+                position: "top-left",
+            });
         }finally{
             setLoading(false)
         }
@@ -669,7 +687,7 @@ const Templates = () => {
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
                                         <DeleteIcon
                                             fontSize="small"
-                                            onClick={() => handleRemove(index, template.visitShiftTypeId)}
+                                            onClick={() => handleDeleteClick(index, template.visitShiftTypeId)}
                                             className="text-red-600 cursor-pointer hover:text-red-800"/>
                                     </td>
                                 </tr>
@@ -685,52 +703,97 @@ const Templates = () => {
                     </label>
 
                     <div className="grid grid-cols-2 gap-2 items-center">
-                        <input
-                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
-                            placeholder="Code"
-                            value={newTemplate.code}
-                            onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
-                        <input
-                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
-                            placeholder="Label"
-                            value={newTemplate.label}
-                            onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
-                        <input
-                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
-                            type="time"
-                            placeholder="Start Time"
-                            value={newTemplate.start}
-                            onChange={(e) => setNewTemplate({ ...newTemplate, start: e.target.value })}/>
-                        <input
-                            className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
-                            type="time"
-                            placeholder="End Time"
-                            value={newTemplate.end}
-                            onChange={(e) => setNewTemplate({ ...newTemplate, end: e.target.value })}/>
-                        <input
-                            className="border border-gray-300 cursor-not-allowed outline-none p-2 text-gray-700 rounded  text-sm"
-                            type="text"
-                            readOnly
-                            placeholder="Duration"
-                            value={newTemplate.duration}
-                            onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
-                        <div>    
-                            <select
-                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded w-[79%] text-sm"
-                                value={newTemplate.color}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
-                                {COLORS.map(color => (
-                                    <option key={color} value={color}>{color}</option>
-                                ))}
-                            </select>
-                            <AddBoxIcon
-                                fontSize='large'
-                                onClick={handleAddTemplate}
-                                className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                        <div>
+                            <span className='text-[12px] font-[600]'>Code</span>
+                            <input
+                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                placeholder="Code(Eg DAY)"
+                                value={newTemplate.code}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
+                        </div>
+                        <div>
+                            <span className='text-[12px] font-[600]'>Label</span>
+                            <input
+                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                placeholder="Label(Eg Day Shift)"
+                                value={newTemplate.label}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
+                        </div>
+                        <div className='flex flex-col'>
+                            <span className='text-[12px] font-[600]'>Start time</span>
+                            <input
+                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                type="time"
+                                placeholder="Start Time(Eg 8:00)"
+                                value={newTemplate.start}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, start: e.target.value })}/>
+                        </div>
+                        <div className='flex flex-col'>
+                            <span className='text-[12px] font-[600]'>End Time</span>
+                            <input
+                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                type="time"
+                                placeholder="End Time(Eg 16:00)"
+                                value={newTemplate.end}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, end: e.target.value })}/>
+                        </div>
+                        <div>
+                            <span className='text-[12px] font-[600]'>Duration</span>
+                            <input
+                                className="border border-gray-300 cursor-not-allowed outline-none p-2 text-gray-700 rounded  text-sm"
+                                type="text"
+                                readOnly
+                                placeholder="Duration"
+                                value={newTemplate.duration}
+                                onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
+                        </div>
+                        <div>
+                            <span className='text-[12px] font-[600]'>Label</span>
+                            <div>    
+                                <select
+                                    className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded w-[79%] text-sm"
+                                    value={newTemplate.color}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
+                                    {COLORS.map(color => (
+                                        <option key={color} value={color}>{color}</option>
+                                    ))}
+                                </select>
+                                <AddBoxIcon
+                                    fontSize='large'
+                                    onClick={handleAddTemplate}
+                                    className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {/**delete confirmation */}
+            {openDelete && (
+                <div  className="absolute  top-0 left-0 w-full h-full bg-[#00000091] flex items-center justify-center">
+                    <div className="bg-white z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
+                        <button onClick={() => setOpenDelete(false)} className="absolute top-3 cursor-pointer right-3 text-gray-400 hover:text-gray-600">
+                            ✕
+                        </button>
+                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <DeleteIcon style={{color:'red'}} />
+                        </div>
+                        <h2 className="text-lg font-semibold mb-2">Delete</h2>
+
+                        <p className="text-gray-500 mb-6">
+                            Deleting this will also delete all the scheduled visit on this shift. Are you sure?
+                        </p>
+                        <div className="flex justify-center gap-4">
+                            <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100">
+                                Cancel
+                            </button>
+                            <button onClick={() => handleRemove(idx, shiftId)} className="px-6 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
@@ -1371,27 +1434,84 @@ const Permissions = ({ reload, setReload }) => {
 
 const VisitTypes = ({ reload, setReload }) => {
     const [visitTypeInput, setVisitTypeInput] = useState('');
-    const [visitTypes, setVisitTypes] = useState(['Home Visit', 'Phone Consultation', 'In-Clinic']);
+    const [loading, setLoading] = useState(false);
+    const {visitTypes, setVisitTypes} = useContext(ItemsContext);
+    const [deleteConfirmId, setDeleteConfirmId] = useState(false);
+    const [deleting, setDeleting] = useState(false)
 
-    const handleAddVisitType = () => {
+    const handleAddVisitType = async () => {
+        setLoading(true);
         const trimmed = visitTypeInput.trim();
-        if (trimmed && !visitTypes.includes(trimmed)) {
-            setVisitTypes(prev => [...prev, trimmed]);
-            setVisitTypeInput('');
-            setReload(!reload);
+        const reqBody = {
+            label:trimmed,
+            description:'none'
         }
+        console.log('requestBody',reqBody )
+        try {
+            const response = await axios.post('https://api.clockincare.com/VisitType',reqBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            
+            if(response){
+                const resData = response.data;
+                const itemObject ={
+                    visitTypeId:resData.visitTypeId,
+                    label:trimmed,
+                    description:'none'
+                }
+                setVisitTypes(prev => [...prev, itemObject]);
+                setVisitTypeInput('');
+                setReload(!reload);    
+                toast.success(response?.data?.message || "successfully added a visit type", {
+                    position: "top-left",
+                });
+            }
+        } catch (error) {
+            console.log(error);
+            toast.error(error.response?.data?.message || "An error occurred", {
+                position: "top-left",
+            });
+        }finally{
+            setLoading(false)
+        }
+
     };
 
-    const handleDeleteVisitType = (type) => {
-        setVisitTypes(prev => prev.filter(v => v !== type));
-        setReload(!reload);
+
+    const handleDeleteVisitType = async(typeId) => {
+        setDeleting(true);
+        try {
+            const response = await axios.delete(`https://api.clockincare.com/VisitType/${typeId}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            if(response){
+                setVisitTypes(prev =>
+                    prev.filter(v => v.visitTypeId !== typeId)
+                );
+                setReload(!reload);    
+                toast.success(response?.data?.message || "successfully delete a visit type", {
+                    position: "top-left",
+                });
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "An error occurred", {
+                position: "top-left",
+            });
+        }finally{
+            setDeleting(false);
+        }
     };
 
     return (
         <div className="w-full bg-white text-gray-700 min-h-screen">
             <div className="sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2">
                 <h6 className="text-[17px] font-semibold text-white">Visit Types</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
+                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>{loading ? 'Saving...' :'Save'}</button>
             </div>
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
@@ -1416,9 +1536,26 @@ const VisitTypes = ({ reload, setReload }) => {
                     <li
                     key={idx}
                     className="flex justify-between items-center p-2 bg-gray-50 rounded border border-gray-300">
-                    <span className="text-sm capitalize">{type}</span>
-                    <button onClick={() => handleDeleteVisitType(type)} className="text-red-500 hover:text-red-700">
+                    <span className="text-sm capitalize">{type.label}</span>
+                    <button onClick={() => setDeleteConfirmId(type.visitTypeId)} className="text-red-500 relative hover:text-red-700">
                         <DeleteOutlineIcon fontSize="small" />
+                        {deleteConfirmId === type.visitTypeId && (
+                            <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
+                            <p className="text-sm mb-2 text-gray-700">Want to delete this visit type?</p>
+                            <div className="flex justify-between">
+                                <button
+                                onClick={() => handleDeleteVisitType(type.visitTypeId)}
+                                className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
+                                    {deleting ? 'Deleting...': 'Confirm'}
+                                </button>
+                                <button
+                                    onClick={() => setDeleteConfirmId(null)}
+                                    className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300">
+                                    Cancel
+                                </button>
+                            </div>
+                            </div>
+                        )}
                     </button>
                     </li>
                 ))}

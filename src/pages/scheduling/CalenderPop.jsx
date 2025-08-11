@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
 import dayjs from 'dayjs';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
+import { ItemsContext } from '../../api/FetchContextApi';
+import { RepeatOneSharp } from '@mui/icons-material';
 
 
-export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, allClients, setInitialVisits,shiftTemplates }) => {
+export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
+    const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const today = new Date().toISOString().split('T')[0];
     const [formData, setFormData] = useState({
         reason: '',
@@ -17,7 +20,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
         client: '',
         caregiver: '',
         service: '',
-        visitShiftTypeId:''
+        visitShiftTypeId:'',
+        visitTypeId:'',
     });
 
     const requestBody = {
@@ -44,8 +48,10 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                 })()
                 : `${formData.date}T${formData.endTime}:00`
             : null,
-        visitStatus: "SCHEDULED",
-        visitType: "REGULAR",
+        visitStatus: formData.caregiver === '' ? "UNASSIGNED" :"SCHEDULED",
+        visitType: {
+            visitTypeId:formData.visitTypeId
+        },
         visitNotes: null,
         wasLate: false,
         isNoShow: false,
@@ -180,8 +186,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                 });
             }
         } catch (error) {
-            console.log(error)
-            toast.error(error.response?.data?.message || "An error occurred", {
+            toast.error("Unable to open a visit", {
                 position: "top-left",
             });
         } finally {
@@ -258,7 +263,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                         </label>
                     </div>
 
-                    <label>
+                    {type !== 'clients' &&<label>
                         <div className="mb-1 font-semibold">Client</div>
                         <select
                             name="client"
@@ -267,18 +272,19 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
                             {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
                         </select>
-                    </label>
+                    </label>}
 
-                    <label>
+                    {type !== 'caregivers' &&<label>
                         <div className="mb-1 font-semibold">Caregiver</div>
                         <select
                             name="caregiver"
                             value={formData.caregiver}
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                            <option value="">Select a service</option>
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
-                    </label>
+                    </label>}
 
                     <label>
                         <div className="mb-1 font-semibold">Service</div>
@@ -296,6 +302,18 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
                             <option value="mobility_assistance">2-4 HR: Mobility & Transfer Assistance – $21.00/hr</option>
                         </select>
                     </label>
+                    <label>
+                        <div className="mb-1 font-semibold">Visit Type</div>
+                        <select
+                            name="visitTypeId"
+                            value={formData.visitTypeId}
+                            onChange={handleChange}
+                            className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                            {(visitTypes || []).map((item, index) => (
+                                <option key={index} value={item.visitTypeId}>{item.label}</option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
             </div>
         </div>
@@ -305,15 +323,11 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, allCaregivers, a
 
 export const  VisitsModification = ({
     data,
-    setInitialVisits,
     showVisitsModification,
     setShowVisitsModification,
-    allCaregivers = [],
-    allClients = [],
-    visitTypes = [],
     type,
-    shiftTemplates
 }) => {
+    const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const [formData, setFormData] = useState({
         reason: '',
         date: null,
@@ -327,7 +341,9 @@ export const  VisitsModification = ({
         visitDuration: '',
         travelDuration: '',
         type: '',
-    });
+        visitTypeId:'',
+        visitShiftId:''
+    }); 
     const calculateVisitDuration = (start, end) => {
         if (!start || !end) return '';
         const [sh, sm] = start.split(':').map(Number);
@@ -365,10 +381,11 @@ export const  VisitsModification = ({
             millage: data?.totalMillage?.toString() || '',
             visitDuration: data?.visitDuration || '',
             travelDuration: data?.travelTimeInMinutes || '',
-            type: data.visitType || '',
-            visitShiftTypeId:data?.shiftType?.visitShiftTypeId
+            visitTypeId: data.visitType?.visitTypeId || '',
+            type:data?.type,
+            visitTypeId:data?.visitType?.visitTypeId,
+            visitShiftId:data?.shiftType?.visitShiftTypeId,
         });
-        console.log(data?.client);
     }, [data]);
 
 
@@ -463,8 +480,13 @@ export const  VisitsModification = ({
 
         if (formData.shift) {
             body.visitShiftType = {
-                visitShiftTypeId:formData?.visitShiftTypeId,
+                visitShiftTypeId:formData?.visitShiftId,
                 shiftCode:formData?.shift
+            };
+        }
+        if (formData.visitTypeId) {
+            body.visitType = {
+                visitTypeId:formData?.visitTypeId,
             };
         }
 
@@ -508,6 +530,8 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
+                console.log('response');
+                console.log(JSON.stringify(RepeatOneSharp, null, 2));
                 const responseData = response.data;
                 const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
                 const client = allClients.find(s => s.clientId === formData.client);
@@ -545,6 +569,10 @@ export const  VisitsModification = ({
                         start: formatDateTime(requestBody.startingTime),
                         end: formatDateTime(requestBody.endingTime),
                     },
+/*                     visitType: {
+                        visitTypeId: "e1c936d8-7759-41dc-9189-ef81a5afbb6c",
+                        label: Peter Care,
+                    } */
                     id: Math.floor(Math.random() * 1000000) + 1000000,
                     clientRegion: null,
                     clientClass: null,
@@ -569,17 +597,11 @@ export const  VisitsModification = ({
 
         } catch (error) {
             console.log(error);
-            toast.error(
-                error.response?.data?.message || "An error occurred",
-                { position: "top-left" }
-            );
+            toast.error("An error occurred",{ position: "top-left" });
         } finally {
             setLoading(false);
         }
     };
-
-    
-    visitTypes = ['REGULAR'];
 
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showVisitsModification ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -651,7 +673,7 @@ export const  VisitsModification = ({
                         </label>
                     </div>
 
-                    {type === undefined && <label>
+                    {type !== 'caregivers' && <label>
                         <div className="mb-1 font-semibold">Caregiver</div>
                         <select
                             name="caregiver"
@@ -664,7 +686,7 @@ export const  VisitsModification = ({
                         </select>
                     </label>}
 
-                    {type === undefined && <label>
+                    {type !== 'clients' && <label>
                         <div className="mb-1 font-semibold">Client</div>
                         <select
                             name="client"
@@ -678,13 +700,14 @@ export const  VisitsModification = ({
                     </label>}
 
                     <label>
-                        <div className="mb-1 font-semibold">Care Type</div>
+                        <div className="mb-1 font-semibold">Visit Status</div>
                         <input
                             type="text"
+                            readOnly
                             name="careType"
-                            value={formData.careType}
+                            value={formData.type}
                             onChange={handleChange}
-                            className="w-full border outline-none border-gray-300 rounded px-2 py-1" />
+                            className="w-full border cursor-not-allowed outline-none border-gray-300 rounded px-2 py-1" />
                     </label>
 
                     <label>
@@ -722,11 +745,11 @@ export const  VisitsModification = ({
                         <div className="mb-1 font-semibold">Visit Type</div>
                         <select
                             name="type"
-                            value={formData.type}
+                            value={formData.visitTypeId}
                             onChange={handleChange}
                             className="w-full border outline-none border-gray-300 rounded px-2 py-1">
-                            {visitTypes.map((item, index) => (
-                                <option value={item} key={index}>{item}</option>
+                            {(visitTypes || []).map((item, index) => (
+                                <option value={item.visitTypeId} key={index}>{item.label}</option>
                             ))}
                         </select>
                     </label>

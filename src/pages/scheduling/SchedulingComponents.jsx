@@ -21,7 +21,7 @@ const ITEM_TYPE = 'VISIT';
 export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
 
   const statusConfig = {
-    Unassigned: {
+    UNASSIGNED: {
       className: 'border border-red-400',
       style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
     },

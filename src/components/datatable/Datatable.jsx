@@ -6,10 +6,6 @@ import EmailIcon from '@mui/icons-material/Email';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 
 
-const handleDeleteUser = (row, datatype) => {
-    console.log(JSON.stringify(row, null, 2));
-}
-
 const ActionLayout = ({row, datatype}) => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center" onClick={() => handleDeleteUser(row, datatype)}>
         <PersonIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
@@ -84,7 +80,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                     )}
                                     {columns.map((col) => (
                                         <td key={col.key} className={`p-2 border-r border-gray-200 text-[12px]`}>
-                                            {routeColumn === col.key ? <Link to={`${route}/${row[col.key]}`} className="text-blue-700 font-semibold">{row[col.key]}</Link>
+                                            {routeColumn === col.key ? <Link to={`${route}/${row[col.key]}/${row[idKey]}`} className="text-blue-700 font-semibold">{row[col.key]}</Link>
                                             : row[col.key]}
                                         </td>
                                     ))}

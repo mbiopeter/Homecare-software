@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 const ClientCaregiverDetailsUpBar = () => {
-    const { category, clientName } = useParams();
+    const { category, clientName,clientId } = useParams();
     const decodedName = decodeURIComponent(clientName);
 
     const [clientDetails, setClientDetails] = useState({
@@ -21,42 +21,42 @@ const ClientCaregiverDetailsUpBar = () => {
 
     // Client-specific navlinks
     const clientNavLinks = [
-        { name: 'PROFILE', link: `/${category}/profile/${clientName}` },
-        { name: 'CALENDER', link: `/${category}/calendar/${clientName}` },
-        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}` },
-        { name: 'POC', link: `/${category}/care-notes/${clientName}` },
-        { name: 'ALERTS', link: `/${category}/alerts/${clientName}` },
-        { name: 'NOTES', link: `/${category}/notesLog/${clientName}` },
-        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}` },
-        { name: 'BILLING', link: `/${category}/billing/${clientName}` },
-        { name: 'WALLET', link: `/${category}/wallet/${clientName}` },
-        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}` },
-        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}` },
-        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}` },
-        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}` },
-        { name: 'ADL', link: `/${category}/adl/${clientName}` },
-        { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}` },
-        { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}` },
-        { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}` },
+        { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}` },
+        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}` },
+        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}` },
+        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}` },
+        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}` },
+        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}` },
+        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}` },
+        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}` },
+        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}` },
+        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}` },
+        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}` },
+        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}` },
+        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}` },
+        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}` },
+        { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}/${clientId}` },
+        { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}/${clientId}` },
+        { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}/${clientId}` },
     ];
 
     // Caregiver-specific navlinks
     const caregiverNavLinks = [
-        { name: 'PROFILE', link: `/caregiver/profile/${clientName}` },
-        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}` },
-        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}` },
-        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}` },
-        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}` },
-        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}` },
-        { name: 'FORMS', link: `/caregiver/form/${clientName}` },
+        { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}` },
+        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}` },
+        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}` },
+        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}` },
+        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}` },
+        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}` },
+        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}` },
         {
             name: 'REPORTS',
-            link: `/${category}/reports/monthly/${clientName}`,
+            link: `/${category}/reports/monthly/${clientName}/${clientId}`,
             dropdown: [
-                { name: 'MONTHLY', link: `/${category}/reports/monthly/${clientName}` },
-                { name: 'PAYROLL', link: `/${category}/reports/payroll/${clientName}` },
-                { name: 'MISSED VISITS', link: `/${category}/reports/missed/${clientName}` },
-                { name: 'PATIENT SATISFACTION', link: `/${category}/reports/patient/${clientName}` }
+                { name: 'MONTHLY', link: `/${category}/reports/monthly/${clientName}/${clientId}` },
+                { name: 'PAYROLL', link: `/${category}/reports/payroll/${clientName}/${clientId}` },
+                { name: 'MISSED VISITS', link: `/${category}/reports/missed/${clientName}/${clientId}` },
+                { name: 'PATIENT SATISFACTION', link: `/${category}/reports/patient/${clientName}/${clientId}` }
             ]
         }
     ];
