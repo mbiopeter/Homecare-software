@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import EditIcon from '@mui/icons-material/Edit';
 import ErrorIcon from '@mui/icons-material/Error';
 import CustomeTable from '../../../components/CustomeTable/CustomeTable';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
-import CaregiverForm from './careGiverSchedulePops/CareGiverFormPop';
-import ScheduleForm from './careGiverSchedulePops/ScheduleFormPop';
+import { ToastContainer, toast } from 'react-toastify';
 
 
 import PersonIcon from '@mui/icons-material/Person';
@@ -22,6 +21,8 @@ import DoneAllIcon from '@mui/icons-material/DoneAll';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 
 import CloseIcon from '@mui/icons-material/Close';
+import { ItemsContext } from '../../../api/FetchContextApi';
+import axios from 'axios';
 
 // all caregivers and the service they provide
 const caregivers = [
@@ -120,34 +121,101 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
   );
 };
 
-// Updated Modal component with a transparent, blurred background
+
 const Modal = ({ isOpen, onClose, title }) => {
+  const { visitTypes, allCaregivers, shiftTemplates,allClients , setInitialVisits} = useContext(ItemsContext);
+
+  const location = useLocation();
+  const pathSegments = location.pathname.split("/");
+  const entityNameFromUrl = decodeURIComponent(pathSegments[3]);
+  const entityIdFromUrl = decodeURIComponent(pathSegments[4]);
+
+  const allocatedHours = 1000;
+  const usedHours = 18;
+
+  const [remainingHours, setRemainingHours] = useState(allocatedHours - usedHours);
+
   const [formState, setFormState] = useState({
-    visitType: 'Hourly',
-    service: '',
-    caregiver: 'Ferrell, Will',
-    startDate: '2022-08-02',
-    endDate: '',
+    client: entityNameFromUrl,
+    visitType: "",
+    service: "",
+    caregiver: "",
+    startDate: "",
+    endDate: "",
     noEndDate: true,
-    startTime: '',
-    endTime: '',
+    startTime: "",
+    endTime: "",
     doNotBill: false,
     doNotPay: false,
-    mileage: '',
+    mileage: "",
     inheritADLs: false,
-    frequency: '',
+    frequency: "",
     selectedDays: [],
+    shift: "",
+    duration: 0,
+    visitShiftTypeId:''
   });
+
   const [caregiverForm, setCaregiverForm] = useState({
-    name:'',
-    services:[]
-  })
+    name: "",
+    services: []
+  });
+
+  const selectedCaregiverObj = caregivers?.find(c => c.caregiver === caregiverForm.name);
+  const filteredServices = selectedCaregiverObj ? selectedCaregiverObj.services : [];
+
+  // Auto-fill times & recalc duration
+  useEffect(() => {
+    const selectedShift = shiftTemplates?.find(s => s.code === formState.shift);
+    if (selectedShift) {
+      setFormState(prev => ({
+        ...prev,
+        startTime: selectedShift.start,
+        endTime: selectedShift.end,
+        visitShiftTypeId:selectedShift.visitShiftTypeId
+      }));
+      const shiftDuration = calculateShiftDuration(selectedShift.start, selectedShift.end);
+      const totalDuration = Math.round(shiftDuration * formState.selectedDays.length);
+      setFormState(prev => ({ ...prev, duration: totalDuration }));
+    }
+  }, [formState.shift, formState.selectedDays, shiftTemplates]);
+
+  // Update remaining hours
+  useEffect(() => {
+    setRemainingHours(allocatedHours - usedHours - formState.duration);
+  }, [formState.duration]);
+
+  const calculateShiftDuration = (start, end) => {
+    const [sh, sm] = start.split(":").map(Number);
+    const [eh, em] = end.split(":").map(Number);
+    let hours = (eh + em / 60) - (sh + sm / 60);
+    if (hours < 0) hours += 24; // overnight shift case
+    return hours;
+  };
+
+  const toggleDay = (day) => {
+    setFormState(prev => ({
+      ...prev,
+      selectedDays: prev.selectedDays.includes(day)
+        ? prev.selectedDays.filter(d => d !== day)
+        : [...prev.selectedDays, day]
+    }));
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormState(prev => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value
+    }));
+  };
+
   const handleCaregiverChange = (e) => {
     const selectedCaregiver = e.target.value;
-    const caregiver = caregivers.find(c => c.caregiver === selectedCaregiver);
+    const caregiver = caregivers?.find(c => c.caregiver === selectedCaregiver);
     setCaregiverForm({
       name: selectedCaregiver,
-      services: []
+      services: caregiver ? caregiver.services : []
     });
   };
 
@@ -159,151 +227,364 @@ const Modal = ({ isOpen, onClose, title }) => {
     }));
   };
 
-  const selectedCaregiverObj = caregivers.find(c => c.caregiver === caregiverForm.name);
-  const filteredServices = selectedCaregiverObj ? selectedCaregiverObj.services : [];
-
-  const toggleDay = (day) => {
-    setFormState((prev) => ({
-      ...prev,
-      selectedDays: prev.selectedDays.includes(day)
-        ? prev.selectedDays.filter((d) => d !== day)
-        : [...prev.selectedDays, day],
-    }));
+  const requestBody = {
+    reasonForModification: formState.reason || null,
+    service: formState.service || null,
+    visitId: null,
+    startingTime: formState.startDate && formState.startTime
+      ? `${formState.startDate}T${formState.startTime}:00`
+      : null,
+    endingTime: formState.startDate && formState.endTime
+      ? formState.shift === "NOC"
+        ? (() => {
+            const nextDay = new Date(formState.startDate);
+            nextDay.setDate(nextDay.getDate() + 1);
+            return `${nextDay.toISOString().split("T")[0]}T${formState.endTime}:00`;
+          })()
+        : `${formState.startDate}T${formState.endTime}:00`
+      : null,
+    clockInTime: formState.startDate && formState.startTime
+      ? `${formState.startDate}T${formState.startTime}:00`
+      : null,
+    clockOutTime: formState.startDate && formState.endTime
+      ? formState.shift === "NOC"
+        ? (() => {
+            const nextDay = new Date(formState.startDate);
+            nextDay.setDate(nextDay.getDate() + 1);
+            return `${nextDay.toISOString().split("T")[0]}T${formState.endTime}:00`;
+          })()
+        : `${formState.startDate}T${formState.endTime}:00`
+      : null,
+    visitStatus: formState.caregiver === '' ? "UNASSIGNED" : "SCHEDULED",
+    visitType: {
+      visitTypeId: formState.visitType || null
+    },
+    visitNotes: null,
+    wasLate: false,
+    isNoShow: false,
+    mileage: formState.mileage || null,
+    extraExpensesUSD: null,
+    isBilled: false,
+    isPaid: false,
+    ratePerHour: null,
+    travelTimeInMinutes: null,
+    carePlan: null,
+    caregiver: { caregiverId: formState.caregiver || null },
+    client: { clientId: entityIdFromUrl || null },
+    aDLs: [],
+    vitals: [],
+    visitScheduleHistorys: [],
+    visitAlerts: [],
+    clockInQuestions: [],
+    clockOutQuestions: [],
+    visitShiftType: {
+      visitShiftTypeId: formState.visitShiftTypeId || null
+    }
   };
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormState((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-  };
+  const[loading, setLoading] = useState(false)
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const selectedDays = formState.days?.length
+        ? formState.days.join('_')
+        : '';
+      const response = await axios.post(`https://api.clockincare.com/Custom/Visit/days?days=${selectedDays}`,requestBody,
+          {
+              headers: {
+                  Authorization: `Bearer ${localStorage.getItem('token')}`
+              }
+          }
+      );
 
-  const handleSubmit = () => {
-    console.log(formState);
-    onClose();
+    if (response) {
+      const responseData = response.data;
+      const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
+      const client = allClients.find(s => s.clientId === formState.client);
+      const caregiver = allCaregivers.find(s => s.caregiverId === formState.caregiver);
+
+      const dayMap = {
+        sun: 0,
+        mon: 1,
+        tue: 2,
+        wed: 3,
+        thu: 4,
+        fri: 5,
+        sat: 6
+      };
+
+      const baseDate = new Date(formState.startDate);
+      const baseWeekDay = baseDate.getDay();
+      const visitsToAdd = [];
+
+      formState.days?.forEach(day => {
+        const dayIndex = dayMap[day.toLowerCase()];
+        if (dayIndex === undefined) return;
+
+        // Clone the base date (so we don't mutate original)
+        const visitDate = new Date(baseDate);
+
+        // Calculate the offset within the same week as baseDate
+        const diff = dayIndex - baseWeekDay;
+        visitDate.setDate(visitDate.getDate() + diff);
+
+        // Build start & end times for this specific day
+        const startingTime = `${visitDate.toISOString().split("T")[0]}T${formState.startTime}:00`;
+        const endingTime =
+          formState.shift === "NOC"
+            ? (() => {
+                const nextDay = new Date(visitDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                return `${nextDay.toISOString().split("T")[0]}T${formState.endTime}:00`;
+              })()
+            : `${visitDate.toISOString().split("T")[0]}T${formState.endTime}:00`;
+
+        // Create the visit
+        const newVisit = {
+          createdDate: formatDateTime(new Date()),
+          visitCode: responseData.visitId,
+          startingTime: formatDateTime(startingTime),
+          endingTime: formatDateTime(endingTime),
+          type: requestBody.visitStatus,
+          visitType: requestBody.visitType,
+          wasLate: requestBody.wasLate,
+          isNoShow: requestBody.isNoShow,
+          totalMillage: requestBody.mileage,
+          usedMileage: null,
+          extraExpensesUSD: requestBody.extraExpensesUSD,
+          isBilled: requestBody.isBilled,
+          isPaid: requestBody.isPaid,
+          ratePerHour: requestBody.ratePerHour,
+          travelTimeInMinutes: requestBody.travelTimeInMinutes,
+          carePlan: requestBody.carePlan,
+          reasonForModification: requestBody.reasonForModification,
+          service: requestBody.service,
+          careType: responseData.careType,
+          client: client.name,
+          caregiver: caregiver.name,
+          shiftType: {
+            visitShiftTypeId: shift?.visitShiftTypeId,
+            gap: shift?.gap,
+            color: shift?.color,
+            code: shift?.code,
+            label: shift?.label,
+            duration: shift?.duration,
+            start: formatDateTime(startingTime),
+            end: formatDateTime(endingTime),
+          },
+          id: Math.floor(Math.random() * 1000000) + 1000000,
+          clientRegion: null,
+          clientClass: null,
+          clientId: requestBody.client.clientId,
+          clientAdmin: null,
+          caregiverId: requestBody.caregiver.caregiverId,
+          caregiverClass: null,
+          caregiverAdmin: null,
+          caregiverRegion: null,
+          visitDuration: shift?.duration || null,
+          date: extractDate(startingTime),
+          time: extractTimeRange(startingTime, endingTime),
+        };
+
+        visitsToAdd.push(newVisit);
+      });
+
+      setInitialVisits(prevVisits => [...prevVisits, ...visitsToAdd]);
+
+      console.log('Client schedule response data');
+      console.log(JSON.stringify(response.data, null, 2))
+
+      console.log('Client schedule state data');
+      console.log(JSON.stringify(visitsToAdd, null, 2))
+
+  
+      toast.success('Visit Schedule successfully opened!', {
+          position: "top-left",
+      });
+    }
+    } catch (error) {
+      console.log(error);
+        toast.error("Unable to open a visit", {
+            position: "top-left",
+        });
+    } finally {
+        setLoading(false);
+    }
   };
 
   return (
-    <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-      <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${isOpen ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+    <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${isOpen ? "w-full sm:w-1/2 md:w-1/3" : "w-0"} overflow-x-hidden`}>
         <div className="flex flex-col h-full">
           <div className="w-full flex items-center gap-2 p-2 bg-[#4D4D4DFF]">
             <ClearIcon className="text-white cursor-pointer" onClick={onClose} />
             <h6 className="text-white text-nowrap">{title}</h6>
           </div>
 
-            {title === 'New Schedule' ?<div className="p-4 flex flex-col gap-4 overflow-y-auto">
-              <div className='flex flex-col gap-1'>
+          {title === "New Schedule" ? (
+            <div className="p-4 flex flex-col gap-4 overflow-y-auto">
+              {/* Client */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Client</label>
                 <input
                   type="text"
-                  value="Cash, Johnny"
+                  name="client"
+                  value={formState.client}
                   readOnly
-                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"/>
+                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"
+                />
               </div>
-              <div className='flex flex-col gap-1'>
+
+              {/* Select Days */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Select Days</label>
                 <div className="flex flex-wrap gap-2">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
                     <label key={day} className="flex text-[14px] text-gray-700 items-center gap-2">
-                      <input type="checkbox" checked={formState.selectedDays.includes(day)} onChange={() => toggleDay(day)} />
+                      <input
+                        type="checkbox"
+                        checked={formState.selectedDays.includes(day)}
+                        onChange={() => toggleDay(day)}
+                      />
                       {day}
                     </label>
                   ))}
                 </div>
               </div>
 
-              <div className='flex flex-col gap-1'>
+              {/* Visit Type */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Visit Type</label>
-                <select name="visitType" value={formState.visitType} onChange={handleChange} className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md">
-                  <option value="Hourly">Hourly</option>
-                  <option value="Live-in">Live-in</option>
-                  <option value="24-Hour">24-Hour</option>
+                <select
+                  name="visitType"
+                  value={formState.visitType}
+                  onChange={handleChange}
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                >
+                  {(visitTypes || []).map((item, index) => (
+                    <option value={item.visitTypeId} key={index}>{item.label}</option>
+                  ))}
                 </select>
               </div>
-              
-              <div className='flex flex-col gap-1'>
+
+              {/* Start Date */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Start Date</label>
                 <input
                   type="date"
                   name="startDate"
                   value={formState.startDate}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"/>
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                />
               </div>
 
-              <div className='flex flex-col gap-1'>
-                <label className="text-sm text-gray-700">Service</label>
-                <select name="service" value={formState.service} onChange={handleChange} className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md">
-                  <option value="">Select Hourly Plan</option>
-                  <option value="Standard Care">Standard Care</option>
-                  <option value="Skilled Nursing">Skilled Nursing</option>
-                  <option value="Companionship">Companionship</option>
-                </select>
-                </div>
-
-              <div className='flex flex-col gap-1'>
+              {/* End Date */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">End Date</label>
-                <div>
+                <input
+                  type="date"
+                  name="endDate"
+                  value={formState.endDate}
+                  onChange={handleChange}
+                  disabled={formState.noEndDate}
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md disabled:bg-gray-100"
+                />
+                <label className="flex items-center gap-2 text-sm">
                   <input
-                    type="date"
-                    name="endDate"
-                    value={formState.endDate}
+                    type="checkbox"
+                    name="noEndDate"
+                    checked={formState.noEndDate}
                     onChange={handleChange}
-                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
                   />
-                  <label className="text-sm flex items-center mt-2">
-                    <input type="checkbox" name="noEndDate" checked={formState.noEndDate} onChange={handleChange} className="mr-2" />
-                    No end date
-                  </label>
-                </div>
+                  No End Date
+                </label>
               </div>
 
-              <div className='flex flex-col gap-1'>
+              {/* Service */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Service</label>
+                <select
+                  name="service"
+                  value={formState.service}
+                  onChange={handleChange}
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                >
+                  <option value="">Select a service</option>
+                  <option value="personal_care">3-5 HR: Personal Care Assistance – $22.00/hr</option>
+                  <option value="companionship">3-5 HR: Companionship & Social Support – $20.00/hr</option>
+                  <option value="dementia_care">3-5 HR: Dementia/Alzheimer’s Care – $25.00/hr</option>
+                  <option value="overnight_care">8-12 HR: Overnight Supervision – $28.00/hr</option>
+                  <option value="respite_care">4-6 HR: Respite Care for Family Caregivers – $23.00/hr</option>
+                  <option value="mobility_assistance">2-4 HR: Mobility & Transfer Assistance – $21.00/hr</option>
+                </select>
+              </div>
+
+              {/* Caregiver */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Caregiver</label>
                 <div className="flex items-center gap-2">
-                  <select name="caregiver" value={formState.caregiver} onChange={handleChange} className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full">
-                    <option>Ferrell, Will</option>
-                    <option>Doe, Jane</option>
-                    <option>Smith, John</option>
+                  <select
+                    name="caregiver"
+                    value={formState.caregiver}
+                    onChange={handleChange}
+                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                  >
+                    <option>Select caregiver</option>
+                    {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
+                      allCaregivers.map((item, index) => (
+                        <option value={item.caregiverId} key={index}>{item.name}</option>
+                      ))
+                    }
                   </select>
                   <button className="bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">RECOMMEND</button>
                 </div>
-            </div>
-
-            <div className='flex flex-col gap-1'>
-              <label className="text-sm text-gray-700">Start Time</label>
-              <input
-                  type="time"
-                  name="startTime"
-                  value={formState.startTime}
-                  onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"/>
-            </div>
-
-            <div className='flex flex-col gap-1'>
-              <label className="text-sm text-gray-700">End Time</label>
-              <input
-                  type="time"
-                  name="endTime"
-                  value={formState.endTime}
-                  onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"/>
-            </div>
-
-              <div className="flex gap-4 text-sm">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="doNotBill" checked={formState.doNotBill} onChange={handleChange} />
-                  Do Not Bill
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="doNotPay" checked={formState.doNotPay} onChange={handleChange} />
-                  Do Not Pay
-                </label>
               </div>
 
-              <div className='flex flex-col gap-1'>
+              {/* Shift Type */}
+              <div>
+                <label className="text-sm text-gray-700">Shift type</label>
+                <select
+                  name="shift"
+                  value={formState.shift}
+                  onChange={handleChange}
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                >
+                  <option value="">Select</option>
+                  {shiftTemplates?.map((item, index) => (
+                    <option key={index} value={item.code}>
+                      {item.code} ({item.start}-{item.end})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Start/End Time */}
+              <div className="flex flex-row items-center justify-between">
+                <div className="w-[45%] flex flex-col gap-1">
+                  <label className="text-sm text-gray-700">Start Time</label>
+                  <input
+                    type="time"
+                    name="startTime"
+                    value={formState.startTime}
+                    onChange={handleChange}
+                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                  />
+                </div>
+                <div className="w-[45%] flex flex-col gap-1">
+                  <label className="text-sm text-gray-700">End Time</label>
+                  <input
+                    type="time"
+                    name="endTime"
+                    value={formState.endTime}
+                    onChange={handleChange}
+                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+
+              {/* Mileage */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Mileage</label>
                 <input
                   type="text"
@@ -311,74 +592,121 @@ const Modal = ({ isOpen, onClose, title }) => {
                   placeholder="Mileage"
                   value={formState.mileage}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"/>
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                />
               </div>
 
-              <label className="text-sm flex items-center">
-                <input type="checkbox" name="inheritADLs" checked={formState.inheritADLs} onChange={handleChange} className="mr-2" />
-                Inherit ADLs from client
-              </label>
-
-              <div className='flex flex-col gap-1'>
-                <label className="text-sm text-gray-700">Frequency</label>
-                <select name="frequency" value={formState.frequency} onChange={handleChange} className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md">
-                  <option value="">Weekly frequency, En...</option>
-                  <option value="Daily">Daily</option>
-                  <option value="Every Other Day">Every Other Day</option>
-                  <option value="Weekly">Weekly</option>
-                  <option value="Custom">Custom</option>
-                </select>
+              {/* Do Not Bill / Do Not Pay */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Billing / Payment</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="doNotBill"
+                      checked={formState.doNotBill}
+                      onChange={handleChange}
+                    />
+                    Do Not Bill
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="doNotPay"
+                      checked={formState.doNotPay}
+                      onChange={handleChange}
+                    />
+                    Do Not Pay
+                  </label>
+                </div>
               </div>
 
-              <ScheduleAuthorization allocated={40} used={18} />
+              {/* Inherit ADLs */}
+              <div className="flex flex-col gap-1">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    name="inheritADLs"
+                    checked={formState.inheritADLs}
+                    onChange={handleChange}
+                  />
+                  Inherit ADLs
+                </label>
+              </div>
 
-              <button onClick={handleSubmit} type="submit" className="p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700">
-                Submit
+              {/* Duration */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Duration (hrs)</label>
+                <input
+                  type="text"
+                  value={formState.duration}
+                  readOnly
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                />
+              </div>
+
+              <ScheduleAuthorization allocated={allocatedHours} used={usedHours + formState.duration} />
+
+              <button
+                onClick={handleSubmit}
+                disabled={remainingHours < 0}
+                className={`p-2 text-white text-sm rounded ${remainingHours < 0 ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}`}
+              >
+                {loading ? 'Submiting ... ' :'Submit'}
               </button>
-            </div>:<div className='p-4 flex flex-col gap-3'>
-
-              <div className='flex flex-col gap-1'>
+            </div>
+          ) : (
+            <div className="p-4 flex flex-col gap-3">
+              {/* Client */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Client</label>
                 <input
                   type="text"
                   value="Cash, Johnny"
                   readOnly
-                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"/>
+                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"
+                />
               </div>
 
-              <div className='flex flex-col gap-1'>
+              {/* Caregiver */}
+              <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Caregiver</label>
-                <select 
+                <select
                   className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
                   value={caregiverForm.name}
-                  onChange={handleCaregiverChange}>
+                  onChange={handleCaregiverChange}
+                >
                   <option value="">Select a caregiver</option>
-                  {caregivers.map((item, index) => (
+                  {caregivers?.map((item, index) => (
                     <option key={index} value={item.caregiver}>{item.caregiver}</option>
                   ))}
                 </select>
               </div>
 
-              <div className='flex flex-col gap-1'>
-                <label className="text-sm text-gray-700">Caregiver</label>
-                <select 
-                  multiple 
+              {/* Caregiver Services */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Caregiver Services</label>
+                <select
+                  multiple
                   className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
                   value={caregiverForm.services}
-                  onChange={handleServiceChange}>
+                  onChange={handleServiceChange}
+                >
                   {filteredServices.map(service => (
                     <option key={service.id} value={service.name}>{service.name}</option>
                   ))}
                 </select>
               </div>
 
-              <button onClick={handleSubmit} type="submit" className="p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700">
-                  Submit
+              <button
+                onClick={handleSubmit}
+                type="submit"
+                className="p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700"
+              >
+                Submit
               </button>
-
-            </div>}
-
-
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -407,6 +735,7 @@ const ClientSchedule = () => {
 
     return (
         <div className="w-full flex flex-col bg-white">
+          <ToastContainer />
             {/* Modal for new schedule */}
             <Modal 
                 isOpen={isScheduleModalOpen} 

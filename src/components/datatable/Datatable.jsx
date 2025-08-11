@@ -45,7 +45,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                 <th className="p-2 border-r border-gray-100">
                                     <input
                                         type="checkbox"
-                                        checked={selected.length === rows.length}
+                                        checked={selected.length === rows?.length}
                                         onChange={handleSelectAllClick}
                                         className="accent-blue-600"/>
                                 </th>
@@ -61,7 +61,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.length > 0 ? rows.map((row, index) => {
+                        {rows?.length > 0 ? rows.map((row, index) => {
                             const selectedRow = isRowSelected(row);
                             const isLastRow = index === rows.length - 1;
                             return (

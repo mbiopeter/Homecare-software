@@ -21,7 +21,7 @@ const ClientCalender = () => {
 
     useEffect(() => {
         setFilteredVisits(
-            initialVisits.filter((visit) => visit[filterKey] === clientId)
+            initialVisits?.filter((visit) => visit[filterKey] === clientId)
         );
     }, [initialVisits, clientId, filterKey]);
 
@@ -31,9 +31,9 @@ const ClientCalender = () => {
     return (
         <div className="max-h-[60vh]">
             <div className="max-h-[60vh]">
-                {filteredVisits.length === 0 ? (
+                {filteredVisits?.length === 0 ? (
                     <div className='w-full h-full flex items-center justify-center'>
-                    <div className="p-4 text-gray-500">No Visit for {decodedName} </div>
+                        <div className="p-4 text-gray-500">No Visit for {decodedName} </div>
                     </div>
                 ) : (
                     <SchedulingCalender

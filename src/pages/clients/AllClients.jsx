@@ -28,7 +28,7 @@ const AllClients = () => {
 
     const { loading, allClients, setAllClients } = useContext(ItemsContext);
 
-    const clientsWithActions = allClients.map(client => ({
+    const clientsWithActions = allClients?.map(client => ({
         ...client,
     }));
 
@@ -36,12 +36,12 @@ const AllClients = () => {
 
     useEffect(() => {
         const lower = searchTerm.toLowerCase();
-        const filtered = allClients.filter(client =>
+        const filtered = allClients?.filter(client =>
             Object.values(client).some(val =>
                 typeof val === 'string' && val.toLowerCase().includes(lower)
             )
         );
-        const filteredWithActions = filtered.map(client => ({
+        const filteredWithActions = filtered?.map(client => ({
             ...client,
 
         }));
