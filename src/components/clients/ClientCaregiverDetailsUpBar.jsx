@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useContext, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
+import { ToastContainer, toast } from 'react-toastify';
+import { ItemsContext } from '../../api/FetchContextApi';
 
 const ClientCaregiverDetailsUpBar = () => {
     const { category, clientName,clientId } = useParams();
@@ -60,15 +63,44 @@ const ClientCaregiverDetailsUpBar = () => {
             ]
         }
     ];
+    const navigate = useLocation();
 
     const navLinks = category === 'caregiver' ? caregiverNavLinks : clientNavLinks;
 
     const handleQuickView = () => setIsQuickViewOpen(true);
     const handleDelete = () => setIsDeleteModalOpen(true);
-    const confirmDelete = () => {
-        console.log(`Deleting client: ${decodedName}`);
-        setIsDeleteModalOpen(false);
-    };
+
+    const[deleteLoading,setDeleteLoading] = useState(false)
+    const datatype = category === 'allClients' ?'Client': 'Caregiver';
+    const rootRoute = category === 'allClients' ?'clients': 'caregivers';
+    const {allCaregivers,setAllCaregivers, allClients,setAllClients} = useContext(ItemsContext);
+
+    const handleDeleteUser = async () => {
+        setDeleteLoading(true)
+        try{
+            const response = await DeleteCaregiverApi(clientId,datatype);
+
+            if(response){
+                if (category === 'allClients') {
+                    setAllClients(prev => prev.filter(client => client.clientId !== clientId));
+                } else {
+                    setAllCaregivers(prev => prev.filter(caregiver => caregiver.caregiverId !== clientId));
+                }
+
+                toast.success(`${decodedName} successfully deleted`, {
+                    position: "top-left",
+                });
+
+                navigate(`/${rootRoute}`)
+            }
+        }catch(error){
+            toast.error(`unable to delete ${decodedName} at the moment`, {
+                position: "top-left",
+            });
+        }finally{
+            setDeleteLoading(false);
+        }
+    }
 
     return (
         <div className="flex flex-col">
@@ -91,24 +123,62 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
             )}
 
-            {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (
-                <div className="fixed inset-0 bg-transparent backdrop-blur-sm backdrop-brightness-30 z-50 flex justify-center items-center">
-                    <div className="bg-white p-6 rounded-lg max-w-md w-full">
-                        <h2 className="text-xl font-bold mb-4">Confirm Delete</h2>
-                        <p>Are you sure you want to delete {decodedName}?</p>
-                        <div className="mt-4 flex justify-end space-x-2">
-                            <button onClick={() => setIsDeleteModalOpen(false)} className="bg-gray-300 text-black px-4 py-2 rounded">
+                <div className="fixed inset-0 bg-[#0000002f]  z-50 flex justify-center items-center">
+                    <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
+                        
+                        {/* Header */}
+                        <div className="flex items-center px-6 py-4 border-b border-gray-200">
+                            <div className="flex-shrink-0 bg-red-100 p-2 rounded-full">
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6 text-red-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 
+                                        2.502-1.662 1.732-3L13.732 4c-.77-1.338-2.694-1.338-3.464 
+                                        0L4.34 16c-.77 1.338.192 3 1.732 3z"
+                                    />
+                                </svg>
+                            </div>
+                            <h2 className="ml-3 text-lg font-semibold text-gray-900">
+                                Confirm Deletion
+                            </h2>
+                        </div>
+
+                        {/* Body */}
+                        <div className="px-6 py-5 text-gray-700">
+                            <p>
+                                You are about to permanently delete{" "}
+                                <strong className="text-gray-900">{decodedName}</strong>.
+                            </p>
+                            <p className="mt-1 text-sm text-gray-500">
+                                This action is irreversible and the data will be lost.
+                            </p>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-6 py-4 bg-gray-50 flex justify-end space-x-3 border-t border-gray-200">
+                            <button
+                                onClick={() => setIsDeleteModalOpen(false)}
+                                className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition">
                                 Cancel
                             </button>
-                            <button onClick={confirmDelete} className="bg-red-600 text-white px-4 py-2 rounded">
-                                Confirm Delete
+                            <button
+                                onClick={handleDeleteUser}
+                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">
+                                {deleteLoading ? 'Deleting...' :'Delete'}
                             </button>
                         </div>
+
                     </div>
                 </div>
             )}
-
             {/* Header */}
             <div className="bg-red-600 text-white px-6 py-3">
                 <div className="flex justify-between items-center">

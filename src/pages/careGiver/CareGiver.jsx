@@ -28,7 +28,7 @@ const CareGiver = () => {
 
     const {loading, allCaregivers,setAllCaregivers} = useContext(ItemsContext);
 
-    const caregiversWithActions = allCaregivers.map(cg => ({
+    const caregiversWithActions = allCaregivers?.map(cg => ({
         ...cg,
         /* actions: <ActionLayout /> */
     }));
@@ -36,7 +36,7 @@ const CareGiver = () => {
 
     useEffect(() => {
         const lower = searchTerm.toLowerCase();
-        const filtered = caregiversWithActions.filter(cg =>
+        const filtered = caregiversWithActions?.filter(cg =>
         Object.values(cg).some(val =>
             typeof val === 'string' && val.toLowerCase().includes(lower)
         )

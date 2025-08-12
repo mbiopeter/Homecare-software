@@ -47,7 +47,7 @@ export const FetchItemsProvider = ({ children }) => {
         const saved = localStorage.getItem('calendar_settings');
         const parsed = saved ? JSON.parse(saved) : { autoRefreshInterval: 5 };
 
-        const intervalMinutes = parsed.autoRefreshInterval || 5;
+        const intervalMinutes = parsed.autoRefreshInterval || 60;
         const intervalMs = intervalMinutes * 60 * 1000;
 
         const interval = setInterval(() => {

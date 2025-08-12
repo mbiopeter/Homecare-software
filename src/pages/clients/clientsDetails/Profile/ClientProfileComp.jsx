@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import user from '../../../../assets/user.png';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import ProfileSubPage from './subPages/ProfileSubPage';
@@ -14,12 +14,32 @@ import CarePlan from './subPages/CarePlan';
 import MDS from './subPages/MDS';
 import AbautAssessment from './subPages/AbautAssessment ';
 import Insights from './subPages/Insights';
+import { useLocation } from 'react-router-dom';
+import { ItemsContext } from '../../../../api/FetchContextApi';
 
 const ClientProfileComp = () => {
     const [activeTab, setAtiveTab] = useState('Dash');
     const [Physician, setPhysician] = useState('John Doe')
     const [PhysicianPhone, setPhysicianPhone] = useState('+1 (806) 123 456 76')
     const [edit,setEdit] = useState(false);
+    const { allClients } = useContext(ItemsContext);
+
+    const location = useLocation();
+    const pathSegments = location.pathname.split("/");
+    const entityIdFromUrl = decodeURIComponent(pathSegments[4]);
+
+    const[currentClient, setCurrentClient] = useState({});
+
+    useEffect(() => {
+        setCurrentClient(
+            allClients?.find((client) => client.clientId === entityIdFromUrl) || {}
+        );
+    }, [allClients, entityIdFromUrl]);
+
+    useEffect(() => {
+        console.log('currentClient updated:', currentClient);
+    }, [currentClient]);
+
     const [vitals, setVitals] = useState({
         bloodPressure: "120/80",
         temeperature: "98.6°F",

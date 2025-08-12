@@ -105,7 +105,10 @@ const SchedulingCalender = ({type, data, name}) => {
     if(!loading && !data){
       setVisits(initialVisits);
     }
-  },[loading, initialVisits]);  
+    if(!loading && data){
+      setVisits(data);
+    }
+  },[loading, initialVisits, data]);  
 
 
   const caregivers = [
