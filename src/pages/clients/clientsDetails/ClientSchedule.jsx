@@ -325,7 +325,7 @@ const Modal = ({ isOpen, onClose, title }) => {
           return `${day.toLowerCase()}T${start}-${end}`;
         })
         .join('_');
-        console.log('shifts',selectedDaysParam );
+        console.log('shifts',JSON.stringify(requestBody, null, 2));
       const response = await axios.post(`https://api.clockincare.com/Custom/Visit/days?days=${selectedDaysParam}`,requestBody,
           {
               headers: {
@@ -449,6 +449,54 @@ const Modal = ({ isOpen, onClose, title }) => {
     }
   };
 
+  const tToMin = (t) => {
+    const [h, m] = (t || "00:00").split(":").map(Number);
+    return h * 60 + m;
+  };
+  const minToT = (mins) => {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const h = String(Math.floor(m / 60)).padStart(2, "0");
+    const mm = String(m % 60).padStart(2, "0");
+    return `${h}:${mm}`;
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const handleDayTimeChange = (day, field, value) => {
+    const shift = shiftTemplates?.find(s => s.code === formState.shift);
+    if (!shift) return;
+
+    const S = tToMin(shift.start);
+    const rawE = tToMin(shift.end);
+    const E = shift.spansNextDay ? rawE + 1440 : rawE;
+
+    const mapToTimeline = (m) =>
+      shift.spansNextDay && m < S ? m + 1440 : m;
+
+    setDayTimes(prev => {
+      const currentStart = prev[day]?.startTime || shift.start;
+      const currentEnd = prev[day]?.endTime || shift.end;
+
+      let sv = mapToTimeline(tToMin(currentStart));
+      let ev = mapToTimeline(tToMin(currentEnd));
+
+      if (field === "startTime") {
+        sv = clamp(mapToTimeline(tToMin(value)), S, E);
+        if (ev < sv) ev = sv;
+      } else {
+        ev = clamp(mapToTimeline(tToMin(value)), S, E);
+        if (ev < sv) sv = ev;
+      }
+
+      return {
+        ...prev,
+        [day]: {
+          startTime: minToT(sv),
+          endTime: minToT(ev)
+        }
+      };
+    });
+  };
+
   return (
     <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
       <div className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${isOpen ? "w-full sm:w-1/2 md:w-1/3" : "w-0"} overflow-x-hidden`}>
@@ -488,6 +536,48 @@ const Modal = ({ isOpen, onClose, title }) => {
                   ))}
                 </div>
               </div>
+              {/* Shift Type */}
+              <div>
+                <label className="text-sm text-gray-700">Shift type</label>
+                <select
+                  name="shift"
+                  value={formState.shift}
+                  onChange={handleChange}
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full">
+                  <option value="">Select</option>
+                  {shiftTemplates?.map((item, index) => (
+                    <option key={index} value={item.code}>
+                      {item.code} ({item.start}-{item.end})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Day-specific times */}
+              {formState.selectedDays.map(day => {
+                const shift = shiftTemplates?.find(s => s.code === formState.shift);
+                return (
+                  <div key={day} className="flex flex-row items-center justify-between my-2">
+                    <span className="w-[10%] text-[14px] text-gray-700 capitalize">{day}</span>
+                    <input
+                      type="time"
+                      value={dayTimes[day]?.startTime || ""}
+                      onChange={(e) => handleDayTimeChange(day, "startTime", e.target.value)}
+                      min={!shift?.spansNextDay ? shift?.start : undefined}
+                      max={!shift?.spansNextDay ? shift?.end : undefined}
+                      className='p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-[40%]'
+                    />
+                    <input
+                      type="time"
+                      value={dayTimes[day]?.endTime || ""}
+                      onChange={(e) => handleDayTimeChange(day, "endTime", e.target.value)}
+                      min={!shift?.spansNextDay ? dayTimes[day]?.startTime || shift?.start : undefined}
+                      max={!shift?.spansNextDay ? shift?.end : undefined}
+                      className='p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-[40%]'
+                    />
+                  </div>
+                );
+              })}
 
               {/* Visit Type */}
               <div className="flex flex-col gap-1">
@@ -496,8 +586,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="visitType"
                   value={formState.visitType}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
-                >
+                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"  >
                   {(visitTypes || []).map((item, index) => (
                     <option value={item.visitTypeId} key={index}>{item.label}</option>
                   ))}
@@ -565,8 +654,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     name="caregiver"
                     value={formState.caregiver}
                     onChange={handleChange}
-                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
-                  >
+                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full">
                     <option>Select caregiver</option>
                     {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
                       allCaregivers.map((item, index) => (
@@ -577,60 +665,6 @@ const Modal = ({ isOpen, onClose, title }) => {
                   <button className="bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">RECOMMEND</button>
                 </div>
               </div>
-
-              {/* Shift Type */}
-              <div>
-                <label className="text-sm text-gray-700">Shift type</label>
-                <select
-                  name="shift"
-                  value={formState.shift}
-                  onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
-                >
-                  <option value="">Select</option>
-                  {shiftTemplates?.map((item, index) => (
-                    <option key={index} value={item.code}>
-                      {item.code} ({item.start}-{item.end})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Day-specific times */}
-              {formState.selectedDays.map(day => {
-                const shift = shiftTemplates?.find(s => s.code === formState.shift);
-                return (
-                  <div key={day} className="flex flex-row items-center justify-between my-2">
-                    <span className="w-[10%] text-[14px] text-gray-700 capitalize">{day}</span>
-                    <input
-                      type="time"
-                      value={dayTimes[day]?.startTime || ""}
-                      min={shift?.start}
-                      max={shift?.end}
-                      onChange={(e) =>
-                        setDayTimes(prev => ({
-                          ...prev,
-                          [day]: { ...prev[day], startTime: e.target.value }
-                        }))
-                      }
-                      className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-[40%]"
-                    />
-                    <input
-                      type="time"
-                      value={dayTimes[day]?.endTime || ""}
-                      min={shift?.start}
-                      max={shift?.end}
-                      onChange={(e) =>
-                        setDayTimes(prev => ({
-                          ...prev,
-                          [day]: { ...prev[day], endTime: e.target.value }
-                        }))
-                      }
-                      className="p-2 text-[14px] text-gray-700 outline-blue-500  border border-gray-300 rounded-md w-[40%]"
-                    />
-                  </div>
-                );
-              })}
 
               {/* Mileage */}
               <div className="flex flex-col gap-1">

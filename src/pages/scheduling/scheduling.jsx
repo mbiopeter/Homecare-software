@@ -501,7 +501,7 @@ const SchedulingCalender = ({type, data, name}) => {
                   </td>}
                   <td className='border px-[2px] text-[12px]' style={{
                     borderColor:colors.tableBorder,
-                    }}>{!type ? 'CODES': 'SHIFT CODES'}</td>
+                    }}>{!type ? 'SHIFT': 'SHIFT'}</td>
                   {weekDates.map((day) => (
                       <td key={day.toISOString()} className="text-center border" style={{
                           borderColor:colors.tableBorder,
