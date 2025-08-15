@@ -62,7 +62,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         ratePerHour: null,
         travelTimeInMinutes: null,
         carePlan: null,
-        caregiver: { caregiverId: formData.caregiver || null },
+        caregiver: formData.caregiver 
+            ? { caregiverId: formData.caregiver } 
+            : null,
         client: { clientId: formData.client || null },
         aDLs: [],
         vitals: [],
@@ -117,6 +119,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     
     const handleSave = async () => {
         setLoading(true);
+        console.log('visit request body', JSON.stringify(requestBody, null, 2));
         try {
             const response = await axios.post('https://api.clockincare.com/Visit',requestBody,
                 {

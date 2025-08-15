@@ -517,22 +517,6 @@ const Modal = ({ isOpen, onClose, title }) => {
                 />
               </div>
 
-              {/* Select Days */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Select Days</label>
-                <div className="flex flex-wrap gap-2">
-                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
-                    <label key={day} className="flex text-[14px] text-gray-700 items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={formState.selectedDays.includes(day)}
-                        onChange={() => toggleDay(day)}
-                      />
-                      {day}
-                    </label>
-                  ))}
-                </div>
-              </div>
               {/* Shift Type */}
               <div>
                 <label className="text-sm text-gray-700">Shift type</label>
@@ -548,6 +532,23 @@ const Modal = ({ isOpen, onClose, title }) => {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              {/* Select Days */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Select Days</label>
+                <div className="flex flex-wrap gap-2">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
+                    <label key={day} className="flex text-[14px] text-gray-700 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={formState.selectedDays.includes(day)}
+                        onChange={() => toggleDay(day)}
+                      />
+                      {day}
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {/* Day-specific times */}
