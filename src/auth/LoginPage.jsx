@@ -21,7 +21,7 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const user = {email:username,password};
+      const user = {email:username.trim(),password:password.trim()};
       const response = await axios.post('https://api.clockincare.com/auth/authenticate', user);
       if (response) {
           localStorage.setItem('token', response.data.token);

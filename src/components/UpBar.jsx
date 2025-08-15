@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
@@ -66,6 +66,25 @@ const UpBar = ({ user }) => {
         }
     }, [user]);
 
+    const dropdownRef = useRef(null);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setOpenDropdown(null);
+            }
+        }
+
+        if (openDropdown) {
+            document.addEventListener('mousedown', handleClickOutside);
+        } else {
+            document.removeEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [openDropdown]);
     return (
         <>
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
@@ -75,8 +94,7 @@ const UpBar = ({ user }) => {
                         <div key={index} className="relative">
                             <div
                                 className="cursor-pointer"
-                                onClick={() => handleNavClick(item)}
-                            >
+                                onClick={() => handleNavClick(item)}>
                                 <Link to={item.link}>
                                     <span className="text-white text-[11px] font-[500]">
                                         {item.name}
@@ -91,7 +109,7 @@ const UpBar = ({ user }) => {
                             </div>
 
                             {item.dropdown && openDropdown === item.name && (
-                                <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded shadow-lg z-10">
+                                <div ref={dropdownRef} className="absolute top-full left-0 mt-1 w-48 bg-white rounded shadow-lg z-10">
                                     {item.dropdown.map((dropItem, dropIndex) => (
                                         <Link
                                             to={dropItem.link}

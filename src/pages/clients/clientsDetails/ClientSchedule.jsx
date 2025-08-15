@@ -262,7 +262,6 @@ const Modal = ({ isOpen, onClose, title }) => {
   const requestBody = {
     reasonForModification: formState.reason || null,
     service: formState.service || null,
-    visitId: null,
     startingTime: formState.startDate && formState.startTime
       ? `${formState.startDate}T${formState.startTime}:00`
       : null,
@@ -325,7 +324,6 @@ const Modal = ({ isOpen, onClose, title }) => {
           return `${day.toLowerCase()}T${start}-${end}`;
         })
         .join('_');
-        console.log('shifts',JSON.stringify(requestBody, null, 2));
       const response = await axios.post(`https://api.clockincare.com/Custom/Visit/days?days=${selectedDaysParam}`,requestBody,
           {
               headers: {
@@ -440,7 +438,6 @@ const Modal = ({ isOpen, onClose, title }) => {
       });
     }
     } catch (error) {
-      console.log(error);
         toast.error("Unable to open a visit", {
             position: "top-left",
         });
