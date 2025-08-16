@@ -39,7 +39,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     },
     Standalone: {
       className: 'border border-blue-500',
-      style: { backgroundColor: colors ? colors.standalone :defaultColors.standalone },
+      style: { backgroundColor: colors ? colors.standalone :defaultColors.standalone, textColor:'white' },
     },
     Inprogress: {
       className: 'border border-blue-400',
@@ -51,7 +51,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     },
   };
 
-  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
+  const cfg = statusConfig[visit.type] || statusConfig.Standalone;
 
   const [confirm, setConfirm] = useState(false);
   const [{ isDragging }, dragRef] = useDrag({
@@ -131,9 +131,9 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         setHovered(false);
         setConfirm(false);
       }}
-      className={`${defaultSettings.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg.className}`}
-      style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg.style,  color: colors.textColor, } :
-      {...cfg.style,  color: colors.textColor}}>
+      className={`${defaultSettings?.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg?.className}`}
+      style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
+      {...cfg?.style,  color: colors.textColor}}>
         {/* Top Millage Section */}
         {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
           <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
