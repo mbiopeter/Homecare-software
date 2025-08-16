@@ -21,7 +21,7 @@ const ITEM_TYPE = 'VISIT';
 export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
 
   const statusConfig = {
-    UNASSIGNED: {
+    Unassigned: {
       className: 'border border-red-400',
       style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
     },
@@ -33,7 +33,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       className: 'border border-green-500',
       style: { backgroundColor: colors ? colors.completed :defaultColors.completed },
     },
-    SCHEDULED: {
+    Scheduled: {
       className: 'border border-blue-300',
       style: { backgroundColor: colors ? colors.scheduled :defaultColors.scheduled },
     },
@@ -51,7 +51,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     },
   };
 
-  const cfg = statusConfig[visit.type] || statusConfig.Standalone;
+  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
 
   const [confirm, setConfirm] = useState(false);
   const [{ isDragging }, dragRef] = useDrag({
@@ -312,7 +312,7 @@ export const DateCell = ({
       endingTime,
       clockInTime: startingTime,
       clockOutTime: endingTime,
-      visitStatus: currentVisitData.type || "SCHEDULED",
+      visitStatus: currentVisitData.type || "Scheduled",
       visitType: currentVisitData.visitType || "REGULAR",
       visitNotes: null,
       wasLate: currentVisitData.wasLate ?? false,

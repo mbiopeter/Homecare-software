@@ -38,7 +38,10 @@ export const AllVisitTypesApi = async () => {
                 ? response.data.data
                 : [];
 
+        console.log('Visits', JSON.stringify(rawData, null, 2));
+
         return rawData;
+
 
 
     } catch (error) {

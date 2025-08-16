@@ -48,7 +48,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 })()
                 : `${formData.date}T${formData.endTime}:00`
             : null,
-        visitStatus: formData.caregiver === '' ? "UNASSIGNED" :"SCHEDULED",
+        visitStatus: formData.caregiver === '' ? "Unassigned" :"Scheduled",
         visitType: {
             visitTypeId:formData.visitTypeId
         },
