@@ -14,7 +14,7 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
 
-        //console.log('al visits');
+        //console.log('all visits');
         //console.log(JSON.stringify(rawData, null, 2));
         return rawData;
 
@@ -38,7 +38,7 @@ export const AllVisitTypesApi = async () => {
                 ? response.data.data
                 : [];
 
-        console.log('Visits', JSON.stringify(rawData, null, 2));
+        //console.log('Visits', JSON.stringify(rawData, null, 2));
 
         return rawData;
 

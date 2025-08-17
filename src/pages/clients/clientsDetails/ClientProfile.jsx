@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext, useEffect } from 'react';
 import NewClientCardPop from '../NewClientCardPop';
 import RefillMedicationCardPop from '../RefillMedicationCardPop';
 import VitalCardPop from '../VitalCardPop';
@@ -17,12 +17,27 @@ import {
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbility, HealthPromotion, Immunization, LastExaminations, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare, SexualActivities, SystemReview, WomenHealth } from './healthHistoryComponents/HealthHistoryComponents';
 import ClientProfileComp from './Profile/ClientProfileComp';
+import { useParams } from 'react-router-dom';
+import { ItemsContext } from '../../../api/FetchContextApi';
 
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
   const [isEditMode, setIsEditMode] = useState(false);
   const contentRef = useRef(null);
+
+    const { clientId } = useParams();
+
+    const { allClientDetails} = useContext(ItemsContext);
+
+    const [selectedClient, setSelectedClient] = useState({});
+
+    useEffect(() => {
+        const client = allClientDetails.find(
+            (c) => String(c.clientId) === String(clientId)
+        );
+        setSelectedClient(client || {});
+    }, [clientId, allClientDetails]);
   
   // Client data that would normally come from API/database
   const clientData = {
@@ -99,7 +114,7 @@ const ClientProfile = () => {
   };
 
   const renderProfile = () => (
-    <ClientProfileComp />
+    <ClientProfileComp selectedClient={selectedClient} />
   );
 
 

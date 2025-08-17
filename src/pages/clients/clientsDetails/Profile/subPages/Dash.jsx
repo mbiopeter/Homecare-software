@@ -1,16 +1,5 @@
 import React from 'react';
 
-const vitals = [
-    { vital: 'Weight', value: '143.0', date: '5/1/2023', time: '03:00' },
-    { vital: 'Blood Pressure', value: '133 / 78', date: '5/1/2023', time: '03:00' },
-    { vital: 'Temperature', value: '98.8', date: '5/1/2023', time: '03:00' },
-    { vital: 'Pulse', value: '75', date: '5/1/2023', time: '03:00' },
-    { vital: 'Respirations', value: '7', date: '5/1/2023', time: '03:00' },
-    { vital: 'Blood Sugar', value: '10.0', date: '5/1/2023', time: '03:00' },
-    { vital: 'O2 sats', value: '96.0 %', date: '5/1/2023', time: '03:00' },
-    { vital: 'Height', value: '139.0', date: '4/24/2023', time: '01:12' },
-];
-
 const caaList = [
     'Cognitive Loss / Dementia',
     'Communication',
@@ -46,7 +35,29 @@ const adlActivities = [
     { activity: 'Mobility supervision' },
 ];
 
-const Dash = () => {
+const Dash = ({CurrentVitals, selectedClient}) => {
+
+    const lastSeen = selectedClient?.user?.lastSeen;
+
+    let date = "N/A";
+    let time = "N/A";
+
+    if (lastSeen) {
+        const [datePart, timePart] = lastSeen.split(" ");
+        date = new Date(datePart).toLocaleDateString();
+        time = timePart.substring(0, 5); 
+    }
+    const vitals = [
+        { vital: 'Weight', value: CurrentVitals.weight, date:date, time: time },
+        { vital: 'Blood Pressure', value:CurrentVitals.bloodPressure, date:date, time: time },
+        { vital: 'Temperature', value: CurrentVitals.temperature, date:date, time: time },
+        { vital: 'Pulse', value: CurrentVitals.pulse, date:date, time: time },
+        { vital: 'Respirations', value: '7', date:date, time: time },
+        { vital: 'Blood Sugar', value: '10.0', date:date, time: time },
+        { vital: 'O2 sats', value: '96.0 %', date:date, time: time },
+        { vital: 'Height', value: '139.0', date: date, time: time },
+    ];
+
     return (
         <div className="flex flex-col gap-6 px-6 py-1 bg-gray-100">
             <div className="grid grid-cols-[3fr_1fr] gap-6">

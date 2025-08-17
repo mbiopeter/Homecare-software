@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 import { ToastContainer, toast } from 'react-toastify';
@@ -8,14 +8,17 @@ const ClientCaregiverDetailsUpBar = () => {
     const { category, clientName,clientId } = useParams();
     const decodedName = decodeURIComponent(clientName);
 
-    const [clientDetails, setClientDetails] = useState({
-        address: '1659 Woodland Avenue W, Worth, TX, 76116-4389',
-        phoneNumbers: {
-            mobile: '222-555-5555',
-            home: '555-555-5555'
-        },
-        status: 'Active'
-    });
+    const { allClientDetails, allCaregivers,setAllCaregivers, allClients,setAllClients } = useContext(ItemsContext);
+
+    const [selectedClient, setSelectedClient] = useState({});
+
+    useEffect(() => {
+        const client = allClientDetails.find(
+            (c) => String(c.clientId) === String(clientId)
+        );
+        setSelectedClient(client || {});
+    }, [clientId, allClientDetails]);
+
 
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -73,9 +76,8 @@ const ClientCaregiverDetailsUpBar = () => {
     const[deleteLoading,setDeleteLoading] = useState(false)
     const datatype = category === 'allClients' ?'Client': 'Caregiver';
     const rootRoute = category === 'allClients' ?'clients': 'caregivers';
-    const {allCaregivers,setAllCaregivers, allClients,setAllClients} = useContext(ItemsContext);
 
-    const handleDeleteUser = async () => {
+/*     const handleDeleteUser = async () => {
         setDeleteLoading(true)
         try{
             const response = await DeleteCaregiverApi(clientId,datatype);
@@ -101,7 +103,7 @@ const ClientCaregiverDetailsUpBar = () => {
             setDeleteLoading(false);
         }
     }
-
+ */
     return (
         <div className="flex flex-col">
             {/* Quick View Modal */}
@@ -110,9 +112,8 @@ const ClientCaregiverDetailsUpBar = () => {
                     <div className="bg-white p-6 rounded-lg max-w-md w-full">
                         <h2 className="text-xl font-bold mb-4">Quick View - {decodedName}</h2>
                         <div className="space-y-2">
-                            <p><strong>Address:</strong> {clientDetails.address}</p>
-                            <p><strong>Mobile:</strong> {clientDetails.phoneNumbers.mobile}</p>
-                            <p><strong>Home:</strong> {clientDetails.phoneNumbers.home}</p>
+                            <p><strong>Address:</strong> {selectedClient?.street}</p>
+                            <p><strong>Mobile:</strong> {selectedClient?.phone}</p>
                         </div>
                         <div className="mt-4 flex justify-end">
                             <button onClick={() => setIsQuickViewOpen(false)} className="bg-red-600 text-white px-4 py-2 rounded">
@@ -185,7 +186,7 @@ const ClientCaregiverDetailsUpBar = () => {
                     <div className="flex items-center space-x-4">
                         <h1 className="text-[16px] font-bold">
                             {decodedName}
-                            <span className="bg-white ml-2 text-red-600 text-sm px-2 py-0.5 rounded">{clientDetails.status}</span>
+                            <span className="bg-white ml-2 text-red-600 text-sm px-2 py-0.5 rounded">{selectedClient?.user?.chatStatus}</span>
                         </h1>
                         <button className="text-white">&lt;</button>
                         <button className="text-white">&gt;</button>
@@ -204,8 +205,8 @@ const ClientCaregiverDetailsUpBar = () => {
                     </div>
                 </div>
                 <div className="mt-2 text-sm">
-                    <p>{clientDetails.address}</p>
-                    <p>{clientDetails.phoneNumbers.mobile} (mobile) · {clientDetails.phoneNumbers.home} (home)</p>
+                    <p>{selectedClient?.street}, {selectedClient?.zip}</p>
+                    <p>{selectedClient?.phone} (mobile) · {selectedClient?.city}</p>
                 </div>
             </div>
 

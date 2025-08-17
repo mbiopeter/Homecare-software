@@ -17,7 +17,7 @@ import Insights from './subPages/Insights';
 import { useLocation } from 'react-router-dom';
 import { ItemsContext } from '../../../../api/FetchContextApi';
 
-const ClientProfileComp = () => {
+const ClientProfileComp = ({selectedClient}) => {
     const [activeTab, setAtiveTab] = useState('Dash');
     const [Physician, setPhysician] = useState('John Doe')
     const [PhysicianPhone, setPhysicianPhone] = useState('+1 (806) 123 456 76')
@@ -41,12 +41,25 @@ const ClientProfileComp = () => {
     }, [currentClient]);
 
     const [vitals, setVitals] = useState({
-        bloodPressure: "120/80",
-        temeperature: "98.6°F",
-        pulse: "72 bpm",
-        weight: "150 lbs",
-        heartRate: "72 bpm"
+        bloodPressure: selectedClient?.clientVitals?.[0]?.bloodPressure || "N/A",
+        temperature: selectedClient?.clientVitals?.[0]?.temperature || "N/A",
+        pulse: selectedClient?.clientVitals?.[0]?.pulse || "N/A",
+        weight: selectedClient?.clientVitals?.[0]?.weight || "N/A",
+        heartRate: selectedClient?.clientVitals?.[0]?.heartRate || "N/A",
     });
+
+    useEffect(() => {
+        if (selectedClient?.clientVitals?.length > 0) {
+            const v = selectedClient.clientVitals[selectedClient.clientVitals.length -1];
+            setVitals({
+                bloodPressure: v.bloodPressure ?? "N/A",
+                temperature: v.temperature ?? "N/A",
+                pulse: v.pulse ?? "N/A",
+                weight: v.weight ?? "N/A",
+                heartRate: v.heartRate ?? "N/A",
+            });
+        }
+    }, [selectedClient]);
 
     const handleVitalsOnchange = (key, value) => {
         setVitals(prev => ({
@@ -71,7 +84,7 @@ const ClientProfileComp = () => {
 
     const RenderClientProfilePage = () => {
         return(
-            activeTab === 'Dash'? <Dash />:
+            activeTab === 'Dash'? <Dash CurrentVitals={vitals} selectedClient={selectedClient} />:
             activeTab === 'Profile' ? <ProfileSubPage />:
             activeTab === 'Allergy' ? <Allergy />:
             activeTab === 'Med Diag' ? <Diagnosis />:
@@ -96,15 +109,15 @@ const ClientProfileComp = () => {
                             <img src={user} className='w-30 h-30 object-cover' />
                         </div>
                         <div className='flex flex-col gap-1'>
-                            <h2 className='text-[16px] text-gray-700 font-[700]'>Ship, Steward(10593)</h2>
+                            <h2 className='text-[16px] text-gray-700 font-[700]'>{selectedClient?.name}({selectedClient?.zip})</h2>
                             <div className='flex flex-row items-center gap-5'>
-                                <span className='text-[12px] text-gray-700 font-normal'>Status: Current</span>
+                                <span className='text-[12px] text-gray-700 lowercase font-normal'>Status: {selectedClient?.user?.chatStatus}</span>
                                 <span className='text-[12px] text-gray-700 font-normal'>Location: Unit 1 101-A</span>
                             </div>
                             <div className='flex flex-row items-center gap-5'>
-                                <span className='text-[12px] text-gray-700 font-normal'>Gender: Male</span>
-                                <span className='text-[12px] text-gray-700 font-normal'>DOB: 17/10/2008</span>
-                                <span className='text-[12px] text-gray-700 font-normal'>Age: 17</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Gender: {selectedClient.gender || 'UnKnown'}</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>DOB: {selectedClient?.dateOfBirth}</span>
+                                <span className='text-[12px] text-gray-700 font-normal'>Age: {selectedClient.age || 'UnKnown'}</span>
                             </div>
                             <span className='text-[12px] text-gray-700 flex flex-row gap-3 items-center font-normal'>
                                 Physician:

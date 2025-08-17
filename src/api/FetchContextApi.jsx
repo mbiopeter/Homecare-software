@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { AllCaregiversApi } from './AllCaregiversApi';
-import { AllClientsApi } from './AllClientsApi';
+import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
 
@@ -15,23 +15,26 @@ export const FetchItemsProvider = ({ children }) => {
     const [initialVisits, setInitialVisits] = useState([]);
     const [shiftTemplates, setShiftTemplates] = useState([]);
     const [visitTypes, setVisitTypes] = useState([]);
+    const [allClientDetails, setAllClientDetails] = useState([]);
 
 
     const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-            const [caregivers, clients, visits, shifts, visitType] = await Promise.all([
+            const [caregivers, clients, visits, shifts, visitType, allClientDetails] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
                 AllVisitsApi(),
                 ShiftTyppesApi(),
                 AllVisitTypesApi(),
+                AllClientDetailsApi(),
             ]);
             setAllCaregivers(caregivers);
             setAllClients(clients);
             setInitialVisits(visits);
             setShiftTemplates(shifts);
             setVisitTypes(visitType);
+            setAllClientDetails(allClientDetails);
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
@@ -69,7 +72,7 @@ export const FetchItemsProvider = ({ children }) => {
             initialVisits, setInitialVisits,
             shiftTemplates, setShiftTemplates,
             visitTypes, setVisitTypes,
-            manualRefresh
+            manualRefresh,allClientDetails
         }}>
             {children}
         </ItemsContext.Provider>
