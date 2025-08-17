@@ -2,43 +2,6 @@ import React, { useState } from 'react';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import SaveIcon from '@mui/icons-material/Save';
 
-const initialProfileData = {
-    bio: {
-        firstName: "John",
-        middleName: "Allen",
-        lastName: "Doe",
-        nickName: "Johnny",
-        gender: "Male",
-        dateOfBirth: "1985-04-12",
-        age: "40",
-        race: "Caucasian",
-        occupation: "Software Engineer",
-        maritalStatus: "Married",
-        phone: "+1 (555) 123-4567",
-        email: "john.doe@example.com"
-    },
-    address: {
-        street: "123 Elm Street",
-        city: "Springfield",
-        state: "IL",
-        zip: "62704"
-    },
-    insurance: {
-        primaryInsurance: "Blue Cross Blue Shield",
-        policyNumber: "BCBS123456789",
-        billingStreet: "456 Oak Avenue",
-        billingCity: "Springfield",
-        billingState: "IL",
-        billingZip: "62705"
-    },
-    admin: {
-        admin: "Jane Smith",
-        status: "Active",
-        exeStatus: "Approved",
-        location: "Main Clinic - Springfield",
-        class: "Premium"
-    }
-};
 
 const sectionLabels = {
     bio: "Biographical Information",
@@ -77,7 +40,45 @@ const labelMap = {
     class: "Class"
 };
 
-const ProfileSubPage = () => {
+const ProfileSubPage = ({selectedClient}) => {
+    const initialProfileData = {
+        bio: {
+            firstName: selectedClient?.user?.firstName || 'N/A',
+            middleName: selectedClient?.user?.middleName || 'N/A',
+            lastName: selectedClient?.user?.lastName || 'N/A',
+            nickName: selectedClient?.user?.nickName || 'N/A',
+            gender:  selectedClient?.user?.gender || 'N/A',
+            dateOfBirth:  selectedClient?.user?.dateOfBirth || 'N/A',
+            age:  selectedClient?.user?.age || 'N/A',
+            race:  selectedClient?.race || 'N/A',
+            occupation:  selectedClient?.occupation || 'N/A',
+            maritalStatus: selectedClient?.maritalStatus || 'N/A',
+            phone:  selectedClient?.phone || 'N/A',
+            email: selectedClient?.email || 'N/A',
+        },
+        address: {
+            street: selectedClient?.street || 'N/A',
+            city: selectedClient?.city || 'N/A',
+            state: selectedClient?.state || 'N/A',
+            zip: selectedClient?.zip || 'N/A'
+        },
+        insurance: {
+            primaryInsurance: selectedClient?.primaryInsuarance || 'N/A',
+            policyNumber: selectedClient?.policyNumber || 'N/A',
+            billingStreet: selectedClient?.billingStreet || 'N/A',
+            billingCity: selectedClient?.billingCity || 'N/A',
+            billingState: selectedClient?.billingState || 'N/A',
+            billingZip: selectedClient?.billingZip || 'N/A'
+        },
+        admin: {
+            admin: selectedClient?.admin || 'N/A',
+            status: selectedClient?.status || 'N/A',
+            exeStatus: selectedClient?.exeStatus || 'N/A',
+            location: selectedClient?.locationX || 'N/A',
+            class: selectedClient?.classX || 'N/A'
+        }
+    };
+
     const [edit, setEdit] = useState(false);
     const [profileData, setProfileData] = useState(initialProfileData);
 
