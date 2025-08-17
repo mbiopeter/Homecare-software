@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NewVital } from './subPagesComponents/Popups';
 
-const initialVitals = [
+/* const initialVitals = [
     {
         bloodPressure: '120/80',
         heartRate: '72 bpm',
@@ -16,10 +16,19 @@ const initialVitals = [
         pulse: '76',
         weight: '155 lbs',
     },
-];
+]; */
 
-const Vitals = () => {
+const Vitals = ({selectedClient}) => {
     const [showVitalsForm, setShowVitalsForm] = useState(false);
+
+    const initialVitals =
+    selectedClient?.clientVitals?.map((item) => ({
+        bloodPressure: item.bloodPressure ? `${item.bloodPressure} mmHg`: "N/A",
+        heartRate: item.heartRate ? `${item.heartRate} bpm` : "N/A",
+        temperature: item.temperature ? `${item.temperature} °F` : "N/A",
+        pulse: item.pulse ?? "N/A",
+        weight: item.weight ? `${item.weight} lbs`: "N/A",
+    })) || [];
     const [vitals, setVitals] = useState(initialVitals);
 
     return (

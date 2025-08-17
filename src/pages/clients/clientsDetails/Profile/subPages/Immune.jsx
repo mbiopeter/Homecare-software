@@ -31,8 +31,10 @@ const Immune = ({selectedClient}) => {
             : "N/A",
         outcome: item.outcome || "Not specified",
         notes: "N/A", 
-        })) || [];
+    })) || [];
+
     const [immunizations, setImmunizations] = useState(sampleImmunizations);
+
     return (
         <div className="px-6 w-full bg-gray-100">
             <div className="flex justify-between items-center mb-4">

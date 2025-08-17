@@ -89,7 +89,7 @@ const ClientProfileComp = ({selectedClient}) => {
             activeTab === 'Allergy' ? <Allergy selectedClient={selectedClient} />:
             activeTab === 'Med Diag' ? <Diagnosis />:
             activeTab === 'Immune' ? <Immune selectedClient={selectedClient} />:
-            activeTab === 'Vitals' ? <Vitals />:
+            activeTab === 'Vitals' ? <Vitals selectedClient={selectedClient}/>:
             activeTab === 'MDS' ? <MDS />:
             activeTab === 'Assmnts' ? <AbautAssessment />:
             activeTab === 'Prog Notes' ? <ProgNotes />:
