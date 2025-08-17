@@ -1,73 +1,24 @@
 import React, { useState } from 'react';
 import { NewAllergy } from './subPagesComponents/Popups';
 
-const allergies = [
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-    {
-        allergen: 'Seafood',
-        type: 'Allergy',
-        category: 'Food',
-        reaction: 'Renal reactions',
-        severity: 'Moderate',
-    },
-];
-const Allergy = () => {
+const Allergy = ({selectedClient}) => {
     const[showAlergies, setShowAlergies] = useState(false);
+
+    const allergies =
+    selectedClient?.clientHealthHistory?.allergys
+        ?.filter(
+        (item) =>
+            item.allergicTo?.trim() !== "" ||
+            item.typeOfReaction?.trim() !== "" ||
+            item.tag?.trim() !== ""
+        )
+        .map((item) => ({
+        allergen: item.allergicTo || "Unknown",
+        type: "Allergy",
+        category: item.tag || "Uncategorized",
+        reaction: item.typeOfReaction || "Not specified",
+        severity: "Moderate",
+    })) || [];
 
     return (
         <div className="px-6 w-full bg-gray-100 ">

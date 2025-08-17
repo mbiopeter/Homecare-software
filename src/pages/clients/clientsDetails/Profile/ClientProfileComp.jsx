@@ -86,7 +86,7 @@ const ClientProfileComp = ({selectedClient}) => {
         return(
             activeTab === 'Dash'? <Dash CurrentVitals={vitals} selectedClient={selectedClient} />:
             activeTab === 'Profile' ? <ProfileSubPage selectedClient={selectedClient} />:
-            activeTab === 'Allergy' ? <Allergy />:
+            activeTab === 'Allergy' ? <Allergy selectedClient={selectedClient} />:
             activeTab === 'Med Diag' ? <Diagnosis />:
             activeTab === 'Immune' ? <Immune />:
             activeTab === 'Vitals' ? <Vitals />:
