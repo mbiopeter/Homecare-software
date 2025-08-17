@@ -19,8 +19,8 @@ import { ItemsContext } from '../../../../api/FetchContextApi';
 
 const ClientProfileComp = ({selectedClient}) => {
     const [activeTab, setAtiveTab] = useState('Dash');
-    const [Physician, setPhysician] = useState('John Doe')
-    const [PhysicianPhone, setPhysicianPhone] = useState('+1 (806) 123 456 76')
+    const [Physician, setPhysician] = useState(selectedClient?.caregiver?.name || 'N/A')
+    const [PhysicianPhone, setPhysicianPhone] = useState(selectedClient?.caregiver?.phone || 'N/A')
     const [edit,setEdit] = useState(false);
     const { allClients } = useContext(ItemsContext);
 
@@ -85,7 +85,7 @@ const ClientProfileComp = ({selectedClient}) => {
     const RenderClientProfilePage = () => {
         return(
             activeTab === 'Dash'? <Dash CurrentVitals={vitals} selectedClient={selectedClient} />:
-            activeTab === 'Profile' ? <ProfileSubPage />:
+            activeTab === 'Profile' ? <ProfileSubPage selectedClient={selectedClient} />:
             activeTab === 'Allergy' ? <Allergy />:
             activeTab === 'Med Diag' ? <Diagnosis />:
             activeTab === 'Immune' ? <Immune />:
