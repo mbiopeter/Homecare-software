@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NewImmunization } from './subPagesComponents/Popups';
 
-const sampleImmunizations = [
+/* const sampleImmunizations = [
     {
         immunization: 'Hepatitis B',
         date: '2023-03-15',
@@ -15,11 +15,24 @@ const sampleImmunizations = [
         notes: 'Mild swelling',
     },
 ];
-
-const Immune = () => {
+ */
+const Immune = ({selectedClient}) => {
     const [showImmunizationForm, setShowImmunizationForm] = useState(false);
-    const [immunizations, setImmunizations] = useState(sampleImmunizations);
 
+    const sampleImmunizations =
+        selectedClient?.clientHealthHistory?.clientImmunizations
+        ?.filter(
+        (item) => item.date || item.outcome?.trim() !== ""
+        )
+        .map((item) => ({
+        immunization: item.label || "Unknown",
+        date: item.date
+            ? new Date(item.date).toISOString().split("T")[0]
+            : "N/A",
+        outcome: item.outcome || "Not specified",
+        notes: "N/A", 
+        })) || [];
+    const [immunizations, setImmunizations] = useState(sampleImmunizations);
     return (
         <div className="px-6 w-full bg-gray-100">
             <div className="flex justify-between items-center mb-4">

@@ -21,7 +21,7 @@ export const AllClientsApi = async () => {
 
 export const AllClientDetailsApi = async () => {
     try {
-        const response = await axios.get('https://api.clockincare.com/Client/Map/Size3/list?eccept=visits,clientAttachments,clientResponsibleParty,chronicIllnesses&page=2&size=2', {
+        const response = await axios.get('https://api.clockincare.com/Client/Map/Size3/list?eccept=visits', {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem('token')}`
             }
