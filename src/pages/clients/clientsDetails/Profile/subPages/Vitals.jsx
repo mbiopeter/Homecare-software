@@ -1,23 +1,6 @@
 import React, { useState } from 'react';
 import { NewVital } from './subPagesComponents/Popups';
 
-/* const initialVitals = [
-    {
-        bloodPressure: '120/80',
-        heartRate: '72 bpm',
-        temperature: '98.6 °F',
-        pulse: '72',
-        weight: '150 lbs',
-    },
-    {
-        bloodPressure: '130/85',
-        heartRate: '76 bpm',
-        temperature: '99.1 °F',
-        pulse: '76',
-        weight: '155 lbs',
-    },
-]; */
-
 const Vitals = ({selectedClient}) => {
     const [showVitalsForm, setShowVitalsForm] = useState(false);
 

@@ -198,21 +198,23 @@ const ClientProfile = () => {
   };
   const renderTreatmentsHistoryComponents = () => (
 
-      activeSubCategory === 'Overview' ? <div className='grid grid-cols-3 gap-5'>
-        <ReasonForSeekingHomeCare /><PresentingHealthStatus /><PersonalHabits />
+      activeSubCategory === 'Overview' ? <div className='grid w-full grid-cols-3 gap-5'>
+        <ReasonForSeekingHomeCare reasonForSeekingHomeCare={selectedClient?.clientHealthHistory?.reasonForSeekingHomeCare || 'N/A'} />
+        <PresentingHealthStatus presentingHealthStatus={selectedClient?.clientHealthHistory?.presentingHealthStatus || 'N/A'} />
+        <PersonalHabits clientHealthHistory={selectedClient?.clientHealthHistory} />
       </div>:
-      activeSubCategory === 'Past Medical History' ? <PastMedicalHistory />:
-      activeSubCategory === 'Chronic Illness' ? <ChronicIllness />:
-      activeSubCategory === 'Allergies' ? <Allergies />:
-      activeSubCategory === 'Childhood Illnesses' ? <ChildIllness />:
-      activeSubCategory === 'Major Health Events' ? <MajorHealthHistory />:
-      activeSubCategory === 'Immunization Records' ? <Immunization />:
-      activeSubCategory === 'Last Examinations' ? <LastExaminations />:
-      activeSubCategory === 'Women\'s Health' ? <WomenHealth />:
-      activeSubCategory === 'Family History' ? <FamilyHistory />:
+      activeSubCategory === 'Past Medical History' ? <PastMedicalHistory clientMedications={selectedClient?.clientMedications} />:
+      activeSubCategory === 'Chronic Illness' ? <ChronicIllness  clientHealthHistory={selectedClient?.clientHealthHistory} />:
+      activeSubCategory === 'Allergies' ? <Allergies Allergies={selectedClient?.clientHealthHistory?.allergys} />:
+      activeSubCategory === 'Childhood Illnesses' ? <ChildIllness childhoodIllnesses={selectedClient?.clientHealthHistory?.childhoodIllnesses} />:
+      activeSubCategory === 'Major Health Events' ? <MajorHealthHistory clientHealthHistory={selectedClient?.clientHealthHistory} />:
+      activeSubCategory === 'Immunization Records' ? <Immunization clientImmunizations={selectedClient?.clientHealthHistory?.clientImmunizations} />:
+      activeSubCategory === 'Last Examinations' ? <LastExaminations clientLastExaminations={selectedClient?.clientHealthHistory?.clientLastExaminations} />:
+      activeSubCategory === 'Women\'s Health' ? <WomenHealth clientWomenHealths={selectedClient?.clientHealthHistory?.clientWomenHealths} />:
+      activeSubCategory === 'Family History' ? <FamilyHistory clientFamilyHealthHistorys={selectedClient?.clientHealthHistory?.clientFamilyHealthHistorys} />:
       activeSubCategory === 'Functional Abilities' ? <FunctionalAbility />:
       activeSubCategory === 'Health Promotion' ? <HealthPromotion />:
-      activeSubCategory === 'Review of Systems' ? <SystemReview />:
+      activeSubCategory === 'Review of Systems' ? <SystemReview clientReviewOfSystems={selectedClient?.clientHealthHistory?.clientReviewOfSystems} />:
       activeSubCategory === 'Sexual Health' ? <SexualActivities />:
       null
   )
