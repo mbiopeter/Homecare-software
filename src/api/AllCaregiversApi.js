@@ -20,7 +20,7 @@ export const AllCaregiversApi = async () => {
 
 export const AllCaregiverDetailsApi = async () => {
     try {
-        const response = await axios.get('https://api.clockincare.com/Caregiver/Map/Size3/list', {
+        const response = await axios.get('https://api.clockincare.com/Caregiver/Map/Size3/list?eccept=caregiverAttachments', {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem('token')}`
             }

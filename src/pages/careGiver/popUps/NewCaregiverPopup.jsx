@@ -236,7 +236,7 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
     return (
         <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-hidden">
             <ToastContainer />
-            <div className="bg-gray-100 w-full flex justify-center items-center p-4 border-b border-gray-300">
+            <div className="bg-blue-500 w-full flex justify-center items-center p-4 border-b border-gray-300">
                 <FormProgressBar
                     steps={caregiverSteps}
                     currentStep={currentPage}

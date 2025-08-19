@@ -277,6 +277,10 @@ const SchedulingCalender = ({type, data, name}) => {
   }));
 
   return (
+    loading ? (
+      <div className='h-[90vh] w-full flex justify-center items-center'>
+          <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+      </div>):
       <DndProvider backend={HTML5Backend}>
         <ToastContainer />
         <div className={`px-4 py-2}`}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Edit as EditIcon, Save as SaveIcon, Shield as ShieldIcon } from '@mui/icons-material';
 import InfoIcon from '@mui/icons-material/Info';
 import Select from '@mui/material/Select';
@@ -6,14 +6,28 @@ import MenuItem from '@mui/material/MenuItem';
 import Checkbox from '@mui/material/Checkbox';
 import ListItemText from '@mui/material/ListItemText';
 import OutlinedInput from '@mui/material/OutlinedInput';
+import { useParams } from 'react-router-dom';
+import { ItemsContext } from '../../../api/FetchContextApi';
 
 const CareGiverProfile = () => {
   const [active,setActive] = useState('Personal');
+  const { clientId } = useParams();
+
+  const { allCaregiverDetails} = useContext(ItemsContext);
+
+  const [selectedCaregiver, setSelectedCaregiver] = useState({});
+
+  useEffect(() => {
+      const Caregiver = allCaregiverDetails.find(
+          (c) => String(c.caregiverId) === String(clientId)
+      );
+      setSelectedCaregiver(Caregiver || {});
+  }, [clientId, allCaregiverDetails]);
 
   const renderComponent =() => {
     return(
-      active === 'Personal' ? <PersonalInformation />:
-      active === 'ClockInCare' ? <ClockInCareInformation />:
+      active === 'Personal' ? <PersonalInformation selectedCaregiver={selectedCaregiver} />:
+      active === 'ClockInCare' ? <ClockInCareInformation selectedCaregiver={selectedCaregiver} />:
       null
     )
   }
@@ -41,33 +55,83 @@ const CareGiverProfile = () => {
 
 export default CareGiverProfile
 
-const PersonalInformation = () => {
+const PersonalInformation = ({selectedCaregiver}) => {
+  console.log('selectedCaregiver',JSON.stringify(selectedCaregiver, null, 2) )
 
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
   
-  const initialData = {
-    firstName: 'Ian',
-    middleInitial: '',
-    lastName: 'Chillers',
-    goesBy: '',
-    gender: 'Male',
-    dobMonth: 'March',
-    dobDay: '7',
-    dobYear: '1989',
-    age: '31',
-    ethnicity: '',
-    licenseNumber: 'xxxxxxx',
-    dlIssueMonth: '',
-    dlIssueDay: '',
-    dlIssueYear: ''
-  };
+  const parseDOB = (dobString) => {
+    if (!dobString) {
+      return {
+        age: "N/A",
+        dobMonth: "N/A",
+        dobDay: "N/A",
+        dobYear: "N/A"
+      };
+    }
+
+    const dob = new Date(dobString);
+    if (isNaN(dob)) {
+      console.error("Invalid DOB:", dobString);
+      return {
+        age: "N/A",
+        dobMonth: "N/A",
+        dobDay: "N/A",
+        dobYear: "N/A"
+      };
+    }
+
+    const now = new Date();
+
+    let age = now.getFullYear() - dob.getFullYear();
+    const hasHadBirthdayThisYear =
+      now.getMonth() > dob.getMonth() ||
+      (now.getMonth() === dob.getMonth() && now.getDate() >= dob.getDate());
+
+    if (!hasHadBirthdayThisYear) {
+      age--;
+    }
+
+    // Month name
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const dobMonth = monthNames[dob.getMonth()];
+    const dobDay = dob.getDate();
+    const dobYear = dob.getFullYear();
+
+    return { age, dobMonth, dobDay, dobYear };
+  }
+
 
   const [editing, setEditing] = useState(false);
-  const [data, setData] = useState(initialData);
+  const [data, setData] = useState({});
   const [profileImage, setProfileImage] = useState(null);
+
+  useEffect(() => {
+    const { age, dobMonth, dobDay, dobYear } = parseDOB(selectedCaregiver?.dateOfBirth);
+
+    setData({
+      firstName: selectedCaregiver?.firstName || 'N/A',
+      middleInitial: selectedCaregiver?.middleName || 'N/A',
+      lastName: selectedCaregiver?.lastName || 'N/A',
+      goesBy: '',
+      gender: selectedCaregiver?.gender || 'N/A',
+      dobMonth,
+      dobDay,
+      dobYear,
+      age,
+      ethnicity: selectedCaregiver?.race || 'N/A',
+      licenseNumber: 'xxxxxxx',
+      dlIssueMonth: '',
+      dlIssueDay: '',
+      dlIssueYear: ''
+    });
+  }, [selectedCaregiver]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -225,72 +289,103 @@ const PersonalInformation = () => {
 };
 
 
-const ClockInCareInformation = () => {
+const ClockInCareInformation = ({ selectedCaregiver }) => {
   const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
   ];
 
-  const caregiverOptions = ['Companion', 'Homemaker', 'Personal Care', 'Skilled Nurse'];
+  const caregiverOptions = ["Companion", "Homemaker", "Personal Care", "Skilled Nurse"];
 
-  const initialData = {
-    status: 'Active',
-    caregiverClass: ['Companion', 'Homemaker'],
-    applicationDate: { month: 'January', day: '26', year: '2020' },
-    interviewDate: { month: 'February', day: '3', year: '2020' },
-    hireDate: { month: 'March', day: '7', year: '2020' },
-    terminationDate: { month: '', day: '', year: '' },
-    administrator: 'Randy Scheduler',
-    region: 'West',
-    referredBy: '',
+  const defaultData = {
+    status: "N/A",
+    caregiverClass: ["Companion", "Homemaker"],
+    applicationDate: { month: "January", day: "26", year: "2020" },
+    interviewDate: { month: "February", day: "3", year: "2020" },
+    hireDate: { month: "March", day: "7", year: "2020" },
+    terminationDate: { month: "", day: "", year: "" },
+    administrator: "Randy Scheduler",
+    region: "N/A",
+    referredBy: ""
   };
 
   const [editing, setEditing] = useState(false);
-  const [data, setData] = useState(initialData);
+  const [data, setData] = useState(defaultData);
+
+  // If caregiver info comes from backend, sync it
+  useEffect(() => {
+    if (selectedCaregiver) {
+      setData((prev) => ({
+        ...prev,
+        status: selectedCaregiver.user.chatStatus || prev.status,
+        region: selectedCaregiver.region || prev.region,
+        referredBy: selectedCaregiver.user.referredBy || prev.referredBy
+      }));
+    }
+  }, [selectedCaregiver]);
 
   const handleChange = (field, value) => {
-    setData(prev => ({ ...prev, [field]: value }));
+    setData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleDateChange = (field, part, value) => {
-    setData(prev => ({
+    setData((prev) => ({
       ...prev,
-      [field]: {
-        ...prev[field],
-        [part]: value
-      }
+      [field]: { ...prev[field], [part]: value }
     }));
   };
 
   const toggleEdit = () => {
     if (editing) {
-      console.log('Submitted ClockInCareInformation:', data);
+      console.log("Submitting ClockInCareInformation:", data);
     }
     setEditing(!editing);
   };
 
   const renderDateFields = (field) => (
     <>
-      <select value={data[field].month} onChange={(e) => handleDateChange(field, 'month', e.target.value)} className="border border-gray-300 p-2 rounded outline-blue-400">
+      <select
+        value={data[field].month}
+        onChange={(e) => handleDateChange(field, "month", e.target.value)}
+        className="border border-gray-300 p-2 rounded outline-blue-400"
+      >
         <option value="">Month</option>
-        {months.map(m => <option key={m} value={m}>{m}</option>)}
+        {months.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
       </select>
-      <input value={data[field].day} onChange={(e) => handleDateChange(field, 'day', e.target.value)} className="w-14 border border-gray-300 p-2 rounded outline-blue-400" />
-      <input value={data[field].year} onChange={(e) => handleDateChange(field, 'year', e.target.value)} className="w-20 border border-gray-300 p-2 rounded outline-blue-400" />
+      <input
+        value={data[field].day}
+        onChange={(e) => handleDateChange(field, "day", e.target.value)}
+        className="w-14 border border-gray-300 p-2 rounded outline-blue-400"
+      />
+      <input
+        value={data[field].year}
+        onChange={(e) => handleDateChange(field, "year", e.target.value)}
+        className="w-20 border border-gray-300 p-2 rounded outline-blue-400"
+      />
     </>
   );
 
   const renderDateDisplay = (field) => {
     const { month, day, year } = data[field];
-    return month && day && year ? `${month} ${day}, ${year}` : '-';
+    return month && day && year ? `${month} ${day}, ${year}` : "-";
   };
 
   return (
     <div className="w-full mx-auto p-6 h-[65vh] overflow-auto bg-white border border-gray-200 rounded-md shadow">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-[16px] font-semibold text-gray-800">ClockInCare Information</h2>
+        <h2 className="text-[16px] font-semibold text-gray-800">
+          ClockInCare Information
+        </h2>
         <button onClick={toggleEdit} className="text-blue-600">
-          {editing ? <SaveIcon fontSize="medium" className="cursor-pointer" /> : <EditIcon fontSize="medium" className="cursor-pointer" />}
+          {editing ? (
+            <SaveIcon fontSize="medium" className="cursor-pointer" />
+          ) : (
+            <EditIcon fontSize="medium" className="cursor-pointer" />
+          )}
         </button>
       </div>
 
@@ -298,12 +393,18 @@ const ClockInCareInformation = () => {
         {/* Status */}
         <div className="grid grid-cols-4 gap-4 items-center">
           <label>Status</label>
-          {editing
-            ? <input value={data.status} onChange={e => handleChange('status', e.target.value)} className="col-span-3 border border-gray-200 p-2 outline-blue-400 rounded max-w-[500px]" />
-            : <div className="col-span-3">{data.status}</div>}
+          {editing ? (
+            <input
+              value={data.status}
+              onChange={(e) => handleChange("status", e.target.value)}
+              className="col-span-3 border border-gray-200 p-2 outline-blue-400 rounded max-w-[500px]"
+            />
+          ) : (
+            <div className="col-span-3">{data.status}</div>
+          )}
         </div>
 
-        {/* Caregiver Class with Multi-select */}
+        {/* Caregiver Class */}
         <div className="grid grid-cols-4 gap-4 items-center">
           <label>Caregiver Class</label>
           <div className="col-span-3 flex items-center gap-2">
@@ -311,29 +412,32 @@ const ClockInCareInformation = () => {
               <Select
                 multiple
                 value={data.caregiverClass}
-                onChange={(e) => handleChange('caregiverClass', e.target.value)}
+                onChange={(e) => handleChange("caregiverClass", e.target.value)}
                 input={<OutlinedInput />}
-                renderValue={(selected) => selected.join(', ')}
-                className="min-w-[300px] text-[12px] border-gray-300 w-[500px]">
+                renderValue={(selected) => selected.join(", ")}
+                className="min-w-[300px] text-[12px] border-gray-300 w-[500px]"
+              >
                 {caregiverOptions.map((name) => (
                   <MenuItem key={name} value={name}>
-                    <Checkbox checked={data.caregiverClass.indexOf(name) > -1} />
+                    <Checkbox
+                      checked={data.caregiverClass.indexOf(name) > -1}
+                    />
                     <ListItemText primary={name} />
                   </MenuItem>
                 ))}
               </Select>
             ) : (
-              <span>{data.caregiverClass.join(', ')}</span>
+              <span>{data.caregiverClass.join(", ")}</span>
             )}
           </div>
         </div>
 
-        {/* Dates with info icons */}
+        {/* Dates */}
         {[
-          { label: 'Application Date', key: 'applicationDate', info: true },
-          { label: 'Interview Date', key: 'interviewDate' },
-          { label: 'Hire Date', key: 'hireDate', info: true },
-          { label: 'Termination Date', key: 'terminationDate', info: true },
+          { label: "Application Date", key: "applicationDate", info: true },
+          { label: "Interview Date", key: "interviewDate" },
+          { label: "Hire Date", key: "hireDate", info: true },
+          { label: "Termination Date", key: "terminationDate", info: true }
         ].map(({ label, key, info }) => (
           <div key={key} className="grid grid-cols-4 gap-4 items-center">
             <label className="flex items-center gap-1">
@@ -347,15 +451,21 @@ const ClockInCareInformation = () => {
 
         {/* Other Fields */}
         {[
-          { label: 'Administrator', key: 'administrator' },
-          { label: 'Region', key: 'region' },
-          { label: 'Referred By', key: 'referredBy' }
+          { label: "Administrator", key: "administrator" },
+          { label: "Region", key: "region" },
+          { label: "Referred By", key: "referredBy" }
         ].map(({ label, key }) => (
           <div key={key} className="grid grid-cols-4 gap-4 items-center">
             <label>{label}</label>
-            {editing
-              ? <input value={data[key]} onChange={e => handleChange(key, e.target.value)} className="col-span-3 max-w-[500px]  border border-gray-200 p-2 outline-blue-400 rounded" />
-              : <div className="col-span-3">{data[key] || '-'}</div>}
+            {editing ? (
+              <input
+                value={data[key]}
+                onChange={(e) => handleChange(key, e.target.value)}
+                className="col-span-3 max-w-[500px] border border-gray-200 p-2 outline-blue-400 rounded"
+              />
+            ) : (
+              <div className="col-span-3">{data[key] || "-"}</div>
+            )}
           </div>
         ))}
       </div>

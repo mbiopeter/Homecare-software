@@ -29,9 +29,9 @@ const FormProgressBar = ({ steps, currentStep, iconMap = {} }) => {
                                 <div
                                     className={`w-12 h-12 flex items-center justify-center rounded-full border-2 transition-all duration-300 shadow-md
                                         ${isCompleted
-                                            ? "bg-blue-500 border-blue-500 text-white shadow-lg"
+                                            ? "bg-green-500 border-green-500 text-white shadow-lg"
                                             : isActive
-                                                ? "border-blue-500 text-blue-500 bg-white"
+                                                ? "border-green-500 text-green-500 bg-white"
                                                 : "border-gray-300 text-gray-400 bg-white"}`}>
                                     {isCompleted ? (
                                         <CheckCircleIcon fontSize="medium" />
@@ -46,18 +46,17 @@ const FormProgressBar = ({ steps, currentStep, iconMap = {} }) => {
                             <span
                                 className={`mt-2 text-xs font-medium transition-colors duration-300 text-center w-20 truncate
                                     ${isCompleted
-                                        ? "text-blue-600"
+                                        ? "text-green-800"
                                         : isActive
-                                            ? "text-blue-500"
-                                            : "text-gray-500"}`}
-                            >
+                                            ? "text-green-300"
+                                            : "text-gray-300"}`}>
                                 {step.label}
                             </span>
 
                             {index !== normalizedSteps.length - 1 && (
                                 <div
                                     className={`absolute top-6 left-[calc(50%+24px)] h-[2px] transition-all duration-500
-                                        ${isCompleted ? "bg-blue-500" : "bg-gray-300"}`}
+                                        ${isCompleted ? "bg-green-500" : "bg-gray-300"}`}
                                     style={{
                                         width: "calc(100% + 24px)"
                                     }}

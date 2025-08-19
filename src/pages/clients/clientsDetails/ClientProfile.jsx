@@ -23,7 +23,6 @@ import { ItemsContext } from '../../../api/FetchContextApi';
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
-  const [isEditMode, setIsEditMode] = useState(false);
   const contentRef = useRef(null);
 
     const { clientId } = useParams();
@@ -39,52 +38,6 @@ const ClientProfile = () => {
         setSelectedClient(client || {});
     }, [clientId, allClientDetails]);
   
-  // Client data that would normally come from API/database
-  const clientData = {
-    firstName: "Johnny",
-    lastName: "Cash",
-    fullName: "Johnny Cash",
-    gender: "Male",
-    dob: "04/15/1960",
-    age: "64",
-    ssn: "XXX-XX-XXXX",
-    phone: "(555) 123-4567",
-    email: "johnny.cash@example.com",
-    address: "1659 Woodland Avenue W",
-    city: "Nashville",
-    state: "TN",
-    zip: "37203",
-    language: "English",
-    emergencyContact: {
-      name: "June Carter",
-      relationship: "Spouse",
-      phone: "(555) 987-6543"
-    },
-    physician: {
-      name: "Dr. Robert Smith",
-      phone: "(555) 456-7890"
-    },
-    medicalConditions: ["Hypertension", "Arthritis"],
-    medications: ["Lisinopril 10mg", "Metoprolol 25mg", "Naproxen 500mg"],
-    allergies: "Penicillin, Sulfa drugs",
-    insurance: {
-      provider: "BlueCross BlueShield",
-      policyNumber: "BCB123456789"
-    },
-    caregiver: "Maria Johnson"
-  };
-  
-  const treatmentHistory = [
-    { id: 1, date: '2025-03-07', treatment: 'Physical therapy', caregiver: 'Maria Johnson', notes: 'Completed 20 min of assisted exercises for arthritis management.' },
-    { id: 2, date: '2025-03-05', treatment: 'Blood pressure check', caregiver: 'Maria Johnson', notes: 'Blood pressure stable at 130/82.' },
-    { id: 3, date: '2025-03-03', treatment: 'Fall risk assessment', caregiver: 'James Wilson', notes: 'Low risk, no interventions needed at this time.' }
-  ];
-  
-  const [vitalHistory, setVitalHistory] = useState([
-    { id: 1, date: '2025-03-07', time: '09:15', bp: '130/82', pulse: 72, temp: '98.6°F', weightLbs: 178 },
-    { id: 2, date: '2025-03-05', time: '10:30', bp: '132/84', pulse: 74, temp: '98.4°F', weightLbs: 179 },
-    { id: 3, date: '2025-03-03', time: '09:00', bp: '134/86', pulse: 76, temp: '98.5°F', weightLbs: 180 }
-  ]);
   
   const documents = [
     { id: 1, title: 'Care Plan Summary', date: '2025-02-15', type: 'PDF' },
@@ -93,25 +46,6 @@ const ClientProfile = () => {
     { id: 4, title: 'Dietary Guidelines', date: '2025-02-20', type: 'PDF' }
   ];
 
-
-  const toggleEditMode = () => {
-    setIsEditMode(!isEditMode);
-  };
-
-  const handleInputChange = (e, field) => {
-    const value = e.target.value;
-    const updateNestedField = (obj, path, val) => {
-      const keys = path.split('.');
-      let current = obj;
-      for (let i = 0; i < keys.length - 1; i++) {
-        current = current[keys[i]];
-      }
-      current[keys[keys.length - 1]] = val;
-      return { ...obj };
-    };
-
-    setClientData(prevData => updateNestedField(prevData, field, value));
-  };
 
   const renderProfile = () => (
     <ClientProfileComp selectedClient={selectedClient} />

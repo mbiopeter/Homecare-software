@@ -456,7 +456,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     return (
         <div className="w-full max-w-[700px] h-[100%] bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-auto">
             <ToastContainer />
-            <div className="bg-gray-100 w-full flex justify-center items-center p-4 border-b border-gray-300">
+            <div className="bg-blue-500 w-full flex justify-center items-centerborder-b p-4 border-gray-300">
                 <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
             </div>
             <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
