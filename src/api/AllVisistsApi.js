@@ -26,7 +26,7 @@ export const AllVisitsApi = async () => {
 
 export const AllVisitTypesApi = async () => {
     try {
-        const response = await axios.get('https://api.clockincare.com/VisitType', {
+        const response = await axios.get('https://api.clockincare.com/VisitType/Size1/list', {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem('token')}`
             }

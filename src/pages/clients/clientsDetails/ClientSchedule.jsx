@@ -286,7 +286,7 @@ const Modal = ({ isOpen, onClose, title }) => {
           })()
         : `${formState.startDate}T${formState.endTime}:00`
       : null,
-    visitStatus: formState.caregiver === '' ? "UNASSIGNED" : "SCHEDULED",
+    visitStatus: formState.caregiver === '' ? "Unassigned" : "Scheduled",
     visitType: {
       visitTypeId: formState.visitType || null
     },
@@ -300,7 +300,7 @@ const Modal = ({ isOpen, onClose, title }) => {
     ratePerHour: null,
     travelTimeInMinutes: null,
     carePlan: null,
-    caregiver: { caregiverId: formState.caregiver || null },
+    caregiver: formState.caregiver ? { caregiverId: formState.caregiver }: null,
     client: { clientId: entityIdFromUrl || null },
     aDLs: [],
     vitals: [],
@@ -324,7 +324,7 @@ const Modal = ({ isOpen, onClose, title }) => {
           return `${day.toLowerCase()}T${start}-${end}`;
         })
         .join('_');
-      console.log('endpoint url:',`https://api.clockincare.com/Custom/Visit/days?days=${selectedDaysParam}`);
+      console.log('endpoint url:',JSON.stringify(`https://api.clockincare.com/Custom/Visit/days?days=${selectedDaysParam}`));
       console.log('request Body:',JSON.stringify(requestBody, null, 2));
       const response = await axios.post(`https://api.clockincare.com/Custom/Visit/days?days=${selectedDaysParam}`,requestBody,
           {
