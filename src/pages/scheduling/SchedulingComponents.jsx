@@ -15,6 +15,7 @@ import "react-toastify/dist/ReactToastify.css";
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 import axios from 'axios';
+import { ToastModal } from '../../components/ToastModal';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -63,17 +64,22 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   });
   const [hovered, setHovered] = useState(false);
   const[loading, setLoading] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
+  const [showPopupTitle, setShowPopupTiltle] = useState('');
+  const [showPopupMessage, setShowPopupMessage] = useState('');
+  
+  
   //delete function
   const accept = async () => {
     setLoading(true);
     try{
       const reponse = await DeleteCaregiverApi(visit.visitCode, 'Visit');
       if(reponse){
-        toast.success('Visit Schedule successfully deleted!', {
-            position: "top-left",
-        });   
       setVisits(prev => prev.filter(v => v !== visit));
       setConfirm(false);
+      setShowPopup(true) ;
+      setShowPopupTiltle('Visit  successfully deleted!');
+      setShowPopupMessage('Visit successfully deleted from our server');
       }
     }catch(error){
       console.log(error);
@@ -124,116 +130,123 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
 
   return (
-    <div
-      ref={defaultSettings.enableDrag? dragRef: null}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setConfirm(false);
-      }}
-      className={`${defaultSettings?.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg?.className}`}
-      style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
-      {...cfg?.style,  color: colors.textColor}}>
-        {/* Top Millage Section */}
-        {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
-          <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
-            <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-            {visit.usedMillage} / {visit.totalMillage} ml
+    <>
+      {showPopup &&<ToastModal 
+          title={showPopupTitle}
+          message={showPopupMessage}
+          onClose={() => setShowPopup(false)}
+      />}
+      <div
+        ref={defaultSettings.enableDrag? dragRef: null}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => {
+          setHovered(false);
+          setConfirm(false);
+        }}
+        className={`${defaultSettings?.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg?.className}`}
+        style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
+        {...cfg?.style,  color: colors.textColor}}>
+          {/* Top Millage Section */}
+          {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
+            <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
+              <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
+              {visit.usedMillage} / {visit.totalMillage} ml
+            </div>
+          )}
+
+          {/* Main Info Section */}
+          <div className="px-2 py-1 space-y-[2px]">
+            <div className="text-[9px] font-semibold">
+              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
+            </div>
+
+            {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
+              <div className="text-[11px]">Care Type: {visit.careType}</div>
+            )}
+
+            {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
+              <div className="text-[11px] font-medium">
+                {visit.client}: {visit.shiftType?.code}
+              </div>
+            )}
+
+            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
+              <div className="text-[11px] font-medium">
+                {visit.caregiver}
+              </div>
+            )}
+
+            {/* Full Client Details */}
+            {calenderType === "Caregivers" && (
+              <>
+                {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
+                {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
+              </>
+            )}
+
+            {/* Full Caregiver Details */}
+            {calenderType === "Clients" && (
+              <>
+                {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
+              </>
+            )}
           </div>
-        )}
 
-        {/* Main Info Section */}
-        <div className="px-2 py-1 space-y-[2px]">
-          <div className="text-[9px] font-semibold">
-            {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
-          </div>
-
-          {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
-            <div className="text-[11px]">Care Type: {visit.careType}</div>
-          )}
-
-          {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
-            <div className="text-[11px] font-medium">
-              {visit.client}: {visit.shiftType?.code}
+          {/* Bottom Millage */}
+          {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
+            <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
+              <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
+              {visit.usedMillage}
             </div>
           )}
 
-          {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
-            <div className="text-[11px] font-medium">
-              {visit.caregiver}
-            </div>
-          )}
-
-          {/* Full Client Details */}
-          {calenderType === "Caregivers" && (
-            <>
-              {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
-              {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
-              {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
-            </>
-          )}
-
-          {/* Full Caregiver Details */}
-          {calenderType === "Clients" && (
-            <>
-              {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
-              {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
-              {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
-            </>
-          )}
-        </div>
-
-        {/* Bottom Millage */}
-        {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
-          <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
-            <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-            {visit.usedMillage}
-          </div>
-        )}
-
-        {/* Hover Actions */}
-        {hovered && (
-          <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
-            <div onClick={() => setHovered(false)} className="cursor-pointer">
-              <CloseOutlinedIcon className="p-[6px] text-gray-500" />
-            </div>
-
-            <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-              <EditIcon className="p-[5px] text-gray-500" />
-            </div>
-
-            <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-              <DownloadIcon className="p-1 text-green-500" />
-            </div>
-
-            <div className="relative">
-              <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-                <DeleteIcon className="p-1 text-red-400" />
+          {/* Hover Actions */}
+          {hovered && (
+            <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
+              <div onClick={() => setHovered(false)} className="cursor-pointer">
+                <CloseOutlinedIcon className="p-[6px] text-gray-500" />
               </div>
 
-              {/* Confirmation */}
-              {confirm && (
-                <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
-                  <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
-                  <div className="flex justify-between">
-                    <button
-                      onClick={accept}
-                      className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
-                      {loading ? 'Deleting...': 'Confirm'}
-                    </button>
-                    <button
-                      onClick={reject}
-                      className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+              <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                <EditIcon className="p-[5px] text-gray-500" />
+              </div>
+
+              <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                <DownloadIcon className="p-1 text-green-500" />
+              </div>
+
+              <div className="relative">
+                <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                  <DeleteIcon className="p-1 text-red-400" />
                 </div>
-              )}
+
+                {/* Confirmation */}
+                {confirm && (
+                  <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
+                    <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
+                    <div className="flex justify-between">
+                      <button
+                        onClick={accept}
+                        className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
+                        {loading ? 'Deleting...': 'Confirm'}
+                      </button>
+                      <button
+                        onClick={reject}
+                        className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-    </div>
+          )}
+      </div>
+    </>
   );
 };
 
