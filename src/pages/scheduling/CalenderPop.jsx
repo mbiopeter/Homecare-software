@@ -437,7 +437,6 @@ export const  VisitsModification = ({
     const buildRequestBody = () => {
         const modified = getModifiedFields();
         const body = {
-            visitStatus: 'SCHEDULED',
             visitNotes: null,
             wasLate: false,
             isNoShow: false,
@@ -479,7 +478,10 @@ export const  VisitsModification = ({
             body.mileage = modified.millage !== '' ? parseFloat(modified.millage) : null;
         if (modified.travelDuration !== undefined)
             body.travelTimeInMinutes = modified.travelDuration !== '' ? parseInt(modified.travelDuration) : null;
-        if (modified.caregiver) body.caregiver = { caregiverId: modified.caregiver };
+        if (modified.caregiver){ 
+            body.caregiver = { caregiverId: modified.caregiver }
+            body.visitStatus = 'Scheduled'
+        };
         if (modified.client) body.client = { clientId: modified.client };
 
         if (formData.shift) {
