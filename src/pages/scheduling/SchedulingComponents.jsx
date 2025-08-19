@@ -282,12 +282,6 @@ export const DateCell = ({
       }
   };
 
-  function formatDateTime(isoString) {
-      const date = new Date(isoString);
-      const pad = (n) => n.toString().padStart(2, "0");
-      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-  }
-
 
   const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
       const target = caregiver || client;
@@ -324,7 +318,7 @@ export const DateCell = ({
       ratePerHour: currentVisitData.ratePerHour ?? null,
       travelTimeInMinutes: currentVisitData.travelTimeInMinutes ?? null,
       carePlan: currentVisitData.carePlan ?? null,
-      caregiver: { caregiverId: caregiverId || currentVisitData.caregiverId || null,},
+      caregiver: currentVisitData.caregiver   ? { caregiverId: formData.caregiver } : null,
       client: { clientId: clientId || currentVisitData.clientId || null },
       aDLs: [],
       vitals: [],
@@ -337,18 +331,14 @@ export const DateCell = ({
       }
     };
 
-    console.log('Caregiver', caregiver)
-    console.log("Updated requestBody from drop:", JSON.stringify(requestBody, null, 2));
-
     handleSave(requestBody, currentVisitData.visitCode);
-    console.log(`Dropped visit ${item.id} for ${target} on ${dateStr}`);
 
     },
   });
 
   // Filter visits for the current cell (date + shift)
   const cellVisits = visits.filter((v) => {
-    const isCaregiverMatch = caregiver && v.caregiver === caregiver && v.caregiver !== 'UNASSIGNED';
+    const isCaregiverMatch = caregiver && v.caregiver === caregiver && v.caregiver !== 'Unassigned';
     const isClientMatch = !caregiver && client && v.client === client;
     return (isCaregiverMatch || isClientMatch) && v.date === dateStr && v.shiftType?.code === shift;
   });

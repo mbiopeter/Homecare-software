@@ -137,26 +137,26 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
                 const newVisit = {
                     createdDate: formatDateTime(new Date()),
-                    visitCode: responseData.visitId, 
-                    startingTime: formatDateTime(requestBody.startingTime),
-                    endingTime: formatDateTime(requestBody.endingTime),
-                    type: requestBody.visitStatus,
-                    visitType: requestBody.visitType,
-                    wasLate: requestBody.wasLate,
-                    isNoShow: requestBody.isNoShow,
-                    totalMillage: requestBody.mileage,
+                    visitCode: responseData?.visitId, 
+                    startingTime: formatDateTime(requestBody?.startingTime),
+                    endingTime: formatDateTime(requestBody?.endingTime),
+                    type: requestBody?.visitStatus,
+                    visitType: requestBody?.visitType,
+                    wasLate: requestBody?.wasLate,
+                    isNoShow: requestBody?.isNoShow,
+                    totalMillage: requestBody?.mileage,
                     usedMileage: null,
-                    extraExpensesUSD: requestBody.extraExpensesUSD,
-                    isBilled: requestBody.isBilled,
-                    isPaid: requestBody.isPaid,
-                    ratePerHour: requestBody.ratePerHour,
-                    travelTimeInMinutes: requestBody.travelTimeInMinutes,
-                    carePlan: requestBody.carePlan,
-                    reasonForModification: requestBody.reasonForModification,
-                    service: requestBody.service,
-                    careType: responseData.careType,
-                    client:client.name,
-                    caregiver: caregiver.name,
+                    extraExpensesUSD: requestBody?.extraExpensesUSD,
+                    isBilled: requestBody?.isBilled,
+                    isPaid: requestBody?.isPaid,
+                    ratePerHour: requestBody?.ratePerHour,
+                    travelTimeInMinutes: requestBody?.travelTimeInMinutes,
+                    carePlan: requestBody?.carePlan,
+                    reasonForModification: requestBody?.reasonForModification,
+                    service: requestBody?.service,
+                    careType: responseData?.careType,
+                    client:client?.name,
+                    caregiver: caregiver?.name || null,
                     shiftType:{
                         visitShiftTypeId: shift?.visitShiftTypeId,
                         gap: shift?.gap,
@@ -172,7 +172,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                     clientClass: null,
                     clientId: requestBody.client.clientId,
                     clientAdmin: null,
-                    caregiverId: requestBody.caregiver.caregiverId,
+                    caregiverId: requestBody?.caregiver?.caregiverId ||null,
                     caregiverClass: null,
                     caregiverAdmin: null,
                     caregiverRegion: null,
@@ -189,6 +189,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 });
             }
         } catch (error) {
+            console.log(error);
             toast.error("Unable to open a visit", {
                 position: "top-left",
             });

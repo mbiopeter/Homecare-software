@@ -8,16 +8,21 @@ const ClientCaregiverDetailsUpBar = () => {
     const { category, clientName,clientId } = useParams();
     const decodedName = decodeURIComponent(clientName);
 
-    const { allClientDetails, allCaregivers,setAllCaregivers, allClients,setAllClients } = useContext(ItemsContext);
+    const { allClientDetails, allCaregiverDetails} = useContext(ItemsContext);
 
     const [selectedClient, setSelectedClient] = useState({});
+    const [selectedCaregiver, setSelectedCaregiver] = useState({});
 
     useEffect(() => {
         const client = allClientDetails.find(
             (c) => String(c.clientId) === String(clientId)
         );
         setSelectedClient(client || {});
-    }, [clientId, allClientDetails]);
+        const caregiver = allCaregiverDetails.find(
+            (c) => String(c.caregiverId) === String(clientId)
+        );
+        setSelectedCaregiver(caregiver || {});
+    }, [clientId, allClientDetails, allCaregiverDetails]);
 
 
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -112,8 +117,8 @@ const ClientCaregiverDetailsUpBar = () => {
                     <div className="bg-white p-6 rounded-lg max-w-md w-full">
                         <h2 className="text-xl font-bold mb-4">Quick View - {decodedName}</h2>
                         <div className="space-y-2">
-                            <p><strong>Address:</strong> {selectedClient?.street}</p>
-                            <p><strong>Mobile:</strong> {selectedClient?.phone}</p>
+                            <p><strong>Address:</strong> {category === 'allClients' ? selectedClient?.street: selectedCaregiver?.street}</p>
+                            <p><strong>Mobile:</strong> {category === 'allClients' ? selectedClient?.phone: selectedCaregiver?.phone}</p>
                         </div>
                         <div className="mt-4 flex justify-end">
                             <button onClick={() => setIsQuickViewOpen(false)} className="bg-red-600 text-white px-4 py-2 rounded">

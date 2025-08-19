@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import { AllCaregiversApi } from './AllCaregiversApi';
+import { AllCaregiverDetailsApi, AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
@@ -16,18 +16,20 @@ export const FetchItemsProvider = ({ children }) => {
     const [shiftTemplates, setShiftTemplates] = useState([]);
     const [visitTypes, setVisitTypes] = useState([]);
     const [allClientDetails, setAllClientDetails] = useState([]);
+    const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
 
 
     const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-            const [caregivers, clients, visits, shifts, visitType, allClientDetails] = await Promise.all([
+            const [caregivers, clients, visits, shifts, visitType, allClientDetails, allCaregiverDetails] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
                 AllVisitsApi(),
                 ShiftTyppesApi(),
                 AllVisitTypesApi(),
                 AllClientDetailsApi(),
+                AllCaregiverDetailsApi(),
             ]);
             setAllCaregivers(caregivers);
             setAllClients(clients);
@@ -35,6 +37,7 @@ export const FetchItemsProvider = ({ children }) => {
             setShiftTemplates(shifts);
             setVisitTypes(visitType);
             setAllClientDetails(allClientDetails);
+            setAllCaregiverDetails(allCaregiverDetails);
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
@@ -72,7 +75,8 @@ export const FetchItemsProvider = ({ children }) => {
             initialVisits, setInitialVisits,
             shiftTemplates, setShiftTemplates,
             visitTypes, setVisitTypes,
-            manualRefresh,allClientDetails
+            manualRefresh,
+            allClientDetails,allCaregiverDetails
         }}>
             {children}
         </ItemsContext.Provider>
