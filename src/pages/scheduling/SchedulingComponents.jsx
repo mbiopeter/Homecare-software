@@ -257,8 +257,6 @@ export const DateCell = ({
 
   const[loading,setLoading] = useState(false);
   const handleSave = async (requestBody,visitId ) => {
-      console.log("request body");
-      console.log(JSON.stringify(requestBody, null, 2))
       setLoading(true);
       try{
           const response = await axios.patch(
@@ -284,8 +282,9 @@ export const DateCell = ({
 
 
   const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
-      const target = caregiver || client;
-      onDropVisit(item.id, target, dateStr);
+/*       const target = caregiver || client;
+      onDropVisit(item.id, target, dateStr); */
+      onDropVisit(item.id, caregiver, dateStr); 
       const currentVisitData = visits.find(v => v.id === item.id);
     if (!currentVisitData) {
       console.error(`Visit with id ${item.id} not found`);
