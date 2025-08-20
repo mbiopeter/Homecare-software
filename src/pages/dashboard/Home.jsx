@@ -23,6 +23,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import { ItemsContext } from '../../api/FetchContextApi';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
@@ -236,201 +237,205 @@ const Home = () => {
     ];
 
     return (
-        <div className="bg-gray-50 min-h-screen">
-            <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
-                <div className='flex flex-row items-center justify-center gap-2'>
-                    <HomeOutlinedIcon className='text-gray-700'/>
-                    <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>                    
-                </div>
-                <div className='flex flex-row gap-2 items-center'>
-                    <span className="text-[14px] text-gray-700 ">Users</span>
-                    <select
-                        value={currentUser}
-                        onChange={(e) => {
-                            const selectedId = e.target.value;
-                            
-                            if (selectedId == 1) {
-                                resetToMichelleOnly();
-                            }
-
-                            setCurrentUser(selectedId);
-                        }}
-                        className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
-                        <option selected value="">Select</option>
-                        <option value={1}>Michelle Anderson</option>
-
-                        {userRoles
-                            .filter((user) => user.id !== 1)
-                            .map((item, index) => (
-                            <option key={index} value={item.id}>
-                                {item.name}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </div>
-
-            <div className={` ${userRolesAndPermissions?.clients ? 'grid grid-cols-1 lg:grid-cols-2':'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
-                <div className={`${userRolesAndPermissions?.clients ? 'grid grid-cols-1 md:grid-cols-2': 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6'}  gap-2`}>
-                    {cardData.map((item, index) => (
-                        <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
-                    ))}
-                </div>
-
-                {userRolesAndPermissions?.clients && <Panel title="Clients">
-                    <Autocomplete
-                        options={clients.map(client => client.name)}
-                        value={selectedClient}
-                        onChange={(e, newValue) => setSelectedClient(newValue)}
-                        renderInput={(params) => (
-                            <TextField {...params} label="Search Clients" size="small" variant="outlined" className="mb-2" />
-                        )}/>
-                    <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
-                        <Link to={clientProfileRoute}>Client Profile</Link>
-                        <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
-                        <Link to={clientBillingRoute}>Billing Log</Link>
-                        <Link to={clientScheduleRoute}>Client Schedule</Link>
+        loading ? (
+            <div className='h-[90vh] w-full flex justify-center items-center'>
+                <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+            </div>):
+            <div className="bg-gray-50 min-h-screen">
+                <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
+                    <div className='flex flex-row items-center justify-center gap-2'>
+                        <HomeOutlinedIcon className='text-gray-700'/>
+                        <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>                    
                     </div>
-                </Panel>}
+                    <div className='flex flex-row gap-2 items-center'>
+                        <span className="text-[14px] text-gray-700 ">Users</span>
+                        <select
+                            value={currentUser}
+                            onChange={(e) => {
+                                const selectedId = e.target.value;
+                                
+                                if (selectedId == 1) {
+                                    resetToMichelleOnly();
+                                }
 
-            </div>
+                                setCurrentUser(selectedId);
+                            }}
+                            className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
+                            <option selected value="">Select</option>
+                            <option value={1}>Michelle Anderson</option>
 
-            <div className={`${userRolesAndPermissions?.alerts && userRolesAndPermissions?.caregivers ? 'grid grid-cols-1 lg:grid-cols-3':userRolesAndPermissions?.caregivers || userRolesAndPermissions?.alerts ? 'grid grid-cols-1 lg:grid-cols-2': 'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
-                {userRolesAndPermissions?.caregivers &&<Panel title="Caregivers">
-                    <Autocomplete
-                        options={caregivers.map(caregiver => caregiver.name)}
-                        value={selectedCaregiver}
-                        onChange={(e, newValue) => setSelectedCaregiver(newValue)}
-                        renderInput={(params) => (
-                            <TextField {...params} label="Search Caregivers" size="small" variant="outlined" />
-                        )}/>
-                    <div className="grid grid-cols-2 pt-3 gap-2 text-sm text-blue-600">
-                        <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
-                        <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
-                        <Link to="#">Payroll</Link>
-                    </div>
-                </Panel>}
-
-                <Panel title="Libraries" userRolesAndPermissions={userRolesAndPermissions}>
-                    <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
-                        <Link onClick={() => setShowUsersModal(true)}>Users</Link>
-                        <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
-                        <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
-                        <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
-                        <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
-                        <Link onClick={() => setShowOpenReferalModal(true)}>Referral Source</Link>
-                        <Link onClick={() => setShowOpenBillingCodesModal(true)}>Billing Code</Link>
-                    </div>
-                </Panel>
-
-                {userRolesAndPermissions?.alerts &&<Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
-                <ul className="space-y-3">
-                    {alerts.map((alert, index) => (
-                        <li
-                        key={alert.id || index}
-                        className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
-                        <div className="flex gap-2">
-                            {alertIcons[alert.type]}
-                            <div className="text-[13px] text-gray-700">
-                                <span className="font-bold">{alert.title}</span>:&nbsp;
-                                <Link
-                                    to={`/clients/alerts/${alert.name}`}
-                                    className="text-blue-600 hover:underline cursor-pointer">
-                                    {alert.name}
-                                </Link>
-                                <br />
-                                <span className="text-xs text-gray-600">
-                                    {alert.date} at {alert.time}
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Mark as Viewed */}
-                        {alert.status === 'unread' && (
-                            <button
-                            onClick={() => markAsRead(alert.id)}
-                            className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap"
-                            >
-                            Mark as Viewed
-                            </button>
-                        )}
-                        </li>
-                    ))}
-                    </ul>
-                    <div className="pt-3 text-sm">
-                        <button className="text-blue-600 hover:underline">View All Alerts</button>
-                    </div>
-                </Panel>}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
-                <Panel title="Recent Applications">
-                    <table className="w-full text-[13px] border-collapse text-gray-700">
-                        <thead>
-                            <tr className="text-left">
-                                <th className='py-[1px] px-1 border border-gray-300'>Name</th>
-                                <th className='py-[1px] px-1 border border-gray-300'>Job Title</th>
-                                <th className='py-[1px] px-1 border border-gray-300'>City</th>
-                                <th className='py-[1px] px-1 border border-gray-300'>Created</th>
-                                <th className='py-[1px] px-1 border border-gray-300'>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
-                                <tr key={i} className="border-b">
-                                    <td className='py-[1px] px-1 border border-gray-300'>{item.name}</td>
-                                    <td className='py-[1px] px-1 border border-gray-300'>{item.job}</td>
-                                    <td className='py-[1px] px-1 border border-gray-300'>{item.city}</td>
-                                    <td className='py-[1px] px-1 border border-gray-300'>{item.date}</td>
-                                    <td className='py-[1px] text-nowrap px-1 border border-gray-300'>
-                                        <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
-                                    </td>
-                                </tr>
+                            {userRoles
+                                .filter((user) => user.id !== 1)
+                                .map((item, index) => (
+                                <option key={index} value={item.id}>
+                                    {item.name}
+                                </option>
                             ))}
-                        </tbody>
-                    </table>
-                </Panel>
-
-                <Panel title="Office Forms">
-                    <Autocomplete
-                        options={selectOptions}
-                        value={selectedForm}
-                        onChange={(e, newValue) => setSelectedForm(newValue)}
-                        renderInput={(params) => (
-                            <TextField {...params} label="Search Forms" size="small" variant="outlined" className="mb-2" />
-                        )}/>
-                    <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
-                        <Link to="/apply-online">application portal</Link>
-                        <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
-                        <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
+                        </select>
                     </div>
-                </Panel>
-            </div>
-            {/** Modals */}
-            <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
-            <ClientsModal showClientsModal={showClientsModal} setShowClientsModal={setShowClientsModal}/>
-            <CaregiverModal showModal={showVerifiedModal} setShowModal={setShowVerifiedModal} type="verified"/>
-            <CaregiverModal showModal={showUnverifiedModal} setShowModal={setShowUnverifiedModal} type="unverified"/>
-            <ScheduledVisitModal showModal={showScheduledVisitModal} setShowModal={setShowScheduledVisitModal} type="scheduled" />
-            <ScheduledVisitModal showModal={showCompletedVisitModal} setShowModal={setShowCompletedVisitModal} type="completed" />
-            <SystemUsersModal showModal={showUsersModal} setShowModal={setShowUsersModal} />
-            <ExpiringDocumentsModal showModal={showExpDocs} setShowModal={setShowExpDocs} />
-            <CosignersModal showModal={showCosignerModal} setShowModal={setShowCosignerModal} />
-            <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
-            <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
-            <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
-            <OpenVisitsModal showModal={showOpenVisitsModal} setShowModal={setShowOpenVisitsModal} />
-            <SingleJobApplicationModal showModal={showOpenJobModal} setShowModal={setShowOpenJobModal} dummyApplicant={applicant} />
-            <CareResultsModal showModal={showOpenResultsModal} setShowModal={setShowOpenResultsModal}  />
-            <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
-            <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
-            <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
-            <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
+                </div>
 
-            <div className='px-4 py-2'>
-                <Birthdays />
+                <div className={` ${userRolesAndPermissions?.clients ? 'grid grid-cols-1 lg:grid-cols-2':'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                    <div className={`${userRolesAndPermissions?.clients ? 'grid grid-cols-1 md:grid-cols-2': 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6'}  gap-2`}>
+                        {cardData.map((item, index) => (
+                            <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
+                        ))}
+                    </div>
+
+                    {userRolesAndPermissions?.clients && <Panel title="Clients">
+                        <Autocomplete
+                            options={clients.map(client => client.name)}
+                            value={selectedClient}
+                            onChange={(e, newValue) => setSelectedClient(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Clients" size="small" variant="outlined" className="mb-2" />
+                            )}/>
+                        <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
+                            <Link to={clientProfileRoute}>Client Profile</Link>
+                            <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
+                            <Link to={clientBillingRoute}>Billing Log</Link>
+                            <Link to={clientScheduleRoute}>Client Schedule</Link>
+                        </div>
+                    </Panel>}
+
+                </div>
+
+                <div className={`${userRolesAndPermissions?.alerts && userRolesAndPermissions?.caregivers ? 'grid grid-cols-1 lg:grid-cols-3':userRolesAndPermissions?.caregivers || userRolesAndPermissions?.alerts ? 'grid grid-cols-1 lg:grid-cols-2': 'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                    {userRolesAndPermissions?.caregivers &&<Panel title="Caregivers">
+                        <Autocomplete
+                            options={caregivers.map(caregiver => caregiver.name)}
+                            value={selectedCaregiver}
+                            onChange={(e, newValue) => setSelectedCaregiver(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Caregivers" size="small" variant="outlined" />
+                            )}/>
+                        <div className="grid grid-cols-2 pt-3 gap-2 text-sm text-blue-600">
+                            <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
+                            <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
+                            <Link to="#">Payroll</Link>
+                        </div>
+                    </Panel>}
+
+                    <Panel title="Libraries" userRolesAndPermissions={userRolesAndPermissions}>
+                        <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
+                            <Link onClick={() => setShowUsersModal(true)}>Users</Link>
+                            <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
+                            <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
+                            <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
+                            <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
+                            <Link onClick={() => setShowOpenReferalModal(true)}>Referral Source</Link>
+                            <Link onClick={() => setShowOpenBillingCodesModal(true)}>Billing Code</Link>
+                        </div>
+                    </Panel>
+
+                    {userRolesAndPermissions?.alerts &&<Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
+                    <ul className="space-y-3">
+                        {alerts.map((alert, index) => (
+                            <li
+                            key={alert.id || index}
+                            className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
+                            <div className="flex gap-2">
+                                {alertIcons[alert.type]}
+                                <div className="text-[13px] text-gray-700">
+                                    <span className="font-bold">{alert.title}</span>:&nbsp;
+                                    <Link
+                                        to={`/clients/alerts/${alert.name}`}
+                                        className="text-blue-600 hover:underline cursor-pointer">
+                                        {alert.name}
+                                    </Link>
+                                    <br />
+                                    <span className="text-xs text-gray-600">
+                                        {alert.date} at {alert.time}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Mark as Viewed */}
+                            {alert.status === 'unread' && (
+                                <button
+                                onClick={() => markAsRead(alert.id)}
+                                className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap"
+                                >
+                                Mark as Viewed
+                                </button>
+                            )}
+                            </li>
+                        ))}
+                        </ul>
+                        <div className="pt-3 text-sm">
+                            <button className="text-blue-600 hover:underline">View All Alerts</button>
+                        </div>
+                    </Panel>}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
+                    <Panel title="Recent Applications">
+                        <table className="w-full text-[13px] border-collapse text-gray-700">
+                            <thead>
+                                <tr className="text-left">
+                                    <th className='py-[1px] px-1 border border-gray-300'>Name</th>
+                                    <th className='py-[1px] px-1 border border-gray-300'>Job Title</th>
+                                    <th className='py-[1px] px-1 border border-gray-300'>City</th>
+                                    <th className='py-[1px] px-1 border border-gray-300'>Created</th>
+                                    <th className='py-[1px] px-1 border border-gray-300'>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
+                                    <tr key={i} className="border-b">
+                                        <td className='py-[1px] px-1 border border-gray-300'>{item.name}</td>
+                                        <td className='py-[1px] px-1 border border-gray-300'>{item.job}</td>
+                                        <td className='py-[1px] px-1 border border-gray-300'>{item.city}</td>
+                                        <td className='py-[1px] px-1 border border-gray-300'>{item.date}</td>
+                                        <td className='py-[1px] text-nowrap px-1 border border-gray-300'>
+                                            <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </Panel>
+
+                    <Panel title="Office Forms">
+                        <Autocomplete
+                            options={selectOptions}
+                            value={selectedForm}
+                            onChange={(e, newValue) => setSelectedForm(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Forms" size="small" variant="outlined" className="mb-2" />
+                            )}/>
+                        <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
+                            <Link to="/apply-online">application portal</Link>
+                            <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
+                            <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
+                        </div>
+                    </Panel>
+                </div>
+                {/** Modals */}
+                <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
+                <ClientsModal showClientsModal={showClientsModal} setShowClientsModal={setShowClientsModal}/>
+                <CaregiverModal showModal={showVerifiedModal} setShowModal={setShowVerifiedModal} type="verified"/>
+                <CaregiverModal showModal={showUnverifiedModal} setShowModal={setShowUnverifiedModal} type="unverified"/>
+                <ScheduledVisitModal showModal={showScheduledVisitModal} setShowModal={setShowScheduledVisitModal} type="scheduled" />
+                <ScheduledVisitModal showModal={showCompletedVisitModal} setShowModal={setShowCompletedVisitModal} type="completed" />
+                <SystemUsersModal showModal={showUsersModal} setShowModal={setShowUsersModal} />
+                <ExpiringDocumentsModal showModal={showExpDocs} setShowModal={setShowExpDocs} />
+                <CosignersModal showModal={showCosignerModal} setShowModal={setShowCosignerModal} />
+                <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
+                <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
+                <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
+                <OpenVisitsModal showModal={showOpenVisitsModal} setShowModal={setShowOpenVisitsModal} />
+                <SingleJobApplicationModal showModal={showOpenJobModal} setShowModal={setShowOpenJobModal} dummyApplicant={applicant} />
+                <CareResultsModal showModal={showOpenResultsModal} setShowModal={setShowOpenResultsModal}  />
+                <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
+                <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
+                <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
+                <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
+
+                <div className='px-4 py-2'>
+                    <Birthdays />
+                </div>
             </div>
-        </div>
     );
 };
 export default Home;
