@@ -1,8 +1,26 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
+import { useParams } from 'react-router-dom';
+import { ItemsContext } from '../../../api/FetchContextApi';
 
 const CaregiverForm = () => {
+    const { clientId } = useParams();
+
+    const { allCaregiverDetails} = useContext(ItemsContext);
+
+    const [selectedCaregiver, setSelectedCaregiver] = useState({});
+
+    useEffect(() => {
+        const Caregiver = allCaregiverDetails.find(
+            (c) => String(c.caregiverId) === String(clientId)
+        );
+        setSelectedCaregiver(Caregiver || {});
+    }, [clientId, allCaregiverDetails]);
+
+    //console.log('selected caregiver', JSON.stringify(selectedCaregiver, null, 2));
+
+
     const [form, setForm] = useState({
         firstName: '', middleName: '', lastName: '', nickName: '', gender: '', dateOfBirth: '', race: '',
         nationality: '', occupation: '', maritalStatus: '', phone: '', email: '',
@@ -16,11 +34,109 @@ const CaregiverForm = () => {
         }
     });
 
+    useEffect(() => {
+        if (selectedCaregiver && selectedCaregiver.caregiverId) {
+            setForm({
+                firstName: selectedCaregiver.firstName || 'N/A',
+                middleName: selectedCaregiver.middleName || 'N/A',
+                lastName: selectedCaregiver.lastName || 'N/A',
+                nickName: selectedCaregiver.nickName || 'N/A',
+                gender: selectedCaregiver.gender || 'N/A',
+                dateOfBirth: selectedCaregiver.dateOfBirth || 'N/A',
+                race: selectedCaregiver.race || 'N/A',
+                nationality: selectedCaregiver.nationality || 'N/A',
+                occupation: selectedCaregiver.occupation || 'N/A',
+                maritalStatus: selectedCaregiver.maritalStatus || 'N/A',
+                phone: selectedCaregiver.phone || 'N/A',
+                email: selectedCaregiver.email || 'N/A',
+                street: selectedCaregiver.street || 'N/A',
+                city: selectedCaregiver.city || 'N/A',
+                state: selectedCaregiver.state || 'N/A',
+                zip: selectedCaregiver.zip || 'N/A',
+                emergencyContact: 'N/A',
+                emergencyPhone: 'N/A',
+                certifications: 'N/A',
+                experience: selectedCaregiver.experience || 'N/A',
+                license: 'N/A',
+                tbTest: 'N/A',
+                backgroundCheck: 'N/A',
+                covidVaccinated: false,
+                notes: 'N/A',
+                signature: 'N/A',
+                preferredSchedule: selectedCaregiver.preferredSchedule || {
+                    monday: false,
+                    tuesday: false,
+                    wednesday: false,
+                    thursday: false,
+                    friday: false,
+                    saturday: false,
+                    sunday: false,
+                },
+            });
+        }
+    }, [selectedCaregiver]);
+
     const [files, setFiles] = useState([]);
     const [educationList, setEducationList] = useState([{ school: '', degree: '', fieldOfStudy: '', educationLevel: '', startDate: '', endDate: '', grade: '' }]);
+
+    // Sync educationList with selectedCaregiver
+    useEffect(() => {
+    if (selectedCaregiver && selectedCaregiver.caregiverEducations) {
+        setEducationList(
+        selectedCaregiver.caregiverEducations.length
+            ? selectedCaregiver.caregiverEducations.map((edu) => ({
+                school: edu.school || 'N/A',
+                degree: edu.degree || 'N/A',
+                fieldOfStudy: edu.fieldOfStudy || 'N/A',
+                educationLevel: edu.educationLevel || 'N/A',
+                startDate: edu.startDate || 'N/A',
+                endDate: edu.endDate || 'N/A',
+                grade: edu.grade || 'N/A',
+            }))
+            : [{ school: '', degree: '', fieldOfStudy: '', educationLevel: '', startDate: '', endDate: '', grade: '' }]
+        );
+    }
+    }, [selectedCaregiver]);
+
     const [CaregiverDocuments, setCaregiverDocuments] = useState([{ title: '', expiery: '', file: null }]);
     const [employmentList, setEmploymentList] = useState([{ companyName: '', jobTitle: '', employmentType: '', startDate: '', endDate: '' }]);
+
+
+    // Sync employmentList
+    useEffect(() => {
+    if (selectedCaregiver && selectedCaregiver.caregiverEmploymentHistorys) {
+        setEmploymentList(
+        selectedCaregiver.caregiverEmploymentHistorys.length
+            ? selectedCaregiver.caregiverEmploymentHistorys.map((emp) => ({
+                companyName: emp.companyName || 'N/A',
+                jobTitle: emp.jobTitle || 'N/A',
+                employmentType: emp.employmentType || 'N/A',
+                startDate: emp.startDate || 'N/A',
+                endDate: emp.endDate || 'N/A',
+            }))
+            : [{ companyName: '', jobTitle: '', employmentType: '', startDate: '', endDate: '' }]
+        );
+    }
+    }, [selectedCaregiver]);
+
     const [referees, setReferees] = useState([{ fullName: '', relationship: '', company: '', phone: '', email: '' }]);
+
+    // Sync referees
+    useEffect(() => {
+    if (selectedCaregiver && selectedCaregiver.caregiverProfessionalReferees) {
+        setReferees(
+        selectedCaregiver.caregiverProfessionalReferees.length
+            ? selectedCaregiver.caregiverProfessionalReferees.map((ref) => ({
+                fullName: ref.fullName || 'N/A',
+                relationship: ref.relationship || 'N/A',
+                company: ref.company || 'N/A',
+                phone: ref.phone || 'N/A',
+                email: ref.email || 'N/A',
+            }))
+            : [{ fullName: '', relationship: '', company: '', phone: '', email: '' }]
+        );
+    }
+    }, [selectedCaregiver]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -144,6 +260,7 @@ const CaregiverForm = () => {
                         name={name}
                         value={form[name] || ''}
                         onChange={handleChange}
+                        type={name === 'email' ? 'email': name === 'dateOfBirth' ? 'date': 'text'}
                     />
                     </div>
                 ))}
