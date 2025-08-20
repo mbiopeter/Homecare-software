@@ -164,13 +164,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
               <div className="text-[11px]">Care Type: {visit.careType}</div>
             )}
 
-            {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" && ( 
+            {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" &&  ( 
               <div className="text-[11px] font-medium">
                 {visit.client}: {visit.shiftType?.code}
               </div>
             )}
 
-            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" &&(
+            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' &&(
               <div className="text-[11px] font-medium">
                 {visit.caregiver}
               </div>
@@ -295,10 +295,10 @@ export const DateCell = ({
 
 
   const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
-/*       const target = caregiver || client;
-      onDropVisit(item.id, target, dateStr); */
-      onDropVisit(item.id, caregiver, dateStr); 
+      const target = caregiver ?? client;
+      onDropVisit(item.id, target, dateStr); 
       const currentVisitData = visits.find(v => v.id === item.id);
+      console.log('item', JSON.stringify(item))
     if (!currentVisitData) {
       console.error(`Visit with id ${item.id} not found`);
       return;
