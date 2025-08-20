@@ -12,7 +12,11 @@ export const AllClientsApi = async () => {
             : Array.isArray(response.data?.data)
                 ? response.data.data
                 : [];
+
+        console.log('All Clients', JSON.stringify(rawData, null, 2))
         return rawData;
+
+
 
     } catch (error) {
         console.error('Failed to fetch Client:', error);

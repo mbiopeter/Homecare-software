@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -22,6 +22,7 @@ import { initialAlerts } from '../clients/Alerts';
 import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
+import { ItemsContext } from '../../api/FetchContextApi';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
@@ -78,15 +79,6 @@ const caregivers =[
         certifications: 'CPR, CNA',
         administrator: 'Admin 1',
     },
-];
-
-const cardData = [
-    { count: 8, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
-    { count: 9, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
-    { count: 8, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
-    { count: 3, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
-    { count: 2, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
-    { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
 ];
 
 const alerts = [
@@ -231,6 +223,17 @@ const Home = () => {
         )
         );
     };
+
+    const {loading, allCaregivers, allClients, initialVisits, shiftTemplates} = useContext(ItemsContext);
+
+    const cardData = [
+        { count: allClients?.length, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
+        { count: 9, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
+        { count: 8, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
+        { count: 3, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
+        { count: 2, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
+        { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
+    ];
     return (
         <div className="bg-gray-50 min-h-screen">
             <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
