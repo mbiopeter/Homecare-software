@@ -230,10 +230,11 @@ const Home = () => {
         { count: allClients?.length, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
         { count: 9, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
         { count: 8, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
-        { count: 3, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
-        { count: 2, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
+        { count: initialVisits.filter(v => v.type === "Scheduled").length, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
+        { count: initialVisits.filter(v => v.type === "Unassigned").length, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
         { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
     ];
+
     return (
         <div className="bg-gray-50 min-h-screen">
             <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">

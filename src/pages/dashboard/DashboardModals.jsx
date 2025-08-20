@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
 import SearchIcon from '@mui/icons-material/Search';
 import PersonIcon from '@mui/icons-material/Person';
@@ -60,10 +60,11 @@ import SendIcon from '@mui/icons-material/Send';
 
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { ItemsContext } from '../../api/FetchContextApi';
 
 
 
-const dummyClients = [
+/* const dummyClients = [
     {
         id: 1,
         name: 'John Doe',
@@ -106,9 +107,47 @@ const dummyClients = [
             phone: '+1 111 222 3333',
         }
     }
-];
+]; */
 
 export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
+    const { loading, allClients, initialVisits } = useContext(ItemsContext);
+    const [dummyClients, setDummyClients] = useState([]);
+
+    useEffect(() => {
+    if (allClients && allClients.length > 0) {
+        const mapped = allClients.map((client, index) => {
+
+        return {
+                id: client.clientId ?? index + 1,
+                name: `${client.firstName ?? "N/A"} ${client.lastName ?? "N/A"}`.trim(),
+                dob: client.dateOfBirth ?? "N/A",
+                gender: client.gender ?? "N/A",
+                address: `${client.street ?? "N/A"}, ${client.city ?? "N/A"}, ${client.state ?? "N/A"} ${client.zip ?? "N/A"}`.trim(),
+                phone: client.phone ?? "N/A",
+                email: client.email ?? "N/A",
+                medicalConditions: client.clientHealthHistory
+                ? [client.clientHealthHistory.presentingHealthStatus ?? "None"]
+                : [],
+                medications: client.clientHealthHistory
+                ? [client.clientHealthHistory.recreationalDrugDescription ?? "None"]
+                : [],
+                carePlan: client.clientHealthHistory
+                ? client.clientHealthHistory.reasonForSeekingHomeCare ?? "N/A"
+                : "N/A",
+                emergencyContact: {
+                name: client.emergencyContactName ?? "N/A",
+                relationship: "Unknown",
+                phone: client.emergencyContactPhone ?? "N/A"
+                },
+            };
+        });
+
+        setDummyClients(mapped);
+    }
+    }, [allClients, initialVisits]);
+
+
+
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredClients = dummyClients.filter(client =>
@@ -211,15 +250,6 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                                         </div>
                                         <p className="ml-6">{client.emergencyContact.name} ({client.emergencyContact.relationship})</p>
                                         <p className="ml-6">{client.emergencyContact.phone}</p>
-                                    </div>
-
-                                    <div className="pt-2 border-t border-gray-300 text-sm text-gray-700">
-                                        <div className="flex items-center gap-2 font-medium mb-1">
-                                            <PersonOutlineIcon className='text-blue-500' fontSize="small" />
-                                            <span>Assigned Caregiver:</span>
-                                        </div>
-                                        <p className="ml-6">{client.caregiver.name}</p>
-                                        <p className="ml-6">{client.caregiver.phone}</p>
                                     </div>
                                 </div>
                             ))
@@ -428,58 +458,43 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
     );
 };
 
-const dummyScheduledVisits = [
-    {
-        id: 1,
-        clientName: 'John Doe',
-        caregiverName: 'Emily Nurse',
-        date: '2025-07-03',
-        time: '10:00 AM – 12:00 PM',
-        location: '12 Care St, Wellness City, CA',
-        status: 'Confirmed',
-        purpose: 'Medication and meal preparation',
-        communication: 'Client needs assistance with insulin injection.',
-        visitType: 'In-Home',
-        recurring: true,
-        caregiverClass: 'Class B',
-        completed: false
-    },
-    {
-        id: 2,
-        clientName: 'Alice Johnson',
-        caregiverName: 'Sophia Helper',
-        date: '2025-07-05',
-        time: '2:00 PM – 4:00 PM',
-        location: '78 Assist Ave, Careville, TX',
-        status: 'Pending',
-        purpose: 'Physical therapy session',
-        communication: 'Bring mobility support equipment.',
-        visitType: 'Physical Therapy',
-        recurring: false,
-        caregiverClass: 'Class C',
-        completed: false
-    },
-    {
-        id: 3,
-        clientName: 'Paul Samson',
-        caregiverName: 'Mark Caregiver',
-        date: '2025-06-10',
-        time: '5:00 PM – 7:00 PM',
-        location: '34 Hope Blvd, Healthtown, NY',
-        status: 'Completed',
-        purpose: 'Companionship and monitoring',
-        communication: 'All went well, client was very happy.',
-        visitType: 'Check-In',
-        recurring: false,
-        caregiverClass: 'Class A',
-        completed: true
-    }
-];
-
 export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredVisits = dummyScheduledVisits
+    const { initialVisits, allCaregivers, allClients } = useContext(ItemsContext);
+    const [schedule, setSchedule] = useState([]);
+
+    useEffect(() => {
+        if (!initialVisits || initialVisits.length === 0) return;
+
+        const mapped = initialVisits
+            .filter(v => v.type === "Scheduled")
+            .map((visit, index) => {
+                const client = allClients?.find(c => c.clientId === visit.clientId);
+                const caregiver = allCaregivers?.find(cg => cg.caregiverId === visit.caregiverId);
+
+                return {
+                    id: visit.id ?? index + 1,
+                    clientName: client ? `${client.firstName ?? "N/A"} ${client.lastName ?? "N/A"}`: (visit.client ?? "N/A"),
+                    caregiverName: caregiver ? `${caregiver.firstName ?? "N/A"} ${caregiver.lastName ?? "N/A"}` : (visit.caregiver ?? "Unassigned"),
+                    date: visit.date ?? "N/A",
+                    time: visit.time ?? "N/A",
+                    location: visit.clientRegion ?? "N/A",
+                    status: visit.type ?? "Pending",
+                    purpose: visit.service ?? "N/A",
+                    communication: visit.reasonForModification ?? "N/A",
+                    visitType: visit.visitType ?? visit.shiftType?.label ?? "N/A",
+                    recurring: false,
+                    caregiverClass: caregiver?.caregiverClass ?? visit.caregiverClass ?? "N/A",
+                    completed: visit.isPaid ?? false
+                };
+            });
+
+        setSchedule(mapped);
+    }, [initialVisits, allCaregivers, allClients]);
+
+    console.log(schedule);
+    const filteredVisits = schedule
     .filter(visit => visit.completed === (type === 'completed'))
     .filter(
         visit =>
@@ -1435,42 +1450,6 @@ export const CaseManagerModal = ({ showModal, setShowModal }) => {
     );
 };
 
-const dummyOpenVisits = [
-    {
-        id: 1,
-        clientName: 'Alice Johnson',
-        dob: '1945-03-02',
-        gender: 'Female',
-        address: '456 Maple St, Harmony Town, CA',
-        phone: '+1 321 654 987',
-        email: 'alice.johnson@example.com',
-        medicalConditions: ['Arthritis', 'Osteoporosis'],
-        carePlanSummary: 'Assist with mobility, administer pain medication, weekly doctor visits.',
-        serviceType: 'Home Health Aide',
-        preferredGender: 'Female',
-        priority: 'High',
-        recurring: true,
-        visitWindow: '08:00 AM – 12:00 PM',
-        communication: 'Client uses walker; watch for fall risk.',
-    },
-    {
-        id: 2,
-        clientName: 'John Doe',
-        dob: '1950-06-15',
-        gender: 'Male',
-        address: '789 Oak Ave, Springfield, IL',
-        phone: '+1 234 567 890',
-        email: 'john.doe@example.com',
-        medicalConditions: ['Diabetes', 'Hypertension'],
-        carePlanSummary: 'Daily insulin injection, blood pressure monitoring, PT 3x/week.',
-        serviceType: 'Skilled Nursing',
-        preferredGender: 'Any',
-        priority: 'Medium',
-        recurring: false,
-        visitWindow: '01:00 PM – 05:00 PM',
-        communication: 'Ensure proper disposal of sharps. Monitor blood sugar closely.',
-    }
-];
 
 const caregivers = [
     { name: 'Emily Nurse', duration: 45, mileage: 12 },
@@ -1493,7 +1472,73 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
     const durationThreshold = 40;
     const mileageThreshold = 6;
 
-    const filteredVisits = dummyOpenVisits.filter(visit =>
+    const { initialVisits, allClients, allCaregivers } = useContext(ItemsContext);
+    const [unassigned, setUnassigned] = useState([]);
+
+    useEffect(() => {
+        if (!initialVisits || initialVisits.length === 0) return;
+
+        // helper: convert "1:00 PM" -> "13:00"
+        const to24Hour = (timeStr) => {
+            if (!timeStr) return "N/A";
+
+            const [time, modifier] = timeStr.trim().split(" ");
+            let [hours, minutes] = time.split(":").map(Number);
+
+            if (modifier.toUpperCase() === "PM" && hours !== 12) {
+                hours += 12;
+            }
+            if (modifier.toUpperCase() === "AM" && hours === 12) {
+                hours = 0;
+            }
+
+            return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+        };
+
+        const mapped = initialVisits
+            .filter(v => v.type === "Unassigned")
+            .map((visit, index) => {
+                const client = allClients?.find(c => c.clientId === visit.clientId);
+
+                // split API time "1:00 PM – 4:58 PM"
+                let startTime = "N/A";
+                let endTime = "N/A";
+                if (visit.time) {
+                    const [startStr, endStr] = visit.time.split("–").map(str => str.trim());
+                    startTime = to24Hour(startStr);
+                    endTime = to24Hour(endStr);
+                }
+
+                return {
+                    id: visit.visitId ?? index + 1,
+                    clientName: client
+                        ? `${client.firstName ?? "N/A"} ${client.lastName ?? "N/A"}`
+                        : (visit.client ?? "N/A"),
+                    dob: client?.dateOfBirth ?? "N/A",
+                    gender: client?.gender ?? "N/A",
+                    address: client
+                        ? `${client.street ?? "N/A"}, ${client.city ?? ""}, ${client.state ?? ""}`.trim()
+                        : "N/A",
+                    phone: client?.phone ?? "N/A",
+                    email: client?.email ?? "N/A",
+                    medicalConditions: client?.medicalConditions ?? [],
+                    carePlanSummary: visit.carePlan ?? client?.carePlan ?? "N/A",
+                    serviceType: visit.service ?? "N/A",
+                    preferredGender: client?.preferredGender ?? "N/A",
+                    priority: client?.priority ?? "Normal",
+                    recurring: true, // 🔹 default assumption
+                    visitWindow: visit.time ?? "N/A",
+                    communication: visit.reasonForModification ?? "N/A",
+                    date: visit.date,
+                    startTime,
+                    endTime,
+                };
+            });
+
+        setUnassigned(mapped);
+    }, [initialVisits, allClients]);
+
+    const filteredVisits = unassigned.filter(visit =>
         visit.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         visit.serviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
         visit.address.toLowerCase().includes(searchTerm.toLowerCase())
@@ -1543,8 +1588,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                             placeholder="Search by client, service or address..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none text-sm"
-                        />
+                            className="w-full px-2 py-1 outline-none text-sm"/>
                     </div>
                 </div>
 
@@ -1609,8 +1653,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                                 <span>Caregiver</span>
                                                 <button
                                                     onClick={() => handleSuggest(visit.id)}
-                                                    className="text-blue-600 text-xs underline hover:text-blue-800"
-                                                >
+                                                    className="text-blue-600 text-xs underline hover:text-blue-800">
                                                     Suggest
                                                 </button>
                                             </label>
@@ -1619,9 +1662,9 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                                 onChange={e => handleChange(visit.id, 'caregiver', e.target.value)}
                                                 className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1 text-xs">
                                                 <option value="">— Select —</option>
-                                                {caregivers.map(c => (
-                                                    <option key={c.name} value={c.name}>
-                                                        {`${c.name} (Dur: ${c.duration}min, Mi: ${c.mileage}mi)`}
+                                                {allCaregivers.map(c => (
+                                                    <option key={c.caregiverId} value={c.name}>
+                                                        {`${c?.name} (Dur: ${c?.user?.travelTimeInMinutes || '0'}min, Mi: ${c?.visits?.usedMileage || '0'}mi)`}
                                                     </option>
                                                 ))}
                                             </select>
@@ -1652,9 +1695,10 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                             <label className="text-xs font-semibold">Date</label>
                                             <input
                                                 type="date"
-                                                value={formData.date || ''}
+                                                readOnly
+                                                value={visit.date || ''}
                                                 onChange={e => handleChange(visit.id, 'date', e.target.value)}
-                                                className="mt-1 border-gray-300 outline-blue-500 w-full border rounded px-2 py-1 text-xs"
+                                                className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
                                             />
                                         </div>
 
@@ -1662,19 +1706,21 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                                             <div className="w-1/2">
                                                 <label className="text-xs font-semibold">From</label>
                                                 <input
+                                                    readOnly
                                                     type="time"
-                                                    value={formData.timeFrom || ''}
+                                                    value={visit.startTime || ''}
                                                     onChange={e => handleChange(visit.id, 'timeFrom', e.target.value)}
-                                                    className="mt-1 border-gray-300 outline-blue-500 w-full border rounded px-2 py-1 text-xs"
+                                                    className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
                                                 />
                                             </div>
                                             <div className="w-1/2">
                                                 <label className="text-xs font-semibold">To</label>
                                                 <input
+                                                    readOnly
                                                     type="time"
-                                                    value={formData.timeTo || ''}
+                                                    value={visit.endTime || ''}
                                                     onChange={e => handleChange(visit.id, 'timeTo', e.target.value)}
-                                                    className="mt-1 border-gray-300 outline-blue-500 w-full border rounded px-2 py-1 text-xs"
+                                                    className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
                                                 />
                                             </div>
                                         </div>
