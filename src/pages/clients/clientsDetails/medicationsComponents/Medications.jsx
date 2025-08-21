@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -408,6 +408,42 @@ export const Medications = ({setCurrentMedicationPage}) => {
     const handleShowAddMedicalDetails = () => {
         setShowAddMedicalDetails(true);
     }
+
+    // sorting function
+    const sortData = (data, sortKey) => {
+        const sorted = [...data];
+        switch (sortKey) {
+            case "Medication name":
+                return sorted.sort((a, b) => a.name.localeCompare(b.name));
+            case "Date Filed":
+                return sorted.sort((a, b) => new Date(b.dateFilled) - new Date(a.dateFilled));
+            case "Date Discontinued":
+                return sorted.sort((a, b) =>
+                    (b.dateDiscontinued ? new Date(b.dateDiscontinued) : 0) -
+                    (a.dateDiscontinued ? new Date(a.dateDiscontinued) : 0)
+                );
+            case "Generic Name":
+                return sorted.sort((a, b) => a.genericName.localeCompare(b.genericName));
+            case "Instructions":
+                return sorted.sort((a, b) => a.instructions.localeCompare(b.instructions));
+            case "Source":
+                return sorted.sort((a, b) => a.source.localeCompare(b.source));
+            default:
+                return sorted;
+        }
+    };
+
+    // memoized sorted data
+    const sortedPrescriptions = useMemo(
+        () => sortData(prescriptions, activeMedicationTab),
+        [prescriptions, activeMedicationTab]
+    );
+
+    const sortedOtherMedications = useMemo(
+        () => sortData(otherMedications, activeMedicationTwoTab),
+        [otherMedications, activeMedicationTwoTab]
+    );
+
     return (
         <div className="flex flex-col gap-3 shadow-lg p-5">
         
@@ -429,7 +465,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
             </div>
 
             <div className='grid grid-cols-3 gap-5'>
-                {prescriptions.map((item, index) => (
+                {sortedPrescriptions.map((item, index) => (
                 <div  onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className={`font-[700] ${item.discontinued && 'line-through'} text-sm text-gay-700`}>{item.name}</h6>
                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
@@ -459,7 +495,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 ))}
             </div>
             <div className='grid grid-cols-3 gap-5'>
-                {otherMedications.map((item, index) => (
+                {sortedOtherMedications.map((item, index) => (
                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className={`font-[700] text-sm text-gay-700 ${item.dateDiscontinued && 'line-through'}`}>{item.name}</h6>
                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
@@ -484,6 +520,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
         </div>
     )
 }
+
 
 export const PrintReports = ({setCurrentMedicationPage}) => {
     const[showOptions, setShowOptions] = useState(false);
