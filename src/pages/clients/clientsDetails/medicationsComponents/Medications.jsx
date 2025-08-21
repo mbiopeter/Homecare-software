@@ -755,6 +755,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
 
 const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) => {
     const [medicationName, setMedicationName] = useState('');
+    const [medicationClassification, setMedicationClassification] = useState('');
     const [localDate, setLocalDate] = useState('1999-12-30');
     const [localHour, setLocalHour] = useState('');
     const [localMinute, setLocalMinute] = useState('');
@@ -775,6 +776,8 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
     const [genericName, setGenericName] = useState('');
     const [sideEffect, setSideEffect] = useState('');
     const [notes, setNotes] = useState('');
+    const [addedBy, setAddedBy] = useState('');
+    
 
     const updateDateFilled = (d, h, m, ap) => {
         if (!d || !h || !m || !ap) return;
@@ -785,6 +788,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
     const handleSave = () => {
         const payload = {
             medicationName,
+            medicationClassification,
             dateFilled,
             strength: { value: strengthValue, unit: strengthUnit },
             dosage: { value: dosageValue, unit: dosageUnit },
@@ -797,8 +801,9 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
             genericName,
             sideEffect,
             notes,
+            addedBy
         };
-        console.log('Form Submission Payload:', payload);
+        console.log('Form Submission Payload:', JSON.stringify(payload, null, 4));
     };
 
     return (
@@ -813,6 +818,14 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                     <div className='flex flex-col gap-1 p-4'>
                         <span className='text-[12px] text-gray-700'>Medication name <span className='text-red-700'>*</span></span>
                         <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none' />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Medication Classification <span className='text-red-700'>*</span></span>
+                        <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none'>
+                            <option value='OTC'>OTC</option>
+                            <option value='Prescribed'>Prescribed</option>
+                        </select>
                     </div>
 
                     <div className='flex flex-col gap-1 px-4'>

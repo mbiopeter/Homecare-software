@@ -63,52 +63,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { ItemsContext } from '../../api/FetchContextApi';
 
 
-
-/* const dummyClients = [
-    {
-        id: 1,
-        name: 'John Doe',
-        dob: '1950-06-15',
-        gender: 'Male',
-        address: '123 Main St, Springfield',
-        phone: '+1 234 567 890',
-        email: 'john.doe@example.com',
-        medicalConditions: ['Diabetes', 'Hypertension'],
-        medications: ['Metformin', 'Lisinopril'],
-        carePlan: 'Daily medication monitoring and physical therapy 3x/week.',
-        emergencyContact: {
-            name: 'Jane Doe',
-            relationship: 'Wife',
-            phone: '+1 222 333 4444'
-        },
-        caregiver: {
-            name: 'Emily Nurse',
-            phone: '+1 777 888 999',
-        }
-    },
-    {
-        id: 2,
-        name: 'Alice Johnson',
-        dob: '1945-03-02',
-        gender: 'Female',
-        address: '456 Oak St, Rivertown',
-        phone: '+1 321 654 987',
-        email: 'alice.johnson@example.com',
-        medicalConditions: ['Arthritis'],
-        medications: ['Ibuprofen'],
-        carePlan: 'Daily assistance with mobility and weekly doctor visits.',
-        emergencyContact: {
-            name: 'Sarah Connor',
-            relationship: 'Daughter',
-            phone: '+1 555 666 7777'
-        },
-        caregiver: {
-            name: 'Mark Caregiver',
-            phone: '+1 111 222 3333',
-        }
-    }
-]; */
-
 export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
     const { loading, allClients, initialVisits } = useContext(ItemsContext);
     const [dummyClients, setDummyClients] = useState([]);
@@ -749,7 +703,7 @@ export const ExpiringDocumentsModal = ({ showModal, setShowModal }) => {
         </div>
     );
 };
-
+/* 
 const dummySystemUsers = [
     {
         id: 1,
@@ -791,16 +745,55 @@ const dummySystemUsers = [
         department: 'Technology',
         joinedDate: '2020-11-22',
     }
-];
+]; */
 
 export const SystemUsersModal = ({ showModal, setShowModal }) => {
     const [searchTerm, setSearchTerm] = useState('');
+    const { loading, allClients, allCaregivers } = useContext(ItemsContext);
 
-    const filteredUsers = dummySystemUsers.filter(
-        user =>
-            user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    const [dummySystemUsers, setDummyUsers] = useState([]);
+
+    useEffect(() => {
+        if (allCaregivers && allClients) {
+            const caregiverData = allCaregivers.map(cg => ({
+                id: cg.caregiverId,
+                type: "Caregiver",
+                name: cg.name,
+                email: cg.email,
+                phone: cg.phone,
+                gender: cg.gender,
+                country: cg.countryName,
+                city: cg.city,
+                state: cg.state,
+                status: cg.isActive ? "active" : "inactive",
+                specialization: cg.visits?.[0]?.service || "N/A",
+                joinedDate: cg.dateOfBirth,
+            }));
+
+            const clientData = allClients.map(cl => ({
+                id: cl.clientId,
+                type: "Client",
+                name: cl.name,
+                email: cl.email,
+                phone: cl.phone,
+                gender: cl.gender,
+                country: cl.countryName,
+                city: cl.city,
+                state: cl.state,
+                status: cl.isActive ? "active" : "inactive",
+                insuranceProvider: cl.insuranceProvider,
+                joinedDate: cl.dateOfBirth,
+            }));
+
+            setDummyUsers([...caregiverData, ...clientData]);
+        }
+    }, [allCaregivers, allClients]);
+
+    const filteredUsers = dummySystemUsers.filter(user =>
+        (user.name?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+        (user.email?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     );
+
 
     const statusBadge = (status) =>
         status === 'active' ? (

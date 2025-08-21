@@ -309,6 +309,7 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        //console.log(JSON.stringify(formData, null, 4));
     };
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysVitals ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -525,6 +526,7 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
     const [observation, setObservation] = useState('');
 
     const handleSubmit = (e) => {
+        console.log(JSON.stringify(observation, null, 2))
         e.preventDefault();
     };
 
@@ -578,8 +580,8 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
             healthConcernNotes,
         };
 
-        console.log('Submitted Notes:', allNotes);
-        setShowTodaysHandOffNotes(false);
+        console.log(JSON.stringify(allNotes, null, 4));
+        //setShowTodaysHandOffNotes(false);
     };
 
     return (
@@ -687,6 +689,7 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        console.log(JSON.stringify(incidents, null, 4));
     };
 
     return (

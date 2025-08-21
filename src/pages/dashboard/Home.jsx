@@ -19,6 +19,8 @@ import { FilterList } from '@mui/icons-material';
 import FilterListOffIcon from '@mui/icons-material/FilterListOff';
 import { initialAlerts } from '../clients/Alerts';
 
+import dayjs from "dayjs"; // make sure you have dayjs installed
+
 import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
@@ -155,12 +157,12 @@ const Home = () => {
     const [showOpenBillingCodesModal, setShowOpenBillingCodesModal] = useState(false);
     const [showCreateAlerts, setShowCreateAlerts] = useState(false);
 
-    const clientProfileRoute = selectedClient ? `/clients/profile/${selectedClient}`: '#';
-    const clientBillingRoute = selectedClient ? `/clients/billing/${selectedClient}`: '#';
-    const clientScheduleRoute = selectedClient ? `/clients/shedule/${selectedClient}`: '#';
+    const clientProfileRoute = selectedClient ? `/allClients/profile/${selectedClient.name}/${selectedClient.clientId}`: '#';
+    const clientBillingRoute = selectedClient ? `/allClients/billing/${selectedClient.name}/${selectedClient.clientId}`: '#';
+    const clientScheduleRoute = selectedClient ? `/allClients/shedule/${selectedClient.name}/${selectedClient.clientId}`: '#';
 
-    const scheduleCaregiverToClientRoute = selectedCaregiver ? `/caregiver/calendar/${selectedCaregiver}`: '#';
-    const scheduleCaregiverProfileRoute = selectedCaregiver ? `/caregiver/profile/${selectedCaregiver}`: '#';
+    const scheduleCaregiverToClientRoute = selectedCaregiver ? `/caregiver/calendar/${selectedCaregiver.name}/${selectedCaregiver.caregiverId}`: '#';
+    const scheduleCaregiverProfileRoute = selectedCaregiver ? `/caregiver/profile/${selectedCaregiver.name}/${selectedCaregiver.caregiverId}`: '#';
 
     const onCardClick = (name) => {
         name === 'Clients' ? setShowClientsModal(true):
@@ -257,13 +259,11 @@ const Home = () => {
                                 if (selectedId == 1) {
                                     resetToMichelleOnly();
                                 }
-
                                 setCurrentUser(selectedId);
                             }}
                             className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
                             <option selected value="">Select</option>
                             <option value={1}>Michelle Anderson</option>
-
                             {userRoles
                                 .filter((user) => user.id !== 1)
                                 .map((item, index) => (
@@ -282,14 +282,16 @@ const Home = () => {
                         ))}
                     </div>
 
-                    {userRolesAndPermissions?.clients && <Panel title="Clients">
+                    {userRolesAndPermissions?.clients && allClients?.length > 0 && <Panel title="Clients">
                         <Autocomplete
-                            options={clients.map(client => client.name)}
+                            options={allClients}
+                            getOptionLabel={(option) => option.name}
                             value={selectedClient}
                             onChange={(e, newValue) => setSelectedClient(newValue)}
                             renderInput={(params) => (
                                 <TextField {...params} label="Search Clients" size="small" variant="outlined" className="mb-2" />
-                            )}/>
+                            )}
+                        />
                         <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
                             <Link to={clientProfileRoute}>Client Profile</Link>
                             <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
@@ -303,7 +305,8 @@ const Home = () => {
                 <div className={`${userRolesAndPermissions?.alerts && userRolesAndPermissions?.caregivers ? 'grid grid-cols-1 lg:grid-cols-3':userRolesAndPermissions?.caregivers || userRolesAndPermissions?.alerts ? 'grid grid-cols-1 lg:grid-cols-2': 'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
                     {userRolesAndPermissions?.caregivers &&<Panel title="Caregivers">
                         <Autocomplete
-                            options={caregivers.map(caregiver => caregiver.name)}
+                            options={allCaregivers}
+                            getOptionLabel={(option) => option.name}
                             value={selectedCaregiver}
                             onChange={(e, newValue) => setSelectedCaregiver(newValue)}
                             renderInput={(params) => (
@@ -354,8 +357,7 @@ const Home = () => {
                             {alert.status === 'unread' && (
                                 <button
                                 onClick={() => markAsRead(alert.id)}
-                                className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap"
-                                >
+                                className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap">
                                 Mark as Viewed
                                 </button>
                             )}
@@ -433,7 +435,7 @@ const Home = () => {
                 <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
 
                 <div className='px-4 py-2'>
-                    <Birthdays />
+                    <Birthdays allCaregivers={allCaregivers} allClients={allClients} />
                 </div>
             </div>
     );
@@ -471,23 +473,99 @@ const Panel = ({ title,userRolesAndPermissions,setShowCreateAlerts, children }) 
     );
 };
 
-const Birthdays = () => {
+const Birthdays = ({ allClients, allCaregivers }) => {
+    const [birthdayData, setBirthdayData] = useState([]);
+
+    useEffect(() => {
+        if (!allClients && !allCaregivers) return;
+
+        const today = dayjs();
+
+        const getAge = (dob) => {
+            if (!dob) return null;
+            return today.diff(dayjs(dob), "year");
+        };
+
+        const formatDate = (dob) => {
+            if (!dob) return null;
+            const date = dayjs(dob);
+            if (date.isSame(today, "day") && date.isSame(today, "month")) {
+                return "Today";
+            }
+            return date.format("MMMM D");
+        };
+
+        const upcomingBirthdays = (list, type) =>
+            list
+                .filter(item => item.dateOfBirth)
+                .map(item => {
+                    const dob = dayjs(item.dateOfBirth);
+                    let thisYearBday = dob.year(today.year());
+
+                    if (thisYearBday.isBefore(today, "day")) {
+                        thisYearBday = thisYearBday.add(1, "year");
+                    }
+
+                    const daysUntil = thisYearBday.diff(today, "day");
+
+                    if (daysUntil <= 30) {
+                        return {
+                            name: `${item.lastName || item.name || ""}, ${item.firstName || ""}`.toUpperCase(),
+                            age: getAge(item.dateOfBirth),
+                            date: formatDate(item.dateOfBirth),
+                            phone: item.phone || "N/A",
+                            type,
+                        };
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+
+        const caregiverBirthdays = upcomingBirthdays(allCaregivers || [], "Caregiver");
+        const clientBirthdays = upcomingBirthdays(allClients || [], "Client");
+
+        // Sort soonest first
+        const sorted = [...caregiverBirthdays, ...clientBirthdays].sort((a, b) => {
+            if (a.date === "Today") return -1;
+            if (b.date === "Today") return 1;
+            return dayjs(a.date).diff(dayjs(b.date));
+        });
+
+        setBirthdayData(sorted);
+    }, [allClients, allCaregivers]);
+
     return (
-        <div className="w-full rounded-md shadow-md border border-gray-200 p-3 bg-white">
-            <h2 className="font-semibold text-[14px] mb-2">Client Birthdays</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-[13px]">
-                {birthdayData.map((item, index) => (
-                    <div key={index} className="border border-gray-200 rounded p-2 shadow-[12px] h-full">
-                        <div className="font-medium text-gray-900">
-                            {item.name}: {item.age}
-                        </div>
-                        <div className="flex items-center text-gray-700">
-                            <CalendarToday className="text-blue-500 mr-1" fontSize="small" />
-                            {item.date}
-                        </div>
-                        <div className="text-blue-600">{item.phone}</div>
-                    </div>
-                ))}
+        <div className="w-full rounded-md shadow-md border border-gray-200 p-4 bg-white">
+            <h2 className="font-semibold text-[15px] mb-4 border-b border-b-gray-300 pb-2">🎂 Client & Caregiver Birthdays</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-[13px]">
+                {birthdayData.length > 0 ? (
+                    birthdayData.map((item, index) => {
+                        const isToday = item.date === "Today";
+                        return (
+                            <div
+                                key={index}
+                                className={`rounded-lg p-3 shadow-md transition-all ${
+                                    isToday ? "bg-green-100 border border-green-400" : "bg-gray-50 border border-gray-200"}`}>
+                                <div className="font-semibold text-gray-900 text-[14px]">
+                                    {item.name}
+                                    <span className="ml-1 text-gray-600 font-normal"> ({item.age})</span>
+                                </div>
+                                <div className="flex items-center text-gray-700 mt-1">
+                                    <CalendarToday
+                                        className={isToday ? "text-green-600 mr-1" : "text-blue-500 mr-1"}
+                                        fontSize="small"/>
+                                    <span className={isToday ? "text-green-700 font-medium" : ""}>{item.date}</span>
+                                </div>
+                                <div className="text-blue-600 mt-1">{item.phone}</div>
+                                <div className="text-xs text-gray-500 mt-1 italic">{item.type}</div>
+                            </div>
+                        );
+                    })
+                ) : (
+                    <p className="text-gray-500 text-sm col-span-full text-center">
+                        No birthdays in the next 30 days.
+                    </p>
+                )}
             </div>
         </div>
     );
