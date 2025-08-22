@@ -13,11 +13,11 @@ const ClientCaregiverDetailsUpBar = () => {
     const [selectedClient, setSelectedClient] = useState({});
 
     useEffect(() => {
-        const client = allClientDetails.find(
+        const client = allClientDetails?.find(
             (c) => String(c.clientId) === String(clientId)
         );
 
-        const caregiver = allCaregiverDetails.find(
+        const caregiver = allCaregiverDetails?.find(
             (c) => String(c.caregiverId) === String(clientId)
         );
         setSelectedClient(client || {});

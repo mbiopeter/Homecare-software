@@ -14,7 +14,7 @@ const AddNoteList = ({ showAddNoteList, setShowAddNoteList }) => {
         tags,
         caregiverSignature,
         };
-        console.log('Note List Payload:', payload);
+        console.log('Note List Payload:', JSON.stringify(payload, null, 4));
         // Add saving logic here
     };
 

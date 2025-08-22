@@ -20,7 +20,7 @@ const AddAdls = ({ showAddAdls, setShowAddAdls }) => {
             cognitiveFunctioning,
             caregiverComment,
         };
-        console.log('ADL Payload:', payload);
+        console.log('ADL Payload:', JSON.stringify(payload, null, 4));
     };
 
     return (

@@ -138,6 +138,7 @@ const Modal = ({ isOpen, onClose, title }) => {
     allocatedHours - usedHours,
   );
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const [formState, setFormState] = useState({
     client: entityNameFromUrl,
@@ -146,7 +147,6 @@ const Modal = ({ isOpen, onClose, title }) => {
     caregiver: '',
     startDate: null,
     endDate: null,
-    noEndDate: true,
     startTime: '',
     endTime: '',
     doNotBill: false,
@@ -248,6 +248,13 @@ const Modal = ({ isOpen, onClose, title }) => {
     return matchesDay && afterStart && beforeEnd && !isPreviouslySelected;
   };
 
+  const dayClassNames = (date) => {
+    const isSelected = formState.selectedDayDates.some(
+      (d) => d.date.toDateString() === date.toDateString(),
+    );
+    return isSelected ? 'bg-[#E29608FF] rounded-md text-white font-semibold' : '';
+  };
+
   const handleDayClick = (day) => {
     setTempDay(day);
     setCalendarOpenFor(day);
@@ -263,6 +270,7 @@ const Modal = ({ isOpen, onClose, title }) => {
     }));
     setTempDay(null);
     setCalendarOpenFor(null);
+    setErrors((prev) => ({ ...prev, selectedDayDates: '' }));
   };
 
   const handleRemoveSelectedDate = (dateToRemove) => {
@@ -280,10 +288,12 @@ const Modal = ({ isOpen, onClose, title }) => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleDateInput = (name, date) => {
     setFormState((prev) => ({ ...prev, [name]: date }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const tToMin = (t) => {
@@ -334,14 +344,33 @@ const Modal = ({ isOpen, onClose, title }) => {
     });
   };
 
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formState.startDate) newErrors.startDate = 'Start date is required.';
+    if (!formState.endDate) newErrors.endDate = 'End date is required.';
+    if (!formState.shift) newErrors.shift = 'Shift type is required.';
+    if (formState.selectedDayDates.length === 0) newErrors.selectedDayDates = 'Select at least one day and date.';
+    if (!formState.visitType) newErrors.visitType = 'Visit type is required.';
+    if (!formState.service) newErrors.service = 'Service is required.';
+    if (!formState.caregiver) newErrors.caregiver = 'Caregiver is required.';
+    if (!formState.mileage) newErrors.mileage = 'Mileage is required.';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async () => {
+    if (!validateForm()) {
+      toast.error('Please fill in all required fields.', { position: 'top-left' });
+      return;
+    }
+
     setLoading(true);
 
     const itemDates = formState.selectedDayDates.map(({ day, date }) => ({
       day: day,
       date: format(date, 'yyyy-MM-dd'),
-      startingTime: dayTimes[day]?.startTime || '',
-      endingTime: dayTimes[day]?.endTime || '',
+      start: dayTimes[day]?.startTime || '',
+      end: dayTimes[day]?.endTime || '',
     }));
 
     try {
@@ -349,7 +378,7 @@ const Modal = ({ isOpen, onClose, title }) => {
         itemDates: itemDates,
         reasonForModification: formState.reason || null,
         service: formState.service || null,
-/*         startingTime: formState.startDate && formState.startTime
+        startingTime: formState.startDate && formState.startTime
           ? `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.startTime}:00`
           : null,
         endingTime: formState.startDate && formState.endTime
@@ -360,7 +389,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                 return `${format(nextDay, 'yyyy-MM-dd')}T${formState.endTime}:00`;
               })()
             : `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.endTime}:00`
-          : null, */
+          : null,
         clockInTime: formState.startDate && formState.startTime
           ? `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.startTime}:00`
           : null,
@@ -400,7 +429,7 @@ const Modal = ({ isOpen, onClose, title }) => {
         },
       };
 
-      //console.log('requestBody',JSON.stringify(requestBody, null, 4))
+      console.log('requestBody', JSON.stringify(requestBody, null, 4))
 
       const response = await axios.post(
         `https://api.clockincare.com/Custom/Visit/days`,
@@ -458,6 +487,25 @@ const Modal = ({ isOpen, onClose, title }) => {
                 />
               </div>
 
+              {/* Shift Type */}
+              <div className="flex flex-col gap-1">
+                <label className="text-sm text-gray-700">Shift type</label>
+                <select
+                  name="shift"
+                  value={formState.shift}
+                  onChange={handleChange}
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.shift ? 'border-red-500' : 'border-gray-300'}`}
+                >
+                  <option value="">Select</option>
+                  {shiftTemplates?.map((item, index) => (
+                    <option key={index} value={item.code}>
+                      {item.code} ({item.start}-{item.end})
+                    </option>
+                  ))}
+                </select>
+                {errors.shift && <p className="text-red-500 text-xs">{errors.shift}</p>}
+              </div>
+
               {/* Start Date */}
               <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700">Start Date</label>
@@ -465,8 +513,9 @@ const Modal = ({ isOpen, onClose, title }) => {
                   selected={formState.startDate}
                   onChange={(date) => handleDateInput('startDate', date)}
                   placeholderText="Select start date"
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.startDate ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors.startDate && <p className="text-red-500 text-xs">{errors.startDate}</p>}
               </div>
 
               {/* End Date */}
@@ -476,37 +525,17 @@ const Modal = ({ isOpen, onClose, title }) => {
                   selected={formState.endDate}
                   onChange={(date) => handleDateInput('endDate', date)}
                   placeholderText="Select end date"
-                  disabled={formState.noEndDate}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full disabled:bg-gray-100"
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.endDate ? 'border-red-500' : 'border-gray-300'}`}
                 />
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="noEndDate"
-                    checked={formState.noEndDate}
-                    onChange={handleChange}
-                  />
-                  No End Date
-                </label>
+                {errors.endDate && <p className="text-red-500 text-xs">{errors.endDate}</p>}
               </div>
 
-              {/* Shift Type */}
-              <div>
-                <label className="text-sm text-gray-700">Shift type</label>
-                <select
-                  name="shift"
-                  value={formState.shift}
-                  onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
-                >
-                  <option value="">Select</option>
-                  {shiftTemplates?.map((item, index) => (
-                    <option key={index} value={item.code}>
-                      {item.code} ({item.start}-{item.end})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Date Range Summary */}
+              {formState.startDate && formState.endDate && (
+                <div className="text-sm text-gray-600">
+                  {format(formState.startDate, 'd MMM yyyy')} - {format(formState.endDate, 'd MMM yyyy')}
+                </div>
+              )}
 
               {/* Select Days with Date Selection */}
               <div className="flex flex-col gap-1">
@@ -535,11 +564,13 @@ const Modal = ({ isOpen, onClose, title }) => {
                             ref={popupRef}
                             className="absolute top-full left-0 mt-2 z-10 bg-white shadow-lg p-2 rounded-md"
                           >
+                            <p className="text-xs text-center text-gray-500 mb-2">Select any available {day}</p>
                             <DatePicker
                               selected={formState.startDate}
                               onChange={(date) => handleDateChange(day, date)}
                               filterDate={isDateSelectable}
                               placeholderText={`Select a ${day} date`}
+                              dayClassName={dayClassNames}
                               inline
                             />
                           </div>
@@ -548,6 +579,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     ),
                   )}
                 </div>
+                {errors.selectedDayDates && <p className="text-red-500 text-xs">{errors.selectedDayDates}</p>}
               </div>
 
               {/* Display Selected Day-Date Containers */}
@@ -622,14 +654,16 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="visitType"
                   value={formState.visitType}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.visitType ? 'border-red-500' : 'border-gray-300'}`}
                 >
+                  <option value='' selected></option>
                   {(visitTypes || []).map((item, index) => (
                     <option value={item.visitTypeId} key={index}>
                       {item.label}
                     </option>
                   ))}
                 </select>
+                {errors.visitType && <p className="text-red-500 text-xs">{errors.visitType}</p>}
               </div>
 
               {/* Service */}
@@ -639,7 +673,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="service"
                   value={formState.service}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.service ? 'border-red-500' : 'border-gray-300'}`}
                 >
                   <option value="">Select a service</option>
                   <option value="personal_care">
@@ -661,6 +695,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     2-4 HR: Mobility & Transfer Assistance – $21.00/hr
                   </option>
                 </select>
+                {errors.service && <p className="text-red-500 text-xs">{errors.service}</p>}
               </div>
 
               {/* Caregiver */}
@@ -671,7 +706,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     name="caregiver"
                     value={formState.caregiver}
                     onChange={handleChange}
-                    className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                    className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.caregiver ? 'border-red-500' : 'border-gray-300'}`}
                   >
                     <option>Select caregiver</option>
                     {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
@@ -685,6 +720,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     RECOMMEND
                   </button>
                 </div>
+                {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
               </div>
 
               {/* Mileage */}
@@ -696,8 +732,9 @@ const Modal = ({ isOpen, onClose, title }) => {
                   placeholder="Mileage"
                   value={formState.mileage}
                   onChange={handleChange}
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
+                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.mileage ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors.mileage && <p className="text-red-500 text-xs">{errors.mileage}</p>}
               </div>
 
               {/* Do Not Bill / Do Not Pay */}
@@ -811,7 +848,6 @@ const Modal = ({ isOpen, onClose, title }) => {
     </div>
   );
 };
-
 
 
 

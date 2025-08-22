@@ -22,7 +22,7 @@ const AddHealthCare = ({ showAddHealthCare, setShowAddHealthCare }) => {
             doctorRecommendations,
             medicalHistoryOverview,
         };
-        console.log('HealthCare Payload:', payload);
+        console.log('HealthCare Payload:', JSON.stringify(payload, null, 4));
     };
 
     return (

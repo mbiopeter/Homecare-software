@@ -14,7 +14,7 @@ const AddCustomFields = ({ showAddCustomFields, setShowAddCustomFields }) => {
         patientPreferences,
         caregiverNotes,
         };
-        console.log('Custom Fields Payload:', payload);
+        console.log('Custom Fields Payload:', JSON.stringify(payload,null, 4));
         // Optional: API call or state update here
     };
 

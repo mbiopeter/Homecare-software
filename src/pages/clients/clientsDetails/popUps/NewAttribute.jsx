@@ -22,7 +22,7 @@ const AddAttributes = ({ showAddAttributes, setShowAddAttributes }) => {
             exerciseRoutine,
             allergyInfo,
         };
-        console.log('Attributes Payload:', payload);
+        console.log('Attributes Payload:', JSON.stringify(payload, null, 4));
     };
 
     return (

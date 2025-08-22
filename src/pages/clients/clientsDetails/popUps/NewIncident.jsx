@@ -20,7 +20,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
             followUpRequired,
             witnessReports,
         };
-        console.log('Incident Payload:', payload);
+        console.log('Incident Payload:', JSON.stringify(payload, null,4));
     };
 
     return (

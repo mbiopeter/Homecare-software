@@ -18,7 +18,7 @@ const CareGiverProfile = () => {
   const [selectedCaregiver, setSelectedCaregiver] = useState({});
 
   useEffect(() => {
-      const Caregiver = allCaregiverDetails.find(
+      const Caregiver = allCaregiverDetails?.find(
           (c) => String(c.caregiverId) === String(clientId)
       );
       setSelectedCaregiver(Caregiver || {});

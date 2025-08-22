@@ -140,7 +140,7 @@ const ResponsibleParties = () => {
     updatedData[activeTab][0] = { ...editableData };
     setData(updatedData);
     setIsEditing(false);
-    console.log('✅ Updated data:', updatedData[activeTab][0]);
+    console.log('✅ Updated data:', JSON.stringify(updatedData[activeTab][0], null, 4));
   };
 
   const renderModal = () => {
@@ -236,7 +236,7 @@ const FamilyModal = ({ show, onClose }) => {
   const handleCommChange = (key, value) => setCommunication(prev => ({ ...prev, [key]: value }));
 
   const handleSave = () => {
-    console.log('Family Data:', data, 'Communication Pref:', communication);
+    console.log('Family Data:', JSON.stringify(data, null, 4), 'Communication Pref:', JSON.stringify(communication, null, 4));
     onClose();
   };
 
@@ -301,7 +301,7 @@ const EmergencyModal = ({ show, onClose }) => {
     setCommunication(prev => ({ ...prev, [key]: value }));
 
   const handleSave = () => {
-    console.log('Emergency Data:', data, 'Communication Pref:', communication);
+    console.log('Emergency Data:', JSON.stringify(data, null, 4), 'Communication Pref:', JSON.stringify(communication, null, 4));
     onClose();
   };
 
