@@ -131,7 +131,8 @@ const AlertNotificationModal = ({ showModal, setShowModal, onSave }) => {
     };
 
     const handleSubmit = () => {
-        onSave(form);
+        //onSave(form);
+        console.log(JSON.stringify(form, null, 4))
         setForm({
             title: '',
             description: '',

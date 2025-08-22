@@ -233,8 +233,8 @@ const Home = () => {
         { count: allClients?.length, name: 'Clients', icon: <PeopleAltIcon fontSize="large" /> },
         { count: 9, name: 'Unverified Caregivers', icon: <CancelOutlinedIcon fontSize="large" /> },
         { count: 8, name: 'Verified Caregivers', icon: <CheckCircleOutlineIcon fontSize="large" /> },
-        { count: initialVisits.filter(v => v.type === "Scheduled").length, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
-        { count: initialVisits.filter(v => v.type === "Unassigned").length, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
+        { count: initialVisits?.filter(v => v.type === "Scheduled").length, name: 'Scheduled Visit', icon: <CalendarMonthIcon fontSize="large" /> },
+        { count: initialVisits?.filter(v => v.type === "Unassigned").length, name: 'open visits', icon: <OpenInNewIcon fontSize="large" /> },
         { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
     ];
 

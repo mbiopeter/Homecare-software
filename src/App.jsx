@@ -180,7 +180,7 @@ function App() {
             {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
 
               {/* Updated route with conditional rendering for NoteLogs */}
-              <Route path="/:category/notesLog/:clientName" element={<NoteLogsRouter />} />
+              <Route path="/:category/notesLog/:clientName/:clientId" element={<NoteLogsRouter />} />
 
               <Route path="/:category/*" element={<NotFound />} />
             </Route>

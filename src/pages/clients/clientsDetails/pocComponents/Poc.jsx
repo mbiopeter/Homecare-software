@@ -400,6 +400,7 @@ export const TodaysADLs = ({selectedDateStr,todayStr}) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        console.log(JSON.stringify(formData, null, 4))
     };
 
     if (selectedDateStr !== todayStr) {
