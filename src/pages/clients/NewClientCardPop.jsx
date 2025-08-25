@@ -341,7 +341,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             'pulse',
             'weight'
         ],
-        responsibleParty: [
+/*         responsibleParty: [
             'name',
             'relationship',
             'phone',
@@ -351,7 +351,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             'fullName',
             'address',
             'firstName'
-        ]
+        ] */
     };
 
     
@@ -360,22 +360,6 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
         const currentData = clientData[current];
         const required = requiredFields[current] || [];
         const newErrors = {};
-
-
-        const validateField = (field, value) => {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const phoneRegex = /^\+?[0-9\s\-().]{7,}$/;
-
-            if (field.toLowerCase().includes('email') && !emailRegex.test(value)) {
-                return 'Invalid email format';
-            }
-
-            if (field.toLowerCase().includes('phone') && !phoneRegex.test(value)) {
-                return 'Invalid phone number format';
-            }
-
-            return null; 
-        };
 
 
         if (Array.isArray(currentData)) {

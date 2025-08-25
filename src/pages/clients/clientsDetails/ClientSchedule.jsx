@@ -252,7 +252,16 @@ const Modal = ({ isOpen, onClose, title }) => {
     const isSelected = formState.selectedDayDates.some(
       (d) => d.date.toDateString() === date.toDateString(),
     );
-    return isSelected ? 'bg-[#E29608FF] rounded-md text-white font-semibold' : '';
+    const isSelectable = isDateSelectable(date);
+    if (isSelected) {
+      return 'bg-[#E29608FF] rounded-md text-white font-semibold';
+    }
+
+    if (isSelectable) {
+      return 'text-[#0FA51BFF] font-semibold';
+    }
+
+    return '';
   };
 
   const handleDayClick = (day) => {
@@ -352,109 +361,94 @@ const Modal = ({ isOpen, onClose, title }) => {
     if (formState.selectedDayDates.length === 0) newErrors.selectedDayDates = 'Select at least one day and date.';
     if (!formState.visitType) newErrors.visitType = 'Visit type is required.';
     if (!formState.service) newErrors.service = 'Service is required.';
-    if (!formState.caregiver) newErrors.caregiver = 'Caregiver is required.';
     if (!formState.mileage) newErrors.mileage = 'Mileage is required.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
     if (!validateForm()) {
-      toast.error('Please fill in all required fields.', { position: 'top-left' });
-      return;
+        toast.error('Please fill in all required fields.', { position: 'top-left' });
+        return;
     }
 
     setLoading(true);
 
-    const itemDates = formState.selectedDayDates.map(({ day, date }) => ({
-      day: day,
-      date: format(date, 'yyyy-MM-dd'),
-      start: dayTimes[day]?.startTime || '',
-      end: dayTimes[day]?.endTime || '',
-    }));
-
     try {
-      const requestBody = {
-        itemDates: itemDates,
-        reasonForModification: formState.reason || null,
-        service: formState.service || null,
-        startingTime: formState.startDate && formState.startTime
-          ? `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.startTime}:00`
-          : null,
-        endingTime: formState.startDate && formState.endTime
-          ? formState.shift === 'NOC'
-            ? (() => {
-                const nextDay = new Date(formState.startDate);
-                nextDay.setDate(nextDay.getDate() + 1);
-                return `${format(nextDay, 'yyyy-MM-dd')}T${formState.endTime}:00`;
-              })()
-            : `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.endTime}:00`
-          : null,
-        clockInTime: formState.startDate && formState.startTime
-          ? `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.startTime}:00`
-          : null,
-        clockOutTime: formState.startDate && formState.endTime
-          ? formState.shift === 'NOC'
-            ? (() => {
-                const nextDay = new Date(formState.startDate);
-                nextDay.setDate(nextDay.getDate() + 1);
-                return `${format(nextDay, 'yyyy-MM-dd')}T${formState.endTime}:00`;
-              })()
-            : `${format(formState.startDate, 'yyyy-MM-dd')}T${formState.endTime}:00`
-          : null,
-        visitStatus: formState.caregiver === '' ? 'Unassigned' : 'Scheduled',
-        visitType: {
-          visitTypeId: formState.visitType || null,
-        },
-        visitNotes: null,
-        wasLate: false,
-        isNoShow: false,
-        mileage: formState.mileage || null,
-        extraExpensesUSD: null,
-        isBilled: false,
-        isPaid: false,
-        ratePerHour: null,
-        travelTimeInMinutes: null,
-        carePlan: null,
-        caregiver: formState.caregiver ? { caregiverId: formState.caregiver } : null,
-        client: { clientId: entityIdFromUrl || null },
-        aDLs: [],
-        vitals: [],
-        visitScheduleHistorys: [],
-        visitAlerts: [],
-        clockInQuestions: [],
-        clockOutQuestions: [],
-        visitShiftType: {
-          visitShiftTypeId: formState.visitShiftTypeId || null,
-        },
-      };
+        const requestBodies = formState.selectedDayDates.map(({ day, date }) => {
+            const startDate = new Date(date);
+            const startTime = dayTimes[day]?.startTime || '';
+            const endTime = dayTimes[day]?.endTime || '';
 
-      console.log('requestBody', JSON.stringify(requestBody, null, 4))
+            let endDate = new Date(date);
 
-      const response = await axios.post(
-        `https://api.clockincare.com/Custom/Visit/days`,
-        requestBody,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        },
-      );
+            // Handle NOC shift: add one day to the end date
+            if (formState.shift === 'NOC') {
+                endDate.setDate(endDate.getDate() + 1);
+            }
 
-      if (response) {
-        toast.success('Visit Schedule successfully opened!', {
-          position: 'top-left',
+            // Create a single request body for the current date
+            return {
+                reasonForModification: formState.reason || null,
+                service: formState.service || null,
+                visitDate: format(startDate, 'yyyy-MM-dd'), // New field for the unique visit date
+                startingTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
+                endingTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
+                clockInTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
+                clockOutTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
+                visitStatus: formState.caregiver === '' ? 'Unassigned' : 'Scheduled',
+                visitType: {
+                    visitTypeId: formState.visitType || null,
+                },
+                visitNotes: null,
+                wasLate: false,
+                isNoShow: false,
+                mileage: formState.mileage || null,
+                extraExpensesUSD: null,
+                isBilled: false,
+                isPaid: false,
+                ratePerHour: null,
+                travelTimeInMinutes: null,
+                carePlan: null,
+                caregiver: formState.caregiver ? { caregiverId: formState.caregiver } : null,
+                client: { clientId: entityIdFromUrl || null },
+                aDLs: [],
+                vitals: [],
+                visitScheduleHistorys: [],
+                visitAlerts: [],
+                clockInQuestions: [],
+                clockOutQuestions: [],
+                visitShiftType: {
+                    visitShiftTypeId: formState.visitShiftTypeId || null,
+                },
+            };
         });
-      }
+
+        console.log('requestBodies', JSON.stringify(requestBodies, null, 4));
+        const response = await axios.post(
+            `https://api.clockincare.com/Visit/addAll`,
+            requestBodies,
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            },
+        );
+
+        if (response) {
+            toast.success('Visit Schedules successfully opened!', {
+                position: 'top-left',
+            });
+        }
     } catch (error) {
-      console.error('Error:', error.response.data.message);
-      toast.error('Unable to open a visit', {
-        position: 'top-left',
-      });
+        console.error('Error:', error.response?.data?.message || error.message);
+        toast.error('Unable to open one or more visits', {
+            position: 'top-left',
+        });
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
 
   return (
     <div

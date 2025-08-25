@@ -123,20 +123,20 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
         );
 
     const poaFields = [
-        { name: 'name', label: 'POA Name', type: 'text', required: true },
-        { name: 'relationship', label: 'Relationship', type: 'text',required: true  },
-        { name: 'phone', label: 'Phone Number', type: 'tel',required: true  },
-        { name: 'email', label: 'Email', type: 'email',required: true  },
-        { name: 'expiry', label: 'Document Expiry Date', type: 'date',required: true  },
-        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes,required: true  }
+        { name: 'name', label: 'POA Name', type: 'text',},
+        { name: 'relationship', label: 'Relationship', type: 'text' },
+        { name: 'phone', label: 'Phone Number', type: 'tel' },
+        { name: 'email', label: 'Email', type: 'email' },
+        { name: 'expiry', label: 'Document Expiry Date', type: 'date' },
+        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes }
     ];
 
     const billingFields = [
-        { name: 'fullName', label: 'Full Name', type: 'text', required: true },
-        { name: 'relationship', label: 'Relationship', type: 'text',required: true  },
-        { name: 'email', label: 'Email', type: 'email',required: true  },
-        { name: 'phone', label: 'Phone Number', type: 'tel',required: true  },
-        { name: 'address', label: 'Billing Address', type: 'textarea',required: true  }
+        { name: 'fullName', label: 'Full Name', type: 'text',},
+        { name: 'relationship', label: 'Relationship', type: 'text' },
+        { name: 'email', label: 'Email', type: 'email' },
+        { name: 'phone', label: 'Phone Number', type: 'tel' },
+        { name: 'address', label: 'Billing Address', type: 'textarea' }
     ];
 
     const commPrefFields = [

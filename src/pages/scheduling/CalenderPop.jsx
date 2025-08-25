@@ -312,11 +312,13 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                         </label>
                         <label>
                             <div className="mb-1 font-semibold">Visit Type</div>
+                            
                             <select
                                 name="visitTypeId"
                                 value={formData.visitTypeId}
                                 onChange={handleChange}
                                 className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                                <option value="" selected>select</option>
                                 {(visitTypes || []).map((item, index) => (
                                     <option key={index} value={item.visitTypeId}>{item.label}</option>
                                 ))}

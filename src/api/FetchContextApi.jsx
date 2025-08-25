@@ -49,7 +49,7 @@ export const FetchItemsProvider = ({ children }) => {
         fetchData();
     }, [refresh, fetchData]);
 
-    useEffect(() => {
+/*     useEffect(() => {
         const saved = localStorage.getItem('calendar_settings');
         const parsed = saved ? JSON.parse(saved) : { autoRefreshInterval: 5 };
 
@@ -61,7 +61,7 @@ export const FetchItemsProvider = ({ children }) => {
         }, intervalMs);
 
         return () => clearInterval(interval);
-    }, []);
+    }, []); */
 
     const manualRefresh = () => {
         setRefresh(prev => prev + 1);
