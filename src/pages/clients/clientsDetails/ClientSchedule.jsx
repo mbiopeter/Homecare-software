@@ -3,7 +3,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import ErrorIcon from '@mui/icons-material/Error';
 import CustomeTable from '../../../components/CustomeTable/CustomeTable';
 import { useLocation, useParams } from 'react-router-dom';
-
 import { ToastContainer, toast } from 'react-toastify';
 
 import DatePicker from 'react-datepicker';
@@ -254,11 +253,11 @@ const Modal = ({ isOpen, onClose, title }) => {
     );
     const isSelectable = isDateSelectable(date);
     if (isSelected) {
-      return 'bg-[#E29608FF] rounded-md text-white font-semibold';
+      return '!bg-[#E29608FF] rounded-md !text-white font-semibold';
     }
 
     if (isSelectable) {
-      return 'text-[#0FA51BFF] font-semibold';
+      return '!text-[#0FA51B] !font-semibold';
     }
 
     return '';
@@ -382,12 +381,10 @@ const handleSubmit = async () => {
 
             let endDate = new Date(date);
 
-            // Handle NOC shift: add one day to the end date
             if (formState.shift === 'NOC') {
                 endDate.setDate(endDate.getDate() + 1);
             }
 
-            // Create a single request body for the current date
             return {
                 reasonForModification: formState.reason || null,
                 service: formState.service || null,
@@ -421,6 +418,8 @@ const handleSubmit = async () => {
                 visitShiftType: {
                     visitShiftTypeId: formState.visitShiftTypeId || null,
                 },
+                doNotBill: formState.doNotBill,
+                doNotPay: formState.doNotPay,
             };
         });
 
@@ -471,7 +470,7 @@ const handleSubmit = async () => {
             <div className="p-4 flex flex-col gap-4 overflow-y-auto">
               {/* Client */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Client</label>
+                <label className="text-sm text-gray-700 font-semibold">Client</label>
                 <input
                   type="text"
                   name="client"
@@ -483,7 +482,7 @@ const handleSubmit = async () => {
 
               {/* Shift Type */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Shift type</label>
+                <label className="text-sm text-gray-700 font-semibold">Shift type</label>
                 <select
                   name="shift"
                   value={formState.shift}
@@ -502,7 +501,7 @@ const handleSubmit = async () => {
 
               {/* Start Date */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Start Date</label>
+                <label className="text-sm text-gray-700 font-semibold">Start Date</label>
                 <DatePicker
                   selected={formState.startDate}
                   onChange={(date) => handleDateInput('startDate', date)}
@@ -514,7 +513,7 @@ const handleSubmit = async () => {
 
               {/* End Date */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">End Date</label>
+                <label className="text-sm text-gray-700 font-semibold">End Date</label>
                 <DatePicker
                   selected={formState.endDate}
                   onChange={(date) => handleDateInput('endDate', date)}
@@ -527,14 +526,14 @@ const handleSubmit = async () => {
               {/* Date Range Summary */}
               {formState.startDate && formState.endDate && (
                 <div className="text-sm text-gray-600">
-                  {format(formState.startDate, 'd MMM yyyy')} - {format(formState.endDate, 'd MMM yyyy')}
+                  Select period from <span className='font-semibold'>{format(formState.startDate, 'd MMM yyyy')} </span>to <span className='font-bold'>{format(formState.endDate, 'd MMM yyyy')}</span>
                 </div>
               )}
 
               {/* Select Days with Date Selection */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">
-                  Select Days and Dates
+                <label className="text-sm text-gray-700 font-semibold">
+                  Please select Days and Dates
                 </label>
                 <div className="flex flex-wrap gap-2 relative">
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
@@ -556,9 +555,26 @@ const handleSubmit = async () => {
                         {calendarOpenFor === day && (
                           <div
                             ref={popupRef}
-                            className="absolute top-full left-0 mt-2 z-10 bg-white shadow-lg p-2 rounded-md"
-                          >
-                            <p className="text-xs text-center text-gray-500 mb-2">Select any available {day}</p>
+                            className="absolute top-full left-0 mt-2 z-10 bg-white border border-gray-100 shadow-lg p-2 rounded-md">
+                            <p className="text-xs text-center text-gray-500 mb-2 font-semibold">Please select any available {day}</p>
+                            <div className="mb-2 flex items-center justify-center gap-6 text-[11px] text-gray-600">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="inline-flex h-5 w-5 items-center justify-center rounded-md text-white font-semibold"
+                                  style={{ backgroundColor: "#E29608" }}
+                                  aria-hidden="true"/>
+                                <span>Selected days</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="inline-flex h-5 w-8 items-center justify-center rounded-md border border-gray-300 font-semibold"
+                                  style={{ color: "#0FA51B" }}
+                                  aria-hidden="true">
+                                  Date
+                                </span>
+                                <span>Available</span>
+                              </div>
+                            </div>
                             <DatePicker
                               selected={formState.startDate}
                               onChange={(date) => handleDateChange(day, date)}
@@ -586,22 +602,20 @@ const handleSubmit = async () => {
                     return (
                       <div
                         key={date.getTime()}
-                        className="p-4 border border-gray-300 rounded-md shadow-sm"
-                      >
+                        className="p-4 border border-gray-300 rounded-md shadow-sm">
                         <div className="flex justify-between items-center mb-2">
                           <span className="text-sm text-gray-700 font-semibold">
                             {day}, {date.toLocaleDateString()}
                           </span>
                           <button
                             onClick={() => handleRemoveSelectedDate(date)}
-                            className="text-red-500 hover:text-red-700 focus:outline-none"
-                          >
+                            className="text-red-500 hover:text-red-700 focus:outline-none">
                             <ClearIcon style={{ fontSize: '1.25rem' }} />
                           </button>
                         </div>
                         <div className="flex flex-row items-center justify-between gap-2">
                           <div className="flex flex-col flex-1">
-                            <label className="text-xs text-gray-500">
+                            <label className="text-xs text-gray-500 font-semibold">
                               Start Time
                             </label>
                             <input
@@ -616,7 +630,7 @@ const handleSubmit = async () => {
                             />
                           </div>
                           <div className="flex flex-col flex-1">
-                            <label className="text-xs text-gray-500">
+                            <label className="text-xs text-gray-500 font-semibold">
                               End Time
                             </label>
                             <input
@@ -643,7 +657,7 @@ const handleSubmit = async () => {
 
               {/* Visit Type */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Visit Type</label>
+                <label className="text-sm text-gray-700 font-semibold">Visit Type</label>
                 <select
                   name="visitType"
                   value={formState.visitType}
@@ -662,7 +676,7 @@ const handleSubmit = async () => {
 
               {/* Service */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Service</label>
+                <label className="text-sm text-gray-700 font-semibold">Service</label>
                 <select
                   name="service"
                   value={formState.service}
@@ -694,7 +708,7 @@ const handleSubmit = async () => {
 
               {/* Caregiver */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Caregiver</label>
+                <label className="text-sm text-gray-700 font-semibold">Caregiver</label>
                 <div className="flex items-center gap-2">
                   <select
                     name="caregiver"
@@ -719,7 +733,7 @@ const handleSubmit = async () => {
 
               {/* Mileage */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Mileage</label>
+                <label className="text-sm text-gray-700 font-semibold">Mileage</label>
                 <input
                   type="text"
                   name="mileage"
@@ -733,7 +747,7 @@ const handleSubmit = async () => {
 
               {/* Do Not Bill / Do Not Pay */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">
+                <label className="text-sm text-gray-700 font-semibold">
                   Billing / Payment
                 </label>
                 <div className="flex gap-4">
