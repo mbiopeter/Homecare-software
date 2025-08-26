@@ -532,7 +532,7 @@ const handleSubmit = async () => {
 
               {/* Select Days with Date Selection */}
               <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">
+                <label className="text-sm text-gray-700 font-bold">
                   Please select Days and Dates
                 </label>
                 <div className="flex flex-wrap gap-2 relative">
@@ -556,8 +556,8 @@ const handleSubmit = async () => {
                           <div
                             ref={popupRef}
                             className="absolute top-full left-0 mt-2 z-10 bg-white border border-gray-100 shadow-lg p-2 rounded-md">
-                            <p className="text-xs text-center text-gray-500 mb-2 font-semibold">Please select any available {day}</p>
-                            <div className="mb-2 flex items-center justify-center gap-6 text-[11px] text-gray-600">
+                            <p className="text-xs text-center text-gray-500 mb-2 font-bold">Please select any available {day}</p>
+                            <div className="mb-2 flex items-center justify-center gap-2 text-[11px] text-gray-600">
                               <div className="flex items-center gap-2">
                                 <span
                                   className="inline-flex h-5 w-5 items-center justify-center rounded-md text-white font-semibold"
