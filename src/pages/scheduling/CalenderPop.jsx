@@ -572,7 +572,7 @@ export const  VisitsModification = ({
                     service: requestBody.service,
                     careType: responseData.careType,
                     client:client.name,
-                    caregiver: caregiver.name,
+                    caregiver: caregiver?.name || null,
                     shiftType:{
                         visitShiftTypeId: shift?.visitShiftTypeId,
                         gap: shift?.gap,
@@ -588,7 +588,7 @@ export const  VisitsModification = ({
                     clientClass: null,
                     clientId: requestBody.client.clientId,
                     clientAdmin: null,
-                    caregiverId: requestBody.caregiver.caregiverId,
+                    caregiverId: requestBody?.caregiver?.caregiverId || null,
                     caregiverClass: null,
                     caregiverAdmin: null,
                     caregiverRegion: null,
@@ -696,6 +696,7 @@ export const  VisitsModification = ({
                                 value={formData.caregiver}
                                 onChange={handleChange}
                                 className="w-full border outline-none border-gray-300 rounded px-2 py-1">
+                                <option value=""></option>
                                 {Array.isArray(allCaregivers) && allCaregivers.map((item, index) => (
                                     <option value={item.caregiverId} key={index}>{item.name}</option>
                                 ))}
