@@ -95,15 +95,17 @@ export const FetchItemsProvider = ({ children }) => {
                                         updatedState = updatedState.map((v) =>
                                             v.visitId === visit.visitId ? visit : v
                                         );
+                                        console.log(`update initial visit`, JSON.stringify(updatedState, null, 4));
                                     } else {
                                         updatedState = [...updatedState, visit];
+                                        console.log(`added initial visit`, JSON.stringify(updatedState, null, 4));
                                     }
                                 });
-
+                                console.log(`updatedState`, JSON.stringify(updatedState, null, 4));
                                 return updatedState;
                             });
 
-                            console.log(`Web sockets array`, JSON.stringify(updates, null, 4));
+                            
                         } catch (err) {
                             console.error("Failed to parse WS message:", err);
                         }
