@@ -65,18 +65,22 @@ export const FetchItemsProvider = ({ children }) => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
+        document.cookie = `Authorization=Bearer_${token}`;
         let reconnectAttempts = 0;
         let reconnectTimer;
-
+        console.log(`Authorization=Bearer_${token}`)
         const connect = () => {
             try {
-                const socket = new SockJS("https://api.clockincare.com/wss", null, { withCredentials: true });
+                const socket = new SockJS("https://api.clockincare.com/wss",
+                    null, 
+                    { withCredentials:true}
+                );
                 const stompClient = Stomp.over(socket);
 
                 stompClient.debug = null;
 
                 stompClient.connect(
-                    { Authorization: `Bearer ${token}`},
+                    {/* Authorization: `Bearer ${token}` */},
                     () => {
                         console.log(" Connected to STOMP");
                         reconnectAttempts = 0;
