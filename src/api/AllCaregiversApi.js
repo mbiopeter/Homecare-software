@@ -32,8 +32,6 @@ export const AllCaregiverDetailsApi = async () => {
                 : Array.isArray(response?.data?.data)
                     ? response.data.data
                     : [];
-
-        console.log('caregiver details', JSON.stringify(rawData, null, 2));
         return rawData;
 
     } catch (error) {

@@ -1,4 +1,7 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
+import SockJS from 'sockjs-client';
+import Stomp from 'stompjs'; 
+
 import { AllCaregiverDetailsApi, AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
@@ -18,19 +21,29 @@ export const FetchItemsProvider = ({ children }) => {
     const [allClientDetails, setAllClientDetails] = useState([]);
     const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
 
+    const stompClientRef = useRef(null);
 
     const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-            const [caregivers, clients, visits, shifts, visitType, allClientDetails, allCaregiverDetails] = await Promise.all([
+            const [
+                caregivers,
+                clients,
+                visits,
+                shifts,
+                visitType,
+                allClientDetails,
+                allCaregiverDetails
+            ] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
-                AllVisitsApi(),
+                AllVisitsApi(),// initial visits via REST
                 ShiftTyppesApi(),
                 AllVisitTypesApi(),
                 AllClientDetailsApi(),
                 AllCaregiverDetailsApi(),
             ]);
+
             setAllCaregivers(caregivers);
             setAllClients(clients);
             setInitialVisits(visits);
@@ -38,6 +51,7 @@ export const FetchItemsProvider = ({ children }) => {
             setVisitTypes(visitType);
             setAllClientDetails(allClientDetails);
             setAllCaregiverDetails(allCaregiverDetails);
+
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
@@ -49,20 +63,68 @@ export const FetchItemsProvider = ({ children }) => {
         fetchData();
     }, [refresh, fetchData]);
 
-/*     useEffect(() => {
-        const saved = localStorage.getItem('calendar_settings');
-        const parsed = saved ? JSON.parse(saved) : { autoRefreshInterval: 5 };
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        let reconnectAttempts = 0;
+        let reconnectTimer;
 
-        const intervalMinutes = parsed.autoRefreshInterval || 60;
-        const intervalMs = intervalMinutes * 60 * 1000;
+        const connect = () => {
+            try {
+                const socket = new SockJS("https://api.clockincare.com/wss", null, { withCredentials: true });
+                const stompClient = Stomp.over(socket);
 
-        const interval = setInterval(() => {
-            setRefresh(prev => prev + 1);
-        }, intervalMs);
+                stompClient.debug = null;
 
-        return () => clearInterval(interval);
-    }, []); */
+                stompClient.connect(
+                    { Authorization: `Bearer ${token}`},
+                    () => {
+                        console.log(" Connected to STOMP");
+                        reconnectAttempts = 0;
 
+                        stompClient.subscribe("/user/queue/messages", (message) => {
+                            try {
+                                const updatedVisit = JSON.parse(message.body);
+                                setInitialVisits((prev) => {
+                                    const exists = prev.find((v) => v.id === updatedVisit.id);
+                                    return exists
+                                        ? prev.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
+                                        : [...prev, updatedVisit];
+                                });
+                            } catch (err) {
+                                console.error("Failed to parse WS message:", err);
+                            }
+                        });
+                    },
+                    (error) => {
+                        console.error("STOMP connection error:", error);
+
+                        reconnectAttempts++;
+                        const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
+
+                        reconnectTimer = setTimeout(() => {
+                            console.log(`♻️ Reconnecting (attempt ${reconnectAttempts})...`);
+                            connect();
+                        }, delay);
+                    }
+                );
+
+                stompClientRef.current = stompClient;
+            } catch (err) {
+                console.error("Failed to init SockJS/STOMP:", err);
+            }
+        };
+
+        connect();
+
+        return () => {
+            if (reconnectTimer) clearTimeout(reconnectTimer);
+            if (stompClientRef.current && stompClientRef.current.connected) {
+                stompClientRef.current.disconnect(() => {
+                    console.log("🔌 Disconnected from STOMP");
+                });
+            }
+        };
+    }, []);
     const manualRefresh = () => {
         setRefresh(prev => prev + 1);
     };
@@ -72,11 +134,11 @@ export const FetchItemsProvider = ({ children }) => {
             loading,
             allCaregivers, setAllCaregivers,
             allClients, setAllClients,
-            initialVisits, setInitialVisits,
+            initialVisits, setInitialVisits,   // now live via WS
             shiftTemplates, setShiftTemplates,
             visitTypes, setVisitTypes,
             manualRefresh,
-            allClientDetails,allCaregiverDetails
+            allClientDetails, allCaregiverDetails
         }}>
             {children}
         </ItemsContext.Provider>

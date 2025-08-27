@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -10,6 +11,11 @@ export default defineConfig({
     port: 4200,
     historyApiFallback: true,
     proxy: {
+      '/wss': {
+        target: 'https://api.clockincare.com',
+        changeOrigin: true,
+        secure: true,
+      },
       '/auth': {
         target: 'https://api.clockincare.com',
         changeOrigin: true,
@@ -38,5 +44,8 @@ export default defineConfig({
         manualChunks: undefined 
       }
     }
+  },
+  define: {
+    global: 'window'
   }
 })

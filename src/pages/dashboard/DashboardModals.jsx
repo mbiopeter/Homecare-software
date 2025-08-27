@@ -446,8 +446,6 @@ export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
 
         setSchedule(mapped);
     }, [initialVisits, allCaregivers, allClients]);
-
-    console.log(schedule);
     const filteredVisits = schedule
     .filter(visit => visit.completed === (type === 'completed'))
     .filter(
