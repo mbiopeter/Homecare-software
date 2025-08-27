@@ -425,7 +425,7 @@ const handleSubmit = async () => {
 
         console.log('requestBodies', JSON.stringify(requestBodies, null, 4));
         const response = await axios.post(
-            `https://api.clockincare.com/Visit/addAll`,
+            `https://api.clockincare.com/Custom/Visit/addAll`,
             requestBodies,
             {
                 headers: {
