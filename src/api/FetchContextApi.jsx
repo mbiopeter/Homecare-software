@@ -70,7 +70,7 @@ export const FetchItemsProvider = ({ children }) => {
         let reconnectTimer;
 
         const connect = () => {
-            const socket = new SockJS(`https://api.clockincare.com/wss?Authorization=Bearer_${token}`, null, { withCredentials: true });
+            const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
             const stompClient = Stomp.over(socket);
 
             stompClient.debug = (msg) => console.log("STOMP debug:", msg);

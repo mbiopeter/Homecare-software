@@ -11,13 +11,6 @@ export default defineConfig({
     port: 4200,
     historyApiFallback: true,
     proxy: {
-      '/wss': {
-        target: 'https://api.clockincare.com',
-        changeOrigin: true,
-        ws: true,
-        cookieDomainRewrite: 'localhost', // rewrite cookies to localhost
-        secure: true,
-      },
       '/auth': {
         target: 'https://api.clockincare.com',
         changeOrigin: true,
