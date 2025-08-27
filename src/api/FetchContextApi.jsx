@@ -103,7 +103,7 @@ export const FetchItemsProvider = ({ children }) => {
                                 return updatedState;
                             });
 
-                            console.log(`Web sockets`, JSON.stringify(updates, null, 4));
+                            console.log(`Web sockets array`, JSON.stringify(updates, null, 4));
                         } catch (err) {
                             console.error("Failed to parse WS message:", err);
                         }
