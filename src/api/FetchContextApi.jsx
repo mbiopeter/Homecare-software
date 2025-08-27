@@ -90,6 +90,8 @@ export const FetchItemsProvider = ({ children }) => {
                                     ? prev.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
                                     : [...prev, updatedVisit];
                             });
+
+                            console.log(`Web sockets`, JSON.stringify(updatedVisit, null, 4));
                         } catch (err) {
                             console.error("Failed to parse WS message:", err);
                         }

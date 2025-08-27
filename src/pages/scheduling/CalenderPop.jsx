@@ -121,9 +121,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     
     const handleSave = async () => {
         setLoading(true);
-        console.log('visit request body', JSON.stringify(requestBody, null, 2));
+        //console.log('visit request body', JSON.stringify(requestBody, null, 2));
         try {
-            const response = await axios.post('https://api.clockincare.com/Visit',requestBody,
+            const response = await axios.post('https://api.clockincare.com/Custome/Visit',requestBody,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem('token')}`
@@ -535,7 +535,7 @@ export const  VisitsModification = ({
 
         try {
             const response = await axios.patch(
-                `https://api.clockincare.com/Visit/${visitId}`,
+                `https://api.clockincare.com/Custome/Visit/${visitId}`,
                 requestBody,
                 {
                     headers: {
