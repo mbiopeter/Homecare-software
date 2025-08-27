@@ -85,11 +85,8 @@ export const FetchItemsProvider = ({ children }) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             setInitialVisits((prev) => {
-                                const exists = prev.find((v) => v.id === updatedVisit.id);
-                                return exists
-                                    ? prev.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
-                                    : [...prev, updatedVisit];
-                            });
+                                const exists = prev.find((v) => v.visitId === updatedVisit.visitId);
+                                return exists ? prev.map((v) => (v.visitId === updatedVisit.visitId ? updatedVisit : v)): [...prev, updatedVisit];});
 
                             console.log(`Web sockets`, JSON.stringify(updatedVisit, null, 4));
                         } catch (err) {
