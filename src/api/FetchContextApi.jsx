@@ -76,7 +76,7 @@ export const FetchItemsProvider = ({ children }) => {
             stompClient.debug = (msg) => console.log("STOMP debug:", msg);
 
             stompClient.connect(
-                { Authorization: `Bearer ${token}`},
+                {},
                 () => {
                     console.log("Connected to STOMP");
                     reconnectAttempts = 0;
