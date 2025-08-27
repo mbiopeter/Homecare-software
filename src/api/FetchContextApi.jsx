@@ -21,6 +21,7 @@ export const FetchItemsProvider = ({ children }) => {
     const [allClientDetails, setAllClientDetails] = useState([]);
     const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
 
+    // Keep reference to WebSocket client
     const stompClientRef = useRef(null);
 
     const fetchData = useCallback(async () => {
@@ -37,7 +38,7 @@ export const FetchItemsProvider = ({ children }) => {
             ] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
-                AllVisitsApi(),// initial visits via REST
+                AllVisitsApi(),          // initial load via REST
                 ShiftTyppesApi(),
                 AllVisitTypesApi(),
                 AllClientDetailsApi(),
@@ -65,22 +66,20 @@ export const FetchItemsProvider = ({ children }) => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        document.cookie = `Authorization=Bearer_${token}`;
         let reconnectAttempts = 0;
         let reconnectTimer;
-        console.log(`Authorization=Bearer_${token}`)
+
         const connect = () => {
             try {
-                const socket = new SockJS("https://api.clockincare.com/wss",
-                    null, 
-                    { withCredentials:true}
-                );
+                const socket = new SockJS("https://api.clockincare.com/wss?Authorization=Bearer_eyJhbGciOiJIUzM4NCJ9.eyJvcmdhbml6YXRpb25JZCI6Im9yZ2FuaXphdGlvbklkIiwiZnVsbE5hbWUiOiJKZW1pbWEgQXdpdGkiLCJzdWIiOiJqZW1pbWFAZ21haWwuY29tIiwiaWF0IjoxNzU2MjkzMzUxLCJleHAiOjE3NTY3MjUzNTEsImF1dGhvcml0aWVzIjpbIlBFUk1JU1NJT05fVVNFUl9GRVRDSCIsIlJPTEVfQURNSU4iXX0.kIPD2PKV5ma2Nl_mdA0pFD38sldzycbWMAJcdqLiZtX8te6GiCEbKn-3Fd5mRrFb",null, { withCredentials: true });
                 const stompClient = Stomp.over(socket);
 
-                stompClient.debug = null;
+                stompClient.debug = (msg) => console.log("STOMP debug:", msg);
+
+                //stompClient.debug = null;
 
                 stompClient.connect(
-                    {/* Authorization: `Bearer ${token}` */},
+                    { /* Authorization: `Bearer ${token}` */ },
                     () => {
                         console.log(" Connected to STOMP");
                         reconnectAttempts = 0;
@@ -114,7 +113,7 @@ export const FetchItemsProvider = ({ children }) => {
 
                 stompClientRef.current = stompClient;
             } catch (err) {
-                console.error("Failed to init SockJS/STOMP:", err);
+                console.error("❌Failed to init SockJS/STOMP:", err);
             }
         };
 
