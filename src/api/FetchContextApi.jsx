@@ -66,56 +66,48 @@ export const FetchItemsProvider = ({ children }) => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        const encodedToken = encodeURIComponent(token);
         let reconnectAttempts = 0;
         let reconnectTimer;
 
         const connect = () => {
-            try {
-                const socket = new SockJS(`"https://api.clockincare.com/wss?Authorization=Bearer_${encodedToken}`,null, { withCredentials: true });
-                const stompClient = Stomp.over(socket);
+            const socket = new SockJS(`https://api.clockincare.com/wss?Authorization=Bearer_${token}`, null, { withCredentials: true });
+            const stompClient = Stomp.over(socket);
 
-                stompClient.debug = (msg) => console.log("STOMP debug:", msg);
+            stompClient.debug = (msg) => console.log("STOMP debug:", msg);
 
-                //stompClient.debug = null;
+            stompClient.connect(
+                { /* Authorization: `Bearer ${token}`  */},
+                () => {
+                    console.log("Connected to STOMP");
+                    reconnectAttempts = 0;
 
-                stompClient.connect(
-                    { /* Authorization: `Bearer ${token}` */ },
-                    () => {
-                        console.log(" Connected to STOMP");
-                        reconnectAttempts = 0;
+                    stompClient.subscribe("/admin/visit/updates", (message) => {
+                        try {
+                            const updatedVisit = JSON.parse(message.body);
+                            setInitialVisits((prev) => {
+                                const exists = prev.find((v) => v.id === updatedVisit.id);
+                                return exists
+                                    ? prev.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
+                                    : [...prev, updatedVisit];
+                            });
+                        } catch (err) {
+                            console.error("Failed to parse WS message:", err);
+                        }
+                    });
+                },
+                (error) => {
+                    console.error("STOMP connection error:", error);
+                    reconnectAttempts++;
+                    const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
 
-                        stompClient.subscribe("/user/queue/messages", (message) => {
-                            try {
-                                const updatedVisit = JSON.parse(message.body);
-                                setInitialVisits((prev) => {
-                                    const exists = prev.find((v) => v.id === updatedVisit.id);
-                                    return exists
-                                        ? prev.map((v) => (v.id === updatedVisit.id ? updatedVisit : v))
-                                        : [...prev, updatedVisit];
-                                });
-                            } catch (err) {
-                                console.error("Failed to parse WS message:", err);
-                            }
-                        });
-                    },
-                    (error) => {
-                        console.error("STOMP connection error:", error);
+                    reconnectTimer = setTimeout(() => {
+                        console.log(`♻️ Reconnecting (attempt ${reconnectAttempts})...`);
+                        connect();
+                    }, delay);
+                }
+            );
 
-                        reconnectAttempts++;
-                        const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
-
-                        reconnectTimer = setTimeout(() => {
-                            console.log(`♻️ Reconnecting (attempt ${reconnectAttempts})...`);
-                            connect();
-                        }, delay);
-                    }
-                );
-
-                stompClientRef.current = stompClient;
-            } catch (err) {
-                console.error("❌Failed to init SockJS/STOMP:", err);
-            }
+            stompClientRef.current = stompClient;
         };
 
         connect();
@@ -123,9 +115,7 @@ export const FetchItemsProvider = ({ children }) => {
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
             if (stompClientRef.current && stompClientRef.current.connected) {
-                stompClientRef.current.disconnect(() => {
-                    console.log("🔌 Disconnected from STOMP");
-                });
+                stompClientRef.current.disconnect(() => console.log("Disconnected from STOMP"));
             }
         };
     }, []);

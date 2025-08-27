@@ -1,5 +1,5 @@
 import axios from "axios";
-
+//all post/aptch should have Custom
 export const AllVisitsApi = async () => {
     try {
         const response = await axios.get('https://api.clockincare.com/Custom/Visit/schedules?filterTime=THIS_YEAR', {
@@ -14,8 +14,6 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
 
-        //console.log('all visits');
-        //console.log(JSON.stringify(rawData, null, 2));
         return rawData;
 
 

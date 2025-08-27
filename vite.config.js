@@ -11,10 +11,11 @@ export default defineConfig({
     port: 4200,
     historyApiFallback: true,
     proxy: {
-      '/wss': {
-        target: 'https://api.clockincare.com',
+      "/wss": {
+        target: "https://api.clockincare.com",
         changeOrigin: true,
-        secure: true,
+        secure: false,
+        ws: true,
       },
       '/auth': {
         target: 'https://api.clockincare.com',
