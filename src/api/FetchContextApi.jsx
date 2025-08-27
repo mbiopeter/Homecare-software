@@ -66,12 +66,13 @@ export const FetchItemsProvider = ({ children }) => {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
+        const encodedToken = encodeURIComponent(token);
         let reconnectAttempts = 0;
         let reconnectTimer;
 
         const connect = () => {
             try {
-                const socket = new SockJS("https://api.clockincare.com/wss?Authorization=Bearer_eyJhbGciOiJIUzM4NCJ9.eyJvcmdhbml6YXRpb25JZCI6Im9yZ2FuaXphdGlvbklkIiwiZnVsbE5hbWUiOiJKZW1pbWEgQXdpdGkiLCJzdWIiOiJqZW1pbWFAZ21haWwuY29tIiwiaWF0IjoxNzU2MjkzMzUxLCJleHAiOjE3NTY3MjUzNTEsImF1dGhvcml0aWVzIjpbIlBFUk1JU1NJT05fVVNFUl9GRVRDSCIsIlJPTEVfQURNSU4iXX0.kIPD2PKV5ma2Nl_mdA0pFD38sldzycbWMAJcdqLiZtX8te6GiCEbKn-3Fd5mRrFb",null, { withCredentials: true });
+                const socket = new SockJS(`"https://api.clockincare.com/wss?Authorization=Bearer_${encodedToken}`,null, { withCredentials: true });
                 const stompClient = Stomp.over(socket);
 
                 stompClient.debug = (msg) => console.log("STOMP debug:", msg);
