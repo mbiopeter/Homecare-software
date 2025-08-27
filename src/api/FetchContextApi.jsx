@@ -84,11 +84,26 @@ export const FetchItemsProvider = ({ children }) => {
                     stompClient.subscribe("/admin/visit/updates", (message) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
-                            setInitialVisits((prev) => {
-                                const exists = prev.find((v) => v.visitId === updatedVisit.visitId);
-                                return exists ? prev.map((v) => (v.visitId === updatedVisit.visitId ? updatedVisit : v)): [...prev, updatedVisit];});
+                            const updates = Array.isArray(updatedVisit) ? updatedVisit : [updatedVisit];
 
-                            console.log(`Web sockets`, JSON.stringify(updatedVisit, null, 4));
+                            setInitialVisits((prev) => {
+                                let updatedState = [...prev];
+
+                                updates.forEach((visit) => {
+                                    const exists = updatedState.find((v) => v.visitId === visit.visitId);
+                                    if (exists) {
+                                        updatedState = updatedState.map((v) =>
+                                            v.visitId === visit.visitId ? visit : v
+                                        );
+                                    } else {
+                                        updatedState = [...updatedState, visit];
+                                    }
+                                });
+
+                                return updatedState;
+                            });
+
+                            console.log(`Web sockets`, JSON.stringify(updates, null, 4));
                         } catch (err) {
                             console.error("Failed to parse WS message:", err);
                         }
