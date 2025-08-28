@@ -68,6 +68,7 @@ export const FetchItemsProvider = ({ children }) => {
         const token = localStorage.getItem("token");
         let reconnectAttempts = 0;
         let reconnectTimer;
+        let subscription;
 
         const connect = () => {
             const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
@@ -81,7 +82,9 @@ export const FetchItemsProvider = ({ children }) => {
                     console.log("Connected to STOMP");
                     reconnectAttempts = 0;
 
-                    stompClient.subscribe("/admin/visit/updates", (message) => {
+                    // 🔹 store subscription so we can unsubscribe later
+                    subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
+                        
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             const updates = Array.isArray(updatedVisit) ? updatedVisit : [updatedVisit];
@@ -90,6 +93,7 @@ export const FetchItemsProvider = ({ children }) => {
                                 let updatedState = [...prev];
 
                                 updates.forEach((visit) => {
+                                    // 🔹 changed from visitId -> visitCode
                                     const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                     if (exists) {
                                         updatedState = updatedState.map((v) =>
@@ -128,6 +132,12 @@ export const FetchItemsProvider = ({ children }) => {
 
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
+
+            // 🔹 unsubscribe when cleaning up
+            if (subscription) {
+                subscription.unsubscribe();
+            }
+
             if (stompClientRef.current && stompClientRef.current.connected) {
                 stompClientRef.current.disconnect(() => console.log("Disconnected from STOMP"));
             }
