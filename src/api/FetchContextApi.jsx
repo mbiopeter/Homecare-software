@@ -82,9 +82,7 @@ export const FetchItemsProvider = ({ children }) => {
                     console.log("Connected to STOMP");
                     reconnectAttempts = 0;
 
-                    // 🔹 store subscription so we can unsubscribe later
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
-                        
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             const updates = Array.isArray(updatedVisit) ? updatedVisit : [updatedVisit];
@@ -93,14 +91,22 @@ export const FetchItemsProvider = ({ children }) => {
                                 let updatedState = [...prev];
 
                                 updates.forEach((visit) => {
-                                    // 🔹 changed from visitId -> visitCode
-                                    const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
-                                    if (exists) {
-                                        updatedState = updatedState.map((v) =>
-                                            v.visitCode === visit.visitCode ? visit : v
+                                    // Case 1: server sends visitCode → normal add/update
+                                    if (visit.visitCode) {
+                                        const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
+                                        if (exists) {
+                                            updatedState = updatedState.map((v) =>
+                                                v.visitCode === visit.visitCode ? visit : v
+                                            );
+                                        } else {
+                                            updatedState = [...updatedState, visit];
+                                        }
+                                    }
+                                    // Case 2: server sends visitId → delete by matching visitCode == visitId
+                                    else if (visit.visitId) {
+                                        updatedState = updatedState.filter(
+                                            (v) => v.visitCode !== visit.visitId
                                         );
-                                    } else {
-                                        updatedState = [...updatedState, visit];
                                     }
                                 });
 
@@ -133,7 +139,6 @@ export const FetchItemsProvider = ({ children }) => {
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
 
-            // 🔹 unsubscribe when cleaning up
             if (subscription) {
                 subscription.unsubscribe();
             }
