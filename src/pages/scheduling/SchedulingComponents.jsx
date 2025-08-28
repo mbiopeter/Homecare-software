@@ -73,13 +73,14 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   const accept = async () => {
     setLoading(true);
     try{
-      const reponse = await DeleteCaregiverApi(visit.visitCode, 'Visit');
+      const reponse = await DeleteCaregiverApi(visit.visitCode, 'Custom/Visit');
       if(reponse){
       setVisits(prev => prev.filter(v => v !== visit));
       setConfirm(false);
       setShowPopup(true) ;
       setShowPopupTiltle('Visit  successfully deleted!');
       setShowPopupMessage('Visit successfully deleted from our server');
+      console.log('Visit  successfully deleted!');
       }
     }catch(error){
       console.log(error);
@@ -111,7 +112,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
   const convertTimeRangeTo24Hour = (rangeStr) => {
     const parts = rangeStr.split('–').map(part => part.trim());
-    if (parts.length !== 2) return rangeStr; // Fallback for malformed input
+    if (parts.length !== 2) return rangeStr;
   
     const [start, end] = parts;
     return `${to24Hour(start)} – ${to24Hour(end)}`;
@@ -273,7 +274,7 @@ export const DateCell = ({
       setLoading(true);
       try{
           const response = await axios.patch(
-              `https://api.clockincare.com/Visit/${visitId}`,
+              `https://api.clockincare.com/Custom/Visit/${visitId}`,
               requestBody,
               {
                   headers: {
