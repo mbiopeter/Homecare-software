@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
-import { DndProvider} from 'react-dnd';
+import { format, addDays, startOfWeek, addWeeks, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -16,48 +16,47 @@ import DoneIcon from '@mui/icons-material/Done';
 import { OpenVisits, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
-import { ToastContainer,toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
-import { color } from 'framer-motion';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ItemsContext } from '../../api/FetchContextApi';
-
+import * as XLSX from 'xlsx';
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const btnData = [
-  {icon:<AddIcon fontSize='small' className='p-[2px]' />,name:'Add a visit' },
-  {icon:<SearchIcon fontSize='small' className='p-[2px]' />, name:'Search' },
-  {icon:<ContentPasteIcon fontSize='small' className='p-[2px]' />, name:'Clients with visits' },
-  {icon:<SendIcon fontSize='small' className='p-[2px]' />, name:'Open visits' },
-  {icon:<PrintIcon fontSize='small' className='p-[2px]' />, name:'Print' },
-  {icon:<BackupIcon fontSize='small' className='p-[2px]' />, name:'Export' },
-]
+  { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
+  { icon: <SearchIcon fontSize='small' className='p-[2px]' />, name: 'Search' },
+  { icon: <ContentPasteIcon fontSize='small' className='p-[2px]' />, name: 'Clients with visits' },
+  { icon: <SendIcon fontSize='small' className='p-[2px]' />, name: 'Open visits' },
+  { icon: <PrintIcon fontSize='small' className='p-[2px]' />, name: 'Print' },
+  { icon: <BackupIcon fontSize='small' className='p-[2px]' />, name: 'Export' },
+];
 
 const defaultColors = {
-  tableBg: '#FFFFFF',           
-  tableHeader: '#e8f0fe',      
-  tableBorder: '#d0d7de',       
-  textColor: '#2e3a59', 
-  //visit status
-  unassigned: '#d93025',      
-  verified: '#8bc34a',          
-  completed: '#2e7d32',      
-  scheduled: '#4285f4',     
-  standalone: '#1565c0',    
-  inProgress: '#f4b400',      
-  missed: '#a142f4',            
+  tableBg: '#FFFFFF',
+  tableHeader: '#e8f0fe',
+  tableBorder: '#d0d7de',
+  textColor: '#2e3a59',
+  unassigned: '#d93025',
+  verified: '#8bc34a',
+  completed: '#2e7d32',
+  scheduled: '#4285f4',
+  standalone: '#1565c0',
+  inProgress: '#f4b400',
+  missed: '#a142f4',
 };
 
 const generateWeekDates = (weekOffset, startOnMonday) => {
   const today = new Date();
   const weekStart = startOfWeek(addWeeks(today, weekOffset), {
-    weekStartsOn: startOnMonday ? 1 : 0, // 1 = Monday, 0 = Sunday
+    weekStartsOn: startOnMonday ? 1 : 0,
   });
   return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 };
 
-
 const allFilters = [
-  {title: 'Status', desc: 'All'},
+  { title: 'Status', desc: 'All' },
   { title: 'Clients Admin', desc: 'All' },
   { title: 'Clients Region', desc: 'All' },
   { title: 'Clients Clases', desc: 'All' },
@@ -68,25 +67,23 @@ const allFilters = [
   { title: 'Millage', desc: 'All' },
 ];
 
+const SchedulingCalender = ({ type, data, name }) => {
+  const { loading, allCaregivers, allClients, initialVisits, setInitialVisits, shiftTemplates } = useContext(ItemsContext);
 
-const SchedulingCalender = ({type, data, name}) => {
-  const {loading, allCaregivers, allClients, initialVisits, setInitialVisits, shiftTemplates} = useContext(ItemsContext);
-
-
-  const[reload,setReload] = useState(false);
-  // load defaukt settings from localStorage
+  const [reload, setReload] = useState(false);
   const [defaultSettings, setDefaultSettings] = useState(() => {
     const saved = localStorage.getItem('calendar_settings');
     return saved ? JSON.parse(saved) : {
-        startOnMonday: true,
-        use24Hour: false,
-        autoRefreshInterval: '',
-        enableDrag: false,
-        showButtons: true,
-        showLegends: true,
-        enableWeekNav: true,
+      startOnMonday: true,
+      use24Hour: false,
+      autoRefreshInterval: '',
+      enableDrag: false,
+      showButtons: true,
+      showLegends: true,
+      enableWeekNav: true,
     };
   });
+
   useEffect(() => {
     const saved = localStorage.getItem('calendar_settings');
     if (saved) {
@@ -95,59 +92,30 @@ const SchedulingCalender = ({type, data, name}) => {
   }, [reload]);
 
   const calenderData = type ? data : initialVisits;
-  //customeThemes
-  const [colors,setColors] = useState(defaultColors);
+  const [colors, setColors] = useState(defaultColors);
   const [weekOffset, setWeekOffset] = useState(0);
-  const weekDates = generateWeekDates(weekOffset,defaultSettings.startOnMonday);
+  const weekDates = generateWeekDates(weekOffset, defaultSettings.startOnMonday);
   const [visits, setVisits] = useState(calenderData);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
-    if(!loading && !data){
-      setVisits(initialVisits);
+    if (!loading) {
+      setVisits(data || initialVisits);
     }
-    if(!loading && data){
-      setVisits(data);
-    }
-  },[loading, initialVisits, data]);  
+  }, [loading, initialVisits, data]);
 
+  const caregivers = [...new Map((visits || []).filter(v => v.caregiver && v.caregiver !== 'UNASSIGNED').map(v => [v.caregiverId, { name: v.caregiver, id: v.caregiverId }])).values()];
+  const clients = [...new Map((visits || []).filter(v => v.client).map(v => [v.clientId, { name: v.client, id: v.clientId }])).values()];
 
-  const caregivers = [
-    ...new Map(
-      (visits || [])
-        .filter(v => v.caregiver && v.caregiver !== 'UNASSIGNED')
-        .map(v => [v.caregiverId, { name: v.caregiver, id: v.caregiverId }])
-    ).values()
-  ];
+  const [calenderType, setCalenderType] = useState(localStorage.getItem('calenderType') || 'Caregivers');
 
-  // Clients
-  const clients = [
-    ...new Map(
-      (visits || [])
-        .filter(v => v.client)
-        .map(v => [v.clientId, { name: v.client, id: v.clientId }])
-    ).values()
-  ];
-  const [calenderType, setCalenderType] = useState(
-    localStorage.getItem('calenderType') || 'Caregivers'
-  );
-
-  
   useEffect(() => {
-      localStorage.setItem('calenderType',calenderType)
-  },[calenderType])
-  
+    localStorage.setItem('calenderType', calenderType);
+  }, [calenderType]);
+
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
-  const [filterData, setFilterData] = useState(allFilters);  
+  const [filterData, setFilterData] = useState(allFilters);
 
-/*   const handleDropVisit = (visitId, newCaregiver, newDate) => {
-    setVisits((prev) =>
-      prev.map((v) =>
-        v.id === visitId
-          ? { ...v, caregiver: newCaregiver, date: newDate }
-          : v
-      )
-    );
-  }; */
   const handleDropVisit = (visitCode, newCaregiver, newDate) => {
     setVisits((prev) =>
       prev.map((v) =>
@@ -158,38 +126,108 @@ const SchedulingCalender = ({type, data, name}) => {
     );
   };
 
-  const[activeBtn, setActiveBtn] = useState('');
-  const [ showOpenVisits, setShowOpenVisits ] =useState(false);
-  const [ showVisitsModification, setShowVisitsModification ] =useState(false);
+  const [activeBtn, setActiveBtn] = useState('');
+  const [showOpenVisits, setShowOpenVisits] = useState(false);
+  const [showVisitsModification, setShowVisitsModification] = useState(false);
   const [activeVisit, setActiveVisit] = useState();
 
-  console.log(type);
-  const renderPopups = () => {
-    return(
-      <>
-        <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type}/>
-        <VisitsModification showVisitsModification={showVisitsModification} setShowVisitsModification={setShowVisitsModification} data={activeVisit} type={type} allCaregivers={allCaregivers} allClients={allClients} setInitialVisits={setInitialVisits} shiftTemplates={shiftTemplates}/>
-      </>
-    );
-  }
+  const renderPopups = () => (
+    <>
+      <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type} />
+      <VisitsModification
+        showVisitsModification={showVisitsModification}
+        setShowVisitsModification={setShowVisitsModification}
+        data={activeVisit}
+        type={type}
+        allCaregivers={allCaregivers}
+        allClients={allClients}
+        setInitialVisits={setInitialVisits}
+        shiftTemplates={shiftTemplates}
+      />
+    </>
+  );
 
-  const[searchFilter, setSearchFilter] = useState(false);
+  const [searchFilter, setSearchFilter] = useState(false);
+
+
+  const handlePrint = () => {
+    const doc = new jsPDF();
+    const tableColumn = [
+      "Visit Code",
+      "Date",
+      "Time Range",
+      "Caregiver",
+      "Client",
+      "Status",
+      "Duration (h)",
+    ];
+
+    const tableRows = visits.map(v => [
+      v.visitCode || "",
+      v.date || "",
+      v.time || "",
+      v.caregiver || "",
+      v.client || "",
+      v.type || "",
+      v.visitDuration || "",
+    ]);
+
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+      styles: { fontSize: 8 },
+    });
+
+    doc.save("Visits_Calendar.pdf");
+  };
+
+  const handleExport = () => {
+    const exportData = visits.map(v => ({
+      'Visit Code': v.visitCode,
+      'Date': v.date,
+      'Time Range':v.time,
+      'Caregiver': v.caregiver,
+      'Client': v.client,
+      'Status': v.type,
+      'Duration (h)': v.visitDuration,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Visits');
+    XLSX.writeFile(workbook, 'Visits_Calendar.xlsx');
+  };
 
   const handleBtnClick = (name) => {
     setActiveBtn(name);
-    name === 'Add a visit' ? setShowOpenVisits(true):
-    name === 'Search' ? setSearchFilter(true):
-    null
-  }
+    if (name === 'Add a visit') {
+      setShowOpenVisits(true);
+    } else if (name === 'Search') {
+      setSearchFilter(true);
+    } else if (name === 'Open visits') {
+      const unassignedVisits = initialVisits?.filter(v => v?.type?.toLowerCase() === 'unassigned');
+      setVisits(unassignedVisits);
+      setIsSearching(true);
+    } else if (name === 'Clients with visits') {
+      const assignedVisits = initialVisits?.filter(v => v?.type?.toLowerCase() !== 'unassigned');
+      setVisits(assignedVisits);
+      setIsSearching(true);
+    } else if (name === 'Print') {
+      handlePrint();
+    } else if (name === 'Export') {
+      handleExport();
+    }
+  };
 
   const handleModifyCell = (visit) => {
     setActiveVisit(visit);
     setShowVisitsModification(true);
-  }
+  };
 
-  const visitDates = `${format(weekDates[0],'MMM dd')} - ${format(weekDates[6], 'MMM dd')}`;
-  const[systemFilters,setSystemFilters] = useState(false);
-  const [activeFilters,setActiveFilters] = useState([
+  const visitDates = `${format(weekDates[0], 'MMM dd')} - ${format(weekDates[6], 'MMM dd')}`;
+  const [systemFilters, setSystemFilters] = useState(false);
+  const [activeFilters, setActiveFilters] = useState([
     { title: 'Visit Date', desc: visitDates },
     { title: 'Clients', desc: 'All' },
     { title: 'Caregiver', desc: 'All' },
@@ -205,28 +243,24 @@ const SchedulingCalender = ({type, data, name}) => {
   };
 
   const handleClearFilter = () => {
-    const alwaysActive = [
-      'Visit Date',
-      'Clients',
-      'Caregiver'
-    ];
-  
-    setActiveFilters(prev =>
-      prev.filter(f => alwaysActive.includes(f.title))
-    );
+    const alwaysActive = ['Visit Date', 'Clients', 'Caregiver'];
+    setActiveFilters(prev => prev.filter(f => alwaysActive.includes(f.title)));
     setVisits(calenderData);
     setFilterData(allFilters);
-  };  
-  const[showSettings,setShowSettings] = useState(false);
+    setIsSearching(false);
+    setSearchFilter(false);
+  };
+
+  const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
     const themes = JSON.parse(localStorage.getItem('customTheme'));
-    if(!themes){
+    if (!themes) {
       localStorage.setItem('customTheme', JSON.stringify(defaultColors));
-    }else{
+    } else {
       setColors(themes);
     }
-  },[reload])
+  }, [reload]);
 
   const wrapperRef = useRef(null);
   useEffect(() => {
@@ -237,25 +271,23 @@ const SchedulingCalender = ({type, data, name}) => {
         }
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [searchFilter]);  
+  }, [searchFilter]);
 
-  //get saved theme
-  const legends =[
-    { name: 'Unassigned', key: 'unassigned'},
-    { name: 'Verified', key: 'verified'},
-    { name: 'Completed', key: 'completed'},
-    { name: 'Scheduled', key: 'scheduled'},
-    { name: 'Standalone', key: 'standalone'},
-    { name: 'Inprogress', key: 'inProgress'},
-    { name: 'Missed', key: 'missed'},
+  const legends = [
+    { name: 'Unassigned', key: 'unassigned' },
+    { name: 'Verified', key: 'verified' },
+    { name: 'Completed', key: 'completed' },
+    { name: 'Scheduled', key: 'scheduled' },
+    { name: 'Standalone', key: 'standalone' },
+    { name: 'Inprogress', key: 'inProgress' },
+    { name: 'Missed', key: 'missed' },
   ];
   const [StatusLegends, setlegendStatus] = useState(legends);
-  const [removedLegends, setRemovedLegends] = useState([]);  
+  const [removedLegends, setRemovedLegends] = useState([]);
   const [includeRemoved, setIncludeRemoved] = useState(false);
   const [hideAllChecked, setHideAllChecked] = useState(false);
 
@@ -266,318 +298,507 @@ const SchedulingCalender = ({type, data, name}) => {
       setRemovedLegends((prev) => [...prev, toRemove]);
     }
   };
-  
+
   const handleHideAllLegend = () => {
     setRemovedLegends(StatusLegends);
     setlegendStatus([]);
     setHideAllChecked(true);
   };
-  
+
   const handleShowAllLegend = () => {
     setlegendStatus(legends);
     setRemovedLegends([]);
     setHideAllChecked(false);
     setIncludeRemoved(false);
-  };  
+  };
 
   const shifts = shiftTemplates?.map(({ code, color }) => ({
     name: code,
-    color: color
+    color: color,
   }));
+
+  const calculateCountsForWeek = (visits, weekDates) => {
+    const counts = { totalVisits: 0, uniqueCaregivers: new Set(), uniqueClients: new Set() };
+    const weekStart = startOfDay(weekDates[0]);
+    const weekEnd = endOfDay(weekDates[weekDates.length - 1]);
+
+    visits.forEach(visit => {
+      const visitDate = parseISO(visit.date);
+      if (isWithinInterval(visitDate, { start: weekStart, end: weekEnd })) {
+        counts.totalVisits++;
+        if (visit.caregiverId) {
+          counts.uniqueCaregivers.add(visit.caregiverId);
+        }
+        if (visit.clientId) {
+          counts.uniqueClients.add(visit.clientId);
+        }
+      }
+    });
+
+    return {
+      visits: counts.totalVisits,
+      caregivers: counts.uniqueCaregivers.size,
+      clients: counts.uniqueClients.size,
+    };
+  };
+
+const calculateDailyCounts = (visits, day) => {
+  const dayStart = startOfDay(day);
+  const dayEnd = endOfDay(day);
+
+  let billable = 0;
+  let payable = 0;
+  let scheduled = 0;
+
+  // Get only visits that fall on this day
+  const dailyVisits = visits.filter(visit =>
+    isWithinInterval(parseISO(visit.date), { start: dayStart, end: dayEnd })
+  );
+
+  dailyVisits.forEach(visit => {
+    // Convert "8h" → 8 (hours)
+    const duration = visit.visitDuration
+      ? parseFloat(visit.visitDuration.replace('h', ''))
+      : 0;
+
+    // If visit.isBilled === true → add its duration
+    if (visit.isBilled) billable += duration;
+
+    // If visit.isPaid === true → add its duration
+    if (visit.isPaid) payable += duration;
+
+    // If visit.type === "Scheduled" → add its duration
+    if (visit.type === 'Scheduled') scheduled += duration;
+  });
+
+  // Count unique caregivers and clients
+  const uniqueDailyCaregivers = new Set(
+    dailyVisits
+      .filter(v => v.caregiver !== 'UNASSIGNED')
+      .map(v => v.caregiverId)
+  ).size;
+
+  const uniqueDailyClients = new Set(
+    dailyVisits.map(v => v.clientId)
+  ).size;
+
+  return {
+    visits: dailyVisits.length, 
+    caregivers: uniqueDailyCaregivers,
+    clients: uniqueDailyClients,
+    billable: billable.toFixed(1), 
+    payable: payable.toFixed(1), 
+    scheduled: scheduled.toFixed(1), 
+  };
+};
+
+  const weeklySummary = calculateCountsForWeek(visits, weekDates);
+  const dailySummaries = weekDates.map(day => calculateDailyCounts(visits, day));
+
+  const tableWrapperRef = useRef(null);
+
+  const handleSearchFilter = (searchTerm) => {
+    setIsSearching(true);
+    const lowerCaseSearchTerm = searchTerm.toLowerCase();
+
+    if (!searchTerm.trim()) {
+      // Reset if search is cleared
+      setVisits(initialVisits);
+      return;
+    }
+
+    const filteredVisits = initialVisits.filter(visit => {
+      if (calenderType === 'Caregivers') {
+        return visit.caregiver && visit.caregiver.toLowerCase().includes(lowerCaseSearchTerm);
+      } else if (calenderType === 'Clients') {
+        return visit.client && visit.client.toLowerCase().includes(lowerCaseSearchTerm);
+      } else {
+        // Default: search in multiple fields (client + caregiver + status)
+        return (
+          (visit.client && visit.client.toLowerCase().includes(lowerCaseSearchTerm)) ||
+          (visit.caregiver && visit.caregiver.toLowerCase().includes(lowerCaseSearchTerm)) ||
+          (visit.type && visit.type.toLowerCase().includes(lowerCaseSearchTerm))
+        );
+      }
+    });
+
+    setVisits(filteredVisits);
+  };
 
   return (
     loading ? (
-      <div className='h-[90vh] w-full flex justify-center items-center'>
-          <CircularProgress sx={{ color: '#0516FF' }} size={40} />
-      </div>):
+      <div className='flex h-[90vh] w-full items-center justify-center'>
+        <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+      </div>
+    ) : (
       <DndProvider backend={HTML5Backend}>
         <ToastContainer />
-        <div className={`px-4 py-2}`}>
-
-          <div className='w-full  flex flex-row justify-between mb-3 items-center'>
+        <div className='h-full w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
+          <div className='mb-3 flex w-full flex-col justify-between md:flex-row md:items-center'>
             {/**left hand side */}
-            <div className='flex flex-row gap-2 items-center pt-2 '>
-              <span className='text-[14px] text-gray-700 font-bold'>Real Time View</span>
-              <div className='py-[1px] px-2 cursor-pointer flex flex-row text-red-600 items-center gap-1 rounded-full bg-[#ff510c4d] '>
+            <div className='mb-2 flex flex-row items-center gap-2 md:mb-0'>
+              <span className='text-[14px] font-bold text-gray-700'>Real Time View</span>
+              <div className='flex cursor-pointer flex-row items-center gap-1 rounded-full bg-[#ff510c4d] px-2 py-[1px] text-red-600'>
                 <WifiTetheringIcon fontSize='small' className='p-[2px]' />
                 <span className='text-[8px] font-bold text-red-600'>LIVE</span>
               </div>
-              <span onClick={handleClearFilter} className='text-[10px] font-bold text-blue-700 cursor-pointer'>CLEAR FILTERS</span>
+              <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold text-blue-700'>
+                CLEAR FILTERS
+              </span>
             </div>
 
             {/**Calender week navigations */}
-            <div className="flex flex-row gap-2 pt-1 items-center">
-              <div className={`${defaultSettings.enableWeekNav ? 'cursor-pointer': 'cursor-not-allowed'} p-1 px-2 flex items-center justify-center bg-gray-100 text-gray-700 rounded  border border-gray-400`} onClick={() => {
+            <div className='flex flex-row items-center mt-2 gap-2 '>
+              <div
+                className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} flex items-center justify-center rounded border border-gray-400 bg-gray-100 p-1 px-2 text-gray-700`}
+                onClick={() => {
                   if (defaultSettings.enableWeekNav) {
-                    setWeekOffset((prev) => prev - 1)
+                    setWeekOffset((prev) => prev - 1);
                   }
-                }}>
-                <ArrowBackIosIcon fontSize='small' className='p-[2px]'/>
+                }}
+              >
+                <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
               </div>
-              <span className="text-[12px] font-normal text-gray-700">{format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}</span>
-              <div className={`${defaultSettings.enableWeekNav ? 'cursor-pointer': 'cursor-not-allowed'} p-1 px-2 flex items-center justify-center  bg-gray-100 text-gray-700 rounded border border-gray-400`} onClick={() => {
+              <span className='text-[12px] font-normal text-gray-700'>
+                {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
+              </span>
+              <div
+                className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} flex items-center justify-center rounded border border-gray-400 bg-gray-100 p-1 px-2 text-gray-700`}
+                onClick={() => {
                   if (defaultSettings.enableWeekNav) {
-                    setWeekOffset((prev) => prev + 1)
+                    setWeekOffset((prev) => prev + 1);
                   }
-                }}>
-                <ArrowForwardIosIcon fontSize='small' className='p-[2px]'/>
+                }}
+              >
+                <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
               </div>
             </div>
-
           </div>
 
-          <div className='w-full flex flex-row justify-between mb-3'>
+          <div className='mb-3 flex w-full flex-col justify-between lg:flex-row'>
             {/** Filters and btns */}
-            <div className={`${defaultSettings.showLegends ? 'w-[70%]': 'w-full'}  flex flex-col gap-3`}>
-              <div className='w-full flex flex-row gap-3 flex-wrap'>
+            <div className={`${defaultSettings.showLegends ? 'w-full lg:w-[70%]' : 'w-full'} flex flex-col gap-3`}>
+              <div className='flex flex-wrap gap-3'>
                 {activeFilters.map((item, index) => (
-                  <Filters key={index} title={item.title} active={activeFilters[item.title]} desc={item.desc} visitDates={visitDates} visits={visits} setVisits={setVisits} initialVisits={calenderData}/>
+                  <Filters
+                    key={index}
+                    title={item.title}
+                    active={activeFilters[item.title]}
+                    desc={item.desc}
+                    visitDates={visitDates}
+                    visits={visits}
+                    setVisits={setVisits}
+                    initialVisits={calenderData}
+                  />
                 ))}
-                <div >
-                  {!systemFilters ? <div className='p-2  rounded-full border border-gray-300 flex items-center cursor-pointer justify-center text-gray-500 bg-gray-50'>
-                    <AddIcon onClick={() => setSystemFilters(true)}/>
-                  </div>:
-                  <select onChange={(e) => handleAddFilter(e.target.value)}
-                    className="border h-full border-gray-300 text-gray-700 text-[14px] outline-none rounded-[2px] w-40 py-2 px-3"
-                    defaultValue="">
-                    <option value="" disabled>Select filter</option>
-                    {filterData.map((item, index) => (
-                      <option key={index} value={item.title}>{item.title}</option>
-                    ))}
-                  </select>}
+                <div>
+                  {!systemFilters ? (
+                    <div className='flex cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-gray-50 p-2 text-gray-500'>
+                      <AddIcon onClick={() => setSystemFilters(true)} />
+                    </div>
+                  ) : (
+                    <select
+                      onChange={(e) => handleAddFilter(e.target.value)}
+                      className='h-full w-40 rounded-[2px] border border-gray-300 px-3 py-2 text-[14px] text-gray-700 outline-none'
+                      defaultValue=''
+                    >
+                      <option value='' disabled>
+                        Select filter
+                      </option>
+                      {filterData.map((item, index) => (
+                        <option key={index} value={item.title}>
+                          {item.title}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 
-              {defaultSettings.showButtons &&<div className='flex flex-row gap-2 items-center' ref={wrapperRef}>
-                {btnData.map((btn, index) => (
-                  btn.name !== 'Search' && !searchFilter ? <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name  ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
-                    {btn.icon && btn.icon}
-                    {btn.name}
-                  </button>: btn.name === 'Search' && searchFilter ?<SearchInputFilter setVisits={setVisits} visits={visits} />:
-                  <button key={index} onClick={() => handleBtnClick(btn.name)} className={`${activeBtn === btn.name ? 'bg-blue-700 text-white':'bg-gray-200 text-gray-700'} px-2 py-[2px ${btn.name == 'Add a visit add' && 'bg-blue-700'}] rounded-[2px] flex flex-row items-center gap-1  text-[10px] font-bold  cursor-pointer`}>
-                    {btn.icon && btn.icon}
-                    {btn.name}
-                  </button>
-                ))}
-              </div>}
-
+              {defaultSettings.showButtons && (
+                <div className='flex flex-wrap items-center gap-2' ref={wrapperRef}>
+                  {btnData.map((btn, index) => (
+                    btn.name !== 'Search' && !searchFilter ? (
+                      <button
+                        key={index}
+                        onClick={() => handleBtnClick(btn.name)}
+                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : 'bg-gray-200 text-gray-700'} flex cursor-pointer flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold`}
+                      >
+                        {btn.icon && btn.icon}
+                        {btn.name}
+                      </button>
+                    ) : btn.name === 'Search' && searchFilter ? (
+                      <SearchInputFilter
+                        setVisits={setVisits}   
+                        initialVisits={initialVisits} 
+                        calenderType={calenderType}
+                        handleSearchFilter={handleSearchFilter} 
+                        isSearching={isSearching}
+                      />
+                    ) : (
+                      <button
+                        key={index}
+                        onClick={() => handleBtnClick(btn.name)}
+                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : 'bg-gray-200 text-gray-700'} flex cursor-pointer flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold`}
+                      >
+                        {btn.icon && btn.icon}
+                        {btn.name}
+                      </button>
+                    )
+                  ))}
+                </div>
+              )}
             </div>
             {/**Key labels */}
-            {defaultSettings.showLegends &&<div className='w-auto flex flex-col justify-end gap-1'>
-              <div className='flex flex-row gap-4'>
-                <span className='text-gray-700 font-bold text-[12px]'>Legend</span>
-                <div className='flex flex-row items-center gap-1'>
-                <input type="checkbox" checked={hideAllChecked}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      handleHideAllLegend();
-                    } else {
-                      handleShowAllLegend();
-                    }
-                  }}
-                  className='h-2.5 w-2.5'/>
-                  <label className='text-blue-700 font-bold text-[10px] uppercase'>HIDE ALL</label>
-                </div>
+            {defaultSettings.showLegends && (
+              <div className='mt-4 flex w-full flex-col justify-end gap-1 lg:mt-0 lg:w-auto'>
+                <div className='flex flex-row flex-wrap gap-4'>
+                  <span className='text-[12px] font-bold text-gray-700'>Legend</span>
+                  <div className='flex flex-row items-center gap-1'>
+                    <input
+                      type='checkbox'
+                      checked={hideAllChecked}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          handleHideAllLegend();
+                        } else {
+                          handleShowAllLegend();
+                        }
+                      }}
+                      className='h-2.5 w-2.5'
+                    />
+                    <label className='text-[10px] font-bold uppercase text-blue-700'>HIDE ALL</label>
+                  </div>
 
-                {/* INCLUDE REMOVED */}
-                <div className='flex flex-row items-center gap-1'>
-                  <input type="checkbox" checked={includeRemoved}
-                    onChange={(e) => {
-                      setIncludeRemoved(e.target.checked);
-                      if (e.target.checked) {
-                        const merged = [...StatusLegends, ...removedLegends].filter(
-                          (v, i, self) => i === self.findIndex((x) => x.key === v.key)
-                        );
-                        setlegendStatus(merged);
-                      } else {
-                        const filtered = StatusLegends.filter(
-                          (l) => !removedLegends.some((r) => r.key === l.key)
-                        );
-                        setlegendStatus(filtered);
-                      }
-                    }}
-                    className='h-2.5 w-2.5'/>
-                  <label className='text-blue-700 font-bold text-[10px] uppercase'>INCLUDE REMOVED</label>
+                  {/* INCLUDE REMOVED */}
+                  <div className='flex flex-row items-center gap-1'>
+                    <input
+                      type='checkbox'
+                      checked={includeRemoved}
+                      onChange={(e) => {
+                        setIncludeRemoved(e.target.checked);
+                        if (e.target.checked) {
+                          const merged = [...StatusLegends, ...removedLegends].filter(
+                            (v, i, self) => i === self.findIndex((x) => x.key === v.key)
+                          );
+                          setlegendStatus(merged);
+                        } else {
+                          const filtered = StatusLegends.filter((l) => !removedLegends.some((r) => r.key === l.key));
+                          setlegendStatus(filtered);
+                        }
+                      }}
+                      className='h-2.5 w-2.5'
+                    />
+                    <label className='text-[10px] font-bold uppercase text-blue-700'>INCLUDE REMOVED</label>
+                  </div>
+                </div>
+                <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+                  {StatusLegends.map((btn, index) => {
+                    const bg = colors?.[btn.key] || defaultColors[btn.key];
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => setActiveBtn(btn.name)}
+                        style={{ backgroundColor: bg }}
+                        className={`group relative flex flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold text-white`}
+                      >
+                        <DoneIcon fontSize='small' className='p-[2px]' />
+                        {btn.name}
+                        <div
+                          onClick={() => handleHideOneLegend(btn.key)}
+                          className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'
+                        >
+                          <CloseOutlinedIcon className='text-red-500' style={{ fontSize: 10 }} />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <div className='grid grid-cols-4 gap-3'>
-              {StatusLegends.map((btn, index) => {
-                const bg = colors?.[btn.key] || defaultColors[btn.key];
-                return (
-                  <button
-                    key={index}
-                    onClick={() => setActiveBtn(btn.name)}
-                    style={{ backgroundColor: bg }}
-                    className={`text-white group px-2 relative py-[2px] rounded-[2px] flex flex-row items-center gap-1 text-[10px] font-bold`}>
-                    <DoneIcon fontSize="small" className="p-[2px]" />
-                    {btn.name}
-                    <div onClick={() => handleHideOneLegend(btn.key)} className='h-4 w-4 hidden group-hover:flex items-center justify-center rounded-full border-gray-300 bg-gray-200 absolute cursor-pointer -top-1.5 -right-1.5'>
-                      <CloseOutlinedIcon className='text-red-500' style={{fontSize:10}} />
-                    </div>
-                  </button>
-                );
-              })}
-              </div>
-            </div>}
+            )}
           </div>
 
-          <div className={`${type ? 'max-h-[45vh]': 'max-h-[65vh]'}  overflow-auto`}>
-            <table className='w-full border-collapse'>
+          <div ref={tableWrapperRef} className={`relative overflow-auto ${type ? 'max-h-[45vh]' : 'max-h-[65vh]'}`}>
+            <table className='w-full min-w-max  border-b border-separate border-spacing-0' style={{borderColor: colors.tableBorder,}}>
               <thead className='sticky top-0 z-10' style={{
-                borderColor:colors.tableBorder,
-                backgroundColor:colors.tableHeader
+                backgroundColor: colors.tableHeader,
                 }}>
-
-                <tr className="font-normal border text-[12px]" style={{
-                    borderColor:colors.tableBorder,
-                    }}>
-                  {!type &&<td className='border-t border-b border-l sticky top-0 ' style={{
-                    borderBottomColor:colors.tableBorder,
-                    borderTopColor:colors.tableBorder,
-                    borderLeftColor:colors.tableBorder
-                    }}>
-                    <div className="flex flex-row gap-2 justify-center py-1">
+                <tr className='text-[12px] font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>
+                  {!type && (
+                    <td
+                      className='left-0 border-t border-l'
+                      style={{
+                        backgroundColor: colors.tableHeader,
+                        borderColor: colors.tableBorder,
+                      }}>
+                      <div className='flex flex-row justify-center gap-2 py-1'>
                         <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
-                        <select value={calenderType} onChange={(e) => setCalenderType(e.target.value)} className='border-none outline-none w-22 text-blue-700'>
-                            <option selected value="Caregivers">Caregivers</option>
-                            <option value="Clients">Clients</option>
+                        <select
+                          value={calenderType}
+                          onChange={(e) => setCalenderType(e.target.value)}
+                          className='w-22 border-none outline-none text-blue-700'>
+                          <option value='Caregivers'>Caregivers</option>
+                          <option value='Clients'>Clients</option>
                         </select>
-                    </div>
-                  </td>}
-                  <td className='max-w-6 px-1 text-blue-600 font-bold border' style={{
-                    borderColor:colors.tableBorder,
-                  }}>{type === 'clients' ? 'Client': type === 'caregivers' ? 'Caregiver': null}</td>
-                  {weekDates.map((day) => (
-                      <td key={day.toISOString()} className="text-center sticky top-0  py-1 border" style={{
-                        borderColor:colors.tableBorder,
-                        }}>
-                          {format(day, 'EEE dd MMM')}
-                      </td>
+                      </div>
+                    </td>
+                  )}
+                  <td className='border-l border-r border-t px-1 font-bold text-blue-600' style={{ borderColor: colors.tableBorder }}></td>
+                  {weekDates.map((day, index) => (
+                    <td key={day.toISOString()} className={`sticky top-0 border-r border-t py-1 text-center`} style={{ borderColor: colors.tableBorder }}>
+                      {format(day, 'EEE dd MMM')}
+                    </td>
                   ))}
                 </tr>
-                
 
-                <tr className="font-normal  text-[12px] border-l " style={{
-                  borderLeftColor:colors.tableBorder
-                }}>
-                  {!type &&<td className="flex flex-row gap-2 justify-center">
-                      {[
-                          { name: 'Visits', value: '259' },
-                          { name: 'Caregivers', value: '66' },
-                          { name: 'Clients', value: '59' },
-                      ].map((item, index) => (
-                          <div key={index} className='flex flex-col items-start'>
-                              <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                              <span className='text-[12px] text-gray-700'>{item.value}</span>
+                <tr className='text-[12px] font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>
+                  {!type && (
+                    <td
+                      className='flex flex-row border-t border-l border-b justify-center gap-2'
+                      style={{
+                        backgroundColor: colors.tableHeader,
+                        borderColor: colors.tableBorder,
+                      }}>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[11px] font-normal text-blue-700'>Visits</span>
+                        <span className='text-[12px] text-gray-700'>{weeklySummary.visits}</span>
+                      </div>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[11px] font-normal text-blue-700'>Caregivers</span>
+                        <span className='text-[12px] text-gray-700'>{weeklySummary.caregivers}</span>
+                      </div>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[11px] font-normal text-blue-700'>Clients</span>
+                        <span className='text-[12px] text-gray-700'>{weeklySummary.clients}</span>
+                      </div>
+                    </td>
+                  )}
+                  <td className='border px-1 font-bold text-blue-600' style={{ borderColor: colors.tableBorder }}>
+                    {type === 'clients' ? 'Client' : type === 'caregivers' ? 'Caregiver' : 'SHIFTS'}
+                  </td>
+                  {weekDates.map((day, index) => {
+                    const dailySummary = dailySummaries[index];
+                    return (
+                      <td key={day.toISOString()} className='border-t border-r border-b text-center' style={{ borderColor: colors.tableBorder }}>
+                        <div className='flex flex-row justify-around'>
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[11px] font-normal text-blue-700'>Visits</span>
+                            <span className='text-[12px] text-gray-700'>{dailySummary.visits}</span>
                           </div>
-                      ))}
-                  </td>}
-                  <td className='border px-1 text-blue-600 font-bold' style={{
-                    borderColor:colors.tableBorder,
-                    }}>{!type ? 'SHIFTS': 'SHIFTS'}</td>
-                  {weekDates.map((day) => (
-                      <td key={day.toISOString()} className="text-center border" style={{
-                        borderColor:colors.tableBorder,
-                        }}>
-                          <div className="flex flex-row justify-around">
-                              {[
-                                  { name: 'Visits', value: Math.floor(Math.random() * 500) },
-                                  { name: 'Caregivers', value: Math.floor(Math.random() * 20) + 50 },
-                                  { name: 'Clients', value: Math.floor(Math.random() * 30) + 45 },
-                              ].map((item, index) => (
-                                  <div key={index} className='flex flex-col items-start'>
-                                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                                      <span className='text-[12px] text-gray-700'>{item.value}</span>
-                                  </div>
-                              ))}
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[11px] font-normal text-blue-700'>Caregivers</span>
+                            <span className='text-[12px] text-gray-700'>{dailySummary.caregivers}</span>
                           </div>
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[11px] font-normal text-blue-700'>Clients</span>
+                            <span className='text-[12px] text-gray-700'>{dailySummary.clients}</span>
+                          </div>
+                        </div>
                       </td>
-                  ))}
-                </tr>            
+                    );
+                  })}
+                </tr>
 
-                <tr className="font-normal text-[12px] border-l" style={{
-                  borderLeftColor:colors.tableBorder
-                }}>
-                  {!type &&<td className="flex flex-row gap-2 border-t  justify-center " style={{
-                    borderTopColor:colors.tableBorder,
-                    }}>
-                      {[
-                          { name: 'Billable', value: '325 hrs' },
-                          { name: 'Payable', value: '646 hrs' },
-                          { name: 'Scheduled', value: '132 hrs' },
-                      ].map((item, index) => (
-                          <div key={index} className='flex flex-col items-start'>
-                              <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                              <span className='text-[10px] text-gray-700'>{item.value}</span>
+                <tr className='text-[12px] font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>
+                  {!type && (
+                    <td
+                      className='flex flex-row justify-center gap-2 border-l border-b'
+                      style={{
+                        backgroundColor: colors.tableHeader,
+                        borderColor: colors.tableBorder,
+                      }}>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[12px] font-normal text-blue-700'>Billable</span>
+                        <span className='text-[11px] text-gray-700'>{weeklySummary.billable || 0} hrs</span>
+                      </div>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[12px] font-normal text-blue-700'>Payable</span>
+                        <span className='text-[11px] text-gray-700'>{weeklySummary.payable || 0} hrs</span>
+                      </div>
+                      <div className='flex flex-col items-start'>
+                        <span className='text-[12px] font-normal text-blue-700'>Scheduled</span>
+                        <span className='text-[11px] text-gray-700'>{weeklySummary.scheduled || 0} hrs</span>
+                      </div>
+                    </td>
+                  )}
+                  <td className='border-l border-r border-b px-[2px] text-[12px]' style={{ borderColor: colors.tableBorder }}></td>
+                  {weekDates.map((day, index) => {
+                    const dailySummary = dailySummaries[index];
+                    return (
+                      <td key={day.toISOString()} className='border-r border-b text-center' style={{ borderColor: colors.tableBorder }}>
+                        <div className='flex flex-row justify-center gap-2'>
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[12px] font-normal text-blue-700'>Billable</span>
+                            <span className='text-[11px] text-gray-700'>{dailySummary.billable} hrs</span>
                           </div>
-                      ))}
-                  </td>}
-                  <td className='border px-[2px] text-[12px]' style={{
-                    borderColor:colors.tableBorder,
-                    }}></td>
-                  {weekDates.map((day) => (
-                      <td key={day.toISOString()} className="text-center border" style={{
-                          borderColor:colors.tableBorder,
-                        }}>
-                          <div className="flex flex-row justify-center gap-2">
-                              {[
-                                  { name: 'Billable', value: Math.floor(Math.random() * 10) },
-                                  { name: 'Payable', value: Math.floor(Math.random() * 13) + 50 },
-                                  { name: 'Scheduled', value: Math.floor(Math.random() * 16) + 45 },
-                              ].map((item, index) => (
-                                  <div key={index} className='flex flex-col items-start'>
-                                      <span className='text-[11px] font-normal text-blue-700'>{item.name}</span>
-                                      <span className='text-[12px] text-gray-700'>{item.value}hrs</span>
-                                  </div>
-                              ))}
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[12px] font-normal text-blue-700'>Payable</span>
+                            <span className='text-[11px] text-gray-700'>{dailySummary.payable} hrs</span>
                           </div>
+                          <div className='flex flex-col items-start'>
+                            <span className='text-[12px] font-normal text-blue-700'>Scheduled</span>
+                            <span className='text-[11px] text-gray-700'>{dailySummary.scheduled} hrs</span>
+                          </div>
+                        </div>
                       </td>
-                  ))}
-                </tr>  
-
+                    );
+                  })}
+                </tr>
               </thead>
 
               <tbody>
                 {displayDataType.map((entity, entityIndex) => (
-                  <>
+                  <React.Fragment key={entityIndex}>
                     {shifts.map((shift, shiftIndex) => (
-                      <tr key={`${entityIndex}-${shiftIndex}`} className={`${shiftIndex === shifts.length-1 && 'border-b'} ${shiftIndex === 0 && 'border-t'} h-full border-l`} style={{
-                        borderBottomColor:colors.tableBorder,
-                        borderTopColor:colors.tableBorder,
-                        borderLeftColor:colors.tableBorder,
+                      <tr
+                        key={`${entityIndex}-${shiftIndex}`}
+                        className={`border-l ${entityIndex === 0 && 'mt-10'}`}
+                        style={{
+                          borderBottomColor: colors.tableBorder,
+                          borderLeftColor: colors.tableBorder,
+                          borderTopColor: colors.tableBorder,
                         }}>
-                        {!type &&<td className="p-0  w-20" style={{
-                          backgroundColor:colors.tableHeader,
-                        }}>
-                          <div className="flex flex-row justify-between items-stretch h-full" >
-                            {/* Left: entity name (only once) or placeholder */}
-                            {shiftIndex === 1 ? (
-                              <div className="font-bold text-gray-700 text-[14px] flex items-center pl-2" >
-                                {entity.name}
-                              </div>
-                            ) : (
-                              <div className="pl-2 w-[100px]" ></div>
-                            )}
-                          </div>
-                        </td>}
-
-                        <td className='h-full border ' style={{
-                          borderColor:colors.tableBorder,
-                          backgroundColor:colors.tableHeader
-                          }}>
-                          <div className={`bg-transparent w-10 flex items-center justify-center h-full font-bold text-[12px]`} style={{color:shift.color}} >
-                              {shift.name}
+                        {!type && (
+                          <td
+                            className={`border-l left-0 p-0 ${displayDataType === shifts.length - 1 === entityIndex && 'border-b'} ${shiftIndex === 0 && entityIndex !==0 &&  'border-t'}`}
+                            style={{
+                              backgroundColor: colors.tableHeader,
+                              borderColor: colors.tableBorder,
+                            }}>
+                            <div className='flex h-full flex-row items-stretch justify-between'>
+                              {shiftIndex === 1 ? (
+                                <div className='flex items-center pl-2 text-[14px] font-bold text-gray-700'>
+                                  {entity.name}
+                                </div>
+                              ) : (
+                                <div className='w-[100px] pl-2'></div>
+                              )}
                             </div>
+                          </td>
+                        )}
+
+                        <td
+                          className='h-full border-b border-r border-l'
+                          style={{
+                            borderColor: colors.tableBorder,
+                            backgroundColor: colors.tableHeader,
+                          }}>
+                          <div className={`flex h-full w-10 items-center justify-center text-[12px] font-bold`} style={{ color: shift.color }}>
+                            {shift.name}
+                          </div>
                         </td>
 
-                        {/* Date cells */}
                         {weekDates.map((day, dayIndex) => {
                           const dateStr = format(day, 'yyyy-MM-dd');
                           return (
-                            <td key={`${entityIndex}-${shiftIndex}-${dayIndex}`} className='border' style={{
-                              borderColor:colors.tableBorder,
-                              backgroundColor:colors.tableBg
-                              }}>
+                            <td
+                              key={`${entityIndex}-${shiftIndex}-${dayIndex}`}
+                              className='border-r border-b '
+                              style={{
+                                borderColor: colors.tableBorder,
+                                backgroundColor: colors.tableBg,
+                              }}
+                            >
                               <DateCell
                                 caregiver={calenderType === 'Caregivers' ? entity.name : undefined}
                                 client={calenderType === 'Clients' ? entity.name : undefined}
@@ -601,20 +822,19 @@ const SchedulingCalender = ({type, data, name}) => {
                         })}
                       </tr>
                     ))}
-                  </>
+                  </React.Fragment>
                 ))}
               </tbody>
-
             </table>
           </div>
-
         </div>
-        { renderPopups() }
+        {renderPopups()}
         <Settings showSettings={showSettings} setShowSettings={setShowSettings} reload={reload} setReload={setReload} defaultColors={defaultColors} />
-        <div className='w-15 h-12 bg-white flex items-center justify-center shadow-md border border-gray-200 rounded-bl-full rounded-tl-full fixed z-10 right-0 top-1/2 transform -translate-y-1/2'>
-          <SettingsIcon className='text-blue-700 cursor-pointer animate-spin [animation-duration:5s]' fontSize='medium' onClick={() => setShowSettings(true)}/>
+        <div className='fixed right-0 top-1/2 z-10 h-12 w-15 -translate-y-1/2 transform flex items-center justify-center rounded-bl-full rounded-tl-full border border-gray-200 bg-white shadow-md'>
+          <SettingsIcon className='animate-spin cursor-pointer text-blue-700 [animation-duration:5s]' fontSize='medium' onClick={() => setShowSettings(true)} />
         </div>
       </DndProvider>
+    )
   );
 };
 

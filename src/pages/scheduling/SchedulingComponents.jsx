@@ -514,10 +514,8 @@ const SearchableSelect = ({ options, setVisits, visits,initialVisits, filterKey 
   );
 };
 
-export const SearchInputFilter = ({ setVisits, visits }) => {
+export const SearchInputFilter = ({handleSearchFilter}) => {
   const [query, setQuery] = useState('');
-
-
 
   return (
     <div className="flex items-center gap-2 px-2 py-[2px] border border-gray-400 rounded-full shadow-sm w-50 bg-white">
@@ -525,7 +523,11 @@ export const SearchInputFilter = ({ setVisits, visits }) => {
       <input
         type="text"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          const term = e.target.value;
+          setQuery(term);
+          handleSearchFilter(term);
+        }}
         placeholder="Search..."
         className="flex-grow text-[12px] text-gray-800 placeholder-gray-400 focus:outline-none w-30"
       />
@@ -533,7 +535,10 @@ export const SearchInputFilter = ({ setVisits, visits }) => {
         <Cancel
           className="text-red-400 cursor-pointer hover:text-red-500"
           fontSize="small"
-          onClick={() => setQuery('')}
+          onClick={() => {
+            setQuery('');
+            handleSearchFilter(''); 
+          }}
         />
       )}
     </div>
