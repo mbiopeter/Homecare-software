@@ -139,10 +139,19 @@ const SchedulingCalender = ({type, data, name}) => {
   const displayDataType = calenderType === 'Caregivers' ? caregivers : clients;
   const [filterData, setFilterData] = useState(allFilters);  
 
-  const handleDropVisit = (visitId, newCaregiver, newDate) => {
+/*   const handleDropVisit = (visitId, newCaregiver, newDate) => {
     setVisits((prev) =>
       prev.map((v) =>
         v.id === visitId
+          ? { ...v, caregiver: newCaregiver, date: newDate }
+          : v
+      )
+    );
+  }; */
+  const handleDropVisit = (visitCode, newCaregiver, newDate) => {
+    setVisits((prev) =>
+      prev.map((v) =>
+        v.visitCode === visitCode
           ? { ...v, caregiver: newCaregiver, date: newDate }
           : v
       )

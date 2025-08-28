@@ -297,11 +297,11 @@ export const DateCell = ({
 
   const [, dropRef] = useDrop({accept: ITEM_TYPE,drop: (item) => {
       const target = caregiver ?? client;
-      onDropVisit(item.id, target, dateStr); 
-      const currentVisitData = visits.find(v => v.id === item.id);
+      onDropVisit(item.visitCode, target, dateStr); 
+      const currentVisitData = visits.find(v => v.visitCode === item.visitCode);
       console.log('item', JSON.stringify(item))
     if (!currentVisitData) {
-      console.error(`Visit with id ${item.id} not found`);
+      console.error(`Visit with id ${item.visitCode} not found`);
       return;
     }
 
