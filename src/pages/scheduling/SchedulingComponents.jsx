@@ -331,7 +331,7 @@ export const DateCell = ({
       ratePerHour: currentVisitData.ratePerHour ?? null,
       travelTimeInMinutes: currentVisitData.travelTimeInMinutes ?? null,
       carePlan: currentVisitData.carePlan ?? null,
-      caregiver: currentVisitData.caregiver   ? { caregiverId: formData.caregiver } : null,
+      caregiver: currentVisitData.caregiver   ? { caregiverId: currentVisitData.caregiverId } : null,
       client: { clientId: clientId || currentVisitData.clientId || null },
       aDLs: [],
       vitals: [],
