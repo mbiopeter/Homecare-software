@@ -90,10 +90,10 @@ export const FetchItemsProvider = ({ children }) => {
                                 let updatedState = [...prev];
 
                                 updates.forEach((visit) => {
-                                    const exists = updatedState.find((v) => v.visitId === visit.visitId);
+                                    const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                     if (exists) {
                                         updatedState = updatedState.map((v) =>
-                                            v.visitId === visit.visitId ? visit : v
+                                            v.visitCode === visit.visitCode ? visit : v
                                         );
                                     } else {
                                         updatedState = [...updatedState, visit];
