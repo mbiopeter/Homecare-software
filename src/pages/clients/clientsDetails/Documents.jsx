@@ -187,7 +187,7 @@ const Documents = () => {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 012-2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                         </svg>
                         <h3 className="text-xl font-semibold mb-2 text-gray-700">No Documents Found</h3>
-                        <p className="text-gray-600 mb-4">There are no documents to display for the current client.</p>
+                        <p className="text-gray-600 mb-4">There are no documents to display for the current user.</p>
                         <button
                             onClick={() => setShowAddDocuments(true)}
                             className="px-6 py-2 bg-blue-600 text-white rounded-full font-medium shadow-lg hover:bg-blue-700 transition-colors">

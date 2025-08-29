@@ -16,6 +16,7 @@ import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import MedicationIcon from "@mui/icons-material/Medication";
 import MonitorHeartIcon from "@mui/icons-material/MonitorHeart";
 import DescriptionIcon from "@mui/icons-material/Description";
+import { ToastModal } from '../../components/ToastModal';
 
 const iconMap = {
     profile: { icon: PersonIcon, label: "Profile" },
@@ -390,7 +391,9 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     };
 
 
-
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
     const handleSubmit = async (requestBody) => {
         console.log(JSON.stringify(clientData, null, 2));
         try {
@@ -401,17 +404,17 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
                 },
             });
             if(response){
-                toast.success('Caregiver successfully added!' , {
-                    position: "top-left",
-                });
+                setPopupTitle('Add Client!')
+                setPopupMessage('Client added sucessfully')
+                setShowPopup(true);
                 const userId = response.data.userId
                 onSubmit(requestBody, userId);
             }
                     
         } catch (error) {
-            toast.error(error.response.data.message , {
-                position: "top-left",
-            });
+            setPopupTitle('Add Client!')
+            setPopupMessage('Failed to add the client data!')
+            setShowPopup(true);
         }finally{
             setLoading(false);
         }
@@ -438,66 +441,73 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     };
 
     return (
-        <div className="w-full max-w-[700px] h-[100%] bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-auto">
-            <ToastContainer />
-            <div className="bg-blue-500 w-full flex justify-center items-centerborder-b p-4 border-gray-300">
-                <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
-            </div>
-            <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
-                {renderFields()}
-            </div>
+        <>
+            {showPopup &&<ToastModal 
+                title={popupTitle}
+                message={popupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <div className="w-full max-w-[700px] h-[100%] bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-auto">
+                <ToastContainer />
+                <div className="bg-blue-500 w-full flex justify-center items-centerborder-b p-4 border-gray-300">
+                    <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
+                </div>
+                <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
+                    {renderFields()}
+                </div>
 
-            <div className="flex justify-between items-center mt-4 px-5 my-6">
-                <button
-                    onClick={() => setCurrentPage(p => p - 1)}
-                    disabled={currentPage === 0}
-                    className={`px-4 py-2 text-sm rounded ${currentPage === 0
-                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                        : 'bg-blue-500 text-white hover:bg-blue-600'
-                        }`}>
-                    Previous
-                </button>
-                <div className="flex gap-3">
-                    {currentPage === pages.length - 1 ? (
-                        <button
-                            onClick={() => {
-                                const valid = isCurrentPageValid();
-                                if (valid) {
-                                    handleSubmit(requestBody);
-                                }
-                            }}
-                            className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
-                        >
-                            {loading ? 'Submiting...' : 'Submit'}
-                        </button>
-                    ) : (
-                        <>
+                <div className="flex justify-between items-center mt-4 px-5 my-6">
+                    <button
+                        onClick={() => setCurrentPage(p => p - 1)}
+                        disabled={currentPage === 0}
+                        className={`px-4 py-2 text-sm rounded ${currentPage === 0
+                            ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                            : 'bg-blue-500 text-white hover:bg-blue-600'
+                            }`}>
+                        Previous
+                    </button>
+                    <div className="flex gap-3">
+                        {currentPage === pages.length - 1 ? (
                             <button
                                 onClick={() => {
                                     const valid = isCurrentPageValid();
                                     if (valid) {
-                                        setErrors({});
-                                        setCurrentPage((p) => p + 1);
+                                        handleSubmit(requestBody);
                                     }
                                 }}
-                                className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
+                                className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
                             >
-                                Next
+                                {loading ? 'Submiting...' : 'Submit'}
                             </button>
-                            <button
-                                onClick={() => setCurrentPage(p => p + 1)}
-                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
-                            >
-                                Skip
-                            </button>
-                        </> 
-                    )}
-                    <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
-                        Cancel
-                    </button>
+                        ) : (
+                            <>
+                                <button
+                                    onClick={() => {
+                                        const valid = isCurrentPageValid();
+                                        if (valid) {
+                                            setErrors({});
+                                            setCurrentPage((p) => p + 1);
+                                        }
+                                    }}
+                                    className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
+                                >
+                                    Next
+                                </button>
+                                <button
+                                    onClick={() => setCurrentPage(p => p + 1)}
+                                    className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
+                                >
+                                    Skip
+                                </button>
+                            </> 
+                        )}
+                        <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
+                            Cancel
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 

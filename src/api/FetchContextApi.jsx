@@ -74,12 +74,12 @@ export const FetchItemsProvider = ({ children }) => {
             const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
             const stompClient = Stomp.over(socket);
 
-            stompClient.debug = (msg) => console.log("STOMP debug:", msg);
+            //stompClient.debug = (msg) => console.log("STOMP debug:", msg);
 
             stompClient.connect(
                 {},
                 () => {
-                    console.log("Connected to STOMP");
+                    //console.log("Connected to STOMP");
                     reconnectAttempts = 0;
 
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
@@ -113,19 +113,19 @@ export const FetchItemsProvider = ({ children }) => {
                                 return updatedState;
                             });
 
-                            console.log(`Web sockets array`, JSON.stringify(updates, null, 4));
+                            //console.log(`Web sockets array`, JSON.stringify(updates, null, 4));
                         } catch (err) {
-                            console.error("Failed to parse WS message:", err);
+                            //console.error("Failed to parse WS message:", err);
                         }
                     });
                 },
                 (error) => {
-                    console.error("STOMP connection error:", error);
+                    //console.error("STOMP connection error:", error);
                     reconnectAttempts++;
                     const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
 
                     reconnectTimer = setTimeout(() => {
-                        console.log(`♻️ Reconnecting (attempt ${reconnectAttempts})...`);
+                        //console.log(`♻️ Reconnecting (attempt ${reconnectAttempts})...`);
                         connect();
                     }, delay);
                 }
