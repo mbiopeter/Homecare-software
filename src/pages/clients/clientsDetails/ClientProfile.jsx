@@ -19,13 +19,14 @@ import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbili
 import ClientProfileComp from './Profile/ClientProfileComp';
 import { useParams } from 'react-router-dom';
 import { ItemsContext } from '../../../api/FetchContextApi';
+import { UserDocumentsApi } from '../../../api/UserDocumentsApi';
 
 
 const ClientProfile = () => {
   const [activeTab, setActiveTab] = useState('my-profile');
   const contentRef = useRef(null);
 
-    const { clientId } = useParams();
+    const { category, clientId } = useParams();
 
     const { allClientDetails} = useContext(ItemsContext);
 
@@ -37,14 +38,7 @@ const ClientProfile = () => {
         );
         setSelectedClient(client || {});
     }, [clientId, allClientDetails]);
-  
-  
-  const documents = [
-    { id: 1, title: 'Care Plan Summary', date: '2025-02-15', type: 'PDF' },
-    { id: 2, title: 'Medication List', date: '2025-03-01', type: 'PDF' },
-    { id: 3, title: 'Physical Therapy Instructions', date: '2025-03-05', type: 'PDF' },
-    { id: 4, title: 'Dietary Guidelines', date: '2025-02-20', type: 'PDF' }
-  ];
+
 
 
   const renderProfile = () => (
@@ -212,14 +206,44 @@ const ClientProfile = () => {
   );
   
 
+  const [documents, setDocuments] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showAddDocuments, setShowAddDocuments] = useState(false);
+
+  useEffect(() => {
+      const fetchDocuments = async () => {
+          try {
+              setIsLoading(true);
+              const apiDocs = await UserDocumentsApi(category, clientId);
+              setDocuments(apiDocs);
+          } catch (error) {
+              console.error('Error fetching documents:', error);
+              setDocuments([]);
+          } finally {
+              setIsLoading(false);
+          }
+      };
+
+      fetchDocuments();
+  }, [category, clientId]);
+
+  const handleDownload = (docUrl, docName) => {
+    const link = document.createElement('a');
+    link.href = docUrl;
+    link.setAttribute('download', docName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   
   const renderDocuments = () => (
     <div className="p-4">
       <h2 className="text-lg font-semibold">Documents</h2>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {documents.map(doc => (
-          <div key={doc.id} className="border border-gray-200 shadow-md rounded-md p-4 hover:shadow-md transition duration-200">
+        {documents.map((doc, index) => (
+          <div key={index} className="border border-gray-200 shadow-md rounded-md p-4 hover:shadow-md transition duration-200">
             <div className="flex items-start">
               <div className="bg-blue-100 p-2 rounded">
                 <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -227,15 +251,12 @@ const ClientProfile = () => {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="font-medium text-sm">{doc.title}</h3>
-                <p className="text-xs text-gray-500">{doc.date} • {doc.type}</p>
+                <h3 className="font-medium text-sm">{doc.name}</h3>
+                <p className="text-xs text-gray-500">{doc.type}</p>
               </div>
             </div>
             <div className="mt-4 flex justify-end">
-              <button className="text-blue-600 hover:text-blue-800 text-xs mr-3">
-                View
-              </button>
-              <button className="text-gray-600 hover:text-gray-800 text-xs">
+              <button onClick={() => handleDownload(doc.url, doc.name)} className="text-gray-600 hover:text-blue-600 text-xs">
                 Download
               </button>
             </div>
@@ -256,7 +277,7 @@ const ClientProfile = () => {
         </div>
       </div>
     </div>
-  );
+  )
   
   // Render appropriate content based on active tab
   const renderTabContent = () => {

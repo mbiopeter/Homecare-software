@@ -47,7 +47,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
         firstName: clientData?.profile?.firstName ?? null,
         middleName: clientData?.profile?.middleName ?? null,
         lastName: clientData?.profile?.lastName ?? null,
-        email: clientData?.profile?.email ?? null,
+        email: clientData?.profile?.email?.trim() === "" ? null : clientData?.profile?.email ?? null,
         userName: clientData?.profile?.email ?? null,
         phone: clientData?.profile?.phone ?? null,
         timeZone: null,
@@ -89,7 +89,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             occupation: clientData?.profile?.occupation ?? null,
             maritalStatus: clientData?.profile?.maritalStatus ?? null,
             phone: clientData?.profile?.phone ?? null,
-            email: clientData?.profile?.email ?? null,
+            email: clientData?.profile?.email?.trim() === "" ? null : clientData?.profile?.email ?? null,
             primaryInsuarance: clientData?.profile?.primaryInsuarance ?? null,
             policyNumber: clientData?.profile?.policyNumber ?? null,
             billingStreet: clientData?.profile?.billingStreet ?? null,
@@ -112,21 +112,21 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
                 middleName: family?.middleName ?? null,
                 lastName: family?.lastName ?? null,
                 phone: family?.phone ?? null,
-                email: family?.email ?? null,
+                email: family?.email?.trim() === "" ? null : family?.email ?? null,
                 relationship: family?.relationship ?? null
             })) ?? [],
             powerOfAntony: {
                 name: clientData?.responsibleParty?.powerOfAntony?.name ?? null,
                 relationship: clientData?.responsibleParty?.powerOfAntony?.relationship ?? null,
                 phone: clientData?.responsibleParty?.powerOfAntony?.phone ?? null,
-                email: clientData?.responsibleParty?.powerOfAntony?.email ?? null,
+                email: clientData?.responsibleParty?.powerOfAntony?.email?.trim() === "" ? null : clientData?.responsibleParty?.powerOfAntony?.email ?? null,
                 expiry: clientData?.responsibleParty?.powerOfAntony?.expiry ?? null,
                 type: clientData?.responsibleParty?.powerOfAntony?.type ?? null
             },
             billingDetails: {
                 fullName: clientData?.responsibleParty?.billingDetails?.fullName ?? null,
                 relationship: clientData?.responsibleParty?.billingDetails?.relationship ?? null,
-                email: clientData?.responsibleParty?.billingDetails?.email ?? null,
+                email: clientData?.responsibleParty?.billingDetails?.email?.trim() === "" ? null : clientData?.responsibleParty?.billingDetails?.email ?? null,
                 phone: clientData?.responsibleParty?.billingDetails?.phone ?? null,
                 address: clientData?.responsibleParty?.billingDetails?.address ?? null
             },
@@ -290,7 +290,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             }
             ],
 
-            calientsAttachments: clientData?.documents?.map(doc => ({
+            clientAttachments: clientData?.documents?.map(doc => ({
             fileName: doc?.fileName ?? null,
             fileExtension: doc?.fileExtension ?? null,
             fileData: doc?.fileData ?? null,
@@ -395,7 +395,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     const [popupTitle, setPopupTitle] = useState('');
     const [popupMessage, setPopupMessage] = useState('');
     const handleSubmit = async (requestBody) => {
-        console.log(JSON.stringify(clientData, null, 2));
+        console.log('request body',JSON.stringify(requestBody, null, 2));
         try {
             setLoading(true);
             const response = await axios.post('https://api.clockincare.com/Custom/User/Client/add', requestBody,{
@@ -410,11 +410,10 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
                 const userId = response.data.userId
                 onSubmit(requestBody, userId);
             }
-                    
         } catch (error) {
             console.log(error)
             setPopupTitle('Add Client!')
-            setPopupMessage('Failed to add the client data!')
+            setPopupMessage(error?.response?.data?.message ||'Failed to add the client data!')
             setShowPopup(true);
         }finally{
             setLoading(false);
