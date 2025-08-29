@@ -412,6 +412,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             }
                     
         } catch (error) {
+            console.log(error)
             setPopupTitle('Add Client!')
             setPopupMessage('Failed to add the client data!')
             setShowPopup(true);
