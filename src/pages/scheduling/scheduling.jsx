@@ -356,18 +356,11 @@ const calculateDailyCounts = (visits, day) => {
   );
 
   dailyVisits?.forEach(visit => {
-    // Convert "8h" → 8 (hours)
     const duration = visit?.visitDuration
       ? parseFloat(visit.visitDuration.replace('h', ''))
       : 0;
-
-    // If visit.isBilled === true → add its duration
     if (visit?.isBilled) billable += duration;
-
-    // If visit.isPaid === true → add its duration
     if (visit?.isPaid) payable += duration;
-
-    // If visit.type === "Scheduled" → add its duration
     if (visit?.type === 'Scheduled') scheduled += duration;
   });
 

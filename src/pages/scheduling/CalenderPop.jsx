@@ -596,11 +596,11 @@ export const  VisitsModification = ({
                     date: extractDate(requestBody.startingTime),
                     time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
                 };
-                setInitialVisits(prevVisits =>
+/*                 setInitialVisits(prevVisits =>
                     prevVisits.map(visit =>
                         visit.visitCode === modifiedVisit.visitCode ? modifiedVisit : visit
                     )
-                );
+                ); */
                 setShowPopup(true)
                 setShowVisitsModification(false);
             }
