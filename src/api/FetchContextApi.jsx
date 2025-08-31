@@ -81,7 +81,7 @@ export const FetchItemsProvider = ({ children }) => {
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
-                            const updates = Array.isArray(updatedVisit) ? updatedVisit.data : [updatedVisit];
+                            const updates = Array.isArray(updatedVisit.data)? updatedVisit.data: [updatedVisit.data];
 
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
