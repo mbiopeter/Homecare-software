@@ -109,6 +109,7 @@ export const FetchItemsProvider = ({ children }) => {
 
                                 return updatedState;
                             });
+                            console.log('update visit',JSON.stringify(updates, null, 4))
                         } catch (err) {
                         }
                     });
