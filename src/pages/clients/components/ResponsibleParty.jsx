@@ -124,11 +124,11 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
 
     const poaFields = [
         { name: 'name', label: 'POA Name', type: 'text',},
-        { name: 'relationship', label: 'Relationship', type: 'text' },
-        { name: 'phone', label: 'Phone Number', type: 'tel' },
-        { name: 'email', label: 'Email', type: 'email' },
-        { name: 'expiry', label: 'Document Expiry Date', type: 'date' },
-        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes }
+        { name: 'relationship', label: 'Relationship', type: 'text', },
+        { name: 'phone', label: 'Phone Number', type: 'tel', },
+        { name: 'email', label: 'Email', type: 'email', },
+        { name: 'expiry', label: 'Document Expiry Date', type: 'date', },
+        { name: 'type', label: 'POA Type', type: 'select', options: poaTypes, }
     ];
 
     const billingFields = [

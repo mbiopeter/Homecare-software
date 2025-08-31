@@ -51,58 +51,6 @@ const AllClients = () => {
     const handleOpenNewClientCard = () => setIsNewClientCardOpen(true);
     const handleCloseNewClientCard = () => setIsNewClientCardOpen(false);
 
-    const handleSaveNewClient = (newData, userId) => {
-        const client = newData.client || {};
-        const location = newData.location || {};
-        const address = newData.address || {};
-        const createdDate = new Date().toISOString();
-
-        const newClient = {
-            clientId: userId,
-            name: client.name || null,
-            emergencyContactName: client.clientResponsibleParty?.emergencyContacts?.[0]?.fullName || null,
-            emergencyContactPhone: client.clientResponsibleParty?.emergencyContacts?.[0]?.phone || null,
-            countryName: location.countryName || address.country || null,
-            insuranceProvider: client.primaryInsuarance || null,
-            insurancePolicyNumber: client.policyNumber || null,
-            isActive: true,
-            firstName: client.firstName || null,
-            middleName: client.middleName || null,
-            lastName: client.lastName || null,
-            nickName: client.nickName || null,
-            gender: client.gender || null,
-            dateOfBirth: client.dateOfBirth || null,
-            age: client.age || null,
-            race: client.race || null,
-            occupation: client.occupation || null,
-            maritalStatus: client.maritalStatus || null,
-            phone: client.phone || null,
-            email: client.email || null,
-            primaryInsuarance: client.primaryInsuarance || null,
-            policyNumber: client.policyNumber || null,
-            billingStreet: client.billingStreet || null,
-            billingCity: client.billingCity || null,
-            billingState: client.billingState || null,
-            billingZip: client.billingZip || null,
-            admin: client.admin || null,
-            status: client.status || null,
-            exeStatus: client.exeStatus || null,
-            locationX: client.location || null,
-            classX: client.class || null,
-            street: client.street || address.street || null,
-            city: client.city || address.city || null,
-            state: client.state || address.state || null,
-            zip: client.zip || address.postalCode || null,
-            region: client.region || location.region || null,
-            createdDate: createdDate,
-            lastModifiedDate: createdDate,
-            createdBy: `${userId}-SYS`,
-            lastModifiedBy: null
-        };
-
-        setAllClients(prev => [...prev, newClient]);
-    };
-
     const columns = [
         { key: "name", label: "Name" },
         { key: "gender", label: "Gender" },
@@ -162,7 +110,6 @@ const AllClients = () => {
                         <div className="transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]">
                             <NewClientCardPop
                                 onClose={handleCloseNewClientCard}
-                                onSave={handleSaveNewClient}
                                 setFetchallClients={setFetchAllClients}
                                 fetchallClients={fetchAllClients}
                             />

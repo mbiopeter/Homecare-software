@@ -28,7 +28,7 @@ const iconMap = {
 };
 
 
-const NewClientCardPop = ({ onClose, onSubmit, }) => {
+const NewClientCardPop = ({ onClose }) => {
     const pages = ['profile', 'responsibleParty', 'health_History', 'medications', 'vitals', 'document'];
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false)
@@ -342,17 +342,6 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
             'pulse',
             'weight'
         ],
-/*         responsibleParty: [
-            'name',
-            'relationship',
-            'phone',
-            'email',
-            'expiry',
-            'type',
-            'fullName',
-            'address',
-            'firstName'
-        ] */
     };
 
     
@@ -394,6 +383,7 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
     const [showPopup, setShowPopup] = useState(false);
     const [popupTitle, setPopupTitle] = useState('');
     const [popupMessage, setPopupMessage] = useState('');
+
     const handleSubmit = async (requestBody) => {
         console.log('request body',JSON.stringify(requestBody, null, 2));
         try {
@@ -407,8 +397,6 @@ const NewClientCardPop = ({ onClose, onSubmit, }) => {
                 setPopupTitle('Add Client!')
                 setPopupMessage('Client added sucessfully')
                 setShowPopup(true);
-                const userId = response.data.userId
-                onSubmit(requestBody, userId);
             }
         } catch (error) {
             console.log(error)

@@ -272,6 +272,7 @@ export const DateCell = ({
   const[loading,setLoading] = useState(false);
   const handleSave = async (requestBody,visitId ) => {
       setLoading(true);
+      console.log('saving...');
       try{
           const response = await axios.patch(
               `https://api.clockincare.com/Custom/Visit/${visitId}`,
@@ -282,6 +283,7 @@ export const DateCell = ({
                   },
               }
           );
+          //console.log('reponse', response);
           return response;
       }catch (error) {
         console.log(error);
@@ -299,7 +301,6 @@ export const DateCell = ({
       const target = caregiver ?? client;
       onDropVisit(item.visitCode, target, dateStr); 
       const currentVisitData = visits.find(v => v.visitCode === item.visitCode);
-      console.log('item', JSON.stringify(item))
     if (!currentVisitData) {
       console.error(`Visit with id ${item.visitCode} not found`);
       return;
@@ -360,9 +361,9 @@ export const DateCell = ({
     <div
       ref={dropRef}
       className="min-h-[60px]  border-gray-300 px-2 py-1  flex flex-col gap-1">
-      {cellVisits.map((visit) => (
+      {cellVisits.map((visit, index) => (
         <VisitCard
-          key={visit.id}
+          key={index}
           visit={visit}
           setVisits={setVisits}
           calenderType={calenderType}

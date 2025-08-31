@@ -322,7 +322,7 @@ const SchedulingCalender = ({ type, data, name }) => {
     const weekStart = startOfDay(weekDates[0]);
     const weekEnd = endOfDay(weekDates[weekDates.length - 1]);
 
-    visits.forEach(visit => {
+    visits?.forEach(visit => {
       const visitDate = parseISO(visit.date);
       if (isWithinInterval(visitDate, { start: weekStart, end: weekEnd })) {
         counts.totalVisits++;
@@ -351,39 +351,39 @@ const calculateDailyCounts = (visits, day) => {
   let scheduled = 0;
 
   // Get only visits that fall on this day
-  const dailyVisits = visits.filter(visit =>
+  const dailyVisits = visits?.filter(visit =>
     isWithinInterval(parseISO(visit.date), { start: dayStart, end: dayEnd })
   );
 
-  dailyVisits.forEach(visit => {
+  dailyVisits?.forEach(visit => {
     // Convert "8h" → 8 (hours)
-    const duration = visit.visitDuration
+    const duration = visit?.visitDuration
       ? parseFloat(visit.visitDuration.replace('h', ''))
       : 0;
 
     // If visit.isBilled === true → add its duration
-    if (visit.isBilled) billable += duration;
+    if (visit?.isBilled) billable += duration;
 
     // If visit.isPaid === true → add its duration
-    if (visit.isPaid) payable += duration;
+    if (visit?.isPaid) payable += duration;
 
     // If visit.type === "Scheduled" → add its duration
-    if (visit.type === 'Scheduled') scheduled += duration;
+    if (visit?.type === 'Scheduled') scheduled += duration;
   });
 
   // Count unique caregivers and clients
   const uniqueDailyCaregivers = new Set(
     dailyVisits
-      .filter(v => v.caregiver !== 'UNASSIGNED')
+      ?.filter(v => v.caregiver !== 'UNASSIGNED')
       .map(v => v.caregiverId)
   ).size;
 
   const uniqueDailyClients = new Set(
-    dailyVisits.map(v => v.clientId)
+    dailyVisits?.map(v => v.clientId)
   ).size;
 
   return {
-    visits: dailyVisits.length, 
+    visits: dailyVisits?.length, 
     caregivers: uniqueDailyCaregivers,
     clients: uniqueDailyClients,
     billable: billable.toFixed(1), 

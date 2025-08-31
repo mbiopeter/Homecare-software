@@ -50,6 +50,7 @@ import { ItemsContext } from '../../api/FetchContextApi';
 import axios from 'axios';
 
 import { ToastContainer, toast } from 'react-toastify';
+import { formatTimeString,useTimeInputFormat } from '../../global/TimeFormat';
 
 
 
@@ -426,9 +427,10 @@ const DefaultView = ({reload,setReload}) => {
 
 
 const Shift = ({ reload, setReload }) => {
+    const timeRef = useTimeInputFormat();
     const [settings, setSettings] = useState({
-        workingStart: '08:00',
-        workingEnd: '17:00',
+        workingStart: formatTimeString('08:00'),
+        workingEnd: formatTimeString('17:00'),
         allowOutsideHours: false,
         caregiversSetAvailability: false,
         blockWeekdays: false,
@@ -470,6 +472,7 @@ const Shift = ({ reload, setReload }) => {
                         <input
                             type="time"
                             value={settings.workingStart}
+                            ref={timeRef}
                             onChange={(e) => handleInput('workingStart', e.target.value)}
                             className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
                         />
@@ -477,6 +480,7 @@ const Shift = ({ reload, setReload }) => {
                         <input
                             type="time"
                             value={settings.workingEnd}
+                            ref={timeRef}
                             onChange={(e) => handleInput('workingEnd', e.target.value)}
                             className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
                         />
@@ -673,7 +677,7 @@ const Templates = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {shiftTemplates.map((template, index) => (
+                            {shiftTemplates?.map((template, index) => (
                                 <tr key={index} className="hover:bg-gray-50">
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.code}</td>
                                     <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.label}</td>
