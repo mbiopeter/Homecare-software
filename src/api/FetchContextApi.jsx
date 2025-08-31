@@ -89,14 +89,14 @@ export const FetchItemsProvider = ({ children }) => {
 
                                 updates.forEach((visit) => {
                                     // Case 1: server sends visitCode → normal add/update
-                                    if (visit.data.visitCode) {
-                                        const exists = updatedState.find((v) => v.visitCode === visit.data.visitCode);
+                                    if (visit.visitCode) {
+                                        const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                         if (exists) {
                                             updatedState = updatedState.map((v) =>
-                                                v.visitCode === visit.data.visitCode ? visit : v
+                                                v.visitCode === visit.visitCode ? visit : v
                                             );
                                         } else {
-                                            updatedState = [...updatedState, visit.data];
+                                            updatedState = [...updatedState, visit];
                                         }
                                     }
                                     // Case 2: server sends visitId → delete by matching visitCode == visitId
@@ -109,7 +109,7 @@ export const FetchItemsProvider = ({ children }) => {
 
                                 return updatedState;
                             });
-                            console.log('update visit',JSON.stringify(updates, null, 4))
+                            console.log('update visit',JSON.stringify(updates))
                         } catch (err) {
                         }
                     });
