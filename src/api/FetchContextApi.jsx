@@ -65,7 +65,6 @@ export const FetchItemsProvider = ({ children }) => {
     }, [refresh, fetchData]);
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
         let reconnectAttempts = 0;
         let reconnectTimer;
         let subscription;
@@ -82,13 +81,13 @@ export const FetchItemsProvider = ({ children }) => {
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
-                            const updates = Array.isArray(updatedVisit) ? updatedVisit : [updatedVisit];
+                            const updates = Array.isArray(updatedVisit) ? updatedVisit.data : [updatedVisit];
 
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
 
                                 updates.forEach((visit) => {
-                                    // Case 1: server sends visitCode → normal add/update
+                                    // normal add/update
                                     if (visit.visitCode) {
                                         const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                         if (exists) {
@@ -99,7 +98,7 @@ export const FetchItemsProvider = ({ children }) => {
                                             updatedState = [...updatedState, visit];
                                         }
                                     }
-                                    // Case 2: server sends visitId → delete by matching visitCode == visitId
+                                    //delete by matching visitCode == visitId
                                     else if (visit.visitId) {
                                         updatedState = updatedState.filter(
                                             (v) => v.visitCode !== visit.visitId

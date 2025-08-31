@@ -34,6 +34,9 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useState } from 'react';
+import { ToastModal } from '../../../../components/ToastModal';
+import axios from 'axios';
+import { useParams } from 'react-router-dom';
 
 export const PocVitals = ({ vitals }) => {
     const items = [
@@ -524,41 +527,83 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
 };
 
 export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObservations }) => {
+    const {clientId } = useParams();
     const [observation, setObservation] = useState('');
-
-    const handleSubmit = (e) => {
-        console.log(JSON.stringify(observation, null, 2))
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+        try {
+            const payload = {
+                clientId:clientId,
+                observationId: null,
+                description: observation ?? null,
+                conclusion:  null,
+                visit: null,
+            };
+
+            const response = await axios.post(
+                "https://api.clockincare.com/Observation",
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response.data) {
+                setShowPopup(true);
+                setPopupTitle("Observation!");
+                setPopupMessage(`Observation was added successfully!`);
+            }
+
+        } catch (error) {
+            setShowPopup(true);
+            setPopupTitle("Observation!");
+            setPopupMessage("Observation was not added!");
+            return null;
+        }
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysObservations ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysObservations ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysObservations(false)} />
-                        <h6 className='text-white text-nowrap'>Create Today's Observations</h6>
+        <>
+            {showPopup &&<ToastModal 
+                title={popupTitle}
+                message={popupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysObservations ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysObservations ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysObservations(false)} />
+                            <h6 className='text-white text-nowrap'>Create Today's Observations</h6>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
+                            <label className='text-sm text-gray-700'>Observation Notes</label>
+                            <textarea
+                                value={observation}
+                                onChange={(e) => setObservation(e.target.value)}
+                                rows={8}
+                                placeholder="Enter observations here..."
+                                className='p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500'
+                                required/>
+
+                            <button
+                                type="submit"
+                                className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
+                                Submit Observation
+                            </button>
+                        </form>
                     </div>
-
-                    <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                        <label className='text-sm text-gray-700'>Observation Notes</label>
-                        <textarea
-                            value={observation}
-                            onChange={(e) => setObservation(e.target.value)}
-                            rows={8}
-                            placeholder="Enter observations here..."
-                            className='p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500'
-                            required/>
-
-                        <button
-                            type="submit"
-                            className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                            Submit Observation
-                        </button>
-                    </form>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOffNotes }) => {
@@ -569,48 +614,86 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
     const [callLogNotes, setCallLogNotes] = useState(['']);
     const [healthConcernNotes, setHealthConcernNotes] = useState(['']);
 
-    const handleSubmit = (e) => {
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const {clientId } = useParams();
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const allNotes = {
-            handoffNotes,
-            generalNotes,
-            patientRequestNotes,
-            familyInputNotes,
-            callLogNotes,
-            healthConcernNotes,
-        };
+        try {
+            const payload = {
+                clientId: clientId ?? null,
+                handoffNotes: handoffNotes ?? [],
+                generalNotes: generalNotes ?? [],
+                patientRequestNotes: patientRequestNotes ?? [],
+                familyInputNotes: familyInputNotes ?? [],
+                callLogNotes: callLogNotes ?? [],
+                healthConcernNotes: healthConcernNotes ?? [],
+            };
 
-        console.log(JSON.stringify(allNotes, null, 4));
-        //setShowTodaysHandOffNotes(false);
+            console.log('handOff notes req body', JSON.stringify(payload, null, 2));    
+            const response = await axios.post(
+                "https://api.clockincare.com/HandOffNote",
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response.data) {
+                console.log(response);
+                setShowPopup(true);
+                setPopupTitle("HandOff Notes!");
+                setPopupMessage("Notes were added successfully!");
+            }
+
+        } catch (error) {
+            console.log(error);
+            setShowPopup(true);
+            setPopupTitle("HandOff Notes!");
+            setPopupMessage("Notes were not added!");
+            return null;
+        }
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-            <div className='flex flex-col'>
-                <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
-                <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
+        <>
+            {showPopup &&<ToastModal 
+                title={popupTitle}
+                message={popupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                <div className='flex flex-col'>
+                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
+                    <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
+                    </div>
+        
+                    <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
+                        <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} />
+                        <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} />
+                        <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} />
+                        <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} />
+                        <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} />
+                        <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} />
+            
+                        <button
+                            type="submit"
+                            className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
+                            Submit All Notes
+                        </button>
+                    </form>
                 </div>
-    
-                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
-                <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} />
-                <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} />
-                <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} />
-                <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} />
-                <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} />
-                <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} />
-    
-                <button
-                    type="submit"
-                    className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                    Submit All Notes
-                </button>
-                </form>
+                </div>
             </div>
-            </div>
-        </div>
+        </>
     );
 };
 
@@ -687,96 +770,149 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
     const handleRemoveIncident = (index) => {
         setIncidents(prev => prev.filter((_, i) => i !== index));
     };
-
-    const handleSubmit = (e) => {
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const {clientId } = useParams();
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(JSON.stringify(incidents, null, 4));
+
+        try {
+            const now = new Date().toISOString();
+
+            const payload = incidents.map((incident) => ({
+                clientId:clientId,
+                visitIncidentId: null,
+                type: null,
+                description: incident.description ?? null,
+                actionsTaken: null,
+                caregiverReport:  null,
+                followUpRequired: null,
+                witnessReport: null,
+                notes: null,
+                dateAndTimeOccurred: incident.time || now,
+                staffNotified: incident.staffNotified ?? null,
+                location: incident.location ?? null,
+                visit: null,
+            }));
+
+            const response = await axios.post(
+                "https://api.clockincare.com/VisitIncident",
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response.data) {
+                setShowPopup(true);
+                setPopupTitle("Incidents!");
+                setPopupMessage("Incidents were added successfully!");
+            }
+
+        } catch (error) {
+            console.log(error);
+            setShowPopup(true);
+            setPopupTitle("Incidents!");
+            setPopupMessage("Incidents were not added!");
+            return null;
+        }
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysIncidents ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysIncidents ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysIncidents(false)} />
-                        <h6 className='text-white text-nowrap'>Create Today's Incidents</h6>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                        <div className='flex flex-col gap-4 h-[80vh] overflow-auto'>
-                            {incidents.map((incident, index) => (
-                                <fieldset key={index} className='border border-gray-300 p-3 rounded-md shadow-sm bg-gray-50 relative flex flex-col gap-2'>
-                                    <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
-                                    {incidents.length > 1 && (
-                                        <DeleteIcon
-                                            className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
-                                            onClick={() => handleRemoveIncident(index)}/>
-                                    )}
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Time</label>
-                                        <input
-                                            type="time"
-                                            name="time"
-                                            value={incident.time}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                            required/>
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Description</label>
-                                        <textarea
-                                            name="description"
-                                            value={incident.description}
-                                            onChange={(e) => handleChange(index, e)}
-                                            rows={4}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md resize-none'
-                                            placeholder="e.g. Patient experienced dizziness..."
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Staff Notified (ID)</label>
-                                        <input
-                                            type="text"
-                                            name="staffNotified"
-                                            value={incident.staffNotified}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className='flex flex-col gap-1'>
-                                        <label className='text-sm text-gray-700'>Location</label>
-                                        <input
-                                            type="text"
-                                            name="location"
-                                            value={incident.location}
-                                            onChange={(e) => handleChange(index, e)}
-                                            className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                            required
-                                        />
-                                    </div>
-                                </fieldset>
-                            ))}
-                            <button
-                                type="button"
-                                onClick={handleAddIncident}
-                                className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                                Add Another Incident
-                            </button>
+        <>
+            {showPopup &&<ToastModal 
+                title={popupTitle}
+                message={popupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysIncidents ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysIncidents ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysIncidents(false)} />
+                            <h6 className='text-white text-nowrap'>Create Today's Incidents</h6>
                         </div>
 
-                        <button
-                            type="submit"
-                            className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                            Submit Incidents
-                        </button>
-                    </form>
+                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
+                            <div className='flex flex-col gap-4 h-[80vh] overflow-auto'>
+                                {incidents.map((incident, index) => (
+                                    <fieldset key={index} className='border border-gray-300 p-3 rounded-md shadow-sm bg-gray-50 relative flex flex-col gap-2'>
+                                        <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
+                                        {incidents.length > 1 && (
+                                            <DeleteIcon
+                                                className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
+                                                onClick={() => handleRemoveIncident(index)}/>
+                                        )}
+                                        <div className='flex flex-col gap-1'>
+                                            <label className='text-sm text-gray-700'>Time</label>
+                                            <input
+                                                type="time"
+                                                name="time"
+                                                value={incident.time}
+                                                onChange={(e) => handleChange(index, e)}
+                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
+                                                required/>
+                                        </div>
+
+                                        <div className='flex flex-col gap-1'>
+                                            <label className='text-sm text-gray-700'>Description</label>
+                                            <textarea
+                                                name="description"
+                                                value={incident.description}
+                                                onChange={(e) => handleChange(index, e)}
+                                                rows={4}
+                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md resize-none'
+                                                placeholder="e.g. Patient experienced dizziness..."
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className='flex flex-col gap-1'>
+                                            <label className='text-sm text-gray-700'>Staff Notified (ID)</label>
+                                            <input
+                                                type="text"
+                                                name="staffNotified"
+                                                value={incident.staffNotified}
+                                                onChange={(e) => handleChange(index, e)}
+                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className='flex flex-col gap-1'>
+                                            <label className='text-sm text-gray-700'>Location</label>
+                                            <input
+                                                type="text"
+                                                name="location"
+                                                value={incident.location}
+                                                onChange={(e) => handleChange(index, e)}
+                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
+                                                required
+                                            />
+                                        </div>
+                                    </fieldset>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={handleAddIncident}
+                                    className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
+                                    Add Another Incident
+                                </button>
+                            </div>
+
+                            <button
+                                type="submit"
+                                className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
+                                Submit Incidents
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };

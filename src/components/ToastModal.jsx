@@ -12,7 +12,7 @@ export const  ToastModal = ({ title, message, onClose }) => {
     }, [onClose]);
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
+        <div className="fixed inset-0 flex items-center justify-center z-50000">
             <div className={`bg-[#1e1e2e] text-white rounded-lg shadow-2xl w-[400px] border border-gray-600 overflow-hidden transform transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"}`}>
                 <div className="bg-blue-600 px-3 py-2 font-semibold text-white">
                     {title}
