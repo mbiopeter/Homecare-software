@@ -82,6 +82,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}` },
         { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}` },
         { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}` },
+        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}` },
 /*         { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}/${clientId}` },
         { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}/${clientId}` },
         { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}/${clientId}` }, */

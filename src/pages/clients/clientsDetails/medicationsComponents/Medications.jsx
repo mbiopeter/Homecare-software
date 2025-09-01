@@ -451,13 +451,13 @@ export const Medications = ({setCurrentMedicationPage}) => {
         <div className="flex flex-col gap-3 shadow-lg p-5">
         
             <div className='flex items-center justify-between pb-4'>
-            <h6 className='font-[700] text-gray-700'>Despensed prescription medications</h6>
-            <div className='flex flex-row gap-5'>
+            <h6 className='font-[700] hidden md:block text-gray-700'>Despensed prescription medications</h6>
+            <div className='flex flex-row flex-wrap gap-5'>
                 <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
                 <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>          
             </div>
             </div>
-            <div className='flex flex-row items-center gap-3'>
+            <div className='flex flex-row flex-wrap items-center gap-3'>
                 <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
                 {sortOptions.map((item, index) => (
                     <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
@@ -467,7 +467,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 ))}
             </div>
 
-            <div className='grid grid-cols-3 gap-5'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                 {sortedPrescriptions.map((item, index) => (
                 <div  onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className={`font-[700] ${item.discontinued && 'line-through'} text-sm text-gay-700`}>{item.name}</h6>
@@ -488,7 +488,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                 Click on the information icon <HelpOutlineIcon  fontSize='small' className='text-gray-700'/> to find out more about each medicine
             </p>
             <h6 className='font-[700] text-gray-700 '>Show filter option</h6>
-            <div className='flex flex-row items-center gap-3'>
+            <div className='flex flex-row flex-wrap items-center gap-3'>
                 <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
                 {sortOptions.map((item, index) => (
                     <button onClick={() => setActiveMedicationTowTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTwoTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
@@ -497,7 +497,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
                     </button>
                 ))}
             </div>
-            <div className='grid grid-cols-3 gap-5'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                 {sortedOtherMedications.map((item, index) => (
                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
                     <h6 className={`font-[700] text-sm text-gay-700 ${item.dateDiscontinued && 'line-through'}`}>{item.name}</h6>

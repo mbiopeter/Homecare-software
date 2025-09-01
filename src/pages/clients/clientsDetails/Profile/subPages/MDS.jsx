@@ -27,7 +27,7 @@ const MDS = () => {
                 <button className='py-1 px-2 rounded-sm bg-[#3B5998] cursor-pointer text-white font-bold text-[14px]' onClick={() => setShowMDS(true)}>New</button>
             </div>
             <div className="w-full bg-white rounded-sm shadow-md overflow-auto">
-                <div className="overflow-x-auto max-h-40">
+                <div className="overflow-x-auto md:max-h-40">
                     <table className="min-w-full text-sm text-gray-800">
                         <thead className="bg-[#3B5998] text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>

@@ -39,7 +39,7 @@ const CarePlan = () => {
             </div>
             <div className="flex flex-row w-full gap-6">
                 <div className="w-full bg-white transition-all ease-linear duration-500 rounded-sm shadow-md overflow-auto">
-                    <div className="overflow-x-auto max-h-40">
+                    <div className="overflow-x-auto md:max-h-40">
                         <table className="min-w-full text-sm text-gray-800">
                             <thead className="bg-[#3B5998] text-white text-[14px] capitalize sticky top-0 z-20">
                                 <tr>

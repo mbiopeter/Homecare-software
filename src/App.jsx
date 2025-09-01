@@ -78,6 +78,8 @@ import ClientAlertPage from "./pages/clients/Alerts";
 import { ItemsContext } from "./api/FetchContextApi";
 import { color } from 'framer-motion';
 import CircularProgress from '@mui/material/CircularProgress';
+import ServicesPage from "./pages/service/ServicesPage";
+import ClientServicesPage from "./pages/clients/ClientServicesPage";
 const NotFound = () => {
     return (
         <div className="w-full h-[80vh] flex items-center justify-center p-5">
@@ -177,6 +179,7 @@ function App() {
               <Route path="/:category/payDetails/:clientName/:clientId" element={<CaregiverPayDetails />} />
               <Route path="/:category/availability/:clientName/:clientId" element={<CaregiverAvailability />} />
               <Route path="/:category/form/:clientName/:clientId" element={<CaregiverForm />} />
+              <Route path="/:category/service/:clientName/:clientId" element={<ClientServicesPage />} />
             {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
 
               {/* Updated route with conditional rendering for NoteLogs */}
@@ -208,6 +211,7 @@ function App() {
             <Route path="/help" element={<Help />} />
             <Route path="/claims" element={<Claims />} />
             <Route path="/Communication" element={<Communication />} />
+            <Route path="/services" element={<ServicesPage />} />
             {userRolesAndPermissions?.manageLibraries &&<Route path="/libraries" element={<Libraries />} />}
 
             <Route path="*" element={<NotFound />} />

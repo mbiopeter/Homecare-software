@@ -364,9 +364,9 @@ const CareNotes = () => {
     <div className="flex flex-col gap-2 p-4 overflow-auto">
 
       {/** Basic info view */}
-      <div className='w-full px-4 py-2 flex justify-between items-center'>
-        <div className='flex flex-row gap-4'>
-          <div className='p-2 h-12 w-12 rounded-full text-gray-700 text-[20px] flex items-center justify-center uppercase font-bold bg-gray-300'>
+      <div className='w-full px-4 py-2 flex justify-between flex-col gap-2 md:flex-row items-center'>
+        <div className='flex flex-row flex-wrap gap-4'>
+          <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
             SJ
           </div>
           <div className='flex flex-col items-start justify-start'>
@@ -395,15 +395,15 @@ const CareNotes = () => {
         
         <div className='flex flex-row justify-between items-center border-b border-b-gray-200'>
 
-          <div className='flex flex-row gap-4'>
+          <div className='flex flex-row overflow-y-auto gap-4'>
             {navLinks.map((item, index) => (
               <div onClick={() => setActiveTab(item)} key={index} className={`cursor-pointer ${activeTab === item && 'border-b-3 border-b-blue-600'}`}>
-                <span className='text-[14px] capitalize text-gray-700 font-[600]'>{item}</span>
+                <span className=' text-[12px] text-nowrap md:text-[14px] capitalize text-gray-700 font-[600]'>{item}</span>
               </div>
             ))}
           </div>
 
-          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
             Create Record
           </button>:
           <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>

@@ -431,9 +431,11 @@ const calculateDailyCounts = (visits, day) => {
             {/**left hand side */}
             <div className='mb-2 flex flex-row items-center gap-2 md:mb-0'>
               <span className='text-[14px] font-bold text-gray-700'>Real Time View</span>
-              <div className='flex cursor-pointer flex-row items-center gap-1 rounded-full bg-[#ff510c4d] px-2 py-[1px] text-red-600'>
-                <WifiTetheringIcon fontSize='small' className='p-[2px]' />
-                <span className='text-[8px] font-bold text-red-600'>LIVE</span>
+              <div className='flex cursor-pointer flex-row items-center gap-2 rounded-full bg-[#ff510c4d] px-2 py-[1px] text-red-600'>
+                <WifiTetheringIcon className='text-[8px] p-[2px] animate-ping text-red-600 [animation-duration:2s]' />
+                <span className='text-[10px] font-bold text-red-600'>
+                  LIVE
+                </span>
               </div>
               <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold text-blue-700'>
                 CLEAR FILTERS

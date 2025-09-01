@@ -58,7 +58,7 @@ export const PocVitals = ({ vitals }) => {
     
     return (
         <div className="w-full mx-auto ">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {items.map((item) => (
                 <div
                 key={item.label}
@@ -127,7 +127,7 @@ export const PocMedications = ({ medications = [], handleAdministerMedication })
     }
     return (
         <div className="w-full mx-auto">
-            <div className='flex flex-row gap-5 items-center pb-5'>
+            <div className='flex flex-row flex-wrap gap-5 items-center pb-5'>
                 <div className='flex flex-row gap-2 items-center'>
                     <div className='w-5 h-5 rounded-md bg-green-300'></div>
                     <span className='text-gray-700 font-normal text-[16px] capitalize'>administered</span>
@@ -427,7 +427,7 @@ export const TodaysADLs = ({selectedDateStr,todayStr}) => {
     return (
         <div className="w-full">
             <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {adlItems.map(({ label, name, icon }) => {
                         const checked = formData[name];
                         return (

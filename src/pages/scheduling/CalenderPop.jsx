@@ -8,6 +8,13 @@ import { ItemsContext } from '../../api/FetchContextApi';
 import { RepeatOneSharp } from '@mui/icons-material';
 import { ToastModal } from '../../components/ToastModal';
 
+const reasonsForModification = [
+    'Patient condition change',
+    'Caregiver availability',
+    'New medications/treatments',
+    'Patient relocation',
+    'Caregiver/family feedback',
+];
 
 export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
@@ -121,7 +128,6 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     
     const handleSave = async () => {
         setLoading(true);
-        //console.log('visit request body', JSON.stringify(requestBody, null, 2));
         try {
             const response = await axios.post('https://api.clockincare.com/Custom/Visit',requestBody,
                 {
@@ -217,12 +223,17 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                     <div className='p-4 flex flex-col gap-4 text-[14px]'>
                         <label>
                             <div className="mb-1 font-semibold">Reason for modification</div>
-                            <input
+                            <select
                                 type="text"
                                 name="reason"
                                 value={formData.reason}
                                 onChange={handleChange}
-                                className="w-full outline-none border border-gray-300 rounded px-2 py-1" />
+                                className="w-full outline-none border border-gray-300 rounded px-2 py-1" >
+                                    <option value="">Select reason</option>
+                                    {reasonsForModification.map((item, index) => (
+                                        <option value={item}>{item}</option>
+                                    ))}
+                            </select>
                         </label>
 
                         <label>
@@ -486,9 +497,9 @@ export const  VisitsModification = ({
             body.mileage = modified.millage !== '' ? parseFloat(modified.millage) : null;
         if (modified.travelDuration !== undefined)
             body.travelTimeInMinutes = modified.travelDuration !== '' ? parseInt(modified.travelDuration) : null;
-        if (modified.caregiver){ 
-            body.caregiver = { caregiverId: modified.caregiver }
-            body.visitStatus = 'Scheduled'
+        if (modified.caregiver || modified.caregiver === ''){ 
+            body.caregiver = modified.caregiver ? { caregiverId: modified.caregiver } : null
+            body.visitStatus = modified.caregiver ? 'Scheduled':'Unassigned'
         };
         if (modified.client) body.client = { clientId: modified.client };
 
@@ -529,10 +540,8 @@ export const  VisitsModification = ({
         if (!visitId) return;
 
         const requestBody = buildRequestBody();
-        setLoading(true);
-            console.log('requestBody');
-            console.log(JSON.stringify(requestBody, null, 2));
-
+        setLoading(true)
+        console.log('Modify visit request body', JSON.stringify(requestBody, null, 2));
         try {
             const response = await axios.patch(
                 `https://api.clockincare.com/Custom/Visit/${visitId}`,
@@ -544,8 +553,7 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
-                console.log('response');
-                console.log(JSON.stringify(RepeatOneSharp, null, 2));
+                console.log('Modify visit response body', JSON.stringify( response.data, null, 2));
                 const responseData = response.data;
                 const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
                 const client = allClients.find(s => s.clientId === formData.client);
@@ -596,11 +604,11 @@ export const  VisitsModification = ({
                     date: extractDate(requestBody.startingTime),
                     time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
                 };
-/*                 setInitialVisits(prevVisits =>
+                setInitialVisits(prevVisits =>
                     prevVisits.map(visit =>
                         visit.visitCode === modifiedVisit.visitCode ? modifiedVisit : visit
                     )
-                ); */
+                );
                 setShowPopup(true)
                 setShowVisitsModification(false);
             }
@@ -636,12 +644,18 @@ export const  VisitsModification = ({
                         {/* FORM INPUTS */}
                         <label>
                             <div className="mb-1 font-semibold">Reason for modification</div>
-                            <input
+
+                            <select
                                 type="text"
                                 name="reason"
                                 value={formData.reason}
                                 onChange={handleChange}
-                                className="w-full outline-none border border-gray-300 rounded px-2 py-1" />
+                                className="w-full outline-none border border-gray-300 rounded px-2 py-1" >
+                                    <option value="">Select reason</option>
+                                    {reasonsForModification.map((item, index) => (
+                                        <option value={item}>{item}</option>
+                                    ))}
+                                </select>
                         </label>
 
                         <label>

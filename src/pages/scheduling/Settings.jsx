@@ -273,8 +273,7 @@ const DefaultView = ({reload,setReload}) => {
         return saved ? JSON.parse(saved) : {
             startOnMonday: true,
             use24Hour: false,
-            autoRefreshInterval: 5,
-            enableDrag: false,
+            enableDrag: true,
             showButtons: true,
             showLegends: true,
             enableWeekNav: true,
@@ -291,8 +290,7 @@ const DefaultView = ({reload,setReload}) => {
             setSettings( {
                 startOnMonday: true,
                 use24Hour: false,
-                autoRefreshInterval: 5,
-                enableDrag: false,
+                enableDrag: true,
                 showButtons: true,
                 showLegends: true,
                 enableWeekNav: true,
@@ -356,21 +354,6 @@ const DefaultView = ({reload,setReload}) => {
                     checked={settings.use24Hour}
                     onChange={() => handleToggle('use24Hour')}
                     color="primary"/>
-                </div>
-    
-                {/* Auto-refresh Interval */}
-                <div className="w-full">
-                    <label className="flex items-center gap-2 text-sm font-medium mb-2">
-                        <AutorenewIcon fontSize="small" className='text-blue-700'/>
-                        Auto-refresh Calendar (minutes)
-                    </label>
-                    <input
-                    type="number"
-                    min="1"
-                    value={settings.autoRefreshInterval}
-                    onChange={(e) => handleInput('autoRefreshInterval', e.target.value)}
-                    className="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                    placeholder="e.g. 5"/>
                 </div>
         
                 {/* Show Buttons */}

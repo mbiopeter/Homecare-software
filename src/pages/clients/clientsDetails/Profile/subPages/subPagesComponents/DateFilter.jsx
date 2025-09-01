@@ -55,7 +55,7 @@ export const DateFilter = ({ selectedDate, setSelectedDate }) => {
                 <div className='py-1 px-2 shadow rounded-md border items-center flex justify-center border-gray-300 text-gray-700 cursor-pointer' onClick={decrementDay}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 '>{formatDay()}</span>
+                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{formatDay()}</span>
                 <div className='py-1 px-2 shadow rounded-md border border-gray-300 flex items-center justify-center text-gray-500 cursor-pointer' onClick={incrementDay}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>
@@ -66,7 +66,7 @@ export const DateFilter = ({ selectedDate, setSelectedDate }) => {
                 <div className='py-1 px-2 shadow rounded-md border flex items-center justify-center border-gray-300 text-gray-700 cursor-pointer' onClick={decrementMonth}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 '>{formatMonth()}</span>
+                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{formatMonth()}</span>
                 <div className='py-1 px-2 shadow rounded-md border flex items-center justify-center border-gray-300 text-gray-700 cursor-pointer' onClick={incrementMonth}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>
@@ -77,7 +77,7 @@ export const DateFilter = ({ selectedDate, setSelectedDate }) => {
                 <div className='py-1 px-2 shadow rounded-md border flex items-center justify-center border-gray-300 text-gray-700 cursor-pointer' onClick={decrementYear}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 text-[16px]'>{selectedDate.getFullYear()}</span>
+                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{selectedDate.getFullYear()}</span>
                 <div className='py-1 px-2 shadow rounded-md border flex items-center justify-center border-gray-300 text-gray-700 cursor-pointer' onClick={incrementYear}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>

@@ -17,22 +17,23 @@ const navLinks = [
             { name: "Communication", link: "/communication" },
         ]
     },
-    /* userRolesAndPermissions?.marketing && { name: "Marketing", link: "/marketing" }, */
-    userRolesAndPermissions?.clientsSchedule && { name: "Scheduling", link: "/scheduling" },
-    userRolesAndPermissions?.clients && {
+    /*{ name: "Marketing", link: "/marketing" }, */
+    { name: "Scheduling", link: "/scheduling" },
+    {
         name: "Clients", link: "/clients", dropdown: [
             { name: "All Clients", link: "/clients" },
             { name: "Referrals", link: "/clients/referrals" }
         ]
     },
-    userRolesAndPermissions?.caregivers && { name: "Caregivers", link: "/caregivers" },
+    { name: "Caregivers", link: "/caregivers" },
     { name: "Calls", link: "/calls" },
-    userRolesAndPermissions?.alerts && { name: "Alerts", link: "/alerts" },
-    /*     { name: "Messaging", link: "/messaging" },
+    { name: "Alerts", link: "/alerts" },
+    /*  { name: "Messaging", link: "/messaging" },
         { name: "Telephony", link: "/telephony" }, */
-    userRolesAndPermissions?.payrollBilling && { name: "Payroll/Billing", link: "/PayrollBilling" },
+    { name: "Payroll/Billing", link: "/PayrollBilling" },
     /* { name: "Claims", link: "/claims" }, */
     { name: "Help", link: "/help" },
+    { name: "Services", link: "/services" },
 ].filter(Boolean);
 
 const UpBar = ({ user }) => {
