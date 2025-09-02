@@ -9,6 +9,7 @@ import AdminProfileDropdown from './AdminProfileDropdown';
 import { userRolesAndPermissions } from '../Roles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import { MessageCircleMore } from 'lucide-react';
 
 const navLinks = [
     {
@@ -33,7 +34,7 @@ const navLinks = [
     { name: "Payroll/Billing", link: "/PayrollBilling" },
     /* { name: "Claims", link: "/claims" }, */
     { name: "Help", link: "/help" },
-    { name: "Services", link: "/services" },
+    { name: "Settings", link: "/settings" },
 ].filter(Boolean);
 
 const UpBar = ({ user }) => {
@@ -123,15 +124,13 @@ const UpBar = ({ user }) => {
                                             setIsMenuOpen(false);
                                         }
                                         handleNavClick(item);
-                                    }}
-                                >
+                                    }}>
                                     {item.name}
                                 </Link>
                                 {item.dropdown && (
                                     <button
                                         onClick={() => handleNavClick(item)}
-                                        className="absolute right-0 top-2 text-white"
-                                    >
+                                        className="absolute right-0 top-2 text-white">
                                         {openDropdown === item.name ? '▲' : '▼'}
                                     </button>
                                 )}
@@ -146,8 +145,7 @@ const UpBar = ({ user }) => {
                                                     setActiveNav(item.name);
                                                     setOpenDropdown(null);
                                                     setIsMenuOpen(false);
-                                                }}
-                                            >
+                                                }}>
                                                 {dropItem.name}
                                             </Link>
                                         ))}
@@ -164,8 +162,7 @@ const UpBar = ({ user }) => {
                         <div key={index} className="relative">
                             <div
                                 className="cursor-pointer group"
-                                onClick={() => handleNavClick(item)}
-                            >
+                                onClick={() => handleNavClick(item)}>
                                 <Link to={item.link}>
                                     <span className="text-white text-[11px] font-[500]">
                                         {item.name}
@@ -188,8 +185,7 @@ const UpBar = ({ user }) => {
                                             onClick={() => {
                                                 setActiveNav(item.name);
                                                 setOpenDropdown(null);
-                                            }}
-                                        >
+                                            }}>
                                             {dropItem.name}
                                         </Link>
                                     ))}
@@ -209,17 +205,15 @@ const UpBar = ({ user }) => {
                             placeholder="Jump to anyone"
                             value={searchQuery}
                             onChange={handleSearch}
-                            className="w-[90%] bg-transparent text-[13px] outline-none"
-                        />
+                            className="w-[90%] bg-transparent text-[13px] outline-none"/>
                     </div>
                     <div className="md:hidden">
                         <SearchOutlinedIcon className="text-white cursor-pointer" />
                     </div>
 
-                    <ChatOutlinedIcon
+                    <MessageCircleMore
                         className="text-white cursor-pointer"
-                        onClick={() => setShowCharts(!showCharts)}
-                    />
+                        onClick={() => setShowCharts(!showCharts)}/>
                     <div className="relative">
                         <CampaignOutlinedIcon
                             className="text-white cursor-pointer"

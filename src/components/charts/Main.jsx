@@ -53,11 +53,11 @@ const PopupMenu = ({ isOpen, onClose }) => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ duration: 0.2 }}
-                        className='bg-white shadow-lg rounded-md w-80 p-4'>
+                        className='bg-white shadow-lg rounded-md w-120 p-4'>
                         {!showChatList && !showConversation ? (
                             <>
-                                <div className='flex justify-between items-center border-b border-[#ddd] pb-2'>
-                                    <div className='flex space-x-4'>
+                                <div className='flex relative justify-center items-center border-b border-[#ddd] pb-2'>
+                                    <div className='flex justify-center items-center space-x-8'>
                                         {tabs.map((tab, index) => (
                                             <div
                                                 key={index}
@@ -68,7 +68,7 @@ const PopupMenu = ({ isOpen, onClose }) => {
                                             </div>
                                         ))}
                                     </div>
-                                    <CloseIcon className='text-gray-500 cursor-pointer' onClick={onClose} />
+                                    <CloseIcon className='text-gray-500 cursor-pointer absolute top-2 right-2' onClick={onClose} />
                                 </div>
                                 <div className='text-center mt-4'>
                                     <button 
@@ -111,7 +111,7 @@ const PopupMenu = ({ isOpen, onClose }) => {
                                 </div>
                             </div>
                         ) : (
-                            <div>
+                            <div className=''>
                                 <div className='border-b border-[#ddd] pb-2 flex justify-between items-center'>
                                     <ArrowBackIcon className='text-gray-500 cursor-pointer' onClick={() => {
                                         setShowChatList(true);
@@ -120,7 +120,7 @@ const PopupMenu = ({ isOpen, onClose }) => {
                                     <h2 className='text-lg font-semibold'>{selectedUser}</h2>
                                     <CloseIcon className='text-gray-500 cursor-pointer' onClick={onClose} />
                                 </div>
-                                <div className='mt-2 h-64 overflow-y-auto'>
+                                <div className='mt-2 h-[60vh] overflow-y-auto'>
                                     {messages.map((msg, index) => (
                                         <div key={index} className={`p-2 rounded-lg w-fit mb-2 text-[13px] ${msg.sentByUser ? 'bg-blue-500 text-white self-end' : 'bg-gray-200 text-black'}`}>
                                             {msg.text}

@@ -51,7 +51,7 @@ export default function ServicesPage() {
 
     return (
         <div className="p-6 space-y-6 bg-[#fcfcfc] min-h-screen">
-            <h1 className="text-2xl font-bold text-gray-800">Services Management</h1>
+            <h1 className="text-xl pt-6 font-bold text-gray-800">Services Management</h1>
 
             {/* New Service Selector */}
             <div className="p-6 rounded-md shadow bg-white">

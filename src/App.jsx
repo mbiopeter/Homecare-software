@@ -212,7 +212,7 @@ function App() {
             <Route path="/claims" element={<Claims />} />
             <Route path="/Communication" element={<Communication />} />
             <Route path="/services" element={<ServicesPage />} />
-            {userRolesAndPermissions?.manageLibraries &&<Route path="/libraries" element={<Libraries />} />}
+            <Route path="/settings" element={<Libraries />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>

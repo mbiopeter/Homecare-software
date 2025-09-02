@@ -127,6 +127,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     }
     
     const handleSave = async () => {
+        console.log('visit request body', JSON.stringify(requestBody, null, 4));
         setLoading(true);
         try {
             const response = await axios.post('https://api.clockincare.com/Custom/Visit',requestBody,
@@ -142,7 +143,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
                 const client = allClients.find(s => s.clientId === formData.client);
                 const caregiver = allCaregivers.find(s => s.caregiverId === formData.caregiver);
-
+                console.log('response body', JSON.stringify(responseData, null, 4));
                 const newVisit = {
                     createdDate: formatDateTime(new Date()),
                     visitCode: responseData?.visitId, 
@@ -353,6 +354,8 @@ export const  VisitsModification = ({
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const [formData, setFormData] = useState({
         reason: '',
+        visitId:'',
+        service:'',
         date: null,
         shift: {},
         startTime: '',
@@ -394,6 +397,8 @@ export const  VisitsModification = ({
 
         setFormData({
             reason: data.reasonForModification || '',
+            visitId: data.visitCode || '',
+            service: data.service || '',
             date: data?.date || null,
             shift: data?.shiftType?.code,
             startTime: formatTime(data.startingTime),
@@ -411,8 +416,6 @@ export const  VisitsModification = ({
         });
     }, [data]);
 
-
-    const initialDataRef = useRef({});
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -442,108 +445,51 @@ export const  VisitsModification = ({
             setFormData(prev => ({ ...prev, [name]: value }));
         }
     };
-
-    const getModifiedFields = () => {
-        const modified = {};
-        for (const key in formData) {
-            if (formData[key] !== initialDataRef.current[key]) {
-                modified[key] = formData[key];
-            }
+    
+    const requestBody = {
+        reasonForModification: formData.reason,
+        service: formData.service,
+        visitId: formData.visitId,
+        startingTime: `${formData.date}T${formData.startTime}:00`,
+        endingTime: `${formData.date}T${formData.endTime}:00`,
+        clockInTime: `${formData.date}T${formData.startTime}:00`,
+        clockOutTime: `${formData.date}T${formData.endTime}:00`,
+        visitStatus:formData.caregiver ? 'Scheduled': 'Unassigned',
+        visitType: {
+            visitTypeId: formData.visitTypeId
+        },
+        visitNotes: null,
+        wasLate: false,
+        isNoShow: false,
+        mileage: null,
+        extraExpensesUSD: null,
+        isBilled: false,
+        isPaid: false,
+        ratePerHour: null,
+        travelTimeInMinutes: null,
+        carePlan: null,
+        caregiver: formData.caregiver ? {caregiverId: formData.caregiver}: null,
+        client: {
+            clientId: formData.client
+        },
+        aDLs: [],
+        vitals: [],
+        visitScheduleHistorys: [],
+        visitAlerts: [],
+        clockInQuestions: [],
+        clockOutQuestions: [],
+        visitShiftType: {
+            visitShiftTypeId: formData.visitShiftId
         }
-        return modified;
-    };
-
-    const buildRequestBody = () => {
-        const modified = getModifiedFields();
-        const body = {
-            visitNotes: null,
-            wasLate: false,
-            isNoShow: false,
-            extraExpensesUSD: null,
-            isBilled: false,
-            isPaid: false,
-            ratePerHour: null,
-            carePlan: null,
-            aDLs: [],
-            vitals: [],
-            visitScheduleHistorys: [],
-            visitAlerts: [],
-            clockInQuestions: [],
-            clockOutQuestions: [],
-        };
-
-        if (modified.reason) body.reasonForModification = modified.reason;
-        if (modified.careType) body.service = modified.careType;
-
-        if (formData.date && formData.startTime) {
-            body.startingTime = `${formData.date}T${formData.startTime}:00`;
-            body.clockInTime = body.startingTime;
-        }
-        if (formData.date && formData.endTime) {
-            if (formData.shift === 'NOC') {
-                const nextDay = new Date(formData.date);
-                nextDay.setDate(nextDay.getDate() + 1);
-                const nextDayStr = nextDay.toISOString().split('T')[0];
-                body.endingTime = `${nextDayStr}T${formData.endTime}:00`;
-                body.clockOutTime = body.endingTime;
-            } else {
-                body.endingTime = `${formData.date}T${formData.endTime}:00`;
-                body.clockOutTime = body.endingTime;
-            }
-        }
-
-        if (modified.type) body.visitType = modified.type;
-        if (modified.millage !== undefined)
-            body.mileage = modified.millage !== '' ? parseFloat(modified.millage) : null;
-        if (modified.travelDuration !== undefined)
-            body.travelTimeInMinutes = modified.travelDuration !== '' ? parseInt(modified.travelDuration) : null;
-        if (modified.caregiver || modified.caregiver === ''){ 
-            body.caregiver = modified.caregiver ? { caregiverId: modified.caregiver } : null
-            body.visitStatus = modified.caregiver ? 'Scheduled':'Unassigned'
-        };
-        if (modified.client) body.client = { clientId: modified.client };
-
-        if (formData.shift) {
-            body.visitShiftType = {
-                visitShiftTypeId:formData?.visitShiftId,
-                shiftCode:formData?.shift
-            };
-        }
-        if (formData.visitTypeId) {
-            body.visitType = {
-                visitTypeId:formData?.visitTypeId,
-            };
-        }
-
-        return body;
-    };
-
-    function formatDateTime(isoString) {
-        const date = new Date(isoString);
-        const pad = (n) => n.toString().padStart(2, "0");
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
     }
-
-    function extractDate(isoString) {
-        return isoString.split("T")[0];
-    }
-    function extractTimeRange(startIso, endIso) {
-        const start = new Date(startIso);
-        const end = new Date(endIso);
-        const options = { hour: 'numeric', minute: '2-digit', hour12: true };
-        return `${start.toLocaleTimeString('en-US', options)} – ${end.toLocaleTimeString('en-US', options)}`;
-    }    
-
 
     const handleSave = async () => {
         const visitId = data?.visitCode || data?.id;
         if (!visitId) return;
-
-        const requestBody = buildRequestBody();
         setLoading(true)
         console.log('Modify visit request body', JSON.stringify(requestBody, null, 2));
         try {
-            const response = await axios.patch(
+            const response = await axios.put(
                 `https://api.clockincare.com/Custom/Visit/${visitId}`,
                 requestBody,
                 {
@@ -554,61 +500,6 @@ export const  VisitsModification = ({
             );
             if(response){
                 console.log('Modify visit response body', JSON.stringify( response.data, null, 2));
-                const responseData = response.data;
-                const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
-                const client = allClients.find(s => s.clientId === formData.client);
-                const caregiver = allCaregivers.find(s => s.caregiverId === formData.caregiver);
-
-                const modifiedVisit = {
-                    createdDate: formatDateTime(new Date()),
-                    visitCode: responseData.visitId, 
-                    startingTime: formatDateTime(requestBody.startingTime),
-                    endingTime: formatDateTime(requestBody.endingTime),
-                    type: requestBody.visitStatus,
-                    visitType: requestBody.visitType,
-                    wasLate: requestBody.wasLate,
-                    isNoShow: requestBody.isNoShow,
-                    totalMillage: requestBody.mileage,
-                    usedMileage: null,
-                    extraExpensesUSD: requestBody.extraExpensesUSD,
-                    isBilled: requestBody.isBilled,
-                    isPaid: requestBody.isPaid,
-                    ratePerHour: requestBody.ratePerHour,
-                    travelTimeInMinutes: requestBody.travelTimeInMinutes,
-                    carePlan: requestBody.carePlan,
-                    reasonForModification: requestBody.reasonForModification,
-                    service: requestBody.service,
-                    careType: responseData.careType,
-                    client:client.name,
-                    caregiver: caregiver?.name || null,
-                    shiftType:{
-                        visitShiftTypeId: shift?.visitShiftTypeId,
-                        gap: shift?.gap,
-                        color: shift?.color,
-                        code:  shift?.code,
-                        label:  shift?.label,
-                        duration:  shift?.duration,
-                        start: formatDateTime(requestBody.startingTime),
-                        end: formatDateTime(requestBody.endingTime),
-                    },
-                    id: Math.floor(Math.random() * 1000000) + 1000000,
-                    clientRegion: null,
-                    clientClass: null,
-                    clientId: requestBody.client.clientId,
-                    clientAdmin: null,
-                    caregiverId: requestBody?.caregiver?.caregiverId || null,
-                    caregiverClass: null,
-                    caregiverAdmin: null,
-                    caregiverRegion: null,
-                    visitDuration: shift?.duration || null,
-                    date: extractDate(requestBody.startingTime),
-                    time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
-                };
-                setInitialVisits(prevVisits =>
-                    prevVisits.map(visit =>
-                        visit.visitCode === modifiedVisit.visitCode ? modifiedVisit : visit
-                    )
-                );
                 setShowPopup(true)
                 setShowVisitsModification(false);
             }

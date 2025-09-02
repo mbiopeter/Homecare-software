@@ -16,6 +16,8 @@ import {
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
 import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
 import { handleFetchSpecificUser, userRolesAndPermissions } from '../../Roles';
+import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformationOutlined';
+import ServicesPage from '../service/ServicesPage';
 
 const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
 
@@ -124,34 +126,35 @@ const DataTableWithFilters = ({
             {/* Filter Controls */}
             <div className="grid grid-cols-1 md:flex flex-wrap items-end gap-4">
                 {/* Global Search */}
-                <div className="relative">
+                <div className="relative ">
                     <SearchIcon className="absolute left-2 top-2.5 text-blue-500" />
                     <input
                         type="text"
                         value={filters.search}
                         onChange={(e) => updateFilter('search', e.target.value)}
                         placeholder="Search..."
-                        className="pl-8 pr-4 py-2 outline-blue-500 border border-gray-300 rounded-md text-sm w-64"/>
+                        className="pl-8 pr-4 py-2 outline-blue-500 border border-gray-300 rounded-md text-sm w-full md:w-64"/>
                 </div>
-
-                {filterableKeys.map((key) => {
-                    const icon = iconMap[key];
-                    const color = colorMap[key] || 'text-gray-500';
-                    return (
-                        <div key={key} className="flex items-center gap-2">
-                            {icon && React.cloneElement(icon, { className: color })}
-                            <select
-                                value={filters[key]}
-                                onChange={(e) => updateFilter(key, e.target.value)}
-                                className="p-2 text-sm outline-blue-500 border border-gray-300 rounded-sm">
-                                <option value="">{`All ${key}`}</option>
-                                {unique(key).map((value) => (
-                                <option key={value} value={value}>{value}</option>
-                                ))}
-                            </select>
-                        </div>
-                    );
-                })}
+                <div className='grid grid-cols-2 gap-2 md:flex md:flex-row md:gap-4'>
+                    {filterableKeys.map((key) => {
+                        const icon = iconMap[key];
+                        const color = colorMap[key] || 'text-gray-500';
+                        return (
+                            <div key={key} className="flex items-center gap-2">
+                                {icon && React.cloneElement(icon, { className: color })}
+                                <select
+                                    value={filters[key]}
+                                    onChange={(e) => updateFilter(key, e.target.value)}
+                                    className="p-2 text-sm outline-blue-500 border border-gray-300 rounded-sm">
+                                    <option value="">{`All ${key}`}</option>
+                                    {unique(key).map((value) => (
+                                    <option key={value} value={value}>{value}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
 
             <DataTable columns={columns} rows={filteredRows} enableSelection={enableSelection} selected={selected} setSelected={setSelected}/>
@@ -817,13 +820,14 @@ const libraryMap = {
 };
 
 const librariesData = [
-    { name: 'Users', icon: <AccountCircleIcon className='text-blue-500' /> },
-    { name: 'Payer/Insurance', icon: <LocalAtmIcon className='text-green-500' /> },
-    { name: 'Cosigners', icon: <GroupIcon className='text-purple-500' /> },
-    { name: 'Case Managers Info', icon: <SupportAgentIcon className='text-orange-500' /> },
-    { name: 'Physicians', icon: <LocalHospitalIcon className='text-red-500' /> },
-    { name: 'Referral Source', icon: <ShareIcon className='text-teal-500' /> },
-    { name: 'Billing Code', icon: <ReceiptIcon className='text-indigo-500' /> }
+    { name: 'services', icon: <MedicalInformationOutlinedIcon fontSize='small' className='text-blue-500' /> },
+    { name: 'Users', icon: <AccountCircleIcon fontSize='small' className='text-blue-500' /> },
+    { name: 'Payer/Insurance', icon: <LocalAtmIcon fontSize='small' className='text-green-500' /> },
+    { name: 'Cosigners', icon: <GroupIcon fontSize='small' className='text-purple-500' /> },
+    { name: 'Case Managers Info', icon: <SupportAgentIcon fontSize='small' className='text-orange-500' /> },
+    { name: 'Physicians', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
+    { name: 'Referral Source', icon: <ShareIcon fontSize='small' className='text-teal-500' /> },
+    { name: 'Billing Code', icon: <ReceiptIcon fontSize='small' className='text-indigo-500' /> }
 ];
 
 const Libraries = () => {
@@ -863,7 +867,7 @@ const Libraries = () => {
 
     
     const handleCreateNew = () => {
-        activeTab === 'Users' && userRolesAndPermissions?.manageUsers ? setShowNewUserModal(true):
+        activeTab === 'Users' ? setShowNewUserModal(true):
         activeTab === 'Payer/Insurance' ? setShowNewPayerModal(true):
         activeTab === 'Cosigners' ? setShowNewCosignerModal(true):
         activeTab === 'Case Managers Info' ? setShowNewCaseManagerModal(true):
@@ -872,7 +876,7 @@ const Libraries = () => {
         null
     }
     const handleEdit = () => {
-        activeTab === 'Users' && userRolesAndPermissions?.manageUsers ? setShowEditUserModal(true):
+        activeTab === 'Users' ? setShowEditUserModal(true):
         activeTab === 'Payer/Insurance' ? setShowEditPayerModal(true):
         activeTab === 'Cosigners' ? setShowEditCosignerModal(true):
         activeTab === 'Case Managers Info' ? setShowEditCaseManagerModal(true):
@@ -881,55 +885,112 @@ const Libraries = () => {
         null
     }
 
+    const [isOpen , setIsOpen] = useState(false);
 
 
     return (
         <div className="w-full p-4 space-y-4">
             {/* Navigation Icons */}
-            <div className=" grid grid-cols-1 md:flex flex-wrap gap-4 items-center pb-2">
-                {librariesData.map((item, index) => (
-                    <div
+            <nav className="w-full border-b border-gray-200 bg-white fixed top-10.5 z-30">
+                {/* Desktop Navigation */}
+                <ul className="hidden md:flex gap-2 px-4 py-2">
+                    {librariesData.map((item, index) => (
+                    <li key={index}>
+                        <button
                         onClick={() => handleChangeLibrary(item.name)}
-                        key={index}
-                        className={`flex  gap-2 items-center px-4 py-2 text-sm border border-gray-200 rounded shadow-sm cursor-pointer  transition ${activeTab === item.name ? 'bg-blue-100 hover:bg-blue-100': 'hover:bg-gray-50'}`}>
-                            {item.icon}
-                            <span>{item.name}</span>
-                    </div>
+                        className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${activeTab === item.name ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-900'}`}>
+                            <span >{item.icon}</span>
+                            <span className="text-[13px]">{item.name}</span>
+                        </button>
+                    </li>
+                    ))}
+                </ul>
+
+                {/* Mobile Menu Button */}
+                <div className="flex md:hidden py-2"> 
+                    <button
+                    onClick={() => setIsOpen(true)}
+                    className="flex items-center gap-2 text-gray-700 hover:text-gray-900">
+                        <span className="text-xl">☰</span> 
+                        <span className="text-sm font-medium">Menu</span>
+                    </button>
+                </div>
+
+            {/* Mobile Drawer */}
+            <div
+                className={`fixed top-0 left-0 h-full w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-50 
+                ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="flex justify-between items-center px-4 py-3 border-b">
+                <span className="font-semibold text-gray-800">Navigation</span>
+                <button
+                    onClick={() => setIsOpen(false)}
+                    className="text-xl text-gray-600 hover:text-gray-900">
+                    ✕
+                </button>
+                </div>
+
+                <ul className="flex flex-col gap-2 p-4">
+                {librariesData.map((item, index) => (
+                    <li key={index}>
+                    <button
+                        onClick={() => {
+                        handleChangeLibrary(item.name);
+                        setIsOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200
+                        ${activeTab === item.name ? 'bg-blue-50 text-blue-600': 'text-gray-700 hover:bg-gray-100'}`}>
+                        <span className="text-lg">{item.icon}</span>
+                        <span>{item.name}</span>
+                    </button>
+                    </li>
                 ))}
+                </ul>
             </div>
+
+            {/* Overlay */}
+            {isOpen && (
+                <div
+                onClick={() => setIsOpen(false)}
+                className="fixed inset-0 bg-black/40 z-40"
+                />
+            )}
+            </nav>
     
-            {/* Filtered Table */}
+            {activeTab === 'services' ? <ServicesPage />:
+                <>
+                    {/* Filtered Table */}
+                    <DataTableWithFilters
+                        columns={columns}
+                        rows={rows}
+                        filterableKeys={filterableKeys}
+                        iconMap={iconMap}
+                        colorMap={colorMap}
+                        selected={selected} 
+                        setSelected={setSelected}/>
+                    
+                    <div className='w-full  flex items-center justify-between'>
+                        <div className='flex flex-row items-center gap-2'>
+                            <LegendToggleIcon  className='text-red-600'/>
+                            <span className='text-blue-700 font-bold'>Legend</span>
+                        </div>
+                        <div className='flex flex-row gap-2 items-center'>
 
-            <DataTableWithFilters
-                columns={columns}
-                rows={rows}
-                filterableKeys={filterableKeys}
-                iconMap={iconMap}
-                colorMap={colorMap}
-                selected={selected} 
-                setSelected={setSelected}/>
-            
-            <div className='w-full  flex items-center justify-between'>
-                <div className='flex flex-row items-center gap-2'>
-                    <LegendToggleIcon  className='text-red-600'/>
-                    <span className='text-blue-700 font-bold'>Legend</span>
-                </div>
-                <div className='flex flex-row gap-2 items-center'>
-
-                    {activeTab === 'Users' && userRolesAndPermissions?.manageUsers && (
-                        <button onClick={() => setShowRoleModal(true)} className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>
-                    )}
-                    <button onClick={handleCreateNew} 
-                    className={`${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
-                    px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm`}>
-                    New</button>
-                    <button onClick={handleEdit} 
-                    className={`
-                        ${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
-                        px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm`}>Edit</button>
-                    <button className='px-2 py-1 text-[14px] text-white font-[600] bg-red-500 cursor-pointer rounded-sm'>Close</button>
-                </div>
-            </div>
+                            {activeTab === 'Users' && userRolesAndPermissions?.manageUsers && (
+                                <button onClick={() => setShowRoleModal(true)} className='px-2 py-1 text-[14px] text-white font-[600] bg-yellow-500 cursor-pointer rounded-sm'>Roles</button>
+                            )}
+                            <button onClick={handleCreateNew} 
+                            className={`${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
+                            px-2 py-1 text-[14px] text-white font-[600] bg-green-500 cursor-pointer rounded-sm`}>
+                            New</button>
+                            <button onClick={handleEdit} 
+                            className={`
+                                ${activeTab === 'Users' && !userRolesAndPermissions?.manageUsers && 'hidden'} 
+                                px-2 py-1 text-[14px] text-white font-[600] bg-blue-500 cursor-pointer rounded-sm`}>Edit</button>
+                            <button className='px-2 py-1 text-[14px] text-white font-[600] bg-red-500 cursor-pointer rounded-sm'>Close</button>
+                        </div>
+                    </div>
+                </>
+            }
             <RolesModal showModal={showRoleModal} setShowModal={setShowRoleModal} users={selected} />
             <NewUserModal showModal={showNewUseModal} setShowModal={setShowNewUserModal}/>
             <EditUserModal showModal={showEditUserModal} setShowModal={setShowEditUserModal} users={selected} />
