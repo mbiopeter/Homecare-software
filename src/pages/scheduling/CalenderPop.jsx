@@ -500,12 +500,14 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
+                setShowVisitsModification(true);
                 setShowPopup(true);
                 setPopupTitle("Visit!");
                 setPopupMessage("Visit was modified successfully!");
             }
 
         } catch (error) {
+            setShowVisitsModification(false);
             setShowPopup(true);
             setPopupTitle("Visit!");
             setPopupMessage("Visit modification was  unsuccessfully!");
