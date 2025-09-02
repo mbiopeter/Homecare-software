@@ -440,12 +440,12 @@ export const  VisitsModification = ({
             visitShiftTypeId = selectedShift.visitShiftTypeId
         }
 
-            setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end,visitShiftTypeId: visitShiftTypeId }));
+            setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end,visitShiftId: visitShiftTypeId }));
         } else {
             setFormData(prev => ({ ...prev, [name]: value }));
         }
     };
-    
+
     const requestBody = {
         reasonForModification: formData.reason,
         service: formData.service,
@@ -499,7 +499,6 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
-                console.log('Modify visit response body', JSON.stringify( response.data, null, 2));
                 setShowPopup(true)
                 setShowVisitsModification(false);
             }
