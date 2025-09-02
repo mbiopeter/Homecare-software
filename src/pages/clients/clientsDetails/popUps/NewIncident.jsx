@@ -46,7 +46,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
             };
 
             const response = await axios.post(
-                "https://api.clockincare.com/VisitIncident",
+                "https://api.clockincare.com/VisitIncident", // addall,
                 payload,
                 {
                     headers: {

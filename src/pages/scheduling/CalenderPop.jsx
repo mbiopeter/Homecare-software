@@ -350,7 +350,6 @@ export const  VisitsModification = ({
     setShowVisitsModification,
     type,
 }) => {
-    const [showPopup, setShowPopup] = useState(false);
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const [formData, setFormData] = useState({
         reason: '',
@@ -483,11 +482,13 @@ export const  VisitsModification = ({
         }
     }
 
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
     const handleSave = async () => {
         const visitId = data?.visitCode || data?.id;
         if (!visitId) return;
         setLoading(true)
-        console.log('Modify visit request body', JSON.stringify(requestBody, null, 2));
         try {
             const response = await axios.put(
                 `https://api.clockincare.com/Custom/Visit/${visitId}`,
@@ -499,13 +500,15 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
-                setShowPopup(true)
-                setShowVisitsModification(false);
+                setShowPopup(true);
+                setPopupTitle("Visit!");
+                setPopupMessage("Visit was modified successfully!");
             }
 
         } catch (error) {
-            console.log(error);
-            toast.error("An error occurred",{ position: "top-left" });
+            setShowPopup(true);
+            setPopupTitle("Visit!");
+            setPopupMessage("Visit modification was  unsuccessfully!");
         } finally {
             setLoading(false);
         }
@@ -513,9 +516,9 @@ export const  VisitsModification = ({
 
     return (
         <>
-            {showPopup &&<ToastModal 
-                title='Visit modified successfully!'
-                message={`Visit succesfully updated on the server!`}
+            {showPopup && <ToastModal 
+                title={popupTitle}
+                message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
             <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showVisitsModification ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
