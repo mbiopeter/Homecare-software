@@ -24,7 +24,7 @@ const Healthcare = () => {
 
     const handleFetchClientHealthCare = async (clientId) => {
         try {
-            setIsLoading(true);
+            //setIsLoading(true);
             const response = await axios.get(`https://api.clockincare.com/ClientMedication/Size1/ByPath/${clientId}/list?path=Client.clientId`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
@@ -35,7 +35,7 @@ const Healthcare = () => {
         } catch (error) {
             console.log(error);
         } finally {
-            setIsLoading(false);
+            //setIsLoading(false);
         }
     }
 

@@ -474,7 +474,6 @@ const Modal = ({ isOpen, onClose, title }) => {
     setShowRecommendationModal(true);
   };
 
-  conso
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
