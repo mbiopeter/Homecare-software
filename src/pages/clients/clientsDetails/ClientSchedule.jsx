@@ -461,19 +461,12 @@ const Modal = ({ isOpen, onClose, title }) => {
     // 1. Filter and sort caregivers
     const recommended = allCaregivers
       .filter((caregiver) => {
-        // Add your filtering logic here based on your business rules
-        // e.g., availability, services, etc.
-        return true; // For now, we'll just return all caregivers
+        return true; 
       })
       .map((caregiver) => ({
         ...caregiver,
-        // Assume these properties exist or are calculated
-        mileageCovered: Math.floor(Math.random() * 50), // Placeholder for mileage
-        hoursAttended: Math.floor(Math.random() * 100), // Placeholder for hours
-        contact: {
-          phone: '123-456-7890', // Placeholder
-          email: 'caregiver@example.com', // Placeholder
-        },
+        mileageCovered: Math.floor(Math.random() * 50),
+        hoursAttended: Math.floor(Math.random() * 100),
       }))
       .sort((a, b) => b.hoursAttended - a.hoursAttended); // Sort from max to min hours
 
@@ -481,6 +474,7 @@ const Modal = ({ isOpen, onClose, title }) => {
     setShowRecommendationModal(true);
   };
 
+  conso
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -799,10 +793,10 @@ const Modal = ({ isOpen, onClose, title }) => {
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <a href={`tel:${caregiver.contact.phone}`}>
+                                <a href={`tel:${caregiver.phone}`}>
                                   <PhoneIcon style={{ fontSize: '1.25rem' }} className="text-green-500 hover:text-green-600" />
                                 </a>
-                                <a href={`mailto:${caregiver.contact.email}`}>
+                                <a href='#'>
                                   <MessageIcon style={{ fontSize: '1.25rem' }} className="text-blue-500 hover:text-blue-600" />
                                 </a>
                               </div>

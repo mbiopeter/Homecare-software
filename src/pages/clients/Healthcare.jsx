@@ -22,6 +22,23 @@ const Healthcare = () => {
         { id: 5, date: '2025-03-05', chronicConditions: 'None', recentDiagnosis: 'Seasonal Allergy', prescribedMedications: 'Antihistamines', vaccinationStatus: 'Needs update', labReports: 'Normal', doctorRecommendations: 'Avoid allergens', medicalHistoryOverview: 'Generally healthy' }
     ];
 
+    const handleFetchClientHealthCare = async (clientId) => {
+        try {
+            setIsLoading(true);
+            const response = await axios.get(`https://api.clockincare.com/ClientMedication/Size1/ByPath/${clientId}/list?path=Client.clientId`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            //setMedicationsData(response.data);
+
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
     const filteredData = healthcareData.filter((entry) =>
         Object.values(entry)
         .some((value) =>
