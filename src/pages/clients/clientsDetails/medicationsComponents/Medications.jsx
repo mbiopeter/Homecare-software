@@ -952,7 +952,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
             };
 
             const response = await axios.post(
-                "https://api.clockincare.com/ClientMedication",
+                `https://api.clockincare.com/ClientMedication`,
                 payload,
                 {
                     headers: {
@@ -963,7 +963,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
             );
 
             if (response.data) {
-                setRefetch(!refetch);
+                //setRefetch(!refetch);
                 setShowPopup(true);
                 setPopupTitle('Medication!');
                 setPopupMessage(`${response.data.medicationName} was added successfully!`);

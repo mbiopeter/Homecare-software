@@ -25,8 +25,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import { ItemsContext } from '../../../api/FetchContextApi';
 import axios from 'axios';
 
-import PhoneIcon from '@mui/icons-material/Phone';
-import MessageIcon from '@mui/icons-material/Message';
+import { PhoneOutgoing } from 'lucide-react';
+import { MessageCircleMore } from 'lucide-react';
 
 // all caregivers and the service they provide
 const caregivers = [
@@ -791,12 +791,12 @@ const Modal = ({ isOpen, onClose, title }) => {
                                   Hours Attended: {caregiver.hoursAttended} hrs
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-4">
                                 <a href={`tel:${caregiver.phone}`}>
-                                  <PhoneIcon style={{ fontSize: '1.25rem' }} className="text-green-500 hover:text-green-600" />
+                                  <PhoneOutgoing className="w-5 h-5 text-green-500 hover:text-green-600" />
                                 </a>
                                 <a href='#'>
-                                  <MessageIcon style={{ fontSize: '1.25rem' }} className="text-blue-500 hover:text-blue-600" />
+                                  <MessageCircleMore className="w-5 h-5 text-blue-500 hover:text-blue-600" />
                                 </a>
                               </div>
                             </div>
