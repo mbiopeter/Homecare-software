@@ -476,20 +476,17 @@ export const Medications = ({ setCurrentMedicationPage }) => {
             setIsLoading(false);
         }
     }
-    const [refetch, setRefetch] = useState(false);
     const { clientId } = useParams();
     useEffect(() => {
         if (clientId) {
             handleFetchClientMedications(clientId);
         }
 
-    }, [clientId,refetch ]);
+    }, [clientId ]);
 
-    const isDiscontinued = (dateDiscontinued) => {
-        if (!dateDiscontinued) return false;
+    const isDiscontinued = (item) => {
         const now = new Date();
-        const discontinuedDate = new Date(dateDiscontinued);
-        return discontinuedDate <= now;
+        return item.isActive === false || (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now);
     };
 
 
@@ -523,8 +520,10 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedPrescriptions.map((item, index) => (
                                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
-                                    <h6 className={`font-[700] ${isDiscontinued(item.dateDiscontinued) && 'line-through'} text-sm text-gay-700`}>{item.medicationName}</h6>
+                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
                                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                                    {isDiscontinued(item) &&  <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
                                     <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
                                     <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
                                     <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
@@ -557,10 +556,10 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedOtherMedications.map((item, index) => (
                                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
-                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item.dateDiscontinued) && 'line-through'}`}>{item.medicationName}</h6>
+                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
                                     <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {item.dateDiscontinued && <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
-                                    {item.dateDiscontinued && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
+                                    {isDiscontinued(item) &&  <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
                                     <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
                                     <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
                                     <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
@@ -747,7 +746,13 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 
 
 const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) => {
-    const [discontinueAlert,setDiscontinueAlert] = useState(false)
+    const [discontinueAlert,setDiscontinueAlert] = useState(false);
+
+
+    const isDiscontinued = (item) => {
+        const now = new Date();
+        return item.isActive === false || (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now);
+    };
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
@@ -757,7 +762,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
                         <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
                     </div>
                     <div className='flex flex-col gap-2 overflow-y-auto p-3'>
-                        {!details.discontinued && 
+                        {isDiscontinued(details) === false && 
                             <div className='w-40'>
                                 <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
                             </div>
@@ -773,7 +778,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
                         </div>}
                         <div className=' flex flex-col'>
                             <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.name}</span>
+                            <span className='text-gray-500 font-[500] text-[12px]'>{details.medicationName}</span>
                         </div>                        
                         <div className=' flex flex-col'>
                             <span className='text-gray-400 font-normal text-[12px]'>Date Filled</span>
@@ -945,7 +950,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                 sideEffect: sideEffect ?? null,
                 notes: notes ?? null,
                 nextTimeTimeToBeGiven: dateToBeGiven ?? null,
-                isActive: false,
+                isActive: true,
                 client: {
                     clientId: clientId
                 },
@@ -1134,7 +1139,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                         <span className='text-[12px] p-4 pb-0 italic gray-700'>if short term medication, add date of last scheduled dose</span>
                         <div className='p-4 flex items-center flex-row gap-1'>
                             <input type="checkbox" checked={enterPrescription} onChange={() => setEnterPrescription(!enterPrescription)} className='w-5 h-5' />
-                            <span className='text-[14px] gray-700'>Enter prescription information</span>
+                            <span className='text-[14px] gray-700'>Prescribe The Medication</span>
                         </div>
 
                         <div className='flex flex-col gap-1 p-3'>
