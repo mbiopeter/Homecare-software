@@ -463,7 +463,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const handleFetchClientMedications = async (clientId) => {
         try {
             setIsLoading(true);
-            const response = await axios.get(`https://api.clockincare.com/ClientMedication/Size1/ByPath/${clientId}/list?path=Client.clientId`, {
+            const response = await axios.get(`https://api.clockincare.com/CurrentClientMedication/ByPath/${clientId}/Size1/list?path=Client.clientId`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
@@ -497,12 +497,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
         isLoading ? (
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
-            </div>) :
-            (sortedPrescriptions.length === 0 && sortedOtherMedications.length === 0) ? (
-                <div className='h-[90vh] w-full flex justify-center items-center'>
-                    <p className='text-gray-500'>No prescribed medications for this client.</p>
-                </div>
-            ) :
+            </div>):
             <div className="flex flex-col gap-3 shadow-lg p-5">
 
                 <div className='flex items-center justify-between pb-4'>
@@ -582,7 +577,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                     <AddIcon className='text-white' />
                 </div>
                 <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} />
-                <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} setRefetch={setRefetch} refetch={refetch} />
+                <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} setMedicationsData={setMedicationsData} />
                 <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails} />
             </div>
     )
@@ -820,7 +815,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
 };
 
 
-const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,setRefetch,refetch }) => {
+const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,setMedicationsData }) => {
     const [medicationName, setMedicationName] = useState('');
     const [medicationClassification, setMedicationClassification] = useState('');
     const [localDate, setLocalDate] = useState('1999-12-30');
@@ -828,6 +823,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
     const [localMinute, setLocalMinute] = useState('');
     const [localAmpm, setLocalAmpm] = useState('AM');
     const [dateFilled, setDateFilled] = useState('');
+    const [dateToBeGiven, setDateToBeGiven] = useState('');
 
     const [strengthValue, setStrengthValue] = useState('3');
     const [strengthUnit, setStrengthUnit] = useState('Mg');
@@ -885,6 +881,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
             formErrors.strengthValue = 'Strength is required.';
             isValid = false;
         }
+        if (!dateToBeGiven.trim()) {
+            formErrors.dateToBeGiven = 'date to be administered is required.';
+            isValid = false;
+        }
 
         if (!dosageValue.trim()) {
             formErrors.dosageValue = 'Dosage is required.';
@@ -896,8 +896,6 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
             isValid = false;
         }
         
-        // Note: The original code has a 'Time' field, but it's not listed as required in your prompt.
-        // I've added a validation for it based on the form structure, you can remove it if not needed.
         if (!time) {
             formErrors.time = 'Time is required.';
             isValid = false;
@@ -929,7 +927,6 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
 
         try {
             const payload = {
-                clientId: clientId,
                 clientMedicationId: null,
                 medicationName: medicationName ?? null,
                 medicationClassification: medicationClassification ?? null,
@@ -947,12 +944,15 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                 genericName: genericName ?? null,
                 sideEffect: sideEffect ?? null,
                 notes: notes ?? null,
+                nextTimeTimeToBeGiven: dateToBeGiven ?? null,
                 isActive: false,
-                client: null,
+                client: {
+                    clientId: clientId
+                },
             };
-
+            console.log('current request', JSON.stringify(payload, null, 4));
             const response = await axios.post(
-                `https://api.clockincare.com/ClientMedication`,
+                `https://api.clockincare.com/CurrentClientMedication`,
                 payload,
                 {
                     headers: {
@@ -961,14 +961,41 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     },
                 }
             );
-
+            
             if (response.data) {
-                //setRefetch(!refetch);
+                const data = response.data;
                 setShowPopup(true);
                 setPopupTitle('Medication!');
                 setPopupMessage(`${response.data.medicationName} was added successfully!`);
+
+                setMedicationsData(prev => [...prev,  {
+                    currentClientMedicationId: data?.currentClientMedicationId,
+                    medicationName: data?.medicationName,
+                    dateFilled: data?.dateFilled,
+                    strengthValue: data?.strengthValue,
+                    strengthUnit: data?.strengthUnit,
+                    dosageValue: data?.dosageValue,
+                    dosageUnit: data?.dosageUnit,
+                    frequency: data?.frequency,
+                    time: data?.time,
+                    route: data?.route,
+                    duration: data?.duration,
+                    dateDiscontinued: data?.dateDiscontinued,
+                    enterPrescription: data?.enterPrescription,
+                    genericName: data?.genericName,
+                    sideEffect: data?.sideEffect,
+                    notes: data?.notes,
+                    isActive: data?.isActive,
+                    medicalClassification: data?.medicationClassification,
+                    nextTimeTimeToBeGiven: data?.nextTimeTimeToBeGiven,
+                    createdDate: data?.createdDate,
+                    lastModifiedDate: data?.lastModifiedDate,
+                    createdBy: data?.createdBy,
+                    lastModifiedBy: data?.lastModifiedBy,
+                }]);
             }
         } catch (error) {
+            console.log(error);
             setShowPopup(true);
             setPopupTitle('Medication!');
             setPopupMessage('Failed to add medication.');
@@ -1096,6 +1123,12 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                             <span className='text-[12px] text-gray-700'>Date Discontinued<span className='text-red-700'>*</span></span>
                             <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateDiscontinued ? 'border-red-500' : 'border-gray-200'}`} />
                             {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
+                        </div>
+
+                        <div className='flex flex-col gap-1 p-3'>
+                            <span className='text-[12px] text-gray-700'>Date To Be Given<span className='text-red-700'>*</span></span>
+                            <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateToBeGiven ? 'border-red-500' : 'border-gray-200'}`} />
+                            {errors.dateToBeGiven && <span className='text-red-500 text-[12px]'>{errors.dateToBeGiven}</span>}
                         </div>
 
                         <span className='text-[12px] p-4 pb-0 italic gray-700'>if short term medication, add date of last scheduled dose</span>
