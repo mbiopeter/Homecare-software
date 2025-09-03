@@ -2,21 +2,53 @@ import React, { useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
 
 const AddDocuments = ({ setShowAddDocuments, showAddDocuments }) => {
-    const [documentType, setDocumentType] = useState('');
-    const [date, setDate] = useState('');
-    const [verificationStatus, setVerificationStatus] = useState('');
-    const [uploadedBy, setUploadedBy] = useState('');
-    const [remarks, setRemarks] = useState('');
+    const [formData, setFormData] = useState({
+        documentType: '',
+        date: '',
+        verificationStatus: '',
+        uploadedBy: '',
+        remarks: '',
+    });
+    const [errors, setErrors] = useState({});
+
+    const formInputs = [
+        { name: 'documentType', label: 'Document Type', required: true, type: 'text' },
+        { name: 'date', label: 'Date', required: true, type: 'date' },
+        { name: 'verificationStatus', label: 'Verification Status', required: true, type: 'select', options: ['Verified', 'Pending', 'Rejected'] },
+        { name: 'uploadedBy', label: 'Uploaded By', required: true, type: 'text' },
+        { name: 'remarks', label: 'Remarks', required: false, type: 'textarea' },
+    ];
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: null }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+
+        formInputs.forEach(input => {
+            if (input.required && !formData[input.name].toString().trim()) {
+                newErrors[input.name] = `${input.label} is required.`;
+                isValid = false;
+            }
+        });
+
+        setErrors(newErrors);
+        return isValid;
+    };
 
     const handleSave = () => {
-        const payload = {
-            documentType,
-            date,
-            verificationStatus,
-            uploadedBy,
-            remarks,
-        };
-        console.log('Form Submission Payload:', payload);
+        if (!validateForm()) {
+            return;
+        }
+        
+        console.log('Form Submission Payload:', formData);
+        setShowAddDocuments(false);
     };
 
     return (
@@ -28,59 +60,42 @@ const AddDocuments = ({ setShowAddDocuments, showAddDocuments }) => {
                 </div>
 
                 <div className='overflow-x-hidden'>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Document Type <span className='text-red-700'>*</span></span>
-                        <input
-                            type="text"
-                            value={documentType}
-                            onChange={(e) => setDocumentType(e.target.value)}
-                            className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none'
-                        />
-                    </div>
-
-                    <div className='flex flex-col gap-1 px-4'>
-                        <span className='text-[12px] text-gray-700'>Date <span className='text-red-700'>*</span></span>
-                        <input
-                            type="date"
-                            value={date}
-                            onChange={(e) => setDate(e.target.value)}
-                            className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Verification Status <span className='text-red-700'>*</span></span>
-                        <select
-                            value={verificationStatus}
-                            onChange={(e) => setVerificationStatus(e.target.value)}
-                            className='border text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'
-                        >
-                            <option value="">Select</option>
-                            <option value="Verified">Verified</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Rejected">Rejected</option>
-                        </select>
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Uploaded By <span className='text-red-700'>*</span></span>
-                        <input
-                            type="text"
-                            value={uploadedBy}
-                            onChange={(e) => setUploadedBy(e.target.value)}
-                            className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Remarks</span>
-                        <textarea
-                            value={remarks}
-                            onChange={(e) => setRemarks(e.target.value)}
-                            className='border h-20 resize-none py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
+                    {formInputs.map((input) => (
+                        <div key={input.name} className='flex flex-col gap-1 p-4'>
+                            <span className='text-[12px] text-gray-700'>
+                                {input.label} {input.required && <span className='text-red-700'>*</span>}
+                            </span>
+                            {input.type === 'select' ? (
+                                <select
+                                    name={input.name}
+                                    value={formData[input.name]}
+                                    onChange={handleInputChange}
+                                    className={`border text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                >
+                                    <option value="">Select</option>
+                                    {input.options.map(option => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                            ) : input.type === 'textarea' ? (
+                                <textarea
+                                    name={input.name}
+                                    value={formData[input.name]}
+                                    onChange={handleInputChange}
+                                    className={`border h-20 resize-none py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                />
+                            ) : (
+                                <input
+                                    type={input.type}
+                                    name={input.name}
+                                    value={formData[input.name]}
+                                    onChange={handleInputChange}
+                                    className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                />
+                            )}
+                            {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
+                        </div>
+                    ))}
                 </div>
 
                 <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">

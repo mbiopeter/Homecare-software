@@ -231,14 +231,67 @@ const FamilyModal = ({ show, onClose }) => {
   const [communication, setCommunication] = useState({
     method: '', time: '', frequency: '', notes: '',
   });
+  const [errors, setErrors] = useState({});
 
-  const handleChange = (key, value) => setData(prev => ({ ...prev, [key]: value }));
-  const handleCommChange = (key, value) => setCommunication(prev => ({ ...prev, [key]: value }));
+  const requiredFields = {
+    data: ['firstName', 'lastName', 'relationship'],
+    communication: ['method', 'time', 'frequency'],
+  };
+
+  const handleChange = (key, value) => {
+    setData(prev => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      setErrors(prev => ({ ...prev, [key]: null }));
+    }
+  };
+
+  const handleCommChange = (key, value) => {
+    setCommunication(prev => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      setErrors(prev => ({ ...prev, [key]: null }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    let isValid = true;
+
+    // Validate Family Member Info
+    requiredFields.data.forEach(field => {
+      if (!data[field].trim()) {
+        newErrors[field] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required.`;
+        isValid = false;
+      }
+    });
+
+    // Validate Communication Preferences
+    requiredFields.communication.forEach(field => {
+      if (!communication[field].trim()) {
+        newErrors[field] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required.`;
+        isValid = false;
+      }
+    });
+
+    setErrors(newErrors);
+    return isValid;
+  };
 
   const handleSave = () => {
+    if (!validateForm()) {
+      return;
+    }
+    
     console.log('Family Data:', JSON.stringify(data, null, 4), 'Communication Pref:', JSON.stringify(communication, null, 4));
     onClose();
   };
+
+  const getLabel = (key) => {
+    const capitalizedLabel = key.replace(/([A-Z])/g, ' $1').trim();
+    if (requiredFields.data.includes(key) || requiredFields.communication.includes(key)) {
+        return `${capitalizedLabel} *`;
+    }
+    return capitalizedLabel;
+  }
 
   return (
     <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -252,8 +305,15 @@ const FamilyModal = ({ show, onClose }) => {
             <legend className="text-sm font-semibold text-gray-600">Family Member Info</legend>
             {Object.entries(data).map(([key, value]) => (
               <div key={key} className="flex flex-col gap-1">
-                <label className="text-[14px] text-gray-700 capitalize">{key}</label>
-                <input type="text" placeholder={key} value={value} onChange={(e) => handleChange(key, e.target.value)} className="w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700" />
+                <label className="text-[14px] text-gray-700 capitalize">{getLabel(key)}</label>
+                <input
+                  type="text"
+                  placeholder={key}
+                  value={value}
+                  onChange={(e) => handleChange(key, e.target.value)}
+                  className={`w-full border px-3 py-2 rounded text-sm text-gray-700 outline-blue-700 ${errors[key] ? 'border-red-500' : 'border-gray-300'}`}
+                />
+                {errors[key] && <span className='text-red-500 text-[12px]'>{errors[key]}</span>}
               </div>
             ))}
           </fieldset>
@@ -262,8 +322,15 @@ const FamilyModal = ({ show, onClose }) => {
             <legend className="text-sm font-semibold text-gray-600">Communication Preferences</legend>
             {Object.entries(communication).map(([key, value]) => (
               <div key={key} className="flex flex-col gap-1">
-                <label className="text-[14px] text-gray-700 capitalize">{key}</label>
-                <input type="text" placeholder={key} value={value} onChange={(e) => handleCommChange(key, e.target.value)} className="w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700" />
+                <label className="text-[14px] text-gray-700 capitalize">{getLabel(key)}</label>
+                <input
+                  type="text"
+                  placeholder={key}
+                  value={value}
+                  onChange={(e) => handleCommChange(key, e.target.value)}
+                  className={`w-full border px-3 py-2 rounded text-sm text-gray-700 outline-blue-700 ${errors[key] ? 'border-red-500' : 'border-gray-300'}`}
+                />
+                {errors[key] && <span className='text-red-500 text-[12px]'>{errors[key]}</span>}
               </div>
             ))}
           </fieldset>
@@ -294,16 +361,67 @@ const EmergencyModal = ({ show, onClose }) => {
     notes: '',
   });
 
-  const handleChange = (key, value) =>
-    setData(prev => ({ ...prev, [key]: value }));
+  const [errors, setErrors] = useState({});
 
-  const handleCommChange = (key, value) =>
+  const requiredFields = {
+    data: ['fullName', 'relationship', 'phone'],
+    communication: ['method', 'time', 'frequency'],
+  };
+
+  const handleChange = (key, value) => {
+    setData(prev => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      setErrors(prev => ({ ...prev, [key]: null }));
+    }
+  };
+
+  const handleCommChange = (key, value) => {
     setCommunication(prev => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      setErrors(prev => ({ ...prev, [key]: null }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    let isValid = true;
+
+    // Validate Emergency Contact fields
+    requiredFields.data.forEach(field => {
+      if (!data[field].trim()) {
+        newErrors[field] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required.`;
+        isValid = false;
+      }
+    });
+
+    // Validate Communication Preferences fields
+    requiredFields.communication.forEach(field => {
+      if (!communication[field].trim()) {
+        newErrors[field] = `${field.replace(/([A-Z])/g, ' $1').trim()} is required.`;
+        isValid = false;
+      }
+    });
+
+    setErrors(newErrors);
+    return isValid;
+  };
 
   const handleSave = () => {
+    if (!validateForm()) {
+      return;
+    }
+    
     console.log('Emergency Data:', JSON.stringify(data, null, 4), 'Communication Pref:', JSON.stringify(communication, null, 4));
     onClose();
   };
+
+  const getLabel = (key) => {
+    const capitalizedLabel = key.replace(/([A-Z])/g, ' $1').trim();
+    if (requiredFields.data.includes(key) || requiredFields.communication.includes(key)) {
+        return `${capitalizedLabel} *`;
+    }
+    return capitalizedLabel;
+  }
 
   return (
     <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -317,14 +435,15 @@ const EmergencyModal = ({ show, onClose }) => {
             <legend className="text-sm font-semibold text-gray-600">Emergency Contact</legend>
             {Object.entries(data).map(([key, value]) => (
               <div key={key} className="flex flex-col gap-1">
-                <label className="text-[14px] text-gray-700 capitalize">{key}</label>
+                <label className="text-[14px] text-gray-700 capitalize">{getLabel(key)}</label>
                 <input
                   type="text"
                   placeholder={key}
                   value={value}
                   onChange={(e) => handleChange(key, e.target.value)}
-                  className="w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700"
+                  className={`w-full border px-3 py-2 rounded text-sm text-gray-700 outline-blue-700 ${errors[key] ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors[key] && <span className='text-red-500 text-[12px]'>{errors[key]}</span>}
               </div>
             ))}
           </fieldset>
@@ -333,14 +452,15 @@ const EmergencyModal = ({ show, onClose }) => {
             <legend className="text-sm font-semibold text-gray-600">Communication Preferences</legend>
             {Object.entries(communication).map(([key, value]) => (
               <div key={key} className="flex flex-col gap-1">
-                <label className="text-[14px] text-gray-700 capitalize">{key}</label>
+                <label className="text-[14px] text-gray-700 capitalize">{getLabel(key)}</label>
                 <input
                   type="text"
                   placeholder={key}
                   value={value}
                   onChange={(e) => handleCommChange(key, e.target.value)}
-                  className="w-full border px-3 py-2 rounded text-sm text-gray-700 border-gray-300 outline-blue-700"
+                  className={`w-full border px-3 py-2 rounded text-sm text-gray-700 outline-blue-700 ${errors[key] ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors[key] && <span className='text-red-500 text-[12px]'>{errors[key]}</span>}
               </div>
             ))}
           </fieldset>

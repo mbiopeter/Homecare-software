@@ -123,16 +123,54 @@ const AlertNotificationModal = ({ showModal, setShowModal, onSave }) => {
         time: '',
         type: 'info',
         status: 'unread',
-        name:''
+        name: ''
     });
+
+    const [errors, setErrors] = useState({});
 
     const handleChange = (field, value) => {
         setForm((prev) => ({ ...prev, [field]: value }));
+        // Clear the error for the field being changed
+        if (errors[field]) {
+            setErrors((prev) => ({ ...prev, [field]: null }));
+        }
     };
 
-    const handleSubmit = () => {
-        //onSave(form);
-        console.log(JSON.stringify(form, null, 4))
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+        if (!form.title.trim()) {
+            newErrors.title = 'Title is required.';
+            isValid = false;
+        }
+        if (!form.description.trim()) {
+            newErrors.description = 'Description is required.';
+            isValid = false;
+        }
+        if (!form.date) {
+            newErrors.date = 'Date is required.';
+            isValid = false;
+        }
+        if (!form.time) {
+            newErrors.time = 'Time is required.';
+            isValid = false;
+        }
+        setErrors(newErrors);
+        return isValid;
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validateForm()) {
+            return;
+        }
+
+        // Add the decoded name to the form before saving
+        const finalForm = { ...form, name: decodedName };
+
+        // onSave(finalForm);
+        console.log(JSON.stringify(finalForm, null, 4));
+
         setForm({
             title: '',
             description: '',
@@ -140,7 +178,7 @@ const AlertNotificationModal = ({ showModal, setShowModal, onSave }) => {
             time: '',
             type: 'info',
             status: 'unread',
-            name:decodedName
+            name: decodedName,
         });
         setShowModal(false);
     };
@@ -148,57 +186,64 @@ const AlertNotificationModal = ({ showModal, setShowModal, onSave }) => {
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-            {/* Header */}
+                {/* Header */}
                 <div className="w-full shadow border-l sticky top-0 bg-[#272727] text-white flex items-center justify-between p-3">
                     <div className="flex items-center gap-1">
-                    <ClearIcon
-                        className="cursor-pointer"
-                        onClick={() => setShowModal(false)}
-                    />
-                    <h6 className="text-sm font-bold">Create Notification</h6>
+                        <ClearIcon
+                            className="cursor-pointer"
+                            onClick={() => setShowModal(false)}
+                        />
+                        <h6 className="text-sm font-bold">Create Notification</h6>
                     </div>
                 </div>
-        
+
                 {/* Form */}
-                <div className="p-4 space-y-3 text-sm">
+                <form onSubmit={handleSubmit} className="flex flex-col flex-grow p-4 space-y-3 text-sm">
                     <div className="flex flex-col gap-1">
-                        <label className="text-gray-600">Title</label>
+                        <label className="text-gray-600">Title<span className='text-red-700'> *</span></label>
                         <input
                             type="text"
                             value={form.title}
                             onChange={(e) => handleChange('title', e.target.value)}
-                            className="p-1 border border-gray-300 rounded-sm outline-blue-500"/>
+                            className={`p-1 border rounded-sm outline-blue-500 ${errors.title ? 'border-red-500' : 'border-gray-300'}`}
+                        />
+                        {errors.title && <span className='text-red-500 text-[12px]'>{errors.title}</span>}
                     </div>
-        
+
                     <div className="flex flex-col gap-1">
-                        <label className="text-gray-600">Description</label>
+                        <label className="text-gray-600">Description<span className='text-red-700'> *</span></label>
                         <textarea
                             value={form.description}
                             onChange={(e) => handleChange('description', e.target.value)}
                             rows={2}
-                            className="p-1 border border-gray-300 rounded-sm outline-blue-500"/>
+                            className={`p-1 border rounded-sm outline-blue-500 ${errors.description ? 'border-red-500' : 'border-gray-300'}`}
+                        />
+                        {errors.description && <span className='text-red-500 text-[12px]'>{errors.description}</span>}
                     </div>
-        
+
                     <div className="flex gap-2">
                         <div className="flex-1 flex flex-col gap-1">
-                            <label className="text-gray-600">Date</label>
+                            <label className="text-gray-600">Date<span className='text-red-700'> *</span></label>
                             <input
-                            type="date"
-                            value={form.date}
-                            onChange={(e) => handleChange('date', e.target.value)}
-                            className="p-1 border border-gray-300 rounded-sm outline-blue-500"/>
+                                type="date"
+                                value={form.date}
+                                onChange={(e) => handleChange('date', e.target.value)}
+                                className={`p-1 border rounded-sm outline-blue-500 ${errors.date ? 'border-red-500' : 'border-gray-300'}`}
+                            />
+                            {errors.date && <span className='text-red-500 text-[12px]'>{errors.date}</span>}
                         </div>
                         <div className="flex-1 flex flex-col gap-1">
-                            <label className="text-gray-600">Time</label>
+                            <label className="text-gray-600">Time<span className='text-red-700'> *</span></label>
                             <input
-                            type="time"
-                            value={form.time}
-                            onChange={(e) => handleChange('time', e.target.value)}
-                            className="p-1 border border-gray-300 rounded-sm outline-blue-500"
+                                type="time"
+                                value={form.time}
+                                onChange={(e) => handleChange('time', e.target.value)}
+                                className={`p-1 border rounded-sm outline-blue-500 ${errors.time ? 'border-red-500' : 'border-gray-300'}`}
                             />
+                            {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
                         </div>
                     </div>
-        
+
                     <div className="flex flex-col gap-1">
                         <label className="text-gray-600">Type</label>
                         <select
@@ -210,16 +255,16 @@ const AlertNotificationModal = ({ showModal, setShowModal, onSave }) => {
                             <option value="urgent">Urgent</option>
                         </select>
                     </div>
-                </div>
 
-                {/* Footer */}
-                <div className="mt-auto p-4 bg-white">
+                    {/* Footer */}
+                    <div className="mt-auto p-4 bg-white sticky bottom-0">
                         <button
-                        onClick={handleSubmit}
-                        className="w-full bg-blue-600 text-white py-2 rounded text-sm font-semibold hover:bg-blue-700">
-                        Save Notification
+                            type="submit"
+                            className="w-full bg-blue-600 text-white py-2 rounded text-sm font-semibold hover:bg-blue-700">
+                            Save Notification
                         </button>
-                </div>
+                    </div>
+                </form>
             </div>
         </div>
     );

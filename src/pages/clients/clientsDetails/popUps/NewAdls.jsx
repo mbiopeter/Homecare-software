@@ -2,25 +2,69 @@ import React, { useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
 
 const AddAdls = ({ showAddAdls, setShowAddAdls }) => {
-    const [incidentType, setIncidentType] = useState('');
-    const [date, setDate] = useState('');
-    const [dailyTasksCompleted, setDailyTasksCompleted] = useState('');
-    const [mobilityStatus, setMobilityStatus] = useState('');
-    const [assistanceRequired, setAssistanceRequired] = useState('');
-    const [cognitiveFunctioning, setCognitiveFunctioning] = useState('');
-    const [caregiverComment, setCaregiverComment] = useState('');
+    const [formData, setFormData] = useState({
+        incidentType: '',
+        date: '',
+        dailyTasksCompleted: '',
+        mobilityStatus: '',
+        assistanceRequired: '',
+        cognitiveFunctioning: '',
+        caregiverComment: '',
+    });
+    const [errors, setErrors] = useState({});
+
+    const formInputs = [
+        { name: 'incidentType', label: 'Incident Type', required: true, type: 'text' },
+        { name: 'date', label: 'Date', required: true, type: 'date' },
+        { name: 'dailyTasksCompleted', label: 'Daily Tasks Completed', required: false, type: 'text' },
+        { name: 'mobilityStatus', label: 'Mobility Status', required: false, type: 'text' },
+        { name: 'assistanceRequired', label: 'Assistance Required', required: false, type: 'text' },
+        { name: 'cognitiveFunctioning', label: 'Cognitive Functioning', required: false, type: 'text' },
+        { name: 'caregiverComment', label: 'Caregiver Comment', required: false, type: 'textarea' },
+    ];
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        // Clear the error for the input being changed
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+        formInputs.forEach(input => {
+            if (input.required && !formData[input.name].toString().trim()) {
+                newErrors[input.name] = `${input.label} is required.`;
+                isValid = false;
+            }
+        });
+        setErrors(newErrors);
+        return isValid;
+    };
 
     const handleSave = () => {
-        const payload = {
-            incidentType,
-            date,
-            dailyTasksCompleted,
-            mobilityStatus,
-            assistanceRequired,
-            cognitiveFunctioning,
-            caregiverComment,
-        };
-        console.log('ADL Payload:', JSON.stringify(payload, null, 4));
+        if (!validateForm()) {
+            return;
+        }
+
+        console.log('ADL Payload:', JSON.stringify(formData, null, 4));
+
+        // Reset the form on successful save
+        setFormData({
+            incidentType: '',
+            date: '',
+            dailyTasksCompleted: '',
+            mobilityStatus: '',
+            assistanceRequired: '',
+            cognitiveFunctioning: '',
+            caregiverComment: '',
+        });
+
+        // Close the modal
+        setShowAddAdls(false);
     };
 
     return (
@@ -34,94 +78,46 @@ const AddAdls = ({ showAddAdls, setShowAddAdls }) => {
                 </div>
 
                 {/* Body */}
-                <div className='overflow-x-hidden'>
-                    {/* Incident Type */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Incident Type</label>
-                        <input
-                            type="text"
-                            value={incidentType}
-                            onChange={(e) => setIncidentType(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Date */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Date</label>
-                        <input
-                            type="date"
-                            value={date}
-                            onChange={(e) => setDate(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Daily Tasks Completed */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Daily Tasks Completed</label>
-                        <input
-                            type="text"
-                            value={dailyTasksCompleted}
-                            onChange={(e) => setDailyTasksCompleted(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Mobility Status */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Mobility Status</label>
-                        <input
-                            type="text"
-                            value={mobilityStatus}
-                            onChange={(e) => setMobilityStatus(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Assistance Required */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Assistance Required</label>
-                        <input
-                            type="text"
-                            value={assistanceRequired}
-                            onChange={(e) => setAssistanceRequired(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Cognitive Functioning */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Cognitive Functioning</label>
-                        <input
-                            type="text"
-                            value={cognitiveFunctioning}
-                            onChange={(e) => setCognitiveFunctioning(e.target.value)}
-                            className='border py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
-
-                    {/* Caregiver Comment */}
-                    <div className='flex flex-col gap-1 p-4'>
-                        <label className='text-[12px] text-gray-700'>Caregiver Comment</label>
-                        <textarea
-                            value={caregiverComment}
-                            onChange={(e) => setCaregiverComment(e.target.value)}
-                            className='border resize-none h-20 py-2 text-[14px] border-gray-200 px-2 rounded outline-none'
-                        />
-                    </div>
+                <div className='overflow-x-hidden flex-grow'>
+                    {formInputs.map(input => (
+                        <div key={input.name} className='flex flex-col gap-1 p-4'>
+                            <label className='text-[12px] text-gray-700'>
+                                {input.label}
+                                {input.required && <span className='text-red-700'> *</span>}
+                            </label>
+                            {input.type === 'textarea' ? (
+                                <textarea
+                                    name={input.name}
+                                    value={formData[input.name]}
+                                    onChange={handleInputChange}
+                                    className={`border resize-none h-20 py-2 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                />
+                            ) : (
+                                <input
+                                    type={input.type}
+                                    name={input.name}
+                                    value={formData[input.name]}
+                                    onChange={handleInputChange}
+                                    className={`border py-2 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                />
+                            )}
+                            {errors[input.name] && (
+                                <span className='text-red-500 text-xs mt-1'>{errors[input.name]}</span>
+                            )}
+                        </div>
+                    ))}
                 </div>
 
                 {/* Footer */}
                 <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
                     <button
                         onClick={() => setShowAddAdls(false)}
-                        className='p-2 bg-gray-200 hover:bg-gray-100 rounded border-2 border-gray-300 text-[13px] text-gray-700'>
+                        className='p-2 bg-gray-200 hover:bg-gray-100 rounded border-2 border-gray-300 text-[13px] text-gray-700 transition-colors duration-200'>
                         Cancel
                     </button>
                     <button
                         onClick={handleSave}
-                        className='p-2 bg-gray-200 hover:bg-gray-100 rounded border-dotted border-2 border-gray-300 text-[13px] text-gray-700'>
+                        className='p-2 bg-gray-200 hover:bg-gray-100 rounded border-dotted border-2 border-gray-300 text-[13px] text-gray-700 transition-colors duration-200'>
                         Save
                     </button>
                 </div>

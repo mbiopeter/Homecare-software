@@ -305,15 +305,50 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
         notes: ''
     });
 
+    const [errors, setErrors] = useState({});
+
+    const requiredFields = ['temperature', 'heartRate', 'respiratoryRate', 'bloodPressure', 'oxygenSaturation', 'bloodGlucose'];
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        // Clear the specific error when the user starts typing
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!formData[field] || formData[field].trim() === '') {
+                newErrors[field] = 'This field is required.';
+                isValid = false;
+            }
+        });
+
+        // You can add more specific validation rules here if needed
+        // For example, checking if the input is a valid number
+
+        setErrors(newErrors);
+        return isValid;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        //console.log(JSON.stringify(formData, null, 4));
+        if (validateForm()) {
+            console.log("Form data is valid:", formData);
+            // Proceed with your form submission logic, e.g., API call
+            // await axios.post(...)
+            // Example of a successful submission:
+            // setShowTodaysVitals(false);
+        } else {
+            console.log("Form has validation errors.");
+        }
     };
+
     return (
         <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysVitals ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysVitals ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
@@ -322,9 +357,9 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
                         <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysVitals(false)} />
                         <h6 className='text-white text-nowrap'>Create Today's Vitals</h6>
                     </div>
-        
+    
                     <form onSubmit={handleSubmit} className='flex flex-col gap-3 w-full h-[90vh] overflow-auto p-4'>
-        
+    
                         {[
                             { label: 'Temperature (°C)', name: 'temperature' },
                             { label: 'Heart Rate (bpm)', name: 'heartRate' },
@@ -334,40 +369,45 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
                             { label: 'Blood Glucose (mg/dL)', name: 'bloodGlucose' }
                         ].map(({ label, name }) => (
                             <div className='flex flex-col gap-1 w-full' key={name}>
-                                <label className='text-[14px] text-gray-700'>{label}</label>
+                                <label className='text-[14px] text-gray-700'>
+                                    {label}
+                                    {requiredFields.includes(name) && <span className='text-red-700'> *</span>}
+                                </label>
                                 <input
                                     type="text"
                                     name={name}
                                     value={formData[name]}
                                     onChange={handleChange}
-                                    className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'/>
+                                    className={`text-[14px] text-gray-700 outline-none border rounded-md p-2 w-full ${errors[name] ? 'border-red-500' : 'border-gray-300'}`}
+                                />
+                                {errors[name] && <span className='text-red-500 text-[12px]'>{errors[name]}</span>}
                             </div>
                         ))}
             
-                        {/* Pain Scale */}
+                        {/* Pain Scale - Not required, no validation needed */}
                         <div className='flex flex-col gap-1 w-full'>
                             <label className='text-[14px] text-gray-700'>Pain Scale (0-10)</label>
                             <select
-                            name="painScale"
-                            value={formData.painScale}
-                            onChange={handleChange}
-                            className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
+                                name="painScale"
+                                value={formData.painScale}
+                                onChange={handleChange}
+                                className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
                             >
-                            {Array.from({ length: 11 }, (_, i) => (
-                                <option key={i} value={`${i}/10`}>{i}/10</option>
-                            ))}
+                                {Array.from({ length: 11 }, (_, i) => (
+                                    <option key={i} value={`${i}/10`}>{i}/10</option>
+                                ))}
                             </select>
                         </div>
             
-                        {/* Notes */}
+                        {/* Notes - Not required, no validation needed */}
                         <div className='flex flex-col gap-1 w-full'>
                             <label className='text-[14px] text-gray-700'>Additional Notes</label>
                             <textarea
-                            name="notes"
-                            value={formData.notes}
-                            onChange={handleChange}
-                            rows={3}
-                            className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
+                                name="notes"
+                                value={formData.notes}
+                                onChange={handleChange}
+                                rows={3}
+                                className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
                             />
                         </div>
             
@@ -378,7 +418,7 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
                         >
                             Submit Vitals
                         </button>
-        
+    
                     </form>
                 </div>
             </div>
@@ -527,20 +567,31 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
 };
 
 export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObservations }) => {
-    const {clientId } = useParams();
+    const { clientId } = useParams();
     const [observation, setObservation] = useState('');
     const [showPopup, setShowPopup] = useState(false);
     const [popupTitle, setPopupTitle] = useState('');
     const [popupMessage, setPopupMessage] = useState('');
+    const [error, setError] = useState('');
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Validate the field
+        if (!observation.trim()) {
+            setError('Observation notes are required.');
+            return;
+        }
+
+        // Clear any previous error message
+        setError('');
+
         try {
             const payload = {
-                clientId:clientId,
+                clientId: clientId,
                 observationId: null,
                 description: observation ?? null,
-                conclusion:  null,
+                conclusion: null,
                 visit: null,
             };
 
@@ -571,7 +622,7 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
 
     return (
         <>
-            {showPopup &&<ToastModal 
+            {showPopup && <ToastModal
                 title={popupTitle}
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
@@ -585,14 +636,23 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
                         </div>
 
                         <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                            <label className='text-sm text-gray-700'>Observation Notes</label>
+                            <label className='text-sm text-gray-700'>
+                                Observation Notes
+                                <span className='text-red-700'> *</span>
+                            </label>
                             <textarea
                                 value={observation}
-                                onChange={(e) => setObservation(e.target.value)}
+                                onChange={(e) => {
+                                    setObservation(e.target.value);
+                                    if (error) {
+                                        setError(''); // Clear error on change
+                                    }
+                                }}
                                 rows={8}
                                 placeholder="Enter observations here..."
-                                className='p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500'
-                                required/>
+                                className={`p-2 border rounded-md resize-none text-sm outline-blue-500 ${error ? 'border-red-500' : 'border-gray-300'}`}
+                            />
+                            {error && <span className='text-red-500 text-[12px]'>{error}</span>}
 
                             <button
                                 type="submit"
@@ -606,6 +666,56 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
         </>
     );
 };
+
+const NoteField = ({ label, notes, setNotes, hasError, onFocus }) => {
+    const handleNoteChange = (index, value) => {
+        const updated = [...notes];
+        updated[index] = value;
+        setNotes(updated);
+    };
+
+    const addNote = () => setNotes([...notes, '']);
+
+    const removeNote = (index) => {
+        const updated = notes.filter((_, i) => i !== index);
+        setNotes(updated.length > 0 ? updated : ['']);
+    };
+
+    return (
+        <div>
+            <div className='flex items-center justify-between'>
+                <label className='text-sm font-semibold text-gray-700'>{label}</label>
+                <button
+                    type="button"
+                    onClick={addNote}
+                    className='text-xs text-blue-600 hover:underline cursor-pointer'
+                >
+                    Add Another Input
+                </button>
+            </div>
+            {notes.map((note, index) => (
+                <div key={index} className='relative'>
+                    <textarea
+                        value={note}
+                        onChange={(e) => handleNoteChange(index, e.target.value)}
+                        onFocus={onFocus} // This will clear the form-wide error when a user starts typing
+                        rows={3}
+                        placeholder={`Enter ${label.toLowerCase()}...`}
+                        className={`mt-1 mb-2 p-2 border rounded-md resize-none text-sm outline-blue-500 w-full ${hasError && note.trim() === '' ? 'border-red-500' : 'border-gray-300'}`}
+                    />
+                    {notes.length > 1 && (
+                        <DeleteIcon
+                            fontSize='small'
+                            onClick={() => removeNote(index)}
+                            className="absolute top-2 right-2 text-red-500 cursor-pointer"
+                        />
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+};
+
 export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOffNotes }) => {
     const [handoffNotes, setHandoffNotes] = useState(['']);
     const [generalNotes, setGeneralNotes] = useState(['']);
@@ -617,23 +727,43 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
     const [showPopup, setShowPopup] = useState(false);
     const [popupTitle, setPopupTitle] = useState('');
     const [popupMessage, setPopupMessage] = useState('');
-    const {clientId } = useParams();
+    const [formError, setFormError] = useState('');
+    const { clientId } = useParams();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Check if any of the note fields have content
+        const allNotes = [
+            ...handoffNotes,
+            ...generalNotes,
+            ...patientRequestNotes,
+            ...familyInputNotes,
+            ...callLogNotes,
+            ...healthConcernNotes,
+        ];
+
+        const hasContent = allNotes.some(note => note.trim() !== '');
+
+        if (!hasContent) {
+            setFormError('At least one note field must be filled out.');
+            return;
+        }
+
+        // Clear the error if validation passes
+        setFormError('');
+
         try {
             const payload = {
                 clientId: clientId ?? null,
-                handoffNotes: handoffNotes ?? [],
-                generalNotes: generalNotes ?? [],
-                patientRequestNotes: patientRequestNotes ?? [],
-                familyInputNotes: familyInputNotes ?? [],
-                callLogNotes: callLogNotes ?? [],
-                healthConcernNotes: healthConcernNotes ?? [],
+                handoffNotes: handoffNotes.filter(note => note.trim() !== ''),
+                generalNotes: generalNotes.filter(note => note.trim() !== ''),
+                patientRequestNotes: patientRequestNotes.filter(note => note.trim() !== ''),
+                familyInputNotes: familyInputNotes.filter(note => note.trim() !== ''),
+                callLogNotes: callLogNotes.filter(note => note.trim() !== ''),
+                healthConcernNotes: healthConcernNotes.filter(note => note.trim() !== ''),
             };
 
-            console.log('handOff notes req body', JSON.stringify(payload, null, 2));    
             const response = await axios.post(
                 "https://api.clockincare.com/HandOffNote",
                 payload,
@@ -646,98 +776,56 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
             );
 
             if (response.data) {
-                console.log(response);
                 setShowPopup(true);
                 setPopupTitle("HandOff Notes!");
                 setPopupMessage("Notes were added successfully!");
             }
 
         } catch (error) {
-            console.log(error);
             setShowPopup(true);
             setPopupTitle("HandOff Notes!");
             setPopupMessage("Notes were not added!");
-            return null;
         }
     };
 
     return (
         <>
-            {showPopup &&<ToastModal 
-                title={popupTitle}
-                message={popupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
+            {showPopup && (
+                <ToastModal
+                    title={popupTitle}
+                    message={popupMessage}
+                    onClose={() => setShowPopup(false)}
+                />
+            )}
             <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
                 <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                    <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
-                    <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
+                            <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
+                            <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                            <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                            <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                            <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                            <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                            <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+
+                            {formError && <span className='text-red-500 text-sm'>* {formError}</span>}
+
+                            <button
+                                type="submit"
+                                className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'
+                            >
+                                Submit All Notes
+                            </button>
+                        </form>
                     </div>
-        
-                    <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
-                        <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} />
-                        <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} />
-                        <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} />
-                        <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} />
-                        <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} />
-                        <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} />
-            
-                        <button
-                            type="submit"
-                            className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                            Submit All Notes
-                        </button>
-                    </form>
-                </div>
                 </div>
             </div>
         </>
-    );
-};
-
-const NoteField = ({ label, notes, setNotes }) => {
-    const handleNoteChange = (index, value) => {
-        const updated = [...notes];
-        updated[index] = value;
-        setNotes(updated);
-    };
-
-    const addNote = () => setNotes([...notes, '']);
-
-    const removeNote = (index) => {
-        const updated = notes.filter((_, i) => i !== index);
-        setNotes(updated);
-    };
-
-    return (
-        <div >
-            <label className='text-sm font-semibold text-gray-700'>{label}</label>
-            {notes.map((note, index) => (
-                <div key={index} className='relative'>
-                    <textarea
-                        value={note}
-                        onChange={(e) => handleNoteChange(index, e.target.value)}
-                        rows={3}
-                        placeholder={`Enter ${label.toLowerCase()}...`}
-                        className='mt-1 mb-2 p-2 border border-gray-300 rounded-md resize-none text-sm outline-blue-500 w-full'
-                        required/>
-                        {notes.length > 1 && (
-                            <DeleteIcon
-                                fontSize='small'
-                                onClick={() => removeNote(index)}
-                                className="absolute top-2 right-2 text-red-500 cursor-pointer"/>
-                        )}
-                </div>
-            ))}
-            <button
-                type="button"
-                onClick={addNote}
-                className='text-xs text-blue-600 hover:underline cursor-pointer'>
-                Add Another Input
-            </button>
-        </div>
     );
 };
 
@@ -751,12 +839,27 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
         }
     ]);
 
+    const [errors, setErrors] = useState([]);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const { clientId } = useParams();
+
     const handleChange = (index, e) => {
         const { name, value } = e.target;
         setIncidents(prev => {
             const updated = [...prev];
             updated[index][name] = value;
             return updated;
+        });
+
+        // Clear the specific error when the user starts typing in a field
+        setErrors(prevErrors => {
+            const newErrors = [...prevErrors];
+            if (newErrors[index] && newErrors[index][name]) {
+                delete newErrors[index][name];
+            }
+            return newErrors;
         });
     };
 
@@ -765,32 +868,63 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
             ...prev,
             { time: '', description: '', staffNotified: '', location: '' }
         ]);
+        setErrors(prevErrors => [...prevErrors, {}]);
     };
 
     const handleRemoveIncident = (index) => {
         setIncidents(prev => prev.filter((_, i) => i !== index));
+        setErrors(prevErrors => prevErrors.filter((_, i) => i !== index));
     };
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const {clientId } = useParams();
+
+    const validateForm = () => {
+        const newErrors = incidents.map(() => ({}));
+        let isValid = true;
+
+        incidents.forEach((incident, index) => {
+            if (!incident.time.trim()) {
+                newErrors[index].time = 'Time is required.';
+                isValid = false;
+            }
+            if (!incident.description.trim()) {
+                newErrors[index].description = 'Description is required.';
+                isValid = false;
+            }
+            if (!incident.staffNotified.trim()) {
+                newErrors[index].staffNotified = 'Staff notified is required.';
+                isValid = false;
+            }
+            if (!incident.location.trim()) {
+                newErrors[index].location = 'Location is required.';
+                isValid = false;
+            }
+        });
+
+        setErrors(newErrors);
+        return isValid;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!validateForm()) {
+            console.log('Form has validation errors.');
+            return;
+        }
 
         try {
             const now = new Date().toISOString();
 
             const payload = incidents.map((incident) => ({
-                clientId:clientId,
+                clientId: clientId,
                 visitIncidentId: null,
                 type: null,
                 description: incident.description ?? null,
                 actionsTaken: null,
-                caregiverReport:  null,
+                caregiverReport: null,
                 followUpRequired: null,
                 witnessReport: null,
                 notes: null,
-                dateAndTimeOccurred: incident.time || now,
+                dateAndTimeOccurred: incident.time ? `${new Date().toISOString().slice(0, 10)}T${incident.time}:00` : now,
                 staffNotified: incident.staffNotified ?? null,
                 location: incident.location ?? null,
                 visit: null,
@@ -812,7 +946,6 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                 setPopupTitle("Incidents!");
                 setPopupMessage("Incidents were added successfully!");
             }
-
         } catch (error) {
             console.log(error);
             setShowPopup(true);
@@ -824,11 +957,13 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
 
     return (
         <>
-            {showPopup &&<ToastModal 
-                title={popupTitle}
-                message={popupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
+            {showPopup && (
+                <ToastModal
+                    title={popupTitle}
+                    message={popupMessage}
+                    onClose={() => setShowPopup(false)}
+                />
+            )}
             <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysIncidents ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
                 <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysIncidents ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
                     <div className='flex flex-col'>
@@ -845,54 +980,55 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                                         {incidents.length > 1 && (
                                             <DeleteIcon
                                                 className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
-                                                onClick={() => handleRemoveIncident(index)}/>
+                                                onClick={() => handleRemoveIncident(index)} />
                                         )}
                                         <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Time</label>
+                                            <label className='text-sm text-gray-700'>Time<span className='text-red-700'> *</span></label>
                                             <input
                                                 type="time"
                                                 name="time"
                                                 value={incident.time}
                                                 onChange={(e) => handleChange(index, e)}
-                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                                required/>
+                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.time ? 'border-red-500' : 'border-gray-300'}`}
+                                            />
+                                            {errors[index]?.time && <span className='text-red-500 text-[12px]'>{errors[index].time}</span>}
                                         </div>
 
                                         <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Description</label>
+                                            <label className='text-sm text-gray-700'>Description<span className='text-red-700'> *</span></label>
                                             <textarea
                                                 name="description"
                                                 value={incident.description}
                                                 onChange={(e) => handleChange(index, e)}
                                                 rows={4}
-                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md resize-none'
+                                                className={`p-2 border outline-blue-500 text-sm rounded-md resize-none ${errors[index]?.description ? 'border-red-500' : 'border-gray-300'}`}
                                                 placeholder="e.g. Patient experienced dizziness..."
-                                                required
                                             />
+                                            {errors[index]?.description && <span className='text-red-500 text-[12px]'>{errors[index].description}</span>}
                                         </div>
 
                                         <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Staff Notified (ID)</label>
+                                            <label className='text-sm text-gray-700'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
                                             <input
                                                 type="text"
                                                 name="staffNotified"
                                                 value={incident.staffNotified}
                                                 onChange={(e) => handleChange(index, e)}
-                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                                required
+                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.staffNotified ? 'border-red-500' : 'border-gray-300'}`}
                                             />
+                                            {errors[index]?.staffNotified && <span className='text-red-500 text-[12px]'>{errors[index].staffNotified}</span>}
                                         </div>
 
                                         <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Location</label>
+                                            <label className='text-sm text-gray-700'>Location<span className='text-red-700'> *</span></label>
                                             <input
                                                 type="text"
                                                 name="location"
                                                 value={incident.location}
                                                 onChange={(e) => handleChange(index, e)}
-                                                className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'
-                                                required
+                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.location ? 'border-red-500' : 'border-gray-300'}`}
                                             />
+                                            {errors[index]?.location && <span className='text-red-500 text-[12px]'>{errors[index].location}</span>}
                                         </div>
                                     </fieldset>
                                 ))}

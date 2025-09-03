@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 import { ToastModal } from '../../../../components/ToastModal';
 import { useParams } from 'react-router-dom';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const prescriptions = [
 {
@@ -387,26 +388,28 @@ export const Notifications = ({setCurrentMedicationPage}) => {
     )
 }
 
-export const Medications = ({setCurrentMedicationPage}) => {
-    const sortOptions = ['Medication name','Date Filed', 'Date Discontinued','Generic Name', 'Instructions','Source'];
+export const Medications = ({ setCurrentMedicationPage }) => {
+    const sortOptions = ['Medication name', 'Date Filed', 'Date Discontinued', 'Generic Name', 'Instructions', 'Source'];
 
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
     const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
     const [showViewRefills, setShowViewRefills] = useState(false);
     const [details, setDetails] = useState({});
     const [refillDetails, setRefillDetails] = useState({});
-    const[activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
-    const[activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
+    const [activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
+    const [activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
+    const [isLoading, setIsLoading] = useState(false);
+    const [medicationsData, setMedicationsData] = useState([]);
 
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
         setShowMedicalDetails(true);
-        
+
     }
     const handleShowViewRefills = (details) => {
         setRefillDetails(details);
         setShowViewRefills(true);
-        
+
     }
     const handleShowAddMedicalDetails = () => {
         setShowAddMedicalDetails(true);
@@ -417,7 +420,7 @@ export const Medications = ({setCurrentMedicationPage}) => {
         const sorted = [...data];
         switch (sortKey) {
             case "Medication name":
-                return sorted.sort((a, b) => a.name.localeCompare(b.name));
+                return sorted.sort((a, b) => a.medicationName.localeCompare(b.medicationName));
             case "Date Filed":
                 return sorted.sort((a, b) => new Date(b.dateFilled) - new Date(a.dateFilled));
             case "Date Discontinued":
@@ -428,15 +431,25 @@ export const Medications = ({setCurrentMedicationPage}) => {
             case "Generic Name":
                 return sorted.sort((a, b) => a.genericName.localeCompare(b.genericName));
             case "Instructions":
-                return sorted.sort((a, b) => a.instructions.localeCompare(b.instructions));
+                return sorted.sort((a, b) => a.frequency.localeCompare(b.frequency));
             case "Source":
-                return sorted.sort((a, b) => a.source.localeCompare(b.source));
+                return sorted.sort((a, b) => a.route.localeCompare(b.route));
             default:
                 return sorted;
         }
     };
 
     // memoized sorted data
+    const prescriptions = useMemo(
+        () => medicationsData.filter(item => item.enterPrescription),
+        [medicationsData]
+    );
+
+    const otherMedications = useMemo(
+        () => medicationsData.filter(item => !item.enterPrescription),
+        [medicationsData]
+    );
+
     const sortedPrescriptions = useMemo(
         () => sortData(prescriptions, activeMedicationTab),
         [prescriptions, activeMedicationTab]
@@ -447,80 +460,131 @@ export const Medications = ({setCurrentMedicationPage}) => {
         [otherMedications, activeMedicationTwoTab]
     );
 
-    return (
-        <div className="flex flex-col gap-3 shadow-lg p-5">
-        
-            <div className='flex items-center justify-between pb-4'>
-            <h6 className='font-[700] hidden md:block text-gray-700'>Despensed prescription medications</h6>
-            <div className='flex flex-row flex-wrap gap-5'>
-                <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
-                <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>          
-            </div>
-            </div>
-            <div className='flex flex-row flex-wrap items-center gap-3'>
-                <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
-                {sortOptions.map((item, index) => (
-                    <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
-                    {item}
-                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTab === item ?  ' text-gray-300':'text-gray-500'}`} />
-                    </button>
-                ))}
-            </div>
+    const handleFetchClientMedications = async (clientId) => {
+        try {
+            setIsLoading(true);
+            const response = await axios.get(`https://api.clockincare.com/ClientMedication/Size1/ByPath/${clientId}/list?path=Client.clientId`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            setMedicationsData(response.data);
 
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
-                {sortedPrescriptions.map((item, index) => (
-                <div  onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
-                    <h6 className={`font-[700] ${item.discontinued && 'line-through'} text-sm text-gay-700`}>{item.name}</h6>
-                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
-                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
-                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+    const [refetch, setRefetch] = useState(false);
+    const { clientId } = useParams();
+    useEffect(() => {
+        if (clientId) {
+            handleFetchClientMedications(clientId);
+        }
+
+    }, [clientId,refetch ]);
+
+    const isDiscontinued = (dateDiscontinued) => {
+        if (!dateDiscontinued) return false;
+        const now = new Date();
+        const discontinuedDate = new Date(dateDiscontinued);
+        return discontinuedDate <= now;
+    };
+
+
+    return (
+        isLoading ? (
+            <div className='h-[90vh] w-full flex justify-center items-center'>
+                <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+            </div>) :
+            (sortedPrescriptions.length === 0 && sortedOtherMedications.length === 0) ? (
+                <div className='h-[90vh] w-full flex justify-center items-center'>
+                    <p className='text-gray-500'>No prescribed medications for this client.</p>
                 </div>
-                ))}
-            </div>
-            <h6 className='font-[700] text-gray-700'>Other medications</h6>
-            <p className='text-sm text-gray-700'>
-                Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
-                Click on the information icon <HelpOutlineIcon  fontSize='small' className='text-gray-700'/> to find out more about each medicine
-            </p>
-            <h6 className='font-[700] text-gray-700 '>Show filter option</h6>
-            <div className='flex flex-row flex-wrap items-center gap-3'>
-                <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
-                {sortOptions.map((item, index) => (
-                    <button onClick={() => setActiveMedicationTowTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTwoTab === item ?  'bg-gray-400 text-gray-300': 'text-gray-700'}`}>
-                    {item}
-                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTwoTab === item ?  ' text-gray-300':'text-gray-500'}`} />
-                    </button>
-                ))}
-            </div>
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
-                {sortedOtherMedications.map((item, index) => (
-                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
-                    <h6 className={`font-[700] text-sm text-gay-700 ${item.dateDiscontinued && 'line-through'}`}>{item.name}</h6>
-                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                    {item.dateDiscontinued &&<span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
-                    {item.dateDiscontinued &&<span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>}
-                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
-                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.instructions}</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
-                    <span className='text-gray-500 font-[500] text-[12px]'>{item.source}</span>
-                    <button onClick={() => handleShowViewRefills(item)}className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>   
+            ) :
+            <div className="flex flex-col gap-3 shadow-lg p-5">
+
+                <div className='flex items-center justify-between pb-4'>
+                    <h6 className='font-[700] hidden md:block text-gray-700'>Medication List</h6>
+                    <div className='flex flex-row flex-wrap gap-5'>
+                        <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
+                        <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
+                    </div>
                 </div>
-                ))}
+
+                {sortedPrescriptions.length > 0 && (
+                    <>
+                        <h6 className='font-[700] hidden md:block text-gray-700'>Despensed prescription medications</h6>
+                        <div className='flex flex-row flex-wrap items-center gap-3'>
+                            <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                            {sortOptions.map((item, index) => (
+                                <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ? 'bg-gray-400 text-gray-300' : 'text-gray-700'}`}>
+                                    {item}
+                                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTab === item ? ' text-gray-300' : 'text-gray-500'}`} />
+                                </button>
+                            ))}
+                        </div>
+                        <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
+                            {sortedPrescriptions.map((item, index) => (
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                                    <h6 className={`font-[700] ${isDiscontinued(item.dateDiscontinued) && 'line-through'} text-sm text-gay-700`}>{item.medicationName}</h6>
+                                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
+                                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.frequency}</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.route}</span>
+                                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+                {sortedOtherMedications.length > 0 && (
+                    <>
+                        <h6 className='font-[700] text-gray-700'>Other medications</h6>
+                        <p className='text-sm text-gray-700'>
+                            Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
+                            Click on the information icon <HelpOutlineIcon fontSize='small' className='text-gray-700' /> to find out more about each medicine
+                        </p>
+                        <h6 className='font-[700] text-gray-700 '>Show filter option</h6>
+                        <div className='flex flex-row flex-wrap items-center gap-3'>
+                            <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                            {sortOptions.map((item, index) => (
+                                <button onClick={() => setActiveMedicationTowTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTwoTab === item ? 'bg-gray-400 text-gray-300' : 'text-gray-700'}`}>
+                                    {item}
+                                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTwoTab === item ? ' text-gray-300' : 'text-gray-500'}`} />
+                                </button>
+                            ))}
+                        </div>
+                        <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
+                            {sortedOtherMedications.map((item, index) => (
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item.dateDiscontinued) && 'line-through'}`}>{item.medicationName}</h6>
+                                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                                    {item.dateDiscontinued && <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {item.dateDiscontinued && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
+                                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.frequency}</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
+                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.route}</span>
+                                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+                <div onClick={handleShowAddMedicalDetails} className='absolute cursor-pointer bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full bg-[#f79d00]'>
+                    <AddIcon className='text-white' />
+                </div>
+                <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} />
+                <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} setRefetch={setRefetch} refetch={refetch} />
+                <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails} />
             </div>
-            <div onClick={handleShowAddMedicalDetails} className='absolute cursor-pointer bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full bg-[#f79d00]'>
-                <AddIcon className='text-white'/>
-            </div>
-            <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details}/>
-            <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} />
-            <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails}/>
-        </div>
     )
 }
 
@@ -756,7 +820,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
 };
 
 
-const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) => {
+const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,setRefetch,refetch }) => {
     const [medicationName, setMedicationName] = useState('');
     const [medicationClassification, setMedicationClassification] = useState('');
     const [localDate, setLocalDate] = useState('1999-12-30');
@@ -780,22 +844,92 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
     const [sideEffect, setSideEffect] = useState('');
     const [notes, setNotes] = useState('');
     const [addedBy, setAddedBy] = useState('');
-    
+
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const { clientId } = useParams();
+
+    // State for validation errors
+    const [errors, setErrors] = useState({});
 
     const updateDateFilled = (d, h, m, ap) => {
         if (!d || !h || !m || !ap) return;
         const formatted = `${d} ${h.padStart(2, '0')}:${m.padStart(2, '0')} ${ap}`;
         setDateFilled(formatted);
     };
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const {clientId } = useParams();
+
+    const validateForm = () => {
+        let formErrors = {};
+        let isValid = true;
+
+        if (!medicationName.trim()) {
+            formErrors.medicationName = 'Medication name is required.';
+            isValid = false;
+        }
+
+        if (!medicationClassification) {
+            formErrors.medicationClassification = 'Medication classification is required.';
+            isValid = false;
+        }
+
+        if (!dateFilled) {
+            formErrors.dateFilled = 'Date filled is required.';
+            isValid = false;
+        } else if (!localDate || !localHour || !localMinute) {
+            formErrors.dateFilled = 'Date and time must be complete.';
+            isValid = false;
+        }
+
+        if (!strengthValue.trim()) {
+            formErrors.strengthValue = 'Strength is required.';
+            isValid = false;
+        }
+
+        if (!dosageValue.trim()) {
+            formErrors.dosageValue = 'Dosage is required.';
+            isValid = false;
+        }
+
+        if (!frequency) {
+            formErrors.frequency = 'Frequency is required.';
+            isValid = false;
+        }
+        
+        // Note: The original code has a 'Time' field, but it's not listed as required in your prompt.
+        // I've added a validation for it based on the form structure, you can remove it if not needed.
+        if (!time) {
+            formErrors.time = 'Time is required.';
+            isValid = false;
+        }
+        
+        if (!route) {
+            formErrors.route = 'Route is required.';
+            isValid = false;
+        }
+
+        if (!duration.trim()) {
+            formErrors.duration = 'Duration is required.';
+            isValid = false;
+        }
+
+        if (!dateDiscontinued) {
+            formErrors.dateDiscontinued = 'Date discontinued is required.';
+            isValid = false;
+        }
+
+        setErrors(formErrors);
+        return isValid;
+    };
 
     const handleSave = async () => {
+        if (!validateForm()) {
+            return;
+        }
+
         try {
             const payload = {
-                clientId:clientId,
+                clientId: clientId,
                 clientMedicationId: null,
                 medicationName: medicationName ?? null,
                 medicationClassification: medicationClassification ?? null,
@@ -815,8 +949,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                 notes: notes ?? null,
                 isActive: false,
                 client: null,
-            }
-
+            };
 
             const response = await axios.post(
                 "https://api.clockincare.com/ClientMedication",
@@ -824,28 +957,28 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                 {
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization:`Bearer ${localStorage.getItem("token")}`,
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
                 }
             );
 
-            if(response.data){
+            if (response.data) {
+                setRefetch(!refetch);
                 setShowPopup(true);
                 setPopupTitle('Medication!');
-                setPopupMessage(`${response.data.medicationName} was added succesfully!`)
+                setPopupMessage(`${response.data.medicationName} was added successfully!`);
             }
-
         } catch (error) {
             setShowPopup(true);
             setPopupTitle('Medication!');
-            setPopupMessage(`${response.data.medicationName} was not added!`)
+            setPopupMessage('Failed to add medication.');
             return null;
         }
     };
 
     return (
         <>
-            {showPopup &&<ToastModal 
+            {showPopup && <ToastModal
                 title={popupTitle}
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
@@ -860,24 +993,27 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                     <div className='overflow-x-hidden'>
                         <div className='flex flex-col gap-1 p-4'>
                             <span className='text-[12px] text-gray-700'>Medication name <span className='text-red-700'>*</span></span>
-                            <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none' />
+                            <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.medicationName ? 'border-red-500' : 'border-gray-200'}`} />
+                            {errors.medicationName && <span className='text-red-500 text-[12px]'>{errors.medicationName}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 p-4'>
                             <span className='text-[12px] text-gray-700'>Medication Classification <span className='text-red-700'>*</span></span>
-                            <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none'>
+                            <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.medicationClassification ? 'border-red-500' : 'border-gray-200'}`}>
+                                <option value=''>Select Classification</option>
                                 <option value='OTC'>OTC</option>
                                 <option value='Prescribed'>Prescribed</option>
                             </select>
+                            {errors.medicationClassification && <span className='text-red-500 text-[12px]'>{errors.medicationClassification}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 px-4'>
                             <span className='text-[12px] text-gray-700'>Date Filled <span className='text-red-700'>*</span></span>
                             <div className='flex items-center gap-2'>
-                                <input type="date" value={localDate} onChange={(e) => { setLocalDate(e.target.value); updateDateFilled(e.target.value, localHour, localMinute, localAmpm); }} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
-                                <input type="number" placeholder="HH" min="1" max="12" value={localHour} onChange={(e) => { setLocalHour(e.target.value); updateDateFilled(localDate, e.target.value, localMinute, localAmpm); }} className='w-14 border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                                <input type="date" value={localDate} onChange={(e) => { setLocalDate(e.target.value); updateDateFilled(e.target.value, localHour, localMinute, localAmpm); }} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
+                                <input type="number" placeholder="HH" min="1" max="12" value={localHour} onChange={(e) => { setLocalHour(e.target.value); updateDateFilled(localDate, e.target.value, localMinute, localAmpm); }} className={`w-14 border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
                                 <span className='text-gray-700'>:</span>
-                                <input type="number" placeholder="MM" min="0" max="59" value={localMinute} onChange={(e) => { setLocalMinute(e.target.value); updateDateFilled(localDate, localHour, e.target.value, localAmpm); }} className='w-14 border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                                <input type="number" placeholder="MM" min="0" max="59" value={localMinute} onChange={(e) => { setLocalMinute(e.target.value); updateDateFilled(localDate, localHour, e.target.value, localAmpm); }} className={`w-14 border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
                                 <div className='flex items-center gap-1'>
                                     <label className='flex items-center gap-1 text-sm'>
                                         <input type="radio" value="AM" checked={localAmpm === 'AM'} onChange={() => { setLocalAmpm('AM'); updateDateFilled(localDate, localHour, localMinute, 'AM'); }} /> AM
@@ -887,13 +1023,14 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                                     </label>
                                 </div>
                             </div>
+                            {errors.dateFilled && <span className='text-red-500 text-[12px]'>{errors.dateFilled}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 py-4 px-4'>
-                            <span className='text-[12px] text-gray-700'>Strength</span>
+                            <span className='text-[12px] text-gray-700'>Strength <span className='text-red-700'>*</span></span>
                             <div className='flex flex-row gap-4'>
-                                <input type="text" value={strengthValue} onChange={(e) => setStrengthValue(e.target.value)} className='border text-gray-700 text-[14px] border-gray-200 px-2 py-1 rounded outline-none' />
-                                <select value={strengthUnit} onChange={(e) => setStrengthUnit(e.target.value)} className='border w-[70%] text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'>
+                                <input type="text" value={strengthValue} onChange={(e) => setStrengthValue(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-1 rounded outline-none ${errors.strengthValue ? 'border-red-500' : 'border-gray-200'}`} />
+                                <select value={strengthUnit} onChange={(e) => setStrengthUnit(e.target.value)} className={`border w-[70%] text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.strengthValue ? 'border-red-500' : 'border-gray-200'}`}>
                                     <option value="">Select Unit</option>
                                     <option value="mg">mg</option>
                                     <option value="g">g</option>
@@ -901,13 +1038,14 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                                     <option value="mcg">mcg</option>
                                 </select>
                             </div>
+                            {errors.strengthValue && <span className='text-red-500 text-[12px]'>{errors.strengthValue}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 py-4 px-4'>
-                            <span className='text-[12px] text-gray-700'>Dosage</span>
+                            <span className='text-[12px] text-gray-700'>Dosage <span className='text-red-700'>*</span></span>
                             <div className='flex flex-row gap-4'>
-                                <input type="text" value={dosageValue} onChange={(e) => setDosageValue(e.target.value)} className='border w-[50%] text-gray-700 text-[14px] border-gray-200 px-2 py-1 rounded outline-none' />
-                                <select value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} className='border w-[50%] text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'>
+                                <input type="text" value={dosageValue} onChange={(e) => setDosageValue(e.target.value)} className={`border w-[50%] text-gray-700 text-[14px] px-2 py-1 rounded outline-none ${errors.dosageValue ? 'border-red-500' : 'border-gray-200'}`} />
+                                <select value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} className={`border w-[50%] text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.dosageValue ? 'border-red-500' : 'border-gray-200'}`}>
                                     <option value="">Select Unit</option>
                                     <option value="tablet">Tablet</option>
                                     <option value="capsule">Capsule</option>
@@ -915,44 +1053,49 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails }) 
                                     <option value="injection">Injection</option>
                                 </select>
                             </div>
+                            {errors.dosageValue && <span className='text-red-500 text-[12px]'>{errors.dosageValue}</span>}
                         </div>
 
-                        <div className='grid  grid-cols-2 gap-2'>
+                        <div className='grid grid-cols-2 gap-2'>
                             <div className='flex flex-col gap-1 p-3'>
                                 <span className='text-[12px] text-gray-700'>Frequency<span className='text-red-700'>*</span></span>
-                                <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className='border text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'>
+                                <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.frequency ? 'border-red-500' : 'border-gray-200'}`}>
                                     <option value="" selected></option>
-                                    <option value="tablet">QD(Once daily)</option>
-                                    <option value="capsule">BID(Twice daily)</option>
-                                    <option value="syrup">TID(Thrice daily)</option>
-                                    <option value="injection">QID(Four times daily)</option>
-                                    <option value="injection">PRN(Take when needed)</option>
+                                    <option value="QD">QD(Once daily)</option>
+                                    <option value="BID">BID(Twice daily)</option>
+                                    <option value="TID">TID(Thrice daily)</option>
+                                    <option value="QID">QID(Four times daily)</option>
+                                    <option value="PRN">PRN(Take when needed)</option>
                                 </select>
-
+                                {errors.frequency && <span className='text-red-500 text-[12px]'>{errors.frequency}</span>}
                             </div>
                             <div className='flex flex-col gap-1 p-3'>
                                 <span className='text-[12px] text-gray-700'>Time<span className='text-red-700'>*</span></span>
-                                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.time ? 'border-red-500' : 'border-gray-200'}`} />
+                                {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
                             </div>
                         </div>
 
                         <div className='flex flex-col gap-1 p-3'>
                             <span className='text-[12px] text-gray-700'>Route<span className='text-red-700'>*</span></span>
-                            <select value={route} onChange={(e) => setRoute(e.target.value)} className='border text-gray-700 text-[14px] border-gray-200 px-2 py-2 rounded outline-none'>
+                            <select value={route} onChange={(e) => setRoute(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.route ? 'border-red-500' : 'border-gray-200'}`}>
                                 <option value="">Select</option>
                                 <option value="Oral">Oral</option>
                                 <option value="Injection">Injection</option>
                             </select>
+                            {errors.route && <span className='text-red-500 text-[12px]'>{errors.route}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 p-3'>
                             <span className='text-[12px] text-gray-700'>Duration<span className='text-red-700'>*</span></span>
-                            <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                            <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.duration ? 'border-red-500' : 'border-gray-200'}`} />
+                            {errors.duration && <span className='text-red-500 text-[12px]'>{errors.duration}</span>}
                         </div>
 
                         <div className='flex flex-col gap-1 p-3'>
                             <span className='text-[12px] text-gray-700'>Date Discontinued<span className='text-red-700'>*</span></span>
-                            <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                            <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateDiscontinued ? 'border-red-500' : 'border-gray-200'}`} />
+                            {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
                         </div>
 
                         <span className='text-[12px] p-4 pb-0 italic gray-700'>if short term medication, add date of last scheduled dose</span>

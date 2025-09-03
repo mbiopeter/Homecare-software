@@ -25,6 +25,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import { ItemsContext } from '../../../api/FetchContextApi';
 import axios from 'axios';
 
+import PhoneIcon from '@mui/icons-material/Phone';
+import MessageIcon from '@mui/icons-material/Message';
+
 // all caregivers and the service they provide
 const caregivers = [
   { 
@@ -159,10 +162,15 @@ const Modal = ({ isOpen, onClose, title }) => {
     visitShiftTypeId: '',
   });
 
+  const [showRecommendationModal, setShowRecommendationModal] = useState(false);
+  const [recommendedCaregivers, setRecommendedCaregivers] = useState([]);
+
   const [dayTimes, setDayTimes] = useState({});
   const [tempDay, setTempDay] = useState(null);
   const [calendarOpenFor, setCalendarOpenFor] = useState(null);
   const popupRef = useRef(null);
+
+  const dropdownRef = useRef(null);
 
   const dayMap = {
     Sun: 0,
@@ -365,89 +373,127 @@ const Modal = ({ isOpen, onClose, title }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-const handleSubmit = async () => {
-    if (!validateForm()) {
-        toast.error('Please fill in all required fields.', { position: 'top-left' });
-        return;
+  const handleSubmit = async () => {
+      if (!validateForm()) {
+          toast.error('Please fill in all required fields.', { position: 'top-left' });
+          return;
+      }
+
+      setLoading(true);
+
+      try {
+          const requestBodies = formState.selectedDayDates.map(({ day, date }) => {
+              const startDate = new Date(date);
+              const startTime = dayTimes[day]?.startTime || '';
+              const endTime = dayTimes[day]?.endTime || '';
+
+              let endDate = new Date(date);
+
+              if (formState.shift === 'NOC') {
+                  endDate.setDate(endDate.getDate() + 1);
+              }
+
+              return {
+                  reasonForModification: formState.reason || null,
+                  service: formState.service || null,
+                  visitDate: format(startDate, 'yyyy-MM-dd'), // New field for the unique visit date
+                  startingTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
+                  endingTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
+                  clockInTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
+                  clockOutTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
+                  visitStatus: formState.caregiver === '' ? 'Unassigned' : 'Scheduled',
+                  visitType: {
+                      visitTypeId: formState.visitType || null,
+                  },
+                  visitNotes: null,
+                  wasLate: false,
+                  isNoShow: false,
+                  mileage: formState.mileage || null,
+                  extraExpensesUSD: null,
+                  isBilled: false,
+                  isPaid: false,
+                  ratePerHour: null,
+                  travelTimeInMinutes: null,
+                  carePlan: null,
+                  caregiver: formState.caregiver ? { caregiverId: formState.caregiver } : null,
+                  client: { clientId: entityIdFromUrl || null },
+                  aDLs: [],
+                  vitals: [],
+                  visitScheduleHistorys: [],
+                  visitAlerts: [],
+                  clockInQuestions: [],
+                  clockOutQuestions: [],
+                  visitShiftType: {
+                      visitShiftTypeId: formState.visitShiftTypeId || null,
+                  },
+                  doNotBill: formState.doNotBill,
+                  doNotPay: formState.doNotPay,
+              };
+          });
+
+          console.log('requestBodies', JSON.stringify(requestBodies, null, 4));
+          const response = await axios.post(
+              `https://api.clockincare.com/Custom/Visit/addAll`,
+              requestBodies,
+              {
+                  headers: {
+                      Authorization: `Bearer ${localStorage.getItem('token')}`,
+                  },
+              },
+          );
+
+          if (response) {
+              toast.success('Visit Schedules successfully opened!', {
+                  position: 'top-left',
+              });
+          }
+      } catch (error) {
+          console.error('Error:', error.response?.data?.message || error.message);
+          toast.error('Unable to open one or more visits', {
+              position: 'top-left',
+          });
+      } finally {
+          setLoading(false);
+      }
+  };
+
+  const handleRecommend = () => {
+    // 1. Filter and sort caregivers
+    const recommended = allCaregivers
+      .filter((caregiver) => {
+        // Add your filtering logic here based on your business rules
+        // e.g., availability, services, etc.
+        return true; // For now, we'll just return all caregivers
+      })
+      .map((caregiver) => ({
+        ...caregiver,
+        // Assume these properties exist or are calculated
+        mileageCovered: Math.floor(Math.random() * 50), // Placeholder for mileage
+        hoursAttended: Math.floor(Math.random() * 100), // Placeholder for hours
+        contact: {
+          phone: '123-456-7890', // Placeholder
+          email: 'caregiver@example.com', // Placeholder
+        },
+      }))
+      .sort((a, b) => b.hoursAttended - a.hoursAttended); // Sort from max to min hours
+
+    setRecommendedCaregivers(recommended);
+    setShowRecommendationModal(true);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowRecommendationModal(false);
+      }
+    };
+    if (showRecommendationModal) {
+      document.addEventListener('mousedown', handleClickOutside);
     }
-
-    setLoading(true);
-
-    try {
-        const requestBodies = formState.selectedDayDates.map(({ day, date }) => {
-            const startDate = new Date(date);
-            const startTime = dayTimes[day]?.startTime || '';
-            const endTime = dayTimes[day]?.endTime || '';
-
-            let endDate = new Date(date);
-
-            if (formState.shift === 'NOC') {
-                endDate.setDate(endDate.getDate() + 1);
-            }
-
-            return {
-                reasonForModification: formState.reason || null,
-                service: formState.service || null,
-                visitDate: format(startDate, 'yyyy-MM-dd'), // New field for the unique visit date
-                startingTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
-                endingTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
-                clockInTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
-                clockOutTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
-                visitStatus: formState.caregiver === '' ? 'Unassigned' : 'Scheduled',
-                visitType: {
-                    visitTypeId: formState.visitType || null,
-                },
-                visitNotes: null,
-                wasLate: false,
-                isNoShow: false,
-                mileage: formState.mileage || null,
-                extraExpensesUSD: null,
-                isBilled: false,
-                isPaid: false,
-                ratePerHour: null,
-                travelTimeInMinutes: null,
-                carePlan: null,
-                caregiver: formState.caregiver ? { caregiverId: formState.caregiver } : null,
-                client: { clientId: entityIdFromUrl || null },
-                aDLs: [],
-                vitals: [],
-                visitScheduleHistorys: [],
-                visitAlerts: [],
-                clockInQuestions: [],
-                clockOutQuestions: [],
-                visitShiftType: {
-                    visitShiftTypeId: formState.visitShiftTypeId || null,
-                },
-                doNotBill: formState.doNotBill,
-                doNotPay: formState.doNotPay,
-            };
-        });
-
-        console.log('requestBodies', JSON.stringify(requestBodies, null, 4));
-        const response = await axios.post(
-            `https://api.clockincare.com/Custom/Visit/addAll`,
-            requestBodies,
-            {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
-            },
-        );
-
-        if (response) {
-            toast.success('Visit Schedules successfully opened!', {
-                position: 'top-left',
-            });
-        }
-    } catch (error) {
-        console.error('Error:', error.response?.data?.message || error.message);
-        toast.error('Unable to open one or more visits', {
-            position: 'top-left',
-        });
-    } finally {
-        setLoading(false);
-    }
-};
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showRecommendationModal]); 
 
   return (
     <div
@@ -709,13 +755,12 @@ const handleSubmit = async () => {
               {/* Caregiver */}
               <div className="flex flex-col gap-1">
                 <label className="text-sm text-gray-700 font-semibold">Caregiver</label>
-                <div className="flex items-center gap-2">
+                <div className="relative flex items-center gap-2">
                   <select
                     name="caregiver"
                     value={formState.caregiver}
                     onChange={handleChange}
-                    className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.caregiver ? 'border-red-500' : 'border-gray-300'}`}
-                  >
+                    className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.caregiver ? 'border-red-500' : 'border-gray-300'}`}>
                     <option>Select caregiver</option>
                     {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
                       allCaregivers.map((item, index) => (
@@ -724,9 +769,53 @@ const handleSubmit = async () => {
                         </option>
                       ))}
                   </select>
-                  <button className="bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
+                  <button
+                    onClick={handleRecommend}
+                    className="bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
                     RECOMMEND
                   </button>
+                  {showRecommendationModal && (
+                    <div ref={dropdownRef} className="absolute top-full left-0 z-[100] max-h-60 overflow-y-auto w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden">
+                      <div className="p-2 flex flex-col gap-2 max-h-64 overflow-y-auto">
+                        {recommendedCaregivers.length > 0 ? (
+                          recommendedCaregivers.map((caregiver) => (
+                            <div
+                              key={caregiver.caregiverId}
+                              onClick={() => {
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  caregiver: caregiver.caregiverId,
+                                }));
+                                setShowRecommendationModal(false);
+                              }}
+                              className="flex items-center justify-between p-2 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100 transition-colors">
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-sm">{caregiver.name}</span>
+                                <span className="text-xs text-gray-500">
+                                  Mileage: {caregiver.mileageCovered} miles
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  Hours Attended: {caregiver.hoursAttended} hrs
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <a href={`tel:${caregiver.contact.phone}`}>
+                                  <PhoneIcon style={{ fontSize: '1.25rem' }} className="text-green-500 hover:text-green-600" />
+                                </a>
+                                <a href={`mailto:${caregiver.contact.email}`}>
+                                  <MessageIcon style={{ fontSize: '1.25rem' }} className="text-blue-500 hover:text-blue-600" />
+                                </a>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-gray-500 text-center text-sm p-4">
+                            No caregivers available based on the criteria.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
               </div>

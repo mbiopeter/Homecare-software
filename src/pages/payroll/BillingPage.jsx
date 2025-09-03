@@ -268,6 +268,8 @@ const Invoices = () => {
         status: 'unpaid'
     });
 
+    const [errors, setErrors] = useState({});
+
     const getStatusColor = (status) => {
         switch (status.toLowerCase()) {
             case 'paid':
@@ -286,9 +288,30 @@ const Invoices = () => {
             ...prev,
             [key]: value
         }));
+        // Clear the specific error when the user starts typing
+        if (errors[key]) {
+            setErrors(prev => ({ ...prev, [key]: null }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+        invoiceInputs.forEach(input => {
+            if (input.required && !invoice[input.name].toString().trim()) {
+                newErrors[input.name] = `${input.label} is required.`;
+                isValid = false;
+            }
+        });
+        setErrors(newErrors);
+        return isValid;
     };
 
     const handleGenerateInvoice = () => {
+        if (!validateForm()) {
+            return;
+        }
+        
         const newInvoice = {
             ...invoice,
             id: `INV-${Date.now()}`,
@@ -396,7 +419,8 @@ const Invoices = () => {
                                         <select
                                             value={invoice[input.name]}
                                             onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
-                                            className='border border-gray-300 rounded px-2 py-2 text-sm'>
+                                            className={`border rounded px-2 py-2 text-sm ${errors[input.name] ? 'border-red-500' : 'border-gray-300'}`}
+                                        >
                                             <option value="unpaid">Unpaid</option>
                                             <option value="pending">Pending</option>
                                             <option value="paid">Paid</option>
@@ -406,9 +430,10 @@ const Invoices = () => {
                                             type={input.name.includes('Date') ? 'date' : input.name === 'amount' ? 'number' : 'text'}
                                             value={invoice[input.name]}
                                             onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
-                                            className='border border-gray-300 rounded px-2 py-2 text-sm'
+                                            className={`border rounded px-2 py-2 text-sm ${errors[input.name] ? 'border-red-500' : 'border-gray-300'}`}
                                         />
                                     )}
+                                    {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
                                 </div>
                             ))}
                             <button onClick={handleGenerateInvoice} className='mt-4 bg-blue-700 hover:bg-blue-800 text-white py-2 rounded text-sm font-semibold'>
@@ -481,8 +506,8 @@ const Logs = () => {
     );
 };
 
-const Payer = ({showPayerModal, setShowPayerModal}) => {
-    const payers = [
+const Payer = ({ showPayerModal, setShowPayerModal }) => {
+    const [payers, setPayers] = useState([
         {
             planId: 'PLN-22345-A',
             coverage: '80% after deductible',
@@ -501,103 +526,150 @@ const Payer = ({showPayerModal, setShowPayerModal}) => {
             authId: 'AUTH-65732',
             billingRules: 'No billing on weekends',
         },
-    ];
+    ]);
+
     const [payerDetails, setPayerDetails] = useState({
-        planId:'',
-        coverage:'',
-        auth:'',
-        billingRule:''
-    })
+        planId: '',
+        coverage: '',
+        authId: '',
+        billingRules: ''
+    });
+
+    const [errors, setErrors] = useState({});
+
     const payerInputs = [
         {
-            name:'planId',
-            label:'Plan Id',
-            required:true
+            name: 'planId',
+            label: 'Plan ID',
+            required: true
         },
         {
-            name:'coverage',
-            label:'Covergare',
-            required:true
+            name: 'coverage',
+            label: 'Coverage',
+            required: true
         },
         {
-            name:'auth',
-            label:'Auth Id',
-            required:true
+            name: 'authId',
+            label: 'Auth ID',
+            required: true
         },
         {
-            name:'billingRule',
-            label:'Billing Rule',
-            required:true
+            name: 'billingRules',
+            label: 'Billing Rules',
+            required: true
         },
-    ]
+    ];
+
     const handlePayerOnChange = (key, value) => {
         setPayerDetails(prev => ({
             ...prev,
-            [key]:value
-        }))
-    }
+            [key]: value
+        }));
+        // Clear the specific error when the user starts typing
+        if (errors[key]) {
+            setErrors(prev => ({ ...prev, [key]: null }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        let isValid = true;
+        payerInputs.forEach(input => {
+            if (input.required && !payerDetails[input.name].toString().trim()) {
+                newErrors[input.name] = `${input.label} is required.`;
+                isValid = false;
+            }
+        });
+        setErrors(newErrors);
+        return isValid;
+    };
+
     const handleSavePayer = () => {
+        if (!validateForm()) {
+            return;
+        }
+
+        const newPayer = {
+            ...payerDetails,
+            authId: payerDetails.authId.trim(),
+            billingRules: payerDetails.billingRules.trim(),
+        };
+
+        setPayers(prev => [...prev, newPayer]);
         setShowPayerModal(false);
-    }
+        setPayerDetails({
+            planId: '',
+            coverage: '',
+            authId: '',
+            billingRules: ''
+        });
+    };
 
     return (
-        <section className=" bg-white rounded-xl p-4 shadow-sm">
+        <section className="bg-white rounded-xl p-4 shadow-sm">
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-lg font-semibold text-gray-800">🏛️ Payer Information</h2>
+                <button
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md"
+                    onClick={() => setShowPayerModal(true)}
+                >
+                    + Add New Payer
+                </button>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {payers.map((payer, index) => (
-                <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">
-                    <div className="grid grid-cols-1 gap-2 text-sm text-gray-700">
-                        <div className="flex items-center gap-3">
-                            <AssignmentIndIcon className="text-blue-600" />
-                            <span className="font-medium">Plan ID:</span>
-                            <span>{payer.planId}</span>
+                {payers.map((payer, index) => (
+                    <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">
+                        <div className="grid grid-cols-1 gap-2 text-sm text-gray-700">
+                            <div className="flex items-center gap-3">
+                                <AssignmentIndIcon className="text-blue-600" />
+                                <span className="font-medium">Plan ID:</span>
+                                <span>{payer.planId}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <VerifiedUserIcon className="text-green-600" />
+                                <span className="font-medium">Coverage:</span>
+                                <span>{payer.coverage}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <FingerprintIcon className="text-purple-600" />
+                                <span className="font-medium">Auth ID:</span>
+                                <span>{payer.authId}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <GavelIcon className="text-amber-600" />
+                                <span className="font-medium">Billing Rules:</span>
+                                <span>{payer.billingRules}</span>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <VerifiedUserIcon className="text-green-600" />
-                            <span className="font-medium">Coverage:</span>
-                            <span>{payer.coverage}</span>
+                    </div>
+                ))}
+            </div>
+
+            {/** Payer Modal */}
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showPayerModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showPayerModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowPayerModal(false)} />
+                            <h6 className='text-white text-nowrap'>Create a new payer</h6>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <FingerprintIcon className="text-purple-600" />
-                            <span className="font-medium">Auth ID:</span>
-                            <span>{payer.authId}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <GavelIcon className="text-amber-600" />
-                            <span className="font-medium">Billing Rules:</span>
-                            <span>{payer.billingRules}</span>
+                        <div className='flex flex-col gap-2 p-4'>
+                            {payerInputs.map((input, index) => (
+                                <div key={index} className='flex flex-col gap-1'>
+                                    <span className='text-[14px] text-gray-700'>{input.label} {input.required && <span className='text-red-700'>*</span>}</span>
+                                    <input
+                                        type="text"
+                                        value={payerDetails[input.name]}
+                                        onChange={(e) => handlePayerOnChange(input.name, e.target.value)}
+                                        className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                    />
+                                    {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
+                                </div>
+                            ))}
+                            <button onClick={handleSavePayer} className='p-2 mt-4 rounded-sm bg-blue-900 cursor-pointer font-[700] text-[14px] text-white'>Create payer</button>
                         </div>
                     </div>
                 </div>
-            ))}
-            </div>
-
-            {/**Payer Modal */}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showPayerModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                    <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showPayerModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden `}>
-                        <div className='flex flex-col'>
-                            <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                                <ClearIcon className='text-white cursor-pointer' onClick={() => setShowPayerModal(false)} />
-                                <h6 className='text-white text-nowrap'>Create a new payer</h6>
-                            </div>
-                            <div className='flex flex-col gap-2 p-4'>
-                                {payerInputs.map((input, index) => (
-                                    <div key={index} className='flex flex-col gap-1'>
-                                        <span className='text-[14px] text-gray-700'>{input.label} {input.required &&<span className='text-red-700'>*</span>}</span>
-                                        {input.name !== 'status' ? (
-                                            <input type="text" value={payerDetails[input.name]} onChange={(e) => handlePayerOnChange(input.name,e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none' />
-                                        ): (
-                                            <select value={payerDetails[input.name]} onChange={(e) => handlePayerOnChange(input.name,e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2  rounded outline-none'>
-                                                <option value="unpaid">Upaid</option>
-                                                <option value="pending">Pending</option>
-                                                <option value="paid">Paid</option>
-                                            </select>
-                                        )}
-                                    </div>
-                                ))}
-                                <button onClick={handleSavePayer} className='p-2 mt-4 rounded-sm bg-blue-900 cursor-pointer font-[700] text-[14px] text-white'>Create payer</button>
-                            </div>
-                        </div>
-                    </div>
             </div>
         </section>
     );
