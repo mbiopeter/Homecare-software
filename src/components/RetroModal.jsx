@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function RetroModal({ open, onClose, title = "Window", children }) {
+export const  RetroModal = ({ open, onClose, title = "Window", children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });

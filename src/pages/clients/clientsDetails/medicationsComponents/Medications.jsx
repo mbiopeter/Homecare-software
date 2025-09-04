@@ -10,6 +10,7 @@ import axios from 'axios';
 import { ToastModal } from '../../../../components/ToastModal';
 import { useParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
+import { RetroModal } from '../../../../components/RetroModal';
 
 const prescriptions = [
 {
@@ -1085,7 +1086,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showAddMedicalDetails} onClose={() => setShowMedicalDetails(false)} title="Task Details">
+            <RetroModal open={showAddMedicalDetails} onClose={() => setShowAddMedicalDetails(false)} title="Task Details">
                 <div className='overflow-x-hidden'>
                     <div className='flex flex-col gap-1 p-4'>
                         <span className='text-[12px] text-gray-700'>Medication name <span className='text-red-700'>*</span></span>

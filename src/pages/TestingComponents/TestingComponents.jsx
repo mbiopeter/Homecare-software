@@ -1,4 +1,4 @@
-import RetroModal from "../../components/RetroModal";
+//import RetroModal from "../../components/RetroModal";
 import { useState } from "react";
 
 export default function TestingComponents() {
@@ -13,7 +13,7 @@ export default function TestingComponents() {
         Open Modal
       </button>
 
-      <RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
+{/*       <RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
         <div>
             <p>This is a test of the RetroModal component.</p>
             <p>You can drag the modal by its title bar and close it using the 'X' button or the Cancel/OK buttons.</p>
@@ -21,7 +21,7 @@ export default function TestingComponents() {
             <textarea placeholder="More details..." className="w-full mt-2 p-1 border border-gray-300" rows="4"></textarea>
             <p className="mt-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
         </div>
-      </RetroModal>
+      </RetroModal> */}
     </div>
   );
 }
