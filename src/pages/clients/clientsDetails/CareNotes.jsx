@@ -417,7 +417,7 @@ const CareNotes = () => {
               <span className='text-[16px] text-gray-700 font-[700]'>Caregiver: Sarah Johnson</span>
               {activePocData ? (
                 <span className='text-[14px] text-gray-700 font-normal'>
-                  Visit Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
+                  Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',
