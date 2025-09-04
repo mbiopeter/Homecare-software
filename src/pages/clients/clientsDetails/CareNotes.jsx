@@ -361,7 +361,7 @@ const CareNotes = () => {
           <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
         ) : activeTab === 'ADLs' ? (
           <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
-        ) : activeTab === 'Medications' ? (
+        ) : activeTab === 'EMAR' ? (
           <PocMedications selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
@@ -384,7 +384,7 @@ const CareNotes = () => {
         <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
       ) : activeTab === 'ADLs' ? (
         <PocADLs adls={activePocData.adls} />
-      ) : activeTab === 'Medications' ? (
+      ) : activeTab === 'EMAR' ? (
         <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication}/>
       ) : activeTab === 'Observations' ? (
         <PocObservations observation={activePocData.observation} />
