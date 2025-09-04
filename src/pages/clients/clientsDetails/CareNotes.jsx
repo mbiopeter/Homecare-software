@@ -5,7 +5,7 @@ import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
 
 
-const navLinks = ['Vitals','ADLs','Medications','Observations','Handoff Notes','Incidents'];
+const navLinks = ['Vitals','ADLs','EMAR','Observations','Handoff Notes','Incidents'];
 
 const initialPocData = [
   {
