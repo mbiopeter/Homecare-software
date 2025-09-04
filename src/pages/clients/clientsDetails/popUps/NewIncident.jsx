@@ -3,6 +3,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import { useParams } from 'react-router-dom';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
+import { RetroModal } from '../../../../components/RetroModal';
 
 const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
     const [formData, setFormData] = useState({
@@ -71,16 +72,16 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
                 clientId: clientId ?? null,
                 visitIncidentId: null,
                 type: formData.incidentType ?? null,
-                description: null, // As per original code, this field is not from the form
+                description: null, 
                 actionsTaken: formData.actionsTaken ?? null,
                 caregiverReport: formData.caregiverReport ?? null,
                 followUpRequired: formData.followUpRequired ?? null,
                 witnessReport: formData.witnessReports ?? null,
-                notes: null, // As per original code, this field is not from the form
+                notes: null, 
                 dateAndTimeOccurred: formatDateTime(formData.date, formData.time),
-                staffNotified: null, // As per original code, this field is not from the form
-                location: null, // As per original code, this field is not from the form
-                visit: null, // As per original code, this field is not from the form
+                staffNotified: null, 
+                location: null, 
+                visit: null, 
             };
 
             const response = await axios.post(
@@ -128,14 +129,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
                     onClose={() => setShowPopup(false)}
                 />
             )}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAddIncident ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showAddIncident ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
-
-                    {/* Header */}
-                    <div className='w-full flex gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowAddIncident(false)} />
-                        <h6 className='text-white text-nowrap'>Add Incident</h6>
-                    </div>
+            <RetroModal open={showAddIncident} onClose={() => setShowAddIncident(false)} onSave={handleSave} title="Incidents">
 
                     {/* Body */}
                     <form onSubmit={handleSave} className='overflow-x-hidden flex-grow'>
@@ -149,7 +143,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
                                         name={input.name}
                                         value={formData[input.name]}
                                         onChange={handleInputChange}
-                                        className={`border h-20 resize-none py-2 text-[14px] text-gray-700 px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                        className={`retro-input ${errors[input.name] && 'border-red-500'}`}
                                     />
                                 ) : (
                                     <input
@@ -157,7 +151,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
                                         name={input.name}
                                         value={formData[input.name]}
                                         onChange={handleInputChange}
-                                        className={`border py-2 text-[14px] text-gray-700 px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                        className={`retro-input ${errors[input.name] && 'border-red-500'}`}
                                     />
                                 )}
                                 {errors[input.name] && <span className='text-red-500 text-xs mt-1'>{errors[input.name]}</span>}
@@ -165,22 +159,7 @@ const AddIncident = ({ showAddIncident, setShowAddIncident }) => {
                         ))}
                     </form>
 
-                    {/* Footer */}
-                    <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
-                        <button
-                            onClick={() => setShowAddIncident(false)}
-                            className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            onClick={handleSave}
-                            className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-dotted border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </div>
+            </RetroModal>
         </>
     );
 };

@@ -1,5 +1,6 @@
 import React from "react";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem, FormControlLabel, Checkbox } from "@mui/material";
+import { RetroModal } from "../../../../components/RetroModal";
 
 //DepositPopup component
 const DepositPopup = ({ isOpen, onClose, onDeposit, cards }) => {
@@ -14,13 +15,14 @@ const DepositPopup = ({ isOpen, onClose, onDeposit, cards }) => {
     };
 
     return (
-        <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="sm">
+        <RetroModal open={isOpen} onClose={onClose} onSave={handleDeposit} title="Add A Card">
             <DialogTitle>Deposit Funds</DialogTitle>
             <DialogContent>
                 <TextField
                 label="Amount"
                 type="number"
                 fullWidth
+                className="retro-input"
                 margin="normal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -29,6 +31,7 @@ const DepositPopup = ({ isOpen, onClose, onDeposit, cards }) => {
                 select
                 label="Select Card"
                 fullWidth
+                className="retro-input"
                 margin="normal"
                 value={selectedCard}
                 onChange={(e) => setSelectedCard(e.target.value)}
@@ -40,13 +43,7 @@ const DepositPopup = ({ isOpen, onClose, onDeposit, cards }) => {
                 ))}
                 </TextField>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose} color="secondary">Cancel</Button>
-                <Button onClick={handleDeposit} color="primary" disabled={!amount || !selectedCard}>
-                Deposit
-                </Button>
-            </DialogActions>
-        </Dialog>
+        </RetroModal>
     );
 };
 
@@ -63,13 +60,14 @@ const WithdrawPopup = ({ isOpen, onClose, onWithdraw, cards }) => {
     };
 
     return (
-        <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="sm">
+        <RetroModal open={isOpen} onClose={onClose} onSave={handleWithdraw} title="Withdraw Funds">
             <DialogTitle>Withdraw Funds</DialogTitle>
             <DialogContent>
                 <TextField
                 label="Amount"
                 type="number"
                 fullWidth
+                className="retro-input"
                 margin="normal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -78,6 +76,7 @@ const WithdrawPopup = ({ isOpen, onClose, onWithdraw, cards }) => {
                 select
                 label="Select Card"
                 fullWidth
+                className="retro-input"
                 margin="normal"
                 value={selectedCard}
                 onChange={(e) => setSelectedCard(e.target.value)}
@@ -89,13 +88,7 @@ const WithdrawPopup = ({ isOpen, onClose, onWithdraw, cards }) => {
                 ))}
                 </TextField>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose} color="secondary">Cancel</Button>
-                <Button onClick={handleWithdraw} color="primary" disabled={!amount || !selectedCard}>
-                Withdraw
-                </Button>
-            </DialogActions>
-        </Dialog>
+        </RetroModal>
     );
 };
 
@@ -114,14 +107,14 @@ const CreatePaymentMethodPopup = ({ isOpen, onClose, onCreateCard }) => {
     };
 
     return (
-        <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle>Create Payment Method</DialogTitle>
+        <RetroModal open={isOpen} onClose={onClose} onSave={handleCreateCard} title="Add A Card">
             <DialogContent>
                 <TextField
                 label="Card Name"
                 fullWidth
                 margin="normal"
                 value={cardName}
+                className="retro-input"
                 onChange={(e) => setCardName(e.target.value)}
                 />
                 <TextField
@@ -129,6 +122,7 @@ const CreatePaymentMethodPopup = ({ isOpen, onClose, onCreateCard }) => {
                 type="text"
                 fullWidth
                 margin="normal"
+                className="retro-input"
                 value={cardNumber}
                 onChange={(e) => setCardNumber(e.target.value)}
                 />
@@ -137,6 +131,7 @@ const CreatePaymentMethodPopup = ({ isOpen, onClose, onCreateCard }) => {
                 type="text"
                 fullWidth
                 margin="normal"
+                className="retro-input"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
                 />
@@ -145,17 +140,12 @@ const CreatePaymentMethodPopup = ({ isOpen, onClose, onCreateCard }) => {
                 type="password"
                 fullWidth
                 margin="normal"
+                className="retro-input"
                 value={cvv}
                 onChange={(e) => setCvv(e.target.value)}
                 />
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose} color="secondary">Cancel</Button>
-                <Button onClick={handleCreateCard} color="primary" disabled={!cardName || !cardNumber || !expiryDate || !cvv}>
-                Create Card
-                </Button>
-            </DialogActions>
-        </Dialog>
+        </RetroModal>
     );
 };
 
@@ -174,7 +164,7 @@ const AutoPaymentPopup = ({ isOpen, onClose, onToggleAutoPayment, cards }) => {
     };
 
     return (
-        <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="sm">
+        <RetroModal open={isOpen} onClose={onClose} onSave={handleSave} title="Add A Card">
             <DialogTitle>Auto Payment Settings</DialogTitle>
             <DialogContent>
                 <TextField
@@ -182,6 +172,7 @@ const AutoPaymentPopup = ({ isOpen, onClose, onToggleAutoPayment, cards }) => {
                 label="Select Card"
                 fullWidth
                 margin="normal"
+                className="retro-input"
                 value={selectedCard}
                 onChange={(e) => setSelectedCard(e.target.value)}
                 >
@@ -208,7 +199,7 @@ const AutoPaymentPopup = ({ isOpen, onClose, onToggleAutoPayment, cards }) => {
                 Save Settings
                 </Button>
             </DialogActions>
-        </Dialog>
+        </RetroModal>
     );
 };
 
