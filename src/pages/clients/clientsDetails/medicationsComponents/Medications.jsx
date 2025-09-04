@@ -8,6 +8,7 @@ import AddIcon from '@mui/icons-material/Add';
 import dayjs from 'dayjs';
 import axios from 'axios';
 import { ToastModal } from '../../../../components/ToastModal';
+import { RetroModal } from '../../../../components/RetroModal';
 import { useParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
 
@@ -820,71 +821,60 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowMedicalDetails(false)} />
-                            <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
+            <RetroModal open={showMedicalDetails} onClose={() => setShowMedicalDetails(false)} title="Medication">
+                <div className='flex flex-col gap-2 overflow-y-auto p-3'>
+                    {isDiscontinued(details) === false && 
+                        <div className='w-40'>
+                            <button className='retro-btn' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
                         </div>
-                        <div className='flex flex-col gap-2 overflow-y-auto p-3'>
-                            {isDiscontinued(details) === false && 
-                                <div className='w-40'>
-                                    <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
-                                </div>
-                            }
-                            {discontinueAlert &&  
-                            <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                                <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
-                                <p class="text-gray-700 text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
-                                <div class="flex justify-end space-x-3">
-                                    <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-gray-700 hover:bg-gray-200 transition">Cancel</button >
-                                    <button onClick={() => {
-                                        handleDiscontinueMedications();
-                                        setDiscontinueAlert(false);
-                                    }} class="px-2  rounded-sm bg-red-600 text-[12px] cursor-pointer text-white hover:bg-red-700 transition">Confirm</button>
-                                </div>
-                            </div>}
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.medicationName}</span>
-                            </div>                        
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Date Filled</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.dateFilled}</span>
-                            </div>                        
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Generic Name</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.genericName}</span>
-                            </div>                        
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Instructions</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.instructions}</span>
-                            </div>                        
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Source</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.source}</span>
-                            </div>  
-                            <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Artical Name</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.artical} - {details.route}</span>
-                            </div>  
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-400 font-normal text-[12px]'>Source</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.secondSource}</span>
-                            </div>  
-                            <div className=' flex flex-col'>
-                                <span className='text-gray-500 font-bold text-[12px] underline'>{details.artical} - {details.route}</span>
-                                <span className='text-gray-500 font-[500] text-[12px]'>{details.articaldesc}</span>
-                            </div>  
+                    }
+                    {discontinueAlert &&  
+                    <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
+                        <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
+                        <p class="text-black text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
+                        <div class="flex justify-end space-x-3">
+                            <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-black hover:bg-gray-200 transition">Cancel</button >
+                            <button onClick={() => {
+                                handleDiscontinueMedications();
+                                setDiscontinueAlert(false);
+                            }} class="px-2  rounded-sm bg-red-600 text-[12px] cursor-pointer text-white hover:bg-red-700 transition">Confirm</button>
                         </div>
-                    </div>
-                    <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
-
-                    </div>
+                    </div>}
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Medication Name</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.medicationName}</span>
+                    </div>                        
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Date Filled</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.dateFilled}</span>
+                    </div>                        
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Generic Name</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.genericName}</span>
+                    </div>                        
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Instructions</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.instructions}</span>
+                    </div>                        
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Source</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.source}</span>
+                    </div>  
+                    <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Artical Name</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.artical} - {details.route}</span>
+                    </div>  
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-normal text-[12px]'>Source</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.secondSource}</span>
+                    </div>  
+                    <div className=' flex flex-col'>
+                        <span className='text-black font-bold text-[12px] underline'>{details.artical} - {details.route}</span>
+                        <span className='text-black font-[500] text-[12px]'>{details.articaldesc}</span>
+                    </div>  
                 </div>
-            </div>
+            </RetroModal>
         </>
     );
 };
@@ -1085,17 +1075,17 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showAddMedicalDetails} onClose={() => setShowMedicalDetails(false)} title="Task Details">
+            <RetroModal open={showAddMedicalDetails} onClose={() => setShowAddMedicalDetails(false)} onSave={handleSave} title="Medication">
                 <div className='overflow-x-hidden'>
                     <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Medication name <span className='text-red-700'>*</span></span>
-                        <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.medicationName ? 'border-red-500' : 'border-gray-200'}`} />
+                        <span className='text-[12px] text-black font-[700]'>Medication name <span className='text-red-700'>*</span></span>
+                        <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className={ `retro-input ${errors.medicationName && 'border-red-500'} `} />
                         {errors.medicationName && <span className='text-red-500 text-[12px]'>{errors.medicationName}</span>}
                     </div>
 
                     <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-gray-700'>Medication Classification <span className='text-red-700'>*</span></span>
-                        <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.medicationClassification ? 'border-red-500' : 'border-gray-200'}`}>
+                        <span className='text-[12px] text-black font-[600]'>Medication Classification <span className='text-red-700'>*</span></span>
+                        <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className={`retro-input ${errors.medicationClassification && 'border-red-500'}`}>
                             <option value=''>Select Classification</option>
                             <option value='OTC'>OTC</option>
                             <option value='Prescribed'>Prescribed</option>
@@ -1104,12 +1094,12 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     </div>
 
                     <div className='flex flex-col gap-1 px-4'>
-                        <span className='text-[12px] text-gray-700'>Date Filled <span className='text-red-700'>*</span></span>
+                        <span className='text-[12px] text-black font-[600]'>Date Filled <span className='text-red-700'>*</span></span>
                         <div className='flex items-center gap-2'>
-                            <input type="date" value={localDate} onChange={(e) => { setLocalDate(e.target.value); updateDateFilled(e.target.value, localHour, localMinute, localAmpm); }} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
-                            <input type="number" placeholder="HH" min="1" max="12" value={localHour} onChange={(e) => { setLocalHour(e.target.value); updateDateFilled(localDate, e.target.value, localMinute, localAmpm); }} className={`w-14 border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
-                            <span className='text-gray-700'>:</span>
-                            <input type="number" placeholder="MM" min="0" max="59" value={localMinute} onChange={(e) => { setLocalMinute(e.target.value); updateDateFilled(localDate, localHour, e.target.value, localAmpm); }} className={`w-14 border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateFilled ? 'border-red-500' : 'border-gray-200'}`} />
+                            <input type="date" value={localDate} onChange={(e) => { setLocalDate(e.target.value); updateDateFilled(e.target.value, localHour, localMinute, localAmpm); }} className={`retro-input ${errors.dateFilled && 'border-red-500'}`} />
+                            <input type="number" placeholder="HH" min="1" max="12" value={localHour} onChange={(e) => { setLocalHour(e.target.value); updateDateFilled(localDate, e.target.value, localMinute, localAmpm); }} className={`retro-input ${errors.dateFilled &&'border-red-500'}`} />
+                            <span className='text-black font-[600]'>:</span>
+                            <input type="number" placeholder="MM" min="0" max="59" value={localMinute} onChange={(e) => { setLocalMinute(e.target.value); updateDateFilled(localDate, localHour, e.target.value, localAmpm); }} className={`retro-input ${errors.dateFilled && 'border-red-500'}`} />
                             <div className='flex items-center gap-1'>
                                 <label className='flex items-center gap-1 text-sm'>
                                     <input type="radio" value="AM" checked={localAmpm === 'AM'} onChange={() => { setLocalAmpm('AM'); updateDateFilled(localDate, localHour, localMinute, 'AM'); }} /> AM
@@ -1123,10 +1113,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     </div>
 
                     <div className='flex flex-col gap-1 py-4 px-4'>
-                        <span className='text-[12px] text-gray-700'>Strength <span className='text-red-700'>*</span></span>
+                        <span className='text-[12px] text-black font-[600]'>Strength <span className='text-red-700'>*</span></span>
                         <div className='flex flex-row gap-4'>
-                            <input type="text" value={strengthValue} onChange={(e) => setStrengthValue(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-1 rounded outline-none ${errors.strengthValue ? 'border-red-500' : 'border-gray-200'}`} />
-                            <select value={strengthUnit} onChange={(e) => setStrengthUnit(e.target.value)} className={`border w-[70%] text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.strengthValue ? 'border-red-500' : 'border-gray-200'}`}>
+                            <input type="text" value={strengthValue} onChange={(e) => setStrengthValue(e.target.value)} className={`retro-input ${errors.strengthValue && 'border-red-500'}`} />
+                            <select value={strengthUnit} onChange={(e) => setStrengthUnit(e.target.value)} className={`retro-input ${errors.strengthValue && 'border-red-500'}`}>
                                 <option value="">Select Unit</option>
                                 <option value="mg">mg</option>
                                 <option value="g">g</option>
@@ -1138,10 +1128,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     </div>
 
                     <div className='flex flex-col gap-1 py-4 px-4'>
-                        <span className='text-[12px] text-gray-700'>Dosage <span className='text-red-700'>*</span></span>
+                        <span className='text-[12px] text-black font-[600]'>Dosage <span className='text-red-700'>*</span></span>
                         <div className='flex flex-row gap-4'>
-                            <input type="text" value={dosageValue} onChange={(e) => setDosageValue(e.target.value)} className={`border w-[50%] text-gray-700 text-[14px] px-2 py-1 rounded outline-none ${errors.dosageValue ? 'border-red-500' : 'border-gray-200'}`} />
-                            <select value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} className={`border w-[50%] text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.dosageValue ? 'border-red-500' : 'border-gray-200'}`}>
+                            <input type="text" value={dosageValue} onChange={(e) => setDosageValue(e.target.value)} className={`retro-input ${errors.dosageValue && 'border-red-500'}`} />
+                            <select value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} className={`retro-input ${errors.dosageValue && 'border-red-500'}`}>
                                 <option value="">Select Unit</option>
                                 <option value="tablet">Tablet</option>
                                 <option value="capsule">Capsule</option>
@@ -1154,8 +1144,8 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
 
                     <div className='grid grid-cols-2 gap-2'>
                         <div className='flex flex-col gap-1 p-3'>
-                            <span className='text-[12px] text-gray-700'>Frequency<span className='text-red-700'>*</span></span>
-                            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.frequency ? 'border-red-500' : 'border-gray-200'}`}>
+                            <span className='text-[12px] text-black font-[600]'>Frequency<span className='text-red-700'>*</span></span>
+                            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`retro-input ${errors.frequency && 'border-red-500'}`}>
                                 <option value="" selected></option>
                                 <option value="QD">QD(Once daily)</option>
                                 <option value="BID">BID(Twice daily)</option>
@@ -1166,15 +1156,15 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                             {errors.frequency && <span className='text-red-500 text-[12px]'>{errors.frequency}</span>}
                         </div>
                         <div className='flex flex-col gap-1 p-3'>
-                            <span className='text-[12px] text-gray-700'>Time<span className='text-red-700'>*</span></span>
-                            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.time ? 'border-red-500' : 'border-gray-200'}`} />
+                            <span className='text-[12px] text-black font-[600]'>Time<span className='text-red-700'>*</span></span>
+                            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`retro-input ${errors.time && 'border-red-500'}`} />
                             {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
                         </div>
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Route<span className='text-red-700'>*</span></span>
-                        <select value={route} onChange={(e) => setRoute(e.target.value)} className={`border text-gray-700 text-[14px] px-2 py-2 rounded outline-none ${errors.route ? 'border-red-500' : 'border-gray-200'}`}>
+                        <span className='text-[12px] text-black font-[600]'>Route<span className='text-red-700'>*</span></span>
+                        <select value={route} onChange={(e) => setRoute(e.target.value)} className={`retro-input ${errors.route && 'border-red-500' }`}>
                             <option value="">Select</option>
                             <option value="Oral">Oral</option>
                             <option value="Injection">Injection</option>
@@ -1183,48 +1173,43 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Duration<span className='text-red-700'>*</span></span>
-                        <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.duration ? 'border-red-500' : 'border-gray-200'}`} />
+                        <span className='text-[12px] text-black font-[600]'>Duration<span className='text-red-700'>*</span></span>
+                        <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`retro-input ${errors.duration && 'border-red-500'}`} />
                         {errors.duration && <span className='text-red-500 text-[12px]'>{errors.duration}</span>}
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Date Discontinued<span className='text-red-700'>*</span></span>
-                        <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateDiscontinued ? 'border-red-500' : 'border-gray-200'}`} />
+                        <span className='text-[12px] text-black font-[600]'>Date Discontinued<span className='text-red-700'>*</span></span>
+                        <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`retro-input ${errors.dateDiscontinued && 'border-red-500'}`} />
                         {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Date To Be Given<span className='text-red-700'>*</span></span>
-                        <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors.dateToBeGiven ? 'border-red-500' : 'border-gray-200'}`} />
+                        <span className='text-[12px] text-black font-[600]'>Date To Be Given<span className='text-red-700'>*</span></span>
+                        <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`retro-input ${errors.dateToBeGiven && 'border-red-500'}`} />
                         {errors.dateToBeGiven && <span className='text-red-500 text-[12px]'>{errors.dateToBeGiven}</span>}
                     </div>
 
-                    <span className='text-[12px] p-4 pb-0 italic gray-700'>if short term medication, add date of last scheduled dose</span>
+                    <span className='text-[12px] p-4 pb-0 italic black font-[600]'>if short term medication, add date of last scheduled dose</span>
                     <div className='p-4 flex items-center flex-row gap-1'>
                         <input type="checkbox" checked={enterPrescription} onChange={() => setEnterPrescription(!enterPrescription)} className='w-5 h-5' />
-                        <span className='text-[14px] gray-700'>Prescribe The Medication</span>
+                        <span className='text-[14px] black font-[600]'>Prescribe The Medication</span>
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Generic Name</span>
-                        <input type="text" value={genericName} onChange={(e) => setGenericName(e.target.value)} className='border py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none' />
+                        <span className='text-[12px] text-black font-[600]'>Generic Name</span>
+                        <input type="text" value={genericName} onChange={(e) => setGenericName(e.target.value)} className='retro-input' />
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Side Effect</span>
-                        <textarea value={sideEffect} onChange={(e) => setSideEffect(e.target.value)} className='border h-20 resize-none py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none'></textarea>
+                        <span className='text-[12px] text-black font-[600]'>Side Effect</span>
+                        <textarea value={sideEffect} onChange={(e) => setSideEffect(e.target.value)} className='retro-input'></textarea>
                     </div>
 
                     <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-gray-700'>Notes</span>
-                        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className='border h-20 resize-none py-2 text-gray-700 text-[14px] border-gray-200 px-2 rounded outline-none'></textarea>
+                        <span className='text-[12px] text-black font-[600]'>Notes</span>
+                        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className='retro-input'></textarea>
                     </div>
-                </div>
-
-                <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
-                    <button onClick={() => setShowAddMedicalDetails(false)} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Cancel</button>
-                    <button onClick={handleSave} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-dotted border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Save</button>
                 </div>
             </RetroModal>
         </>
@@ -1238,36 +1223,26 @@ const ViewRefills = ({ setShowViewRefills, showViewRefills, setShowMedicalDetail
         setShowMedicalDetails(false);
     }
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showViewRefills ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex justify-between flex-col transition-all ease-linear duration-300 ${showViewRefills ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
-                <div>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={handleCloseCard} />
-                        <h6 className='text-white text-nowrap'>{refillDetails.name}</h6>
-                    </div>
-                    <div className='flex flex-col gap-2 border-b border-b-gray-200 p-4'>
-                        <span className='text-[15px] font-bold text-gray-700'>Refilled on {refillDetails.dateFilled}</span>
-                        <div className='grid grid-cols-2 gap-4'>
-                            <div className='flex flex-col'>
-                                <span className='text-[12px] text-gray-500'>Pharmacy</span>
-                                <span className='text-[15px] text-gray-700'>{refillDetails.pharmacy}</span>
-                            </div>
-                            <div className='flex flex-col'>
-                                <span className='text-[12px] text-gray-500'>Phone Number</span>
-                                <span className='text-[15px] text-gray-700'>{refillDetails.phoneNumber}</span>
-                            </div>
-                            <div className='flex flex-col'>
-                                <span className='text-[12px] text-gray-500'>Source</span>
-                                <span className='text-[15px] text-gray-700'>{refillDetails.source}</span>
-                            </div>
+        <RetroModal open={showViewRefills} onClose={handleCloseCard} title="Medication">
+            <div>
+                <div className='flex flex-col gap-2 border-b border-b-gray-200 p-4'>
+                    <span className='text-[15px] font-bold text-gray-700'>Refilled on {refillDetails.dateFilled}</span>
+                    <div className='grid grid-cols-2 gap-4'>
+                        <div className='flex flex-col'>
+                            <span className='text-[12px] text-gray-500'>Pharmacy</span>
+                            <span className='text-[15px] text-gray-700'>{refillDetails.pharmacy}</span>
+                        </div>
+                        <div className='flex flex-col'>
+                            <span className='text-[12px] text-gray-500'>Phone Number</span>
+                            <span className='text-[15px] text-gray-700'>{refillDetails.phoneNumber}</span>
+                        </div>
+                        <div className='flex flex-col'>
+                            <span className='text-[12px] text-gray-500'>Source</span>
+                            <span className='text-[15px] text-gray-700'>{refillDetails.source}</span>
                         </div>
                     </div>
                 </div>
-
-                <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
-                    <button onClick={handleCloseCard} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>Cancel</button>
-                </div>
             </div>
-        </div>
+        </RetroModal>
     );
 };

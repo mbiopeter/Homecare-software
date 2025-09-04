@@ -51,6 +51,7 @@ import axios from 'axios';
 
 import { ToastContainer, toast } from 'react-toastify';
 import { formatTimeString,useTimeInputFormat } from '../../global/TimeFormat';
+import { RetroModal } from '../../components/RetroModal';
 
 
 
@@ -85,33 +86,24 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
         )
     }
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showSettings ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        <div
-            className={`h-full bg-white shadow-lg flex transition-all ease-linear duration-300 ${showSettings ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-            {/* Main Content Area */}
-            <div className="flex-1 overflow-auto">
-                {renderComponents()}
-            </div>
+        <RetroModal open={showSettings} onClose={() => setShowSettings(false)} title="Medication">
+            <div className={`h-auto w-full shadow-lg flex transition-all ease-linear duration-300 `}>
 
-            {/* Sidebar on Right */}
-            <div className="w-16 bg-gray-100 h-full flex flex-col items-center py-1 gap-2 border-l border-l-gray-200">
-                <div className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
-                    <MenuOpenOutlinedIcon className='rotate-180 text-red-600'  onClick={() => setShowSettings(false)} /> 
-                    <span className={`text-red-600 text-[10px]`}>Collapse</span>
+                <div className="flex-1">
+                    {renderComponents()}
                 </div>
-                {navItems.map((item, idx) => (
-                    <div onClick={() => setActiveTab(item.label)} key={idx} className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} flex flex-col group items-center cursor-pointer hover:text-blue-500 transition-colors`} title={item.label}>
-                        {item.icon}
-                        <span className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} group-hover:text-blue-500 text-[10px]`}>{item.view || item.label}</span>
-                    </div>
-                ))}
-                <div onClick={manualRefresh} className='flex flex-col items-center cursor-pointer hover:text-blue-500 transition-colors'>
-                    <RefreshIcon className='p-[2px]'/> 
-                    <span className={`text-gray-600 text-[10px]`}>Refresh</span>
+
+                <div className="w-16 bg-gray-100 flex flex-col items-center py-1 gap-2 border-l border-l-gray-200">
+                    {navItems.map((item, idx) => (
+                        <div onClick={() => setActiveTab(item.label)} key={idx} className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} flex flex-col group items-center cursor-pointer hover:text-blue-500 transition-colors`} title={item.label}>
+                            {item.icon}
+                            <span className={`${activeTab === item.label ? 'text-blue-500':'text-gray-600'} group-hover:text-blue-500 text-[10px]`}>{item.view || item.label}</span>
+                        </div>
+                    ))}
                 </div>
+
             </div>
-        </div>
-        </div>
+        </RetroModal>
     );
 };
 
@@ -210,10 +202,6 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
     return (
         <div className="w-full">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Theme Customization</h6>
-            </div>
-
             {/* Color Options Grid */}
             <div className="grid px-4 grid-cols-1 gap-2 mb-3">
                 {colorOptions.map(({ label, color }) => (
@@ -223,7 +211,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
                         className={`w-full text-left p-3 rounded border transition-all duration-200 ${
                             selectedLabel === label
                                 ? 'bg-blue-100 border-blue-500 text-blue-800 font-semibold'
-                                : 'bg-white border-gray-300 text-gray-700'
+                                : ' border-gray-300 text-gray-700'
                         }`}>
                         <div className="flex justify-between items-center">
                             <span>{label}</span>
@@ -239,7 +227,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
             {/* Single Color Picker */}
             {selectedItem && (
                 <div className="mt-5 px-4">
-                    <h4 className="font-semibold text-[16px] text-gray-700 mb-2">{selectedItem.label}</h4>
+                    <h4 className="font-semibold text-[16px] text-black mb-2">{selectedItem.label}</h4>
                     <ChromePicker
                         color={selectedItem.color}
                         onChange={(c) => selectedItem.setColor(c.hex)}
@@ -255,10 +243,10 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
 
             {/* Action Buttons */}
             <div className="mt-6 px-4 pb-4 flex gap-4">
-                <button onClick={handleSaveTheme} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                <button onClick={handleSaveTheme} className="bg-blue-600 retro-btn">
                     Save Theme
                 </button>
-                <button onClick={handleReset} className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400">
+                <button onClick={handleReset} className="retro-btn">
                     Reset to Default
                 </button>
             </div>
@@ -314,10 +302,7 @@ const DefaultView = ({reload,setReload}) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Calendar Display & Defaults</h6>
-            </div>
+        <div className="w-full  text-black min-h-screen">
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
                 {/* Default settings */}
@@ -437,11 +422,8 @@ const Shift = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky flex justify-between items-center py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Shift Settings</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
+
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -637,11 +619,7 @@ const Templates = () => {
 
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Manage Shift Templates</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>{loading ? 'Saving':'Save'}</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
 
@@ -650,28 +628,28 @@ const Templates = () => {
                     <table className="min-w-full shadow rounded-sm text-sm border border-gray-200">
                         <thead className="bg-gray-100 text-left">
                             <tr>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Code</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Label</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Start</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">End</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Duration</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Color</th>
-                                <th className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">Actions</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Code</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Label</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Start</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">End</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Duration</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Color</th>
+                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {shiftTemplates?.map((template, index) => (
                                 <tr key={index} className="hover:bg-gray-50">
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.code}</td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.label}</td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.start}</td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.end}</td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">{template.duration} hrs</td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.code}</td>
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.label}</td>
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.start}</td>
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.end}</td>
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.duration} hrs</td>
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">
                                         <span className={`inline-block w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: template.color.toLowerCase() }}></span>
                                         {template.color}
                                     </td>
-                                    <td className="px-3 text-gray-700 text-[12px] py-2 border border-gray-300">
+                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">
                                         <DeleteIcon
                                             fontSize="small"
                                             onClick={() => handleDeleteClick(index, template.visitShiftTypeId)}
@@ -685,7 +663,7 @@ const Templates = () => {
 
                 {/* Add New Template */}
                 <div className="border-t border-t-gray-200 pt-3 ">
-                    <label className="text-sm text-gray-700 font-medium mb-2 block">
+                    <label className="text-sm text-black font-medium mb-2 block">
                         Add New Template
                     </label>
 
@@ -693,7 +671,7 @@ const Templates = () => {
                         <div>
                             <span className='text-[12px] font-[600]'>Code</span>
                             <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
                                 placeholder="Code(Eg DAY)"
                                 value={newTemplate.code}
                                 onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
@@ -701,7 +679,7 @@ const Templates = () => {
                         <div>
                             <span className='text-[12px] font-[600]'>Label</span>
                             <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
                                 placeholder="Label(Eg Day Shift)"
                                 value={newTemplate.label}
                                 onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
@@ -709,7 +687,7 @@ const Templates = () => {
                         <div className='flex flex-col'>
                             <span className='text-[12px] font-[600]'>Start time</span>
                             <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
                                 type="time"
                                 placeholder="Start Time(Eg 8:00)"
                                 value={newTemplate.start}
@@ -718,7 +696,7 @@ const Templates = () => {
                         <div className='flex flex-col'>
                             <span className='text-[12px] font-[600]'>End Time</span>
                             <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded  text-sm"
+                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
                                 type="time"
                                 placeholder="End Time(Eg 16:00)"
                                 value={newTemplate.end}
@@ -727,7 +705,7 @@ const Templates = () => {
                         <div>
                             <span className='text-[12px] font-[600]'>Duration</span>
                             <input
-                                className="border border-gray-300 cursor-not-allowed outline-none p-2 text-gray-700 rounded  text-sm"
+                                className="border border-gray-300 cursor-not-allowed outline-none p-2 text-black rounded  text-sm"
                                 type="text"
                                 readOnly
                                 placeholder="Duration"
@@ -738,7 +716,7 @@ const Templates = () => {
                             <span className='text-[12px] font-[600]'>Label</span>
                             <div>    
                                 <select
-                                    className="border border-gray-300 outline-blue-700 p-2 text-gray-700 rounded w-[79%] text-sm"
+                                    className="border border-gray-300 outline-blue-700 p-2 text-black rounded w-[79%] text-sm"
                                     value={newTemplate.color}
                                     onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
                                     {COLORS.map(color => (
@@ -758,7 +736,7 @@ const Templates = () => {
             {/**delete confirmation */}
             {openDelete && (
                 <div  className="absolute  top-0 left-0 w-full h-full bg-[#00000091] flex items-center justify-center">
-                    <div className="bg-white z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
+                    <div className=" z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
                         <button onClick={() => setOpenDelete(false)} className="absolute top-3 cursor-pointer right-3 text-gray-400 hover:text-gray-600">
                             ✕
                         </button>
@@ -771,7 +749,7 @@ const Templates = () => {
                             Deleting this will also delete all the scheduled visit on this shift. Are you sure?
                         </p>
                         <div className="flex justify-center gap-4">
-                            <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100">
+                            <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-black hover:bg-gray-100">
                                 Cancel
                             </button>
                             <button onClick={() => handleRemove(idx, shiftId)} className="px-6 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
@@ -833,11 +811,7 @@ const Notifications = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky flex justify-between items-between z-10 py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Notification Settings</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -1077,11 +1051,7 @@ const Location = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className='sticky flex justify-between items-center py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2'>
-                <h6 className="text-[17px] font-semibold text-white">Location Settings</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -1224,10 +1194,7 @@ const IntegrationAccess = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className="sticky py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
-                <h6 className="text-[17px] font-semibold text-white">Integration & Access Control</h6>
-            </div>
+        <div className="w-full  text-black min-h-screen">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -1386,11 +1353,7 @@ const Permissions = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className="sticky flex items-center justify-between  py-2 px-4 top-0 right-0 bg-[#272727FF] mb-2">
-                <h6 className="text-[17px] font-semibold text-white">Permissions</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>Save</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
     
             <div className="flex flex-col gap-8 px-4 py-6 max-w-3xl">
                 {Object.entries(permissions).map(([role, perms]) => (
@@ -1495,11 +1458,7 @@ const VisitTypes = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full bg-white text-gray-700 min-h-screen">
-            <div className="sticky py-2 px-4 flex justify-between items-center top-0 right-0 bg-[#272727FF] mb-2">
-                <h6 className="text-[17px] font-semibold text-white">Visit Types</h6>
-                <button className='bg-blue-700 px-4 py-1 text-[16px] cursor-pointer  rounded-sm text-white font-bold'>{loading ? 'Saving...' :'Save'}</button>
-            </div>
+        <div className="w-full  text-black min-h-screen">
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
     
@@ -1527,7 +1486,7 @@ const VisitTypes = ({ reload, setReload }) => {
                     <button onClick={() => setDeleteConfirmId(type.visitTypeId)} className="text-red-500 relative hover:text-red-700">
                         <DeleteOutlineIcon fontSize="small" />
                         {deleteConfirmId === type.visitTypeId && (
-                            <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
+                            <div className="absolute z-20 -bottom-19 right-0  border border-gray-300 rounded shadow-md p-2 w-48">
                             <p className="text-sm mb-2 text-gray-700">Want to delete this visit type?</p>
                             <div className="flex justify-between">
                                 <button

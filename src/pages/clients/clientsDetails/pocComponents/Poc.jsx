@@ -390,17 +390,75 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
         return isValid;
     };
 
+    const[vitalsData, setVitalsData] = useState([]);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const { clientId } = useParams();
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (validateForm()) {
-            console.log("Form data is valid:", formData);
-            // Proceed with your form submission logic, e.g., API call
-            // await axios.post(...)
-            // Example of a successful submission:
-            // setShowTodaysVitals(false);
-        } else {
-            console.log("Form has validation errors.");
+        if (!validateForm()) {
+            return;
         }
+
+        try {
+            const vitalsArray = Object.entries(formData)
+                .filter(([_, value]) => value !== "" && value !== null) 
+                .map(([key, value]) => ({
+                    vitalId: null,
+                    type: key,
+                    value: value,
+                    unit: getUnitForVital(key),
+                    recordedAt: new Date().toISOString(),
+                    client: {
+                        clientId: clientId
+                    }
+                }));
+
+            const payload = vitalsArray;
+
+            console.log("current request", JSON.stringify(payload, null, 4));
+
+            const response = await axios.post(
+                `https://api.clockincare.com/Vital/Addall`, 
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response.data) {
+                setShowPopup(true);
+                setPopupTitle("Vitals Recorded!");
+                setPopupMessage("Vitals recorded successfully.");
+
+                setVitalsData(prev => [...prev, ...response.data]);
+            }
+        } catch (error) {
+            console.log(error);
+            setShowPopup(true);
+            setPopupTitle("Vitals!");
+            setPopupMessage("Failed to record vitals.");
+            return null;
+        }
+    };
+
+    // helper: define expected units per vital
+    const getUnitForVital = (key) => {
+        const units = {
+            temperature: "°C",
+            heartRate: "bpm",
+            respiratoryRate: "breaths/min",
+            bloodPressure: "mmHg",
+            oxygenSaturation: "%",
+            painScale: "/10",
+            bloodGlucose: "mg/dL",
+            notes: "" // usually no unit
+        };
+        return units[key] || "";
     };
 
     return (

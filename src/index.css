@@ -1,4 +1,5 @@
 @import "tailwindcss";
+
 @layer utilities {
 
     .react-datepicker__day.tw-day-selectable {
@@ -11,5 +12,29 @@
         color: #fff !important;
         border-radius: 0.375rem !important;
         font-weight: 600 !important;
+    }
+}
+@layer components {
+    .retro-input {
+        @apply bg-white text-black px-2 py-1 min-w-40 border border-black focus:outline-none;
+        box-shadow: inset -1px -1px 0 0 #000,
+            inset 1px 1px 0 0 #fff,
+            inset -2px -2px 0 0 #808080,
+            inset 2px 2px 0 0 #dfdfdf;
+    }
+
+    .retro-btn {
+        @apply min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black;
+        box-shadow: inset -1px -1px 0 0 #000,
+            inset 1px 1px 0 0 #fff,
+            inset -2px -2px 0 0 #808080,
+            inset 2px 2px 0 0 #dfdfdf;
+    }
+
+    .retro-btn:active {
+        box-shadow: inset 1px 1px 0 0 #000,
+            inset -1px -1px 0 0 #fff,
+            inset 2px 2px 0 0 #808080,
+            inset -2px -2px 0 0 #dfdfdf;
     }
 }
