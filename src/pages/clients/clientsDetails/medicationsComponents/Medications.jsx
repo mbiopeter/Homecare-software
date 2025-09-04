@@ -575,7 +575,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 <div onClick={handleShowAddMedicalDetails} className='absolute cursor-pointer bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full bg-[#f79d00]'>
                     <AddIcon className='text-white' />
                 </div>
-                <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} />
+                <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} setMedicationsData={setMedicationsData} />
                 <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} setMedicationsData={setMedicationsData} />
                 <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails} />
             </div>
@@ -745,7 +745,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 
 
 
-const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) => {
+const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, setMedicationsData }) => {
     const [discontinueAlert,setDiscontinueAlert] = useState(false);
 
 
@@ -753,69 +753,137 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details }) 
         const now = new Date();
         return item.isActive === false || (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now);
     };
-    return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowMedicalDetails(false)} />
-                        <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
-                    </div>
-                    <div className='flex flex-col gap-2 overflow-y-auto p-3'>
-                        {isDiscontinued(details) === false && 
-                            <div className='w-40'>
-                                <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
-                            </div>
-                        }
-                        {discontinueAlert &&  
-                        <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                            <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
-                            <p class="text-gray-700 text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
-                            <div class="flex justify-end space-x-3">
-                                <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-gray-700 hover:bg-gray-200 transition">Cancel</button >
-                                <button onClick={() => setDiscontinueAlert(false)} class="px-2  rounded-sm bg-red-600 text-[12px] cursor-pointer text-white hover:bg-red-700 transition">Confirm</button>
-                            </div>
-                        </div>}
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.medicationName}</span>
-                        </div>                        
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Date Filled</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.dateFilled}</span>
-                        </div>                        
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Generic Name</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.genericName}</span>
-                        </div>                        
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Instructions</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.instructions}</span>
-                        </div>                        
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Source</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.source}</span>
-                        </div>  
-                        <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Artical Name</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.artical} - {details.route}</span>
-                        </div>  
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-400 font-normal text-[12px]'>Source</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.secondSource}</span>
-                        </div>  
-                        <div className=' flex flex-col'>
-                            <span className='text-gray-500 font-bold text-[12px] underline'>{details.artical} - {details.route}</span>
-                            <span className='text-gray-500 font-[500] text-[12px]'>{details.articaldesc}</span>
-                        </div>  
-                    </div>
-                </div>
-                <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
+    const { clientId } = useParams();
+    const payload = {
+        clientMedicationId: details?.clientMedicationId,
+        medicationName: details?.medicationName ?? null,
+        medicationClassification: details?.medicationClassification ?? null,
+        dateFilled: details?.dateFilled ?? null,
+        strengthValue: details?.strengthValue ?? null,
+        strengthUnit: details?.strengthUnit ?? null,
+        dosageValue: details?.dosageValue ?? null,
+        dosageUnit: details?.dosageUnit ?? null,
+        frequency: details?.frequency ?? null,
+        time: details?.time ?? null,
+        route: details?.route ?? null,
+        duration: details?.duration ?? null,
+        dateDiscontinued: new Date().toISOString().split('T')[0] ?? null,
+        enterPrescription: details?.enterPrescription ?? null,
+        genericName: details?.genericName ?? null,
+        sideEffect: details?.sideEffect ?? null,
+        notes: details?.notes ?? null,
+        nextTimeTimeToBeGiven: details?.dateToBeGiven ?? null,
+        isActive: false,
+        client: {
+            clientId: clientId
+        },
+    };
+    const [isLoading, setIsLoading] = useState(false);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
 
+    const handleDiscontinueMedications = async () => {
+        console.log('discontinue request body', JSON.stringify(payload, null, 4));
+        try {
+            setIsLoading(true);
+            const response = await axios.patch(`https://api.clockincare.com/CurrentClientMedication/${details.currentClientMedicationId}`,payload, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                //replace medication data with updated data
+                setMedicationsData(prevData => prevData.map(item => item.currentClientMedicationId === details.currentClientMedicationId ? response.data : item));
+
+                setShowPopup(true);
+                setPopupTitle('Medication!');
+                setPopupMessage(`${details.medicationName} was discontinued successfully!`);
+            }
+
+        } catch (error) {
+            console.log(error);
+            setShowPopup(true);
+            setPopupTitle('Medication!');
+            setPopupMessage(` Failed to discontinued ${details.medicationName}!`);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+    
+    return (
+        <>
+            {showPopup && <ToastModal
+                title={popupTitle}
+                message={popupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showMedicalDetails ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showMedicalDetails ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowMedicalDetails(false)} />
+                            <h6 className='text-white text-nowrap'>Dispensed Prescription Medications</h6>
+                        </div>
+                        <div className='flex flex-col gap-2 overflow-y-auto p-3'>
+                            {isDiscontinued(details) === false && 
+                                <div className='w-40'>
+                                    <button className='p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer' onClick={() => setDiscontinueAlert(true)}>Discontinue</button>
+                                </div>
+                            }
+                            {discontinueAlert &&  
+                            <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
+                                <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
+                                <p class="text-gray-700 text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
+                                <div class="flex justify-end space-x-3">
+                                    <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-gray-700 hover:bg-gray-200 transition">Cancel</button >
+                                    <button onClick={() => {
+                                        handleDiscontinueMedications();
+                                        setDiscontinueAlert(false);
+                                    }} class="px-2  rounded-sm bg-red-600 text-[12px] cursor-pointer text-white hover:bg-red-700 transition">Confirm</button>
+                                </div>
+                            </div>}
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Medication Name</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.medicationName}</span>
+                            </div>                        
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Date Filled</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.dateFilled}</span>
+                            </div>                        
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Generic Name</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.genericName}</span>
+                            </div>                        
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Instructions</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.instructions}</span>
+                            </div>                        
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Source</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.source}</span>
+                            </div>  
+                            <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Artical Name</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.artical} - {details.route}</span>
+                            </div>  
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-400 font-normal text-[12px]'>Source</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.secondSource}</span>
+                            </div>  
+                            <div className=' flex flex-col'>
+                                <span className='text-gray-500 font-bold text-[12px] underline'>{details.artical} - {details.route}</span>
+                                <span className='text-gray-500 font-[500] text-[12px]'>{details.articaldesc}</span>
+                            </div>  
+                        </div>
+                    </div>
+                    <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
+
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
