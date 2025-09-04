@@ -80,6 +80,7 @@ import { color } from 'framer-motion';
 import CircularProgress from '@mui/material/CircularProgress';
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
+import TestingComponents from "./pages/TestingComponents/TestingComponents";
 const NotFound = () => {
     return (
         <div className="w-full h-[80vh] flex items-center justify-center p-5">
@@ -213,6 +214,7 @@ function App() {
             <Route path="/Communication" element={<Communication />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/settings" element={<Libraries />} />
+            <Route path="/testing" element={<TestingComponents />} />
 
             <Route path="*" element={<NotFound />} />
           </Route>

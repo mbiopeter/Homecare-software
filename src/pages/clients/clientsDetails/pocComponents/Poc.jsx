@@ -146,15 +146,18 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
         }
     }, [clientId]);
 
-    const filteredMedications = medicationsData.filter(med => {
+    const filteredMedications = Array.isArray(medicationsData)
+    ? medicationsData.filter(med => {
         const nextTime = new Date(med.nextTimeTimeToBeGiven);
         const selectedDate = new Date(selectedDateStr);
+
         return med.isActive &&
             med.enterPrescription &&
             nextTime.getFullYear() === selectedDate.getFullYear() &&
             nextTime.getMonth() === selectedDate.getMonth() &&
             nextTime.getDate() === selectedDate.getDate();
-    });
+        })
+    : [];
 
     if (isLoading) {
         return (
