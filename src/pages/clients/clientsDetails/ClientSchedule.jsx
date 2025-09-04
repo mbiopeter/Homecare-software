@@ -28,6 +28,8 @@ import axios from 'axios';
 import { PhoneOutgoing } from 'lucide-react';
 import { MessageCircleMore } from 'lucide-react';
 
+import { RetroModal } from '../../../components/RetroModal';
+
 // all caregivers and the service they provide
 const caregivers = [
   { 
@@ -489,23 +491,8 @@ const Modal = ({ isOpen, onClose, title }) => {
   }, [showRecommendationModal]); 
 
   return (
-    <div
-      className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${
-        isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-      }`}
-    >
-      <div
-        className={`h-full bg-white shadow-lg flex flex-col transition-all ease-linear duration-300 ${
-          isOpen ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'
-        } overflow-x-hidden`}
-      >
+    <RetroModal open={isOpen} onClose={onClose} title={title} onSave={handleSubmit}>
         <div className="flex flex-col h-full">
-          <div className="w-full flex items-center gap-2 p-2 bg-[#4D4D4DFF]">
-            <ClearIcon className="text-white cursor-pointer" onClick={onClose} />
-            <h6 className="text-white text-nowrap">{title}</h6>
-          </div>
-
-          {title === 'New Schedule' ? (
             <div className="p-4 flex flex-col gap-4 overflow-y-auto">
               {/* Client */}
               <div className="flex flex-col gap-1">
@@ -515,7 +502,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="client"
                   value={formState.client}
                   readOnly
-                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"
+                  className="retro-input"
                 />
               </div>
 
@@ -526,8 +513,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="shift"
                   value={formState.shift}
                   onChange={handleChange}
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.shift ? 'border-red-500' : 'border-gray-300'}`}
-                >
+                  className={`retro-input ${errors.shift && 'border-red-500' }`}>
                   <option value="">Select</option>
                   {shiftTemplates?.map((item, index) => (
                     <option key={index} value={item.code}>
@@ -545,7 +531,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   selected={formState.startDate}
                   onChange={(date) => handleDateInput('startDate', date)}
                   placeholderText="Select start date"
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.startDate ? 'border-red-500' : 'border-gray-300'}`}
+                  className={`w-full retro-input ${errors.startDate && 'border-red-500'}`}
                 />
                 {errors.startDate && <p className="text-red-500 text-xs">{errors.startDate}</p>}
               </div>
@@ -557,7 +543,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   selected={formState.endDate}
                   onChange={(date) => handleDateInput('endDate', date)}
                   placeholderText="Select end date"
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.endDate ? 'border-red-500' : 'border-gray-300'}`}
+                  className={`retro-input w-full ${errors.endDate && 'border-red-500'}`}
                 />
                 {errors.endDate && <p className="text-red-500 text-xs">{errors.endDate}</p>}
               </div>
@@ -578,7 +564,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
                     (day) => (
                       <div key={day}>
-                        <label className="flex items-center gap-1 text-[14px] text-gray-700 cursor-pointer p-2 border border-gray-300 rounded-md transition-colors hover:bg-gray-100">
+                        <label className="retro-input ">
                           <input
                             type="checkbox"
                             checked={formState.selectedDayDates.some(
@@ -641,7 +627,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     return (
                       <div
                         key={date.getTime()}
-                        className="p-4 border border-gray-300 rounded-md shadow-sm">
+                        className="p-4 border border-gray-300 shadow-sm">
                         <div className="flex justify-between items-center mb-2">
                           <span className="text-sm text-gray-700 font-semibold">
                             {day}, {date.toLocaleDateString()}
@@ -665,7 +651,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                               }
                               min={!shift?.spansNextDay ? shift?.start : undefined}
                               max={!shift?.spansNextDay ? shift?.end : undefined}
-                              className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                              className="retro-input "
                             />
                           </div>
                           <div className="flex flex-col flex-1">
@@ -684,7 +670,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                                   : undefined
                               }
                               max={!shift?.spansNextDay ? shift?.end : undefined}
-                              className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md w-full"
+                              className="retro-input "
                             />
                           </div>
                         </div>
@@ -701,8 +687,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="visitType"
                   value={formState.visitType}
                   onChange={handleChange}
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.visitType ? 'border-red-500' : 'border-gray-300'}`}
-                >
+                  className={`retro-input  ${errors.visitType && 'border-red-500'}`}>
                   <option value='' selected></option>
                   {(visitTypes || []).map((item, index) => (
                     <option value={item.visitTypeId} key={index}>
@@ -720,8 +705,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   name="service"
                   value={formState.service}
                   onChange={handleChange}
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.service ? 'border-red-500' : 'border-gray-300'}`}
-                >
+                  className={`retro-input  ${errors.service && 'border-red-500'}`}>
                   <option value="">Select a service</option>
                   <option value="personal_care">
                     3-5 HR: Personal Care Assistance – $22.00/hr
@@ -753,7 +737,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     name="caregiver"
                     value={formState.caregiver}
                     onChange={handleChange}
-                    className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md w-full ${errors.caregiver ? 'border-red-500' : 'border-gray-300'}`}>
+                    className={`retro-input w-3/4  ${errors.caregiver && 'border-red-500'}`}>
                     <option>Select caregiver</option>
                     {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
                       allCaregivers.map((item, index) => (
@@ -764,11 +748,11 @@ const Modal = ({ isOpen, onClose, title }) => {
                   </select>
                   <button
                     onClick={handleRecommend}
-                    className="bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
+                    className="bg-blue-600 text-white retro-btn">
                     RECOMMEND
                   </button>
                   {showRecommendationModal && (
-                    <div ref={dropdownRef} className="absolute top-full left-0 z-[100] max-h-60 overflow-y-auto w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden">
+                    <div ref={dropdownRef} className="absolute top-full left-0 z-[100] max-h-60 overflow-y-auto w-full mt-1 bg-white border border-gray-300  shadow-lg overflow-hidden">
                       <div className="p-2 flex flex-col gap-2 max-h-64 overflow-y-auto">
                         {recommendedCaregivers.length > 0 ? (
                           recommendedCaregivers.map((caregiver) => (
@@ -822,7 +806,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                   placeholder="Mileage"
                   value={formState.mileage}
                   onChange={handleChange}
-                  className={`p-2 text-[14px] text-gray-700 outline-blue-500 border rounded-md ${errors.mileage ? 'border-red-500' : 'border-gray-300'}`}
+                  className={`retro-input ${errors.mileage && 'border-red-500'}`}
                 />
                 {errors.mileage && <p className="text-red-500 text-xs">{errors.mileage}</p>}
               </div>
@@ -868,7 +852,7 @@ const Modal = ({ isOpen, onClose, title }) => {
               </div>
 
               {/* Summary of Hours */}
-              <div className="grid grid-cols-2 gap-2 p-2 bg-gray-100 rounded-md">
+              <div className="grid grid-cols-2 gap-2 p-2 shadow">
                 <span className="font-semibold text-sm">Used Hours:</span>
                 <span className="text-sm">{usedHours} hrs</span>
                 <span className="font-semibold text-sm">New Duration:</span>
@@ -878,64 +862,9 @@ const Modal = ({ isOpen, onClose, title }) => {
                 <span className="font-semibold text-sm">Total Hours:</span>
                 <span className="text-sm">{allocatedHours} hrs</span>
               </div>
-
-              <button
-                onClick={handleSubmit}
-                disabled={remainingHours < 0}
-                className={`p-2 text-white text-sm rounded ${
-                  remainingHours < 0
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
-              >
-                {loading ? 'Submitting...' : 'Submit'}
-              </button>
             </div>
-          ) : (
-            <div className="p-4 flex flex-col gap-3">
-              {/* Client */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Client</label>
-                <input
-                  type="text"
-                  value="Cash, Johnny"
-                  readOnly
-                  className="p-2 rounded-md text-[14px] text-gray-700 outline-none cursor-not-allowed border border-gray-300"
-                />
-              </div>
-
-              {/* Caregiver */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Caregiver</label>
-                <select
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
-                >
-                  <option value="">Select a caregiver</option>
-                </select>
-              </div>
-
-              {/* Caregiver Services */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700">Caregiver Services</label>
-                <select
-                  multiple
-                  className="p-2 text-[14px] text-gray-700 outline-blue-500 border border-gray-300 rounded-md"
-                >
-                </select>
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                type="submit"
-                className="p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700"
-              >
-                Submit
-              </button>
-            </div>
-          )}
         </div>
-      </div>
-    </div>
+    </RetroModal>
   );
 };
 

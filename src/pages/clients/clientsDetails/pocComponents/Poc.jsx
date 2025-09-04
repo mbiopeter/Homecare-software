@@ -1016,7 +1016,7 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                 <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
                     <div className='flex flex-col gap-4 pb-10'>
                         {incidents.map((incident, index) => (
-                            <fieldset key={index} className='border border-gray-300 p-3 rounded-md shadow-sm relative flex flex-col gap-2'>
+                            <fieldset key={index} className='border border-gray-300 p-3 shadow-sm relative flex flex-col gap-2'>
                                 <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
                                 {incidents.length > 1 && (
                                     <DeleteIcon
