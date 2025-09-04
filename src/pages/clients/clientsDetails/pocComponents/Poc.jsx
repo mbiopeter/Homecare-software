@@ -1,5 +1,6 @@
 import ClearIcon from '@mui/icons-material/Clear';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CircularProgress from '@mui/material/CircularProgress';
 
 import ThermostatIcon from '@mui/icons-material/Thermostat';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -33,7 +34,7 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
@@ -117,14 +118,60 @@ export const PocADLs = ({ adls }) => {
     );
 };
 
-export const PocMedications = ({ medications = [], handleAdministerMedication }) => {
-    if (medications === null) {
+export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) => {
+    const [medicationsData, setMedicationsData] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const { clientId } = useParams();
+
+    const handleFetchClientMedications = async (id) => {
+        try {
+            setIsLoading(true);
+            const response = await axios.get(`https://api.clockincare.com/CurrentClientMedication/ByPath/${id}/Size1/list?path=Client.clientId`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            setMedicationsData(response.data);
+            console.log('client medications', JSON.stringify(response.data, null, 4));
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (clientId) {
+            handleFetchClientMedications(clientId);
+        }
+    }, [clientId]);
+
+    const filteredMedications = medicationsData.filter(med => {
+        const nextTime = new Date(med.nextTimeTimeToBeGiven);
+        const selectedDate = new Date(selectedDateStr);
+        return med.isActive &&
+            med.enterPrescription &&
+            nextTime.getFullYear() === selectedDate.getFullYear() &&
+            nextTime.getMonth() === selectedDate.getMonth() &&
+            nextTime.getDate() === selectedDate.getDate();
+    });
+
+    if (isLoading) {
         return (
             <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
-                No medication administered.
+                Loading medications...
             </div>
         );
     }
+
+    if (filteredMedications.length === 0) {
+        return (
+            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+                No active medications with a prescription found for the selected date.
+            </div>
+        );
+    }
+
     return (
         <div className="w-full mx-auto">
             <div className='flex flex-row flex-wrap gap-5 items-center pb-5'>
@@ -142,34 +189,38 @@ export const PocMedications = ({ medications = [], handleAdministerMedication })
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {medications.map((med, index) => (
-                    <div onClick={() => handleAdministerMedication(med)} key={index} className={`${med.status === 'administered' ? 'bg-green-300' :med.status === 'waiting' ? 'bg-yellow-400 cursor-pointer': 'bg-red-300'} flex flex-col p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
-                        <div className="flex items-center text-lg font-semibold text-gray-800">
-                            <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
-                            {med.name}
-                        </div>
-                        <div className="text-sm text-gray-500 flex items-center">
-                            <InfoIcon className="mr-1" fontSize="small" />
-                            {med.type} – {med.reason}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                            <span className="font-medium">Dose:</span> {med.dose}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                            <span className="font-medium">Route:</span> {med.route}
-                        </div>
-                        <div className="flex justify-between text-sm text-gray-600">
-                            <div className="flex items-center">
-                                <AccessTimeIcon className="mr-1" fontSize="small" />
-                                {med.timeGiven}
+                {filteredMedications.map((med, index) => {
+                    const status = 'waiting';
+                    const cardColor = status === 'administered' ? 'bg-green-300' : status === 'waiting' ? 'bg-yellow-400' : 'bg-red-300';
+                    return (
+                        <div onClick={() => handleAdministerMedication(med)} key={index} className={`${cardColor} flex flex-col p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2 cursor-pointer`}>
+                            <div className="flex items-center text-lg font-semibold text-gray-800">
+                                <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
+                                {med.medicationName}
                             </div>
-                            <div className="flex items-center">
-                                <PersonIcon className="mr-1" fontSize="small" />
-                                {med.givenBy}
+                            <div className="text-sm text-gray-500 flex items-center">
+                                <InfoIcon className="mr-1" fontSize="small" />
+                                {med.genericName || 'N/A'} – {med.sideEffect || 'N/A'}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                                <span className="font-medium">Dose:</span> {med.dosageValue} {med.dosageUnit}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                                <span className="font-medium">Route:</span> {med.route}
+                            </div>
+                            <div className="flex justify-between text-sm text-gray-600">
+                                <div className="flex items-center">
+                                    <AccessTimeIcon className="mr-1" fontSize="small" />
+                                    {med.time}
+                                </div>
+                                <div className="flex items-center">
+                                    <PersonIcon className="mr-1" fontSize="small" />
+                                    {med.createdBy}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
@@ -510,59 +561,60 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
     const handleSubmitForm = () => {
         setShowTodaysMedications(false);
     }
+
     
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysMedications ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysMedications ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysMedications(false)} />
-                        <h6 className='text-white text-nowrap'>Create Today's Medications</h6>
-                    </div>
-
-                    <div className='p-4 flex flex-col gap-4'>
-                        <div className={` flex flex-col p-4 rounded-md shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
-                            <div className="flex items-center text-lg font-semibold text-gray-800">
-                                <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
-                                {details.name}
-                            </div>
-                            <div className="text-sm text-gray-500 flex items-center">
-                                <InfoIcon className="mr-1" fontSize="small" />
-                                {details.type} – {details.reason}
-                            </div>
-                            <div className="text-sm text-gray-600">
-                                <span className="font-medium">Dose:</span> {details.dose}
-                            </div>
-                            <div className="text-sm text-gray-600">
-                                <span className="font-medium">Route:</span> {details.route}
-                            </div>
-                            <div className="flex justify-between text-sm text-gray-600">
-                                <div className="flex items-center">
-                                    <AccessTimeIcon className="mr-1" fontSize="small" />
-                                    {details.timeGiven}
-                                </div>
-                                <div className="flex items-center">
-                                    <PersonIcon className="mr-1" fontSize="small" />
-                                    {details.givenBy}
-                                </div>
-                            </div>
+            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysMedications ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysMedications ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
+                    <div className='flex flex-col'>
+                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
+                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysMedications(false)} />
+                            <h6 className='text-white text-nowrap'>Create Today's Medications</h6>
                         </div>
-                        <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'>
-                            <option value="overdued">Overdued</option>
-                            <option value="odmininstered">Admininstered</option>
-                        </select>
-                        <button
-                            onClick = {handleSubmitForm}
-                            type="submit"
-                            className='p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700'>
-                            Submit
-                        </button>
-                    </div>
 
+                        <div className='p-4 flex flex-col gap-4'>
+                            <div className={` flex flex-col p-4 rounded-md shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
+                                <div className="flex items-center text-lg font-semibold text-gray-800">
+                                    <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
+                                    {details.name}
+                                </div>
+                                <div className="text-sm text-gray-500 flex items-center">
+                                    <InfoIcon className="mr-1" fontSize="small" />
+                                    {details.type} – {details.reason}
+                                </div>
+                                <div className="text-sm text-gray-600">
+                                    <span className="font-medium">Dose:</span> {details.dose}
+                                </div>
+                                <div className="text-sm text-gray-600">
+                                    <span className="font-medium">Route:</span> {details.route}
+                                </div>
+                                <div className="flex justify-between text-sm text-gray-600">
+                                    <div className="flex items-center">
+                                        <AccessTimeIcon className="mr-1" fontSize="small" />
+                                        {details.timeGiven}
+                                    </div>
+                                    <div className="flex items-center">
+                                        <PersonIcon className="mr-1" fontSize="small" />
+                                        {details.givenBy}
+                                    </div>
+                                </div>
+                            </div>
+                            <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'>
+                                <option value="overdued">Overdued</option>
+                                <option value="odmininstered">Admininstered</option>
+                            </select>
+                            <button
+                                onClick = {handleSubmitForm}
+                                type="submit"
+                                className='p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700'>
+                                Submit
+                            </button>
+                        </div>
+
+                    </div>
                 </div>
             </div>
-        </div>
     );
 };
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
+import { ToastModal } from '../../../components/ToastModal';
 
 
 const navLinks = ['Vitals','ADLs','Medications','Observations','Handoff Notes','Incidents'];
@@ -288,14 +289,51 @@ const CareNotes = () => {
     return date.toISOString().split("T")[0];
   };
 
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupTitle, setPopupTitle] = useState('');
+  const [popupMessage, setPopupMessage] = useState('');
+
   const handleAdministerMedication = (details) => {
-    const medDate = formatToDateOnly(pocData[pocData.length - 1].date);
-    const todayDate = new Date().toISOString().split("T")[0];
-  
-    if (details.status === 'waiting' && medDate && medDate === todayDate) {
+      console.log('Administer medication clicked:', JSON.stringify(details, null, 2));
+
+      const nextTimeToBeGivenDate = new Date(details.nextTimeTimeToBeGiven);
+      const now = new Date();
+      const oneHour = 60 * 60 * 1000;
+      const isToday = nextTimeToBeGivenDate.getFullYear() === now.getFullYear() &&
+        nextTimeToBeGivenDate.getMonth() === now.getMonth() &&
+        nextTimeToBeGivenDate.getDate() === now.getDate();
+
+      if (!isToday) {
+          setShowPopup(true);
+          setPopupTitle('Medication!');
+          setPopupMessage(`${details.medicationName}  is not scheduled for today.!`);
+          return;
+      }
+      
+      const [hours, minutes] = details.time.split(':').map(Number);
+      const scheduledTime = new Date();
+      scheduledTime.setHours(hours, minutes, 0, 0);
+      const timeDifference = scheduledTime.getTime() - now.getTime();
+      if (timeDifference < -oneHour) {
+          setShowPopup(true);
+          setPopupTitle('Medication!');
+          setPopupMessage(`${details.medicationName} is overdue and can no longer be administered!`);
+          return;
+      }
+
+      // Check if the medication is due in the future
+      if (timeDifference > oneHour) {
+          const adminStartTime = new Date(scheduledTime.getTime() - oneHour);
+          const adminEndTime = new Date(scheduledTime.getTime() + oneHour);
+          setShowPopup(true);
+          setPopupTitle('Medication!');
+          setPopupMessage(`${details.medicationName} can be administered between ${adminStartTime.toLocaleTimeString()} and ${adminEndTime.toLocaleTimeString()}`);
+          return;
+      }
+
+      // If it's within the window, proceed
       setShowTodaysMedications(true);
       setMedicationDetails(details);
-    }
   };
 
   const selectedDateStr = selectedDate.toISOString().slice(0, 10);
@@ -324,7 +362,7 @@ const CareNotes = () => {
         ) : activeTab === 'ADLs' ? (
           <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
         ) : activeTab === 'Medications' ? (
-          <PocMedications medications={selectedDateStr === todayStr ? pocData[pocData.length - 1].medications: getLastAvailableData('medication')} handleAdministerMedication={handleAdministerMedication}/>
+          <PocMedications selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
         ) : activeTab === 'Handoff Notes' ? (
@@ -361,68 +399,75 @@ const CareNotes = () => {
   console.log(selectedDate);
 
   return (
-    <div className="flex flex-col gap-2 p-4 overflow-auto">
+    <>
+      {showPopup && <ToastModal
+          title={popupTitle}
+          message={popupMessage}
+          onClose={() => setShowPopup(false)}
+      />}
+      <div className="flex flex-col gap-2 p-4 overflow-auto">
 
-      {/** Basic info view */}
-      <div className='w-full px-4 py-2 flex justify-between flex-col gap-2 md:flex-row items-center'>
-        <div className='flex flex-row flex-wrap gap-4'>
-          <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
-            SJ
+        {/** Basic info view */}
+        <div className='w-full px-4 py-2 flex justify-between flex-col gap-2 md:flex-row items-center'>
+          <div className='flex flex-row flex-wrap gap-4'>
+            <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
+              SJ
+            </div>
+            <div className='flex flex-col items-start justify-start'>
+              <span className='text-[16px] text-gray-700 font-[700]'>Caregiver: Sarah Johnson</span>
+              {activePocData ? (
+                <span className='text-[14px] text-gray-700 font-normal'>
+                  Visit Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </span>
+                ) : (
+                  <span className="text-red-600 font-semibold">No POC items on the selected date.</span>
+                )}
+            </div>
           </div>
-          <div className='flex flex-col items-start justify-start'>
-            <span className='text-[16px] text-gray-700 font-[700]'>Caregiver: Sarah Johnson</span>
-            {activePocData ? (
-              <span className='text-[14px] text-gray-700 font-normal'>
-                Visit Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </span>
-              ) : (
-                <span className="text-red-600 font-semibold">No POC items on the selected date.</span>
-              )}
-          </div>
+
+          {/** Date Filter */}
+          <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
         </div>
 
-        {/** Date Filter */}
-        <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+        {/** Main specific info view */}
+        <div className='w-full flex flex-col gap-2 p-4 rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
+          
+          <div className='flex flex-row justify-between items-center border-b border-b-gray-200'>
+
+            <div className='flex flex-row overflow-y-auto gap-4'>
+              {navLinks.map((item, index) => (
+                <div onClick={() => setActiveTab(item)} key={index} className={`cursor-pointer ${activeTab === item && 'border-b-3 border-b-blue-600'}`}>
+                  <span className=' text-[12px] text-nowrap md:text-[14px] capitalize text-gray-700 font-[600]'>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+              Create Record
+            </button>:
+            <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+              <LocalPrintshopIcon fontSize='small' className='text-white'/>
+              Print
+            </button>}
+
+          </div>
+          <div className='p-4 h-[48vh] overflow-auto'>
+            {renderComponents()}
+            <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+            <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />
+            <TodaysObservations showTodaysObservations={showTodaysObservations} setShowTodaysObservations={setShowTodaysObservations}/>
+            <TodaysHandOffNotes showTodaysHandOffNotes={showTodaysHandOffNotes} setShowTodaysHandOffNotes={setShowTodaysHandOffNotes}/>
+            <TodaysIncidents showTodaysIncidents={showTodaysIncidents} setShowTodaysIncidents={setShowTodaysIncidents}/>
+          </div>
+          
+        </div>
       </div>
-
-      {/** Main specific info view */}
-      <div className='w-full flex flex-col gap-2 p-4 rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
-        
-        <div className='flex flex-row justify-between items-center border-b border-b-gray-200'>
-
-          <div className='flex flex-row overflow-y-auto gap-4'>
-            {navLinks.map((item, index) => (
-              <div onClick={() => setActiveTab(item)} key={index} className={`cursor-pointer ${activeTab === item && 'border-b-3 border-b-blue-600'}`}>
-                <span className=' text-[12px] text-nowrap md:text-[14px] capitalize text-gray-700 font-[600]'>{item}</span>
-              </div>
-            ))}
-          </div>
-
-          {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
-            Create Record
-          </button>:
-          <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
-            <LocalPrintshopIcon fontSize='small' className='text-white'/>
-            Print
-          </button>}
-
-        </div>
-        <div className='p-4 h-[48vh] overflow-auto'>
-          {renderComponents()}
-          <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
-          <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />
-          <TodaysObservations showTodaysObservations={showTodaysObservations} setShowTodaysObservations={setShowTodaysObservations}/>
-          <TodaysHandOffNotes showTodaysHandOffNotes={showTodaysHandOffNotes} setShowTodaysHandOffNotes={setShowTodaysHandOffNotes}/>
-          <TodaysIncidents showTodaysIncidents={showTodaysIncidents} setShowTodaysIncidents={setShowTodaysIncidents}/>
-        </div>
-        
-      </div>
-    </div>
+    </>
   );
 };
 
