@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
+import{ Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
@@ -362,7 +362,7 @@ const CareNotes = () => {
         ) : activeTab === 'ADLs' ? (
           <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
         ) : activeTab === 'EMAR' ? (
-          <PocMedications selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
+          <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
         ) : activeTab === 'Handoff Notes' ? (
@@ -447,7 +447,7 @@ const CareNotes = () => {
               ))}
             </div>
 
-            {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'Medications' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+            {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'EMAR' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
               Create Record
             </button>:
             <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>

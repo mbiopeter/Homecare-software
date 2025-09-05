@@ -88,7 +88,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
 
                 {/* CAA List */}
                 <div className="bg-white shadow-md rounded-sm max-h-60 overflow-auto">
-                    <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
+                    <div className="back-color text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
                         Proceed to Care Plan RAPs
                     </div>
                     <ul className="text-[14px] text-gray-800">

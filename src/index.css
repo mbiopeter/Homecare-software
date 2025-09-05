@@ -15,26 +15,52 @@
     }
 }
 @layer components {
-    .retro-input {
+.retro-input {
         @apply bg-white text-black px-2 py-1 min-w-40 border border-black focus:outline-none;
         box-shadow: inset -1px -1px 0 0 #000,
             inset 1px 1px 0 0 #fff,
             inset -2px -2px 0 0 #808080,
             inset 2px 2px 0 0 #dfdfdf;
     }
+.retro-input:focus {
+    box-shadow: inset -1px -1px 0 0 #0000ff,
+        inset 1px 1px 0 0 #99ccff,
+        inset -2px -2px 0 0 #3366ff,
+        inset 2px 2px 0 0 #66a3ff;
+}
 
-    .retro-btn {
-        @apply min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black;
-        box-shadow: inset -1px -1px 0 0 #000,
-            inset 1px 1px 0 0 #fff,
-            inset -2px -2px 0 0 #808080,
-            inset 2px 2px 0 0 #dfdfdf;
-    }
+.retro-btn {
+    @apply min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black;
+    box-shadow: inset -1px -1px 0 0 #000,
+        inset 1px 1px 0 0 #fff,
+        inset -2px -2px 0 0 #808080,
+        inset 2px 2px 0 0 #dfdfdf;
+}
 
-    .retro-btn:active {
-        box-shadow: inset 1px 1px 0 0 #000,
-            inset -1px -1px 0 0 #fff,
+.retro-btn:active {
+    
+    box-shadow: inset 1px 1px 0 0 #000,
+            inset -1px -1px 0 0 #a09f9f,
             inset 2px 2px 0 0 #808080,
             inset -2px -2px 0 0 #dfdfdf;
     }
+.retro-shadow {
+    @apply border border-gray-700;
+    box-shadow: inset -1px -1px 0 0 #000,
+        inset 1px 1px 0 0 #e2e1e1,
+        inset -2px -2px 0 0 #808080,
+        inset 2px 2px 0 0 #dfdfdf;
+}
+
+.back-color {
+    @apply bg-gradient-to-r from-[#000080] to-[#1084d0] border border-black;
+    box-shadow: inset -1px -1px 0 0 #000,
+        inset 1px 1px 0 0 #1084d0,
+        inset -2px -2px 0 0 #808080,
+        inset 2px 2px 0 0 #dfdfdf;
+}
+
+.background-color {
+    @apply bg-[#d4d0c8];
+}
 }

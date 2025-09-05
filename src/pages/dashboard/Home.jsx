@@ -243,8 +243,8 @@ const Home = () => {
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>):
-            <div className="bg-gray-50 min-h-screen">
-                <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 shadow-md border-b border-gray-200 bg-white">
+            <div className="background-color min-h-screen">
+                <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 retro-shadow background-color">
                     <div className='flex flex-row items-center justify-center gap-2'>
                         <HomeOutlinedIcon className='text-gray-700'/>
                         <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>                    
@@ -289,7 +289,7 @@ const Home = () => {
                             value={selectedClient}
                             onChange={(e, newValue) => setSelectedClient(newValue)}
                             renderInput={(params) => (
-                                <TextField {...params} label="Search Clients" size="small" variant="outlined" className="mb-2" />
+                                <TextField {...params} label="Search Clients" className='retro-input mb-2' size="small" variant="outlined" />
                             )}
                         />
                         <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
@@ -310,7 +310,7 @@ const Home = () => {
                             value={selectedCaregiver}
                             onChange={(e, newValue) => setSelectedCaregiver(newValue)}
                             renderInput={(params) => (
-                                <TextField {...params} label="Search Caregivers" size="small" variant="outlined" />
+                                <TextField {...params} label="Search Caregivers" className='retro-input' size="small" variant="outlined" />
                             )}/>
                         <div className="grid grid-cols-2 pt-3 gap-2 text-sm text-blue-600">
                             <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
@@ -404,7 +404,7 @@ const Home = () => {
                             value={selectedForm}
                             onChange={(e, newValue) => setSelectedForm(newValue)}
                             renderInput={(params) => (
-                                <TextField {...params} label="Search Forms" size="small" variant="outlined" className="mb-2" />
+                                <TextField {...params} label="Search Forms" className='retro-input mb-2' size="small" variant="outlined"  />
                             )}/>
                         <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
                             <Link to="/apply-online">application portal</Link>
@@ -445,7 +445,7 @@ export default Home;
 // Components
 const CardContainer = ({ count, name, icon, onCardClick }) => {
     return (
-        <div onClick={() => onCardClick(name)} className={`${name === 'open visits' ? 'bg-[#c519194d]' : 'bg-white'} p-2 flex justify-between items-center shadow-sm rounded-sm border border-gray-200 `}>
+        <div onClick={() => onCardClick(name)} className={`${name === 'open visits' ? 'bg-[#c519194d]' : 'background-color'} p-2 flex justify-between items-center  retro-shadow`}>
             <div className="flex flex-col">
                 <span className="text-[15px] font-bold text-red-600">{count}</span>
                 <span className="text-[13px] font-medium text-gray-600">{name}</span>
@@ -457,8 +457,8 @@ const CardContainer = ({ count, name, icon, onCardClick }) => {
 
 const Panel = ({ title,userRolesAndPermissions,setShowCreateAlerts, children }) => {
     return (
-        <div className="p-2 shadow-sm rounded-[2px] border border-gray-200 bg-white max-h-[200px] overflow-auto">
-            <div className="bg-blue-500 flex flex-row items-center justify-between text-white px-3 py-1 text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
+        <div className="p-2 retro-shadow">
+            <div className="back-color flex flex-row items-center justify-between text-white px-3 py-1 text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
                 <span className='font-semibold '>{title}</span>
                 {title === 'Libraries' && userRolesAndPermissions?.manageLibraries &&
                     <Link to='/libraries'>
@@ -535,7 +535,7 @@ const Birthdays = ({ allClients, allCaregivers }) => {
     }, [allClients, allCaregivers]);
 
     return (
-        <div className="w-full rounded-md shadow-md border border-gray-200 p-4 bg-white">
+        <div className="w-full retro-shadow p-3 background-color">
             <h2 className="font-semibold text-[15px] mb-4 border-b border-b-gray-300 pb-2">🎂 Client & Caregiver Birthdays</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-[13px]">
                 {birthdayData.length > 0 ? (
@@ -544,8 +544,8 @@ const Birthdays = ({ allClients, allCaregivers }) => {
                         return (
                             <div
                                 key={index}
-                                className={`rounded-lg p-3 shadow-md transition-all ${
-                                    isToday ? "bg-green-100 border border-green-400" : "bg-gray-50 border border-gray-200"}`}>
+                                className={` p-3 retro-shadow transition-all ${
+                                    isToday ? "bg-green-100 border border-green-400" : "background-color"}`}>
                                 <div className="font-semibold text-gray-900 text-[14px]">
                                     {item.name}
                                     <span className="ml-1 text-gray-600 font-normal"> ({item.age})</span>

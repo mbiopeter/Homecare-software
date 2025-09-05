@@ -40,6 +40,694 @@ import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { RetroModal } from '../../../../components/RetroModal';
 
+//EMAR MODALS
+const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
+    const [adminTime, setAdminTime] = useState('');
+    const [dose, setDose] = useState(100);
+    const [site, setSite] = useState('');
+    const [vitals, setVitals] = useState('');
+    const [notes, setNotes] = useState('');
+
+    const [errors, setErrors] = useState({});
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!adminTime) newErrors.adminTime = 'Admin Time is required';
+        // Add other validation rules here as needed
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        // Logic to save the medication details
+        console.log({ adminTime, dose, site, vitals, notes });
+        setShowModal(false);
+    };
+
+    const handleInputChange = (e, field) => {
+        // Clear the error for the specific field when the user starts typing
+        if (errors[field]) {
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                delete newErrors[field];
+                return newErrors;
+            });
+        }
+        switch (field) {
+            case 'adminTime':
+                setAdminTime(e.target.value);
+                break;
+            case 'dose':
+                setDose(e.target.value);
+                break;
+            case 'site':
+                setSite(e.target.value);
+                break;
+            case 'vitals':
+                setVitals(e.target.value);
+                break;
+            case 'notes':
+                setNotes(e.target.value);
+                break;
+            default:
+                break;
+        }
+    };
+    const { clientName } = useParams();
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Give Medication">
+            <div className="p-4 rounded-lg">
+                {/* Patient and Medication Info */}
+                <div className="mb-4 text-sm text-gray-700">
+                    <p className="font-bold text-gray-900">{clientName}</p>
+                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                    <p>Due: {date}, {currentMedication.due}</p>
+                </div>
+
+                {/* Form Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Admin Time */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="adminTime">Admin Time</label>
+                        <input
+                            type="datetime-local"
+                            id="adminTime"
+                            value={adminTime}
+                            onChange={(e) => handleInputChange(e, 'adminTime')}
+                            className={`retro-input  w-full${errors.adminTime && 'border-red-500'}`}
+                        />
+                        {errors.adminTime && <p className="mt-1 text-xs text-red-500">{errors.adminTime}</p>}
+                    </div>
+
+                    {/* Dose */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="dose">Dose (optional, %)</label>
+                        <input
+                            type="number"
+                            id="dose"
+                            value={dose}
+                            onChange={(e) => handleInputChange(e, 'dose')}
+                            className="retro-input w-full"
+                            placeholder="100"/>
+                    </div>
+
+                    {/* Site */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="site">Site (if applicable)</label>
+                        <select
+                            id="site"
+                            value={site}
+                            onChange={(e) => handleInputChange(e, 'site')}
+                            className="retro-input w-full">
+                            <option value="">—</option>
+                            {/* Add other site options here */}
+                        </select>
+                    </div>
+
+                    {/* Vitals */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="vitals">Vitals (if required)</label>
+                        <input
+                            type="text"
+                            id="vitals"
+                            value={vitals}
+                            onChange={(e) => handleInputChange(e, 'vitals')}
+                            className="retro-input  w-full"
+                            placeholder="e.g., BP 118/72, HR 76, BG 132"/>
+                    </div>
+                </div>
+
+                {/* Notes */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
+                    <textarea
+                        id="notes"
+                        rows="3"
+                        value={notes}
+                        onChange={(e) => handleInputChange(e, 'notes')}
+                        className="retro-input w-full"></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date }) => {
+    // State to hold the reason, notes, and follow-up reminder details
+    const [reason, setReason] = useState('');
+    const [notes, setNotes] = useState('');
+    const [reminderValue, setReminderValue] = useState('');
+    const [reminderUnit, setReminderUnit] = useState('minutes');
+
+    const [errors, setErrors] = useState({});
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!reason) {
+            newErrors.reason = 'Reason for non-administration is required.';
+        }
+        // If a reminder value is entered, make sure it's a number.
+        if (reminderValue && isNaN(reminderValue)) {
+            newErrors.reminderValue = 'Reminder must be a number.';
+        }
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        // Logic to save the "not administered" details, including the reminder
+        console.log({ reason, notes, reminderValue, reminderUnit });
+        setShowModal(false);
+    };
+
+    const handleInputChange = (e, field) => {
+        if (errors[field]) {
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                delete newErrors[field];
+                return newErrors;
+            });
+        }
+        switch (field) {
+            case 'reason':
+                setReason(e.target.value);
+                break;
+            case 'notes':
+                setNotes(e.target.value);
+                break;
+            case 'reminderValue':
+                setReminderValue(e.target.value);
+                break;
+            case 'reminderUnit':
+                setReminderUnit(e.target.value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    const { clientName } = useParams();
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Not Administered">
+            <div className="p-4 rounded-lg">
+                {/* Patient and Medication Info */}
+                <div className="mb-4 text-sm text-gray-700">
+                    <p className="font-bold text-gray-900">{clientName}</p>
+                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                    <p>Due: {date}, {currentMedication.due}</p>
+                </div>
+                
+                {/* Main Form Fields */}
+                <div className="grid grid-cols-1 gap-4">
+                    {/* Reason for non-administration */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="reason">Reason</label>
+                        <select
+                            id="reason"
+                            value={reason}
+                            onChange={(e) => handleInputChange(e, 'reason')}
+                            className={`retro-input w-full ${errors.reason && 'border-red-500'}`}>
+                            <option value="">— Select a reason —</option>
+                            <option value="Patient refusal">Patient refusal</option>
+                            <option value="Medication not available">Medication not available</option>
+                            <option value="NPO (Nothing by mouth)">NPO (Nothing by mouth)</option>
+                            <option value="Vomiting">Vomiting</option>
+                            <option value="Other">Other (provide details in notes)</option>
+                        </select>
+                        {errors.reason && <p className="mt-1 text-xs text-red-500">{errors.reason}</p>}
+                    </div>
+
+                    {/* Follow-up Reminder Section */}
+                    <div className="flex items-end gap-2 mt-2">
+                        <div className="flex-1">
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="reminderValue">Follow-up Reminder in</label>
+                            <input
+                                type="number"
+                                id="reminderValue"
+                                value={reminderValue}
+                                onChange={(e) => handleInputChange(e, 'reminderValue')}
+                                className={`retro-input w-full ${errors.reminderValue && 'border-red-500'}`}
+                                placeholder="e.g., 30"
+                            />
+                            {errors.reminderValue && <p className="mt-1 text-xs text-red-500">{errors.reminderValue}</p>}
+                        </div>
+                        <div className="w-1/3">
+                            <label className="block text-sm font-medium text-gray-700 invisible" htmlFor="reminderUnit">Unit</label>
+                            <select
+                                id="reminderUnit"
+                                value={reminderUnit}
+                                onChange={(e) => handleInputChange(e, 'reminderUnit')}
+                                className="retro-input w-full">
+                                <option value="minutes">Minutes</option>
+                                <option value="hours">Hours</option>
+                                <option value="days">Days</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Notes */}
+                    <div className="mt-2">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
+                        <textarea
+                            id="notes"
+                            rows="3"
+                            value={notes}
+                            onChange={(e) => handleInputChange(e, 'notes')}
+                            className="retro-input w-full"
+                            placeholder="Provide additional details here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, recentHistory }) => {
+
+    const { clientName } = useParams();
+
+    const handleClose = () => {
+        setShowModal(false);
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={handleClose} title="Medication Details">
+            <div className="p-4 rounded-lg">
+                {/* Patient and Medication Info */}
+                <div className="mb-4 text-sm text-gray-700">
+                    <p className="font-bold text-gray-900">{clientName}</p>
+                    {currentMedication && (
+                        <>
+                            <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                            <p>Due: {date}, {currentMedication.due} · Status: {currentMedication.status}</p>
+                        </>
+                    )}
+                </div>
+
+                {/* Recent History Section */}
+                <div className="mt-6">
+                    <h3 className="text-base font-bold text-gray-900 mb-2">Recent History</h3>
+                    {recentHistory && recentHistory.length > 0 ? (
+                        <div className="space-y-2">
+                            {recentHistory.map((entry, index) => (
+                                <div key={index} className="flex items-center gap-2 text-sm">
+                                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
+                                        {entry.type}
+                                    </span>
+                                    <span className="text-gray-700">{entry.timestamp}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-gray-500">No recent history available.</p>
+                    )}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+const SettingEmarModal = ({ showModal, setShowModal }) => {
+    const [nurseName, setNurseName] = useState('RN Demo');
+    const [overdueWindow, setOverdueWindow] = useState(60);
+    const [showAlert, setShowAlert] = useState(true);
+
+    const handleSave = () => {
+        const settings = {
+            nurseName,
+            overdueWindow,
+            showAlert
+        };
+        localStorage.setItem('emarSettings', JSON.stringify(settings));
+        console.log('Settings saved:', settings);
+        setShowModal(false);
+    };
+
+    const handleClose = () => {
+        setShowModal(false);
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={handleClose} onSave={handleSave} title="Settings">
+            <div className="p-4 rounded-lg">
+                {/* Nurse Name */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="nurseName">Nurse Name</label>
+                    <input
+                        type="text"
+                        id="nurseName"
+                        value={nurseName}
+                        onChange={(e) => setNurseName(e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Overdue Window */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
+                    <input
+                        type="number"
+                        id="overdueWindow"
+                        value={overdueWindow}
+                        onChange={(e) => setOverdueWindow(e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Pop an alert checkbox */}
+                <div className="flex items-center mb-4">
+                    <input
+                        type="checkbox"
+                        id="showAlert"
+                        checked={showAlert}
+                        onChange={(e) => setShowAlert(e.target.checked)}
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    />
+                    <label className="ml-2 block text-sm text-gray-900" htmlFor="showAlert">Pop an alert when items become due</label>
+                </div>
+
+                {/* Local storage note */}
+                <div className="mt-6 text-xs text-gray-500 border-t pt-4">
+                    All data is stored locally in your browser (localStorage).
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+//EMAR
+export const Emar = ({ selectedDateStr }) => {
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'Overdue':
+                return 'bg-red-500 text-white';
+            case 'Scheduled':
+                return 'bg-yellow-400 text-gray-800';
+            case 'Given':
+                return 'bg-green-500 text-white';
+            case 'PRN':
+                return 'bg-blue-400 text-white';
+            default:
+                return 'bg-gray-300';
+        }
+    };
+
+    const { clientId } = useParams();
+
+    const [medications, setMedications] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [shiftFilter, setShiftFilter] = useState('all');
+    const [showFilter, setShowFilter] = useState('all');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentTime, setCurrentTime] = useState(new Date());
+
+    const [currentMedication, setCurrentMedication] = useState({});
+    const [recentHistory, setRecentHistory] = useState([]);
+
+    //modals start
+    const [showGiveModal, setShowGiveModal] = useState(false);
+    const [showNotAdministeredModal, setShowNotAdministeredModal] = useState(false);
+    const [showVerifyModal, setShowVerifyModal] = useState(false);
+    const [showSettingsModal, setShowSettingsModal] = useState(false);
+
+    // This function fetches the medication data from the API.
+    const handleFetchClientMedications = async (id) => {
+        try {
+            setIsLoading(true);
+            const response = await axios.get(`https://api.clockincare.com/CurrentClientMedication/ByPath/${id}/Size1/list?path=Client.clientId`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            // Filter the medications to only include those where isActive is true
+            const activeMedications = response.data.filter(med => med.isActive && med.nextTimeTimeToBeGiven === selectedDateStr);
+            setMedications(activeMedications);
+            console.log('client medications', JSON.stringify(activeMedications, null, 4));
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // This useEffect hook runs the data fetching function when the component mounts or selectedDateStr changes.
+    useEffect(() => {
+        if (clientId && selectedDateStr) {
+            handleFetchClientMedications(clientId);
+        }
+    }, [clientId, selectedDateStr]);
+
+
+    // This useEffect hook updates the current time every second.
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date());
+        }, 1000); // Update every second
+        return () => clearInterval(timer);
+    }, []);
+
+    // This function formats the current time for display.
+    const formattedDateTime = currentTime.toLocaleString('en-US', {
+        month: 'numeric',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+    });
+
+    // This function maps the API data to the format used in the table.
+    const mapApiDataToTable = (medication) => {
+        // Here we can manually embed the 'status' and 'generalNotes' as they aren't in the API response.
+        const status = medication.frequency === 'PRN' ? 'PRN' : 'Scheduled'; // A simple logic to determine status
+        const generalNotes = medication.notes || ''; // Use the 'notes' field for general notes
+
+        // Here we can add logic to calculate the 'due' time and 'shift'
+        // For example, based on medication.time and the current time
+        const due = medication.time || 'N/A'; // Use the time from the API, or 'N/A' if not available
+        const shift = determineShift(medication.time); // You need to implement this helper function
+
+        return {
+            id: medication.currentClientMedicationId,
+            medication: medication.medicationName,
+            dose: `${medication.dosageValue} ${medication.dosageUnit}`,
+            route: medication.route,
+            due: due,
+            shift: shift,
+            status: status,
+            medicationNotes: medication.sideEffect, // Using sideEffect for medicationNotes
+            generalNotes: generalNotes,
+        };
+    };
+
+    // This is a dummy function to determine the shift based on the time.
+    // You will need to implement this with your own logic.
+    const determineShift = (time) => {
+        if (!time) return 'N/A';
+        const [hour, minute] = time.split(':').map(Number);
+        if ((hour >= 6 && hour < 14) || (hour === 14 && minute === 0)) {
+            return 'DAY';
+        } else if ((hour >= 14 && hour < 22) || (hour === 22 && minute === 0)) {
+            return 'EVE';
+        } else {
+            return 'NOC';
+        }
+    };
+
+
+    // This filters the data based on user input and state.
+    const filteredMedications = medications.filter(med => {
+        const mappedMed = mapApiDataToTable(med);
+        const matchesShift = shiftFilter === 'all' || mappedMed.shift.toLowerCase() === shiftFilter.toLowerCase();
+        const matchesShow = showFilter === 'all' || mappedMed.status.toLowerCase() === showFilter.toLowerCase();
+        const matchesSearch = searchTerm === '' ||
+            mappedMed.medication.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mappedMed.medicationNotes.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            mappedMed.generalNotes.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesShift && matchesShow && matchesSearch;
+    });
+
+    // This function handles exporting data to an Excel file (mock functionality).
+    const exportToExcel = () => {
+        // Simple mock of export functionality
+        const data = JSON.stringify(filteredMedications.map(mapApiDataToTable), null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'medication_data.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    return (
+        <div className="p-4 font-normal text-sm">
+            {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
+            <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-4">
+                <span className='text-[16px]'> Medication Administration</span>
+                <div className="flex items-center space-x-2">
+                    <button className="retro-btn flex items-center space-x-1 py-1 px-3 text-sm">
+                        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span>{formattedDateTime}</span>
+                    </button>
+                    <button className="retro-btn py-1 px-4 text-sm" onClick={exportToExcel}>Export</button>
+                    <button className="retro-btn py-1 px-4 text-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
+                </div>
+            </div>
+
+            {/* Dashboard Header */}
+            <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2">
+                <div className="flex space-x-2 items-center">
+                    <span className="text-sm">Shift</span>
+                    <select
+                        className="retro-input text-xs"
+                        value={shiftFilter}
+                        onChange={(e) => setShiftFilter(e.target.value)}>
+                        <option value="all">All</option>
+                        <option value="day">DAY</option>
+                        <option value="eve">EVE</option>
+                        <option value="noc">NOC</option>
+                    </select>
+                    <span className="text-sm">Show</span>
+                    <select
+                        className="retro-input text-xs"
+                        value={showFilter}
+                        onChange={(e) => setShowFilter(e.target.value)}>
+                        <option value="all">All</option>
+                        <option value="due now">Due Now</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="given">Given</option>
+                        <option value="prn">PRN</option>
+                    </select>
+                    <input
+                        type="text"
+                        className="retro-input text-xs"
+                        placeholder="Search medication or notes..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                <div className="flex space-x-2">
+                    <div className="text-center p-2 retro-shadow">
+                        <p className="text-sm font-normal">Overdue</p>
+                        <p className="text-lg font-normal text-red-500">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'Overdue').length}</p>
+                    </div>
+                    <div className="text-center p-2 retro-shadow">
+                        <p className="text-sm font-normal">Due Now</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'Due Now').length}</p>
+                    </div>
+                    <div className="text-center p-2 retro-shadow">
+                        <p className="text-sm font-normal">Reminders</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).generalNotes.includes('Reminder')).length}</p>
+                    </div>
+                    <div className="text-center p-2 retro-shadow">
+                        <p className="text-sm font-normal">PRN Orders</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'PRN').length}</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Medication List as a Table */}
+            <div className="mt-2 p-2 bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
+                <table className="min-w-full text-[14px] table-fixed">
+                    <thead className="border-b border-black">
+                        <tr>
+                            <th className="p-1 text-left" />
+                            <th className="p-1 text-left">Medication</th>
+                            <th className="p-1 text-left">Dose / Route</th>
+                            <th className="p-1 text-left">Due</th>
+                            <th className="p-1 text-left">Status</th>
+                            <th className="p-1 text-left">Medication Notes</th>
+                            <th className="p-1 text-left">General Notes</th>
+                            <th className="p-1 text-left">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {isLoading ? (
+                            <tr>
+                                <td colSpan="8" className="text-center p-4">Loading medications...</td>
+                            </tr>
+                        ) : (
+                            filteredMedications.map((med) => {
+                                const mappedMed = mapApiDataToTable(med);
+                                return (
+                                    <tr key={mappedMed.id} className="border-b border-gray-400 last:border-b-0">
+                                        <td className="p-1 text-left truncate max-w-[150px]">
+                                            <input type="checkbox" className="w-3 h-3" />
+                                        </td>
+                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.medication}>{mappedMed.medication}</td>
+                                        <td className="p-1 text-left truncate max-w-[150px]" title={`${mappedMed.dose} · ${mappedMed.route}`}>{mappedMed.dose} · {mappedMed.route}</td>
+                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.due}>{mappedMed.due}</td>
+                                        <td className="p-1 text-left">
+                                            <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(mappedMed.status)}`}>
+                                                {mappedMed.status}
+                                            </span>
+                                        </td>
+                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.medicationNotes}>{mappedMed.medicationNotes}</td>
+                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.generalNotes}>{mappedMed.generalNotes}</td>
+                                        <td className="p-1 text-left">
+                                            <div className="flex space-x-1">
+                                                <button onClick={() => {
+                                                    setShowGiveModal(true);
+                                                    setCurrentMedication(mappedMed);
+                                                    setRecentHistory([{
+                                                        type: 'Given',
+                                                        timestamp: new Date().toLocaleString()
+                                                    }])
+                                                }} className="retro-btn text-xs">Give</button>
+                                                <button className="retro-btn text-xs" onClick={() => {
+                                                    setShowNotAdministeredModal(true);
+                                                    setCurrentMedication(mappedMed);
+                                                    setRecentHistory([{
+                                                        type: 'Not Given',
+                                                        timestamp: new Date().toLocaleString()
+                                                    }])
+                                                }}>Not Given...</button>
+                                                <button className="retro-btn text-xs" onClick={() => {
+                                                    setCurrentMedication(mappedMed);
+                                                    setRecentHistory([{
+                                                        type: 'Snoozed',
+                                                        timestamp: new Date().toLocaleString()
+                                                    }])
+                                                }}>Snooze</button>
+                                                <button className="retro-btn text-xs" onClick={() => {
+                                                    setShowVerifyModal(true);
+                                                    setCurrentMedication(mappedMed);
+                                                }}>Verify</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {/**modals */}
+            <GiveEmarModal showModal={showGiveModal} setShowModal={setShowGiveModal} currentMedication={currentMedication} date={selectedDateStr}/>
+            <NotAdministeredEmar showModal={showNotAdministeredModal} setShowModal={setShowNotAdministeredModal} currentMedication={currentMedication} date={selectedDateStr}/>
+            <VerifyEmarModal showModal={showVerifyModal} setShowModal={setShowVerifyModal} currentMedication={currentMedication} date={selectedDateStr} recentHistory={recentHistory}/>
+            <SettingEmarModal showModal={showSettingsModal} setShowModal={setShowSettingsModal}/>
+        </div>
+    );
+};
+
 export const PocVitals = ({ vitals }) => {
     const items = [
         { label: 'Temperature', value: vitals.temperature, icon: <ThermostatIcon style={{ color: '#3b82f6' }} /> },
