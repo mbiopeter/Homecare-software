@@ -3,6 +3,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { ToastModal } from '../../../../components/ToastModal';
+import { RetroModal } from '../../../../components/RetroModal';
 
 const AddHealthCare = ({ showAddHealthCare, setShowAddHealthCare }) => {
     const [formData, setFormData] = useState({
@@ -111,111 +112,95 @@ const AddHealthCare = ({ showAddHealthCare, setShowAddHealthCare }) => {
                     onClose={() => setShowPopup(false)}
                 />
             )}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showAddHealthCare ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showAddHealthCare ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'}`}>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowAddHealthCare(false)} />
-                        <h6 className='text-white text-nowrap'>Add Health Care</h6>
+            <RetroModal open={showAddHealthCare} onClose={() => setShowAddHealthCare(false)} onSave={handleSave} title="Health Care">
+                <form onSubmit={handleSave} className='overflow-x-hidden flex-grow'>
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Date <span className='text-red-700'>*</span></span>
+                        <input
+                            type="date"
+                            name="date"
+                            value={formData.date}
+                            onChange={handleInputChange}
+                            className={`retro-input ${errors.date && 'border-red-500'}`}
+                        />
+                        {errors.date && <span className='text-red-500 text-xs mt-1'>{errors.date}</span>}
                     </div>
-                    <form onSubmit={handleSave} className='overflow-x-hidden flex-grow'>
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Date <span className='text-red-700'>*</span></span>
-                            <input
-                                type="date"
-                                name="date"
-                                value={formData.date}
-                                onChange={handleInputChange}
-                                className={`border py-2 text-[14px] text-gray-700 px-2 rounded outline-none ${errors.date ? 'border-red-500' : 'border-gray-200'}`}
-                            />
-                            {errors.date && <span className='text-red-500 text-xs mt-1'>{errors.date}</span>}
-                        </div>
 
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Chronic Conditions</span>
-                            <input
-                                type="text"
-                                name="chronicConditions"
-                                value={formData.chronicConditions}
-                                onChange={handleInputChange}
-                                className='border py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Recent Diagnosis</span>
-                            <input
-                                type="text"
-                                name="recentDiagnosis"
-                                value={formData.recentDiagnosis}
-                                onChange={handleInputChange}
-                                className='border py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Prescribed Medications</span>
-                            <input
-                                type="text"
-                                name="prescribedMedications"
-                                value={formData.prescribedMedications}
-                                onChange={handleInputChange}
-                                className='border py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Vaccination Status</span>
-                            <input
-                                type="text"
-                                name="vaccinationStatus"
-                                value={formData.vaccinationStatus}
-                                onChange={handleInputChange}
-                                className='border py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Lab Reports</span>
-                            <input
-                                type="text"
-                                name="labReports"
-                                value={formData.labReports}
-                                onChange={handleInputChange}
-                                className='border py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Doctor Recommendations</span>
-                            <textarea
-                                name="doctorRecommendations"
-                                value={formData.doctorRecommendations}
-                                onChange={handleInputChange}
-                                className='border h-20 resize-none py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-
-                        <div className='flex flex-col gap-1 p-4'>
-                            <span className='text-[12px] text-gray-700'>Medical History Overview</span>
-                            <textarea
-                                name="medicalHistoryOverview"
-                                value={formData.medicalHistoryOverview}
-                                onChange={handleInputChange}
-                                className='border h-20 resize-none py-2 text-[14px] text-gray-700 border-gray-200 px-2 rounded outline-none'
-                            />
-                        </div>
-                    </form>
-
-                    <div className="w-full p-4 shadow border-t border-t-gray-200 flex items-center justify-between">
-                        <button onClick={() => setShowAddHealthCare(false)} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>
-                            Cancel
-                        </button>
-                        <button onClick={handleSave} className='w-25 p-2 bg-gray-200 hover:bg-gray-100 transition-all ease-linear duration-500 rounded border-dotted border-2 border-gray-300 text-[13px] text-gray-700 cursor-pointer'>
-                            Save
-                        </button>
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Chronic Conditions</span>
+                        <input
+                            type="text"
+                            name="chronicConditions"
+                            value={formData.chronicConditions}
+                            onChange={handleInputChange}
+                            className='retro-input'/>
                     </div>
-                </div>
-            </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Recent Diagnosis</span>
+                        <input
+                            type="text"
+                            name="recentDiagnosis"
+                            value={formData.recentDiagnosis}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Prescribed Medications</span>
+                        <input
+                            type="text"
+                            name="prescribedMedications"
+                            value={formData.prescribedMedications}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Vaccination Status</span>
+                        <input
+                            type="text"
+                            name="vaccinationStatus"
+                            value={formData.vaccinationStatus}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Lab Reports</span>
+                        <input
+                            type="text"
+                            name="labReports"
+                            value={formData.labReports}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Doctor Recommendations</span>
+                        <textarea
+                            name="doctorRecommendations"
+                            value={formData.doctorRecommendations}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-gray-700'>Medical History Overview</span>
+                        <textarea
+                            name="medicalHistoryOverview"
+                            value={formData.medicalHistoryOverview}
+                            onChange={handleInputChange}
+                            className='retro-input'
+                        />
+                    </div>
+                </form>
+            </RetroModal>
         </>
     );
 };

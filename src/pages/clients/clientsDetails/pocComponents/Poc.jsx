@@ -38,6 +38,7 @@ import { useState, useEffect } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
+import { RetroModal } from '../../../../components/RetroModal';
 
 export const PocVitals = ({ vitals }) => {
     const items = [
@@ -245,7 +246,6 @@ export const PocObservations = ({ observation = '' }) => {
     );
 };
 
-
 export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequestNotes = [], familyInputNotes = [], callLogNotes = [], healthConcernNotes = [],}) => {
     const noteSections = [
         {
@@ -307,6 +307,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
         </div>
     );
 };
+
 export const PocIncidents = ({ incidents = [] }) => {
     if (incidents === null) {
         return (
@@ -390,93 +391,132 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
         return isValid;
     };
 
+    const[vitalsData, setVitalsData] = useState([]);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState('');
+    const [popupMessage, setPopupMessage] = useState('');
+    const { clientId } = useParams();
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (validateForm()) {
-            console.log("Form data is valid:", formData);
-            // Proceed with your form submission logic, e.g., API call
-            // await axios.post(...)
-            // Example of a successful submission:
-            // setShowTodaysVitals(false);
-        } else {
-            console.log("Form has validation errors.");
+        if (!validateForm()) {
+            return;
+        }
+
+        try {
+            const vitalsArray = Object.entries(formData)
+                .filter(([_, value]) => value !== "" && value !== null) 
+                .map(([key, value]) => ({
+                    vitalId: null,
+                    type: key,
+                    value: value,
+                    unit: getUnitForVital(key),
+                    recordedAt: new Date().toISOString(),
+                    client: {
+                        clientId: clientId
+                    }
+                }));
+
+            const payload = vitalsArray;
+
+            console.log("current request", JSON.stringify(payload, null, 4));
+
+            const response = await axios.post(
+                `https://api.clockincare.com/Vital/Addall`, 
+                payload,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response.data) {
+                setShowPopup(true);
+                setPopupTitle("Vitals Recorded!");
+                setPopupMessage("Vitals recorded successfully.");
+
+                setVitalsData(prev => [...prev, ...response.data]);
+            }
+        } catch (error) {
+            console.log(error);
+            setShowPopup(true);
+            setPopupTitle("Vitals!");
+            setPopupMessage("Failed to record vitals.");
+            return null;
         }
     };
 
+    // helper: define expected units per vital
+    const getUnitForVital = (key) => {
+        const units = {
+            temperature: "°C",
+            heartRate: "bpm",
+            respiratoryRate: "breaths/min",
+            bloodPressure: "mmHg",
+            oxygenSaturation: "%",
+            painScale: "/10",
+            bloodGlucose: "mg/dL",
+            notes: "" // usually no unit
+        };
+        return units[key] || "";
+    };
+
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysVitals ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysVitals ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                <div className='flex flex-col'>
-                    <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                        <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysVitals(false)} />
-                        <h6 className='text-white text-nowrap'>Create Today's Vitals</h6>
+        <RetroModal open={showTodaysVitals} onClose={() => setShowTodaysVitals(false)} title="Poc Vitals">
+            <form onSubmit={handleSubmit} className='flex flex-col gap-3 w-full p-4'>
+
+                {[
+                    { label: 'Temperature (°C)', name: 'temperature' },
+                    { label: 'Heart Rate (bpm)', name: 'heartRate' },
+                    { label: 'Respiratory Rate (breaths/min)', name: 'respiratoryRate' },
+                    { label: 'Blood Pressure (mmHg)', name: 'bloodPressure' },
+                    { label: 'Oxygen Saturation (%)', name: 'oxygenSaturation' },
+                    { label: 'Blood Glucose (mg/dL)', name: 'bloodGlucose' }
+                ].map(({ label, name }) => (
+                    <div className='flex flex-col gap-1 w-full' key={name}>
+                        <label className='text-[14px] text-gray-700'>
+                            {label}
+                            {requiredFields.includes(name) && <span className='text-red-700'> *</span>}
+                        </label>
+                        <input
+                            type="text"
+                            name={name}
+                            value={formData[name]}
+                            onChange={handleChange}
+                            className={`retro-input ${errors[name] && 'border-red-500' }`}
+                        />
+                        {errors[name] && <span className='text-red-500 text-[12px]'>{errors[name]}</span>}
                     </div>
+                ))}
     
-                    <form onSubmit={handleSubmit} className='flex flex-col gap-3 w-full h-[90vh] overflow-auto p-4'>
-    
-                        {[
-                            { label: 'Temperature (°C)', name: 'temperature' },
-                            { label: 'Heart Rate (bpm)', name: 'heartRate' },
-                            { label: 'Respiratory Rate (breaths/min)', name: 'respiratoryRate' },
-                            { label: 'Blood Pressure (mmHg)', name: 'bloodPressure' },
-                            { label: 'Oxygen Saturation (%)', name: 'oxygenSaturation' },
-                            { label: 'Blood Glucose (mg/dL)', name: 'bloodGlucose' }
-                        ].map(({ label, name }) => (
-                            <div className='flex flex-col gap-1 w-full' key={name}>
-                                <label className='text-[14px] text-gray-700'>
-                                    {label}
-                                    {requiredFields.includes(name) && <span className='text-red-700'> *</span>}
-                                </label>
-                                <input
-                                    type="text"
-                                    name={name}
-                                    value={formData[name]}
-                                    onChange={handleChange}
-                                    className={`text-[14px] text-gray-700 outline-none border rounded-md p-2 w-full ${errors[name] ? 'border-red-500' : 'border-gray-300'}`}
-                                />
-                                {errors[name] && <span className='text-red-500 text-[12px]'>{errors[name]}</span>}
-                            </div>
+                {/* Pain Scale - Not required, no validation needed */}
+                <div className='flex flex-col gap-1 w-full'>
+                    <label className='text-[14px] text-gray-700'>Pain Scale (0-10)</label>
+                    <select
+                        name="painScale"
+                        value={formData.painScale}
+                        onChange={handleChange}
+                        className='retro-input w-full'>
+                        {Array.from({ length: 11 }, (_, i) => (
+                            <option key={i} value={`${i}/10`}>{i}/10</option>
                         ))}
-            
-                        {/* Pain Scale - Not required, no validation needed */}
-                        <div className='flex flex-col gap-1 w-full'>
-                            <label className='text-[14px] text-gray-700'>Pain Scale (0-10)</label>
-                            <select
-                                name="painScale"
-                                value={formData.painScale}
-                                onChange={handleChange}
-                                className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
-                            >
-                                {Array.from({ length: 11 }, (_, i) => (
-                                    <option key={i} value={`${i}/10`}>{i}/10</option>
-                                ))}
-                            </select>
-                        </div>
-            
-                        {/* Notes - Not required, no validation needed */}
-                        <div className='flex flex-col gap-1 w-full'>
-                            <label className='text-[14px] text-gray-700'>Additional Notes</label>
-                            <textarea
-                                name="notes"
-                                value={formData.notes}
-                                onChange={handleChange}
-                                rows={3}
-                                className='text-[14px] text-gray-700 outline-none border border-gray-300 rounded-md p-2 w-full'
-                            />
-                        </div>
-            
-                        {/* Submit Button */}
-                        <button
-                            type="submit"
-                            className='mt-2 p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'
-                        >
-                            Submit Vitals
-                        </button>
-    
-                    </form>
+                    </select>
                 </div>
-            </div>
-        </div>
+    
+                {/* Notes - Not required, no validation needed */}
+                <div className='flex flex-col gap-1 w-full'>
+                    <label className='text-[14px] text-gray-700'>Additional Notes</label>
+                    <textarea
+                        name="notes"
+                        value={formData.notes}
+                        onChange={handleChange}
+                        rows={3}
+                        className='retro-input w-full'
+                    />
+                </div>
+            </form>
+        </RetroModal>
     );
 };
 
@@ -568,56 +608,40 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
     
 
     return (
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysMedications ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysMedications ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysMedications(false)} />
-                            <h6 className='text-white text-nowrap'>Create Today's Medications</h6>
+            <RetroModal open={showTodaysMedications} onClose={() => setShowTodaysMedications(false)} title="Administer Medication">
+                <div className='p-4 flex flex-col gap-4'>
+                    <div className={` flex flex-col p-4 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
+                        <div className="flex items-center text-lg font-semibold text-gray-800">
+                            <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
+                            {details.name}
                         </div>
-
-                        <div className='p-4 flex flex-col gap-4'>
-                            <div className={` flex flex-col p-4 rounded-md shadow-md border border-gray-200 hover:shadow-md transition space-y-2`}>
-                                <div className="flex items-center text-lg font-semibold text-gray-800">
-                                    <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
-                                    {details.name}
-                                </div>
-                                <div className="text-sm text-gray-500 flex items-center">
-                                    <InfoIcon className="mr-1" fontSize="small" />
-                                    {details.type} – {details.reason}
-                                </div>
-                                <div className="text-sm text-gray-600">
-                                    <span className="font-medium">Dose:</span> {details.dose}
-                                </div>
-                                <div className="text-sm text-gray-600">
-                                    <span className="font-medium">Route:</span> {details.route}
-                                </div>
-                                <div className="flex justify-between text-sm text-gray-600">
-                                    <div className="flex items-center">
-                                        <AccessTimeIcon className="mr-1" fontSize="small" />
-                                        {details.timeGiven}
-                                    </div>
-                                    <div className="flex items-center">
-                                        <PersonIcon className="mr-1" fontSize="small" />
-                                        {details.givenBy}
-                                    </div>
-                                </div>
+                        <div className="text-sm text-gray-500 flex items-center">
+                            <InfoIcon className="mr-1" fontSize="small" />
+                            {details.type} – {details.reason}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                            <span className="font-medium">Dose:</span> {details.dose}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                            <span className="font-medium">Route:</span> {details.route}
+                        </div>
+                        <div className="flex justify-between text-sm text-gray-600">
+                            <div className="flex items-center">
+                                <AccessTimeIcon className="mr-1" fontSize="small" />
+                                {details.timeGiven}
                             </div>
-                            <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='p-2 border border-gray-300 outline-blue-500 text-sm rounded-md'>
-                                <option value="overdued">Overdued</option>
-                                <option value="odmininstered">Admininstered</option>
-                            </select>
-                            <button
-                                onClick = {handleSubmitForm}
-                                type="submit"
-                                className='p-2 bg-blue-600 cursor-pointer text-white text-sm rounded hover:bg-blue-700'>
-                                Submit
-                            </button>
+                            <div className="flex items-center">
+                                <PersonIcon className="mr-1" fontSize="small" />
+                                {details.givenBy}
+                            </div>
                         </div>
-
                     </div>
+                    <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='retro-input'>
+                        <option value="overdued">Overdued</option>
+                        <option value="odmininstered">Admininstered</option>
+                    </select>
                 </div>
-            </div>
+            </RetroModal>
     );
 };
 
@@ -682,42 +706,27 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysObservations ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysObservations ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysObservations(false)} />
-                            <h6 className='text-white text-nowrap'>Create Today's Observations</h6>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                            <label className='text-sm text-gray-700'>
-                                Observation Notes
-                                <span className='text-red-700'> *</span>
-                            </label>
-                            <textarea
-                                value={observation}
-                                onChange={(e) => {
-                                    setObservation(e.target.value);
-                                    if (error) {
-                                        setError(''); // Clear error on change
-                                    }
-                                }}
-                                rows={8}
-                                placeholder="Enter observations here..."
-                                className={`p-2 border rounded-md resize-none text-sm outline-blue-500 ${error ? 'border-red-500' : 'border-gray-300'}`}
-                            />
-                            {error && <span className='text-red-500 text-[12px]'>{error}</span>}
-
-                            <button
-                                type="submit"
-                                className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                                Submit Observation
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+            <RetroModal open={showTodaysObservations} onClose={() => setShowTodaysObservations(false)} title="Observations">
+                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
+                    <label className='text-sm text-gray-700'>
+                        Observation Notes
+                        <span className='text-red-700'> *</span>
+                    </label>
+                    <textarea
+                        value={observation}
+                        onChange={(e) => {
+                            setObservation(e.target.value);
+                            if (error) {
+                                setError(''); // Clear error on change
+                            }
+                        }}
+                        rows={8}
+                        placeholder="Enter observations here..."
+                        className={`retro-input ${error && 'border-red-500' }`}
+                    />
+                    {error && <span className='text-red-500 text-[12px]'>{error}</span>}
+                </form>
+            </RetroModal>
         </>
     );
 };
@@ -753,10 +762,10 @@ const NoteField = ({ label, notes, setNotes, hasError, onFocus }) => {
                     <textarea
                         value={note}
                         onChange={(e) => handleNoteChange(index, e.target.value)}
-                        onFocus={onFocus} // This will clear the form-wide error when a user starts typing
+                        onFocus={onFocus} 
                         rows={3}
                         placeholder={`Enter ${label.toLowerCase()}...`}
-                        className={`mt-1 mb-2 p-2 border rounded-md resize-none text-sm outline-blue-500 w-full ${hasError && note.trim() === '' ? 'border-red-500' : 'border-gray-300'}`}
+                        className={`w-full retro-input ${hasError && note.trim() === '' && 'border-red-500'}`}
                     />
                     {notes.length > 1 && (
                         <DeleteIcon
@@ -852,34 +861,18 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
                     onClose={() => setShowPopup(false)}
                 />
             )}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysHandOffNotes ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysHandOffNotes ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysHandOffNotes(false)} />
-                            <h6 className='text-white text-nowrap'>Create Today's Handoff Notes</h6>
-                        </div>
+            <RetroModal open={showTodaysHandOffNotes} onClose={() => setShowTodaysHandOffNotes(false)} title="HandOff Notes">
+                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
+                    <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                    <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                    <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                    <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                    <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} hasError={!!formError} onFocus={() => setFormError('')} />
+                    <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} hasError={!!formError} onFocus={() => setFormError('')} />
 
-                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
-                            <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                            <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                            <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                            <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                            <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                            <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-
-                            {formError && <span className='text-red-500 text-sm'>* {formError}</span>}
-
-                            <button
-                                type="submit"
-                                className='mt-auto p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'
-                            >
-                                Submit All Notes
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+                    {formError && <span className='text-red-500 text-sm'>* {formError}</span>}
+                </form>
+            </RetroModal>
         </>
     );
 };
@@ -1019,91 +1012,76 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                     onClose={() => setShowPopup(false)}
                 />
             )}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showTodaysIncidents ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showTodaysIncidents ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowTodaysIncidents(false)} />
-                            <h6 className='text-white text-nowrap'>Create Today's Incidents</h6>
-                        </div>
+            <RetroModal open={showTodaysIncidents} onClose={() => setShowTodaysIncidents(false)} title="HandOff Notes">
+                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
+                    <div className='flex flex-col gap-4 pb-10'>
+                        {incidents.map((incident, index) => (
+                            <fieldset key={index} className='border border-gray-300 p-3 shadow-sm relative flex flex-col gap-2'>
+                                <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
+                                {incidents.length > 1 && (
+                                    <DeleteIcon
+                                        className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
+                                        onClick={() => handleRemoveIncident(index)} />
+                                )}
+                                <div className='flex flex-col gap-1'>
+                                    <label className='text-sm text-gray-700'>Time<span className='text-red-700'> *</span></label>
+                                    <input
+                                        type="time"
+                                        name="time"
+                                        value={incident.time}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`retro-input ${errors[index]?.time && 'border-red-500'}`}
+                                    />
+                                    {errors[index]?.time && <span className='text-red-500 text-[12px]'>{errors[index].time}</span>}
+                                </div>
 
-                        <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                            <div className='flex flex-col gap-4 h-[80vh] overflow-auto'>
-                                {incidents.map((incident, index) => (
-                                    <fieldset key={index} className='border border-gray-300 p-3 rounded-md shadow-sm bg-gray-50 relative flex flex-col gap-2'>
-                                        <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
-                                        {incidents.length > 1 && (
-                                            <DeleteIcon
-                                                className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
-                                                onClick={() => handleRemoveIncident(index)} />
-                                        )}
-                                        <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Time<span className='text-red-700'> *</span></label>
-                                            <input
-                                                type="time"
-                                                name="time"
-                                                value={incident.time}
-                                                onChange={(e) => handleChange(index, e)}
-                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.time ? 'border-red-500' : 'border-gray-300'}`}
-                                            />
-                                            {errors[index]?.time && <span className='text-red-500 text-[12px]'>{errors[index].time}</span>}
-                                        </div>
+                                <div className='flex flex-col gap-1'>
+                                    <label className='text-sm text-gray-700'>Description<span className='text-red-700'> *</span></label>
+                                    <textarea
+                                        name="description"
+                                        value={incident.description}
+                                        onChange={(e) => handleChange(index, e)}
+                                        rows={4}
+                                        className={`retro-input ${errors[index]?.description && 'border-red-500'}`}
+                                        placeholder="e.g. Patient experienced dizziness..."
+                                    />
+                                    {errors[index]?.description && <span className='text-red-500 text-[12px]'>{errors[index].description}</span>}
+                                </div>
 
-                                        <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Description<span className='text-red-700'> *</span></label>
-                                            <textarea
-                                                name="description"
-                                                value={incident.description}
-                                                onChange={(e) => handleChange(index, e)}
-                                                rows={4}
-                                                className={`p-2 border outline-blue-500 text-sm rounded-md resize-none ${errors[index]?.description ? 'border-red-500' : 'border-gray-300'}`}
-                                                placeholder="e.g. Patient experienced dizziness..."
-                                            />
-                                            {errors[index]?.description && <span className='text-red-500 text-[12px]'>{errors[index].description}</span>}
-                                        </div>
+                                <div className='flex flex-col gap-1'>
+                                    <label className='text-sm text-gray-700'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
+                                    <input
+                                        type="text"
+                                        name="staffNotified"
+                                        value={incident.staffNotified}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`retro-input ${errors[index]?.staffNotified && 'border-red-500'}`}
+                                    />
+                                    {errors[index]?.staffNotified && <span className='text-red-500 text-[12px]'>{errors[index].staffNotified}</span>}
+                                </div>
 
-                                        <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
-                                            <input
-                                                type="text"
-                                                name="staffNotified"
-                                                value={incident.staffNotified}
-                                                onChange={(e) => handleChange(index, e)}
-                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.staffNotified ? 'border-red-500' : 'border-gray-300'}`}
-                                            />
-                                            {errors[index]?.staffNotified && <span className='text-red-500 text-[12px]'>{errors[index].staffNotified}</span>}
-                                        </div>
-
-                                        <div className='flex flex-col gap-1'>
-                                            <label className='text-sm text-gray-700'>Location<span className='text-red-700'> *</span></label>
-                                            <input
-                                                type="text"
-                                                name="location"
-                                                value={incident.location}
-                                                onChange={(e) => handleChange(index, e)}
-                                                className={`p-2 border outline-blue-500 text-sm rounded-md ${errors[index]?.location ? 'border-red-500' : 'border-gray-300'}`}
-                                            />
-                                            {errors[index]?.location && <span className='text-red-500 text-[12px]'>{errors[index].location}</span>}
-                                        </div>
-                                    </fieldset>
-                                ))}
-                                <button
-                                    type="button"
-                                    onClick={handleAddIncident}
-                                    className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                                    Add Another Incident
-                                </button>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className='p-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700'>
-                                Submit Incidents
-                            </button>
-                        </form>
+                                <div className='flex flex-col gap-1'>
+                                    <label className='text-sm text-gray-700'>Location<span className='text-red-700'> *</span></label>
+                                    <input
+                                        type="text"
+                                        name="location"
+                                        value={incident.location}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`retro-input ${errors[index]?.location && 'border-red-500'}`}
+                                    />
+                                    {errors[index]?.location && <span className='text-red-500 text-[12px]'>{errors[index].location}</span>}
+                                </div>
+                            </fieldset>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={handleAddIncident}
+                            className='p-2 bg-blue-600 retro-btn'>
+                            Add Another Incident
+                        </button>
                     </div>
-                </div>
-            </div>
+                </form>
+            </RetroModal>
         </>
     );
 };

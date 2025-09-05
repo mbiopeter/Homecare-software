@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-export const  RetroModal = ({ open, onClose, title = "Window", children }) => {
+
+export const RetroModal = ({ open, onClose, title = "Window",onSave, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -49,6 +50,11 @@ export const  RetroModal = ({ open, onClose, title = "Window", children }) => {
         setDragging(true);
         setOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     };
+
+    const handleOk = () => {
+        onSave();
+        //onClose();
+    }
 
     if (!open) return null;
 
@@ -105,7 +111,7 @@ export const  RetroModal = ({ open, onClose, title = "Window", children }) => {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={onClose}
+                                    onClick={handleOk}
                                     className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
                                     OK
                                 </button>

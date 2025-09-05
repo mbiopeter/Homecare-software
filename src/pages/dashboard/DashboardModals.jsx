@@ -61,6 +61,7 @@ import SendIcon from '@mui/icons-material/Send';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { ItemsContext } from '../../api/FetchContextApi';
+import { RetroModal } from '../../components/RetroModal';
 
 
 export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
@@ -109,110 +110,100 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showClientsModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showClientsModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-                
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex flex-row gap-2 items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex flex-row gap-1 items-center'>
-                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowClientsModal(false)} />
-                        <h6 className='text-white text-nowrap text-[14px] font-bold'>Clients</h6>
-                    </div>
-                </div>
+        <RetroModal open={showClientsModal} onClose={() => setShowClientsModal(false)} title="Clients">
 
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search clients..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-
-                {/* Client Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm ? (
-                        <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                            <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                            <p className="text-sm">Client information will appear here when you start searching.</p>
-                        </div>
-                    ) : filteredClients.length > 0 ? (
-                            filteredClients.map(client => (
-                                <div key={client.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3">
-                                    <div className="flex items-center gap-2 text-md font-semibold text-[#272727]">
-                                        <PersonIcon className='text-blue-500'/>
-                                        <span>{client.name}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                                        <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                        <span>DOB: {client.dob}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                                        <WcIcon className='text-blue-500' fontSize="small" />
-                                        <span>Gender: {client.gender}</span>
-                                    </div>
-
-                                    <div className="pt-2 border-t border-gray-300  text-sm text-gray-700">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <HomeIcon className='text-blue-500' fontSize="small" />
-                                            <span>{client.address}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <PhoneIcon className='text-blue-500' fontSize="small" />
-                                            <span>{client.phone}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <EmailIcon className='text-blue-500' fontSize="small" />
-                                            <span>{client.email}</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="pt-2 border-t border-gray-300 text-sm text-gray-700 space-y-1">
-                                        <div className="flex items-center gap-2 font-medium">
-                                            <FavoriteIcon className='text-blue-500' fontSize="small" />
-                                            <span>Medical Conditions:</span>
-                                        </div>
-                                        <ul className="ml-6 list-disc">
-                                            {client.medicalConditions.map((cond, i) => <li key={i}>{cond}</li>)}
-                                        </ul>
-
-                                        <div className="flex items-center gap-2 font-medium mt-2">
-                                            <LocalHospitalIcon className='text-blue-500' fontSize="small" />
-                                            <span>Medications:</span>
-                                        </div>
-                                        <ul className="ml-6 list-disc">
-                                            {client.medications.map((med, i) => <li key={i}>{med}</li>)}
-                                        </ul>
-                                    </div>
-
-                                    <div className="pt-2 border-t border-gray-300 text-sm text-gray-700">
-                                        <div className="flex items-center gap-2 font-medium mb-1">
-                                            <AssignmentIcon className='text-blue-500' fontSize="small" />
-                                            <span>Care Plan:</span>
-                                        </div>
-                                        <p className="ml-6">{client.carePlan}</p>
-                                    </div>
-
-                                    <div className="pt-2 border-t border-gray-300 text-sm text-gray-700">
-                                        <div className="flex items-center gap-2 font-medium mb-1">
-                                            <GroupIcon className='text-blue-500' fontSize="small" />
-                                            <span>Emergency Contact:</span>
-                                        </div>
-                                        <p className="ml-6">{client.emergencyContact.name} ({client.emergencyContact.relationship})</p>
-                                        <p className="ml-6">{client.emergencyContact.phone}</p>
-                                    </div>
-                                </div>
-                            ))
-                    ) : (
-                        <p className="text-center text-sm text-gray-500 mt-4">No clients found.</p>
-                    )}
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow-lg left-0 bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                    <SearchIcon className="text-back mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search clients..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full px-2 retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* Client Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm ? (
+                    <div className="flex flex-col items-center justify-center text-black mt-10 text-center">
+                        <InfoIcon fontSize="large" className="text-black mb-2" />
+                        <p className="text-sm">Client information will appear here when you start searching.</p>
+                    </div>
+                ) : filteredClients.length > 0 ? (
+                        filteredClients.map(client => (
+                            <div key={client.id} className="border border-gray-300 shadow-md p-4  hover:shadow-md transition-shadow space-y-3">
+                                <div className="flex items-center gap-2 text-md font-semibold text-[#272727]">
+                                    <PersonIcon className='text-blue-500'/>
+                                    <span>{client.name}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-gray-700">
+                                    <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                                    <span>DOB: {client.dob}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-gray-700">
+                                    <WcIcon className='text-blue-500' fontSize="small" />
+                                    <span>Gender: {client.gender}</span>
+                                </div>
+
+                                <div className="pt-2 border-t border-gray-300  text-sm text-gray-700">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <HomeIcon className='text-blue-500' fontSize="small" />
+                                        <span>{client.address}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <PhoneIcon className='text-blue-500' fontSize="small" />
+                                        <span>{client.phone}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <EmailIcon className='text-blue-500' fontSize="small" />
+                                        <span>{client.email}</span>
+                                    </div>
+                                </div>
+
+                                <div className="pt-2 border-t border-gray-300 text-sm text-gray-700 space-y-1">
+                                    <div className="flex items-center gap-2 font-medium">
+                                        <FavoriteIcon className='text-blue-500' fontSize="small" />
+                                        <span>Medical Conditions:</span>
+                                    </div>
+                                    <ul className="ml-6 list-disc">
+                                        {client.medicalConditions.map((cond, i) => <li key={i}>{cond}</li>)}
+                                    </ul>
+
+                                    <div className="flex items-center gap-2 font-medium mt-2">
+                                        <LocalHospitalIcon className='text-blue-500' fontSize="small" />
+                                        <span>Medications:</span>
+                                    </div>
+                                    <ul className="ml-6 list-disc">
+                                        {client.medications.map((med, i) => <li key={i}>{med}</li>)}
+                                    </ul>
+                                </div>
+
+                                <div className="pt-2 border-t border-gray-300 text-sm text-gray-700">
+                                    <div className="flex items-center gap-2 font-medium mb-1">
+                                        <AssignmentIcon className='text-blue-500' fontSize="small" />
+                                        <span>Care Plan:</span>
+                                    </div>
+                                    <p className="ml-6">{client.carePlan}</p>
+                                </div>
+
+                                <div className="pt-2 border-t border-gray-300 text-sm text-gray-700">
+                                    <div className="flex items-center gap-2 font-medium mb-1">
+                                        <GroupIcon className='text-blue-500' fontSize="small" />
+                                        <span>Emergency Contact:</span>
+                                    </div>
+                                    <p className="ml-6">{client.emergencyContact.name} ({client.emergencyContact.relationship})</p>
+                                    <p className="ml-6">{client.emergencyContact.phone}</p>
+                                </div>
+                            </div>
+                        ))
+                ) : (
+                    <p className="text-center text-sm text-gray-500 mt-4">No clients found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -295,29 +286,18 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
         .filter(cg => cg.name.toLowerCase().includes(searchTerm.toLowerCase()));
     
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-            {/* Header */}
-            <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                <div className='flex items-center gap-1'>
-                <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                <h6 className='text-white text-sm font-bold'>
-                    {type === 'verified' ? 'Verified' : 'Unverified'} Caregivers
-                </h6>
-                </div>
-            </div>
-    
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Caregivers">
+
             {/* Search Bar */}
-            <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                <SearchIcon className="text-gray-400 mx-1" />
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                <SearchIcon className="text-black mx-1" />
                 <input
                     type="text"
                     placeholder="Search caregivers..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-2 py-1 outline-none"/>
+                    className="retro-input w-full"/>
                 </div>
             </div>
     
@@ -330,7 +310,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                 </div>
                 ) : filteredCaregivers.length > 0 ? (
                 filteredCaregivers.map(cg => (
-                    <div key={cg.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={cg.id} className="border border-gray-300  shadow-md  p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -406,9 +386,8 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                     ) : (
                     <p className="text-center text-sm text-gray-500 mt-4">No caregivers found.</p>
                     )}
-                </div>
             </div>
-        </div>
+        </RetroModal>
     );
 };
 
@@ -468,101 +447,89 @@ export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-                
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>
-                        {type === 'completed' ? 'Completed' : 'Scheduled'} Visits
-                    </h6>
-                    </div>
-                </div>
-    
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                    <SearchIcon className="text-gray-400 mx-1" />
-                    <input
-                        type="text"
-                        placeholder="Search by caregiver or client..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Visit information will appear here when you start searching.</p>
-                    </div>
-                    ) : filteredVisits.length > 0 ? (
-                    filteredVisits.map(visit => (
-                        <div key={visit.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-        
-                        {/* Top Line */}
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                <AssignmentIcon className="text-blue-500" />
-                                <span>{visit.purpose}</span>
-                            </div>
-                            <span className={`text-xs px-2 text-nowrap py-1 rounded-full ${classColors[visit.caregiverClass]}`}>
-                                {visit.caregiverClass}
-                            </span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                            <span>{visit.date}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <AccessTimeIcon className='text-blue-500' fontSize="small" />
-                            <span>{visit.time}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <HomeIcon className='text-blue-500' fontSize="small" />
-                            <span>{visit.location}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <PersonIcon className='text-blue-500' fontSize="small" />
-                            <span>Caregiver: {visit.caregiverName}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <GroupIcon className='text-blue-500' fontSize="small" />
-                            <span>Client: {visit.clientName}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            <RepeatIcon className='text-blue-500' fontSize="small" />
-                            <span>{visit.recurring ? 'Recurring Visit' : 'One-time Visit'}</span>
-                        </div>
-        
-                        <div className="flex items-center gap-2">
-                            {statusIcons[visit.status]}
-                            <span>Status: {visit.status}</span>
-                        </div>
-        
-                        <div className="pt-2 border-t border-gray-300">
-                            <p><span className="font-medium">communication:</span> {visit.communication}</p>
-                        </div>
-        
-                        </div>
-                    ))
-                    ) : (
-                        <p className="text-center text-sm text-gray-500 mt-4">No visits found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Sheduled Visits">
+
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                <SearchIcon className="text-black mx-1" />
+                <input
+                    type="text"
+                    placeholder="Search by caregiver or client..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Visit information will appear here when you start searching.</p>
+                </div>
+                ) : filteredVisits.length > 0 ? (
+                filteredVisits.map(visit => (
+                    <div key={visit.id} className="border border-gray-300  shadow-md p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+    
+                    {/* Top Line */}
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                            <AssignmentIcon className="text-blue-500" />
+                            <span>{visit.purpose}</span>
+                        </div>
+                        <span className={`text-xs px-2 text-nowrap py-1 rounded-full ${classColors[visit.caregiverClass]}`}>
+                            {visit.caregiverClass}
+                        </span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                        <span>{visit.date}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <AccessTimeIcon className='text-blue-500' fontSize="small" />
+                        <span>{visit.time}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <HomeIcon className='text-blue-500' fontSize="small" />
+                        <span>{visit.location}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <PersonIcon className='text-blue-500' fontSize="small" />
+                        <span>Caregiver: {visit.caregiverName}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <GroupIcon className='text-blue-500' fontSize="small" />
+                        <span>Client: {visit.clientName}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        <RepeatIcon className='text-blue-500' fontSize="small" />
+                        <span>{visit.recurring ? 'Recurring Visit' : 'One-time Visit'}</span>
+                    </div>
+    
+                    <div className="flex items-center gap-2">
+                        {statusIcons[visit.status]}
+                        <span>Status: {visit.status}</span>
+                    </div>
+    
+                    <div className="pt-2 border-t border-gray-300">
+                        <p><span className="font-medium">communication:</span> {visit.communication}</p>
+                    </div>
+    
+                    </div>
+                ))
+                ) : (
+                    <p className="text-center text-sm text-gray-500 mt-4">No visits found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -624,81 +591,71 @@ export const ExpiringDocumentsModal = ({ showModal, setShowModal }) => {
             : <WarningAmberIcon className="text-yellow-500" fontSize="small" />;
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Expiring Documents</h6>
-                    </div>
-                </div>
-        
-                {/* Search */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                    <SearchIcon className="text-gray-400 mx-1" />
-                    <input
-                        type="text"
-                        placeholder="Search caregiver or document..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-        
-                {/* Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredDocs.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Expiring document records will appear here.</p>
-                    </div>
-                    ) : filteredDocs.length > 0 ? (
-                        filteredDocs.map(doc => (
-                            <div key={doc.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-            
-                            {/* Header */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                <AssignmentIcon className="text-blue-500" />
-                                <span>{doc.documentName}</span>
-                                </div>
-                                {statusIcon(doc.status)}
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <PersonIcon className='text-blue-500' fontSize="small" />
-                                <span>Caregiver: {doc.caregiverName}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <AssignmentIcon className='text-blue-500' fontSize="small" />
-                                <span>Type: {doc.documentType}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>Expires: {doc.expiryDate}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <AccessTimeIcon className='text-blue-500' fontSize="small" />
-                                <span>Issued by: {doc.issuedBy}</span>
-                            </div>
-            
-                            <div className="pt-2 border-t border-gray-300">
-                                <p><span className="font-medium">communication:</span> {doc.communication}</p>
-                            </div>
-            
-                            </div>
-                        ))
-                    ) : (
-                        <p className="text-center text-sm text-gray-500 mt-4">No matching documents found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Expiring Documents">
+            {/* Search */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-centerrounded-md overflow-hidden">
+                <SearchIcon className="text-black mx-1" />
+                <input
+                    type="text"
+                    placeholder="Search caregiver or document..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full retro-input"/>
                 </div>
             </div>
-        </div>
+    
+            {/* Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredDocs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Expiring document records will appear here.</p>
+                </div>
+                ) : filteredDocs.length > 0 ? (
+                    filteredDocs.map(doc => (
+                        <div key={doc.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+        
+                        {/* Header */}
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                            <AssignmentIcon className="text-blue-500" />
+                            <span>{doc.documentName}</span>
+                            </div>
+                            {statusIcon(doc.status)}
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <PersonIcon className='text-blue-500' fontSize="small" />
+                            <span>Caregiver: {doc.caregiverName}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <AssignmentIcon className='text-blue-500' fontSize="small" />
+                            <span>Type: {doc.documentType}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>Expires: {doc.expiryDate}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <AccessTimeIcon className='text-blue-500' fontSize="small" />
+                            <span>Issued by: {doc.issuedBy}</span>
+                        </div>
+        
+                        <div className="pt-2 border-t border-gray-300">
+                            <p><span className="font-medium">communication:</span> {doc.communication}</p>
+                        </div>
+        
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-center text-sm text-gray-500 mt-4">No matching documents found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 /* 
@@ -805,82 +762,72 @@ export const SystemUsersModal = ({ showModal, setShowModal }) => {
         );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>System Users</h6>
-                    </div>
-                </div>
-    
-                {/* Search */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                    <SearchIcon className="text-gray-400 mx-1" />
-                    <input
-                        type="text"
-                        placeholder="Search users..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* User List */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredUsers.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">System user records will appear here.</p>
-                    </div>
-                    ) : filteredUsers.length > 0 ? (
-                        filteredUsers.map(user => (
-                            <div key={user.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-            
-                                {/* Header */}
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                        <AccountCircleIcon className="text-blue-500" />
-                                        <span>{user.name}</span>
-                                    </div>
-                                    {statusBadge(user.status)}
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <EmailIcon className='text-blue-500' fontSize="small" />
-                                    <span>{user.email}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <PhoneIcon className='text-blue-500' fontSize="small" />
-                                    <span>{user.phone}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <WorkIcon className='text-blue-500' fontSize="small" />
-                                    <span>Role: {user.role}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <GroupIcon className='text-blue-500' fontSize="small" />
-                                    <span>Department: {user.department}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                    <span>Joined: {user.joinedDate}</span>
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <p className="text-center text-sm text-gray-500 mt-4">No matching users found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Users">
+
+            {/* Search */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                <SearchIcon className="text-black mx-1" />
+                <input
+                    type="text"
+                    placeholder="Search users..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* User List */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredUsers.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">System user records will appear here.</p>
+                </div>
+                ) : filteredUsers.length > 0 ? (
+                    filteredUsers.map(user => (
+                        <div key={user.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+        
+                            {/* Header */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                    <AccountCircleIcon className="text-blue-500" />
+                                    <span>{user.name}</span>
+                                </div>
+                                {statusBadge(user.status)}
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <EmailIcon className='text-blue-500' fontSize="small" />
+                                <span>{user.email}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <PhoneIcon className='text-blue-500' fontSize="small" />
+                                <span>{user.phone}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <WorkIcon className='text-blue-500' fontSize="small" />
+                                <span>Role: {user.role}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <GroupIcon className='text-blue-500' fontSize="small" />
+                                <span>Department: {user.department}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                                <span>Joined: {user.joinedDate}</span>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-center text-sm text-gray-500 mt-4">No matching users found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -933,82 +880,71 @@ export const CosignersModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Cosigners</h6>
-                    </div>
-                </div>
-    
-                {/* Search */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search cosigners..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-        
-                {/* Cosigners Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredCosigners.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Cosigner data will appear here.</p>
-                    </div>
-                    ) : filteredCosigners.length > 0 ? (
-                    filteredCosigners.map(c => (
-                        <div key={c.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-        
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                    <PersonIcon className='text-blue-500' />
-                                    <span>{c.name}</span>
-                                    {c.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
-                                </div>
-                                <span className="text-xs text-gray-500">{c.relationship}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <EmailIcon className='text-blue-500' fontSize="small" />
-                                <span>{c.email}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <PhoneIcon className='text-blue-500' fontSize="small" />
-                                <span>{c.phone}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <LocationOnIcon className='text-blue-500' fontSize="small" />
-                                <span>{c.address}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>DOB: {c.dob}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <BadgeIcon className='text-blue-500' fontSize="small" />
-                                <span>{c.idType}: {c.idNumber}</span>
-                            </div>
-                        </div>
-                    ))
-                    ) : (
-                    <p className="text-center text-sm text-gray-500 mt-4">No cosigners found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Cosigners">
+            {/* Search */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search cosigners..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+    
+            {/* Cosigners Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredCosigners.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Cosigner data will appear here.</p>
+                </div>
+                ) : filteredCosigners.length > 0 ? (
+                filteredCosigners.map(c => (
+                    <div key={c.id} className="border border-gray-300 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+    
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                <PersonIcon className='text-blue-500' />
+                                <span>{c.name}</span>
+                                {c.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
+                            </div>
+                            <span className="text-xs text-gray-500">{c.relationship}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <EmailIcon className='text-blue-500' fontSize="small" />
+                            <span>{c.email}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <PhoneIcon className='text-blue-500' fontSize="small" />
+                            <span>{c.phone}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <LocationOnIcon className='text-blue-500' fontSize="small" />
+                            <span>{c.address}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>DOB: {c.dob}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <BadgeIcon className='text-blue-500' fontSize="small" />
+                            <span>{c.idType}: {c.idNumber}</span>
+                        </div>
+                    </div>
+                ))
+                ) : (
+                <p className="text-center text-sm text-gray-500 mt-4">No cosigners found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -1065,93 +1001,82 @@ export const PhysicianModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-        
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Physicians</h6>
-                    </div>
-                </div>
-    
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search physicians..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Physician Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredPhysicians.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Physician records will appear here.</p>
-                    </div>
-                    ) : filteredPhysicians.length > 0 ? (
-                    filteredPhysicians.map(p => (
-                        <div key={p.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-        
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                <PersonIcon className='text-blue-500' />
-                                <span>{p.name}</span>
-                                {p.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
-                                </div>
-                                <span className="text-xs text-gray-500">{p.specialty}</span>
-                            </div>
-        
-                            <div className="flex items-center gap-2">
-                                <EmailIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.email}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <PhoneIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.phone}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <LocationOnIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.address}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <LocalHospitalIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.organization}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <BadgeIcon className='text-blue-500' fontSize="small" />
-                                <span>License: {p.licenseNumber}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>Expires: {p.licenseExpiry}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <AssignmentIndIcon className='text-blue-500' fontSize="small" />
-                                <span>Experience: {p.yearsOfExperience} yrs</span>
-                            </div>
-        
-                        </div>
-                    ))
-                    ) : (
-                    <p className="text-center text-sm text-gray-500 mt-4">No physicians found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Physicians">
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
+                <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search physicians..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* Physician Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredPhysicians.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Physician records will appear here.</p>
+                </div>
+                ) : filteredPhysicians.length > 0 ? (
+                filteredPhysicians.map(p => (
+                    <div key={p.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+    
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                            <PersonIcon className='text-blue-500' />
+                            <span>{p.name}</span>
+                            {p.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
+                            </div>
+                            <span className="text-xs text-gray-500">{p.specialty}</span>
+                        </div>
+    
+                        <div className="flex items-center gap-2">
+                            <EmailIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.email}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <PhoneIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.phone}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <LocationOnIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.address}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <LocalHospitalIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.organization}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <BadgeIcon className='text-blue-500' fontSize="small" />
+                            <span>License: {p.licenseNumber}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>Expires: {p.licenseExpiry}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <AssignmentIndIcon className='text-blue-500' fontSize="small" />
+                            <span>Experience: {p.yearsOfExperience} yrs</span>
+                        </div>
+    
+                    </div>
+                ))
+                ) : (
+                <p className="text-center text-sm text-gray-500 mt-4">No physicians found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -1205,100 +1130,89 @@ export const PayerModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Insurance / Payers</h6>
-                    </div>
-                </div>
-        
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search by name or policy number..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Payer Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredPayers.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Insurance providers will appear here.</p>
-                    </div>
-                    ) : filteredPayers.length > 0 ? (
-                    filteredPayers.map(p => (
-                        <div key={p.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-        
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                    <BusinessIcon className='text-blue-500' />
-                                    <span>{p.name}</span>
-                                    {p.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
-                                </div>
-                            </div>
-        
-                            <div className="flex items-center gap-2">
-                                <EmailIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.contactEmail}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <PhoneIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.phone}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <LocationOnIcon className='text-blue-500' fontSize="small" />
-                                <span>{p.address}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <BadgeIcon className='text-blue-500' fontSize="small" />
-                                <span>Policy #: {p.policyNumber}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>Start: {p.startDate}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>End: {p.endDate}</span>
-                            </div>
-            
-                            <div className="pt-2 border-t border-gray-300">
-                                <div className="flex items-center gap-2 font-medium mb-1">
-                                <AssignmentIcon className='text-blue-500' fontSize="small" />
-                                <span>Assigned Clients:</span>
-                                </div>
-                                {p.assignedClients.length > 0 ? (
-                                <ul className="ml-6 list-disc">
-                                    {p.assignedClients.map((client, i) => <li key={i}>{client}</li>)}
-                                </ul>
-                                ) : (
-                                <p className="ml-6 text-gray-500 italic">No clients assigned</p>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                    ) : (
-                    <p className="text-center text-sm text-gray-500 mt-4">No payers found.</p>
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Payers">        
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search by name or policy number..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* Payer Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredPayers.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Insurance providers will appear here.</p>
+                </div>
+                ) : filteredPayers.length > 0 ? (
+                filteredPayers.map(p => (
+                    <div key={p.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+    
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                <BusinessIcon className='text-blue-500' />
+                                <span>{p.name}</span>
+                                {p.verified ? <CheckCircleIcon className='text-green-600' fontSize="small" /> : <CancelIcon className='text-red-500' fontSize="small" />}
+                            </div>
+                        </div>
+    
+                        <div className="flex items-center gap-2">
+                            <EmailIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.contactEmail}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <PhoneIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.phone}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <LocationOnIcon className='text-blue-500' fontSize="small" />
+                            <span>{p.address}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <BadgeIcon className='text-blue-500' fontSize="small" />
+                            <span>Policy #: {p.policyNumber}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>Start: {p.startDate}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>End: {p.endDate}</span>
+                        </div>
+        
+                        <div className="pt-2 border-t border-gray-300">
+                            <div className="flex items-center gap-2 font-medium mb-1">
+                            <AssignmentIcon className='text-blue-500' fontSize="small" />
+                            <span>Assigned Clients:</span>
+                            </div>
+                            {p.assignedClients.length > 0 ? (
+                            <ul className="ml-6 list-disc">
+                                {p.assignedClients.map((client, i) => <li key={i}>{client}</li>)}
+                            </ul>
+                            ) : (
+                            <p className="ml-6 text-gray-500 italic">No clients assigned</p>
+                            )}
+                        </div>
+                    </div>
+                ))
+                ) : (
+                <p className="text-center text-sm text-gray-500 mt-4">No payers found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -1349,95 +1263,85 @@ export const CaseManagerModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-        
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Case Managers</h6>
-                    </div>
-                </div>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Case Managers">  
     
-                {/* Search */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search case managers..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Content */}
-                <div className="p-4 grid gap-4">
-                    {!searchTerm && filteredManagers.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Case manager information will appear here.</p>
-                    </div>
-                    ) : filteredManagers.length > 0 ? (
-                        filteredManagers.map(cm => (
-                            <div key={cm.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-            
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                        <PersonIcon className='text-blue-500' />
-                                        <span>{cm.name}</span>
-                                        {cm.status === 'Active' ? (
-                                            <CheckCircleIcon className='text-green-600' fontSize="small" />
-                                        ) : (
-                                            <CancelIcon className='text-red-500' fontSize="small" />
-                                        )}
-                                    </div>
-                                    <span className="text-xs px-2 py-1 bg-gray-200 rounded-full">{cm.department}</span>
-                                </div>
-            
-                                <div className="flex items-center gap-2">
-                                    <EmailIcon className='text-blue-500' fontSize="small" />
-                                    <span>{cm.email}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <PhoneIcon className='text-blue-500' fontSize="small" />
-                                    <span>{cm.phone}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <LocationOnIcon className='text-blue-500' fontSize="small" />
-                                    <span>{cm.address}</span>
-                                </div>
-                
-                                <div className="flex items-center gap-2">
-                                    <AssignmentIcon className='text-blue-500' fontSize="small" />
-                                    <span>Caseload: {cm.caseload}</span>
-                                </div>
-                
-                                <div className="pt-2 border-t border-gray-300">
-                                    <div className="flex items-center gap-2 font-medium mb-1">
-                                    <GroupIcon className='text-blue-500' fontSize="small" />
-                                    <span>Assigned Clients:</span>
-                                    </div>
-                                    {cm.assignedClients.length > 0 ? (
-                                    <ul className="ml-6 list-disc">
-                                        {cm.assignedClients.map((client, i) => <li key={i}>{client}</li>)}
-                                    </ul>
-                                    ) : (
-                                    <p className="ml-6 text-gray-500 italic">No clients assigned</p>
-                                    )}
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                    <p className="text-center text-sm text-gray-500 mt-4">No case managers found.</p>
-                    )}
+            {/* Search */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-center rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search case managers..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input"/>
                 </div>
             </div>
-        </div>
+
+            {/* Content */}
+            <div className="p-4 grid gap-4">
+                {!searchTerm && filteredManagers.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Case manager information will appear here.</p>
+                </div>
+                ) : filteredManagers.length > 0 ? (
+                    filteredManagers.map(cm => (
+                        <div key={cm.id} className="border border-gray-300 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+        
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                    <PersonIcon className='text-blue-500' />
+                                    <span>{cm.name}</span>
+                                    {cm.status === 'Active' ? (
+                                        <CheckCircleIcon className='text-green-600' fontSize="small" />
+                                    ) : (
+                                        <CancelIcon className='text-red-500' fontSize="small" />
+                                    )}
+                                </div>
+                                <span className="text-xs px-2 py-1 bg-gray-200 rounded-full">{cm.department}</span>
+                            </div>
+        
+                            <div className="flex items-center gap-2">
+                                <EmailIcon className='text-blue-500' fontSize="small" />
+                                <span>{cm.email}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <PhoneIcon className='text-blue-500' fontSize="small" />
+                                <span>{cm.phone}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <LocationOnIcon className='text-blue-500' fontSize="small" />
+                                <span>{cm.address}</span>
+                            </div>
+            
+                            <div className="flex items-center gap-2">
+                                <AssignmentIcon className='text-blue-500' fontSize="small" />
+                                <span>Caseload: {cm.caseload}</span>
+                            </div>
+            
+                            <div className="pt-2 border-t border-gray-300">
+                                <div className="flex items-center gap-2 font-medium mb-1">
+                                <GroupIcon className='text-blue-500' fontSize="small" />
+                                <span>Assigned Clients:</span>
+                                </div>
+                                {cm.assignedClients.length > 0 ? (
+                                <ul className="ml-6 list-disc">
+                                    {cm.assignedClients.map((client, i) => <li key={i}>{client}</li>)}
+                                </ul>
+                                ) : (
+                                <p className="ml-6 text-gray-500 italic">No clients assigned</p>
+                                )}
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                <p className="text-center text-sm text-gray-500 mt-4">No case managers found.</p>
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -1559,200 +1463,190 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-                
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                        <h6 className='text-white text-sm font-bold'>Open Visits</h6>
-                    </div>
-                </div>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Open Visits">  
 
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search by client, service or address..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none text-sm"/>
-                    </div>
-                </div>
-
-                {/* Visit Cards */}
-                <div className="p-4 grid gap-4">
-                    {filteredVisits.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                            <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                            <p className="text-sm">Open visits will appear here.</p>
-                        </div>
-                    ) : filteredVisits.map(visit => {
-                        const formData = scheduleFormData[visit.id] || {};
-                        return (
-                            <div key={visit.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-2 text-sm text-gray-700">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                        <PersonIcon className='text-blue-500' />
-                                        {visit.clientName}
-                                    </div>
-                                    <button
-                                        onClick={() => toggleVisit(visit.id)}
-                                        className="flex items-center text-blue-600 text-xs px-2 py-1 border border-blue-600 rounded hover:bg-blue-50">
-                                        {expandedVisitId === visit.id ? 'Cancel' : 'Schedule'}
-                                        {expandedVisitId === visit.id
-                                            ? <ExpandLessIcon fontSize="small" />
-                                            : <ExpandMoreIcon fontSize="small" />}
-                                    </button>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <HomeIcon className="text-blue-500" fontSize="small" />
-                                    <span>{visit.address}</span>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <AssignmentIndIcon className="text-blue-500" fontSize="small" />
-                                    <span>{visit.serviceType}</span>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <PriorityHighIcon className="text-blue-500" fontSize="small" />
-                                    <span>Priority: {visit.priority}</span>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <RepeatIcon className="text-blue-500" fontSize="small" />
-                                    <span>Recurring: {visit.recurring ? 'Yes' : 'No'}</span>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <AccessTimeIcon className="text-blue-500" fontSize="small" />
-                                    <span>Window: {visit.visitWindow}</span>
-                                </div>
-
-                                {expandedVisitId === visit.id && (
-                                    <div className="border-t border-gray-300 pt-3 space-y-2">
-                                        <div className="font-medium text-gray-800">Schedule Visit</div>
-
-                                        {/* Caregiver Dropdown */}
-                                        <div>
-                                            <label className="text-xs font-semibold flex items-center justify-between">
-                                                <span>Caregiver</span>
-                                                <button
-                                                    onClick={() => handleSuggest(visit.id)}
-                                                    className="text-blue-600 text-xs underline hover:text-blue-800">
-                                                    Suggest
-                                                </button>
-                                            </label>
-                                            <select
-                                                value={formData.caregiver || ''}
-                                                onChange={e => handleChange(visit.id, 'caregiver', e.target.value)}
-                                                className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1 text-xs">
-                                                <option value="">— Select —</option>
-                                                {allCaregivers.map(c => (
-                                                    <option key={c.caregiverId} value={c.name}>
-                                                        {`${c?.name} (Dur: ${c?.user?.travelTimeInMinutes || '0'}min, Mi: ${c?.visits?.usedMileage || '0'}mi)`}
-                                                    </option>
-                                                ))}
-                                            </select>
-
-                                            {formData.caregiver && (
-                                                <div className="mt-1 flex justify-between items-center border border-gray-200 rounded px-2 py-1 bg-white shadow-sm">
-                                                    <div className="text-xs font-medium text-gray-700">
-                                                        {formData.caregiver}
-                                                    </div>
-                                                    <div className="flex gap-2 text-gray-500">
-                                                        <Tooltip title="Call Caregiver">
-                                                            <IconButton size="small" className="text-blue-500 hover:text-blue-700">
-                                                                <PhoneIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                        <Tooltip title="Message Caregiver">
-                                                            <IconButton size="small" className="text-green-500 hover:text-green-700">
-                                                                <MessageIcon fontSize="small" />
-                                                            </IconButton>
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Date & Time */}
-                                        <div>
-                                            <label className="text-xs font-semibold">Date</label>
-                                            <input
-                                                type="date"
-                                                readOnly
-                                                value={visit.date || ''}
-                                                onChange={e => handleChange(visit.id, 'date', e.target.value)}
-                                                className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
-                                            />
-                                        </div>
-
-                                        <div className="flex gap-2">
-                                            <div className="w-1/2">
-                                                <label className="text-xs font-semibold">From</label>
-                                                <input
-                                                    readOnly
-                                                    type="time"
-                                                    value={visit.startTime || ''}
-                                                    onChange={e => handleChange(visit.id, 'timeFrom', e.target.value)}
-                                                    className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
-                                                />
-                                            </div>
-                                            <div className="w-1/2">
-                                                <label className="text-xs font-semibold">To</label>
-                                                <input
-                                                    readOnly
-                                                    type="time"
-                                                    value={visit.endTime || ''}
-                                                    onChange={e => handleChange(visit.id, 'timeTo', e.target.value)}
-                                                    className="mt-1 border-gray-300 outline-none cursor-not-allowed w-full border rounded px-2 py-1 text-xs"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Instructions */}
-                                        <div>
-                                            <label className="text-xs font-semibold">Instructions</label>
-                                            <textarea
-                                                value={formData.instructions || ''}
-                                                onChange={e => handleChange(visit.id, 'instructions', e.target.value)}
-                                                className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1 text-xs"
-                                                rows={2}
-                                            />
-                                        </div>
-
-                                        {/* Action Buttons */}
-                                        <div className="space-y-2 mt-4">
-                                        <button
-                                                onClick={() => alert(`Sent visit info to ${formData.caregiver}`)}
-                                                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition disabled:opacity-50 text-sm font-medium flex flex-row gap-2 justify-center">
-                                                <SendIcon />
-                                                Send to Caregiver
-                                            </button>
-                                            <button
-                                                disabled={!formData.caregiver || !formData.date || !formData.timeFrom || !formData.timeTo}
-                                                onClick={() =>
-                                                    alert(`Scheduled ${visit.clientName} on ${formData.date} from ${formData.timeFrom} to ${formData.timeTo}`)
-                                                }
-                                                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition disabled:opacity-50 text-sm font-medium">
-                                                Confirm Schedule
-                                            </button>
-
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
+                <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search by client, service or address..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input "/>
                 </div>
             </div>
-        </div>
+
+            {/* Visit Cards */}
+            <div className="p-4 grid gap-4">
+                {filteredVisits.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                        <p className="text-sm">Open visits will appear here.</p>
+                    </div>
+                ) : filteredVisits.map(visit => {
+                    const formData = scheduleFormData[visit.id] || {};
+                    return (
+                        <div key={visit.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-2 text-sm text-gray-700">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                    <PersonIcon className='text-blue-500' />
+                                    {visit.clientName}
+                                </div>
+                                <button
+                                    onClick={() => toggleVisit(visit.id)}
+                                    className="flex items-center text-blue-600 retro-btn">
+                                    {expandedVisitId === visit.id ? 'Cancel' : 'Schedule'}
+                                    {expandedVisitId === visit.id
+                                        ? <ExpandLessIcon fontSize="small" />
+                                        : <ExpandMoreIcon fontSize="small" />}
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <HomeIcon className="text-blue-500" fontSize="small" />
+                                <span>{visit.address}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <AssignmentIndIcon className="text-blue-500" fontSize="small" />
+                                <span>{visit.serviceType}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <PriorityHighIcon className="text-blue-500" fontSize="small" />
+                                <span>Priority: {visit.priority}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <RepeatIcon className="text-blue-500" fontSize="small" />
+                                <span>Recurring: {visit.recurring ? 'Yes' : 'No'}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <AccessTimeIcon className="text-blue-500" fontSize="small" />
+                                <span>Window: {visit.visitWindow}</span>
+                            </div>
+
+                            {expandedVisitId === visit.id && (
+                                <div className="border-t border-gray-300 pt-3 space-y-2">
+                                    <div className="font-medium text-gray-800">Schedule Visit</div>
+
+                                    {/* Caregiver Dropdown */}
+                                    <div>
+                                        <label className="text-xs font-semibold flex items-center justify-between">
+                                            <span>Caregiver</span>
+                                            <button
+                                                onClick={() => handleSuggest(visit.id)}
+                                                className="text-blue-600 text-xs underline hover:text-blue-800">
+                                                Suggest
+                                            </button>
+                                        </label>
+                                        <select
+                                            value={formData.caregiver || ''}
+                                            onChange={e => handleChange(visit.id, 'caregiver', e.target.value)}
+                                            className="mt-1 w-full retro-input ">
+                                            <option value="">— Select —</option>
+                                            {allCaregivers.map(c => (
+                                                <option key={c.caregiverId} value={c.name}>
+                                                    {`${c?.name} (Dur: ${c?.user?.travelTimeInMinutes || '0'}min, Mi: ${c?.visits?.usedMileage || '0'}mi)`}
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        {formData.caregiver && (
+                                            <div className="mt-1 flex justify-between items-center border border-gray-200 rounded px-2 py-1 bg-white shadow-sm">
+                                                <div className="text-xs font-medium text-gray-700">
+                                                    {formData.caregiver}
+                                                </div>
+                                                <div className="flex gap-2 text-gray-500">
+                                                    <Tooltip title="Call Caregiver">
+                                                        <IconButton size="small" className="text-blue-500 hover:text-blue-700">
+                                                            <PhoneIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                    <Tooltip title="Message Caregiver">
+                                                        <IconButton size="small" className="text-green-500 hover:text-green-700">
+                                                            <MessageIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Date & Time */}
+                                    <div>
+                                        <label className="text-xs font-semibold">Date</label>
+                                        <input
+                                            type="date"
+                                            readOnly
+                                            value={visit.date || ''}
+                                            onChange={e => handleChange(visit.id, 'date', e.target.value)}
+                                            className="mt-1 w-full retro-input "
+                                        />
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <div className="w-1/2">
+                                            <label className="text-xs font-semibold">From</label>
+                                            <input
+                                                readOnly
+                                                type="time"
+                                                value={visit.startTime || ''}
+                                                onChange={e => handleChange(visit.id, 'timeFrom', e.target.value)}
+                                                className="mt-1 w-full retro-input "
+                                            />
+                                        </div>
+                                        <div className="w-1/2">
+                                            <label className="text-xs font-semibold">To</label>
+                                            <input
+                                                readOnly
+                                                type="time"
+                                                value={visit.endTime || ''}
+                                                onChange={e => handleChange(visit.id, 'timeTo', e.target.value)}
+                                                className="mt-1 w-full retro-input "
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Instructions */}
+                                    <div>
+                                        <label className="text-xs font-semibold">Instructions</label>
+                                        <textarea
+                                            value={formData.instructions || ''}
+                                            onChange={e => handleChange(visit.id, 'instructions', e.target.value)}
+                                            className="mt-1 w-full retro-input "
+                                            rows={2}
+                                        />
+                                    </div>
+
+                                    {/* Action Buttons */}
+                                    <div className="space-y-2 mt-4">
+                                    <button
+                                            onClick={() => alert(`Sent visit info to ${formData.caregiver}`)}
+                                            className="w-full bg-blue-600 text-white py-2 retro-btn flex flex-row gap-2 justify-center">
+                                            <SendIcon />
+                                            Send to Caregiver
+                                        </button>
+                                        <button
+                                            disabled={!formData.caregiver || !formData.date || !formData.timeFrom || !formData.timeTo}
+                                            onClick={() =>
+                                                alert(`Scheduled ${visit.clientName} on ${formData.date} from ${formData.timeFrom} to ${formData.timeTo}`)
+                                            }
+                                            className="w-full bg-blue-600 text-white py-2 retro-btn">
+                                            Confirm Schedule
+                                        </button>
+
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </RetroModal>
     );
 };
 export const SingleJobApplicationModal = ({ showModal, setShowModal, dummyApplicant={} }) => {
@@ -1772,92 +1666,81 @@ export const SingleJobApplicationModal = ({ showModal, setShowModal, dummyApplic
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Job Application"> 
+            {/* Applicant Details */}
+            <div className="p-4 space-y-3 text-sm text-gray-700">
+                <div className="border border-gray-300 shadow p-4 hover:shadow-md transition-shadow space-y-2">
     
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Job Application</h6>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                        <PersonIcon className='text-blue-500' />
+                        {dummyApplicant.name}
                     </div>
+                    {dummyApplicant.status === 'Not Verified' && <button
+                        onClick={toggle}
+                        className="flex items-center text-blue-600 retro-btn">
+                        {expanded ? 'Cancel' : 'Review'}
+                        {expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                    </button>}
                 </div>
     
-                {/* Applicant Details */}
-                <div className="p-4 space-y-3 text-sm text-gray-700">
-                    <div className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-2">
+                <div className="flex items-center gap-2">
+                    <WorkIcon className="text-blue-500" fontSize="small" />
+                    <span>{dummyApplicant.job}</span>
+                </div>
+    
+                <div className="flex items-center gap-2">
+                    <LocationCityIcon className="text-blue-500" fontSize="small" />
+                    <span>{dummyApplicant.city}</span>
+                </div>
+    
+                <div className="flex items-center gap-2">
+                    <EventIcon className="text-blue-500" fontSize="small" />
+                    <span>Applied: {dummyApplicant.date}</span>
+                </div>
+    
+                <div className="flex items-center gap-2">
+                    <VerifiedUserIcon className={`font-medium ${dummyApplicant.status === 'Verified' ? 'text-green-600' : 'text-red-500'}`} />
+                    <span>{dummyApplicant.status}</span>
+                </div>
+    
+                {/* Review Form */}
+                {expanded &&  (
+                    <div className="border-t border-gray-300 pt-3 space-y-2">
+                        <div className="font-medium text-gray-800">Review Application</div>
         
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                            <PersonIcon className='text-blue-500' />
-                            {dummyApplicant.name}
+                        <div>
+                            <label className="text-xs font-semibold">Decision</label>
+                            <select
+                            value={action.decision}
+                            onChange={e => handleChange('decision', e.target.value)}
+                            className="mt-1 w-full retro-input">
+                                <option value="">— Select —</option>
+                                <option value="approved">Approve</option>
+                                <option value="rejected">Reject</option>
+                            </select>
                         </div>
-                        {dummyApplicant.status === 'Not Verified' && <button
-                            onClick={toggle}
-                            className="flex items-center text-blue-600 text-xs px-2 py-1 border border-blue-600 rounded hover:bg-blue-50">
-                            {expanded ? 'Cancel' : 'Review'}
-                            {expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-                        </button>}
-                    </div>
         
-                    <div className="flex items-center gap-2">
-                        <WorkIcon className="text-blue-500" fontSize="small" />
-                        <span>{dummyApplicant.job}</span>
-                    </div>
-        
-                    <div className="flex items-center gap-2">
-                        <LocationCityIcon className="text-blue-500" fontSize="small" />
-                        <span>{dummyApplicant.city}</span>
-                    </div>
-        
-                    <div className="flex items-center gap-2">
-                        <EventIcon className="text-blue-500" fontSize="small" />
-                        <span>Applied: {dummyApplicant.date}</span>
-                    </div>
-        
-                    <div className="flex items-center gap-2">
-                        <VerifiedUserIcon className={`font-medium ${dummyApplicant.status === 'Verified' ? 'text-green-600' : 'text-red-500'}`} />
-                        <span>{dummyApplicant.status}</span>
-                    </div>
-        
-                    {/* Review Form */}
-                    {expanded &&  (
-                        <div className="border-t border-gray-300 pt-3 space-y-2">
-                            <div className="font-medium text-gray-800">Review Application</div>
-            
-                            <div>
-                                <label className="text-xs font-semibold">Decision</label>
-                                <select
-                                value={action.decision}
-                                onChange={e => handleChange('decision', e.target.value)}
-                                className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1">
-                                    <option value="">— Select —</option>
-                                    <option value="approved">Approve</option>
-                                    <option value="rejected">Reject</option>
-                                </select>
-                            </div>
-            
-                            <div>
-                                <label className="text-xs font-semibold">Remarks</label>
-                                <textarea
-                                    value={action.remarks}
-                                    onChange={e => handleChange('remarks', e.target.value)}
-                                    className="mt-1 w-full border border-gray-300 outline-blue-500 rounded px-2 py-1"
-                                    rows={2}/>
-                            </div>
-            
-                            <button
-                                disabled={!action.decision}
-                                onClick={handleConfirm}
-                                className="w-full bg-blue-600 text-white py-2 rounded disabled:opacity-50 hover:bg-blue-700">
-                                Confirm Decision
-                            </button>
+                        <div>
+                            <label className="text-xs font-semibold">Remarks</label>
+                            <textarea
+                                value={action.remarks}
+                                onChange={e => handleChange('remarks', e.target.value)}
+                                className="mt-1 w-full retro-input"
+                                rows={2}/>
                         </div>
-                    )}
+        
+                        <button
+                            disabled={!action.decision}
+                            onClick={handleConfirm}
+                            className="w-full bg-blue-600 text-white py-2 retro-btn">
+                            Confirm Decision
+                        </button>
                     </div>
+                )}
                 </div>
             </div>
-        </div>
+        </RetroModal>
     );
 };
 
@@ -1902,84 +1785,73 @@ export const CareResultsModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF]'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Care Results</h6>
-                    </div>
-                </div>
-    
-                {/* Search */}
-                <div className="p-2 border-b border-gray-200 sticky shadow left-0 top-10 bg-inherit">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search by client or caregiver..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Results */}
-                <div className="p-4 grid gap-4">
-                    {filteredResults.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Care visit summaries will appear here.</p>
-                    </div>
-                    ) : (
-                    filteredResults.map((result) => (
-                        <div key={result.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-                            
-                            <div className="flex items-center gap-2 text-[#272727] font-semibold">
-                                <LocalHospitalIcon className="text-purple-500" />
-                                <span>{result.clientName}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <AssignmentIcon className="text-blue-500" fontSize="small" />
-                                <span>Caregiver: {result.caregiver}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarMonthIcon className="text-blue-500" fontSize="small" />
-                                <span>Date: {result.careDate}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <AccessTimeIcon className="text-blue-500" fontSize="small" />
-                                <span>Time: {result.visitTime}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                {result.status === 'Completed' ? (
-                                <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                ) : (
-                                <CancelIcon className="text-orange-500" fontSize="small" />
-                                )}
-                                <span>Status: {result.status}</span>
-                            </div>
-            
-                            <div className="pt-2 border-t border-gray-300">
-                                <div className="text-sm font-medium mb-1 text-gray-600">Summary:</div>
-                                {result.summary ? (
-                                <p className="text-gray-700">{result.summary}</p>
-                                ) : (
-                                <p className="text-gray-500 italic">No summary provided yet.</p>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Care Results"> 
+            {/* Search */}
+            <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
+                <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search by client or caregiver..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input"/>
                 </div>
             </div>
-        </div>
+
+            {/* Results */}
+            <div className="p-4 grid gap-4">
+                {filteredResults.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">Care visit summaries will appear here.</p>
+                </div>
+                ) : (
+                filteredResults.map((result) => (
+                    <div key={result.id} className="border border-gray-300  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        
+                        <div className="flex items-center gap-2 text-[#272727] font-semibold">
+                            <LocalHospitalIcon className="text-purple-500" />
+                            <span>{result.clientName}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <AssignmentIcon className="text-blue-500" fontSize="small" />
+                            <span>Caregiver: {result.caregiver}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarMonthIcon className="text-blue-500" fontSize="small" />
+                            <span>Date: {result.careDate}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <AccessTimeIcon className="text-blue-500" fontSize="small" />
+                            <span>Time: {result.visitTime}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            {result.status === 'Completed' ? (
+                            <CheckCircleIcon className="text-green-600" fontSize="small" />
+                            ) : (
+                            <CancelIcon className="text-orange-500" fontSize="small" />
+                            )}
+                            <span>Status: {result.status}</span>
+                        </div>
+        
+                        <div className="pt-2 border-t border-gray-300">
+                            <div className="text-sm font-medium mb-1 text-gray-600">Summary:</div>
+                            {result.summary ? (
+                            <p className="text-gray-700">{result.summary}</p>
+                            ) : (
+                            <p className="text-gray-500 italic">No summary provided yet.</p>
+                            )}
+                        </div>
+                    </div>
+                ))
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -2047,83 +1919,72 @@ export const JobChecklistModal = ({ showModal, setShowModal }) => {
     });
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Job Checklists</h6>
-                    </div>
-                </div>
-    
-                {/* Global Search */}
-                <div className="p-2 border-b border-gray-200 sticky top-[42px] bg-white z-10">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search client, caregiver, or task..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Job List */}
-                <div className="p-4 grid gap-4">
-                    {filteredJobs.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">No jobs found for that search.</p>
-                    </div>
-                    ) : (
-                    filteredJobs.map((job) => (
-                        <div
-                        key={job.id}
-                        className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-                            {/* Job Info */}
-                            <div className="space-y-1 text-gray-800">
-                                <div className="flex items-center gap-2 font-medium">
-                                    <LocalHospitalIcon className="text-purple-600" fontSize="small" />
-                                    <span>Client: {job.clientName}</span>
-                                </div>
-                                <div className="flex items-center gap-2 font-medium">
-                                    <PersonIcon className="text-blue-500" fontSize="small" />
-                                    <span>Caregiver: {job.caregiver}</span>
-                                </div>
-                                <div className="flex items-center gap-2 font-medium">
-                                    <CalendarMonthIcon className="text-green-500" fontSize="small" />
-                                    <span>Date: {job.date}</span>
-                                </div>
-                            </div>
-            
-                            {/* Task List */}
-                            <div className="pt-2 border-t border-gray-300 space-y-2">
-                                {job.tasks.map((task) => (
-                                <div
-                                    key={task.id}
-                                    className={`flex items-center justify-between border border-gray-200 rounded-md p-2 shadow-sm hover:shadow transition cursor-pointer ${task.completed ? 'bg-green-50' : 'bg-white'}`}
-                                    onClick={() => toggleTask(job.id, task.id)}>
-                                        <div className="flex items-center gap-2">
-                                            <TaskAltIcon className="text-blue-400" fontSize="small" />
-                                            <span>{task.description}</span>
-                                        </div>
-                                        {task.completed ? (
-                                            <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                        ) : (
-                                            <CancelIcon className="text-red-400" fontSize="small" />
-                                        )}
-                                </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Job Checklist"> 
+            {/* Global Search */}
+            <div className="p-2 border-b border-gray-200 shadow-md sticky  z-10">
+                <div className="flex items-center rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search client, caregiver, or task..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input"/>
                 </div>
             </div>
-        </div>
+
+            {/* Job List */}
+            <div className="p-4 grid gap-4">
+                {filteredJobs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">No jobs found for that search.</p>
+                </div>
+                ) : (
+                filteredJobs.map((job) => (
+                    <div
+                    key={job.id}
+                    className="border border-gray-300 shadow p-4  hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        {/* Job Info */}
+                        <div className="space-y-1 text-gray-800">
+                            <div className="flex items-center gap-2 font-medium">
+                                <LocalHospitalIcon className="text-purple-600" fontSize="small" />
+                                <span>Client: {job.clientName}</span>
+                            </div>
+                            <div className="flex items-center gap-2 font-medium">
+                                <PersonIcon className="text-blue-500" fontSize="small" />
+                                <span>Caregiver: {job.caregiver}</span>
+                            </div>
+                            <div className="flex items-center gap-2 font-medium">
+                                <CalendarMonthIcon className="text-green-500" fontSize="small" />
+                                <span>Date: {job.date}</span>
+                            </div>
+                        </div>
+        
+                        {/* Task List */}
+                        <div className="pt-2 border-t border-gray-300 space-y-2">
+                            {job.tasks.map((task) => (
+                            <div
+                                key={task.id}
+                                className={`flex items-center justify-between border border-gray-200 rounded-md p-2 shadow-sm hover:shadow transition cursor-pointer ${task.completed ? 'bg-green-50' : 'bg-white'}`}
+                                onClick={() => toggleTask(job.id, task.id)}>
+                                    <div className="flex items-center gap-2">
+                                        <TaskAltIcon className="text-blue-400" fontSize="small" />
+                                        <span>{task.description}</span>
+                                    </div>
+                                    {task.completed ? (
+                                        <CheckCircleIcon className="text-green-600" fontSize="small" />
+                                    ) : (
+                                        <CancelIcon className="text-red-400" fontSize="small" />
+                                    )}
+                            </div>
+                            ))}
+                        </div>
+                    </div>
+                ))
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -2173,93 +2034,82 @@ export const ReferralSourceModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-        
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Referral Sources</h6>
-                    </div>
-                </div>
-        
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky top-[42px] bg-white z-10">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                        <SearchIcon className="text-gray-400 mx-1" />
-                        <input
-                            type="text"
-                            placeholder="Search by name, organization, or client..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-2 py-1 outline-none"/>
-                    </div>
-                </div>
-    
-                {/* Referral Source List */}
-                <div className="p-4 grid gap-4">
-                    {filteredSources.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">No referral sources found.</p>
-                    </div>
-                    ) : (
-                    filteredSources.map((src) => (
-                        <div
-                        key={src.id}
-                        className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                <PersonIcon className='text-blue-500' />
-                                <span>{src.name}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <BusinessIcon className='text-purple-600' fontSize="small" />
-                                <span>{src.organization}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <PhoneIcon className='text-blue-500' fontSize="small" />
-                                <span>{src.phone}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <EmailIcon className='text-blue-500' fontSize="small" />
-                                <span>{src.email}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <LocationOnIcon className='text-blue-500' fontSize="small" />
-                                <span>{src.address}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CalendarTodayIcon className='text-blue-500' fontSize="small" />
-                                <span>Added: {src.dateAdded}</span>
-                            </div>
-            
-                            <div className="pt-2 border-t border-gray-300">
-                                <div className="flex items-center gap-2 font-medium mb-1">
-                                    <PersonIcon className='text-blue-500' fontSize="small" />
-                                    <span>Referred Clients:</span>
-                                </div>
-                                {src.referredClients.length > 0 ? (
-                                    <ul className="ml-6 list-disc">
-                                        {src.referredClients.map((client, i) => (
-                                        <li key={i}>{client}</li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <p className="ml-6 text-gray-500 italic">No clients yet</p>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Referral Sources">     
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 sticky shadow z-10">
+                <div className="flex items-center  rounded-md overflow-hidden">
+                    <SearchIcon className="text-black mx-1" />
+                    <input
+                        type="text"
+                        placeholder="Search by name, organization, or client..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full retro-input"/>
                 </div>
             </div>
-        </div>
+
+            {/* Referral Source List */}
+            <div className="p-4 grid gap-4">
+                {filteredSources.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">No referral sources found.</p>
+                </div>
+                ) : (
+                filteredSources.map((src) => (
+                    <div
+                    key={src.id}
+                    className="border border-gray-300 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                            <PersonIcon className='text-blue-500' />
+                            <span>{src.name}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <BusinessIcon className='text-purple-600' fontSize="small" />
+                            <span>{src.organization}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <PhoneIcon className='text-blue-500' fontSize="small" />
+                            <span>{src.phone}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <EmailIcon className='text-blue-500' fontSize="small" />
+                            <span>{src.email}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <LocationOnIcon className='text-blue-500' fontSize="small" />
+                            <span>{src.address}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CalendarTodayIcon className='text-blue-500' fontSize="small" />
+                            <span>Added: {src.dateAdded}</span>
+                        </div>
+        
+                        <div className="pt-2 border-t border-gray-300">
+                            <div className="flex items-center gap-2 font-medium mb-1">
+                                <PersonIcon className='text-blue-500' fontSize="small" />
+                                <span>Referred Clients:</span>
+                            </div>
+                            {src.referredClients.length > 0 ? (
+                                <ul className="ml-6 list-disc">
+                                    {src.referredClients.map((client, i) => (
+                                    <li key={i}>{client}</li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="ml-6 text-gray-500 italic">No clients yet</p>
+                            )}
+                        </div>
+                    </div>
+                ))
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -2300,71 +2150,60 @@ export const BillingCodeModal = ({ showModal, setShowModal }) => {
     );
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-    
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
-                    <div className='flex items-center gap-1'>
-                    <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                    <h6 className='text-white text-sm font-bold'>Billing Codes</h6>
-                    </div>
-                </div>
-    
-                {/* Search Bar */}
-                <div className="p-2 border-b border-gray-200 sticky top-[42px] bg-white z-10">
-                    <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-                    <SearchIcon className="text-gray-400 mx-1" />
-                    <input
-                        type="text"
-                        placeholder="Search code or description..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full px-2 py-1 outline-none"
-                    />
-                    </div>
-                </div>
-    
-                {/* Billing Code List */}
-                <div className="p-4 grid gap-4">
-                    {filteredCodes.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
-                        <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">No billing codes found.</p>
-                    </div>
-                    ) : (
-                    filteredCodes.map((b) => (
-                        <div key={b.id} className="border border-gray-200 rounded-lg shadow p-4 bg-gray-50 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
-                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                                <CategoryIcon className="text-blue-600" />
-                                <span>{b.code}</span>
-                                {b.status === 'Active' ? (
-                                    <CheckCircleIcon className="text-green-600" fontSize="small" />
-                                ) : (
-                                    <CancelIcon className="text-red-500" fontSize="small" />
-                                )}
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <DescriptionIcon className="text-blue-500" fontSize="small" />
-                                <span>{b.description}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <MonetizationOnIcon className="text-green-600" fontSize="small" />
-                                <span>{b.amount}</span>
-                            </div>
-            
-                            <div className="flex items-center gap-2">
-                                <CategoryIcon className="text-purple-600" fontSize="small" />
-                                <span>Rate Type: {b.rateType}</span>
-                            </div>
-                        </div>
-                    ))
-                    )}
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Billing Codes">         
+            {/* Search Bar */}
+            <div className="p-2 border-b border-gray-200 shadow sticky z-10">
+                <div className="flex items-center rounded-md overflow-hidden">
+                <SearchIcon className="text-black mx-1" />
+                <input
+                    type="text"
+                    placeholder="Search code or description..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full retro-input"
+                />
                 </div>
             </div>
-        </div>
+
+            {/* Billing Code List */}
+            <div className="p-4 grid gap-4">
+                {filteredCodes.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-gray-500 mt-10 text-center">
+                    <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
+                    <p className="text-sm">No billing codes found.</p>
+                </div>
+                ) : (
+                filteredCodes.map((b) => (
+                    <div key={b.id} className="border border-gray-300 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                            <CategoryIcon className="text-blue-600" />
+                            <span>{b.code}</span>
+                            {b.status === 'Active' ? (
+                                <CheckCircleIcon className="text-green-600" fontSize="small" />
+                            ) : (
+                                <CancelIcon className="text-red-500" fontSize="small" />
+                            )}
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <DescriptionIcon className="text-blue-500" fontSize="small" />
+                            <span>{b.description}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <MonetizationOnIcon className="text-green-600" fontSize="small" />
+                            <span>{b.amount}</span>
+                        </div>
+        
+                        <div className="flex items-center gap-2">
+                            <CategoryIcon className="text-purple-600" fontSize="small" />
+                            <span>Rate Type: {b.rateType}</span>
+                        </div>
+                    </div>
+                ))
+                )}
+            </div>
+        </RetroModal>
     );
 };
 
@@ -2417,109 +2256,87 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <div
-            className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div
-                className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-                {/* Header */}
-                <div className="w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10">
-                    <div className="flex items-center gap-1">
-                        <ClearIcon className="text-white cursor-pointer p-1" onClick={() => setShowModal(false)} />
-                        <h6 className="text-white text-sm font-bold">Create Communication</h6>
-                    </div>
-                </div>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Communications" onSave={handleSubmit}> 
+            {/* Add Communication Button */}
+            <div className="flex justify-end p-2border-b border-gray-200">
+                <button
+                    onClick={addCommunication}
+                    className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline"
+                >
+                    <AddIcon fontSize="small" /> Add Communication
+                </button>
+            </div>
 
-                {/* Add Communication Button */}
-                <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
-                    <button
-                        onClick={addCommunication}
-                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline"
-                    >
-                        <AddIcon fontSize="small" /> Add Communication
-                    </button>
-                </div>
+            {/* Communication Form List */}
+            <div className="p-3 space-y-4">
+                {communications.map((item) => (
+                    <div
+                        key={item.id}
+                        className="border border-gray-300  p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
+                        {communications.length > 1 && (
+                            <DeleteIcon
+                                style={{ padding: 1 }}
+                                className="absolute top-2 right-2 cursor-pointer text-xs text-red-500 hover:underline"
+                                onClick={() => removeCommunication(item.id)}
+                            />
+                        )}
 
-                {/* Communication Form List */}
-                <div className="p-3 space-y-4">
-                    {communications.map((item) => (
-                        <div
-                            key={item.id}
-                            className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
-                            {communications.length > 1 && (
-                                <DeleteIcon
-                                    style={{ padding: 1 }}
-                                    className="absolute top-2 right-2 cursor-pointer text-xs text-red-500 hover:underline"
-                                    onClick={() => removeCommunication(item.id)}
-                                />
-                            )}
-
-                            <div className="flex justify-between pr-2">
-                                <div>
-                                    <span className="text-gray-500 text-[13px]">Date:</span> {item.date}
-                                </div>
+                        <div className="flex justify-between pr-2">
+                            <div>
+                                <span className="text-gray-500 text-[13px]">Date:</span> {item.date}
                             </div>
+                        </div>
 
-                            {/* Name Input */}
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Name</label>
+                        {/* Name Input */}
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Name</label>
+                            <input
+                                type="text"
+                                readOnly
+                                placeholder="Created By"
+                                value={item.name}
+                                onChange={(e) => handleChange(item.id, 'name', e.target.value)}
+                                className="w-full retro-input"
+                            />
+                        </div>
+
+                        {/* Role & After Date */}
+                        <div className="flex gap-2">
+                            <div className="flex-1 flex flex-col gap-1">
+                                <label className="text-gray-600">Position</label>
                                 <input
-                                    type="text"
-                                    readOnly
-                                    placeholder="Created By"
-                                    value={item.name}
-                                    onChange={(e) => handleChange(item.id, 'name', e.target.value)}
-                                    className="p-1 border cursor-not-allowed border-gray-300 outline-none rounded-sm w-full text-sm"
-                                />
+                                    type='text'
+                                    value={item.role}
+                                    onChange={(e) => handleChange(item.id, 'role', e.target.value)}
+                                    className="w-full retro-input"/>
                             </div>
 
-                            {/* Role & After Date */}
-                            <div className="flex gap-2">
-                                <div className="flex-1 flex flex-col gap-1">
-                                    <label className="text-gray-600">Position</label>
-                                    <input
-                                        type='text'
-                                        value={item.role}
-                                        onChange={(e) => handleChange(item.id, 'role', e.target.value)}
-                                        className="p-1 w-full border border-gray-300 outline-blue-500 rounded-sm text-sm"/>
-                                </div>
-
-                                <div className="flex-1 flex flex-col gap-1">
-                                    <label className="text-gray-600">Don't Show After</label>
-                                    <input
-                                        type="date"
-                                        value={item.afterDate}
-                                        onChange={(e) => handleChange(item.id, 'afterDate', e.target.value)}
-                                        className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Message */}
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Message</label>
-                                <textarea
-                                    placeholder="Enter message details..."
-                                    value={item.description}
-                                    onChange={(e) => handleChange(item.id, 'description', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm w-full text-sm"
-                                    rows={2}
+                            <div className="flex-1 flex flex-col gap-1">
+                                <label className="text-gray-600">Don't Show After</label>
+                                <input
+                                    type="date"
+                                    value={item.afterDate}
+                                    onChange={(e) => handleChange(item.id, 'afterDate', e.target.value)}
+                                    className="w-full retro-input"
                                 />
                             </div>
                         </div>
-                    ))}
-                </div>
 
-                {/* Submit Button */}
-                <div className="p-3 mt-auto border-t border-gray-200 bg-white">
-                    <button
-                        onClick={handleSubmit}
-                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold"
-                    >
-                        Save Communication
-                    </button>
-                </div>
+                        {/* Message */}
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Message</label>
+                            <textarea
+                                placeholder="Enter message details..."
+                                value={item.description}
+                                onChange={(e) => handleChange(item.id, 'description', e.target.value)}
+                                className="w-full retro-input"
+                                rows={2}
+                            />
+                        </div>
+                    </div>
+                ))}
             </div>
-        </div>
+        </RetroModal>
     );
 };
 
@@ -2572,97 +2389,77 @@ export const CreateAlertModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-[#ffffff09] z-[9999] bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-            <div className={`h-full bg-white shadow-lg overflow-y-auto flex flex-col transition-all ease-linear duration-300 ${showModal ? 'w-full sm:w-1/2 md:w-1/3 lg:w-1/4' : 'w-0'}`}>
-
-                {/* Header */}
-                <div className='w-full shadow-lg border-l sticky top-0 right-0 border-l-gray-200 flex items-center justify-between p-2 bg-[#272727FF] z-10'>
-                    <div className='flex items-center gap-1'>
-                        <ClearIcon className='text-white cursor-pointer p-1' onClick={() => setShowModal(false)} />
-                        <h6 className='text-white text-sm font-bold'>Create Alert</h6>
-                    </div>
-                </div>
-
-                {/* Add Alert Button */}
-                <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
-                    <button
-                        onClick={addAlert}
-                        className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline">
-                        <AddIcon fontSize="small" /> Add Alert
-                    </button>
-                </div>
-
-                {/* Alert Form */}
-                <div className="p-3 space-y-4">
-                    {alerts.map((alert) => (
-                        <div key={alert.id} className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
-
-                            {alerts.length > 1 && (
-                                <DeleteIcon
-                                    style={{ padding: 4 }}
-                                    className="absolute top-0 cursor-pointer right-[1px] text-xs text-red-500 hover:underline"
-                                    onClick={() => removeAlert(alert.id)} />
-                            )}
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Name</label>
-                                <input
-                                    type="text"
-                                    value={alert.name}
-                                    onChange={(e) => handleChange(alert.id, 'name', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
-                                    placeholder="e.g. MATT ABBOT"/>
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Title</label>
-                                <input
-                                    type="text"
-                                    value={alert.title}
-                                    onChange={(e) => handleChange(alert.id, 'title', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
-                                    placeholder="e.g. LPN License"/>
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">License Number</label>
-                                <input
-                                    type="text"
-                                    value={alert.number}
-                                    onChange={(e) => handleChange(alert.id, 'number', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"
-                                    placeholder="e.g. #212315364654"/>
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Date</label>
-                                <input
-                                    type="date"
-                                    value={alert.date}
-                                    onChange={(e) => handleChange(alert.id, 'date', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"/>
-                            </div>
-
-                            <div className="flex flex-col gap-1">
-                                <label className="text-gray-600">Description</label>
-                                <textarea
-                                    value={alert.description}
-                                    onChange={(e) => handleChange(alert.id, 'description', e.target.value)}
-                                    className="p-1 border border-gray-300 outline-blue-500 rounded-sm text-sm"></textarea>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Submit Button */}
-                <div className="p-3 mt-auto border-t border-gray-200 bg-white">
-                    <button
-                        onClick={handleSubmit}
-                        className="w-full bg-blue-600 text-white py-2 text-sm rounded hover:bg-blue-700 font-semibold">
-                        Save Alerts
-                    </button>
-                </div>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Alerts" onSave={handleSubmit}> 
+            {/* Add Alert Button */}
+            <div className="flex justify-end p-2 bg-gray-50 border-b border-gray-200">
+                <button
+                    onClick={addAlert}
+                    className="text-blue-600 text-sm font-medium flex items-center gap-1 hover:underline">
+                    <AddIcon fontSize="small" /> Add Alert
+                </button>
             </div>
-        </div>
+
+            {/* Alert Form */}
+            <div className="p-3 space-y-4">
+                {alerts.map((alert) => (
+                    <div key={alert.id} className="border border-gray-200 rounded-md bg-gray-50 p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
+
+                        {alerts.length > 1 && (
+                            <DeleteIcon
+                                style={{ padding: 4 }}
+                                className="absolute top-0 cursor-pointer right-[1px] text-xs text-red-500 hover:underline"
+                                onClick={() => removeAlert(alert.id)} />
+                        )}
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Name</label>
+                            <input
+                                type="text"
+                                value={alert.name}
+                                onChange={(e) => handleChange(alert.id, 'name', e.target.value)}
+                                className="retro-input w-full"
+                                placeholder="e.g. MATT ABBOT"/>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Title</label>
+                            <input
+                                type="text"
+                                value={alert.title}
+                                onChange={(e) => handleChange(alert.id, 'title', e.target.value)}
+                                className="retro-input w-full"
+                                placeholder="e.g. LPN License"/>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">License Number</label>
+                            <input
+                                type="text"
+                                value={alert.number}
+                                onChange={(e) => handleChange(alert.id, 'number', e.target.value)}
+                                className="retro-input w-full"
+                                placeholder="e.g. #212315364654"/>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Date</label>
+                            <input
+                                type="date"
+                                value={alert.date}
+                                onChange={(e) => handleChange(alert.id, 'date', e.target.value)}
+                                className="retro-input w-full"/>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                            <label className="text-gray-600">Description</label>
+                            <textarea
+                                value={alert.description}
+                                onChange={(e) => handleChange(alert.id, 'description', e.target.value)}
+                                className="retro-input w-full"></textarea>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </RetroModal>
     );
 };

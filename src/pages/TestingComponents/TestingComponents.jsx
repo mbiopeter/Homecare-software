@@ -13,7 +13,9 @@ export default function TestingComponents() {
         Open Modal
       </button>
 
-{/*       <RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
+{/*<RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
+{/* 
+      <RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
         <div>
             <p>This is a test of the RetroModal component.</p>
             <p>You can drag the modal by its title bar and close it using the 'X' button or the Cancel/OK buttons.</p>

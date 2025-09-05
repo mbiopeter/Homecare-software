@@ -5,7 +5,7 @@ import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
 
 
-const navLinks = ['Vitals','ADLs','Medications','Observations','Handoff Notes','Incidents'];
+const navLinks = ['Vitals','ADLs','EMAR','Observations','Handoff Notes','Incidents'];
 
 const initialPocData = [
   {
@@ -361,7 +361,7 @@ const CareNotes = () => {
           <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
         ) : activeTab === 'ADLs' ? (
           <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
-        ) : activeTab === 'Medications' ? (
+        ) : activeTab === 'EMAR' ? (
           <PocMedications selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
         ) : activeTab === 'Observations' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
@@ -384,7 +384,7 @@ const CareNotes = () => {
         <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
       ) : activeTab === 'ADLs' ? (
         <PocADLs adls={activePocData.adls} />
-      ) : activeTab === 'Medications' ? (
+      ) : activeTab === 'EMAR' ? (
         <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication}/>
       ) : activeTab === 'Observations' ? (
         <PocObservations observation={activePocData.observation} />
@@ -417,7 +417,7 @@ const CareNotes = () => {
               <span className='text-[16px] text-gray-700 font-[700]'>Caregiver: Sarah Johnson</span>
               {activePocData ? (
                 <span className='text-[14px] text-gray-700 font-normal'>
-                  Visit Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
+                  Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',
