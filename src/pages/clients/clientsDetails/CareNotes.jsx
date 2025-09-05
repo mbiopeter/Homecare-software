@@ -405,10 +405,10 @@ const CareNotes = () => {
           message={popupMessage}
           onClose={() => setShowPopup(false)}
       />}
-      <div className="flex flex-col gap-2 p-4 overflow-auto">
+      <div className="flex flex-col gap-2  overflow-auto">
 
         {/** Basic info view */}
-        <div className='w-full px-4 py-2 flex justify-between flex-col gap-2 md:flex-row items-center'>
+        <div className='w-full p-4  flex justify-between flex-col gap-2 md:flex-row items-center'>
           <div className='flex flex-row flex-wrap gap-4'>
             <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
               SJ
@@ -435,9 +435,9 @@ const CareNotes = () => {
         </div>
 
         {/** Main specific info view */}
-        <div className='w-full flex flex-col gap-2 p-4 rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
+        <div className='w-full flex flex-col gap-2  rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
           
-          <div className='flex flex-row justify-between items-center border-b border-b-gray-200'>
+          <div className='flex flex-row p-4 justify-between items-center border-b border-b-gray-200'>
 
             <div className='flex flex-row overflow-y-auto gap-4'>
               {navLinks.map((item, index) => (
@@ -456,7 +456,7 @@ const CareNotes = () => {
             </button>}
 
           </div>
-          <div className='p-4 h-[48vh] overflow-auto'>
+          <div className='h-[48vh] md:p-4 overflow-auto'>
             {renderComponents()}
             <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
             <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />

@@ -578,9 +578,9 @@ export const Emar = ({ selectedDateStr }) => {
         <div className="p-4 font-normal text-sm">
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
             <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-4">
-                <span className='text-[16px]'> Medication Administration</span>
+                <span className='text-[16px] hidden lg:flex'> Medication Administration</span>
                 <div className="flex items-center space-x-2">
-                    <button className="retro-btn flex items-center space-x-1 py-1 px-3 text-sm">
+                    <button className="retro-btn hidden lg:flex  items-center space-x-1 py-1 px-3 text-sm">
                         <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                         <span>{formattedDateTime}</span>
                     </button>
@@ -591,7 +591,7 @@ export const Emar = ({ selectedDateStr }) => {
 
             {/* Dashboard Header */}
             <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2">
-                <div className="flex space-x-2 items-center">
+                <div className="flex space-x-2 overflow-auto items-center">
                     <span className="text-sm">Shift</span>
                     <select
                         className="retro-input text-xs"
@@ -622,7 +622,7 @@ export const Emar = ({ selectedDateStr }) => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <div className="flex space-x-2">
+                <div className="hidden lg:flex space-x-2">
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Overdue</p>
                         <p className="text-lg font-normal text-red-500">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'Overdue').length}</p>
