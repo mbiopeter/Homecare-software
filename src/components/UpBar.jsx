@@ -11,6 +11,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { MessageCircleMore } from 'lucide-react';
 
+// === NAV LINKS (unchanged logic) ===
 const navLinks = [
     {
         name: "Dashboard", link: "/", dropdown: [
@@ -18,7 +19,6 @@ const navLinks = [
             { name: "Communication", link: "/communication" },
         ]
     },
-    /*{ name: "Marketing", link: "/marketing" }, */
     { name: "Scheduling", link: "/scheduling" },
     {
         name: "Clients", link: "/clients", dropdown: [
@@ -29,14 +29,12 @@ const navLinks = [
     { name: "Caregivers", link: "/caregivers" },
     { name: "Calls", link: "/calls" },
     { name: "Alerts", link: "/alerts" },
-    /*  { name: "Messaging", link: "/messaging" },
-        { name: "Telephony", link: "/telephony" }, */
     { name: "Payroll/Billing", link: "/PayrollBilling" },
-    /* { name: "Claims", link: "/claims" }, */
     { name: "Help", link: "/help" },
     { name: "Settings", link: "/settings" },
 ].filter(Boolean);
 
+// === COMPONENT START ===
 const UpBar = ({ user }) => {
     const [activeNav, setActiveNav] = useState('AxisCare');
     const [openDropdown, setOpenDropdown] = useState(null);
@@ -88,64 +86,123 @@ const UpBar = ({ user }) => {
                 setIsMenuOpen(false);
             }
         }
-
         document.addEventListener('mousedown', handleClickOutside);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
 
+    const darkBorder = 'border border-[#444] hover:border-[#888]';
+
     return (
         <>
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
-            <div className="flex z-1000 justify-between sticky top-0 items-center px-[10px] h-10.5 bg-[#272727FF]">
-                {/* Hamburger menu for mobile */}
-                <div className="md:hidden">
-                    <button onClick={toggleMenu} className="text-white">
-                        <MenuIcon />
-                    </button>
-                </div>
 
-                {/* Mobile Menu */}
-                <div ref={menuRef} className={`fixed top-0 left-0 w-64 h-full bg-[#272727FF] z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
-                    <div className="flex justify-end p-4">
-                        <button onClick={toggleMenu} className="text-white">
-                            <CloseIcon />
+            <div className="sticky top-0 z-50">
+                <div className="flex justify-between items-center px-3 h-10 bg-[#121212] text-[#d3d3d3] border-b border-[#444] font-mono tracking-wide">
+                    <div className="md:hidden">
+                        <button onClick={toggleMenu} className="text-[#d3d3d3] hover:text-white" aria-label="Open menu">
+                            <MenuIcon />
                         </button>
                     </div>
-                    <nav className="flex flex-col p-4 space-y-2">
+
+                    <div
+                        ref={menuRef}
+                        className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-[#d3d3d3] ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}
+                    >
+                        <div className="flex justify-between items-center p-4 border-b border-[#333]">
+                            <span className="text-xs uppercase tracking-widest">Menu</span>
+                            <button onClick={toggleMenu} className="text-[#d3d3d3] hover:text-white" aria-label="Close menu">
+                                <CloseIcon />
+                            </button>
+                        </div>
+
+                        <nav className="flex flex-col p-3 space-y-2">
+                            {navLinks.map((item, index) => (
+                                <div key={index} className="relative">
+                                    <Link
+                                        to={item.link}
+                                        className={`block text-[13px] font-[600] py-2 px-2 bg-[#1f1f1f] ${darkBorder} hover:bg-[#333] hover:text-white`}
+                                        onClick={() => {
+                                            if (!item.dropdown) {
+                                                setIsMenuOpen(false);
+                                            }
+                                            handleNavClick(item);
+                                        }}
+                                    >
+                                        {item.name}
+                                    </Link>
+
+                                    {item.dropdown && (
+                                        <button
+                                            onClick={() => handleNavClick(item)}
+                                            className="absolute right-2 top-2 text-[#bbb] hover:text-white"
+                                            aria-label={`Toggle ${item.name} submenu`}
+                                        >
+                                            {openDropdown === item.name ? '▲' : '▼'}
+                                        </button>
+                                    )}
+
+                                    {item.dropdown && openDropdown === item.name && (
+                                        <div className="flex flex-col pl-4 mt-2 space-y-1">
+                                            {item.dropdown.map((dropItem, dropIndex) => (
+                                                <Link
+                                                    to={dropItem.link}
+                                                    key={dropIndex}
+                                                    className="block px-3 py-1 text-[12px] bg-[#222] text-[#ccc] border-l-4 border-[#555] hover:bg-[#333] hover:text-white"
+                                                    onClick={() => {
+                                                        setActiveNav(item.name);
+                                                        setOpenDropdown(null);
+                                                        setIsMenuOpen(false);
+                                                    }}
+                                                >
+                                                    {dropItem.name}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </nav>
+                    </div>
+
+                    <div className="hidden md:flex flex-row gap-3">
                         {navLinks.map((item, index) => (
                             <div key={index} className="relative">
-                                <Link
-                                    to={item.link}
-                                    className="block text-white text-[16px] font-[500] py-2 hover:bg-gray-700 rounded"
-                                    onClick={() => {
-                                        if (!item.dropdown) {
-                                            setIsMenuOpen(false);
-                                        }
-                                        handleNavClick(item);
-                                    }}>
-                                    {item.name}
-                                </Link>
-                                {item.dropdown && (
-                                    <button
-                                        onClick={() => handleNavClick(item)}
-                                        className="absolute right-0 top-2 text-white">
-                                        {openDropdown === item.name ? '▲' : '▼'}
-                                    </button>
-                                )}
+                                <div
+                                    className="cursor-pointer group"
+                                    onClick={() => handleNavClick(item)}
+                                >
+                                    <Link to={item.link}>
+                                        <span
+                                            className={`text-[11px] font-[700] px-2 py-1 ${darkBorder} transition-all duration-300 ${activeNav === item.name ? 'text-white border-[#888] bg-[#1f1f1f]' : 'text-[#bbb] border-[#444] bg-[#121212]'} group-hover:border-[#888] group-hover:text-white`}
+                                        >
+                                            {item.name}
+                                        </span>
+                                    </Link>
+                                    {item.name === activeNav && (
+                                        <span className="absolute -bottom-[6px] left-0 h-[2px] bg-gradient-to-r from-[#888] to-transparent w-full" />
+                                    )}
+                                    {item.name !== activeNav && (
+                                        <span className="absolute -bottom-[6px] left-0 h-[2px] bg-gradient-to-r from-[#444] to-transparent w-0 transition-all duration-300 group-hover:w-full" />
+                                    )}
+                                </div>
+
                                 {item.dropdown && openDropdown === item.name && (
-                                    <div className="flex flex-col pl-4 mt-2 space-y-1">
+                                    <div
+                                        ref={dropdownRef}
+                                        className="absolute top-full left-0 mt-1 w-48 bg-[#1a1a1a] text-[#ccc] border border-[#444] z-10"
+                                    >
                                         {item.dropdown.map((dropItem, dropIndex) => (
                                             <Link
                                                 to={dropItem.link}
                                                 key={dropIndex}
-                                                className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-600 rounded"
+                                                className="block px-4 py-2 text-[12px] hover:bg-[#333] hover:text-white"
                                                 onClick={() => {
                                                     setActiveNav(item.name);
                                                     setOpenDropdown(null);
-                                                    setIsMenuOpen(false);
-                                                }}>
+                                                }}
+                                            >
                                                 {dropItem.name}
                                             </Link>
                                         ))}
@@ -153,89 +210,55 @@ const UpBar = ({ user }) => {
                                 )}
                             </div>
                         ))}
-                    </nav>
-                </div>
+                    </div>
 
-                {/* Desktop Navigation */}
-                <div className="hidden md:flex flex-row gap-[10px]">
-                    {navLinks.map((item, index) => (
-                        <div key={index} className="relative">
-                            <div
-                                className="cursor-pointer group"
-                                onClick={() => handleNavClick(item)}>
-                                <Link to={item.link}>
-                                    <span className="text-white text-[11px] font-[500]">
-                                        {item.name}
-                                    </span>
-                                </Link>
-                                {item.name === activeNav && (
-                                    <span className="absolute -bottom-[5px] left-0 h-[2px] bg-white w-full"></span>
-                                )}
-                                {item.name !== activeNav && (
-                                    <span className="absolute -bottom-[5px] left-0 h-[2px] bg-white w-0 transition-all duration-300 group-hover:w-full"></span>
-                                )}
-                            </div>
-                            {item.dropdown && openDropdown === item.name && (
-                                <div ref={dropdownRef} className="absolute top-full left-0 mt-1 w-48 bg-white rounded shadow-lg z-10">
-                                    {item.dropdown.map((dropItem, dropIndex) => (
-                                        <Link
-                                            to={dropItem.link}
-                                            key={dropIndex}
-                                            className="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100"
-                                            onClick={() => {
-                                                setActiveNav(item.name);
-                                                setOpenDropdown(null);
-                                            }}>
-                                            {dropItem.name}
-                                        </Link>
-                                    ))}
-                                </div>
-                            )}
+                    <div className="flex flex-row items-center gap-4 relative">
+                        <div className="hidden md:flex items-center gap-2 px-3 py-[2px] bg-[#1f1f1f] text-[#ccc] border border-[#444]">
+                            <SearchOutlinedIcon className="text-[#888] text-[14px]" />
+                            <input
+                                type="text"
+                                placeholder="Jump to anyone"
+                                value={searchQuery}
+                                onChange={handleSearch}
+                                className="w-[160px] bg-transparent text-[12px] outline-none placeholder-[#666]"
+                            />
                         </div>
-                    ))}
-                </div>
+                        <div className="md:hidden">
+                            <SearchOutlinedIcon className="text-[#ccc] cursor-pointer" />
+                        </div>
 
-                {/* Right side icons and search bar */}
-                <div className="flex flex-row items-center gap-4 relative">
-                    {/* Search bar on desktop, search icon on mobile */}
-                    <div className="hidden md:flex items-center gap-2 px-3 bg-gray-300 rounded-full">
-                        <SearchOutlinedIcon className="text-gray-800 text-[10px]" />
-                        <input
-                            type="text"
-                            placeholder="Jump to anyone"
-                            value={searchQuery}
-                            onChange={handleSearch}
-                            className="w-[90%] bg-transparent text-[13px] outline-none"/>
-                    </div>
-                    <div className="md:hidden">
-                        <SearchOutlinedIcon className="text-white cursor-pointer" />
-                    </div>
-
-                    <MessageCircleMore
-                        className="text-white cursor-pointer"
-                        onClick={() => setShowCharts(!showCharts)}/>
-                    <div className="relative">
-                        <CampaignOutlinedIcon
-                            className="text-white cursor-pointer"
-                            onClick={handleNotificationsClick}
+                        <MessageCircleMore
+                            className="text-[#ccc] cursor-pointer hover:text-white"
+                            onClick={() => setShowCharts(!showCharts)}
                         />
-                        <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] flex items-center justify-center font-bold rounded-full">
-                            2
+
+                        <div className="relative">
+                            <CampaignOutlinedIcon
+                                className="text-[#ccc] cursor-pointer hover:text-white"
+                                onClick={handleNotificationsClick}
+                            />
+                            <div className="absolute -bottom-1 rounded-full -right-1 w-4 h-4 bg-[#888] text-white text-[9px] flex items-center justify-center font-bold">
+                                2
+                            </div>
                         </div>
+
+                        <HelpOutlineOutlinedIcon
+                            className="text-[#ccc] cursor-pointer hover:text-white"
+                            onClick={handleHelpClick}
+                        />
+
+                        <div
+                            className="w-8 h-8 bg-[#1f1f1f] border border-[#444] text-[#ccc] flex items-center justify-center font-bold cursor-pointer hover:border-[#888] hover:text-white"
+                            onClick={toggleAdminDropdown}
+                            aria-label="Open profile menu"
+                        >
+                            {userInnitials}
+                        </div>
+
+                        {showAdminDropdown && (
+                            <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} />
+                        )}
                     </div>
-                    <HelpOutlineOutlinedIcon
-                        className="text-white cursor-pointer"
-                        onClick={handleHelpClick}
-                    />
-                    <div
-                        className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-medium cursor-pointer"
-                        onClick={toggleAdminDropdown}
-                    >
-                        {userInnitials}
-                    </div>
-                    {showAdminDropdown && (
-                        <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} />
-                    )}
                 </div>
             </div>
         </>

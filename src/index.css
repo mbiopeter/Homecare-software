@@ -16,7 +16,7 @@
 }
 @layer components {
 .retro-input {
-        @apply bg-white text-black px-2 py-1 min-w-40 border border-black focus:outline-none;
+        @apply bg-white text-black px-2 py-1 border border-black focus:outline-none;
         box-shadow: inset -1px -1px 0 0 #000,
             inset 1px 1px 0 0 #fff,
             inset -2px -2px 0 0 #808080,
@@ -30,7 +30,7 @@
 }
 
 .retro-btn {
-    @apply min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black;
+    @apply min-w-24 px-4 py-1 bg-[#d4d0c8] text-nowrap border border-black;
     box-shadow: inset -1px -1px 0 0 #000,
         inset 1px 1px 0 0 #fff,
         inset -2px -2px 0 0 #808080,
@@ -62,5 +62,22 @@
 
 .background-color {
     @apply bg-[#d4d0c8];
+}
+.table-background-color {
+    @apply bg-slate-200;
+}
+
+/* Custom classes for the tabs component */
+.retro-tab-container {
+    @apply bg-[#c0c0c0] p-1 border-2 border-t-[#dfdfdf] border-l-[#dfdfdf] border-b-[#808080] border-r-[#808080];
+    box-shadow: inset 1px 1px 0 0 #fff, inset -1px -1px 0 0 #000;
+}
+
+.retro-tab-inactive {
+    @apply bg-[#d4d0c8] text-gray-900 border-2 border-t-[#dfdfdf] border-l-[#dfdfdf] border-b-[#808080] border-r-[#808080] hover:bg-[#c3c0b9];
+}
+
+.retro-tab-active {
+    @apply bg-[#a0a09a] text-gray-900 border-2 border-t-[#808080] border-l-[#808080] border-b-[#dfdfdf] border-r-[#dfdfdf] shadow-inner;
 }
 }

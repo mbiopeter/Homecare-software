@@ -264,7 +264,7 @@ const CareNotes = () => {
     }
   }, [selectedDate, pocData]);
 
-  const [activeTab, setActiveTab] = useState('Vitals')
+  const [activeTab, setActiveTab] = useState('EMAR')
 
   const[medicationDetails, setMedicationDetails]  = useState({})
 
@@ -397,6 +397,12 @@ const CareNotes = () => {
   };
 
   console.log(selectedDate);
+  //add medication: classification:PRN,  shift, vitals (if required),site (if required), 
+  //vitals required 
+  //give modal below: add taken instruction
+  //Vitals(if applicable)
+  //Site  (if applicable)
+
 
   return (
     <>
@@ -407,8 +413,8 @@ const CareNotes = () => {
       />}
       <div className="flex flex-col gap-2  overflow-auto">
 
-        {/** Basic info view */}
-        <div className='w-full p-4  flex justify-between flex-col gap-2 md:flex-row items-center'>
+
+{/*         <div className='w-full p-4  flex justify-between flex-col gap-2 md:flex-row items-center'>
           <div className='flex flex-row flex-wrap gap-4'>
             <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
               SJ
@@ -430,33 +436,34 @@ const CareNotes = () => {
             </div>
           </div>
 
-          {/** Date Filter */}
           <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-        </div>
+        </div> */}
 
         {/** Main specific info view */}
         <div className='w-full flex flex-col gap-2  rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
           
-          <div className='flex flex-row p-4 justify-between items-center border-b border-b-gray-200'>
+          <div className='flex flex-col-reverse overflow-auto md:flex-row pr-4 justify-between items-center retro-shadow'>
 
-            <div className='flex flex-row overflow-y-auto gap-4'>
-              {navLinks.map((item, index) => (
-                <div onClick={() => setActiveTab(item)} key={index} className={`cursor-pointer ${activeTab === item && 'border-b-3 border-b-blue-600'}`}>
-                  <span className=' text-[12px] text-nowrap md:text-[14px] capitalize text-gray-700 font-[600]'>{item}</span>
-                </div>
-              ))}
+            <div className="flex overflow-x-auto retro-tab-container">
+                {navLinks.map((item, index) => (
+                    <div 
+                        onClick={() => setActiveTab(item)} 
+                        key={index} 
+                        className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
+                        <span className="uppercase">{item}</span>
+                    </div>
+                ))}
+            </div>
+            <div className='flex overflow-auto flex-row items-center gap-2 py-1'>
+              <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+              {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'EMAR' && selectedDateStr === todayStr && <button onClick={handleNewPoc}  className='retro-btn '>
+                Create Record
+              </button>}
             </div>
 
-            {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'EMAR' && selectedDateStr === todayStr ? <button onClick={handleNewPoc}  className='px-4 py-2 text-[11px] md:text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
-              Create Record
-            </button>:
-            <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center mb-2 font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
-              <LocalPrintshopIcon fontSize='small' className='text-white'/>
-              Print
-            </button>}
 
           </div>
-          <div className='h-[48vh] md:p-4 overflow-auto'>
+          <div className='h-[68vh] md:p-4 overflow-auto'>
             {renderComponents()}
             <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
             <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />

@@ -243,14 +243,14 @@ const Home = () => {
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>):
-            <div className="background-color min-h-screen">
-                <div className="w-full px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 retro-shadow background-color">
+            <div className="min-h-screen">
+                <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 retro-shadow ">
                     <div className='flex flex-row items-center justify-center gap-2'>
-                        <HomeOutlinedIcon className='text-gray-700'/>
-                        <span className="text-[15px] text-gray-700 font-[600]">Agency Dashboard</span>                    
+                        <HomeOutlinedIcon className='text-black'/>
+                        <span className="text-[15px] text-black font-[600]">Agency Dashboard</span>                    
                     </div>
                     <div className='flex flex-row gap-2 items-center'>
-                        <span className="text-[14px] text-gray-700 ">Users</span>
+                        <span className="text-[14px] text-black ">Users</span>
                         <select
                             value={currentUser}
                             onChange={(e) => {
@@ -261,7 +261,7 @@ const Home = () => {
                                 }
                                 setCurrentUser(selectedId);
                             }}
-                            className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-gray-700 outline-blue-700 min-w-[200px]'>
+                            className='border border-gray-300 shadow px-2 py-1 text-[14px] rounded-sm text-black outline-blue-700 min-w-[200px]'>
                             <option selected value="">Select</option>
                             <option value={1}>Michelle Anderson</option>
                             {userRoles
@@ -275,7 +275,7 @@ const Home = () => {
                     </div>
                 </div>
 
-                <div className={` ${userRolesAndPermissions?.clients ? 'grid grid-cols-1 lg:grid-cols-2':'grid grid-cols-1 lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                <div className={` ${userRolesAndPermissions?.clients ? 'grid grid-cols-1 lg:grid-cols-2':'grid grid-cols-1 lg:grid-cols-1'}  gap-5 px-4 py-2`}>
                     <div className={`${userRolesAndPermissions?.clients ? 'grid grid-cols-1 md:grid-cols-2': 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6'}  gap-2`}>
                         {cardData.map((item, index) => (
                             <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
@@ -339,7 +339,7 @@ const Home = () => {
                             className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
                             <div className="flex gap-2">
                                 {alertIcons[alert.type]}
-                                <div className="text-[13px] text-gray-700">
+                                <div className="text-[13px] text-black">
                                     <span className="font-bold">{alert.title}</span>:&nbsp;
                                     <Link
                                         to={`/clients/alerts/${alert.name}`}
@@ -372,24 +372,24 @@ const Home = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 px-4 py-2">
                     <Panel title="Recent Applications">
-                        <table className="w-full text-[13px] border-collapse text-gray-700">
+                        <table className="w-full text-[13px] border-collapse text-black">
                             <thead>
-                                <tr className="text-left">
-                                    <th className='py-[1px] px-1 border border-gray-300'>Name</th>
-                                    <th className='py-[1px] px-1 border border-gray-300'>Job Title</th>
-                                    <th className='py-[1px] px-1 border border-gray-300'>City</th>
-                                    <th className='py-[1px] px-1 border border-gray-300'>Created</th>
-                                    <th className='py-[1px] px-1 border border-gray-300'>Status</th>
+                                <tr className="text-left table-background-color py-2">
+                                    <th className='py-[1px] px-1 border border-gray-400'>Name</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Job Title</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>City</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Created</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
                                     <tr key={i} className="border-b">
-                                        <td className='py-[1px] px-1 border border-gray-300'>{item.name}</td>
-                                        <td className='py-[1px] px-1 border border-gray-300'>{item.job}</td>
-                                        <td className='py-[1px] px-1 border border-gray-300'>{item.city}</td>
-                                        <td className='py-[1px] px-1 border border-gray-300'>{item.date}</td>
-                                        <td className='py-[1px] text-nowrap px-1 border border-gray-300'>
+                                        <td className='py-[1px] px-1 border border-gray-400'>{item.name}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400'>{item.job}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400'>{item.city}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400'>{item.date}</td>
+                                        <td className='py-[1px] text-nowrap px-1 border border-gray-400'>
                                             <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
                                         </td>
                                     </tr>
@@ -457,7 +457,7 @@ const CardContainer = ({ count, name, icon, onCardClick }) => {
 
 const Panel = ({ title,userRolesAndPermissions,setShowCreateAlerts, children }) => {
     return (
-        <div className="p-2 retro-shadow">
+        <div className="p-2 retro-shadow background-color">
             <div className="back-color flex flex-row items-center justify-between text-white px-3 py-1 text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
                 <span className='font-semibold '>{title}</span>
                 {title === 'Libraries' && userRolesAndPermissions?.manageLibraries &&
@@ -550,7 +550,7 @@ const Birthdays = ({ allClients, allCaregivers }) => {
                                     {item.name}
                                     <span className="ml-1 text-gray-600 font-normal"> ({item.age})</span>
                                 </div>
-                                <div className="flex items-center text-gray-700 mt-1">
+                                <div className="flex items-center text-black mt-1">
                                     <CalendarToday
                                         className={isToday ? "text-green-600 mr-1" : "text-blue-500 mr-1"}
                                         fontSize="small"/>

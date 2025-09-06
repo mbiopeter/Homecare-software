@@ -435,7 +435,7 @@ const NewClientCardPop = ({ onClose }) => {
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <div className="w-full max-w-[700px] h-[100%] bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-auto">
+            <div open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Give Medication">
                 <ToastContainer />
                 <div className="bg-blue-500 w-full flex justify-center items-centerborder-b p-4 border-gray-300">
                     <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />

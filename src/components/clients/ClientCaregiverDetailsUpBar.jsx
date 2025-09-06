@@ -83,9 +83,6 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}` },
         { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}` },
         { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}` },
-/*         { name: 'ATTRIBUTES FORMS', link: `/${category}/attributes/${clientName}/${clientId}` },
-        { name: 'CUSTOM FIELDS', link: `/${category}/customeFields/${clientName}/${clientId}` },
-        { name: 'NOTES LIST', link: `/${category}/notes-list/${clientName}/${clientId}` }, */
     ];
 
     const caregiverNavLinks = [
@@ -118,46 +115,19 @@ const ClientCaregiverDetailsUpBar = () => {
     const datatype = category === 'allClients' ? 'Client' : 'Caregiver';
     const rootRoute = category === 'allClients' ? 'clients' : 'caregivers';
 
-    /*     const handleDeleteUser = async () => {
-            setDeleteLoading(true)
-            try{
-                const response = await DeleteCaregiverApi(clientId,datatype);
-    
-                if(response){
-                    if (category === 'allClients') {
-                        setAllClients(prev => prev.filter(client => client.clientId !== clientId));
-                    } else {
-                        setAllCaregivers(prev => prev.filter(caregiver => caregiver.caregiverId !== clientId));
-                    }
-    
-                    toast.success(`${decodedName} successfully deleted`, {
-                        position: "top-left",
-                    });
-    
-                    navigate(`/${rootRoute}`)
-                }
-            }catch(error){
-                toast.error(`unable to delete ${decodedName} at the moment`, {
-                    position: "top-left",
-                });
-            }finally{
-                setDeleteLoading(false);
-            }
-        }
-     */
 
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col font-normal text-sm">
             {isQuickViewOpen && (
                 <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30 z-50 flex justify-center items-center">
-                    <div className="bg-white p-6 rounded-lg max-w-md w-full">
-                        <h2 className="text-xl font-bold mb-4">Quick View - {decodedName}</h2>
-                        <div className="space-y-2">
+                    <div className="bg-[#d4d0c8] p-6 border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-md w-full">
+                        <h2 className="text-lg font-bold mb-4 text-black">Quick View - {decodedName}</h2>
+                        <div className="space-y-2 text-black">
                             <p><strong>Address:</strong> {selectedClient?.street}</p>
                             <p><strong>Mobile:</strong> {selectedClient?.phone}</p>
                         </div>
                         <div className="mt-4 flex justify-end">
-                            <button onClick={() => setIsQuickViewOpen(false)} className="bg-red-600 text-white px-4 py-2 rounded">
+                            <button onClick={() => setIsQuickViewOpen(false)} className="retro-btn py-1 px-3">
                                 Close
                             </button>
                         </div>
@@ -167,23 +137,8 @@ const ClientCaregiverDetailsUpBar = () => {
 
             {isDeleteModalOpen && (
                 <div className="fixed inset-0 bg-[#0000002f] z-50 flex justify-center items-center">
-                    <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
+                    <div className="bg-[#d4d0c8] rounded-xl shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-lg w-full overflow-hidden">
                         <div className="flex items-center px-6 py-4 border-b border-gray-200">
-                            <div className="flex-shrink-0 bg-red-100 p-2 rounded-full">
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 text-red-600"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.662 1.732-3L13.732 4c-.77-1.338-2.694-1.338-3.464 0L4.34 16c-.77 1.338.192 3 1.732 3z"
-                                    />
-                                </svg>
-                            </div>
                             <h2 className="ml-3 text-lg font-semibold text-gray-900">
                                 Confirm Deletion
                             </h2>
@@ -200,15 +155,14 @@ const ClientCaregiverDetailsUpBar = () => {
                         <div className="px-6 py-4 bg-gray-50 flex justify-end space-x-3 border-t border-gray-200">
                             <button
                                 onClick={() => setIsDeleteModalOpen(false)}
-                                className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition">
+                                className="retro-btn py-1 px-3">
                                 Cancel
                             </button>
                             <button
                                 onClick={
-                                    /* handleDeleteUser */
                                     () => { }
                                 }
-                                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">
+                                className="retro-btn py-1 px-3">
                                 {deleteLoading ? 'Deleting...' : 'Delete'}
                             </button>
                         </div>
@@ -217,25 +171,27 @@ const ClientCaregiverDetailsUpBar = () => {
             )}
 
             {/* Header */}
-            <div className="bg-red-600 text-white px-6 py-3">
-                <div className="flex justify-between items-center">
-                    <div className="flex items-center space-x-4">
+            <div className="bg-[#d4d0c8] border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-6 py-2">
+                <div className="flex justify-between items-center flex-wrap">
+                    <div className="flex items-center space-x-4 mb-1 md:mb-0">
                         <h1 className="text-[16px] font-bold">
                             {decodedName}
-                            <span className="bg-white ml-2 text-red-600 text-sm px-2 py-0.5 rounded">{selectedClient?.user?.chatStatus}</span>
+                            <span className=" ml-2 text-red-600 text-sm px-2 py-0.5  retro-shadow">
+                                {selectedClient?.user?.chatStatus}
+                            </span>
                         </h1>
-                        <button className="text-white hidden md:block">&lt;</button>
-                        <button className="text-white hidden md:block">&gt;</button>
+{/*                         <button className="retro-btn hidden md:block">&lt;</button>
+                        <button className="retro-btn hidden md:block">&gt;</button> */}
                     </div>
-                    <div className="flex space-x-2">
-                        <button onClick={handleQuickView} className="flex items-center bg-white text-red-600 px-3 py-1 text-[11px] rounded">
+                    <div className="hidden md:flex space-x-2">
+                        <button onClick={handleQuickView} className="retro-btn flex items-center px-3 py-1 text-xs">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
                             <span className="hidden md:inline">Quick View</span>
                         </button>
-                        <button onClick={handleDelete} className="bg-white text-red-600 px-3 py-1 text-sm rounded">
+                        <button onClick={handleDelete} className="retro-btn px-3 py-1 text-xs">
                             <span className="hidden md:inline">Delete</span>
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -243,25 +199,26 @@ const ClientCaregiverDetailsUpBar = () => {
                         </button>
                     </div>
                 </div>
-                <div className="mt-2 text-sm hidden md:block">
+                {/* Squeezed address line */}
+                <div className="mt-1 text-xs flex flex-wrap gap-x-2 text-black">
                     <p>{selectedClient?.street}, {selectedClient?.zip}</p>
                     <p>{selectedClient?.phone} (mobile) · {selectedClient?.city}</p>
                 </div>
             </div>
 
             {/* NavLinks Bar */}
-            <div className="bg-red-600 text-white px-6 py-0 relative">
+            <div className="bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-6 py-0 relative">
                 <div className="md:hidden flex justify-between items-center py-2">
-                    <h2 className="text-sm font-bold">{activeBar}</h2>
-                    <button onClick={toggleMenu} className="text-white">
+                    <h2 className="text-sm font-bold text-black">{activeBar}</h2>
+                    <button onClick={toggleMenu} className="text-black">
                         <MenuIcon />
                     </button>
                 </div>
 
                 {/* Mobile Menu */}
-                <div ref={mobileMenuRef} className={`fixed top-0 left-0 h-full w-full bg-red-600 z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
+                <div ref={mobileMenuRef} className={`fixed top-0 left-0 h-full w-full bg-[#d4d0c8] z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                     <div className="flex justify-end p-4">
-                        <button onClick={toggleMenu} className="text-white">
+                        <button onClick={toggleMenu} className="text-black">
                             <CloseIcon />
                         </button>
                     </div>
@@ -271,7 +228,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <div className="flex items-center justify-between">
                                     <Link
                                         to={item.link}
-                                        className="block text-white text-[16px] font-[500] py-2 hover:bg-red-700 rounded w-full"
+                                        className="block text-black text-[16px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
                                         onClick={() => {
                                             setActiveBar(item.name);
                                             setOpenDropdown(null);
@@ -283,7 +240,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     {item.dropdown && (
                                         <button
                                             onClick={() => setOpenDropdown(prev => prev === item.name ? null : item.name)}
-                                            className="text-white p-2"
+                                            className="text-black p-2"
                                         >
                                             {openDropdown === item.name ? '▲' : '▼'}
                                         </button>
@@ -295,7 +252,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                             <Link
                                                 to={dropItem.link}
                                                 key={dropIndex}
-                                                className="block px-4 py-2 text-sm text-red-100 hover:bg-red-700 rounded"
+                                                className="block px-4 py-2 text-sm text-gray-800 hover:bg-[#c3c0b9] rounded"
                                                 onClick={() => {
                                                     setActiveBar(item.name);
                                                     setOpenDropdown(null);
@@ -317,15 +274,15 @@ const ClientCaregiverDetailsUpBar = () => {
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
                             <Link to={item.link} className="flex gap-[5px] flex-col items-center" onClick={() => setActiveBar(item.name)}>
-                                <span className={`text-white text-[10px] font-bold text-nowrap mb-[5px]`}>
+                                <span className={`text-black text-[10px] font-bold text-nowrap mb-[5px]`}>
                                     {item.name}
                                 </span>
-                                <span className={`absolute -bottom-[0px] left-0 h-[3px] bg-white rounded-0 ${activeBar === item.name ? 'w-full' : 'w-0 group-hover:w-full transition-all duration-300'}`}></span>
+                                <span className={`absolute -bottom-[0px] left-0 h-[3px] bg-black rounded-0 ${activeBar === item.name ? 'w-full' : 'w-0 group-hover:w-full transition-all duration-300'}`}></span>
                             </Link>
                             {item.dropdown && (
-                                <div className="absolute top-full right-0 mt-0 w-48 bg-white rounded shadow-lg z-100 hidden group-hover:block">
+                                <div className="absolute top-full right-0 mt-0 w-48 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] z-100 hidden group-hover:block">
                                     {item.dropdown.map((dropItem, dropIndex) => (
-                                        <Link to={dropItem.link} key={dropIndex} className="block px-4 py-2 text-[12px] text-gray-800 hover:bg-gray-100" onClick={() => setOpenDropdown(null)}>
+                                        <Link to={dropItem.link} key={dropIndex} className="block px-4 py-2 text-[12px] text-gray-800 hover:bg-[#c3c0b9]" onClick={() => setOpenDropdown(null)}>
                                             {dropItem.name}
                                         </Link>
                                     ))}

@@ -105,7 +105,12 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
-                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                    {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
+                        {currentMedication.items.map((med, index) => (
+                            <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
+                        ))}
+                    </div>:
+                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
                     <p>Due: {date}, {currentMedication.due}</p>
                 </div>
 
@@ -243,7 +248,12 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
-                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                    {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
+                        {currentMedication.items.map((med, index) => (
+                            <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
+                        ))}
+                    </div>:
+                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
                     <p>Due: {date}, {currentMedication.due}</p>
                 </div>
                 
@@ -328,7 +338,12 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication && (
                         <>
-                            <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                            {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
+                                {currentMedication.items.map((med, index) => (
+                                    <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
+                                ))}
+                            </div>:
+                            <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
                             <p>Due: {date}, {currentMedication.due} · Status: {currentMedication.status}</p>
                         </>
                     )}
@@ -426,13 +441,15 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 };
 
 //EMAR
+
+
 export const Emar = ({ selectedDateStr }) => {
 
     const getStatusColor = (status) => {
         switch (status) {
             case 'Overdue':
                 return 'bg-red-500 text-white';
-            case 'Scheduled':
+            case 'Reminder':
                 return 'bg-yellow-400 text-gray-800';
             case 'Given':
                 return 'bg-green-500 text-white';
@@ -443,9 +460,87 @@ export const Emar = ({ selectedDateStr }) => {
         }
     };
 
-    const { clientId } = useParams();
+    const dummyMedications = [
+        {
+            id: 1,
+            medication: 'Lisinopril',
+            dose: '10 mg',
+            route: 'PO',
+            due: '08:00 AM',
+            status: 'Given',
+            notes: 'RN Demo at 10:31 AM',
+            medicationNotes: 'Hold if SBP < 100',
+            allergies: 'Penicillin'
+        },
+        {
+            id: 2,
+            medication: 'Lisinopril',
+            dose: '10 mg',
+            route: 'PO',
+            due: '08:00 PM',
+            status: 'Reminder',
+            notes: 'Reminder at 11:12 AM',
+            medicationNotes: 'Hold if SBP < 100',
+            allergies: 'Penicillin'
+        },
+        {
+            id: 3,
+            medication: 'Atorvastatin',
+            dose: '20 mg',
+            route: 'PO',
+            due: '09:00 PM',
+            status: 'Reminder',
+            notes: 'Reminder at 11:53 AM',
+            medicationNotes: null,
+            allergies: 'Penicillin'
+        },
+        {
+            id: 4,
+            medication: 'Insulin Lispro',
+            dose: '6 units',
+            route: 'SC',
+            due: '08:00 AM',
+            status: 'Reminder',
+            notes: 'Reminder at 11:13 AM',
+            medicationNotes: null,
+            allergies: 'None'
+        },
+        {
+            id: 5,
+            medication: 'Insulin Lispro',
+            dose: '6 units',
+            route: 'SC',
+            due: '12:00 PM',
+            status: 'Reminder',
+            notes: 'Reminder at 11:13 AM',
+            medicationNotes: null,
+            allergies: 'None'
+        },
+        {
+            id: 6,
+            medication: 'Insulin Lispro',
+            dose: '6 units',
+            route: 'SC',
+            due: '06:00 PM',
+            status: 'Overdue',
+            notes: null,
+            medicationNotes: null,
+            allergies: 'None'
+        },
+        {
+            id: 7,
+            medication: 'Heparin',
+            dose: '5000 units',
+            route: 'SC',
+            due: '08:00 AM',
+            status: 'Overdue',
+            notes: null,
+            medicationNotes: 'Rotate sites',
+            allergies: 'None'
+        }
+    ];
 
-    const [medications, setMedications] = useState([]);
+    const { clientId } = useParams();
     const [isLoading, setIsLoading] = useState(false);
     const [shiftFilter, setShiftFilter] = useState('all');
     const [showFilter, setShowFilter] = useState('all');
@@ -454,46 +549,19 @@ export const Emar = ({ selectedDateStr }) => {
 
     const [currentMedication, setCurrentMedication] = useState({});
     const [recentHistory, setRecentHistory] = useState([]);
+    const [selectedMedications, setSelectedMedications] = useState([]);
 
-    //modals start
+    // Modals
     const [showGiveModal, setShowGiveModal] = useState(false);
     const [showNotAdministeredModal, setShowNotAdministeredModal] = useState(false);
     const [showVerifyModal, setShowVerifyModal] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
 
-    // This function fetches the medication data from the API.
-    const handleFetchClientMedications = async (id) => {
-        try {
-            setIsLoading(true);
-            const response = await axios.get(`https://api.clockincare.com/CurrentClientMedication/ByPath/${id}/Size1/list?path=Client.clientId`, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
-            });
-            // Filter the medications to only include those where isActive is true
-            const activeMedications = response.data.filter(med => med.isActive && med.nextTimeTimeToBeGiven === selectedDateStr);
-            setMedications(activeMedications);
-            console.log('client medications', JSON.stringify(activeMedications, null, 4));
-        } catch (error) {
-            console.log(error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // This useEffect hook runs the data fetching function when the component mounts or selectedDateStr changes.
-    useEffect(() => {
-        if (clientId && selectedDateStr) {
-            handleFetchClientMedications(clientId);
-        }
-    }, [clientId, selectedDateStr]);
-
-
     // This useEffect hook updates the current time every second.
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentTime(new Date());
-        }, 1000); // Update every second
+        }, 1000);
         return () => clearInterval(timer);
     }, []);
 
@@ -508,61 +576,63 @@ export const Emar = ({ selectedDateStr }) => {
         hour12: true,
     });
 
-    // This function maps the API data to the format used in the table.
-    const mapApiDataToTable = (medication) => {
-        // Here we can manually embed the 'status' and 'generalNotes' as they aren't in the API response.
-        const status = medication.frequency === 'PRN' ? 'PRN' : 'Scheduled'; // A simple logic to determine status
-        const generalNotes = medication.notes || ''; // Use the 'notes' field for general notes
-
-        // Here we can add logic to calculate the 'due' time and 'shift'
-        // For example, based on medication.time and the current time
-        const due = medication.time || 'N/A'; // Use the time from the API, or 'N/A' if not available
-        const shift = determineShift(medication.time); // You need to implement this helper function
-
-        return {
-            id: medication.currentClientMedicationId,
-            medication: medication.medicationName,
-            dose: `${medication.dosageValue} ${medication.dosageUnit}`,
-            route: medication.route,
-            due: due,
-            shift: shift,
-            status: status,
-            medicationNotes: medication.sideEffect, // Using sideEffect for medicationNotes
-            generalNotes: generalNotes,
-        };
-    };
-
-    // This is a dummy function to determine the shift based on the time.
-    // You will need to implement this with your own logic.
-    const determineShift = (time) => {
-        if (!time) return 'N/A';
-        const [hour, minute] = time.split(':').map(Number);
-        if ((hour >= 6 && hour < 14) || (hour === 14 && minute === 0)) {
-            return 'DAY';
-        } else if ((hour >= 14 && hour < 22) || (hour === 22 && minute === 0)) {
-            return 'EVE';
-        } else {
-            return 'NOC';
-        }
-    };
-
-
     // This filters the data based on user input and state.
-    const filteredMedications = medications.filter(med => {
-        const mappedMed = mapApiDataToTable(med);
-        const matchesShift = shiftFilter === 'all' || mappedMed.shift.toLowerCase() === shiftFilter.toLowerCase();
-        const matchesShow = showFilter === 'all' || mappedMed.status.toLowerCase() === showFilter.toLowerCase();
+    const filteredMedications = dummyMedications.filter(med => {
+        const matchesShift = shiftFilter === 'all';
+        const matchesShow = showFilter === 'all' || med.status.toLowerCase() === showFilter.toLowerCase();
         const matchesSearch = searchTerm === '' ||
-            mappedMed.medication.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            mappedMed.medicationNotes.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            mappedMed.generalNotes.toLowerCase().includes(searchTerm.toLowerCase());
+            (med.medication && med.medication.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (med.medicationNotes && med.medicationNotes.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            (med.notes && med.notes.toLowerCase().includes(searchTerm.toLowerCase()));
         return matchesShift && matchesShow && matchesSearch;
     });
 
+    // Checkbox handlers
+    const handleSelectAll = (e) => {
+        if (e.target.checked) {
+            const allMedicationIds = filteredMedications.map(med => med.id);
+            setSelectedMedications(allMedicationIds);
+        } else {
+            setSelectedMedications([]);
+        }
+    };
+
+    const handleSelectMedication = (id) => {
+        setSelectedMedications(prevSelected => {
+            if (prevSelected.includes(id)) {
+                return prevSelected.filter(medId => medId !== id);
+            } else {
+                return [...prevSelected, id];
+            }
+        });
+    };
+
+    // Bulk action handlers
+    const handleBulkGive = () => {
+        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
+        setCurrentMedication({ type: 'bulk', items: selectedMeds });
+        setShowGiveModal(true);
+    };
+
+    const handleBulkNotGiven = () => {
+        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
+        setCurrentMedication({ type: 'bulk', items: selectedMeds });
+        setShowNotAdministeredModal(true);
+    };
+
+    const handleBulkSnooze = () => {
+        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
+        setCurrentMedication({ type: 'bulk', items: selectedMeds });
+        setShowGiveModal(true);
+    };
+
+    const handleClearSelection = () => {
+        setSelectedMedications([]);
+    };
+
     // This function handles exporting data to an Excel file (mock functionality).
     const exportToExcel = () => {
-        // Simple mock of export functionality
-        const data = JSON.stringify(filteredMedications.map(mapApiDataToTable), null, 2);
+        const data = JSON.stringify(filteredMedications, null, 2);
         const blob = new Blob([data], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -574,17 +644,32 @@ export const Emar = ({ selectedDateStr }) => {
         URL.revokeObjectURL(url);
     };
 
+    // This function handles printing the table.
+    const handlePrint = () => {
+        const printContent = document.getElementById('medication-table-to-print').outerHTML;
+        const originalContent = document.body.innerHTML;
+
+        document.body.innerHTML = printContent;
+        window.print();
+        document.body.innerHTML = originalContent;
+        window.location.reload();
+    };
+
+    const isAllSelected = selectedMedications.length === filteredMedications.length && filteredMedications.length > 0;
+    const isIndeterminate = selectedMedications.length > 0 && selectedMedications.length < filteredMedications.length;
+
     return (
         <div className="p-4 font-normal text-sm">
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
             <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-4">
                 <span className='text-[16px] hidden lg:flex'> Medication Administration</span>
                 <div className="flex items-center space-x-2">
-                    <button className="retro-btn hidden lg:flex  items-center space-x-1 py-1 px-3 text-sm">
+                    <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
                         <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                         <span>{formattedDateTime}</span>
                     </button>
                     <button className="retro-btn py-1 px-4 text-sm" onClick={exportToExcel}>Export</button>
+                    <button className="retro-btn py-1 px-4 text-sm" onClick={handlePrint}>Print</button>
                     <button className="retro-btn py-1 px-4 text-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
                 </div>
             </div>
@@ -610,7 +695,7 @@ export const Emar = ({ selectedDateStr }) => {
                         <option value="all">All</option>
                         <option value="due now">Due Now</option>
                         <option value="overdue">Overdue</option>
-                        <option value="scheduled">Scheduled</option>
+                        <option value="reminder">Reminder</option>
                         <option value="given">Given</option>
                         <option value="prn">PRN</option>
                     </select>
@@ -625,35 +710,55 @@ export const Emar = ({ selectedDateStr }) => {
                 <div className="hidden lg:flex space-x-2">
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Overdue</p>
-                        <p className="text-lg font-normal text-red-500">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'Overdue').length}</p>
+                        <p className="text-lg font-normal text-red-500">{filteredMedications.filter(m => m.status === 'Overdue').length}</p>
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Due Now</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'Due Now').length}</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Reminders</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).generalNotes.includes('Reminder')).length}</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.status === 'Reminder').length}</p>
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">PRN Orders</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => mapApiDataToTable(m).status === 'PRN').length}</p>
+                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.status === 'PRN').length}</p>
                     </div>
                 </div>
             </div>
 
+            {/* Bulk Action Bar (Conditional) */}
+            {selectedMedications.length > 0 && (
+                <div className="p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2 flex md:items-center space-x-2 flex-col md:flex-row ">
+                    <span className="text-sm font-bold">Bulk action({selectedMedications.length} items)</span>
+                    <div className='flex flex-row overflow-auto flex-noWrap items-center gap-2'>
+                        <button className="retro-btn text-xs" onClick={handleBulkGive}>Give</button>
+                        <button className="retro-btn text-xs" onClick={handleBulkNotGiven}>Not Given...</button>
+                        <button className="retro-btn text-xs" onClick={handleBulkSnooze}>Snooze</button>
+                        <button className="retro-btn text-xs" onClick={handleClearSelection}>Clear Selection</button>
+                    </div>
+                </div>
+            )}
+
             {/* Medication List as a Table */}
-            <div className="mt-2 p-2 bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
+            <div id="medication-table-to-print" className="mt-2 p-2 bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
                 <table className="min-w-full text-[14px] table-fixed">
                     <thead className="border-b border-black">
                         <tr>
-                            <th className="p-1 text-left" />
+                            <th className="p-1 text-left">
+                                <input
+                                    type="checkbox"
+                                    className="w-3 h-3"
+                                    onChange={handleSelectAll}
+                                    checked={isAllSelected}
+                                    ref={el => el && (el.indeterminate = isIndeterminate)}
+                                />
+                            </th>
                             <th className="p-1 text-left">Medication</th>
                             <th className="p-1 text-left">Dose / Route</th>
                             <th className="p-1 text-left">Due</th>
                             <th className="p-1 text-left">Status</th>
-                            <th className="p-1 text-left">Medication Notes</th>
-                            <th className="p-1 text-left">General Notes</th>
+                            <th className="p-1 text-left">Notes</th>
                             <th className="p-1 text-left">Actions</th>
                         </tr>
                     </thead>
@@ -663,70 +768,73 @@ export const Emar = ({ selectedDateStr }) => {
                                 <td colSpan="8" className="text-center p-4">Loading medications...</td>
                             </tr>
                         ) : (
-                            filteredMedications.map((med) => {
-                                const mappedMed = mapApiDataToTable(med);
-                                return (
-                                    <tr key={mappedMed.id} className="border-b border-gray-400 last:border-b-0">
-                                        <td className="p-1 text-left truncate max-w-[150px]">
-                                            <input type="checkbox" className="w-3 h-3" />
-                                        </td>
-                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.medication}>{mappedMed.medication}</td>
-                                        <td className="p-1 text-left truncate max-w-[150px]" title={`${mappedMed.dose} · ${mappedMed.route}`}>{mappedMed.dose} · {mappedMed.route}</td>
-                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.due}>{mappedMed.due}</td>
-                                        <td className="p-1 text-left">
-                                            <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(mappedMed.status)}`}>
-                                                {mappedMed.status}
-                                            </span>
-                                        </td>
-                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.medicationNotes}>{mappedMed.medicationNotes}</td>
-                                        <td className="p-1 text-left truncate max-w-[150px]" title={mappedMed.generalNotes}>{mappedMed.generalNotes}</td>
-                                        <td className="p-1 text-left">
-                                            <div className="flex space-x-1">
-                                                <button onClick={() => {
-                                                    setShowGiveModal(true);
-                                                    setCurrentMedication(mappedMed);
-                                                    setRecentHistory([{
-                                                        type: 'Given',
-                                                        timestamp: new Date().toLocaleString()
-                                                    }])
-                                                }} className="retro-btn text-xs">Give</button>
-                                                <button className="retro-btn text-xs" onClick={() => {
-                                                    setShowNotAdministeredModal(true);
-                                                    setCurrentMedication(mappedMed);
-                                                    setRecentHistory([{
-                                                        type: 'Not Given',
-                                                        timestamp: new Date().toLocaleString()
-                                                    }])
-                                                }}>Not Given...</button>
-                                                <button className="retro-btn text-xs" onClick={() => {
-                                                    setCurrentMedication(mappedMed);
-                                                    setRecentHistory([{
-                                                        type: 'Snoozed',
-                                                        timestamp: new Date().toLocaleString()
-                                                    }])
-                                                }}>Snooze</button>
-                                                <button className="retro-btn text-xs" onClick={() => {
-                                                    setShowVerifyModal(true);
-                                                    setCurrentMedication(mappedMed);
-                                                }}>Verify</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })
+                            filteredMedications.map((med) => (
+                                <tr key={med.id} className="border-b border-gray-400 last:border-b-0">
+                                    <td className="p-1 text-left truncate max-w-[150px]">
+                                        <input
+                                            type="checkbox"
+                                            className="w-3 h-3"
+                                            checked={selectedMedications.includes(med.id)}
+                                            onChange={() => handleSelectMedication(med.id)}
+                                        />
+                                    </td>
+                                    <td className="p-1 text-left truncate max-w-[150px] font-bold">
+                                        <div className="flex flex-col">
+                                            <span>{med.medication}</span>
+                                            <span className='font-normal text-[12px]'>Allergies: {med.allergies}</span>
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left truncate max-w-[150px]" title={`${med.dose} · ${med.route}`}>
+                                        <div className='flex flex-col'>
+                                            <span>{med.dose} · {med.route}</span>
+                                            <span className='font-normal text-[12px]'>{med.medicationNotes}</span>
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left truncate max-w-[150px]" title={med.due}>{med.due}</td>
+                                    <td className="p-1 text-left">
+                                        <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(med.status)}`}>
+                                            {med.status}
+                                        </span>
+                                    </td>
+                                    <td className="p-1 text-left truncate max-w-[150px]" title={med.notes}>{med.notes}</td>
+                                    <td className="p-1 text-left">
+                                        <div className="flex space-x-1">
+                                            <button onClick={() => {
+                                                setShowGiveModal(true);
+                                                setCurrentMedication(med);
+                                                setRecentHistory([{ type: 'Given', timestamp: new Date().toLocaleString() }]);
+                                            }} className="retro-btn text-xs">Give</button>
+                                            <button className="retro-btn text-xs" onClick={() => {
+                                                setShowNotAdministeredModal(true);
+                                                setCurrentMedication(med);
+                                                setRecentHistory([{ type: 'Not Given', timestamp: new Date().toLocaleString() }]);
+                                            }}>Not Given...</button>
+                                            <button className="retro-btn text-xs" onClick={() => {
+                                                setCurrentMedication(med);
+                                                setRecentHistory([{ type: 'Snoozed', timestamp: new Date().toLocaleString() }]);
+                                            }}>Snooze</button>
+                                            <button className="retro-btn text-xs" onClick={() => {
+                                                setShowVerifyModal(true);
+                                                setCurrentMedication(med);
+                                            }}>Verify</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
                         )}
                     </tbody>
                 </table>
             </div>
 
             {/**modals */}
-            <GiveEmarModal showModal={showGiveModal} setShowModal={setShowGiveModal} currentMedication={currentMedication} date={selectedDateStr}/>
-            <NotAdministeredEmar showModal={showNotAdministeredModal} setShowModal={setShowNotAdministeredModal} currentMedication={currentMedication} date={selectedDateStr}/>
-            <VerifyEmarModal showModal={showVerifyModal} setShowModal={setShowVerifyModal} currentMedication={currentMedication} date={selectedDateStr} recentHistory={recentHistory}/>
-            <SettingEmarModal showModal={showSettingsModal} setShowModal={setShowSettingsModal}/>
+            <GiveEmarModal showModal={showGiveModal} setShowModal={setShowGiveModal} currentMedication={currentMedication} date={selectedDateStr} />
+            <NotAdministeredEmar showModal={showNotAdministeredModal} setShowModal={setShowNotAdministeredModal} currentMedication={currentMedication} date={selectedDateStr} />
+            <VerifyEmarModal showModal={showVerifyModal} setShowModal={setShowVerifyModal} currentMedication={currentMedication} date={selectedDateStr} recentHistory={recentHistory} />
+            <SettingEmarModal showModal={showSettingsModal} setShowModal={setShowSettingsModal} />
         </div>
     );
 };
+
 
 export const PocVitals = ({ vitals }) => {
     const items = [

@@ -113,7 +113,7 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                                     type="button"
                                     onClick={handleOk}
                                     className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
-                                    OK
+                                    {onSave ? 'SAVE': 'OK'}
                                 </button>
                             </div>
                         </div>

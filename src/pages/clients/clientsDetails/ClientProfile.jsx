@@ -301,30 +301,28 @@ const ClientProfile = () => {
     <div className="flex flex-col h-[76vh] bg-gray-100">
       
       {/* EMR Navigation Tabs - Also fixed */}
-      <div className="flex overflow-x-auto bg-gray-50 border-b border-gray-300 shadow-sm">
+      <div className="flex overflow-x-auto retro-tab-container">
         <button 
-          className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'my-profile' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
-          onClick={() => handleTabChange('my-profile')}
-        >
+          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'my-profile' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          onClick={() => handleTabChange('my-profile')}>
           My Profile
         </button>
         <button 
-          className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'medications' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
-          onClick={() => handleTabChange('medications')}
-        >
+          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'medications' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          onClick={() => handleTabChange('medications')}>
           Medications
         </button>
         <button 
-          className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'treatments' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
+          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'treatments' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('treatments')}>
           Health History
         </button>
         <button 
-          className={`px-4 py-2 font-medium border-b-2 whitespace-nowrap text-sm ${activeTab === 'documents' ? 'border-blue-500 text-blue-600' : 'border-transparent hover:border-gray-300'}`}
+          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'documents' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('documents')}>
           Documents
         </button>
-      </div>
+    </div>
       
       {/* Main Content Area with Internal Scroll */}
       <div className="relative flex-1 flex flex-col overflow-hidden">
@@ -333,8 +331,7 @@ const ClientProfile = () => {
           <button 
             className="p-2 hover:bg-gray-100 rounded-t-full border-b border-gray-200"
             onClick={() => scrollContent('up')}
-            aria-label="Scroll up"
-          >
+            aria-label="Scroll up">
             <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7"></path>
             </svg>
@@ -342,8 +339,7 @@ const ClientProfile = () => {
           <button 
             className="p-2 hover:bg-gray-100 rounded-b-full"
             onClick={() => scrollContent('down')}
-            aria-label="Scroll down"
-          >
+            aria-label="Scroll down"  >
             <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
             </svg>

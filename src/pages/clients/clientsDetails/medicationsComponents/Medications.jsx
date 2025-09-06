@@ -251,37 +251,37 @@ export const Notifications = ({setCurrentMedicationPage}) => {
         <div className='flex flex-col gap-5 '>
             <div className='flex flex-col gap-4 shadow-lg  p-5'>
                 <div className='flex flex-row justify-between items-center'>
-                    <ArrowBackIcon className='text-gray-700 cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
-                    <h6 className='font-[700] text-gray-700'>Record update Notifications</h6>
+                    <ArrowBackIcon className='text-black cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
+                    <h6 className='font-[700] text-black'>Record update Notifications</h6>
 
                 </div>
-                <p className='text-sm text-gray-700'>
+                <p className='text-sm text-black'>
                     Get notifications abaut updates on your record or send notifications to someone you trust. If you want someone you trust to get notifications about your records,<br /> <span className='text-blue-400 underline'>share your record</span> with them first so that they can see you updates.
                 </p>            
                 <p className='text-sm text-blue-400 underline'>
                     Learn how to share your record
                 </p>            
-                <p className='text-sm text-gray-700'>
+                <p className='text-sm text-black'>
                     Tell us who should be notified about your records
                 </p>
                 <div className='grid grid-cols-2 gap-5'>
                     <div>
-                        <h6 className='font-[700] text-gray-700'>Notification Contact List</h6>
-                        <p className='text-sm text-gray-700'>
+                        <h6 className='font-[700] text-black'>Notification Contact List</h6>
+                        <p className='text-sm text-black'>
                             Manage your contact in the notification list.
                         </p>
-                        <select className='border border-gray-200 rounded-sm outline-none w-1/2 mt-2 py-2 px-2 text-gray-700 text-[14px] font-[500]'>
+                        <select className='border border-gray-200 rounded-sm outline-none w-1/2 mt-2 py-2 px-2 text-black text-[14px] font-[500]'>
                             <option value="" selected>Add or view Email address</option>
                             <option value="Jane Doe" >Jane Doe</option>
                             <option value="jackson cook" >jackson cook</option>
                         </select>
                     </div>
                     <div>
-                        <h6 className='font-[700] text-gray-700'>Set up notifications</h6>
-                        <p className='text-sm text-gray-700'>
+                        <h6 className='font-[700] text-black'>Set up notifications</h6>
+                        <p className='text-sm text-black'>
                             Tell us who should be notified abaut update to your records
                         </p>
-                        <select className='border border-gray-200 rounded-sm outline-none w-1/2 mt-2 py-2 px-2 text-gray-700 text-[14px] font-[500]'>
+                        <select className='border border-gray-200 rounded-sm outline-none w-1/2 mt-2 py-2 px-2 text-black text-[14px] font-[500]'>
                             <option value="ON" >ON</option>
                             <option value="OFF" >OFF</option>
                         </select>
@@ -293,8 +293,8 @@ export const Notifications = ({setCurrentMedicationPage}) => {
             </div>
             <div className='flex w-full flex-col h-auto p-5 gap-5 shadow-lg'>
                 <div className='flex flex-row w-full justify-between items-center'>
-                    <h6 className='font-[700] text-gray-700'>Record update Notifications</h6>
-                    <select className='border border-gray-200 shadow-sm rounded-sm outline-none w-1/4 mt-2 py-2 px-4 text-gray-700 text-[14px] font-[500]'>
+                    <h6 className='font-[700] text-black'>Record update Notifications</h6>
+                    <select className='border border-gray-200 shadow-sm rounded-sm outline-none w-1/4 mt-2 py-2 px-4 text-black text-[14px] font-[500]'>
                     </select>                    
                 </div>
                 <div className='flex flex-row justify-end gap-5'>
@@ -302,86 +302,86 @@ export const Notifications = ({setCurrentMedicationPage}) => {
                     <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize'>Reset</button>          
                 </div>
                 <div className='grid grid-cols-3 gap-3 w-[85%]'>
-                    <h6 className='font-[700] text-gray-700'>Cholesterol</h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
+                    <h6 className='font-[700] text-black'>Cholesterol</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'></h6>
 
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'>Low</h6>
-                    <h6 className='font-[700] text-gray-700'>High</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'>Low</h6>
+                    <h6 className='font-[700] text-black'>High</h6>
 
-                    <p className='text-sm text-gray-700'>HDL</p>
-                    <p className='text-sm text-gray-700'>1</p>
-                    <p className='text-sm text-gray-700'>5</p>
+                    <p className='text-sm text-black'>HDL</p>
+                    <p className='text-sm text-black'>1</p>
+                    <p className='text-sm text-black'>5</p>
 
-                    <p className='text-sm text-gray-700'>LDL</p>
-                    <p className='text-sm text-gray-700'>1</p>
-                    <p className='text-sm text-gray-700'>5</p>
+                    <p className='text-sm text-black'>LDL</p>
+                    <p className='text-sm text-black'>1</p>
+                    <p className='text-sm text-black'>5</p>
 
-                    <p className='text-sm text-gray-700'>Total Cholesterol</p>
-                    <p className='text-sm text-gray-700'>__</p>
-                    <p className='text-sm text-gray-700'>6.1</p>
+                    <p className='text-sm text-black'>Total Cholesterol</p>
+                    <p className='text-sm text-black'>__</p>
+                    <p className='text-sm text-black'>6.1</p>
 
-                    <p className='text-sm text-gray-700'>Triglycerids</p>
-                    <p className='text-sm text-gray-700'>1</p>
-                    <p className='text-sm text-gray-700'>3</p>
+                    <p className='text-sm text-black'>Triglycerids</p>
+                    <p className='text-sm text-black'>1</p>
+                    <p className='text-sm text-black'>3</p>
                 </div>
                 <div className='grid grid-cols-3 gap-3 w-[85%]'>
-                    <h6 className='font-[700] text-gray-700'>Blood Pressure</h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
+                    <h6 className='font-[700] text-black'>Blood Pressure</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'></h6>
 
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'>Low</h6>
-                    <h6 className='font-[700] text-gray-700'>High</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'>Low</h6>
+                    <h6 className='font-[700] text-black'>High</h6>
 
-                    <p className='text-sm text-gray-700'>Systolic</p>
-                    <p className='text-sm text-gray-700'>100</p>
-                    <p className='text-sm text-gray-700'>120</p>
+                    <p className='text-sm text-black'>Systolic</p>
+                    <p className='text-sm text-black'>100</p>
+                    <p className='text-sm text-black'>120</p>
 
-                    <p className='text-sm text-gray-700'>Diastolic</p>
-                    <p className='text-sm text-gray-700'>60</p>
-                    <p className='text-sm text-gray-700'>80</p>
+                    <p className='text-sm text-black'>Diastolic</p>
+                    <p className='text-sm text-black'>60</p>
+                    <p className='text-sm text-black'>80</p>
 
-                    <p className='text-sm text-gray-700'>Pulse</p>
-                    <p className='text-sm text-gray-700'>60</p>
-                    <p className='text-sm text-gray-700'>100</p>
-
-                </div>
-                <div className='grid grid-cols-3 gap-3 w-[85%]'>
-                    <h6 className='font-[700] text-gray-700'>Diabetes</h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
-
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'>Low</h6>
-                    <h6 className='font-[700] text-gray-700'>High</h6>
-
-                    <p className='text-sm text-gray-700'>HbA1C Diabetes control number (mmol/rmol)</p>
-                    <p className='text-sm text-gray-700'>15.9</p>
-                    <p className='text-sm text-gray-700'>20.4</p>
-
-                    <p className='text-sm text-gray-700'>Blood Sugar Range (mmol/L)</p>
-                    <p className='text-sm text-gray-700'>3.8</p>
-                    <p className='text-sm text-gray-700'>7.2</p>
-
-                    <p className='text-sm text-gray-700'>Fasting Sugar(mmol/L)</p>
-                    <p className='text-sm text-gray-700'>3.8</p>
-                    <p className='text-sm text-gray-700'>5.5</p>
+                    <p className='text-sm text-black'>Pulse</p>
+                    <p className='text-sm text-black'>60</p>
+                    <p className='text-sm text-black'>100</p>
 
                 </div>
                 <div className='grid grid-cols-3 gap-3 w-[85%]'>
-                    <h6 className='font-[700] text-gray-700'>Others</h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'></h6>
+                    <h6 className='font-[700] text-black'>Diabetes</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'></h6>
 
-                    <h6 className='font-[700] text-gray-700'></h6>
-                    <h6 className='font-[700] text-gray-700'>Low</h6>
-                    <h6 className='font-[700] text-gray-700'>High</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'>Low</h6>
+                    <h6 className='font-[700] text-black'>High</h6>
 
-                    <p className='text-sm text-gray-700'>Weight (Kilograms)</p>
-                    <p className='text-sm text-gray-700'>1</p>
-                    <p className='text-sm text-gray-700'>70</p>
+                    <p className='text-sm text-black'>HbA1C Diabetes control number (mmol/rmol)</p>
+                    <p className='text-sm text-black'>15.9</p>
+                    <p className='text-sm text-black'>20.4</p>
+
+                    <p className='text-sm text-black'>Blood Sugar Range (mmol/L)</p>
+                    <p className='text-sm text-black'>3.8</p>
+                    <p className='text-sm text-black'>7.2</p>
+
+                    <p className='text-sm text-black'>Fasting Sugar(mmol/L)</p>
+                    <p className='text-sm text-black'>3.8</p>
+                    <p className='text-sm text-black'>5.5</p>
+
+                </div>
+                <div className='grid grid-cols-3 gap-3 w-[85%]'>
+                    <h6 className='font-[700] text-black'>Others</h6>
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'></h6>
+
+                    <h6 className='font-[700] text-black'></h6>
+                    <h6 className='font-[700] text-black'>Low</h6>
+                    <h6 className='font-[700] text-black'>High</h6>
+
+                    <p className='text-sm text-black'>Weight (Kilograms)</p>
+                    <p className='text-sm text-black'>1</p>
+                    <p className='text-sm text-black'>70</p>
 
                 </div>
             </div>
@@ -500,40 +500,46 @@ export const Medications = ({ setCurrentMedicationPage }) => {
             </div>):
             <div className="flex flex-col gap-3 shadow-lg p-5">
 
-                <div className='flex items-center justify-between pb-4'>
-                    <h6 className='font-[700] hidden md:block text-gray-700'>Medication List</h6>
+                <div className='flex items-center justify-between '>
+                    <h6 className='font-[700] hidden md:block text-black'>Medication List</h6>
                     <div className='flex flex-row flex-wrap gap-5'>
-                        <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
-                        <button className='bg-blue-900 rounded-sm cursor-pointer py-1 px-2 text-white text-sm capitalize' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
+                        <button className='retro-btn back-color' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
+                        <button className='retro-btn back-color' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
                     </div>
                 </div>
 
                 {sortedPrescriptions.length > 0 && (
                     <>
-                        <h6 className='font-[700] hidden md:block text-gray-700'>Despensed prescription medications</h6>
-                        <div className='flex flex-row flex-wrap items-center gap-3'>
-                            <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                        <h6 className=' hidden md:block text-black'>Despensed prescription medications</h6>
+                        <div className='flex flex-row flex-wrap items-center retro-tab-container'>
+                            <button className='py-1 retro-btn px-2 text-black text-sm' >Sort by</button>
                             {sortOptions.map((item, index) => (
-                                <button onClick={() => setActiveMedicationTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTab === item ? 'bg-gray-400 text-gray-300' : 'text-gray-700'}`}>
+                                <button
+                                    onClick={() => setActiveMedicationTab(item)}
+                                    key={index}
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-gray-900 px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                                     {item}
-                                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTab === item ? ' text-gray-300' : 'text-gray-500'}`} />
+                                    <SwapVertIcon 
+                                        fontSize='small' 
+                                        className="ml-1" 
+                                    />
                                 </button>
                             ))}
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedPrescriptions.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border  border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='retro-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'>
                                     <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
-                                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) &&  <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
-                                    {isDiscontinued(item) && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
-                                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.frequency}</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.route}</span>
-                                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
+                                    <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                                    {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
+                                    <span className='text-black font-[500] text-[12px]'>Generic Name</span>
+                                    <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
+                                    <span className='text-black font-[500] text-[12px]'>Instructions</span>
+                                    <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
+                                    <span className='text-black font-[500] text-[12px]'>Source</span>
+                                    <span className='text-black font-[500] text-[12px]'>{item.route}</span>
+                                    <button onClick={() => handleShowViewRefills(item)} className='retro-btn back-color py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
                                 </div>
                             ))}
                         </div>
@@ -541,41 +547,47 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 )}
                 {sortedOtherMedications.length > 0 && (
                     <>
-                        <h6 className='font-[700] text-gray-700'>Other medications</h6>
-                        <p className='text-sm text-gray-700'>
+                        <h6 className='font-[700] text-black'>Other medications</h6>
+                        <p className='text-sm text-black'>
                             Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
-                            Click on the information icon <HelpOutlineIcon fontSize='small' className='text-gray-700' /> to find out more about each medicine
+                            Click on the information icon <HelpOutlineIcon fontSize='small' className='text-black' /> to find out more about each medicine
                         </p>
-                        <h6 className='font-[700] text-gray-700 '>Show filter option</h6>
-                        <div className='flex flex-row flex-wrap items-center gap-3'>
-                            <button className='bg-gray-200 rounded-sm cursor-pointer py-1 px-2 text-gray-700 text-sm ' >Sort by</button>
+                        <h6 className=' text-black '>Show filter option</h6>
+                        <div className='flex flex-row flex-wrap items-center retro-tab-container'>
+                            <button className='retro-btn py-1 px-2 text-black text-sm' >Sort by</button>
                             {sortOptions.map((item, index) => (
-                                <button onClick={() => setActiveMedicationTowTab(item)} key={index} className={`bg-gray-300 hover:bg-gray-400 hover:text-gray-300 transition-all duration-500 flex flex-row items-center gap-2 rounded-sm cursor-pointer py-1 px-2  text-sm ${activeMedicationTwoTab === item ? 'bg-gray-400 text-gray-300' : 'text-gray-700'}`}>
+                                <button
+                                    onClick={() => setActiveMedicationTab(item)}
+                                    key={index}
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-gray-900 px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                                     {item}
-                                    <SwapVertIcon fontSize='small' className={` hover:text-gray-300 ${activeMedicationTwoTab === item ? ' text-gray-300' : 'text-gray-500'}`} />
+                                    <SwapVertIcon 
+                                        fontSize='small' 
+                                        className="ml-1" 
+                                    />
                                 </button>
                             ))}
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedOtherMedications.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='border border-gray-200 shadow-md p-3 rounded-sm flex flex-col gap-1 justify-start items-start'>
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className=' p-3 retro-shadow background-color  flex flex-col gap-1 justify-start items-start'>
                                     <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
-                                    <span className='text-gray-400 font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) &&  <span className='text-gray-500 font-[500] text-[12px]'>Date Discontinued</span>}
-                                    {isDiscontinued(item) && <span className='text-gray-400 font-normal text-[12px]'>{item.dateDiscontinued}</span>}
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Generic Name</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.genericName}</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Instructions</span>
-                                    <span className='text-gray-500 font-[500] text-[12px] capitalize'>{item.frequency}</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>Source</span>
-                                    <span className='text-gray-500 font-[500] text-[12px]'>{item.route}</span>
-                                    <button onClick={() => handleShowViewRefills(item)} className='bg-blue-900 rounded-[2px] cursor-pointer py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
+                                    <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
+                                    {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
+                                    <span className='text-black font-[500] text-[12px]'>Generic Name</span>
+                                    <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
+                                    <span className='text-black font-[500] text-[12px]'>Instructions</span>
+                                    <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
+                                    <span className='text-black font-[500] text-[12px]'>Source</span>
+                                    <span className='text-black font-[500] text-[12px]'>{item.route}</span>
+                                    <button onClick={() => handleShowViewRefills(item)} className='retro-btn back-color py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
                                 </div>
                             ))}
                         </div>
                     </>
                 )}
-                <div onClick={handleShowAddMedicalDetails} className='absolute cursor-pointer bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full bg-[#f79d00]'>
+                <div onClick={handleShowAddMedicalDetails} className='absolute c bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full retro-shadow back-color'>
                     <AddIcon className='text-white' />
                 </div>
                 <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} setMedicationsData={setMedicationsData} />
@@ -594,28 +606,28 @@ export const PrintReports = ({setCurrentMedicationPage}) => {
         <>
             <div className='flex flex-col gap-3 shadow-lg p-5'>
                 <div className='flex flex-row px-10 justify-between items-center'>
-                    <ArrowBackIcon className='text-gray-700 cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
-                    <h6 className='font-[700] text-gray-700'>Print Reports</h6>
+                    <ArrowBackIcon className='text-black cursor-pointer' fontSize='medium' onClick={() => setCurrentMedicationPage('medications')}/>
+                    <h6 className='font-[700] text-black'>Print Reports</h6>
                 </div>
                 <div className='w-full flex justify-center'>
                     <div className='w-[60%] flex flex-col gap-3'>
-                        <p className='text-sm text-gray-700'>
+                        <p className='text-sm text-black'>
                             You should only share information from your health record with people you trust. It is your decision whether to share information from your health records. You should not feel coerced when making this decision. If you believe you are being inappropriately pressured to share your information, please contact the Office of the Information and Privacy Commissioner to discuss your concern. <br /><br />
                             Your health records are protected under the Health Information Act. In accordance with the legislation, Alberta Health has technical safeguards, policies, and processes in place to keep your information safe and secure. Your information will not be disclosed for activities such as research or new features without your consent. <br /><br />
                             Create and print a PDF report of the information in My Health Records. <br /><br />
                         </p>
                         <div onClick={() => setShowOptions(true)} className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
-                            <span className='text-sm text-gray-700'>Date Range</span>
+                            <span className='text-sm text-black'>Date Range</span>
                             <div className='flex flex-row gap-1 items-center'>
-                                <span className='text-sm text-gray-700'>{selectedOption === '' ? 'All' : selectedOption}</span>
-                                <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+                                <span className='text-sm text-black'>{selectedOption === '' ? 'All' : selectedOption}</span>
+                                <ArrowForwardIosIcon className='text-black' fontSize='extra-small' />
                             </div>
                         </div>
                         <div onClick={() => setShowDataType(true)} className='flex flex-row justify-between p-2 border-b border-b-gray-300 cursor-pointer'>
-                            <span className='text-sm text-gray-700'>Type of Data</span>
+                            <span className='text-sm text-black'>Type of Data</span>
                             <div className='flex flex-row gap-1 items-center'>
-                                <span className='text-sm text-gray-700'>All</span>
-                                <ArrowForwardIosIcon className='text-gray-500' fontSize='extra-small' />
+                                <span className='text-sm text-black'>All</span>
+                                <ArrowForwardIosIcon className='text-black' fontSize='extra-small' />
                             </div>
                         </div>
                         <div className='flex justify-center items-center'>
@@ -656,12 +668,12 @@ const PrintReportOptions = ({ setShowOptions, showOptions,setSelectedOption, sel
                                 value={item}
                                 checked={selectedOption === item}
                                 onChange={() => setSelectedOption(item)} />
-                            <span className='text-[16px] text-nowrap text-gray-700 font-normal'>{item}</span>
+                            <span className='text-[16px] text-nowrap text-black font-normal'>{item}</span>
                         </div>
                     ))}
                 </div>
                 <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
-                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 border border-gray-300 text-gray-700 text-sm capitalize'>Cancel</button>  
+                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 border border-gray-300 text-black text-sm capitalize'>Cancel</button>  
                     <button onClick={handleSave} className='bg-blue-900 rounded-[3px] cursor-pointer py-2 px-3 text-white text-sm capitalize'>Save</button>  
                 </div>
             </div>
@@ -724,7 +736,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
                         </div>
                         {options.map((item, index) => (
                             <div key={index} className='w-full flex p-2 items-center justify-between border-b border-b-gray-300 flex-row gap-3'>
-                                <span className='text-[16px] text-nowrap text-gray-700 font-normal'>{item}</span>
+                                <span className='text-[16px] text-nowrap text-black font-normal'>{item}</span>
                                 <input
                                     type="checkbox"
                                     checked={selectedOptions.includes(item)}
@@ -734,7 +746,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
                     </div>
                 </div>
                 <div className='flex flex-row justify-between border-t border-t-gray-300 shadow-lg p-3'>
-                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 pr-6 border border-gray-300 text-gray-700 text-sm capitalize'>
+                    <button onClick={handleCancel} className='rounded-[3px] cursor-pointer py-2 px-3 pr-6 border border-gray-300 text-black text-sm capitalize'>
                         Cancel
                     </button>
                     <button onClick={handleSave} className='bg-blue-900 rounded-[3px] cursor-pointer py-2 px-3 text-white text-sm capitalize'>
@@ -830,7 +842,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                     }
                     {discontinueAlert &&  
                     <div class="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                        <h2 class="text-[14px] font-semibold text-gray-700 mb-2">Are you sure?</h2>
+                        <h2 class="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
                         <p class="text-black text-[12px]">Do you really want to discontinue this medication? This process cannot be undone.</p>
                         <div class="flex justify-end space-x-3">
                             <button onClick={() => setDiscontinueAlert(false)}  class="px-2  rounded-sm bg-gray-200 text-[12px] cursor-pointer text-black hover:bg-gray-200 transition">Cancel</button >
@@ -860,7 +872,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                         <span className='text-black font-normal text-[12px]'>Source</span>
                         <span className='text-black font-[500] text-[12px]'>{details.source}</span>
                     </div>  
-                    <h6 className='text-gray-700 py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
+                    <h6 className='text-black py-2 font-[700] text-[14px] text-nowrap'>More Information</h6>
                     <div className=' flex flex-col'>
                         <span className='text-black font-normal text-[12px]'>Artical Name</span>
                         <span className='text-black font-[500] text-[12px]'>{details.artical} - {details.route}</span>
@@ -880,7 +892,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
 };
 
 
-const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,setMedicationsData }) => {
+const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, setMedicationsData }) => {
     const [medicationName, setMedicationName] = useState('');
     const [medicationClassification, setMedicationClassification] = useState('');
     const [localDate, setLocalDate] = useState('1999-12-30');
@@ -889,7 +901,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
     const [localAmpm, setLocalAmpm] = useState('AM');
     const [dateFilled, setDateFilled] = useState('');
     const [dateToBeGiven, setDateToBeGiven] = useState('');
-
+    const [shift, setShift] = useState('');
+    const [vitals, setVitals] = useState('');
+    const [site, setSite] = useState('');
+    const [allergies, setAllergies] = useState('');
     const [strengthValue, setStrengthValue] = useState('3');
     const [strengthUnit, setStrengthUnit] = useState('Mg');
     const [dosageValue, setDosageValue] = useState('1-3');
@@ -931,6 +946,16 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
 
         if (!medicationClassification) {
             formErrors.medicationClassification = 'Medication classification is required.';
+            isValid = false;
+        }
+        
+        if (!shift) {
+            formErrors.shift = 'Shift is required.';
+            isValid = false;
+        }
+        
+        if (!site.trim()) {
+            formErrors.site = 'Site is required.';
             isValid = false;
         }
 
@@ -995,6 +1020,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                 clientMedicationId: null,
                 medicationName: medicationName ?? null,
                 medicationClassification: medicationClassification ?? null,
+                shift: shift ?? null,
+                vitals: vitals ?? null,
+                site: site ?? null,
+                allergies: allergies ?? null,
                 dateFilled: dateFilled ?? null,
                 strengthValue: strengthValue ?? null,
                 strengthUnit: strengthUnit ?? null,
@@ -1037,6 +1066,10 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                     currentClientMedicationId: data?.currentClientMedicationId,
                     medicationName: data?.medicationName,
                     dateFilled: data?.dateFilled,
+                    shift: data?.shift,
+                    vitals: data?.vitals,
+                    site: data?.site,
+                    allergies: data?.allergies,
                     strengthValue: data?.strengthValue,
                     strengthUnit: data?.strengthUnit,
                     dosageValue: data?.dosageValue,
@@ -1089,8 +1122,46 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails,set
                             <option value=''>Select Classification</option>
                             <option value='OTC'>OTC</option>
                             <option value='Prescribed'>Prescribed</option>
+                            <option value='PRN'>PRN</option>
                         </select>
                         {errors.medicationClassification && <span className='text-red-500 text-[12px]'>{errors.medicationClassification}</span>}
+                    </div>
+                    
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-black font-[600]'>Shift <span className='text-red-700'>*</span></span>
+                        <select value={shift} onChange={(e) => setShift(e.target.value)} className={`retro-input ${errors.shift && 'border-red-500'}`}>
+                            <option value=''>Select Shift</option>
+                            <option value='DAY'>DAY(8:00-16:00)</option>
+                            <option value='NOC'>NOC(16:00-0:00)</option>
+                            <option value='EVE'>EVE(0:00-8:00)</option>
+                        </select>
+                        {errors.shift && <span className='text-red-500 text-[12px]'>{errors.shift}</span>}
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-black font-[600]'>Vitals (optional)</span>
+                        <input type="text" value={vitals} onChange={(e) => setVitals(e.target.value)} className='retro-input' />
+                    </div>
+
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-black font-[600]'>Site <span className='text-red-700'>*</span></span>
+                        <input type="text" value={site} onChange={(e) => setSite(e.target.value)} className={`retro-input ${errors.site && 'border-red-500'}`} />
+                        {errors.site && <span className='text-red-500 text-[12px]'>{errors.site}</span>}
+                    </div>
+                    
+                    <div className='flex flex-col gap-1 p-4'>
+                        <span className='text-[12px] text-black font-[600]'>Allergies (optional)</span>
+                        <select value={allergies} onChange={(e) => setAllergies(e.target.value)} className='retro-input'>
+                            <option value="">Select an allergy...</option>
+                            <option value="None">None</option>
+                            <option value="Penicillin">Penicillin</option>
+                            <option value="Sulfa Drugs">Sulfa Drugs</option>
+                            <option value="Latex">Latex</option>
+                            <option value="Pollen">Pollen</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Gluten">Gluten</option>
+                            <option value="Nuts">Nuts</option>
+                        </select>
                     </div>
 
                     <div className='flex flex-col gap-1 px-4'>
@@ -1226,19 +1297,19 @@ const ViewRefills = ({ setShowViewRefills, showViewRefills, setShowMedicalDetail
         <RetroModal open={showViewRefills} onClose={handleCloseCard} title="Medication">
             <div>
                 <div className='flex flex-col gap-2 border-b border-b-gray-200 p-4'>
-                    <span className='text-[15px] font-bold text-gray-700'>Refilled on {refillDetails.dateFilled}</span>
+                    <span className='text-[15px] font-bold text-black'>Refilled on {refillDetails.dateFilled}</span>
                     <div className='grid grid-cols-2 gap-4'>
                         <div className='flex flex-col'>
-                            <span className='text-[12px] text-gray-500'>Pharmacy</span>
-                            <span className='text-[15px] text-gray-700'>{refillDetails.pharmacy}</span>
+                            <span className='text-[12px] text-black'>Pharmacy</span>
+                            <span className='text-[15px] text-black'>{refillDetails.pharmacy}</span>
                         </div>
                         <div className='flex flex-col'>
-                            <span className='text-[12px] text-gray-500'>Phone Number</span>
-                            <span className='text-[15px] text-gray-700'>{refillDetails.phoneNumber}</span>
+                            <span className='text-[12px] text-black'>Phone Number</span>
+                            <span className='text-[15px] text-black'>{refillDetails.phoneNumber}</span>
                         </div>
                         <div className='flex flex-col'>
-                            <span className='text-[12px] text-gray-500'>Source</span>
-                            <span className='text-[15px] text-gray-700'>{refillDetails.source}</span>
+                            <span className='text-[12px] text-black'>Source</span>
+                            <span className='text-[15px] text-black'>{refillDetails.source}</span>
                         </div>
                     </div>
                 </div>
