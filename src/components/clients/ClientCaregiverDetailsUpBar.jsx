@@ -228,7 +228,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <div className="flex items-center justify-between">
                                     <Link
                                         to={item.link}
-                                        className="block text-black text-[16px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
+                                        className="block dark-blue-text text-[16px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
                                         onClick={() => {
                                             setActiveBar(item.name);
                                             setOpenDropdown(null);
@@ -240,7 +240,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     {item.dropdown && (
                                         <button
                                             onClick={() => setOpenDropdown(prev => prev === item.name ? null : item.name)}
-                                            className="text-black p-2"
+                                            className="dark-blue-text p-2"
                                         >
                                             {openDropdown === item.name ? '▲' : '▼'}
                                         </button>
@@ -270,11 +270,11 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
 
                 {/* Desktop NavLinks */}
-                <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] whitespace-nowrap scrollbar-hide">
+                <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
                             <Link to={item.link} className="flex gap-[5px] flex-col items-center" onClick={() => setActiveBar(item.name)}>
-                                <span className={`text-black text-[10px] font-bold text-nowrap mb-[5px]`}>
+                                <span className={`dark-blue-text text-[10px] font-bold text-nowrap mb-[5px]`}>
                                     {item.name}
                                 </span>
                                 <span className={`absolute -bottom-[0px] left-0 h-[3px] bg-black rounded-0 ${activeBar === item.name ? 'w-full' : 'w-0 group-hover:w-full transition-all duration-300'}`}></span>
@@ -282,7 +282,7 @@ const ClientCaregiverDetailsUpBar = () => {
                             {item.dropdown && (
                                 <div className="absolute top-full right-0 mt-0 w-48 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] z-100 hidden group-hover:block">
                                     {item.dropdown.map((dropItem, dropIndex) => (
-                                        <Link to={dropItem.link} key={dropIndex} className="block px-4 py-2 text-[12px] text-gray-800 hover:bg-[#c3c0b9]" onClick={() => setOpenDropdown(null)}>
+                                        <Link to={dropItem.link} key={dropIndex} className="block px-4 py-2 text-[12px] dark-blue-text hover:bg-[#c3c0b9]" onClick={() => setOpenDropdown(null)}>
                                             {dropItem.name}
                                         </Link>
                                     ))}

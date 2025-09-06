@@ -301,24 +301,24 @@ const ClientProfile = () => {
     <div className="flex flex-col h-[76vh] bg-gray-100">
       
       {/* EMR Navigation Tabs - Also fixed */}
-      <div className="flex overflow-x-auto retro-tab-container">
+      <div className="flex overflow-x-auto retro-tab-container ">
         <button 
-          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'my-profile' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'my-profile' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('my-profile')}>
           My Profile
         </button>
         <button 
-          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'medications' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'medications' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('medications')}>
           Medications
         </button>
         <button 
-          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'treatments' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'treatments' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('treatments')}>
           Health History
         </button>
         <button 
-          className={`px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === 'documents' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'documents' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
           onClick={() => handleTabChange('documents')}>
           Documents
         </button>

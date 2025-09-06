@@ -10,6 +10,7 @@ import { userRolesAndPermissions } from '../Roles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { MessageCircleMore } from 'lucide-react';
+import { ChevronDown, ChevronRight  } from 'lucide-react';
 
 // === NAV LINKS (unchanged logic) ===
 const navLinks = [
@@ -99,20 +100,18 @@ const UpBar = ({ user }) => {
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
 
             <div className="sticky top-0 z-50">
-                <div className="flex justify-between items-center px-3 h-10 bg-[#121212] text-[#d3d3d3] border-b border-[#444] font-mono tracking-wide">
+                <div className="flex justify-between items-center px-3 h-10 bg-[#121212] text-white border-b border-[#444] uppercase">
                     <div className="md:hidden">
-                        <button onClick={toggleMenu} className="text-[#d3d3d3] hover:text-white" aria-label="Open menu">
+                        <button onClick={toggleMenu} className="text-white hover:text-white" aria-label="Open menu">
                             <MenuIcon />
                         </button>
                     </div>
-
                     <div
                         ref={menuRef}
-                        className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-[#d3d3d3] ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}
-                    >
+                        className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-white ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                         <div className="flex justify-between items-center p-4 border-b border-[#333]">
                             <span className="text-xs uppercase tracking-widest">Menu</span>
-                            <button onClick={toggleMenu} className="text-[#d3d3d3] hover:text-white" aria-label="Close menu">
+                            <button onClick={toggleMenu} className="text-white hover:text-white" aria-label="Close menu">
                                 <CloseIcon />
                             </button>
                         </div>
@@ -128,17 +127,15 @@ const UpBar = ({ user }) => {
                                                 setIsMenuOpen(false);
                                             }
                                             handleNavClick(item);
-                                        }}
-                                    >
+                                        }}>
                                         {item.name}
                                     </Link>
 
                                     {item.dropdown && (
                                         <button
                                             onClick={() => handleNavClick(item)}
-                                            className="absolute right-2 top-2 text-[#bbb] hover:text-white"
-                                            aria-label={`Toggle ${item.name} submenu`}
-                                        >
+                                            className="absolute right-2 top-2 text-[#FFF] hover:text-white"
+                                            aria-label={`Toggle ${item.name} submenu`}>
                                             {openDropdown === item.name ? '▲' : '▼'}
                                         </button>
                                     )}
@@ -171,12 +168,11 @@ const UpBar = ({ user }) => {
                             <div key={index} className="relative">
                                 <div
                                     className="cursor-pointer group"
-                                    onClick={() => handleNavClick(item)}
-                                >
+                                    onClick={() => handleNavClick(item)}>
                                     <Link to={item.link}>
                                         <span
-                                            className={`text-[11px] font-[700] px-2 py-1 ${darkBorder} transition-all duration-300 ${activeNav === item.name ? 'text-white border-[#888] bg-[#1f1f1f]' : 'text-[#bbb] border-[#444] bg-[#121212]'} group-hover:border-[#888] group-hover:text-white`}
-                                        >
+                                            className={`text-[11px] flex flex-row gap-1 items-center font-[700] px-2 py-1 ${darkBorder} transition-all duration-300 ${activeNav === item.name ? 'text-white border-[#888] bg-[#1f1f1f]' : 'text-[#FFF] border-[#444] bg-[#121212]'} group-hover:border-[#888] group-hover:text-white`}> 
+                                            {item.dropdown && openDropdown === item.name ? <ChevronRight size={14}/> :item.dropdown && <ChevronDown size={14}/>}
                                             {item.name}
                                         </span>
                                     </Link>

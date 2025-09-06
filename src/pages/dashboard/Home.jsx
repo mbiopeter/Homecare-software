@@ -37,6 +37,12 @@ const selectOptions = [
     'John Smith', 'Mary Jane', 'Amy Smith', 'Matt Abbot', 'Kaiden Dean', 'Kaitlyn Adams'
 ];
 
+//show drop down for upbar
+//upbar font family
+//prn hide date, time, frequency
+//prn emar: follow up btn, time, pain:scare scrore, etc
+//drop down table scheudle
+
 const clients = [
     { name: "Acuff, Roy", status: "Active", admin: "Will Martin", gender: "Male", phone: "5555551234", email: "", location: "3315 Austin Ave., Waco, 76710", exeStatus: "Pending", class: "A", respParty1: "Party A", respParty2: "Party B" },
     { name: "Aldean, Jason", status: "Active", admin: "Will Martin", gender: "Male", phone: "2545413714", email: "", location: "1105 WOODED ACRES DR., Waco, 76710", exeStatus: "Completed", class: "B", respParty1: "Party C", respParty2: "Party D" },
@@ -238,13 +244,14 @@ const Home = () => {
         { count: 10, name: 'Expiring Documents', icon: <DescriptionOutlinedIcon fontSize="large" /> },
     ];
 
+
     return (
         loading ? (
             <div className='h-[90vh] w-full flex justify-center items-center'>
-                <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+                <CircularProgress sx={{ color: '#000080' }} size={40} />
             </div>):
             <div className="min-h-screen">
-                <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10.5 sticky z-12 left-0 retro-shadow ">
+                <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10 sticky z-12 left-0 back-border-no-shadow ">
                     <div className='flex flex-row items-center justify-center gap-2'>
                         <HomeOutlinedIcon className='text-black'/>
                         <span className="text-[15px] text-black font-[600]">Agency Dashboard</span>                    
@@ -292,7 +299,7 @@ const Home = () => {
                                 <TextField {...params} label="Search Clients" className='retro-input mb-2' size="small" variant="outlined" />
                             )}
                         />
-                        <div className="grid pt-3 grid-cols-2 gap-2 text-sm text-blue-600">
+                        <div className="grid pt-3 grid-cols-2 gap-2 text-sm dark-blue-text">
                             <Link to={clientProfileRoute}>Client Profile</Link>
                             <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
                             <Link to={clientBillingRoute}>Billing Log</Link>
@@ -312,7 +319,7 @@ const Home = () => {
                             renderInput={(params) => (
                                 <TextField {...params} label="Search Caregivers" className='retro-input' size="small" variant="outlined" />
                             )}/>
-                        <div className="grid grid-cols-2 pt-3 gap-2 text-sm text-blue-600">
+                        <div className="grid grid-cols-2 pt-3 gap-2 text-sm dark-blue-text">
                             <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
                             <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
                             <Link to="#">Payroll</Link>
@@ -320,7 +327,7 @@ const Home = () => {
                     </Panel>}
 
                     <Panel title="Libraries" userRolesAndPermissions={userRolesAndPermissions}>
-                        <div className="grid grid-cols-2 gap-2 text-sm text-blue-600">
+                        <div className="grid grid-cols-2 gap-2 text-sm dark-blue-text">
                             <Link onClick={() => setShowUsersModal(true)}>Users</Link>
                             <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
                             <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
@@ -343,7 +350,7 @@ const Home = () => {
                                     <span className="font-bold">{alert.title}</span>:&nbsp;
                                     <Link
                                         to={`/clients/alerts/${alert.name}`}
-                                        className="text-blue-600 hover:underline cursor-pointer">
+                                        className="dark-blue-text hover:underline cursor-pointer">
                                         {alert.name}
                                     </Link>
                                     <br />
@@ -365,7 +372,7 @@ const Home = () => {
                         ))}
                         </ul>
                         <div className="pt-3 text-sm">
-                            <button className="text-blue-600 hover:underline">View All Alerts</button>
+                            <button className="dark-blue-text hover:underline">View All Alerts</button>
                         </div>
                     </Panel>}
                 </div>
@@ -406,7 +413,7 @@ const Home = () => {
                             renderInput={(params) => (
                                 <TextField {...params} label="Search Forms" className='retro-input mb-2' size="small" variant="outlined"  />
                             )}/>
-                        <div className="grid grid-cols-2 gap-2 pt-3 text-sm text-blue-600">
+                        <div className="grid grid-cols-2 gap-2 pt-3 text-sm dark-blue-text">
                             <Link to="/apply-online">application portal</Link>
                             <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
                             <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
@@ -445,19 +452,19 @@ export default Home;
 // Components
 const CardContainer = ({ count, name, icon, onCardClick }) => {
     return (
-        <div onClick={() => onCardClick(name)} className={`${name === 'open visits' ? 'bg-[#c519194d]' : 'background-color'} p-2 flex justify-between items-center  retro-shadow`}>
+        <div onClick={() => onCardClick(name)} className={`${name === 'open visits' ? 'bg-[#c519194d]' : 'background-color'} p-2 flex justify-between items-center  back-border-no-shadow`}>
             <div className="flex flex-col">
                 <span className="text-[15px] font-bold text-red-600">{count}</span>
                 <span className="text-[13px] font-medium text-gray-600">{name}</span>
             </div>
-            <div className="text-blue-600">{icon}</div>
+            <div className="dark-blue-text">{icon}</div>
         </div>
     );
 };
 
 const Panel = ({ title,userRolesAndPermissions,setShowCreateAlerts, children }) => {
     return (
-        <div className="p-2 retro-shadow background-color">
+        <div className="p-2 back-border-no-shadow background-color">
             <div className="back-color flex flex-row items-center justify-between text-white px-3 py-1 text-sm mb-2 rounded-[2px] top-0 left-0 sticky z-2">
                 <span className='font-semibold '>{title}</span>
                 {title === 'Libraries' && userRolesAndPermissions?.manageLibraries &&
@@ -535,7 +542,7 @@ const Birthdays = ({ allClients, allCaregivers }) => {
     }, [allClients, allCaregivers]);
 
     return (
-        <div className="w-full retro-shadow p-3 background-color">
+        <div className="w-full back-border-no-shadow p-3 background-color">
             <h2 className="font-semibold text-[15px] mb-4 border-b border-b-gray-300 pb-2">🎂 Client & Caregiver Birthdays</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-[13px]">
                 {birthdayData.length > 0 ? (
@@ -544,7 +551,7 @@ const Birthdays = ({ allClients, allCaregivers }) => {
                         return (
                             <div
                                 key={index}
-                                className={` p-3 retro-shadow transition-all ${
+                                className={` p-3 back-border-no-shadow transition-all ${
                                     isToday ? "bg-green-100 border border-green-400" : "background-color"}`}>
                                 <div className="font-semibold text-gray-900 text-[14px]">
                                     {item.name}
@@ -556,7 +563,7 @@ const Birthdays = ({ allClients, allCaregivers }) => {
                                         fontSize="small"/>
                                     <span className={isToday ? "text-green-700 font-medium" : ""}>{item.date}</span>
                                 </div>
-                                <div className="text-blue-600 mt-1">{item.phone}</div>
+                                <div className="dark-blue-text mt-1">{item.phone}</div>
                                 <div className="text-xs text-gray-500 mt-1 italic">{item.type}</div>
                             </div>
                         );

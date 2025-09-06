@@ -450,7 +450,7 @@ const CareNotes = () => {
                         onClick={() => setActiveTab(item)} 
                         key={index} 
                         className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
-                        <span className="uppercase">{item}</span>
+                        <span className="uppercase dark-blue-text">{item}</span>
                     </div>
                 ))}
             </div>

@@ -528,7 +528,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedPrescriptions.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='retro-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'>
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='back-border-no-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'>
                                     <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
                                     <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
                                     {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
@@ -570,7 +570,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedOtherMedications.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className=' p-3 retro-shadow background-color  flex flex-col gap-1 justify-start items-start'>
+                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className=' p-3 back-border-no-shadow background-color  flex flex-col gap-1 justify-start items-start'>
                                     <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
                                     <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
                                     {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
@@ -587,7 +587,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                     </>
                 )}
-                <div onClick={handleShowAddMedicalDetails} className='absolute c bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full retro-shadow back-color'>
+                <div onClick={handleShowAddMedicalDetails} className='absolute c bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'>
                     <AddIcon className='text-white' />
                 </div>
                 <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} setMedicationsData={setMedicationsData} />
@@ -1120,7 +1120,6 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                         <span className='text-[12px] text-black font-[600]'>Medication Classification <span className='text-red-700'>*</span></span>
                         <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className={`retro-input ${errors.medicationClassification && 'border-red-500'}`}>
                             <option value=''>Select Classification</option>
-                            <option value='OTC'>OTC</option>
                             <option value='Prescribed'>Prescribed</option>
                             <option value='PRN'>PRN</option>
                         </select>

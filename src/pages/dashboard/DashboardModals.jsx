@@ -134,7 +134,7 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                     </div>
                 ) : filteredClients.length > 0 ? (
                         filteredClients.map(client => (
-                            <div key={client.id} className="border retro-shadow p-2 shadow-md p-4  hover:shadow-md transition-shadow space-y-3">
+                            <div key={client.id} className="border back-border-no-shadow p-2 shadow-md p-4  hover:shadow-md transition-shadow space-y-3">
                                 <div className="flex items-center gap-2 text-md font-semibold text-[#272727]">
                                     <PersonIcon className='text-blue-500'/>
                                     <span>{client.name}</span>
@@ -148,7 +148,7 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                                     <span>Gender: {client.gender}</span>
                                 </div>
 
-                                <div className="pt-2 border-t retro-shadow p-2  text-sm text-gray-700">
+                                <div className="pt-2 border-t back-border-no-shadow p-2  text-sm text-gray-700">
                                     <div className="flex items-center gap-2 mb-1">
                                         <HomeIcon className='text-blue-500' fontSize="small" />
                                         <span>{client.address}</span>
@@ -163,7 +163,7 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                                     </div>
                                 </div>
 
-                                <div className="pt-2 border-t retro-shadow p-2 text-sm text-gray-700 space-y-1">
+                                <div className="pt-2 border-t back-border-no-shadow p-2 text-sm text-gray-700 space-y-1">
                                     <div className="flex items-center gap-2 font-medium">
                                         <FavoriteIcon className='text-blue-500' fontSize="small" />
                                         <span>Medical Conditions:</span>
@@ -181,7 +181,7 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                                     </ul>
                                 </div>
 
-                                <div className="pt-2 border-t retro-shadow p-2 text-sm text-gray-700">
+                                <div className="pt-2 border-t back-border-no-shadow p-2 text-sm text-gray-700">
                                     <div className="flex items-center gap-2 font-medium mb-1">
                                         <AssignmentIcon className='text-blue-500' fontSize="small" />
                                         <span>Care Plan:</span>
@@ -189,7 +189,7 @@ export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
                                     <p className="ml-6">{client.carePlan}</p>
                                 </div>
 
-                                <div className="pt-2 border-t retro-shadow p-2 text-sm text-gray-700">
+                                <div className="pt-2 border-t back-border-no-shadow p-2 text-sm text-gray-700">
                                     <div className="flex items-center gap-2 font-medium mb-1">
                                         <GroupIcon className='text-blue-500' fontSize="small" />
                                         <span>Emergency Contact:</span>
@@ -310,7 +310,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                 </div>
                 ) : filteredCaregivers.length > 0 ? (
                 filteredCaregivers.map(cg => (
-                    <div key={cg.id} className="border retro-shadow p-2  shadow-md  p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={cg.id} className="border back-border-no-shadow p-2  shadow-md  p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -353,7 +353,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                             <span>Languages: {cg.languages.join(', ')}</span>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <div className="flex items-center gap-2 font-medium mb-1">
                                 <AssignmentIndIcon className='text-blue-500' fontSize="small" />
                                 <span>Certifications:</span>
@@ -363,7 +363,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                             </ul>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <div className="flex items-center gap-2 font-medium mb-1">
                                 <PeopleIcon className='text-blue-500' fontSize="small" />
                                 <span>Assigned Clients:</span>
@@ -377,7 +377,7 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
                             )}
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <p><span className="font-medium">Availability:</span> {cg.availability}</p>
                             <p><span className="font-medium">communication:</span> {cg.communication}</p>
                         </div>
@@ -471,7 +471,7 @@ export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
                 </div>
                 ) : filteredVisits.length > 0 ? (
                 filteredVisits.map(visit => (
-                    <div key={visit.id} className="border retro-shadow p-2  shadow-md p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={visit.id} className="border back-border-no-shadow p-2  shadow-md p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                     {/* Top Line */}
                     <div className="flex items-center justify-between">
@@ -519,7 +519,7 @@ export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
                         <span>Status: {visit.status}</span>
                     </div>
     
-                    <div className="pt-2 border-t retro-shadow p-2">
+                    <div className="pt-2 border-t back-border-no-shadow p-2">
                         <p><span className="font-medium">communication:</span> {visit.communication}</p>
                     </div>
     
@@ -614,7 +614,7 @@ export const ExpiringDocumentsModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredDocs.length > 0 ? (
                     filteredDocs.map(doc => (
-                        <div key={doc.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        <div key={doc.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
         
                         {/* Header */}
                         <div className="flex items-center justify-between">
@@ -645,7 +645,7 @@ export const ExpiringDocumentsModal = ({ showModal, setShowModal }) => {
                             <span>Issued by: {doc.issuedBy}</span>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <p><span className="font-medium">communication:</span> {doc.communication}</p>
                         </div>
         
@@ -786,7 +786,7 @@ export const SystemUsersModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredUsers.length > 0 ? (
                     filteredUsers.map(user => (
-                        <div key={user.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        <div key={user.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
         
                             {/* Header */}
                             <div className="flex items-center justify-between">
@@ -903,7 +903,7 @@ export const CosignersModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredCosigners.length > 0 ? (
                 filteredCosigners.map(c => (
-                    <div key={c.id} className="border retro-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={c.id} className="border back-border-no-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1004,7 +1004,7 @@ export const PhysicianModal = ({ showModal, setShowModal }) => {
         <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Physicians">
             {/* Search Bar */}
             <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
-                <div className="flex items-center border retro-shadow p-2 rounded-md overflow-hidden">
+                <div className="flex items-center border back-border-no-shadow p-2 rounded-md overflow-hidden">
                     <SearchIcon className="text-black mx-1" />
                     <input
                         type="text"
@@ -1024,7 +1024,7 @@ export const PhysicianModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredPhysicians.length > 0 ? (
                 filteredPhysicians.map(p => (
-                    <div key={p.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={p.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1133,7 +1133,7 @@ export const PayerModal = ({ showModal, setShowModal }) => {
         <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Payers">        
             {/* Search Bar */}
             <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
-                <div className="flex items-center border retro-shadow p-2 rounded-md overflow-hidden">
+                <div className="flex items-center border back-border-no-shadow p-2 rounded-md overflow-hidden">
                     <SearchIcon className="text-black mx-1" />
                     <input
                         type="text"
@@ -1153,7 +1153,7 @@ export const PayerModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredPayers.length > 0 ? (
                 filteredPayers.map(p => (
-                    <div key={p.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={p.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
     
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1193,7 +1193,7 @@ export const PayerModal = ({ showModal, setShowModal }) => {
                             <span>End: {p.endDate}</span>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <div className="flex items-center gap-2 font-medium mb-1">
                             <AssignmentIcon className='text-blue-500' fontSize="small" />
                             <span>Assigned Clients:</span>
@@ -1287,7 +1287,7 @@ export const CaseManagerModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : filteredManagers.length > 0 ? (
                     filteredManagers.map(cm => (
-                        <div key={cm.id} className="border retro-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                        <div key={cm.id} className="border back-border-no-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
         
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1322,7 +1322,7 @@ export const CaseManagerModal = ({ showModal, setShowModal }) => {
                                 <span>Caseload: {cm.caseload}</span>
                             </div>
             
-                            <div className="pt-2 border-t retro-shadow p-2">
+                            <div className="pt-2 border-t back-border-no-shadow p-2">
                                 <div className="flex items-center gap-2 font-medium mb-1">
                                 <GroupIcon className='text-blue-500' fontSize="small" />
                                 <span>Assigned Clients:</span>
@@ -1467,7 +1467,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
 
             {/* Search Bar */}
             <div className="p-2 border-b border-gray-200 sticky shadow left-0  bg-inherit">
-                <div className="flex items-center border retro-shadow p-2 rounded-md overflow-hidden">
+                <div className="flex items-center border back-border-no-shadow p-2 rounded-md overflow-hidden">
                     <SearchIcon className="text-black mx-1" />
                     <input
                         type="text"
@@ -1488,7 +1488,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                 ) : filteredVisits.map(visit => {
                     const formData = scheduleFormData[visit.id] || {};
                     return (
-                        <div key={visit.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-2 text-sm text-gray-700">
+                        <div key={visit.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-2 text-sm text-gray-700">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2 font-semibold text-[#272727]">
                                     <PersonIcon className='text-blue-500' />
@@ -1530,7 +1530,7 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
                             </div>
 
                             {expandedVisitId === visit.id && (
-                                <div className="border-t retro-shadow p-2 pt-3 space-y-2">
+                                <div className="border-t back-border-no-shadow p-2 pt-3 space-y-2">
                                     <div className="font-medium text-gray-800">Schedule Visit</div>
 
                                     {/* Caregiver Dropdown */}
@@ -1669,7 +1669,7 @@ export const SingleJobApplicationModal = ({ showModal, setShowModal, dummyApplic
         <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Job Application"> 
             {/* Applicant Details */}
             <div className="p-4 space-y-3 text-sm text-gray-700">
-                <div className="border retro-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-2">
+                <div className="border back-border-no-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-2">
     
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 font-semibold text-[#272727]">
@@ -1706,7 +1706,7 @@ export const SingleJobApplicationModal = ({ showModal, setShowModal, dummyApplic
     
                 {/* Review Form */}
                 {expanded &&  (
-                    <div className="border-t retro-shadow p-2 pt-3 space-y-2">
+                    <div className="border-t back-border-no-shadow p-2 pt-3 space-y-2">
                         <div className="font-medium text-gray-800">Review Application</div>
         
                         <div>
@@ -1788,7 +1788,7 @@ export const CareResultsModal = ({ showModal, setShowModal }) => {
         <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Care Results"> 
             {/* Search */}
             <div className="p-2 border-b border-gray-200 sticky shadow left-0 bg-inherit">
-                <div className="flex items-center border retro-shadow p-2 rounded-md overflow-hidden">
+                <div className="flex items-center border back-border-no-shadow p-2 rounded-md overflow-hidden">
                     <SearchIcon className="text-black mx-1" />
                     <input
                         type="text"
@@ -1808,7 +1808,7 @@ export const CareResultsModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : (
                 filteredResults.map((result) => (
-                    <div key={result.id} className="border retro-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={result.id} className="border back-border-no-shadow p-2  shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
                         
                         <div className="flex items-center gap-2 text-[#272727] font-semibold">
                             <LocalHospitalIcon className="text-purple-500" />
@@ -1839,7 +1839,7 @@ export const CareResultsModal = ({ showModal, setShowModal }) => {
                             <span>Status: {result.status}</span>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <div className="text-sm font-medium mb-1 text-gray-600">Summary:</div>
                             {result.summary ? (
                             <p className="text-gray-700">{result.summary}</p>
@@ -1944,7 +1944,7 @@ export const JobChecklistModal = ({ showModal, setShowModal }) => {
                 filteredJobs.map((job) => (
                     <div
                     key={job.id}
-                    className="border retro-shadow p-2 shadow p-4  hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    className="border back-border-no-shadow p-2 shadow p-4  hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
                         {/* Job Info */}
                         <div className="space-y-1 text-gray-800">
                             <div className="flex items-center gap-2 font-medium">
@@ -1962,7 +1962,7 @@ export const JobChecklistModal = ({ showModal, setShowModal }) => {
                         </div>
         
                         {/* Task List */}
-                        <div className="pt-2 border-t retro-shadow p-2 space-y-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2 space-y-2">
                             {job.tasks.map((task) => (
                             <div
                                 key={task.id}
@@ -2059,7 +2059,7 @@ export const ReferralSourceModal = ({ showModal, setShowModal }) => {
                 filteredSources.map((src) => (
                     <div
                     key={src.id}
-                    className="border retro-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    className="border back-border-no-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
                         <div className="flex items-center gap-2 font-semibold text-[#272727]">
                             <PersonIcon className='text-blue-500' />
                             <span>{src.name}</span>
@@ -2090,7 +2090,7 @@ export const ReferralSourceModal = ({ showModal, setShowModal }) => {
                             <span>Added: {src.dateAdded}</span>
                         </div>
         
-                        <div className="pt-2 border-t retro-shadow p-2">
+                        <div className="pt-2 border-t back-border-no-shadow p-2">
                             <div className="flex items-center gap-2 font-medium mb-1">
                                 <PersonIcon className='text-blue-500' fontSize="small" />
                                 <span>Referred Clients:</span>
@@ -2174,7 +2174,7 @@ export const BillingCodeModal = ({ showModal, setShowModal }) => {
                 </div>
                 ) : (
                 filteredCodes.map((b) => (
-                    <div key={b.id} className="border retro-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
+                    <div key={b.id} className="border back-border-no-shadow p-2 shadow p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-gray-700">
                         <div className="flex items-center gap-2 font-semibold text-[#272727]">
                             <CategoryIcon className="text-blue-600" />
                             <span>{b.code}</span>
@@ -2272,7 +2272,7 @@ export const NewCommunicationModal = ({ showModal, setShowModal }) => {
                 {communications.map((item) => (
                     <div
                         key={item.id}
-                        className="border retro-shadow p-2  p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
+                        className="border back-border-no-shadow p-2  p-3 shadow-sm space-y-2 relative text-sm text-gray-700">
                         {communications.length > 1 && (
                             <DeleteIcon
                                 style={{ padding: 1 }}

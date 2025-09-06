@@ -741,9 +741,9 @@ export const Emar = ({ selectedDateStr }) => {
             )}
 
             {/* Medication List as a Table */}
-            <div id="medication-table-to-print" className="mt-2 p-2 bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
-                <table className="min-w-full text-[14px] table-fixed">
-                    <thead className="border-b border-black">
+            <div id="medication-table-to-print" className="mt-2  bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
+                <table className="min-w-full text-[14px] px-2 table-fixed">
+                    <thead className="border-b table-background-color border-black">
                         <tr>
                             <th className="p-1 text-left">
                                 <input
@@ -762,7 +762,7 @@ export const Emar = ({ selectedDateStr }) => {
                             <th className="p-1 text-left">Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody className='background-color '>
                         {isLoading ? (
                             <tr>
                                 <td colSpan="8" className="text-center p-4">Loading medications...</td>
