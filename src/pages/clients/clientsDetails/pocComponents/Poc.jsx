@@ -800,7 +800,7 @@ export const Emar = ({ selectedDateStr }) => {
     return (
         <div className="p-4 font-normal text-sm">
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
-            <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-4">
+            <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                 <span className='text-[16px] hidden lg:flex'>Medication Administration</span>
                 <div className="flex items-center space-x-2">
                     <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
@@ -814,7 +814,7 @@ export const Emar = ({ selectedDateStr }) => {
             </div>
             
             {/* Dashboard Header */}
-            <div className="flex justify-between items-center p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2">
+            <div className="flex justify-between items-center p-2 background-color border border-black  mb-2">
                 <div className="flex space-x-2 overflow-auto items-center">
                     <span className="text-sm">Shift</span>
                     <select
@@ -868,7 +868,7 @@ export const Emar = ({ selectedDateStr }) => {
 
             {/* Bulk Action Bar (Conditional) */}
             {selectedMedications.length > 0 && (
-                <div className="p-2 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2 flex md:items-center space-x-2 flex-col md:flex-row ">
+                <div className="p-2 blackground-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2 flex md:items-center space-x-2 flex-col md:flex-row ">
                     <span className="text-sm font-bold">Bulk action({selectedMedications.length} items)</span>
                     <div className='flex flex-row overflow-auto flex-noWrap items-center gap-2'>
                         <button className="retro-btn text-xs" onClick={handleBulkGive}>Give</button>
@@ -880,7 +880,7 @@ export const Emar = ({ selectedDateStr }) => {
             )}
 
             {/* Medication List as a Table */}
-            <div id="medication-table-to-print" className="mt-2 bg-[#d4d0c8] overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
+            <div id="medication-table-to-print" className="mt-2 blackground-color overflow-x-auto w-full border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
                 <table className="min-w-full text-[14px] px-2 table-fixed">
                     <thead className="border-b table-background-color border-black">
                         <tr>
@@ -971,10 +971,10 @@ export const Emar = ({ selectedDateStr }) => {
                                         </td>
                                     </tr>
                                     {expandedRows.includes(med.id) && (
-                                        <tr className="bg-[#d4d0c8]">
-                                            <td colSpan="6" className="p-2">
-                                                <div className="flex flex-col p-2 bg-[#d4d0c8] ">
-                                                    <span className='font-bold'>Instructions:</span>
+                                        <tr className="blackground-color">
+                                            <td colSpan="7" className="p-2">
+                                                <div className="flex flex-col p-2 blackground-color ">
+                                                    <span className='font-bold'>Schedule:</span>
                                                     <p>{med.instructions || 'No specific instructions.'}</p>
                                                 </div>
                                             </td>

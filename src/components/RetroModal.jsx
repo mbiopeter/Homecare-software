@@ -74,7 +74,7 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                 aria-labelledby="retroTitle"
                 style={{ left: position.x, top: position.y }}
                 className="z-50 fixed min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]">
-                <div className="bg-[#c0c0c0] border border-black">
+                <div className="background-color border border-black">
                     <div className="m-1 border border-black">
                         {/* Title bar */}
                         <div

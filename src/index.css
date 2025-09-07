@@ -33,21 +33,17 @@
 }
 
 .retro-btn {
-    @apply min-w-24 px-4 py-1 bg-[#3d4ed7] text-nowrap border border-black;
+    @apply min-w-24 px-4 py-1 bg-slate-400 text-nowrap border border-black;
 /*     box-shadow: inset -1px -1px 0 0 #ffffff,
         inset 1px 1px 0 0 #fff,
         inset -2px -2px 0 0 #808080,
         inset 2px 2px 0 0 #dfdfdf;
             */
 }
-
 .retro-btn:active {
-    
-/*     box-shadow: inset 1px 1px 0 0 #dfdede,
-            inset -1px -1px 0 0 #a09f9f,
-            inset 2px 2px 0 0 #808080,
-            inset -2px -2px 0 0 #dfdfdf;
-                */
+    @apply border-t-slate-400 border-l-slate-400 border-b-slate-300 border-r-gray-100 bg-slate-400;
+        box-shadow: inset 2px 2px 4px #00000020;
+        transform: translateY(1px);
     }
 .retro-shadow {
     @apply border border-gray-700;
@@ -60,10 +56,11 @@
 
 .back-color {
     @apply bg-gradient-to-r from-[#000080] to-[#1084d0] border border-black;
-    box-shadow: inset -1px -1px 0 0 #7166d4,
+/*     box-shadow: inset -1px -1px 0 0 #7166d4,
         inset 1px 1px 0 0 #1084d0,
         inset -2px -2px 0 0 #808080,
         inset 2px 2px 0 0 #dfdfdf;
+            */
 }
 .background-color {
     @apply bg-slate-300;
