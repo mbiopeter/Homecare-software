@@ -120,7 +120,7 @@ const ClientCaregiverDetailsUpBar = () => {
         <div className="flex flex-col font-normal text-sm">
             {isQuickViewOpen && (
                 <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30 z-50 flex justify-center items-center">
-                    <div className="bg-[#d4d0c8] p-6 border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-md w-full">
+                    <div className="background-color p-6 border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-md w-full">
                         <h2 className="text-lg font-bold mb-4 text-black">Quick View - {decodedName}</h2>
                         <div className="space-y-2 text-black">
                             <p><strong>Address:</strong> {selectedClient?.street}</p>
@@ -137,7 +137,7 @@ const ClientCaregiverDetailsUpBar = () => {
 
             {isDeleteModalOpen && (
                 <div className="fixed inset-0 bg-[#0000002f] z-50 flex justify-center items-center">
-                    <div className="bg-[#d4d0c8] rounded-xl shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-lg w-full overflow-hidden">
+                    <div className="background-color rounded-xl shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-lg w-full overflow-hidden">
                         <div className="flex items-center px-6 py-4 border-b border-gray-200">
                             <h2 className="ml-3 text-lg font-semibold text-gray-900">
                                 Confirm Deletion
@@ -171,7 +171,7 @@ const ClientCaregiverDetailsUpBar = () => {
             )}
 
             {/* Header */}
-            <div className="bg-[#d4d0c8] border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-6 py-2">
+            <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-6 py-2">
                 <div className="flex justify-between items-center flex-wrap">
                     <div className="flex items-center space-x-4 mb-1 md:mb-0">
                         <h1 className="text-[16px] font-bold">
@@ -207,7 +207,7 @@ const ClientCaregiverDetailsUpBar = () => {
             </div>
 
             {/* NavLinks Bar */}
-            <div className="bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-6 py-0 relative">
+            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-6 py-0 relative">
                 <div className="md:hidden flex justify-between items-center py-2">
                     <h2 className="text-sm font-bold text-black">{activeBar}</h2>
                     <button onClick={toggleMenu} className="text-black">
@@ -216,7 +216,7 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
 
                 {/* Mobile Menu */}
-                <div ref={mobileMenuRef} className={`fixed top-0 left-0 h-full w-full bg-[#d4d0c8] z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
+                <div ref={mobileMenuRef} className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                     <div className="flex justify-end p-4">
                         <button onClick={toggleMenu} className="text-black">
                             <CloseIcon />
@@ -280,7 +280,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <span className={`absolute -bottom-[0px] left-0 h-[3px] bg-black rounded-0 ${activeBar === item.name ? 'w-full' : 'w-0 group-hover:w-full transition-all duration-300'}`}></span>
                             </Link>
                             {item.dropdown && (
-                                <div className="absolute top-full right-0 mt-0 w-48 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] z-100 hidden group-hover:block">
+                                <div className="absolute top-full right-0 mt-0 w-48 background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] z-100 hidden group-hover:block">
                                     {item.dropdown.map((dropItem, dropIndex) => (
                                         <Link to={dropItem.link} key={dropIndex} className="block px-4 py-2 text-[12px] dark-blue-text hover:bg-[#c3c0b9]" onClick={() => setOpenDropdown(null)}>
                                             {dropItem.name}

@@ -73,7 +73,7 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                 aria-modal="true"
                 aria-labelledby="retroTitle"
                 style={{ left: position.x, top: position.y }}
-                className="z-50 fixed min-w-[min(90vw,740px)] max-w-[min(92vw,800px)]">
+                className="z-50 fixed min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]">
                 <div className="bg-[#c0c0c0] border border-black">
                     <div className="m-1 border border-black">
                         {/* Title bar */}
@@ -106,13 +106,13 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black  active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
+                                    className="min-w-24 px-4 py-1 retro-btn">
                                     Cancel
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleOk}
-                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black  active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
+                                    className="min-w-24 px-4 py-1 retro-btn">
                                     {onSave ? 'SAVE': 'OK'}
                                 </button>
                             </div>
