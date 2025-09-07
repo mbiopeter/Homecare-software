@@ -17,51 +17,56 @@
 @layer components {
 .retro-input {
         @apply bg-white text-black px-2 py-1 border border-black focus:outline-none;
-        box-shadow: inset -1px -1px 0 0 #000,
+/*         box-shadow: inset -1px -1px 0 0 #000,
             inset 1px 1px 0 0 #fff,
             inset -2px -2px 0 0 #808080,
             inset 2px 2px 0 0 #dfdfdf;
+                */
     }
 .retro-input:focus {
-    box-shadow: inset -1px -1px 0 0 #0000ff,
+    @apply outline-blue-600
+        /*     box-shadow: inset -1px -1px 0 0 #0000ff,
         inset 1px 1px 0 0 #99ccff,
         inset -2px -2px 0 0 #3366ff,
         inset 2px 2px 0 0 #66a3ff;
+            */
 }
 
 .retro-btn {
     @apply min-w-24 px-4 py-1 bg-[#d4d0c8] text-nowrap border border-black;
-    box-shadow: inset -1px -1px 0 0 #000,
+/*     box-shadow: inset -1px -1px 0 0 #ffffff,
         inset 1px 1px 0 0 #fff,
         inset -2px -2px 0 0 #808080,
         inset 2px 2px 0 0 #dfdfdf;
+            */
 }
 
 .retro-btn:active {
     
-    box-shadow: inset 1px 1px 0 0 #000,
+/*     box-shadow: inset 1px 1px 0 0 #dfdede,
             inset -1px -1px 0 0 #a09f9f,
             inset 2px 2px 0 0 #808080,
             inset -2px -2px 0 0 #dfdfdf;
+                */
     }
 .retro-shadow {
     @apply border border-gray-700;
-    box-shadow: inset -1px -1px 0 0 #000,
+/*     box-shadow: inset -1px -1px 0 0 #b6b6b6,
         inset 1px 1px 0 0 #e2e1e1,
-        inset -2px -2px 0 0 #808080,
-        inset 2px 2px 0 0 #dfdfdf;
+        inset -2px -2px 0 0 #e0dede,
+            inset 2px 2px 0 0 #dfdfdf;
+            */
 }
 
 .back-color {
     @apply bg-gradient-to-r from-[#000080] to-[#1084d0] border border-black;
-    box-shadow: inset -1px -1px 0 0 #000,
+    box-shadow: inset -1px -1px 0 0 #7166d4,
         inset 1px 1px 0 0 #1084d0,
         inset -2px -2px 0 0 #808080,
         inset 2px 2px 0 0 #dfdfdf;
 }
-
 .background-color {
-    @apply bg-[#c0c0c0];
+    @apply bg-[#d4d0c8];
 }
 .table-background-color {
     @apply bg-slate-200;
@@ -69,22 +74,22 @@
 
 /* Custom classes for the tabs component */
 .retro-tab-container {
-    @apply bg-[#c0c0c0] p-1 border-2 border-t-[#dfdfdf] border-l-[#dfdfdf] border-b-[#808080] border-r-[#808080];
-    box-shadow: inset 1px 1px 0 0 #fff, inset -1px -1px 0 0 #000;
+    @apply bg-gray-200 p-1 border-2 border-t-gray-100 border-l-gray-100 border-b-gray-400 border-r-gray-400;
+        box-shadow: inset 1px 1px 0 0 #fff, inset -1px -1px 0 0 #00000020;
 }
 
 .retro-tab-inactive {
-    @apply bg-[#d4d0c8] text-gray-900 border-2 border-t-[#dfdfdf] border-l-[#dfdfdf] border-b-[#808080] border-r-[#808080] hover:bg-[#c3c0b9];
+    @apply bg-gray-100 text-gray-800 border-2 border-t-gray-100 border-l-gray-100 border-b-gray-400 border-r-gray-400 hover:bg-gray-200;
 }
 
 .retro-tab-active {
-    @apply bg-[#a0a09a] text-gray-900 border-2 border-t-[#808080] border-l-[#808080] border-b-[#dfdfdf] border-r-[#dfdfdf] shadow-inner;
+    @apply bg-blue-500 text-white border-2 border-t-gray-500 border-l-gray-500 border-b-gray-200 border-r-gray-200 shadow-inner;
 }
 .back-border-no-shadow {
     @apply border border-gray-900;
 }
 
 .dark-blue-text {
-    @apply text-[#000080];
+    @apply text-[#0909af];
 }
 }

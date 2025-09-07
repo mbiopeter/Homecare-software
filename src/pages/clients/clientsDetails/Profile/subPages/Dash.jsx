@@ -59,13 +59,13 @@ const Dash = ({CurrentVitals, selectedClient}) => {
     ];
 
     return (
-        <div className="flex flex-col gap-6 px-6 py-1 bg-gray-100">
+        <div className="flex flex-col gap-6 px-6 py-1">
             <div className="grid grid-cols-1 md:grid-cols-[3fr_1fr] gap-6">
                 {/* Vitals Table */}
-                <div className="bg-white shadow-md max-h-60 rounded-sm overflow-auto">
-                <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Most Recent Vitals</div>
+                <div className="shadow-md max-h-60 border overflow-auto">
+                <div className="back-color  text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Most Recent Vitals</div>
                     <table className="min-w-full text-[14px] text-gray-700">
-                        <thead className="bg-gray-200 sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
+                        <thead className="table-background-color sticky top-[36px] z-20 border-b  text-left text-xs uppercase">
                             <tr>
                                 <th className="px-4 py-2">Vital Sign</th>
                                 <th className="px-4 py-2">Recent Value</th>
@@ -73,9 +73,9 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                                 <th className="px-4 py-2">Time</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className='bg-[#c0c0c0]'>
                         {vitals.map((item, index) => (
-                            <tr key={index} className={`${index % 2 === 1 && 'bg-gray-200'} border-b border-b-gray-300 last:border-0`}>
+                            <tr key={index} className={` border-b last:border-0`}>
                                 <td className="px-4 py-2">{item.vital}</td>
                                 <td className="px-4 py-2">{item.value}</td>
                                 <td className="px-4 py-2">{item.date}</td>
@@ -87,13 +87,13 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                 </div>
 
                 {/* CAA List */}
-                <div className="bg-white shadow-md rounded-sm max-h-60 overflow-auto">
-                    <div className="back-color text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
+                <div className=" shadow-md border max-h-60 overflow-auto">
+                    <div className="back-color back-color text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
                         Proceed to Care Plan RAPs
                     </div>
-                    <ul className="text-[14px] text-gray-800">
+                    <ul className="text-[14px] bg-[#c0c0c0] text-gray-800">
                         {caaList.map((item, index) => (
-                            <li key={index} className={`${index % 2 === 1 && 'bg-gray-200'} border-b border-b-gray-300 p-2 last:border-none`}>
+                            <li key={index} className={` border-b p-2 last:border-none`}>
                                 {item}
                             </li>
                         ))}
@@ -103,10 +103,10 @@ const Dash = ({CurrentVitals, selectedClient}) => {
 
             <div className="grid grid-cols-1 md:grid-cols-[3fr_1fr] gap-6">
                 {/* Diet Table */}
-                <div className="bg-white shadow-md rounded-sm md:max-h-60 overflow-auto">
-                <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">Diet</div>
-                    <table className="min-w-full text-sm text-gray-700">
-                        <thead className="bg-gray-200 sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
+                <div className="bg-white border md:max-h-60 overflow-auto">
+                <div className="back-color text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">Diet</div>
+                    <table className="min-w-full table-background-color text-sm text-gray-700">
+                        <thead className=" sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
                             <tr>
                                 <th className="px-4 py-2">Start Date</th>
                                 <th className="px-4 py-2">Order Category</th>
@@ -115,9 +115,9 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                                 <th className="px-4 py-2">Revision Date</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className='bg-[#c0c0c0]'>
                             {dietOrders.map((item, index) => (
-                                <tr key={index} className={`${index % 2 === 1 && 'bg-gray-200'} border-b border-gray-300 last:border-0`}>
+                                <tr key={index} className={` border-b  last:border-0`}>
                                     <td className="px-4 py-2">{item.startDate}</td>
                                     <td className="px-4 py-2">{item.category}</td>
                                     <td className="px-4 py-2">{item.order}</td>
@@ -130,14 +130,13 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                 </div>
 
                 {/* ADL Activities */}
-                <div className="bg-white shadow-md rounded-sm md:max-h-60 overflow-auto">
-                    <div className="bg-[#3B5998] text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Activities of Daily Living</div>
-                        <ul className="text-[14px] text-gray-800">
+                <div className="bg-white border md:max-h-60 overflow-auto">
+                    <div className="back-color text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Activities of Daily Living</div>
+                        <ul className="text-[14px] bg-[#c0c0c0] text-gray-800">
                             {adlActivities.map((item, index) => (
                             <li
                                 key={index}
-                                className={`${index % 2 === 1 && 'bg-gray-200'} p-2 border-b border-b-gray-300 pb-1 last:border-none`}
-                            >
+                                className={` p-2 border-b border-b-gray-300 pb-1 last:border-none`}>
                                 {item.activity}
                             </li>
                             ))}

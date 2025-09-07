@@ -397,11 +397,6 @@ const CareNotes = () => {
   };
 
   console.log(selectedDate);
-  //add medication: classification:PRN,  shift, vitals (if required),site (if required), 
-  //vitals required 
-  //give modal below: add taken instruction
-  //Vitals(if applicable)
-  //Site  (if applicable)
 
 
   return (

@@ -392,11 +392,11 @@ const Home = () => {
                             <tbody>
                                 {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
                                     <tr key={i} className="border-b">
-                                        <td className='py-[1px] px-1 border border-gray-400'>{item.name}</td>
-                                        <td className='py-[1px] px-1 border border-gray-400'>{item.job}</td>
-                                        <td className='py-[1px] px-1 border border-gray-400'>{item.city}</td>
-                                        <td className='py-[1px] px-1 border border-gray-400'>{item.date}</td>
-                                        <td className='py-[1px] text-nowrap px-1 border border-gray-400'>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.name}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.job}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.city}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.date}</td>
+                                        <td className='py-[1px] text-nowrap px-1 border border-gray-400 bg-[#c0c0c0]'>
                                             <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
                                         </td>
                                     </tr>

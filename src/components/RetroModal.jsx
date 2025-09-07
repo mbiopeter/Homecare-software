@@ -73,9 +73,9 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                 aria-modal="true"
                 aria-labelledby="retroTitle"
                 style={{ left: position.x, top: position.y }}
-                className="z-50 fixed min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]">
-                <div className="bg-[#c0c0c0] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
-                    <div className="m-1 border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]">
+                className="z-50 fixed min-w-[min(90vw,740px)] max-w-[min(92vw,800px)]">
+                <div className="bg-[#c0c0c0] border border-black">
+                    <div className="m-1 border border-black">
                         {/* Title bar */}
                         <div
                             ref={dragBarRef}
@@ -87,32 +87,32 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                             </h2>
                             <button
                                 onClick={onClose}
-                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf] text-black font-bold leading-none">
+                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#d4d0c8] border border-black  text-black font-bold leading-none">
                                 ✕
                             </button>
                         </div>
 
                         {/* Content wrapper */}
                         <div className="p-3">
-                            <div className="bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
+                            <div className="bg-slate-300 border border-black  max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
                                 {children}
                             </div>
 
                             {/* Groove divider */}
-                            <div className="my-3 border-t border-white border-b border-[#808080]" />
+                            <div className="my-3 border-t  border-b border-[#808080]" />
 
                             {/* Actions */}
                             <div className="flex items-center justify-end gap-3">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
+                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black  active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
                                     Cancel
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleOk}
-                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
+                                    className="min-w-24 px-4 py-1 bg-[#d4d0c8] border border-black  active:shadow-[inset_1px_1px_0_0_#000,inset_-1px_-1px_0_0_#fff,inset_2px_2px_0_0_#808080,inset_-2px_-2px_0_0_#dfdfdf]">
                                     {onSave ? 'SAVE': 'OK'}
                                 </button>
                             </div>

@@ -27,15 +27,15 @@ const ProgNotes = () => {
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Progress Notes</h2>
                 <button
-                    className="py-1 px-2 rounded-sm bg-[#3B5998] text-white font-bold text-[14px]"
+                    className="retro-btn back-color text-white"
                     onClick={() => setShowForm(true)}>
                     New
                 </button>
             </div>
-            <div className="w-full bg-white rounded-sm shadow-md overflow-auto">
+            <div className="w-full border overflow-auto">
                 <div className="overflow-x-auto md:max-h-60">
                     <table className="min-w-full text-sm text-gray-800">
-                        <thead className="bg-[#3B5998] text-white text-[14px] capitalize sticky top-0 z-20">
+                        <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
                                 <th className="px-4 py-2 text-left">Type</th>
                                 <th className="px-4 py-2 text-left">Follow-up To</th>
@@ -47,9 +47,9 @@ const ProgNotes = () => {
                                 <th className="px-4 py-2 text-left">Created Date</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className='bg-[#c0c0c0]'>
                             {notes.map((entry, idx) => (
-                                <tr key={idx} className={`${idx % 2 === 1 && 'bg-gray-200'} border-b border-gray-300`}>
+                                <tr key={idx} className={` border-b`}>
                                     <td className="px-4 py-2">{entry.type}</td>
                                     <td className="px-4 py-2">{entry.followUpTo}</td>
                                     <td className="px-4 py-2">{entry.carePlanItem}</td>

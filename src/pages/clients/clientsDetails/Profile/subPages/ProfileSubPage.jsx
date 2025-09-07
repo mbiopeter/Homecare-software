@@ -95,13 +95,13 @@ const ProfileSubPage = ({selectedClient}) => {
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 px-4 py-1">
             {Object.entries(profileData).map(([section, fields]) => (
-                <div key={section} className="w-full border border-gray-200 shadow rounded-md p-4 md:max-h-50 overflow-auto">
+                <div key={section} className="w-full back-border-no-shadow background-color  p-4  overflow-auto">
                     <span className="text-sm text-gray-700 font-bold">{sectionLabels[section]}</span>
                     <div className="flex flex-wrap gap-2 pt-3">
                         {Object.entries(fields).map(([field, value]) => (
                         <div key={field} className="flex flex-col  w-full">
-                            <label className="text-sm text-[#3B5998] mb-1">{labelMap[field] || field}</label>
-                            <input disabled={!edit} value={value} onChange={e => handleChange(section, field, e.target.value)} className={` text-sm rounded border ${edit ? "border-blue-500 p-2" : "border-none py-2 "} outline-none`}type="text"/>
+                            <label className="text-sm text-black mb-1">{labelMap[field] || field}</label>
+                            <input disabled={!edit} value={value} onChange={e => handleChange(section, field, e.target.value)} className={` ${edit ? "retro-input" : "border-none py-2 "}`}type="text"/>
                         </div>
                         ))}
                     </div>
@@ -110,10 +110,10 @@ const ProfileSubPage = ({selectedClient}) => {
 
             {/* Floating Edit & Save Buttons */}
             <div className="fixed bottom-10 right-15 flex flex-col gap-3">
-                <div className="h-10 w-10 rounded-full bg-[#3B5998] cursor-pointer flex items-center justify-center p-2" onClick={() => setEdit(false)}itle="Save">
+                <div className="h-10 w-10 rounded-full reto-shadow back-color flex items-center justify-center p-2" onClick={() => setEdit(false)}itle="Save">
                     <SaveIcon className="text-white" fontSize="medium" />
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#ffd20a] cursor-pointer flex items-center justify-center p-2" onClick={() => setEdit(true)}title="Edit">
+                <div className="h-10 w-10 retro-shadow rounded-full bg-[#ffa90a] flex items-center justify-center p-2" onClick={() => setEdit(true)}title="Edit">
                     <EditOutlinedIcon className="text-white" fontSize="medium" />
                 </div>
             </div>

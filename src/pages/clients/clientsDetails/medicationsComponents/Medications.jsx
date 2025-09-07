@@ -895,7 +895,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
 const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, setMedicationsData }) => {
     const [medicationName, setMedicationName] = useState('');
     const [medicationClassification, setMedicationClassification] = useState('');
-    const [localDate, setLocalDate] = useState('1999-12-30');
+    const [localDate, setLocalDate] = useState('');
     const [localHour, setLocalHour] = useState('');
     const [localMinute, setLocalMinute] = useState('');
     const [localAmpm, setLocalAmpm] = useState('AM');
@@ -905,21 +905,29 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
     const [vitals, setVitals] = useState('');
     const [site, setSite] = useState('');
     const [allergies, setAllergies] = useState('');
-    const [strengthValue, setStrengthValue] = useState('3');
+    const [strengthValue, setStrengthValue] = useState('');
     const [strengthUnit, setStrengthUnit] = useState('Mg');
-    const [dosageValue, setDosageValue] = useState('1-3');
+    const [dosageValue, setDosageValue] = useState('');
     const [dosageUnit, setDosageUnit] = useState('Tablet');
-
-    const [frequency, setFrequency] = useState('');
-    const [time, setTime] = useState('');
     const [route, setRoute] = useState('');
-    const [duration, setDuration] = useState('');
-    const [dateDiscontinued, setDateDiscontinued] = useState('');
     const [enterPrescription, setEnterPrescription] = useState(false);
     const [genericName, setGenericName] = useState('');
     const [sideEffect, setSideEffect] = useState('');
     const [notes, setNotes] = useState('');
     const [addedBy, setAddedBy] = useState('');
+
+    // State for Prescribed
+    const [frequency, setFrequency] = useState('');
+    const [time, setTime] = useState('');
+    const [duration, setDuration] = useState('');
+    const [dateDiscontinued, setDateDiscontinued] = useState('');
+
+    // State for PRN
+    const [painScale, setPainScale] = useState('5');
+    const [followUpAfter, setFollowUpAfter] = useState('');
+    const [indication, setIndication] = useState('');
+    const [maxDailyDoseMg, setMaxDailyDoseMg] = useState('');
+    const [minIntervalMins, setMinIntervalMins] = useState('');
 
     const [showPopup, setShowPopup] = useState(false);
     const [popupTitle, setPopupTitle] = useState('');
@@ -928,6 +936,15 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
 
     // State for validation errors
     const [errors, setErrors] = useState({});
+
+    // Set default date to today
+    useEffect(() => {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        setLocalDate(`${yyyy}-${mm}-${dd}`);
+    }, []);
 
     const updateDateFilled = (d, h, m, ap) => {
         if (!d || !h || !m || !ap) return;
@@ -971,39 +988,55 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
             formErrors.strengthValue = 'Strength is required.';
             isValid = false;
         }
-        if (!dateToBeGiven.trim()) {
-            formErrors.dateToBeGiven = 'date to be administered is required.';
-            isValid = false;
-        }
 
         if (!dosageValue.trim()) {
             formErrors.dosageValue = 'Dosage is required.';
             isValid = false;
         }
 
-        if (!frequency) {
-            formErrors.frequency = 'Frequency is required.';
-            isValid = false;
-        }
-        
-        if (!time) {
-            formErrors.time = 'Time is required.';
-            isValid = false;
-        }
-        
         if (!route) {
             formErrors.route = 'Route is required.';
             isValid = false;
         }
 
-        if (!duration.trim()) {
-            formErrors.duration = 'Duration is required.';
-            isValid = false;
-        }
-
-        if (!dateDiscontinued) {
-            formErrors.dateDiscontinued = 'Date discontinued is required.';
-            isValid = false;
+        if (medicationClassification === 'Prescribed') {
+            if (!frequency) {
+                formErrors.frequency = 'Frequency is required.';
+                isValid = false;
+            }
+            if (!time) {
+                formErrors.time = 'Time is required.';
+                isValid = false;
+            }
+            if (!duration.trim()) {
+                formErrors.duration = 'Duration is required.';
+                isValid = false;
+            }
+            if (!dateDiscontinued) {
+                formErrors.dateDiscontinued = 'Date discontinued is required.';
+                isValid = false;
+            }
+            if (!dateToBeGiven.trim()) {
+                formErrors.dateToBeGiven = 'Date to be administered is required.';
+                isValid = false;
+            }
+        } else if (medicationClassification === 'PRN') {
+            if (!followUpAfter) {
+                formErrors.followUpAfter = 'Follow up after is required.';
+                isValid = false;
+            }
+            if (!indication) {
+                formErrors.indication = 'Indication is required.';
+                isValid = false;
+            }
+            if (!maxDailyDoseMg.trim()) {
+                formErrors.maxDailyDoseMg = 'Max daily dose is required.';
+                isValid = false;
+            }
+            if (!minIntervalMins.trim()) {
+                formErrors.minIntervalMins = 'Minimum interval is required.';
+                isValid = false;
+            }
         }
 
         setErrors(formErrors);
@@ -1016,7 +1049,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
         }
 
         try {
-            const payload = {
+            const commonPayload = {
                 clientMedicationId: null,
                 medicationName: medicationName ?? null,
                 medicationClassification: medicationClassification ?? null,
@@ -1029,22 +1062,39 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                 strengthUnit: strengthUnit ?? null,
                 dosageValue: dosageValue ?? null,
                 dosageUnit: dosageUnit ?? null,
-                frequency: frequency ?? null,
-                time: time ?? null,
                 route: route ?? null,
-                duration: duration ?? null,
-                dateDiscontinued: dateDiscontinued ?? null,
                 enterPrescription: enterPrescription ?? null,
                 genericName: genericName ?? null,
                 sideEffect: sideEffect ?? null,
                 notes: notes ?? null,
-                nextTimeTimeToBeGiven: dateToBeGiven ?? null,
                 isActive: true,
                 client: {
                     clientId: clientId
                 },
             };
+
+            let specificPayload = {};
+            if (medicationClassification === 'Prescribed') {
+                specificPayload = {
+                    frequency: frequency ?? null,
+                    time: time ?? null,
+                    duration: duration ?? null,
+                    dateDiscontinued: dateDiscontinued ?? null,
+                    nextTimeTimeToBeGiven: dateToBeGiven ?? null,
+                };
+            } else if (medicationClassification === 'PRN') {
+                specificPayload = {
+                    painScale: painScale ?? null,
+                    followUpAfter: followUpAfter ?? null,
+                    indication: indication ?? null,
+                    maxDailyDoseMg: maxDailyDoseMg ?? null,
+                    minIntervalMins: minIntervalMins ?? null,
+                };
+            }
+
+            const payload = { ...commonPayload, ...specificPayload };
             console.log('current request', JSON.stringify(payload, null, 4));
+
             const response = await axios.post(
                 `https://api.clockincare.com/CurrentClientMedication`,
                 payload,
@@ -1062,7 +1112,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                 setPopupTitle('Medication!');
                 setPopupMessage(`${response.data.medicationName} was added successfully!`);
 
-                setMedicationsData(prev => [...prev,  {
+                setMedicationsData(prev => [...prev, {
                     currentClientMedicationId: data?.currentClientMedicationId,
                     medicationName: data?.medicationName,
                     dateFilled: data?.dateFilled,
@@ -1084,12 +1134,17 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                     sideEffect: data?.sideEffect,
                     notes: data?.notes,
                     isActive: data?.isActive,
-                    medicalClassification: data?.medicationClassification,
+                    medicationClassification: data?.medicationClassification,
                     nextTimeTimeToBeGiven: data?.nextTimeTimeToBeGiven,
                     createdDate: data?.createdDate,
                     lastModifiedDate: data?.lastModifiedDate,
                     createdBy: data?.createdBy,
                     lastModifiedBy: data?.lastModifiedBy,
+                    painScale: data?.painScale,
+                    followUpAfter: data?.followUpAfter,
+                    indication: data?.indication,
+                    maxDailyDoseMg: data?.maxDailyDoseMg,
+                    minIntervalMins: data?.minIntervalMins,
                 }]);
             }
         } catch (error) {
@@ -1212,26 +1267,6 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                         {errors.dosageValue && <span className='text-red-500 text-[12px]'>{errors.dosageValue}</span>}
                     </div>
 
-                    <div className='grid grid-cols-2 gap-2'>
-                        <div className='flex flex-col gap-1 p-3'>
-                            <span className='text-[12px] text-black font-[600]'>Frequency<span className='text-red-700'>*</span></span>
-                            <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`retro-input ${errors.frequency && 'border-red-500'}`}>
-                                <option value="" selected></option>
-                                <option value="QD">QD(Once daily)</option>
-                                <option value="BID">BID(Twice daily)</option>
-                                <option value="TID">TID(Thrice daily)</option>
-                                <option value="QID">QID(Four times daily)</option>
-                                <option value="PRN">PRN(Take when needed)</option>
-                            </select>
-                            {errors.frequency && <span className='text-red-500 text-[12px]'>{errors.frequency}</span>}
-                        </div>
-                        <div className='flex flex-col gap-1 p-3'>
-                            <span className='text-[12px] text-black font-[600]'>Time<span className='text-red-700'>*</span></span>
-                            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`retro-input ${errors.time && 'border-red-500'}`} />
-                            {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
-                        </div>
-                    </div>
-
                     <div className='flex flex-col gap-1 p-3'>
                         <span className='text-[12px] text-black font-[600]'>Route<span className='text-red-700'>*</span></span>
                         <select value={route} onChange={(e) => setRoute(e.target.value)} className={`retro-input ${errors.route && 'border-red-500' }`}>
@@ -1242,25 +1277,88 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
                         {errors.route && <span className='text-red-500 text-[12px]'>{errors.route}</span>}
                     </div>
 
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Duration<span className='text-red-700'>*</span></span>
-                        <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`retro-input ${errors.duration && 'border-red-500'}`} />
-                        {errors.duration && <span className='text-red-500 text-[12px]'>{errors.duration}</span>}
-                    </div>
+                    {medicationClassification === 'Prescribed' && (
+                        <>
+                            <div className='grid grid-cols-2 gap-2'>
+                                <div className='flex flex-col gap-1 p-3'>
+                                    <span className='text-[12px] text-black font-[600]'>Frequency<span className='text-red-700'>*</span></span>
+                                    <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`retro-input ${errors.frequency && 'border-red-500'}`}>
+                                        <option value="" selected></option>
+                                        <option value="QD">QD(Once daily)</option>
+                                        <option value="BID">BID(Twice daily)</option>
+                                        <option value="TID">TID(Thrice daily)</option>
+                                        <option value="QID">QID(Four times daily)</option>
+                                    </select>
+                                    {errors.frequency && <span className='text-red-500 text-[12px]'>{errors.frequency}</span>}
+                                </div>
+                                <div className='flex flex-col gap-1 p-3'>
+                                    <span className='text-[12px] text-black font-[600]'>Time<span className='text-red-700'>*</span></span>
+                                    <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`retro-input ${errors.time && 'border-red-500'}`} />
+                                    {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
+                                </div>
+                            </div>
 
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Date Discontinued<span className='text-red-700'>*</span></span>
-                        <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`retro-input ${errors.dateDiscontinued && 'border-red-500'}`} />
-                        {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
-                    </div>
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Duration<span className='text-red-700'>*</span></span>
+                                <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`retro-input ${errors.duration && 'border-red-500'}`} />
+                                {errors.duration && <span className='text-red-500 text-[12px]'>{errors.duration}</span>}
+                            </div>
 
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Date To Be Given<span className='text-red-700'>*</span></span>
-                        <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`retro-input ${errors.dateToBeGiven && 'border-red-500'}`} />
-                        {errors.dateToBeGiven && <span className='text-red-500 text-[12px]'>{errors.dateToBeGiven}</span>}
-                    </div>
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Date Discontinued<span className='text-red-700'>*</span></span>
+                                <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`retro-input ${errors.dateDiscontinued && 'border-red-500'}`} />
+                                {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
+                            </div>
 
-                    <span className='text-[12px] p-4 pb-0 italic black font-[600]'>if short term medication, add date of last scheduled dose</span>
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Date To Be Given<span className='text-red-700'>*</span></span>
+                                <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`retro-input ${errors.dateToBeGiven && 'border-red-500'}`} />
+                                {errors.dateToBeGiven && <span className='text-red-500 text-[12px]'>{errors.dateToBeGiven}</span>}
+                            </div>
+                            <span className='text-[12px] p-4 pb-0 italic black font-[600]'>if short term medication, add date of last scheduled dose</span>
+                        </>
+                    )}
+
+                    {medicationClassification === 'PRN' && (
+                        <>
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Pain Scale<span className='text-red-700'>*</span></span>
+                                <input type="range" min="0" max="10" value={painScale} onChange={(e) => setPainScale(e.target.value)} className='w-full ' />
+                                <span className='text-center'>{painScale}</span>
+                                {errors.painScale && <span className='text-red-500 text-[12px]'>{errors.painScale}</span>}
+                            </div>
+
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Follow up after<span className='text-red-700'>*</span></span>
+                                <input type="text" value={followUpAfter} onChange={(e) => setFollowUpAfter(e.target.value)} className={`retro-input ${errors.followUpAfter && 'border-red-500'}`} />
+                                {errors.followUpAfter && <span className='text-red-500 text-[12px]'>{errors.followUpAfter}</span>}
+                            </div>
+
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Indication<span className='text-red-700'>*</span></span>
+                                <select value={indication} onChange={(e) => setIndication(e.target.value)} className={`retro-input ${errors.indication && 'border-red-500'}`}>
+                                    <option value="">Select Indication</option>
+                                    <option value="Pain">Pain</option>
+                                    <option value="Fever">Fever</option>
+                                    <option value="Headache">Headache</option>
+                                </select>
+                                {errors.indication && <span className='text-red-500 text-[12px]'>{errors.indication}</span>}
+                            </div>
+
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Max Daily Dose (mg)<span className='text-red-700'>*</span></span>
+                                <input type="number" value={maxDailyDoseMg} onChange={(e) => setMaxDailyDoseMg(e.target.value)} className={`retro-input ${errors.maxDailyDoseMg && 'border-red-500'}`} />
+                                {errors.maxDailyDoseMg && <span className='text-red-500 text-[12px]'>{errors.maxDailyDoseMg}</span>}
+                            </div>
+
+                            <div className='flex flex-col gap-1 p-3'>
+                                <span className='text-[12px] text-black font-[600]'>Min Interval (Mins)<span className='text-red-700'>*</span></span>
+                                <input type="number" value={minIntervalMins} onChange={(e) => setMinIntervalMins(e.target.value)} className={`retro-input ${errors.minIntervalMins && 'border-red-500'}`} />
+                                {errors.minIntervalMins && <span className='text-red-500 text-[12px]'>{errors.minIntervalMins}</span>}
+                            </div>
+                        </>
+                    )}
+
                     <div className='p-4 flex items-center flex-row gap-1'>
                         <input type="checkbox" checked={enterPrescription} onChange={() => setEnterPrescription(!enterPrescription)} className='w-5 h-5' />
                         <span className='text-[14px] black font-[600]'>Prescribe The Medication</span>
@@ -1285,6 +1383,7 @@ const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, se
         </>
     );
 };
+
 
 
 const ViewRefills = ({ setShowViewRefills, showViewRefills, setShowMedicalDetails,refillDetails }) => {

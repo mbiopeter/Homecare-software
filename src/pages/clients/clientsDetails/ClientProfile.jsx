@@ -298,7 +298,7 @@ const ClientProfile = () => {
   };
 
   return (
-    <div className="flex flex-col h-[76vh] bg-gray-100">
+    <div className="flex flex-col h-[79vh] bg-gray-100">
       
       {/* EMR Navigation Tabs - Also fixed */}
       <div className="flex overflow-x-auto retro-tab-container ">
@@ -349,9 +349,7 @@ const ClientProfile = () => {
         {/* Scrollable content area */}
         <div 
           ref={contentRef}
-          className="flex-1  overflow-y-auto"
-          style={{ maxHeight: 'calc(100vh - 150px)' }} // Adjust based on header and tabs height
-        >
+          className="flex-1  overflow-y-auto" >
           <div>
             {renderTabContent()}
           </div>
