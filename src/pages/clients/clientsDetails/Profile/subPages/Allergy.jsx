@@ -41,7 +41,7 @@ const Allergy = ({selectedClient}) => {
                             </thead>
                             <tbody>
                                 {allergies.map((entry, index) => (
-                                    <tr key={index} className={`bg-[#c0c0c0] border-b  last:border-none hover:table-background-color`}>
+                                    <tr key={index} className={`background-color border-b  last:border-none hover:table-background-color`}>
                                         <td className="px-4 py-2">{entry.allergen}</td>
                                         <td className="px-4 py-2">{entry.type}</td>
                                         <td className="px-4 py-2">{entry.category}</td>

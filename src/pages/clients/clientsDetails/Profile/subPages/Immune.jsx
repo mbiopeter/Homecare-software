@@ -56,7 +56,7 @@ const Immune = ({selectedClient}) => {
                                 <th className="px-4 py-2 text-left">Notes</th>
                             </tr>
                         </thead>
-                        <tbody className='bg-[#c0c0c0]'>
+                        <tbody className='background-color'>
                             {immunizations.map((entry, index) => (
                                 <tr key={index} className={` border-b`}>
                                     <td className="px-4 py-2">{entry.immunization}</td>

@@ -88,7 +88,7 @@ const Diagnosis = () => {
                                     <th className="px-4 py-2 text-left text-nowrap">Therapy</th>
                                 </tr>
                             </thead>
-                            <tbody className='bg-[#c0c0c0]'>
+                            <tbody className='background-color'>
                                 {diagnoses.map((entry, index) => (
                                     <tr key={index} className={` border-b last:border-none`}>
                                         <td className="px-4 py-2">{entry.code}</td>

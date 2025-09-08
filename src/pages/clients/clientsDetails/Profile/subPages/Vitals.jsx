@@ -26,7 +26,7 @@ const Vitals = ({selectedClient}) => {
             </div>
             <div className="w-full  border overflow-auto">
                 <div className="overflow-x-auto md:max-h-40">
-                    <table className="min-w-full bg-[#c0c0c0] text-sm text-gray-800">
+                    <table className="min-w-full background-color text-sm text-gray-800">
                         <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
                                 <th className="px-4 py-2 text-left">Blood Pressure</th>

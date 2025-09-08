@@ -47,7 +47,7 @@ const ProgNotes = () => {
                                 <th className="px-4 py-2 text-left">Created Date</th>
                             </tr>
                         </thead>
-                        <tbody className='bg-[#c0c0c0]'>
+                        <tbody className='background-color'>
                             {notes.map((entry, idx) => (
                                 <tr key={idx} className={` border-b`}>
                                     <td className="px-4 py-2">{entry.type}</td>

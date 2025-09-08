@@ -164,7 +164,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                         <th className='text-[10px] text-start px-2 py-1 font-bold' colSpan="3">Current Vitals</th>
                                     </tr>
                                 </thead>
-                                <tbody className='bg-[#c0c0c0]'>
+                                <tbody className='background-color'>
                                     <tr>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
                                             BP: <span className="ml-2">{vitals.bloodPressure}</span>

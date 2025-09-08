@@ -17,6 +17,7 @@ import Insights from './subPages/Insights';
 import { useLocation } from 'react-router-dom';
 import { ItemsContext } from '../../../../api/FetchContextApi';
 import { Medications } from '../medicationsComponents/Medications';
+import { RenderTreatments } from '../ClientProfile';
 
 const ClientProfileComp = ({ selectedClient }) => {
     const [activeTab, setAtiveTab] = useState('Dash');
@@ -79,6 +80,7 @@ const ClientProfileComp = ({ selectedClient }) => {
         { name: 'Care Plan' },
         { name: 'Insights' },
         { name: 'Orders' },
+        { name: 'Health History' },
     ];
 
     const RenderClientProfilePage = () => {
@@ -107,6 +109,8 @@ const ClientProfileComp = ({ selectedClient }) => {
                 return <Insights />;
             case 'Orders':
                 return <Medications />;
+            case 'Health History':
+                return <RenderTreatments />;
             default:
                 return null;
         }

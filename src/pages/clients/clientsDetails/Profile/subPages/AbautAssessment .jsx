@@ -44,7 +44,7 @@ const AbautAssessment = () => {
                                     <th className="px-4 py-2 text-left">Status</th>
                                 </tr>
                             </thead>
-                            <tbody className='bg-[#c0c0c0]'>
+                            <tbody className='background-color'>
                                 {sampleAssessments.map((entry, index) => (
                                     <tr
                                         key={index}

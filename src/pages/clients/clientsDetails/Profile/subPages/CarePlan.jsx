@@ -54,7 +54,7 @@ const CarePlan = () => {
                                     <th className="px-4 py-2 text-left text-nowrap">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className='bg-[#c0c0c0]'>
+                            <tbody className='background-color'>
                                 {carePlans.map((entry, index) => (
                                     <tr key={index} className={` border-b  last:border-none`}>
                                         <td className="px-4 py-2">{entry.goal}</td>

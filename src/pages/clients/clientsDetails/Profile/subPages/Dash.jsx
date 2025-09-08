@@ -73,7 +73,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                                 <th className="px-4 py-2">Time</th>
                             </tr>
                         </thead>
-                        <tbody className='bg-[#c0c0c0]'>
+                        <tbody className='background-color'>
                         {vitals.map((item, index) => (
                             <tr key={index} className={` border-b last:border-0`}>
                                 <td className="px-4 py-2">{item.vital}</td>
@@ -91,7 +91,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                     <div className="back-color back-color text-white px-4 py-2 font-medium text-[14px] sticky top-0 z-30">
                         Proceed to Care Plan RAPs
                     </div>
-                    <ul className="text-[14px] bg-[#c0c0c0] text-gray-800">
+                    <ul className="text-[14px] background-color text-gray-800">
                         {caaList.map((item, index) => (
                             <li key={index} className={` border-b p-2 last:border-none`}>
                                 {item}
@@ -115,7 +115,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                                 <th className="px-4 py-2">Revision Date</th>
                             </tr>
                         </thead>
-                        <tbody className='bg-[#c0c0c0]'>
+                        <tbody className='background-color'>
                             {dietOrders.map((item, index) => (
                                 <tr key={index} className={` border-b  last:border-0`}>
                                     <td className="px-4 py-2">{item.startDate}</td>
@@ -132,7 +132,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                 {/* ADL Activities */}
                 <div className="bg-white border md:max-h-60 overflow-auto">
                     <div className="back-color text-white px-4 py-2 font-medium text-sm sticky top-0 z-30">Activities of Daily Living</div>
-                        <ul className="text-[14px] bg-[#c0c0c0] text-gray-800">
+                        <ul className="text-[14px] background-color text-gray-800">
                             {adlActivities.map((item, index) => (
                             <li
                                 key={index}
