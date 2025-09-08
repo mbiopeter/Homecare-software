@@ -911,9 +911,9 @@ export const Emar = ({ selectedDateStr }) => {
                                     <tr key={med.id} className="border-b border-gray-400 last:border-b-0">
                                         <td className="p-1 text-left">
                                             <div className="flex items-center space-x-2">
-                                                <button onClick={() => toggleRow(med.id)} className="text-xs">
-                                                    {expandedRows.includes(med.id) ? <FaChevronDown /> : <FaChevronRight />}
-                                                </button>
+                                                <span onClick={() => toggleRow(med.id)} className="text-xs">
+                                                    {expandedRows.includes(med.id) ? '▼' :<>&#9654</> }
+                                                </span>
                                                 <input
                                                     type="checkbox"
                                                     className="w-3 h-3"

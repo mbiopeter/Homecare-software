@@ -147,63 +147,66 @@ const ClientProfile = () => {
       null
   )
 
-  const renderTreatments = () => (
-    <div className="flex w-full h-[66vh] p-4 gap-4 transition-all duration-300">
-      {/* Sidebar */}
-      <div className={`${expandHistory ? 'w-[25%]' : 'w-[5%]'} shadow-lg overflow-y-auto transition-all duration-500 ease-in-out flex flex-col min-h-full border rounded-lg bg-[#3B5998] text-white`}>
-        <div className="flex items-center justify-between px-3 py-2 border-b border-{#4060A3FF} cursor-pointer">
-          <SettingsOverscanIcon onClick={() => setExpandHistory(!expandHistory)} className="text-white" />
-          {expandHistory && <span className="text-sm font-semibold transition-all text-nowrap overflow-hidden">Health History</span>}
-        </div>
+  const renderTreatments = () => {
+    
+    return(
+      <div className="flex w-full h-[66vh] p-4 gap-4 transition-all duration-300">
+        {/* Sidebar */}
+        <div className={`${expandHistory ? 'w-[25%]' : 'w-[5%]'} shadow-lg overflow-y-auto transition-all duration-500 ease-in-out flex flex-col min-h-full border rounded-lg bg-[#3B5998] text-white`}>
+          <div className="flex items-center justify-between px-3 py-2 border-b border-{#4060A3FF} cursor-pointer">
+            <SettingsOverscanIcon onClick={() => setExpandHistory(!expandHistory)} className="text-white" />
+            {expandHistory && <span className="text-sm font-semibold transition-all text-nowrap overflow-hidden">Health History</span>}
+          </div>
 
-        {helthHistoryTab.map((tab, index) => (
-          <div key={index} className="border-b border-[#4060A3FF]">
-            <div onClick={() => toggleTab(index)} className="flex items-center gap-3 px-3 py-2 hover:[#4060A3FF] cursor-pointer transition-all">
-              {tab.icon}
+          {helthHistoryTab.map((tab, index) => (
+            <div key={index} className="border-b border-[#4060A3FF]">
+              <div onClick={() => toggleTab(index)} className="flex items-center gap-3 px-3 py-2 hover:[#4060A3FF] cursor-pointer transition-all">
+                {tab.icon}
+                {expandHistory && (
+                  <div className="flex justify-between items-center w-full">
+                    <span className="text-[15px] text-nowrap truncate">{tab.name}</span>
+                    {expandedTabs[index]
+                      ? <ExpandLessIcon fontSize="small" className="text-white" />
+                      : <ExpandMoreIcon fontSize="small" className="text-white" />
+                    }
+                  </div>
+                )}
+              </div>
+              {/* Subcategories */}
               {expandHistory && (
-                <div className="flex justify-between items-center w-full">
-                  <span className="text-[15px] text-nowrap truncate">{tab.name}</span>
-                  {expandedTabs[index]
-                    ? <ExpandLessIcon fontSize="small" className="text-white" />
-                    : <ExpandMoreIcon fontSize="small" className="text-white" />
-                  }
+                <div className={`transition-all duration-300 ease-in-out overflow-hidden ${expandedTabs[index] ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                  <ul className="px-5 py-2 space-y-1">
+                    {tab.subCategories.map((sub, subIndex) => (
+                      <li key={subIndex} onClick={() => handleSetActiveTab(tab.name, sub)} className={`${activeSubCategory === sub ? 'text-white border-l-2 border-white':'text-blue-100'} text-[14px] cursor-pointer pl-2 text-nowrap hover:text-white border-l-2 border-gray-400 hover:border-white transition-all`}>
+                        • {sub}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
-            {/* Subcategories */}
-            {expandHistory && (
-              <div className={`transition-all duration-300 ease-in-out overflow-hidden ${expandedTabs[index] ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                <ul className="px-5 py-2 space-y-1">
-                  {tab.subCategories.map((sub, subIndex) => (
-                    <li key={subIndex} onClick={() => handleSetActiveTab(tab.name, sub)} className={`${activeSubCategory === sub ? 'text-white border-l-2 border-white':'text-blue-100'} text-[14px] cursor-pointer pl-2 text-nowrap hover:text-white border-l-2 border-gray-400 hover:border-white transition-all`}>
-                      • {sub}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-  
-      {/* Main Content */}
-      <div className={`transition-all duration-300 ${expandHistory ? 'w-[78%]' : 'w-[95%]'} transition-all ease-linear duration-500 h-full border border-gray-200 shadow rounded-lg bg-white`}>
-        <div className='w-full flex shadow items-center justify-between px-4 py-2'>
-          <h2 className="text-[16px] font-semibold text-gray-700 mb-2">{activeCategory} {`>`} <span className='text-gray-400'>{activeSubCategory} </span></h2>
-          <div className='flex items-center flex-row gap-5 pr-10'>
-            <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
-              <LocalPrintshopIcon fontSize='small' className='text-white'/>
-              Print
-            </button>
-          </div>
+          ))}
         </div>
-        <div className='w-full flex items-start jusstify-start p-4 h-[88%] overflow-y-auto'>
-          {renderTreatmentsHistoryComponents()}
+    
+        {/* Main Content */}
+        <div className={`transition-all duration-300 ${expandHistory ? 'w-[78%]' : 'w-[95%]'} transition-all ease-linear duration-500 h-full border border-gray-200 shadow rounded-lg bg-white`}>
+          <div className='w-full flex shadow items-center justify-between px-4 py-2'>
+            <h2 className="text-[16px] font-semibold text-gray-700 mb-2">{activeCategory} {`>`} <span className='text-gray-400'>{activeSubCategory} </span></h2>
+            <div className='flex items-center flex-row gap-5 pr-10'>
+              <button className='px-4 py-2 text-[13px] flex flex-row gap-2 items-center font-bold text-white rounded cursor-pointer bg-[#3B5998]'>
+                <LocalPrintshopIcon fontSize='small' className='text-white'/>
+                Print
+              </button>
+            </div>
+          </div>
+          <div className='w-full flex items-start jusstify-start p-4 h-[88%] overflow-y-auto'>
+            {renderTreatmentsHistoryComponents()}
+          </div>
+          
         </div>
-        
       </div>
-    </div>
-  );
+    )
+  };
   
 
   const [documents, setDocuments] = useState([]);
@@ -299,30 +302,6 @@ const ClientProfile = () => {
 
   return (
     <div className="flex flex-col h-[79vh] bg-gray-100">
-      
-      {/* EMR Navigation Tabs - Also fixed */}
-      <div className="flex overflow-x-auto retro-tab-container ">
-        <button 
-          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'my-profile' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-          onClick={() => handleTabChange('my-profile')}>
-          My Profile
-        </button>
-        <button 
-          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'medications' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-          onClick={() => handleTabChange('medications')}>
-          Medications
-        </button>
-        <button 
-          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'treatments' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-          onClick={() => handleTabChange('treatments')}>
-          Health History
-        </button>
-        <button 
-          className={`px-3 py-1 font-medium  dark-blue-text whitespace-nowrap text-xs ${activeTab === 'documents' ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-          onClick={() => handleTabChange('documents')}>
-          Documents
-        </button>
-    </div>
       
       {/* Main Content Area with Internal Scroll */}
       <div className="relative flex-1 flex flex-col overflow-hidden">

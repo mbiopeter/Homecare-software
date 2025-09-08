@@ -456,7 +456,6 @@ const CareNotes = () => {
               </button>}
             </div>
 
-
           </div>
           <div className='h-[68vh] md:p-4 overflow-auto'>
             {renderComponents()}

@@ -1,71 +1,22 @@
-import React, { useContext, useEffect, useState, useRef } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import { ItemsContext } from '../../api/FetchContextApi';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import user from '../../assets/user.png';
+import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 
 const ClientCaregiverDetailsUpBar = () => {
     const { category, clientName, clientId } = useParams();
-    const decodedName = decodeURIComponent(clientName);
-
     const { allClientDetails, allCaregiverDetails } = useContext(ItemsContext);
 
-    const [selectedClient, setSelectedClient] = useState({});
-    const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [openDropdown, setOpenDropdown] = useState(null);
+    const [selectedEntity, setSelectedEntity] = useState({});
     const [activeBar, setActiveBar] = useState('PROFILE');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [openDropdown, setOpenDropdown] = useState(null);
 
-    const navDropdownRef = useRef(null);
-    const mobileMenuRef = useRef(null);
     const location = useLocation();
-
-    useEffect(() => {
-        const client = allClientDetails?.find(
-            (c) => String(c.clientId) === String(clientId)
-        );
-
-        const caregiver = allCaregiverDetails?.find(
-            (c) => String(c.caregiverId) === String(clientId)
-        );
-        setSelectedClient(client || {});
-        category === 'caregiver' ? setSelectedClient(caregiver || {}) : setSelectedClient(client || {});
-    }, [clientId, allClientDetails, allCaregiverDetails, category]);
-
-    useEffect(() => {
-        const pathSegments = location.pathname.split('/');
-        const currentActiveLink = pathSegments[pathSegments.length - 2].toUpperCase();
-        const fullPath = location.pathname;
-
-        const navLinks = category === 'caregiver' ? caregiverNavLinks : clientNavLinks;
-
-        let foundLink = navLinks.find(
-            (item) => item.link === fullPath || item.link.endsWith(`/${currentActiveLink}/${clientName}/${clientId}`)
-        );
-
-        if (!foundLink) {
-            navLinks.forEach(item => {
-                if (item.dropdown) {
-                    const dropdownItem = item.dropdown.find(dropItem => dropItem.link === fullPath);
-                    if (dropdownItem) {
-                        foundLink = item;
-                    }
-                }
-            });
-        }
-        
-        if (foundLink) {
-            setActiveBar(foundLink.name);
-        } else {
-            setActiveBar('PROFILE');
-        }
-
-    }, [location.pathname, category, clientName, clientId]);
-
 
     const clientNavLinks = [
         { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}` },
@@ -107,116 +58,135 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const navLinks = category === 'caregiver' ? caregiverNavLinks : clientNavLinks;
 
-    const handleQuickView = () => setIsQuickViewOpen(true);
-    const handleDelete = () => setIsDeleteModalOpen(true);
+    const [vitals, setVitals] = useState({
+        bloodPressure: 'N/A',
+        temperature: 'N/A',
+        pulse: 'N/A',
+        weight: 'N/A',
+        heartRate: 'N/A',
+    });
+
+    // Effect to set the selected entity (client or caregiver) and its details
+    useEffect(() => {
+        const entity = category === 'caregiver'
+            ? allCaregiverDetails?.find(c => String(c.caregiverId) === String(clientId))
+            : allClientDetails?.find(c => String(c.clientId) === String(clientId));
+        setSelectedEntity(entity || {});
+    }, [clientId, allClientDetails, allCaregiverDetails, category]);
+
+    // Effect to update vitals when selectedEntity changes
+    useEffect(() => {
+        if (selectedEntity?.clientVitals?.length > 0) {
+            const latestVitals = selectedEntity.clientVitals[selectedEntity.clientVitals.length - 1];
+            setVitals({
+                bloodPressure: latestVitals.bloodPressure ?? 'N/A',
+                temperature: latestVitals.temperature ?? 'N/A',
+                pulse: latestVitals.pulse ?? 'N/A',
+                weight: latestVitals.weight ?? 'N/A',
+                heartRate: latestVitals.heartRate ?? 'N/A',
+            });
+        }
+    }, [selectedEntity]);
+
+    // Effect to handle navigation highlighting
+    useEffect(() => {
+        const currentPath = location.pathname;
+        let foundLink = navLinks.find(item => item.link === currentPath);
+
+        if (!foundLink) {
+            for (const item of navLinks) {
+                if (item.dropdown) {
+                    const dropdownItem = item.dropdown.find(dropItem => dropItem.link === currentPath);
+                    if (dropdownItem) {
+                        foundLink = item;
+                        break;
+                    }
+                }
+            }
+        }
+
+        setActiveBar(foundLink?.name || 'PROFILE');
+    }, [location.pathname, navLinks]);
+
     const toggleMenu = () => setIsMenuOpen(prev => !prev);
-
-
-    const datatype = category === 'allClients' ? 'Client' : 'Caregiver';
-    const rootRoute = category === 'allClients' ? 'clients' : 'caregivers';
-
 
     return (
         <div className="flex flex-col font-normal text-sm">
-            {isQuickViewOpen && (
-                <div className="fixed inset-0 bg-transparent backdrop-blur-xsm backdrop-brightness-30 z-50 flex justify-center items-center">
-                    <div className="background-color p-6 border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-md w-full">
-                        <h2 className="text-lg font-bold mb-4 text-black">Quick View - {decodedName}</h2>
-                        <div className="space-y-2 text-black">
-                            <p><strong>Address:</strong> {selectedClient?.street}</p>
-                            <p><strong>Mobile:</strong> {selectedClient?.phone}</p>
-                        </div>
-                        <div className="mt-4 flex justify-end">
-                            <button onClick={() => setIsQuickViewOpen(false)} className="retro-btn py-1 px-3">
-                                Close
-                            </button>
-                        </div>
+            {/* Header Section */}
+            <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-4 py-1">
+                <div className="flex justify-between items-center flex-wrap md:hidden">
+                    {/* Mobile Display */}
+                    <div className='flex flex-col text-xs'>
+                        <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'}</h2>
+                        <span>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
+                        <span>Phone Number: {selectedEntity?.phone || selectedEntity?.caregiver?.phone || 'N/A'}</span>
                     </div>
-                </div>
-            )}
-
-            {isDeleteModalOpen && (
-                <div className="fixed inset-0 bg-[#0000002f] z-50 flex justify-center items-center">
-                    <div className="background-color rounded-xl shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] max-w-lg w-full overflow-hidden">
-                        <div className="flex items-center px-6 py-4 border-b border-gray-200">
-                            <h2 className="ml-3 text-lg font-semibold text-gray-900">
-                                Confirm Deletion
-                            </h2>
-                        </div>
-                        <div className="px-6 py-5 text-gray-700">
-                            <p>
-                                You are about to permanently delete{" "}
-                                <strong className="text-gray-900">{decodedName}</strong>.
-                            </p>
-                            <p className="mt-1 text-sm text-gray-500">
-                                This action is irreversible and the data will be lost.
-                            </p>
-                        </div>
-                        <div className="px-6 py-4 bg-gray-50 flex justify-end space-x-3 border-t border-gray-200">
-                            <button
-                                onClick={() => setIsDeleteModalOpen(false)}
-                                className="retro-btn py-1 px-3">
-                                Cancel
-                            </button>
-                            <button
-                                onClick={
-                                    () => { }
-                                }
-                                className="retro-btn py-1 px-3">
-                                {deleteLoading ? 'Deleting...' : 'Delete'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Header */}
-            <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-6 py-2">
-                <div className="flex justify-between items-center flex-wrap">
-                    <div className="flex items-center space-x-4 mb-1 md:mb-0">
-                        <h1 className="text-[16px] font-bold">
-                            {decodedName}
-                            <span className=" ml-2 text-red-600 text-sm px-2 py-0.5  retro-shadow">
-                                {selectedClient?.user?.chatStatus}
-                            </span>
-                        </h1>
-{/*                         <button className="retro-btn hidden md:block">&lt;</button>
-                        <button className="retro-btn hidden md:block">&gt;</button> */}
-                    </div>
-                    <div className="hidden md:flex space-x-2">
-                        <button onClick={handleQuickView} className="retro-btn flex items-center px-3 py-1 text-xs">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <span className="hidden md:inline">Quick View</span>
-                        </button>
-                        <button onClick={handleDelete} className="retro-btn px-3 py-1 text-xs">
-                            <span className="hidden md:inline">Delete</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-                {/* Squeezed address line */}
-                <div className="mt-1 text-xs flex flex-wrap gap-x-2 text-black">
-                    <p>{selectedClient?.street}, {selectedClient?.zip}</p>
-                    <p>{selectedClient?.phone} (mobile) · {selectedClient?.city}</p>
-                </div>
-            </div>
-
-            {/* NavLinks Bar */}
-            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-6 py-0 relative">
-                <div className="md:hidden flex justify-between items-center py-2">
-                    <h2 className="text-sm font-bold text-black">{activeBar}</h2>
                     <button onClick={toggleMenu} className="text-black">
                         <MenuIcon />
                     </button>
                 </div>
 
+                {/* Desktop Display */}
+                <div className="hidden md:flex flex-wrap items-center justify-between">
+                    <div className='flex items-center gap-4'>
+                        <div className='h-20 w-20 retro-shadow p-1 flex items-center justify-center overflow-hidden'>
+                            <img src={user} className='w-16 h-16 object-cover' alt="User profile" />
+                        </div>
+                        <div className='flex flex-col gap-1 text-xs'>
+                            <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})</h2>
+                            <div className='flex items-center gap-4'>
+                                <span className='lowercase'>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
+                                <span>Location: Unit 1 101-A</span>
+                            </div>
+                            <div className='flex items-center gap-4'>
+                                <span>Gender: {selectedEntity.gender || 'UnKnown'}</span>
+                                <span>DOB: {selectedEntity?.dateOfBirth || 'N/A'}</span>
+                                <span>Age: {selectedEntity.age || 'UnKnown'}</span>
+                            </div>
+                            <span className='flex items-center gap-2'>
+                                Phone Number: {selectedEntity?.caregiver?.phone || 'N/A'}
+                            </span>
+                        </div>
+                    </div>
+                    {category === 'allClients' && (
+                        <div className='w-full lg:w-1/3 mt-4 md:mt-0'>
+                            <table className='w-full rounded-md text-xs'>
+                                <thead className='table-background-color'>
+                                    <tr className='back-border-no-shadow'>
+                                        <th className='text-[10px] text-start px-2 py-1 font-bold' colSpan="3">Current Vitals</th>
+                                    </tr>
+                                </thead>
+                                <tbody className='bg-[#c0c0c0]'>
+                                    <tr>
+                                        <td className='text-black font-normal back-border-no-shadow p-1'>
+                                            BP: <span className="ml-2">{vitals.bloodPressure}</span>
+                                        </td>
+                                        <td className='text-black font-normal back-border-no-shadow p-1'>
+                                            Temp: <span className="ml-2">{vitals.temperature}</span>
+                                        </td>
+                                        <td className='text-black font-normal back-border-no-shadow p-1'>
+                                            Pulse: <span className="ml-2">{vitals.pulse}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className='text-black font-normal back-border-no-shadow p-1'>
+                                            Weight: <span className="ml-2">{vitals.weight}</span>
+                                        </td>
+                                        <td colSpan={2} className='text-black font-normal back-border-no-shadow p-1'>
+                                            Heart Rate: <span className="ml-2">{vitals.heartRate}</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Navigation Bar */}
+            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
                 {/* Mobile Menu */}
-                <div ref={mobileMenuRef} className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
+                <div className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                     <div className="flex justify-end p-4">
                         <button onClick={toggleMenu} className="text-black">
                             <CloseIcon />
@@ -228,20 +198,18 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <div className="flex items-center justify-between">
                                     <Link
                                         to={item.link}
-                                        className="block dark-blue-text text-[16px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
+                                        className="block dark-blue-text text-[14px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
                                         onClick={() => {
                                             setActiveBar(item.name);
                                             setOpenDropdown(null);
                                             setIsMenuOpen(false);
-                                        }}
-                                    >
+                                        }}>
                                         {item.name}
                                     </Link>
                                     {item.dropdown && (
                                         <button
                                             onClick={() => setOpenDropdown(prev => prev === item.name ? null : item.name)}
-                                            className="dark-blue-text p-2"
-                                        >
+                                            className="dark-blue-text p-2">
                                             {openDropdown === item.name ? '▲' : '▼'}
                                         </button>
                                     )}
@@ -257,8 +225,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                                     setActiveBar(item.name);
                                                     setOpenDropdown(null);
                                                     setIsMenuOpen(false);
-                                                }}
-                                            >
+                                                }}>
                                                 {dropItem.name}
                                             </Link>
                                         ))}
@@ -269,7 +236,7 @@ const ClientCaregiverDetailsUpBar = () => {
                     </nav>
                 </div>
 
-                {/* Desktop NavLinks */}
+                {/* Desktop Navigation */}
                 <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
