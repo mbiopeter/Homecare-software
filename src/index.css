@@ -17,28 +17,13 @@
 @layer components {
 .retro-input {
         @apply bg-white text-black px-2 py-1 border border-black focus:outline-none;
-/*         box-shadow: inset -1px -1px 0 0 #000,
-            inset 1px 1px 0 0 #fff,
-            inset -2px -2px 0 0 #808080,
-            inset 2px 2px 0 0 #dfdfdf;
-                */
     }
 .retro-input:focus {
     @apply outline-blue-600
-        /*     box-shadow: inset -1px -1px 0 0 #0000ff,
-        inset 1px 1px 0 0 #99ccff,
-        inset -2px -2px 0 0 #3366ff,
-        inset 2px 2px 0 0 #66a3ff;
-            */
 }
 
 .retro-btn {
     @apply min-w-24 px-4 py-1 bg-slate-400 text-nowrap border border-black;
-/*     box-shadow: inset -1px -1px 0 0 #ffffff,
-        inset 1px 1px 0 0 #fff,
-        inset -2px -2px 0 0 #808080,
-        inset 2px 2px 0 0 #dfdfdf;
-            */
 }
 .retro-btn:active {
     @apply border-t-slate-400 border-l-slate-400 border-b-slate-300 border-r-gray-100 bg-slate-400;
@@ -47,20 +32,9 @@
     }
 .retro-shadow {
     @apply border border-gray-700;
-/*     box-shadow: inset -1px -1px 0 0 #b6b6b6,
-        inset 1px 1px 0 0 #e2e1e1,
-        inset -2px -2px 0 0 #e0dede,
-            inset 2px 2px 0 0 #dfdfdf;
-            */
 }
-
 .back-color {
     @apply bg-gradient-to-r from-[#000080] to-[#1084d0] border border-black;
-/*     box-shadow: inset -1px -1px 0 0 #7166d4,
-        inset 1px 1px 0 0 #1084d0,
-        inset -2px -2px 0 0 #808080,
-        inset 2px 2px 0 0 #dfdfdf;
-            */
 }
 .background-color {
     @apply bg-slate-300;

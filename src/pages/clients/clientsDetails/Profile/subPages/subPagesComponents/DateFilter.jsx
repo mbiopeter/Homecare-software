@@ -52,33 +52,33 @@ export const DateFilter = ({ selectedDate, setSelectedDate }) => {
         <div className='flex flex-row gap-2 md:gap-5 items-center'>
             {/* Day */}
             <div className='flex flex-row gap-2 items-center'>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] items-center flex justify-center retro-shadow' onClick={decrementDay}>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 items-center flex justify-center retro-shadow' onClick={decrementDay}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{formatDay()}</span>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] flex items-center justify-center retro-shadow' onClick={incrementDay}>
+                <span className='dark-blue-text text-[12px] md:text-[16px] text-nowrap'>{formatDay()}</span>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 flex items-center justify-center retro-shadow' onClick={incrementDay}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>
             </div>
     
             {/* Month */}
             <div className='flex flex-row gap-2 items-center'>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] flex items-center justify-center retro-shadow' onClick={decrementMonth}>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 flex items-center justify-center retro-shadow' onClick={decrementMonth}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{formatMonth()}</span>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] flex items-center justify-center retro-shadow' onClick={incrementMonth}>
+                <span className='dark-blue-text text-[12px] md:text-[16px] text-nowrap'>{formatMonth()}</span>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 flex items-center justify-center retro-shadow' onClick={incrementMonth}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>
             </div>
     
             {/* Year */}
             <div className='flex flex-row gap-2 items-center'>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] flex items-center justify-center retro-shadow' onClick={decrementYear}>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 flex items-center justify-center retro-shadow' onClick={decrementYear}>
                     <ArrowBackIosOutlinedIcon fontSize='extra-small' />
                 </div>
-                <span className='text-gray-700 text-[12px] md:text-[16px] text-nowrap'>{selectedDate.getFullYear()}</span>
-                <div className='py-1 px-1 md:px-2 bg-[#d4d0c8] flex items-center justify-center retro-shadow' onClick={incrementYear}>
+                <span className='dark-blue-text text-[12px] md:text-[16px] text-nowrap'>{selectedDate.getFullYear()}</span>
+                <div className='py-1 px-1 md:px-2 bg-slate-400 flex items-center justify-center retro-shadow' onClick={incrementYear}>
                     <ArrowForwardIosOutlinedIcon fontSize='extra-small' />
                 </div>
             </div>

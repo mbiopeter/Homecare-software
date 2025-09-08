@@ -408,32 +408,6 @@ const CareNotes = () => {
       />}
       <div className="flex flex-col gap-2  overflow-auto">
 
-
-{/*         <div className='w-full p-4  flex justify-between flex-col gap-2 md:flex-row items-center'>
-          <div className='flex flex-row flex-wrap gap-4'>
-            <div className='p-2 h-12 hidden w-12 rounded-full text-gray-700 text-[20px] md:flex items-center justify-center uppercase font-bold bg-gray-300'>
-              SJ
-            </div>
-            <div className='flex flex-col items-start justify-start'>
-              <span className='text-[16px] text-gray-700 font-[700]'>Caregiver: Sarah Johnson</span>
-              {activePocData ? (
-                <span className='text-[14px] text-gray-700 font-normal'>
-                  Date: {new Date(activePocData.date).toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-                </span>
-                ) : (
-                  <span className="text-red-600 font-semibold">No POC items on the selected date.</span>
-                )}
-            </div>
-          </div>
-
-          <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-        </div> */}
-
         {/** Main specific info view */}
         <div className='w-full flex flex-col gap-2  rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
           

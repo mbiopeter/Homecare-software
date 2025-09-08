@@ -132,20 +132,28 @@ const ClientCaregiverDetailsUpBar = () => {
                         <div className='h-20 w-20 retro-shadow p-1 flex items-center justify-center overflow-hidden'>
                             <img src={user} className='w-16 h-16 object-cover' alt="User profile" />
                         </div>
-                        <div className='flex flex-col gap-1 text-xs'>
-                            <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})</h2>
-                            <div className='flex items-center gap-4'>
-                                <span className='lowercase'>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
-                                <span>Location: Unit 1 101-A</span>
+                        <div className='flex flex-row gap-5'>
+                            <div className='flex flex-col gap-1 text-xs'>
+                                <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})</h2>
+                                <div className='flex items-center gap-4'>
+                                    <span className='lowercase'>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
+                                    <span>Location: Unit 1 101-A</span>
+                                </div>
+                                <div className='flex items-center gap-4'>
+                                    <span>Gender: {selectedEntity.gender || 'UnKnown'}</span>
+                                    <span>DOB: {selectedEntity?.dateOfBirth || 'N/A'}</span>
+                                    <span>Age: {selectedEntity.age || 'UnKnown'}</span>
+                                </div>
+                                <span className='flex items-center gap-2'>
+                                    Phone Number: {selectedEntity?.caregiver?.phone || 'N/A'}
+                                </span>
                             </div>
-                            <div className='flex items-center gap-4'>
-                                <span>Gender: {selectedEntity.gender || 'UnKnown'}</span>
-                                <span>DOB: {selectedEntity?.dateOfBirth || 'N/A'}</span>
-                                <span>Age: {selectedEntity.age || 'UnKnown'}</span>
+                            <div class="mt-1 flex flex-wrap w-1/2 gap-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-amber-300 bg-amber-50 text-amber-700">Allergy: Penicillin</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-rose-300 bg-rose-50 text-rose-700">Fall Risk: High</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-emerald-300 bg-emerald-50 text-emerald-700">Code: Full</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-sky-300 bg-sky-50 text-sky-700">Dx: Dementia • HTN</span>
                             </div>
-                            <span className='flex items-center gap-2'>
-                                Phone Number: {selectedEntity?.caregiver?.phone || 'N/A'}
-                            </span>
                         </div>
                     </div>
                     {category === 'allClients' && (
