@@ -1208,15 +1208,15 @@ export const Emar = ({ selectedDateStr }) => {
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Due Now</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
+                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">Reminders</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.status === 'Reminder').length}</p>
+                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.status === 'Reminder').length}</p>
                     </div>
                     <div className="text-center p-2 retro-shadow">
                         <p className="text-sm font-normal">PRN Orders</p>
-                        <p className="text-lg font-normal">{filteredMedications.filter(m => m.isPrn).length}</p>
+                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.isPrn).length}</p>
                     </div>
                 </div>
             </div>
@@ -1331,7 +1331,7 @@ export const Emar = ({ selectedDateStr }) => {
                                             <td colSpan="6" className="">
                                                 <div className="flex flex-col blackground-color ">
                                                     <span className='font-[500]'>Schedule:</span>
-                                                    <p>{med.instructions || 'No specific instructions.'}</p>
+                                                    <p className='italic'>{med.instructions || 'No specific instructions.'}</p>
                                                 </div>
                                             </td>
                                         </tr>
