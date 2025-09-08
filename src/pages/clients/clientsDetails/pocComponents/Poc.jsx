@@ -2027,14 +2027,14 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     return (
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
             {adlActivities.map((category) => (
-                <div key={category.category} className="col-span-1   border bg-white">
+                <div key={category.category} className="col-span-1 background-color  border">
                     <div className="flex justify-between items-center mb-4  p-4">
                         <h2 className="text-lg font-semibold text-gray-800">{category.category}</h2>
                         <span className="text-xs text-gray-500">{category.activities.length} due</span>
                     </div>
                     <div className="">
                         {category.activities.map((activity, index) => (
-                            <div key={activity.name} className={`p-4  ${category.activities.length -1 === index || index === 0  ? 'border-t': 'border-none'}`}>
+                            <div key={activity.name} className={`p-4 ${category.activities.length -1 === index || index === 0  ? 'border-t': 'border-none'}`}>
                                 <div className="flex flex-row justify-between flex-wrap items-center mb-2">
                                     <h3 className="text-md font-medium text-gray-700">{activity.label}</h3>
                                     <div className={`text-xs font-semibold px-2 py-1 rounded-full ${activity.status === 'Done' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
