@@ -167,21 +167,21 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <tbody className='background-color'>
                                     <tr>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            BP: <span className="ml-2">{vitals.bloodPressure}</span>
+                                            BP: <span className="ml-2 font-bold dark-blue-text">{vitals.bloodPressure}</span>
                                         </td>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Temp: <span className="ml-2">{vitals.temperature}</span>
+                                            Temp: <span className="ml-2 font-bold dark-blue-text">{vitals.temperature}</span>
                                         </td>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Pulse: <span className="ml-2">{vitals.pulse}</span>
+                                            Pulse: <span className="ml-2 font-bold dark-blue-text">{vitals.pulse}</span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Weight: <span className="ml-2">{vitals.weight}</span>
+                                            Weight: <span className="ml-2 font-bold dark-blue-text">{vitals.weight}</span>
                                         </td>
                                         <td colSpan={2} className='text-black font-normal back-border-no-shadow p-1'>
-                                            Heart Rate: <span className="ml-2">{vitals.heartRate}</span>
+                                            Heart Rate: <span className="ml-2 font-bold dark-blue-text">{vitals.heartRate}</span>
                                         </td>
                                     </tr>
                                 </tbody>
