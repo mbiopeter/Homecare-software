@@ -2236,6 +2236,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                 <table className="min-w-full divide-y p-2 divide-black">
                                     <thead className="border-t  table-background-color">
                                         <tr>
+                                            
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
