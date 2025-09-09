@@ -400,8 +400,8 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
     : [];
 ;
   return (
-    <div className={`relative flex flex-col pr-6 border rounded-sm p-1 shadow ${active ? 'bg-[#240CFF2D] border-blue-300' : 'border-gray-300'}`}>
-      <span className='text-[10px] font-semibold text-blue-700 capitalize text-nowrap'>{title}</span>
+    <div className={`relative flex flex-col pr-6 border p-1  ${active ? 'bg-[#240CFF2D] border' : 'border'}`}>
+      <span className='text-[10px] font-semibold dark-blue-text capitalize text-nowrap'>{title}</span>
       <span className='text-[11px] text-gray-700 text-nowrap'>
         {title == 'Visit Date' ? visitDates :
         filterOptions.length === 0 ? desc:
@@ -414,7 +414,7 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
       </span>
       <div
         onClick={() => handleFilterChange(title)}
-        className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center justify-center border -right-2 -top-2 rounded-full text-blue-700 ${
+        className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center justify-center border -right-2 -top-2 rounded-full dark-blue-text ${
           active ? 'bg-[#240CFF2D] border-blue-300' : 'bg-white border-gray-300'
         }`}>
         {active ? (

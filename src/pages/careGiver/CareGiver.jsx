@@ -9,6 +9,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ItemsContext } from '../../api/FetchContextApi';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import { RetroModal } from '../../components/RetroModal';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -107,7 +108,7 @@ const CareGiver = () => {
             <div className="w-full flex items-center justify-center p-4">
                 <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                     {/* Header */}
-                    <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
+                    <div className="flex back-color items-center justify-between px-6 py-1">
                         <span className="text-white text-[16px] font-semibold">All Caregivers</span>
                         <div className="flex items-center gap-4">
                             <div className="relative">
@@ -116,14 +117,13 @@ const CareGiver = () => {
                                 placeholder="Search caregivers..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300 text-gray-700 placeholder-gray-500"/>
+                                className="pl-10 text-[14px] pr-4 py-1 retro-input"/>
                             <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
                             </div>
 
                             <button
                             onClick={handleOpenPopup}
-                            className="bg-white text-[14px] text-blue-600 font-normal px-3 py-1 rounded-sm hover:bg-blue-100 transition"
-                            >
+                            className="text-[14px] dark-blue-text font-normal px-3 py-1 retro-btn">
                             + New Caregiver
                             </button>
                         </div>
@@ -141,17 +141,14 @@ const CareGiver = () => {
 
                     {/* New Caregiver Popup */}
                     {isPopupOpen && (
-                    <div className="fixed inset-0 flex items-center justify-end z-[9999]">
-                        <div className="fixed inset-0 bg-transparent  backdrop-brightness-70" onClick={handleClosePopup}></div>
-                        <div className="transition-all duration-300 relative bg-white rounded-sm shadow-lg w-full md:w-3/4 lg:w-1/2 h-full max-h-full overflow-y-auto z-[10000]">
+                    <RetroModal open={isPopupOpen} onClose={handleClosePopup} onSave={handleSaveCaregiver} title="Incidents">
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}
                             fetchCaregivers={fetchCaregivers}
                             setFetchCaregivers={setFetchCaregivers}
                         />
-                        </div>
-                    </div>
+                    </RetroModal>
                     )}
                 </div>
             </div>

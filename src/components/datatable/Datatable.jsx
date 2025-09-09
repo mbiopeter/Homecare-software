@@ -8,11 +8,11 @@ import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined
 
 const ActionLayout = ({row, datatype}) => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center" onClick={() => handleDeleteUser(row, datatype)}>
-        <PersonIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <ListIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <InsertInvitationIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <EmailIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <DeleteOutlineOutlinedIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
+        <PersonIcon className="text-[#0909af] cursor-pointer" fontSize="small" />
+        <ListIcon className="text-[#0909af] cursor-pointer" fontSize="small" />
+        <InsertInvitationIcon className="text-[#0909af] cursor-pointer" fontSize="small" />
+        <EmailIcon className="text-[#0909af] cursor-pointer" fontSize="small" />
+        <DeleteOutlineOutlinedIcon className="text-[#0909af] cursor-pointer" fontSize="small" />
     </div>
 );
 
@@ -37,12 +37,12 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
 
     return (
         <div className="w-full">
-            <div className="overflow-auto h-[82vh] rounded-sm shadow border border-gray-200">
+            <div className="overflow-auto h-[82vh] border">
                 <table className="min-w-full text-[14px] text-left">
-                    <thead className="font-semibold sticky top-0 left-0 z-2 text-gray-600">
-                        <tr className="bg-gray-200 capitalize">
+                    <thead className="table-background-color font-semibold sticky top-0 left-0 z-2 text-gray-600">
+                        <tr className="capitalize">
                             {enableSelection && (
-                                <th className="p-2 border-r border-gray-100">
+                                <th className="p-2 border-r border">
                                     <input
                                         type="checkbox"
                                         checked={selected.length === rows?.length}
@@ -51,36 +51,36 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                 </th>
                             )}
                             {columns.map((col) => (
-                                <th key={col.key} className="p-2 text-[13px] whitespace-nowrap border-r border-gray-100">
+                                <th key={col.key} className="p-2 text-[13px] whitespace-nowrap border-r border">
                                     {col.label}
                                 </th>
                             ))}
-                            <th>
+                            <th className="border-r border-t">
                                 Action
                             </th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="background-color">
                         {rows?.length > 0 ? rows.map((row, index) => {
                             const selectedRow = isRowSelected(row);
                             const isLastRow = index === rows.length - 1;
                             return (
                                 <tr
                                     key={index}
-                                    className={`border-t  ${isLastRow ? 'border-b border-gray-300' : ''} border-gray-200 hover:bg-blue-50 ${selectedRow ? 'bg-purple-100' : ''}`}
+                                    className={`border-t  ${isLastRow ? 'border-b border' : ''} border hover:table-background-color ${selectedRow ? 'bg-purple-100' : ''}`}
                                     onClick={() => enableSelection && handleRowClick(row)}>
                                     {enableSelection && (
-                                        <td className="p-2 border-r border-gray-200">
+                                        <td className="p-2 border-r border">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedRow}
                                                 onChange={() => handleRowClick(row)}
-                                                className="accent-blue-600"/>
+                                                className="accent-blue-[#0909af]"/>
                                         </td>
                                     )}
                                     {columns.map((col) => (
-                                        <td key={col.key} className={`p-2 border-r border-gray-200 text-[12px]`}>
-                                            {routeColumn === col.key ? <Link to={`${route}/${row[col.key]}/${row[idKey]}`} className="text-blue-700 font-semibold">{row[col.key]}</Link>
+                                        <td key={col.key} className={`p-2 border-r border text-[12px]`}>
+                                            {routeColumn === col.key ? <Link to={`${route}/${row[col.key]}/${row[idKey]}`} className="dark-blue-text font-semibold">{row[col.key]}</Link>
                                             : row[col.key]}
                                         </td>
                                     ))}

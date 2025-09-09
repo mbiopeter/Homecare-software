@@ -93,7 +93,7 @@ const ProfileSubPage = ({selectedClient}) => {
     };
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 px-4 py-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 px-2 py-1">
             {Object.entries(profileData).map(([section, fields]) => (
                 <div key={section} className="w-full back-border-no-shadow background-color  p-4  overflow-auto">
                     <span className="text-sm text-gray-700 font-bold">{sectionLabels[section]}</span>

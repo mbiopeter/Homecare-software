@@ -18,7 +18,7 @@ const FormProgressBar = ({ steps, currentStep, iconMap = {} }) => {
 
     return (
         <div className="w-full ">
-            <div className="flex items-center justify-center px-4 mt-6 gap-6">
+            <div className="flex items-center justify-center gap-6">
                 {normalizedSteps.map((step, index) => {
                     const isCompleted = index < currentStep;
                     const isActive = index === currentStep;

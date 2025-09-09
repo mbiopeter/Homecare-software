@@ -28,7 +28,7 @@ const CarePlan = () => {
     const [showCarePlan, setShowCarePlan] = useState(false);
 
     return (
-        <div className="px-6 w-full">
+        <div className="px-2 w-full">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Care Plan</h2>
                 <button

@@ -234,16 +234,16 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
         document: { icon: DescriptionIcon, label: "Documents" }
     };
     return (
-        <div className="w-full max-w-[700px] h-full bg-white rounded shadow-lg mx-auto flex flex-col justify-start overflow-hidden">
+        <div className="w-full h-full flex flex-col justify-start">
             <ToastContainer />
-            <div className="bg-blue-500 w-full flex justify-center items-center p-4 border-b border-gray-300">
+            <div className="w-full flex justify-center items-center p-4 border-b back-color">
                 <FormProgressBar
                     steps={caregiverSteps}
                     currentStep={currentPage}
                     iconMap={caregiverIcons}
                 />
             </div>
-            <div className="p-5 h-[90%] flex flex-col gap-5 justify-start overflow-y-auto">
+            <div className="p-5 h-auto flex flex-col gap-5 justify-start">
                 {renderFields()}
             </div>
 
@@ -251,9 +251,9 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
                 <button
                     onClick={() => setCurrentPage(p => p - 1)}
                     disabled={currentPage === 0}
-                    className={`px-4 py-2 text-sm rounded ${currentPage === 0
-                        ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                    className={`px-4 mb-2 py-2 text-sm ${currentPage === 0
+                        ? 'retro-btn cursor-not-allowed'
+                        : 'back-color text-white hover:back-color'
                         }`}>
                     Previous
                 </button>
@@ -266,8 +266,7 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
                                     handleSubmit(caregiverData);
                                 }
                             }}
-                            className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
-                        >
+                            className={`px-4 py-2 text-sm retro-btn bg-green-600 text-white hover:bg-green-700`}>
                             {loading ? 'Submiting...' : 'Submit'}
                         </button>
                     ) : (
@@ -280,20 +279,20 @@ const NewCaregiverCardPop = ({ onClose, onSubmit,  }) => {
                                         setCurrentPage((p) => p + 1);
                                     }
                                 }}
-                                className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
+                                className={`px-4 py-2 text-sm retro-btn back-color text-white`}
                             >
                                 Next
                             </button>
                             <button
                                 onClick={() => setCurrentPage(p => p + 1)}
-                                className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
+                                className="px-4 py-2 text-sm  bg-yellow-500 text-white retro-btn"
                             >
                                 Skip
                             </button>
                         </>
 )}
 
-                    <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
+                    <button onClick={onClose} className="bg-[#cc2b2b] text-sm  text-white px-4 py-2 retro-btn">
                         Cancel
                     </button>
                 </div>

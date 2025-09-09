@@ -41,6 +41,8 @@ import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { RetroModal } from '../../../../components/RetroModal';
 
+import AddTaskIcon from '@mui/icons-material/AddTask';
+
 import {
     PencilIcon,
     ArrowPathIcon
@@ -119,7 +121,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
     return (
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Follow Up">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
@@ -129,7 +131,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
                 </div>
 
                 {/* Form Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Time */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700" htmlFor="time">Time</label>
@@ -208,28 +210,35 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
     );
 };
 
-const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
+export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date }) => {
     const [adminTime, setAdminTime] = useState('');
     const [dose, setDose] = useState(100);
     const [site, setSite] = useState('');
     const [vitals, setVitals] = useState('');
     const [pain, setPain] = useState('');
+    const [reason, setReason] = useState(''); // State for the PRN reason
     const [notes, setNotes] = useState('');
 
     const [errors, setErrors] = useState({});
+    const { clientName } = useParams();
 
-    const validateFields = () => {
-        const newErrors = {};
-        if (!adminTime) newErrors.adminTime = 'Admin Time is required';
-        return newErrors;
-    };
+    // Set the initial admin time to the current local time
     useEffect(() => {
         if (showModal) {
             const now = new Date();
-            const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, -1);
-            setAdminTime(localDateTime.slice(0, 16) );
+            const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            setAdminTime(localDateTime);
         }
     }, [showModal]);
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!adminTime) newErrors.adminTime = 'Admin Time is required.';
+        if (currentMedication.isPrn && !reason.trim()) {
+            newErrors.reason = 'Reason for administering PRN medication is required.';
+        }
+        return newErrors;
+    };
 
     const handleSave = () => {
         const validationErrors = validateFields();
@@ -237,69 +246,79 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
             setErrors(validationErrors);
             return;
         }
-        console.log({ adminTime, dose, site, vitals,pain, notes });
+        
+        console.log({ adminTime, dose, site, vitals, pain, reason, notes });
         setShowModal(false);
+        // Add logic here to submit the data to your backend or state management
     };
 
     const handleInputChange = (e, field) => {
-        if (errors[field]) {
-            setErrors(prev => {
-                const newErrors = { ...prev };
-                delete newErrors[field];
-                return newErrors;
-            });
+        const value = e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
         }
+
         switch (field) {
             case 'adminTime':
-                setAdminTime(e.target.value);
+                setAdminTime(value);
                 break;
             case 'dose':
-                setDose(e.target.value);
+                setDose(value);
                 break;
             case 'site':
-                setSite(e.target.value);
+                setSite(value);
                 break;
             case 'vitals':
-                setVitals(e.target.value);
+                setVitals(value);
                 break;
             case 'pain':
-                setPain(e.target.value);
+                setPain(value);
+                break;
+            case 'reason':
+                setReason(value);
                 break;
             case 'notes':
-                setNotes(e.target.value);
+                setNotes(value);
                 break;
             default:
                 break;
         }
     };
-    const { clientName } = useParams();
 
     return (
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Give Medication">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
-                    {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
-                        {currentMedication.items.map((med, index) => (
-                            <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
-                        ))}
-                    </div>:
-                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
+                    {currentMedication.type === 'bulk' ? (
+                        <div className="flex flex-row items-center gap-2">
+                            {currentMedication.items.map((med, index) => (
+                                <span key={index}>
+                                    {med.medication} {index === currentMedication.items.length - 1 ? '' : '·'}
+                                </span>
+                            ))}
+                        </div>
+                    ) : (
+                        <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                    )}
                     <p>Due: {date}, {currentMedication.due}</p>
                 </div>
 
                 {/* Form Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Admin Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="adminTime">Admin Time</label>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="adminTime">Admin Time *</label>
                         <input
                             type="datetime-local"
                             id="adminTime"
                             value={adminTime}
                             onChange={(e) => handleInputChange(e, 'adminTime')}
-                            className={`retro-input  w-full${errors.adminTime && 'border-red-500'}`}
+                            className={`retro-input w-full ${errors.adminTime ? 'border-red-500' : ''}`}
                         />
                         {errors.adminTime && <p className="mt-1 text-xs text-red-500">{errors.adminTime}</p>}
                     </div>
@@ -313,7 +332,8 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
                             value={dose}
                             onChange={(e) => handleInputChange(e, 'dose')}
                             className="retro-input w-full"
-                            placeholder="100"/>
+                            placeholder="100"
+                        />
                     </div>
 
                     {/* Site */}
@@ -323,7 +343,8 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
                             id="site"
                             value={site}
                             onChange={(e) => handleInputChange(e, 'site')}
-                            className="retro-input w-full">
+                            className="retro-input w-full"
+                        >
                             <option value="">—</option>
                             {/* Add other site options here */}
                         </select>
@@ -337,23 +358,42 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
                             id="vitals"
                             value={vitals}
                             onChange={(e) => handleInputChange(e, 'vitals')}
-                            className="retro-input  w-full"
-                            placeholder="e.g., BP 118/72, HR 76, BG 132"/>
+                            className="retro-input w-full"
+                            placeholder="e.g., BP 118/72, HR 76, BG 132"
+                        />
                     </div>
 
-                    {/* Pain score for prn */}
-                    {currentMedication.isPrn &&<div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="vitals">Pain score</label>
-                        <input
-                            type="text"
-                            id="pain"
-                            value={pain}
-                            onChange={(e) => handleInputChange(e, 'pain')}
-                            className="retro-input  w-full"
-                            placeholder="1-10"/>
-                    </div>}
+                    {/* Pain score for PRN */}
+                    {currentMedication.isPrn && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="pain">Pain score</label>
+                            <input
+                                type="text"
+                                id="pain"
+                                value={pain}
+                                onChange={(e) => handleInputChange(e, 'pain')}
+                                className="retro-input w-full"
+                                placeholder="1-10"
+                            />
+                        </div>
+                    )}
                 </div>
 
+                {/* Reason for PRN (Mandatory if isPrn is true) */}
+                {currentMedication.isPrn && (
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="reason">Reason for PRN *</label>
+                        <textarea
+                            id="reason"
+                            rows="3"
+                            value={reason}
+                            onChange={(e) => handleInputChange(e, 'reason')}
+                            className={`retro-input w-full ${errors.reason ? 'border-red-500' : ''}`}
+                        ></textarea>
+                        {errors.reason && <p className="mt-1 text-xs text-red-500">{errors.reason}</p>}
+                    </div>
+                )}
+                
                 {/* Notes */}
                 <div className="mt-4">
                     <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
@@ -362,7 +402,8 @@ const GiveEmarModal = ({ showModal, setShowModal ,currentMedication, date}) => {
                         rows="3"
                         value={notes}
                         onChange={(e) => handleInputChange(e, 'notes')}
-                        className="retro-input w-full"></textarea>
+                        className="retro-input w-full"
+                    ></textarea>
                 </div>
             </div>
         </RetroModal>
@@ -431,7 +472,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
 
     return (
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Not Administered">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
@@ -445,7 +486,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
                 </div>
                 
                 {/* Main Form Fields */}
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 gap-2">
                     {/* Reason for non-administration */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700" htmlFor="reason">Reason</label>
@@ -519,7 +560,7 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
 
     return (
         <RetroModal open={showModal} onClose={handleClose} title="Medication Details">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
                 <div className="mb-4 text-sm text-gray-700">
                     <p className="font-bold text-gray-900">{clientName}</p>
@@ -581,7 +622,7 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 
     return (
         <RetroModal open={showModal} onClose={handleClose} onSave={handleSave} title="Settings">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {/* Nurse Name */}
                 <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700" htmlFor="nurseName">Nurse Name</label>
@@ -628,7 +669,6 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 };
 
 //ADLS MODALS
-
 export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
     const [formData, setFormData] = useState({
         taskName: '',
@@ -700,8 +740,8 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
 
     return (
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Edit ADL">
-            <div className="p-4 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-2 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Task Name */}
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium text-gray-700" htmlFor="taskName">Task Name *</label>
@@ -722,12 +762,23 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                             name="category"
                             value={formData.category}
                             onChange={handleInputChange}
-                            className="retro-input w-full"
-                        >
+                            className="retro-input w-full">
                             <option value="">Select Category</option>
                             <option value="Bathing">Bathing</option>
+                            <option value="Dressing">Dressing</option>
+                            <option value="Grooming">Grooming</option>
                             <option value="Oral Care">Oral Care</option>
                             <option value="Toileting">Toileting</option>
+                            <option value="Continence">Continence</option>
+                            <option value="Feeding">Feeding</option>
+                            <option value="Mobility/Transfer">Mobility/Transfer</option>
+                            <option value="Ambulation">Ambulation</option>
+                            <option value="HouseKeeping">HouseKeeping</option>
+                            <option value="Meal Prep">Meal Prep</option>
+                            <option value="Laundary">Laundary</option>
+                            <option value="Medication reminder">Medication reminder</option>
+                            <option value="Safety Check">Safety Check</option>
+                            <option value="Wound Care">Wound Care</option>
                         </select>
                     </div>
                     {/* Assistance Level */}
@@ -738,12 +789,16 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                             name="assistanceLevel"
                             value={formData.assistanceLevel}
                             onChange={handleInputChange}
-                            className="retro-input w-full"
-                        >
+                            className="retro-input w-full">
                             <option value="">Select Level</option>
+                            <option value="Independent">Independent</option>
+                            <option value="Supervision">Independent</option>
+                            <option value="Standby Assist">Standby Assist</option>
+                            <option value="Contact Guard">Contact Guard</option>
                             <option value="Minimal Assist">Minimal Assist</option>
                             <option value="Moderate Assist">Moderate Assist</option>
-                            <option value="Supervision">Supervision</option>
+                            <option value="Maximal Assist">Maximal Assist</option>
+                            <option value="Total Care">Total Assist</option>
                         </select>
                     </div>
                     {/* Frequency */}
@@ -754,22 +809,276 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                             name="frequency"
                             value={formData.frequency}
                             onChange={handleInputChange}
-                            className="retro-input w-full"
-                        >
+                            className="retro-input w-full">
                             <option value="Daily">Daily</option>
+                            <option value="Each Shift">Each Shift</option>
+                            <option value="Custome Times">Custome Times</option>
+                            <option value="Specific Days">Specific Days</option>
                         </select>
                     </div>
                     {/* Times of Day */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Times of Day</label>
-                        <div className="flex flex-wrap gap-4 mt-2">
+                        <div className="flex flex-wrap gap-2 mt-2">
                             <label className="flex items-center text-gray-700">
                                 <input
                                     type="checkbox"
                                     name="morning"
                                     checked={formData.timesOfDay.morning}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"
+                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                <span className="ml-2">Morning</span>
+                            </label>
+                            <label className="flex items-center text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    name="noon"
+                                    checked={formData.timesOfDay.noon}
+                                    onChange={handleInputChange}
+                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                <span className="ml-2">Noon</span>
+                            </label>
+                            <label className="flex items-center text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    name="evening"
+                                    checked={formData.timesOfDay.evening}
+                                    onChange={handleInputChange}
+                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                <span className="ml-2">Evening</span>
+                            </label>
+                            <label className="flex items-center text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    name="night"
+                                    checked={formData.timesOfDay.night}
+                                    onChange={handleInputChange}
+                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                <span className="ml-2">Night</span>
+                            </label>
+                        </div>
+                    </div>
+                    {/* Custom Time */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="customTime">Custom Time (HH:MM)</label>
+                        <input
+                            type="time"
+                            id="customTime"
+                            name="customTime"
+                            value={formData.customTime}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"/>
+                    </div>
+                    {/* Start Date */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="startDate">Start Date</label>
+                        <input
+                            type="date"
+                            id="startDate"
+                            name="startDate"
+                            value={formData.startDate}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"/>
+                    </div>
+                    {/* End Date */}
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="endDate">End Date</label>
+                        <input
+                            type="date"
+                            id="endDate"
+                            name="endDate"
+                            value={formData.endDate}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"/>
+                    </div>
+                    {/* Instructions */}
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="instructions">Instructions</label>
+                        <textarea
+                            id="instructions"
+                            name="instructions"
+                            rows="3"
+                            value={formData.instructions}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
+    const [formData, setFormData] = useState({
+        taskName: '',
+        category: '',
+        assistanceLevel: '',
+        frequency: 'Daily',
+        timesOfDay: {
+            morning: false,
+            noon: false,
+            evening: false,
+            night: false
+        },
+        customTime: '',
+        startDate: new Date().toISOString().slice(0, 10), 
+        endDate: '',
+        instructions: ''
+    });
+
+    // Reset form data when the modal is opened
+    useEffect(() => {
+        if (showModal) {
+            setFormData({
+                taskName: '',
+                category: '',
+                assistanceLevel: '',
+                frequency: 'Daily',
+                timesOfDay: {
+                    morning: false,
+                    noon: false,
+                    evening: false,
+                    night: false
+                },
+                customTime: '',
+                startDate: new Date().toISOString().slice(0, 10),
+                endDate: '',
+                instructions: ''
+            });
+        }
+    }, [showModal]);
+
+    const handleInputChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        if (type === 'checkbox') {
+            setFormData(prev => ({
+                ...prev,
+                timesOfDay: {
+                    ...prev.timesOfDay,
+                    [name]: checked
+                }
+            }));
+        } else {
+            setFormData(prev => ({ ...prev, [name]: value }));
+        }
+    };
+
+    const handleSave = () => {
+        if (!formData.taskName || !formData.category || !formData.startDate) {
+            alert('Please fill out all required fields (Task Name, Category, Start Date).');
+            return;
+        }
+
+        const newTask = {
+            id: Date.now(),
+            type: formData.category,
+            label: formData.taskName,
+            time: formData.customTime,
+            status: 'due',
+            category: 'Custom',
+            details: formData.assistanceLevel,
+            completionTime: '',
+            instructions: formData.instructions
+        };
+        
+
+        if (onAddTask) {
+            onAddTask(newTask);
+        }
+
+        setShowModal(false);
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add New ADL Task">
+            <div className="p-2 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {/* Task Name */}
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="taskName">Task Name *</label>
+                        <input
+                            type="text"
+                            id="taskName"
+                            name="taskName"
+                            value={formData.taskName}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        />
+                    </div>
+                    {/* Category */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="category">Category * uigu</label>
+                        <select
+                            id="category"
+                            name="category"
+                            value={formData.category}
+                            onChange={handleInputChange}
+                            className="retro-input w-full">
+                            <option value="">Select Category</option>
+                            <option value="Bathing">Bathing</option>
+                            <option value="Dressing">Dressing</option>
+                            <option value="Grooming">Grooming</option>
+                            <option value="Oral Care">Oral Care</option>
+                            <option value="Toileting">Toileting</option>
+                            <option value="Continence">Continence</option>
+                            <option value="Feeding">Feeding</option>
+                            <option value="Mobility/Transfer">Mobility/Transfer</option>
+                            <option value="Ambulation">Ambulation</option>
+                            <option value="HouseKeeping">HouseKeeping</option>
+                            <option value="Meal Prep">Meal Prep</option>
+                            <option value="Laundary">Laundary</option>
+                            <option value="Medication reminder">Medication reminder</option>
+                            <option value="Safety Check">Safety Check</option>
+                            <option value="Wound Care">Wound Care</option>
+                        </select>
+                    </div>
+                    {/* Assistance Level */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="assistanceLevel">Assistance Level</label>
+                        <select
+                            id="assistanceLevel"
+                            name="assistanceLevel"
+                            value={formData.assistanceLevel}
+                            onChange={handleInputChange}
+                            className="retro-input w-full">
+                            <option value="">Select Level</option>
+                            <option value="Independent">Independent</option>
+                            <option value="Supervision">Independent</option>
+                            <option value="Standby Assist">Standby Assist</option>
+                            <option value="Contact Guard">Contact Guard</option>
+                            <option value="Minimal Assist">Minimal Assist</option>
+                            <option value="Moderate Assist">Moderate Assist</option>
+                            <option value="Maximal Assist">Maximal Assist</option>
+                            <option value="Total Care">Total Assist</option>
+                        </select>
+                    </div>
+                    {/* Frequency */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="frequency">Frequency *</label>
+                        <select
+                            id="frequency"
+                            name="frequency"
+                            value={formData.frequency}
+                            onChange={handleInputChange}
+                            className="retro-input w-full">
+                            <option value="Daily">Daily</option>
+                            <option value="Each Shift">Each Shift</option>
+                            <option value="Custome Times">Custome Times</option>
+                            <option value="Specific Days">Specific Days</option>
+                        </select>
+                    </div>
+                    {/* Times of Day */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Times of Day</label>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            <label className="flex items-center text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    name="morning"
+                                    checked={formData.timesOfDay.morning}
+                                    onChange={handleInputChange}
+                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
                                 />
                                 <span className="ml-2">Morning</span>
                             </label>
@@ -779,7 +1088,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     name="noon"
                                     checked={formData.timesOfDay.noon}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"
+                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
                                 />
                                 <span className="ml-2">Noon</span>
                             </label>
@@ -789,7 +1098,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     name="evening"
                                     checked={formData.timesOfDay.evening}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"
+                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
                                 />
                                 <span className="ml-2">Evening</span>
                             </label>
@@ -799,7 +1108,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     name="night"
                                     checked={formData.timesOfDay.night}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"
+                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
                                 />
                                 <span className="ml-2">Night</span>
                             </label>
@@ -819,7 +1128,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                     </div>
                     {/* Start Date */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="startDate">Start Date</label>
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="startDate">Start Date *</label>
                         <input
                             type="date"
                             id="startDate"
@@ -892,14 +1201,14 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
 
     return (
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Record ADL">
-            <div className="p-4 rounded-lg">
+            <div className="p-2 rounded-lg">
                 {activity && (
                     <div className="mb-4 text-sm text-gray-700">
                         <p className="font-bold text-gray-900">{activity.label} • {activity.category}</p>
                         <p>{new Date().toLocaleDateString('en-US')} @ {activity.time}</p>
                     </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Status */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700" htmlFor="status">Status</label>
@@ -916,10 +1225,11 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                                     });
                                 }
                             }}
-                            className={`retro-input w-full p-2 ${errors.status ? 'border-red-500' : ''}`}
-                        >
+                            className={`retro-input w-full p-2 ${errors.status ? 'border-red-500' : ''}`}>
                             <option value="Done">Done</option>
-                            <option value="Not Done">Not Done</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Refused">Refused</option>
+                            <option value="Missed">Missed</option>
                         </select>
                         {errors.status && <p className="mt-1 text-xs text-red-500">{errors.status}</p>}
                     </div>
@@ -966,8 +1276,6 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
 
 
 //EMAR
-
-
 export const Emar = ({ selectedDateStr }) => {
     const getStatusColor = (status) => {
         switch (status) {
@@ -1153,7 +1461,7 @@ export const Emar = ({ selectedDateStr }) => {
     };
 
     return (
-        <div className="p-4 font-normal text-sm">
+        <div className="p-2 font-normal text-sm">
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
             <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                 <span className='text-[16px] hidden lg:flex'>Medication Administration</span>
@@ -1162,9 +1470,9 @@ export const Emar = ({ selectedDateStr }) => {
                         <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                         <span>{formattedDateTime}</span>
                     </button>
-                    <button className="retro-btn py-1 px-4 text-sm" onClick={exportToExcel}>Export</button>
-                    <button className="retro-btn py-1 px-4 text-sm" onClick={handlePrint}>Print</button>
-                    <button className="retro-btn py-1 px-4 text-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
+                    <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
+                    <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
+                    <button className="retro-btn py-1 px-4 2ext-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
                 </div>
             </div>
             
@@ -1202,21 +1510,21 @@ export const Emar = ({ selectedDateStr }) => {
                         onChange={(e) => setSearchTerm(e.target.value)}/>
                 </div>
                 <div className="hidden lg:flex space-x-2">
-                    <div className="text-center p-2 retro-shadow">
-                        <p className="text-sm font-normal">Overdue</p>
-                        <p className="text-lg font-normal text-red-500">{filteredMedications.filter(m => m.status === 'Overdue').length}</p>
+                    <div className="text-center p-1 retro-shadow">
+                        <p className="text-xs font-normal">Overdue</p>
+                        <p className="font-bold text-red-500">{filteredMedications.filter(m => m.status === 'Overdue').length}</p>
                     </div>
-                    <div className="text-center p-2 retro-shadow">
-                        <p className="text-sm font-normal">Due Now</p>
-                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
+                    <div className="text-center p-1 retro-shadow">
+                        <p className="text-xs font-normal">Due Now</p>
+                        <p className="font-bold dark-blue-text">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
                     </div>
-                    <div className="text-center p-2 retro-shadow">
-                        <p className="text-sm font-normal">Reminders</p>
-                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.status === 'Reminder').length}</p>
+                    <div className="text-center p-1 retro-shadow">
+                        <p className="text-xs font-normal">Reminders</p>
+                        <p className="font-bold dark-blue-text">{filteredMedications.filter(m => m.status === 'Reminder').length}</p>
                     </div>
-                    <div className="text-center p-2 retro-shadow">
-                        <p className="text-sm font-normal">PRN Orders</p>
-                        <p className="text-lg font-normal dark-blue-text">{filteredMedications.filter(m => m.isPrn).length}</p>
+                    <div className="text-center p-1 retro-shadow">
+                        <p className="text-xs font-normal">PRN Orders</p>
+                        <p className="font-bold dark-blue-text">{filteredMedications.filter(m => m.isPrn).length}</p>
                     </div>
                 </div>
             </div>
@@ -1258,7 +1566,7 @@ export const Emar = ({ selectedDateStr }) => {
                     <tbody className='background-color'>
                         {isLoading ? (
                             <tr>
-                                <td colSpan="8" className="text-center p-4">Loading medications...</td>
+                                <td colSpan="8" className="text-center p-2">Loading medications...</td>
                             </tr>
                         ) : (
                             filteredMedications.map((med) => (
@@ -1355,196 +1663,54 @@ export const Emar = ({ selectedDateStr }) => {
 
 
 export const PocVitals = () => {
-    const [formData, setFormData] = useState({
-        time: '',
-        systolicBP: '',
-        diastolicBP: '',
-        pulse: '',
-        temp: '',
-        o2: '',
-        pain: ''
-    });
-    const [vitalsEntries, setVitalsEntries] = useState([]);
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prevData => ({ ...prevData, [name]: value }));
-    };
-    const handleAddVitals = () => {
-        if (Object.values(formData).some(value => value === '')) {
-            alert('Please fill in all fields before adding a new entry.');
-            return;
-        }
-
-        const newEntry = {
-            id: Date.now(),
-            time: formData.time || new Date().toLocaleString(),
-            bloodPressure: `${formData.systolicBP}/${formData.diastolicBP}`,
-            pulse: formData.pulse,
-            temp: formData.temp,
-            o2: formData.o2,
-            pain: formData.pain,
-        };
-        setVitalsEntries(prevEntries => [newEntry, ...prevEntries]);
-        setFormData({
-            time: '',
-            systolicBP: '',
-            diastolicBP: '',
-            pulse: '',
-            temp: '',
-            o2: '',
-            pain: ''
-        });
-    };
+    // Sample data to display in the table
+    const vitalsEntries = [
+        { id: 1, time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10' },
+        { id: 2, time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10' },
+        { id: 3, time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10' },
+        { id: 4, time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10' },
+        { id: 5, time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10' },
+        { id: 6, time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10' },
+    ];
 
     return (
-        <div className="bg-gray-100p-4 font-sans antialiased">
+        <div className="bg-gray-100 p-2 font-sans antialiased">
             <div className="mx-auto space-y-8">
-                {/* Vitals Input Form */}
-                <div className="bg-white p-4 border border-gray-200">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-8 gap-4 items-end">
-                        <div className="md:col-span-2">
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="time">
-                                Time
-                            </label>
-                            <input
-                                type="datetime-local"
-                                id="time"
-                                name="time"
-                                value={formData.time}
-                                onChange={handleInputChange}
-                                className="w-full retro-input"/>
-                        </div>
-                        <div>
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="systolicBP">
-                                BP (sys/di)
-                            </label>
-                            <input
-                                type="number"
-                                id="systolicBP"
-                                name="systolicBP"
-                                value={formData.systolicBP}
-                                onChange={handleInputChange}
-                                placeholder="120"
-                                className="w-full retro-input"/>
-                        </div>
-                        <div>
-                            <input
-                                type="number"
-                                id="diastolicBP"
-                                name="diastolicBP"
-                                value={formData.diastolicBP}
-                                onChange={handleInputChange}
-                                placeholder="80"
-                                className="w-full retro-input"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="pulse">
-                                Pulse
-                            </label>
-                            <input
-                                type="number"
-                                id="pulse"
-                                name="pulse"
-                                value={formData.pulse}
-                                onChange={handleInputChange}
-                                placeholder="72"
-                                className="w-full retro-input"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="temp">
-                                Temp (°C)
-                            </label>
-                            <input
-                                type="number"
-                                id="temp"
-                                name="temp"
-                                value={formData.temp}
-                                onChange={handleInputChange}
-                                placeholder="36.8"
-                                className="w-full retro-input"/>
-                        </div>
-                        <div>
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="o2">
-                                O₂ Sat (%)
-                            </label>
-                            <input
-                                type="number"
-                                id="o2"
-                                name="o2"
-                                value={formData.o2}
-                                onChange={handleInputChange}
-                                placeholder="98"
-                                className="w-full retro-input"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-gray-700 text-sm font-semibold mb-2" htmlFor="pain">
-                                Pain (0-10)
-                            </label>
-                            <input
-                                type="number"
-                                id="pain"
-                                name="pain"
-                                value={formData.pain}
-                                onChange={handleInputChange}
-                                placeholder="0"
-                                className="w-full retro-input"
-                            />
-                        </div>
-                    </div>
-                    <div className="w-full flex justify-end">
-                        <div className="md:col-span-2 md:col-start-6 pt-4">
-                            <button
-                                onClick={handleAddVitals}
-                                className="retro-btn text-white back-color">
-                                Add Vitals
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 {/* Recent Vitals Table */}
-                <div className="bg-white  p-4 border border-gray-200 mt-8">
+                <div className="p-2 border border-gray-200 mt-8">
                     <h2 className="text-[16px] font-bold mb-6 text-gray-800">Recent Vitals</h2>
-                    {vitalsEntries.length === 0 ? (
-                        <div className="text-center text-gray-500 py-4">
-                            No vitals registered yet.
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto  border border-gray-200">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-50">
-                                    <tr>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BP</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pulse</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temp</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">O₂</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pain</th>
+                    <div className="overflow-x-auto border border-gray-200">
+                        <table className="min-w-full border border-black divide-y divide-black">
+                            <thead className="table-background-color">
+                                <tr>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BP</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pulse</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temp</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">O₂</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pain</th>
+                                </tr>
+                            </thead>
+                            <tbody className="background-color divide-y divide-gray-400">
+                                {vitalsEntries.map(entry => (
+                                    <tr key={entry.id}>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.time}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.bloodPressure}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pulse}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.temp}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.o2}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pain}</td>
                                     </tr>
-                                </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
-                                    {vitalsEntries.map(entry => (
-                                        <tr key={entry.id}>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.time}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.bloodPressure}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pulse}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.temp}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.o2}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pain}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     );
 };
+
 export const PocADLs = ({ adls }) => {
     const items = [
         { label: 'Mobility', value: adls.mobility, icon: <ElderlyIcon style={{ color: '#3b82f6' }} /> },
@@ -1558,11 +1724,11 @@ export const PocADLs = ({ adls }) => {
 
     return (
         <div className="w-full mx-auto">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2">
                 {items.map((item) => {
                     const status = Boolean(item.value);
                     return (
-                        <div key={item.label} className="flex items-center justify-between p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition">
+                        <div key={item.label} className="flex items-center justify-between p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition">
                             <div className="flex items-center">
                                 <div className="mr-4 text-2xl">{item.icon}</div>
                                 <div>
@@ -1630,7 +1796,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
 
     if (isLoading) {
         return (
-            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
                 Loading medications...
             </div>
         );
@@ -1638,7 +1804,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
 
     if (filteredMedications.length === 0) {
         return (
-            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
                 No active medications with a prescription found for the selected date.
             </div>
         );
@@ -1660,12 +1826,12 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
                     <span className='text-gray-700 font-normal text-[16px] capitalize'>overdued</span>
                 </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {filteredMedications.map((med, index) => {
                     const status = 'waiting';
                     const cardColor = status === 'administered' ? 'bg-green-300' : status === 'waiting' ? 'bg-yellow-400' : 'bg-red-300';
                     return (
-                        <div onClick={() => handleAdministerMedication(med)} key={index} className={`${cardColor} flex flex-col p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2 cursor-pointer`}>
+                        <div onClick={() => handleAdministerMedication(med)} key={index} className={`${cardColor} flex flex-col p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition space-y-2 cursor-pointer`}>
                             <div className="flex items-center text-lg font-semibold text-gray-800">
                                 <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
                                 {med.medicationName}
@@ -1701,7 +1867,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
 export const PocObservations = ({ observation = '' }) => {
     return (
         <div className="w-full mx-auto">
-            <div className="p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
+            <div className="p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
                 <div className="flex items-center mb-2">
                     <NotesIcon style={{ color: '#6366f1' }} className="mr-2" />
                     <span className="text-lg font-semibold text-gray-800">Observation</span>
@@ -1750,7 +1916,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
 
     return (
         <div className="w-full mx-auto">
-            <div className="p-4 rounded-xl shadow-md border border-gray-200 bg-white space-y-4">
+            <div className="p-2 rounded-xl shadow-md border border-gray-200 bg-white space-y-4">
                 {noteSections.map(({ label, content, icon }) => (
                     <div key={label} className="p-3 rounded-lg border border-gray-100 bg-gray-50 shadow-sm hover:shadow-md transition">
                         <div className="flex items-center mb-2">
@@ -1779,7 +1945,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
 export const PocIncidents = ({ incidents = [] }) => {
     if (incidents === null) {
         return (
-            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
                 No incidents reported.
             </div>
         );
@@ -1787,9 +1953,9 @@ export const PocIncidents = ({ incidents = [] }) => {
 
     return (
         <div className="w-full mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {incidents.map((incident, index) => (
-                    <div key={index} className="p-4 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
+                    <div key={index} className="p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
                         <div className="flex items-center mb-2 text-lg font-semibold text-red-600">
                             <ReportProblemIcon className="mr-2" />
                             Incident
@@ -1816,26 +1982,56 @@ export const PocIncidents = ({ incidents = [] }) => {
     );
 };
 
+
 export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
     const [formData, setFormData] = useState({
-        temperature: '',
-        heartRate: '',
-        respiratoryRate: '',
-        bloodPressure: '',
-        oxygenSaturation: '',
+        time: '',
+        systolicBP: '',
+        diastolicBP: '',
+        pulse: '',
+        temp: '',
+        o2: '',
+        pain: '',
         painScale: '0/10',
-        bloodGlucose: '',
         notes: ''
     });
 
     const [errors, setErrors] = useState({});
-
-    const requiredFields = ['temperature', 'heartRate', 'respiratoryRate', 'bloodPressure', 'oxygenSaturation', 'bloodGlucose'];
+    const validationRules = {
+        time: (value) => value.trim() === '' ? 'Time is required.' : '',
+        systolicBP: (value) => {
+            if (value.trim() === '') return 'Systolic BP is required.';
+            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
+            return '';
+        },
+        diastolicBP: (value) => {
+            if (value.trim() === '') return 'Diastolic BP is required.';
+            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
+            return '';
+        },
+        pulse: (value) => {
+            if (value.trim() === '') return 'Pulse is required.';
+            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
+            return '';
+        },
+        temp: (value) => {
+            if (value.trim() === '') return 'Temperature is required.';
+            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
+            return '';
+        },
+        o2: (value) => {
+            if (value.trim() === '') return 'O2 Saturation is required.';
+            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
+            return '';
+        },
+        pain: (value) => value.trim() === '' ? 'Pain is required.' : '',
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
-        // Clear the specific error when the user starts typing
+        // As the user types, clear the error for the specific field
+        // This provides real-time feedback and a better user experience
         if (errors[name]) {
             setErrors(prev => ({ ...prev, [name]: '' }));
         }
@@ -1844,236 +2040,264 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
     const validateForm = () => {
         const newErrors = {};
         let isValid = true;
-
-        requiredFields.forEach(field => {
-            if (!formData[field] || formData[field].trim() === '') {
-                newErrors[field] = 'This field is required.';
+        // Iterate through all defined validation rules to check each field.
+        Object.keys(validationRules).forEach(field => {
+            const error = validationRules[field](formData[field]);
+            if (error) {
+                newErrors[field] = error;
                 isValid = false;
             }
         });
-
-        // You can add more specific validation rules here if needed
-        // For example, checking if the input is a valid number
-
         setErrors(newErrors);
         return isValid;
     };
 
-    const[vitalsData, setVitalsData] = useState([]);
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const { clientId } = useParams();
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSave = async () => {
+        // This function is now directly tied to the RetroModal's onSave prop.
         if (!validateForm()) {
-            return;
+            return; // Stop if validation fails. The errors state is already updated.
         }
-
-        try {
-            const vitalsArray = Object.entries(formData)
-                .filter(([_, value]) => value !== "" && value !== null) 
-                .map(([key, value]) => ({
-                    vitalId: null,
-                    type: key,
-                    value: value,
-                    unit: getUnitForVital(key),
-                    recordedAt: new Date().toISOString(),
-                    client: {
-                        clientId: clientId
-                    }
-                }));
-
-            const payload = vitalsArray;
-
-            console.log("current request", JSON.stringify(payload, null, 4));
-
-            const response = await axios.post(
-                `https://api.clockincare.com/Vital/Addall`, 
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
-            );
-
-            if (response.data) {
-                setShowPopup(true);
-                setPopupTitle("Vitals Recorded!");
-                setPopupMessage("Vitals recorded successfully.");
-
-                setVitalsData(prev => [...prev, ...response.data]);
-            }
-        } catch (error) {
-            console.log(error);
-            setShowPopup(true);
-            setPopupTitle("Vitals!");
-            setPopupMessage("Failed to record vitals.");
-            return null;
-        }
+        console.log('Form data is valid:', formData);
+        // Place your save/API call logic here
+        // e.g., await api.saveVitals(formData);
     };
 
-    // helper: define expected units per vital
-    const getUnitForVital = (key) => {
-        const units = {
-            temperature: "°C",
-            heartRate: "bpm",
-            respiratoryRate: "breaths/min",
-            bloodPressure: "mmHg",
-            oxygenSaturation: "%",
-            painScale: "/10",
-            bloodGlucose: "mg/dL",
-            notes: "" // usually no unit
-        };
-        return units[key] || "";
-    };
+    const formFields = [
+        { label: 'Time', name: 'time', type: 'text', isRequired: true },
+        { label: 'Systolic BP', name: 'systolicBP', type: 'number', isRequired: true },
+        { label: 'Diastolic BP', name: 'diastolicBP', type: 'number', isRequired: true },
+        { label: 'Pulse', name: 'pulse', type: 'number', isRequired: true },
+        { label: 'Temperature', name: 'temp', type: 'number', isRequired: true },
+        { label: 'O2 Saturation', name: 'o2', type: 'number', isRequired: true },
+        { label: 'Pain Scale (text)', name: 'pain', type: 'text', isRequired: true },
+    ];
 
     return (
-        <RetroModal open={showTodaysVitals} onClose={() => setShowTodaysVitals(false)} title="Poc Vitals">
-            <form onSubmit={handleSubmit} className='flex flex-col gap-3 w-full p-4'>
-
-                {[
-                    { label: 'Temperature (°C)', name: 'temperature' },
-                    { label: 'Heart Rate (bpm)', name: 'heartRate' },
-                    { label: 'Respiratory Rate (breaths/min)', name: 'respiratoryRate' },
-                    { label: 'Blood Pressure (mmHg)', name: 'bloodPressure' },
-                    { label: 'Oxygen Saturation (%)', name: 'oxygenSaturation' },
-                    { label: 'Blood Glucose (mg/dL)', name: 'bloodGlucose' }
-                ].map(({ label, name }) => (
+        <RetroModal
+            open={showTodaysVitals}
+            onSave={handleSave} // Calls the new handleSave function
+            onClose={() => setShowTodaysVitals(false)}
+            title="Patient Vitals"
+        >
+            <form className='flex flex-col gap-3 w-full p-2'>
+                {formFields.map(({ label, name, type, isRequired }) => (
                     <div className='flex flex-col gap-1 w-full' key={name}>
                         <label className='text-[14px] text-gray-700'>
                             {label}
-                            {requiredFields.includes(name) && <span className='text-red-700'> *</span>}
+                            {isRequired && <span className='text-red-700'> *</span>}
                         </label>
                         <input
-                            type="text"
+                            type={type}
                             name={name}
                             value={formData[name]}
                             onChange={handleChange}
-                            className={`retro-input ${errors[name] && 'border-red-500' }`}
+                            className={`retro-input ${errors[name] ? 'border-red-500' : ''}`}
                         />
                         {errors[name] && <span className='text-red-500 text-[12px]'>{errors[name]}</span>}
                     </div>
                 ))}
-    
-                {/* Pain Scale - Not required, no validation needed */}
-                <div className='flex flex-col gap-1 w-full'>
-                    <label className='text-[14px] text-gray-700'>Pain Scale (0-10)</label>
-                    <select
-                        name="painScale"
-                        value={formData.painScale}
-                        onChange={handleChange}
-                        className='retro-input w-full'>
-                        {Array.from({ length: 11 }, (_, i) => (
-                            <option key={i} value={`${i}/10`}>{i}/10</option>
-                        ))}
-                    </select>
-                </div>
-    
-                {/* Notes - Not required, no validation needed */}
-                <div className='flex flex-col gap-1 w-full'>
-                    <label className='text-[14px] text-gray-700'>Additional Notes</label>
-                    <textarea
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        rows={3}
-                        className='retro-input w-full'
-                    />
-                </div>
             </form>
         </RetroModal>
     );
 };
 
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
-    const [formData, setFormData] = useState({});
+    const [tasks, setTasks] = useState([
+        { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
+        { id: 2, type: 'Oral Care', label: 'Oral Care', time: '06:00', status: 'completed', category: 'Morning', details: 'Supervision', completionTime: '12:30' },
+        { id: 3, type: 'Toileting', label: 'Toileting Program', time: '08:00', status: 'completed', category: 'Morning', details: 'Minimal Assist', completionTime: '12:30' },
+        { id: 4, type: 'Toileting', label: 'Toileting Program', time: '12:00', status: 'due', category: 'Afternoon', details: 'Minimal Assist', completionTime: '' },
+        { id: 5, type: 'Feeding', label: 'Breakfast Assistance', time: '08:30', status: 'due', category: 'Morning', details: 'Full Assist', completionTime: '' },
+        { id: 6, type: 'Transferring', label: 'Bed to Chair Transfer', time: '09:00', status: 'refused', category: 'Morning', details: 'Minimal Assist', completionTime: '09:15' },
+    ]);
     const [showEditTodaysAdls, setShowEditTodaysAdls] = useState(false);
+    const [showAddTodaysAdls, setShowAddTodaysAdls] = useState(false);
     const [showRecordTodaysAdls, setShowRecordTodaysAdls] = useState(false);
     const [activity, setActivity] = useState({});
+    const [showCompleted, setShowCompleted] = useState(true);
 
-    const adlActivities = [
-            {
-                category: 'Bathing',
-                activities: [
-                    { name: 'morning_bathing', label: 'Morning Bathing', status: 'Done', time: '08:00', details: 'Moderate Assist', completionTime: '12:30', category: 'Bathing', instructions: 'Collect supplies; observe skin; ensure privacy.' }
-                ]
-            },
-            {
-                category: 'Oral Care',
-                activities: [
-                    { name: 'oral_care', label: 'Oral Care', status: 'Done', time: '06:00', details: 'Supervision', completionTime: '12:30', category: 'Oral Care', instructions: 'Brush teeth and gums; use mouthwash; check for sores.' }
-                ]
-            },
-            {
-                category: 'Toileting',
-                activities: [
-                    { name: 'toileting_program_1', label: 'Toileting Program', status: 'Done', time: '08:00', details: 'Minimal Assist', completionTime: '12:30', category: 'Toileting', instructions: 'Follow toileting schedule; assist with clothing; ensure hand washing.' },
-                    { name: 'toileting_program_2', label: 'Toileting Program', status: 'Done', time: '12:00', details: 'Minimal Assist', completionTime: '12:30', category: 'Toileting', instructions: 'Follow toileting schedule; assist with clothing; ensure hand washing.' }
-                ]
-            }
-    ];
 
-    if (selectedDateStr !== todayStr) {
-        return (
-            <div className="w-full mx-auto p-4 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
-                No incidents reported.
-            </div>
+    const filteredTasks = selectedDateStr !== todayStr
+        ? []
+        : showCompleted
+            ? tasks
+            : tasks.filter(t => t.status !== 'completed');
+
+    const groupedByType = filteredTasks.reduce((acc, task) => {
+        if (!acc[task.type]) {
+            acc[task.type] = [];
+        }
+        acc[task.type].push(task);
+        return acc;
+    }, {});
+    
+    const totalTasks = tasks.length;
+    const completedTasks = tasks.filter(t => t.status === 'completed').length;
+    const dueTasks = tasks.filter(t => t.status === 'due').length;
+    const refusedTasks = tasks.filter(t => t.status === 'refused').length;
+    const completionPercentage = totalTasks > 0 ? ((completedTasks / totalTasks) * 100).toFixed(0) : 0;
+
+    const handleMarkAllAsDone = () => {
+        setTasks(prevTasks =>
+            prevTasks.map(task => ({
+                ...task,
+                status: task.status === 'due' ? 'completed' : task.status,
+                completionTime: task.status === 'due' ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : task.completionTime
+            }))
         );
-    }
+    };
+
+    const handleRecord = (task) => {
+        setActivity(task);
+        setShowRecordTodaysAdls(true);
+    };
+
+    const handleEdit = (task) => {
+        setActivity(task);
+        setShowEditTodaysAdls(true);
+    };
+
+    const handleAddTask = () => {
+        setShowAddTodaysAdls(true);
+    };
+
+    const handleStatusChange = (taskId, newStatus) => {
+        setTasks(prevTasks =>
+            prevTasks.map(task =>
+                task.id === taskId
+                    ? { ...task, status: newStatus, completionTime: newStatus === 'completed' ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : '' }
+                    : task
+            )
+        );
+    };
 
     return (
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
-            {adlActivities.map((category) => (
-                <div key={category.category} className="col-span-1 background-color  border">
-                    <div className="flex justify-between items-center mb-4  p-4">
-                        <h2 className="text-lg font-semibold text-gray-800">{category.category}</h2>
-                        <span className="text-xs text-gray-500">{category.activities.length} due</span>
+        <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
+            <div className="mx-auto space-y-8 ">
+
+                {/* Summary Cards and Action Buttons */}
+                <div className="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full md:w-auto">
+                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                            <div className="text-xl font-bold text-blue-600">{completionPercentage}%</div>
+                            <div className="text-xs text-gray-500">Completion</div>
+                        </div>
+                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                            <div className="text-xl font-bold text-green-600">{completedTasks}</div>
+                            <div className="text-xs text-gray-500">Completed</div>
+                        </div>
+                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                            <div className="text-xl font-bold text-yellow-600">{dueTasks}</div>
+                            <div className="text-xs text-gray-500">Due This Shift</div>
+                        </div>
+                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                            <div className="text-xl font-bold text-red-600">{refusedTasks}</div>
+                            <div className="text-xs text-gray-500">Refused</div>
+                        </div>
                     </div>
-                    <div className="">
-                        {category.activities.map((activity, index) => (
-                            <div key={activity.name} className={`p-4 ${category.activities.length -1 === index || index === 0  ? 'border-t': 'border-none'}`}>
-                                <div className="flex flex-row justify-between flex-wrap items-center mb-2">
-                                    <h3 className="text-md font-medium text-gray-700">{activity.label}</h3>
-                                    <div className={`text-xs font-semibold px-2 py-1 rounded-full ${activity.status === 'Done' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
-                                        {activity.status}
-                                    </div>
-                                </div>
-                                <div className="flex flex-row items-center justify-between">
-                                    <div className="flex items-center text-sm text-gray-500 mb-2 gap-1 space-x-2">
-                                        <span className='px-2 py-1 rounded-full border border-gray-300 text-nowrap'>{activity.time}</span>
-                                        <span className='px-2 py-1 rounded-full border border-gray-300 text-nowrap'>{activity.details}</span>
-                                        <span className="flex items-center text-emerald-500 px-2 py-1 rounded-full border border-gray-300 text-nowrap">
-                                            <ArrowPathIcon className="h-4 w-4 mr-1" />
-                                            Steps
-                                        </span>
-                                        <span className='px-2 py-1 rounded-full border border-gray-300 text-nowrap'>@ {activity.completionTime}</span>
-                                    </div>
-                                    <div className="flex flex-row items-center gap-4">
-                                        <button onClick ={() => {
-                                                setActivity(activity);
-                                                setShowEditTodaysAdls(true);
-                                            }} className="text-nowrap retro-btn ">
-                                            <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
-                                            Edit
-                                        </button>
-                                        <button onClick ={() => {
-                                                setActivity(activity);
-                                                setShowRecordTodaysAdls(true);
-                                            }} className=" text-nowrap retro-btn back-color text-white ">
-                                            Record
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
+                    <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
+                        <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
+                            <AddTaskIcon className="mr-2 text-white" /> Add Task
+                        </button> 
+                        <button onClick={handleMarkAllAsDone} className="retro-btn border border-black">
+                            Mark All as Done
+                        </button>
+                        <div className="flex items-center w-full md:w-auto justify-center">
+                            <input
+                                type="checkbox"
+                                id="showCompleted"
+                                checked={showCompleted}
+                                onChange={(e) => setShowCompleted(e.target.checked)}
+                                className="mr-2 h-4 w-4 text-blue-600 rounded-none"/>
+                            <label htmlFor="showCompleted" className="text-gray-700 text-sm">Show Completed</label>
+                        </div>
                     </div>
                 </div>
-            ))}
-            <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity}  />
-            <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity}  />
+
+                {/* Conditional rendering for no incidents */}
+                {filteredTasks.length === 0 && selectedDateStr === todayStr && (
+                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-gray-500">
+                        No tasks due for this shift.
+                    </div>
+                )}
+                {selectedDateStr !== todayStr && (
+                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-gray-500">
+                        No incidents reported.
+                    </div>
+                )}
+
+
+                {/* Task Tables - arranged in a 2-column grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {Object.keys(groupedByType).map(type => (
+                        <div key={type} className="background-color rounded-none shadow border border-black">
+                            <h3 className="text-lg font-semibold p-2 text-gray-800 mb-4">{type}</h3>
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y p-2 divide-black">
+                                    <thead className="border-t  table-background-color">
+                                        <tr>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th scope="col" className="relative px-2 py-3">
+                                                <span className="sr-only">Actions</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className=" divide-y divide-black">
+                                        {groupedByType[type].map(task => (
+                                            <tr key={task.id} className={task.status === 'completed' ? 'bg-inherit' : ''}>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">{task.time}</td>
+                                                <td className="px-2 py-4 text-sm text-gray-500">
+                                                    <div>{task.details}</div>
+                                                    {task.status === 'completed' && task.completionTime && (
+                                                        <div className="text-xs text-gray-400 mt-1">Completed @ {task.completionTime}</div>
+                                                    )}
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm">
+                                                    <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${
+                                                        task.status === 'completed' ? 'bg-green-100 text-green-800' :
+                                                        task.status === 'due' ? 'bg-yellow-100 text-yellow-800' :
+                                                        'bg-red-100 text-red-800'
+                                                    }`}>
+                                                        {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
+                                                    </span>
+                                                </td>
+                                                <td className="px-2 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                                    <div className="flex flex-row items-center gap-2">
+                                                        <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn border border-black">
+                                                            <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
+                                                            Edit
+                                                        </button>
+                                                        <button onClick={() => handleRecord(task)} className="text-nowrap retro-btn back-color text-white border border-black">
+                                                            Record
+                                                        </button>
+                                                        {task.status === 'due' && (
+                                                            <>
+                                                                <button onClick={() => handleStatusChange(task.id, 'completed')} className="text-green-600 hover:text-green-900">
+                                                                    <CheckCircleIcon fontSize="small" />
+                                                                </button>
+                                                                <button onClick={() => handleStatusChange(task.id, 'refused')} className="text-red-600 hover:text-red-900">
+                                                                    <CancelIcon fontSize="small" />
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Modals */}
+                <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity} />
+                <AddTodaysPocAdls showModal={showAddTodaysAdls} setShowModal={setShowAddTodaysAdls} activity={activity} />
+                <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} />
+            </div>
         </div>
     );
 };
@@ -2088,8 +2312,8 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
 
     return (
             <RetroModal open={showTodaysMedications} onClose={() => setShowTodaysMedications(false)} title="Administer Medication">
-                <div className='p-4 flex flex-col gap-4'>
-                    <div className={` flex flex-col p-4 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
+                <div className='p-2 flex flex-col gap-2'>
+                    <div className={` flex flex-col p-2 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
                         <div className="flex items-center text-lg font-semibold text-gray-800">
                             <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
                             {details.name}
@@ -2186,7 +2410,7 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
                 onClose={() => setShowPopup(false)}
             />}
             <RetroModal open={showTodaysObservations} onClose={() => setShowTodaysObservations(false)} title="Observations">
-                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
+                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full'>
                     <label className='text-sm text-gray-700'>
                         Observation Notes
                         <span className='text-red-700'> *</span>
@@ -2341,7 +2565,7 @@ export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOf
                 />
             )}
             <RetroModal open={showTodaysHandOffNotes} onClose={() => setShowTodaysHandOffNotes(false)} title="HandOff Notes">
-                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full overflow-y-auto'>
+                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full overflow-y-auto'>
                     <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} hasError={!!formError} onFocus={() => setFormError('')} />
                     <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} hasError={!!formError} onFocus={() => setFormError('')} />
                     <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} hasError={!!formError} onFocus={() => setFormError('')} />
@@ -2492,8 +2716,8 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                 />
             )}
             <RetroModal open={showTodaysIncidents} onClose={() => setShowTodaysIncidents(false)} title="HandOff Notes">
-                <form onSubmit={handleSubmit} className='flex flex-col p-4 gap-4 h-full'>
-                    <div className='flex flex-col gap-4 pb-10'>
+                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full'>
+                    <div className='flex flex-col gap-2 pb-10'>
                         {incidents.map((incident, index) => (
                             <fieldset key={index} className='border border-gray-300 p-3 shadow-sm relative flex flex-col gap-2'>
                                 <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>

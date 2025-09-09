@@ -59,7 +59,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
     ];
 
     return (
-        <div className="flex flex-col gap-6 px-6 py-1">
+        <div className="flex flex-col gap-6 px-2 py-1">
             <div className="grid grid-cols-1 md:grid-cols-[3fr_1fr] gap-6">
                 {/* Vitals Table */}
                 <div className="shadow-md max-h-60 border overflow-auto">
@@ -77,9 +77,9 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                         {vitals.map((item, index) => (
                             <tr key={index} className={` border-b last:border-0`}>
                                 <td className="px-4 py-2">{item.vital}</td>
-                                <td className="px-4 py-2">{item.value}</td>
-                                <td className="px-4 py-2">{item.date}</td>
-                                <td className="px-4 py-2">{item.time}</td>
+                                <td className="px-4 py-2 font-bold">{item.value}</td>
+                                <td className="px-4 py-2 font-bold">{item.date}</td>
+                                <td className="px-4 py-2 font-bold">{item.time}</td>
                             </tr>
                         ))}
                         </tbody>

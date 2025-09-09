@@ -21,7 +21,7 @@ const MDS = () => {
     const [showMDS, setShowMDS] = useState(false);
 
     return (
-        <div className="px-6 w-full bg-gray-100">
+        <div className="px-2 w-full bg-gray-100">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">MDS Assessments</h2>
                 <button className='retro-btn back-color text-white' onClick={() => setShowMDS(true)}>New</button>

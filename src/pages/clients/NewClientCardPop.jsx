@@ -435,9 +435,9 @@ const NewClientCardPop = ({ onClose }) => {
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <div open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Give Medication">
+            <div >
                 <ToastContainer />
-                <div className="bg-blue-500 w-full flex justify-center items-centerborder-b p-4 border-gray-300">
+                <div className="back-color w-full flex justify-center items-centerborder-b p-4 border-gray-300">
                     <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
                 </div>
                 <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
@@ -450,7 +450,7 @@ const NewClientCardPop = ({ onClose }) => {
                         disabled={currentPage === 0}
                         className={`px-4 py-2 text-sm rounded ${currentPage === 0
                             ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
-                            : 'bg-blue-500 text-white hover:bg-blue-600'
+                            : 'back-color text-white'
                             }`}>
                         Previous
                     </button>

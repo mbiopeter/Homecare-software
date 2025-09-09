@@ -498,7 +498,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>):
-            <div className="flex flex-col gap-3 shadow-lg p-5">
+            <div className="flex flex-col gap-3 shadow-lg p-2">
 
                 <div className='flex items-center justify-between '>
                     <h6 className='font-[700] hidden md:block text-black'>Medication List</h6>

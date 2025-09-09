@@ -18,6 +18,7 @@
 .retro-input {
         @apply bg-white text-black px-2 py-1 border border-black focus:outline-none;
     }
+
 .retro-input:focus {
     @apply outline-blue-600
 }

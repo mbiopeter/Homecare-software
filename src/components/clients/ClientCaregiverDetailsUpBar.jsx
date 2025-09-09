@@ -134,25 +134,19 @@ const ClientCaregiverDetailsUpBar = () => {
                         </div>
                         <div className='flex flex-row gap-5'>
                             <div className='flex flex-col gap-1 text-xs'>
-                                <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})</h2>
+                                <h2 className='text-sm text-black font-bold'>
+                                    {selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})
+                                    (<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)
+                                </h2>
                                 <div className='flex items-center gap-4'>
-                                    <span className='lowercase'>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
-                                    <span>Location: Unit 1 101-A</span>
+                                    <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
                                 </div>
-                                <div className='flex items-center gap-4'>
-                                    <span>Gender: <span className='dark-blue-text font-[600]'>{selectedEntity.gender || 'UnKnown'}</span></span>
-                                    <span>DOB: <span className='dark-blue-text font-[600]'> {selectedEntity?.dateOfBirth || 'N/A'}</span></span>
-                                    <span>Age:  <span className='dark-blue-text font-[600]'>{selectedEntity.age || 'UnKnown'}</span></span>
+                                <div class="mt-1 flex gap-2">
+                                    <span >Allergy: Penicillin</span> •
+                                    <span >Fall Risk: High</span> •
+                                    <span >Code: Full</span> •
+                                    <span >Dx: Dementia • HTN</span>
                                 </div>
-                                <span className='flex items-center gap-2'>
-                                    Phone Number:  <span className='dark-blue-text font-[600]'>{selectedEntity?.caregiver?.phone || 'N/A'}</span>
-                                </span>
-                            </div>
-                            <div class="mt-1 flex flex-wrap w-1/2 gap-2">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-amber-300 bg-amber-50 text-amber-700">Allergy: Penicillin</span>
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-rose-300 bg-rose-50 text-rose-700">Fall Risk: High</span>
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-emerald-300 bg-emerald-50 text-emerald-700">Code: Full</span>
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border h-6 border-sky-300 bg-sky-50 text-sky-700">Dx: Dementia • HTN</span>
                             </div>
                         </div>
                     </div>

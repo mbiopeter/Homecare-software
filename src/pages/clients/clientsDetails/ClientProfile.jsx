@@ -1,8 +1,4 @@
 import React, { useState, useRef, useContext, useEffect } from 'react';
-import NewClientCardPop from '../NewClientCardPop';
-import RefillMedicationCardPop from '../RefillMedicationCardPop';
-import VitalCardPop from '../VitalCardPop';
-import { Medications, Notifications, PrintReports } from './medicationsComponents/Medications';
 import {
   SettingsOverscan as SettingsOverscanIcon,
   ExpandLess as ExpandLessIcon,
@@ -19,14 +15,12 @@ import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbili
 import ClientProfileComp from './Profile/ClientProfileComp';
 import { useParams } from 'react-router-dom';
 import { ItemsContext } from '../../../api/FetchContextApi';
-import { UserDocumentsApi } from '../../../api/UserDocumentsApi';
 
 
 const ClientProfile = () => {
-  const [activeTab, setActiveTab] = useState('my-profile');
   const contentRef = useRef(null);
 
-    const { category, clientId } = useParams();
+    const {clientId } = useParams();
 
     const { allClientDetails} = useContext(ItemsContext);
 
@@ -41,167 +35,17 @@ const ClientProfile = () => {
 
 
 
-  const renderProfile = () => (
-    <ClientProfileComp selectedClient={selectedClient} />
-  );
 
-
-  
-  // Scroll to top of content area when changing tabs
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
-    if (contentRef.current) {
-      contentRef.current.scrollTop = 0;
-    }
-  };
-
-  // Function to scroll the content area
-  const scrollContent = (direction) => {
-    if (contentRef.current) {
-      const scrollAmount = direction === 'up' ? -100 : 100;
-      contentRef.current.scrollTop += scrollAmount;
-    }
-  };
-
-
-  const[currentMedicationPage,setCurrentMedicationPage] = useState('medications')
-
-
-
-  const renderMedications = () => (
-    currentMedicationPage === 'medications' ? <Medications setCurrentMedicationPage={setCurrentMedicationPage} />
-    : currentMedicationPage ===  'Notifications' ? <Notifications setCurrentMedicationPage={setCurrentMedicationPage}  /> 
-    :<PrintReports setCurrentMedicationPage={setCurrentMedicationPage}  /> 
-  );
-
-  
-
-  const [documents, setDocuments] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showAddDocuments, setShowAddDocuments] = useState(false);
-
-  useEffect(() => {
-      const fetchDocuments = async () => {
-          try {
-              setIsLoading(true);
-              const apiDocs = await UserDocumentsApi(category, clientId);
-              setDocuments(apiDocs);
-          } catch (error) {
-              console.error('Error fetching documents:', error);
-              setDocuments([]);
-          } finally {
-              setIsLoading(false);
-          }
-      };
-
-      fetchDocuments();
-  }, [category, clientId]);
-
-  const handleDownload = (docUrl, docName) => {
-    const link = document.createElement('a');
-    link.href = docUrl;
-    link.setAttribute('download', docName);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-  
-  const renderDocuments = () => (
-    <div className="p-4">
-      <h2 className="text-lg font-semibold">Documents</h2>
-      
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {documents.map((doc, index) => (
-          <div key={index} className="border border-gray-200 shadow-md rounded-md p-4 hover:shadow-md transition duration-200">
-            <div className="flex items-start">
-              <div className="bg-blue-100 p-2 rounded">
-                <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="font-medium text-sm">{doc.name}</h3>
-                <p className="text-xs text-gray-500">{doc.type}</p>
-              </div>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <button onClick={() => handleDownload(doc.url, doc.name)} className="text-gray-600 hover:text-blue-600 text-xs">
-                Download
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 border-t border-t-gray-300 pt-6">
-        <h3 className="text-base font-medium mb-4">Upload Document</h3>
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-          <svg className="w-12 h-12 text-gray-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-          </svg>
-          <p className="mt-2 text-gray-600 text-xs">Drag and drop files here, or click to select files</p>
-          <button className="mt-4 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded text-xs">
-            Select Files
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-  
-  // Render appropriate content based on active tab
-  const renderTabContent = () => {
-    switch(activeTab) {
-      case 'my-profile':
-        return renderProfile();
-      case 'medications':
-        return renderMedications();
-/*       case 'treatments':
-        return renderTreatments(); */
-      case 'vitals':
-        return renderVitals();
-      case 'documents':
-        return renderDocuments();
-      default:
-        return renderProfile();
-    }
-  };
 
   return (
     <div className="flex flex-col h-[79vh] bg-gray-100">
-      
-      {/* Main Content Area with Internal Scroll */}
-      <div className="relative flex-1 flex flex-col overflow-hidden">
-        {/* Internal toggle bar */}
-        <div className="absolute right-4 top-2 z-10 bg-white rounded-full shadow-md flex flex-col border border-gray-200">
-          <button 
-            className="p-2 hover:bg-gray-100 rounded-t-full border-b border-gray-200"
-            onClick={() => scrollContent('up')}
-            aria-label="Scroll up">
-            <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 15l7-7 7 7"></path>
-            </svg>
-          </button>
-          <button 
-            className="p-2 hover:bg-gray-100 rounded-b-full"
-            onClick={() => scrollContent('down')}
-            aria-label="Scroll down"  >
-            <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-        </div>
-        
-        {/* Scrollable content area */}
         <div 
           ref={contentRef}
           className="flex-1  overflow-y-auto" >
           <div>
-            {renderTabContent()}
+            <ClientProfileComp selectedClient={selectedClient} />
           </div>
         </div>
-      </div>
-      
       {/* Footer - Fixed at bottom */}
       <footer className="bg-gray-200 p-1z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
         <div>ClockInCare • Copyright © 2025</div>
@@ -213,7 +57,7 @@ const ClientProfile = () => {
 export default ClientProfile;
 
 export const RenderTreatments = () => {
-  const { allClientDetails} = useContext(ItemsContext);
+    const { allClientDetails} = useContext(ItemsContext);
    const { category, clientId } = useParams();
 
     const [expandHistory, setExpandHistory] = useState(false);
@@ -298,7 +142,7 @@ export const RenderTreatments = () => {
         null
     )
     return(
-      <div className="flex w-full h-[66vh] p-4 gap-4 transition-all duration-300">
+      <div className="flex w-full h-[66vh] p-2 gap-4 transition-all duration-300">
         {/* Sidebar */}
         <div className={`${expandHistory ? 'w-[25%]' : 'w-[5%]'} shadow-lg overflow-y-auto transition-all duration-500 ease-in-out flex flex-col min-h-full border rounded-lg bg-[#3B5998] text-white`}>
           <div className="flex items-center justify-between px-3 py-2 border-b border-{#4060A3FF} cursor-pointer">
@@ -354,5 +198,5 @@ export const RenderTreatments = () => {
         </div>
       </div>
     )
-  };
+};
 

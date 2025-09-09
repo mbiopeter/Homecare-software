@@ -36,7 +36,7 @@ const btnData = [
 const defaultColors = {
   tableBg: '#FFFFFF',
   tableHeader: '#e8f0fe',
-  tableBorder: '#d0d7de',
+  tableBorder: '#000000FF',
   textColor: '#2e3a59',
   unassigned: '#d93025',
   verified: '#8bc34a',
@@ -437,7 +437,7 @@ const calculateDailyCounts = (visits, day) => {
                   LIVE
                 </span>
               </div>
-              <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold text-blue-700'>
+              <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
                 CLEAR FILTERS
               </span>
             </div>
@@ -445,26 +445,24 @@ const calculateDailyCounts = (visits, day) => {
             {/**Calender week navigations */}
             <div className='flex flex-row items-center mt-2 gap-2 '>
               <div
-                className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} flex items-center justify-center rounded border border-gray-400 bg-gray-100 p-1 px-2 text-gray-700`}
+                className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
                 onClick={() => {
                   if (defaultSettings.enableWeekNav) {
                     setWeekOffset((prev) => prev - 1);
                   }
-                }}
-              >
+                }}>
                 <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
               </div>
-              <span className='text-[12px] font-normal text-gray-700'>
+              <span className='text-[12px] font-normal dark-blue-text'>
                 {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
               </span>
               <div
-                className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} flex items-center justify-center rounded border border-gray-400 bg-gray-100 p-1 px-2 text-gray-700`}
+                className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
                 onClick={() => {
                   if (defaultSettings.enableWeekNav) {
                     setWeekOffset((prev) => prev + 1);
                   }
-                }}
-              >
+                }}>
                 <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
               </div>
             </div>
@@ -517,8 +515,7 @@ const calculateDailyCounts = (visits, day) => {
                       <button
                         key={index}
                         onClick={() => handleBtnClick(btn.name)}
-                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : 'bg-gray-200 text-gray-700'} flex cursor-pointer flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold`}
-                      >
+                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : ''} flex cursor-pointer flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold`}>
                         {btn.icon && btn.icon}
                         {btn.name}
                       </button>
@@ -534,8 +531,7 @@ const calculateDailyCounts = (visits, day) => {
                       <button
                         key={index}
                         onClick={() => handleBtnClick(btn.name)}
-                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : 'bg-gray-200 text-gray-700'} flex cursor-pointer flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold`}
-                      >
+                        className={`flex flex-row items-center gap-1 retro-btn px-2 py-[2px] text-[10px] font-bold`}>
                         {btn.icon && btn.icon}
                         {btn.name}
                       </button>
@@ -562,7 +558,7 @@ const calculateDailyCounts = (visits, day) => {
                       }}
                       className='h-2.5 w-2.5'
                     />
-                    <label className='text-[10px] font-bold uppercase text-blue-700'>HIDE ALL</label>
+                    <label className='text-[10px] font-bold uppercase dark-blue-text'>HIDE ALL</label>
                   </div>
 
                   {/* INCLUDE REMOVED */}
@@ -584,7 +580,7 @@ const calculateDailyCounts = (visits, day) => {
                       }}
                       className='h-2.5 w-2.5'
                     />
-                    <label className='text-[10px] font-bold uppercase text-blue-700'>INCLUDE REMOVED</label>
+                    <label className='text-[10px] font-bold uppercase dark-blue-text'>INCLUDE REMOVED</label>
                   </div>
                 </div>
                 <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
@@ -595,7 +591,7 @@ const calculateDailyCounts = (visits, day) => {
                         key={index}
                         onClick={() => setActiveBtn(btn.name)}
                         style={{ backgroundColor: bg }}
-                        className={`group relative flex flex-row items-center gap-1 rounded-[2px] px-2 py-[2px] text-[10px] font-bold text-white`}
+                        className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold text-white`}
                       >
                         <DoneIcon fontSize='small' className='p-[2px]' />
                         {btn.name}
@@ -627,11 +623,11 @@ const calculateDailyCounts = (visits, day) => {
                         borderColor: colors.tableBorder,
                       }}>
                       <div className='flex flex-row justify-center gap-2 py-1'>
-                        <ContentPasteIcon fontSize='small' className='p-[2px] text-blue-700' />
+                        <ContentPasteIcon fontSize='small' className='p-[2px] dark-blue-text' />
                         <select
                           value={calenderType}
                           onChange={(e) => setCalenderType(e.target.value)}
-                          className='w-22 border-none outline-none text-blue-700'>
+                          className='w-22 border-none outline-none dark-blue-text'>
                           <option value='Caregivers'>Caregivers</option>
                           <option value='Clients'>Clients</option>
                         </select>
@@ -655,15 +651,15 @@ const calculateDailyCounts = (visits, day) => {
                         borderColor: colors.tableBorder,
                       }}>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[11px] font-normal text-blue-700'>Visits</span>
+                        <span className='text-[11px] font-normal dark-blue-text'>Visits</span>
                         <span className='text-[12px] text-gray-700'>{weeklySummary.visits}</span>
                       </div>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[11px] font-normal text-blue-700'>Caregivers</span>
+                        <span className='text-[11px] font-normal dark-blue-text'>Caregivers</span>
                         <span className='text-[12px] text-gray-700'>{weeklySummary.caregivers}</span>
                       </div>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[11px] font-normal text-blue-700'>Clients</span>
+                        <span className='text-[11px] font-normal dark-blue-text'>Clients</span>
                         <span className='text-[12px] text-gray-700'>{weeklySummary.clients}</span>
                       </div>
                     </td>
@@ -677,15 +673,15 @@ const calculateDailyCounts = (visits, day) => {
                       <td key={day.toISOString()} className='border-t border-r border-b text-center' style={{ borderColor: colors.tableBorder }}>
                         <div className='flex flex-row justify-around'>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[11px] font-normal text-blue-700'>Visits</span>
+                            <span className='text-[11px] font-normal dark-blue-text'>Visits</span>
                             <span className='text-[12px] text-gray-700'>{dailySummary.visits}</span>
                           </div>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[11px] font-normal text-blue-700'>Caregivers</span>
+                            <span className='text-[11px] font-normal dark-blue-text'>Caregivers</span>
                             <span className='text-[12px] text-gray-700'>{dailySummary.caregivers}</span>
                           </div>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[11px] font-normal text-blue-700'>Clients</span>
+                            <span className='text-[11px] font-normal dark-blue-text'>Clients</span>
                             <span className='text-[12px] text-gray-700'>{dailySummary.clients}</span>
                           </div>
                         </div>
@@ -703,15 +699,15 @@ const calculateDailyCounts = (visits, day) => {
                         borderColor: colors.tableBorder,
                       }}>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[12px] font-normal text-blue-700'>Billable</span>
+                        <span className='text-[12px] font-normal dark-blue-text'>Billable</span>
                         <span className='text-[11px] text-gray-700'>{weeklySummary.billable || 0} hrs</span>
                       </div>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[12px] font-normal text-blue-700'>Payable</span>
+                        <span className='text-[12px] font-normal dark-blue-text'>Payable</span>
                         <span className='text-[11px] text-gray-700'>{weeklySummary.payable || 0} hrs</span>
                       </div>
                       <div className='flex flex-col items-start'>
-                        <span className='text-[12px] font-normal text-blue-700'>Scheduled</span>
+                        <span className='text-[12px] font-normal dark-blue-text'>Scheduled</span>
                         <span className='text-[11px] text-gray-700'>{weeklySummary.scheduled || 0} hrs</span>
                       </div>
                     </td>
@@ -723,15 +719,15 @@ const calculateDailyCounts = (visits, day) => {
                       <td key={day.toISOString()} className='border-r border-b text-center' style={{ borderColor: colors.tableBorder }}>
                         <div className='flex flex-row justify-center gap-2'>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[12px] font-normal text-blue-700'>Billable</span>
+                            <span className='text-[12px] font-normal dark-blue-text'>Billable</span>
                             <span className='text-[11px] text-gray-700'>{dailySummary.billable} hrs</span>
                           </div>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[12px] font-normal text-blue-700'>Payable</span>
+                            <span className='text-[12px] font-normal dark-blue-text'>Payable</span>
                             <span className='text-[11px] text-gray-700'>{dailySummary.payable} hrs</span>
                           </div>
                           <div className='flex flex-col items-start'>
-                            <span className='text-[12px] font-normal text-blue-700'>Scheduled</span>
+                            <span className='text-[12px] font-normal dark-blue-text'>Scheduled</span>
                             <span className='text-[11px] text-gray-700'>{dailySummary.scheduled} hrs</span>
                           </div>
                         </div>
@@ -826,7 +822,7 @@ const calculateDailyCounts = (visits, day) => {
         {renderPopups()}
         <Settings showSettings={showSettings} setShowSettings={setShowSettings} reload={reload} setReload={setReload} defaultColors={defaultColors} />
         <div className='fixed right-0 top-1/2 z-10 h-12 w-15 -translate-y-1/2 transform flex items-center justify-center rounded-bl-full rounded-tl-full border border-gray-200 bg-white shadow-md'>
-          <SettingsIcon className='animate-spin cursor-pointer text-blue-700 [animation-duration:5s]' fontSize='medium' onClick={() => setShowSettings(true)} />
+          <SettingsIcon className='animate-spin cursor-pointer dark-blue-text [animation-duration:5s]' fontSize='medium' onClick={() => setShowSettings(true)} />
         </div>
       </DndProvider>
     )

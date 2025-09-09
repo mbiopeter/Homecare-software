@@ -80,8 +80,8 @@ export const ProfileCaregiverPop = ({ setCaregiverData, profileData,errors  }) =
     return (
         <div className="grid grid-cols-2 gap-4">
             {/* Biographical Info */}
-            <fieldset className="col-span-2 grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Biographical Information</legend>
+            <fieldset className="col-span-2 grid grid-cols-2 gap-4 p-4 border rounded">
+                <legend className="text-sm font-semibold text-black px-1">Biographical Information</legend>
                 {renderFields([
                 'firstName', 'middleName', 'lastName', 'nickName',
                 'gender', 'dateOfBirth', 'age', 'race','nationality', 'occupation',
@@ -90,8 +90,8 @@ export const ProfileCaregiverPop = ({ setCaregiverData, profileData,errors  }) =
             </fieldset>
 
             {/* Personal Address */}
-            <fieldset className="col-span-2 grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Address</legend>
+            <fieldset className="col-span-2 grid grid-cols-2 gap-4 p-4 border rounded">
+                <legend className="text-sm font-semibold text-black px-1">Address</legend>
                 {renderFields(['street', 'city', 'state', 'zip'])}
             </fieldset>
 

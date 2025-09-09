@@ -15,7 +15,7 @@ export const MuiSelectInput = ({
 
     return (
         <div className="flex flex-col">
-            <label className={`text-[13px] mb-[5px] capitalize ${errorMessage ? 'text-red-500' : 'text-gray-700'}`}>
+            <label className={`text-[13px] mb-[5px] capitalize ${errorMessage ? 'text-red-500' : 'text-black'}`}>
                 {errorMessage || label}
                 {required && !errorMessage && <span className="text-red-500"> *</span>}
             </label>
@@ -28,6 +28,7 @@ export const MuiSelectInput = ({
                     <TextField
                         {...params}
                         size="small"
+                        className='retro-input border-black'
                         variant="outlined"
                     />
                 )}
@@ -48,7 +49,7 @@ export const FormInput = ({
     const errorMessage = typeof error === 'string' ? error : error?.message || '';
     return (
         <div className="flex flex-col">
-            <label className={`text-[13px] mb-[5px] capitalize ${errorMessage ? 'text-red-500' : 'text-gray-700'}`}>
+            <label className={`text-[13px] mb-[5px] capitalize ${errorMessage ? 'text-red-500' : 'text-black'}`}>
                 {errorMessage || label}
                 {required && !errorMessage && <span className="text-red-500"> *</span>}
             </label>
@@ -59,7 +60,7 @@ export const FormInput = ({
                 type={type}
                 placeholder={`Enter ${label}`}
                 required={required}
-                className={`border ${errorMessage ? 'border-red-500' : 'border-gray-300'} rounded p-2 text-sm focus:outline-none focus:border-blue-500`}
+                className={`border border-black ${errorMessage ? 'border-red-500' : 'border-gray-300'} retro-input`}
             />
         </div>
     );

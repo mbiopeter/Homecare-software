@@ -21,9 +21,6 @@ import { RenderTreatments } from '../ClientProfile';
 
 const ClientProfileComp = ({ selectedClient }) => {
     const [activeTab, setAtiveTab] = useState('Dash');
-    const [Physician, setPhysician] = useState(selectedClient?.caregiver?.name || 'N/A');
-    const [PhysicianPhone, setPhysicianPhone] = useState(selectedClient?.caregiver?.phone || 'N/A');
-    const [edit, setEdit] = useState(false);
     const { allClients } = useContext(ItemsContext);
 
     const location = useLocation();
@@ -60,12 +57,6 @@ const ClientProfileComp = ({ selectedClient }) => {
         }
     }, [selectedClient]);
 
-    const handleVitalsOnchange = (key, value) => {
-        setVitals(prev => ({
-            ...prev,
-            [key]: value
-        }));
-    };
 
     const tabs = [
         { name: 'Dash' },
@@ -132,7 +123,7 @@ const ClientProfileComp = ({ selectedClient }) => {
     </div>
 
     {/* Main screen display (scrolls inside this component) */}
-    <div className='w-full overflow-y-auto p-4'>
+    <div className='w-full overflow-y-auto'>
         {RenderClientProfilePage()}
     </div>
 </div>

@@ -431,7 +431,7 @@ const CareNotes = () => {
             </div>
 
           </div>
-          <div className='h-[68vh] md:p-4 overflow-auto'>
+          <div className='h-[68vh] overflow-auto'>
             {renderComponents()}
             <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
             <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />

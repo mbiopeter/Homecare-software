@@ -23,7 +23,7 @@ const ProgNotes = () => {
     const [showForm, setShowForm] = useState(false);
 
     return (
-        <div className="px-6 w-full bg-gray-100">
+        <div className="px-2 w-full bg-gray-100">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Progress Notes</h2>
                 <button
