@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { NewInsights } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 const initialInsights = [
     {
@@ -65,6 +67,14 @@ const Insights = () => {
         );
     };
 
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(initialInsights, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
     const collectAnswersForAPI = () => {
         const payload = insights
             .filter(entry => entry.answer !== undefined && !entry.acknowledged)
@@ -81,7 +91,7 @@ const Insights = () => {
 
     return (
         <div className="px-2 w-full">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <div className='flex flex-row gap-5 items-center'>
                     <h2 className="text-[14px] font-semibold text-gray-700">Progress Notes</h2>
                     <div className='px-5 flex flex-row gap-3 items-center'>
@@ -106,22 +116,44 @@ const Insights = () => {
                 </div>
             </div>
 
-            <div className="w-full border overflow-auto">
-                <div className="overflow-x-auto md:max-h-60">
+            <div className="w-full border overflow-auto min-h-[62vh]">
+                <div className="overflow-x-auto">
                     <table className="min-w-full text-sm text-gray-800">
                         <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
-                                <th className="px-4 py-2 text-left">Date Submitted</th>
-                                <th className="px-4 py-2 text-left">Date Visited</th>
-                                <th className="px-4 py-2 text-left">Caregiver</th>
-                                <th className="px-4 py-2 text-left">Question</th>
-                                <th className="px-4 py-2 text-left">Answer</th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Date Submitted
+                                            <ArrowDownUp size={12} onClick={() => requestSort('dateSubmitted')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Date Visited
+                                            <ArrowDownUp size={12} onClick={() => requestSort('dateVisited')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Caregiver
+                                            <ArrowDownUp size={12} onClick={() => requestSort('caregiver')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Question
+                                            <ArrowDownUp size={12} onClick={() => requestSort('question')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                    Answer
+                                </th>
                                 <th className="px-4 py-2 text-left">Acknowledged</th>
                                 {!admin && <th className="px-4 py-2 text-left">Acknowledged By</th>}
                             </tr>
                         </thead>
                         <tbody className='background-color'>
-                            {insights.map((entry, idx) => (
+                            {sortedItems.map((entry, idx) => (
                                 <tr
                                     key={idx}
                                     className={` border-b`}>

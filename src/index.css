@@ -46,7 +46,7 @@
 
 /* Custom classes for the tabs component */
 .retro-tab-container {
-    @apply bg-gray-200 p-1 border-2 border-t-gray-100 border-l-gray-100 border-b-gray-400 border-r-gray-400;
+@apply bg-gray-200 p-1 border-2 border-t-gray-100 border-l-gray-100 text-nowrap border-b-gray-400 border-r-gray-400;
         box-shadow: inset 1px 1px 0 0 #fff, inset -1px -1px 0 0 #00000020;
 }
 

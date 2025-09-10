@@ -426,187 +426,191 @@ const calculateDailyCounts = (visits, day) => {
     ) : (
       <DndProvider backend={HTML5Backend}>
         <ToastContainer />
-        <div className='h-full w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
-          <div className='mb-3 flex w-full flex-col justify-between md:flex-row md:items-center'>
-            {/**left hand side */}
-            <div className='mb-2 flex flex-row items-center gap-2 md:mb-0'>
-              <span className='text-[14px] font-bold text-gray-700'>Real Time View</span>
-              <div className='flex cursor-pointer flex-row items-center gap-2 rounded-full bg-[#ff510c4d] px-2 py-[1px] text-red-600'>
-                <WifiTetheringIcon className='text-[8px] p-[2px] animate-pulse text-red-600 [animation-duration:2s]' />
-                <span className='text-[10px] font-bold text-red-600'>
-                  LIVE
+        <div className='h-full flex flex-col w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
+          
+          <div className='flex w-full flex-col md:flex-row  pt-4 items-start'>
+            <div className='mb-3 flex w-full md:w-[70%] flex-col gap-6 justify-between '>
+              {/**left hand side */}
+              <div className='mb-2 flex  flex-row items-center gap-2 md:mb-0'>
+                <span className='text-[14px] font-bold text-gray-700'>Real Time View</span>
+                <div className='flex cursor-pointer flex-row items-center gap-2 rounded-full bg-[#ff510c4d] px-2 py-[1px] text-red-600'>
+                  <WifiTetheringIcon className='text-[8px] p-[2px] animate-pulse text-red-600 [animation-duration:2s]' />
+                  <span className='text-[10px] font-bold text-red-600'>
+                    LIVE
+                  </span>
+                </div>
+                <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
+                  CLEAR FILTERS
                 </span>
               </div>
-              <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
-                CLEAR FILTERS
-              </span>
-            </div>
 
-            {/**Calender week navigations */}
-            <div className='flex flex-row items-center mt-2 gap-2 '>
-              <div
-                className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
-                onClick={() => {
-                  if (defaultSettings.enableWeekNav) {
-                    setWeekOffset((prev) => prev - 1);
-                  }
-                }}>
-                <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
-              </div>
-              <span className='text-[12px] font-normal dark-blue-text'>
-                {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
-              </span>
-              <div
-                className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
-                onClick={() => {
-                  if (defaultSettings.enableWeekNav) {
-                    setWeekOffset((prev) => prev + 1);
-                  }
-                }}>
-                <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
-              </div>
-            </div>
-          </div>
-
-          <div className='mb-3 flex w-full flex-col justify-between lg:flex-row'>
-            {/** Filters and btns */}
-            <div className={`${defaultSettings.showLegends ? 'w-full lg:w-[70%]' : 'w-full'} flex flex-col gap-3`}>
-              <div className='flex flex-wrap gap-3'>
-                {activeFilters.map((item, index) => (
-                  <Filters
-                    key={index}
-                    title={item.title}
-                    active={activeFilters[item.title]}
-                    desc={item.desc}
-                    visitDates={visitDates}
-                    visits={visits}
-                    setVisits={setVisits}
-                    initialVisits={calenderData}
-                  />
-                ))}
-                <div>
-                  {!systemFilters ? (
-                    <div className='flex cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-gray-50 p-2 text-gray-500'>
-                      <AddIcon onClick={() => setSystemFilters(true)} />
-                    </div>
-                  ) : (
-                    <select
-                      onChange={(e) => handleAddFilter(e.target.value)}
-                      className='h-full w-40 rounded-[2px] border border-gray-300 px-3 py-2 text-[14px] text-gray-700 outline-none'
-                      defaultValue=''
-                    >
-                      <option value='' disabled>
-                        Select filter
-                      </option>
-                      {filterData.map((item, index) => (
-                        <option key={index} value={item.title}>
-                          {item.title}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              </div>
-
-              {defaultSettings.showButtons && (
-                <div className='flex flex-wrap items-center gap-2' ref={wrapperRef}>
-                  {btnData.map((btn, index) => (
-                    btn.name !== 'Search' && !searchFilter ? (
-                      <button
-                        key={index}
-                        onClick={() => handleBtnClick(btn.name)}
-                        className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : ''} flex cursor-pointer flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold`}>
-                        {btn.icon && btn.icon}
-                        {btn.name}
-                      </button>
-                    ) : btn.name === 'Search' && searchFilter ? (
-                      <SearchInputFilter
-                        setVisits={setVisits}   
-                        initialVisits={initialVisits} 
-                        calenderType={calenderType}
-                        handleSearchFilter={handleSearchFilter} 
-                        isSearching={isSearching}
-                      />
-                    ) : (
-                      <button
-                        key={index}
-                        onClick={() => handleBtnClick(btn.name)}
-                        className={`flex flex-row items-center gap-1 retro-btn px-2 py-[2px] text-[10px] font-bold`}>
-                        {btn.icon && btn.icon}
-                        {btn.name}
-                      </button>
-                    )
+              {/** Filters and btns */}
+              <div className={`flex flex-col gap-3`}>
+                <div className='flex w-full flex-wrap gap-3'>
+                  {activeFilters.map((item, index) => (
+                    <Filters
+                      key={index}
+                      title={item.title}
+                      active={activeFilters[item.title]}
+                      desc={item.desc}
+                      visitDates={visitDates}
+                      visits={visits}
+                      setVisits={setVisits}
+                      initialVisits={calenderData}
+                    />
                   ))}
+                  <div>
+                    {!systemFilters ? (
+                      <div className='flex cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-gray-50 p-2 text-gray-500'>
+                        <AddIcon onClick={() => setSystemFilters(true)} />
+                      </div>
+                    ) : (
+                      <select
+                        onChange={(e) => handleAddFilter(e.target.value)}
+                        className='h-full w-40 rounded-[2px] border border-gray-300 px-3 py-2 text-[14px] text-gray-700 outline-none'
+                        defaultValue=''
+                      >
+                        <option value='' disabled>
+                          Select filter
+                        </option>
+                        {filterData.map((item, index) => (
+                          <option key={index} value={item.title}>
+                            {item.title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                {defaultSettings.showButtons && (
+                  <div className='flex flex-row-reverse w-full flex-wrap items-end justify-end gap-2' ref={wrapperRef}>
+                    {btnData.map((btn, index) => (
+                      btn.name !== 'Search' && !searchFilter ? (
+                        <button
+                          key={index}
+                          onClick={() => handleBtnClick(btn.name)}
+                          className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : ''} flex cursor-pointer flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold`}>
+                          {btn.icon && btn.icon}
+                          {btn.name}
+                        </button>
+                      ) : btn.name === 'Search' && searchFilter ? (
+                        <SearchInputFilter
+                          setVisits={setVisits}   
+                          initialVisits={initialVisits} 
+                          calenderType={calenderType}
+                          handleSearchFilter={handleSearchFilter} 
+                          isSearching={isSearching}
+                        />
+                      ) : (
+                        <button
+                          key={index}
+                          onClick={() => handleBtnClick(btn.name)}
+                          className={`flex flex-row items-center gap-1 retro-btn px-2 py-[2px] text-[10px] font-bold`}>
+                          {btn.icon && btn.icon}
+                          {btn.name}
+                        </button>
+                      )
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className='mb-3 flex w-full md:w-[30%] flex-col gap-2 items-start '>
+              {/**Key labels */}
+              {defaultSettings.showLegends && (
+                <div className='mt-4 flex w-full flex-col justify-end gap-1 lg:mt-0 lg:w-auto'>
+                  <div className='flex flex-row flex-wrap gap-4'>
+                    <span className='text-[12px] font-bold text-gray-700'>Legend</span>
+                    <div className='flex flex-row items-center gap-1'>
+                      <input
+                        type='checkbox'
+                        checked={hideAllChecked}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            handleHideAllLegend();
+                          } else {
+                            handleShowAllLegend();
+                          }
+                        }}
+                        className='h-2.5 w-2.5'
+                      />
+                      <label className='text-[10px] font-bold uppercase dark-blue-text'>HIDE ALL</label>
+                    </div>
+
+                    {/* INCLUDE REMOVED */}
+                    <div className='flex flex-row items-center gap-1'>
+                      <input
+                        type='checkbox'
+                        checked={includeRemoved}
+                        onChange={(e) => {
+                          setIncludeRemoved(e.target.checked);
+                          if (e.target.checked) {
+                            const merged = [...StatusLegends, ...removedLegends].filter(
+                              (v, i, self) => i === self.findIndex((x) => x.key === v.key)
+                            );
+                            setlegendStatus(merged);
+                          } else {
+                            const filtered = StatusLegends.filter((l) => !removedLegends.some((r) => r.key === l.key));
+                            setlegendStatus(filtered);
+                          }
+                        }}
+                        className='h-2.5 w-2.5'
+                      />
+                      <label className='text-[10px] font-bold uppercase dark-blue-text'>INCLUDE REMOVED</label>
+                    </div>
+                  </div>
+                  <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+                    {StatusLegends.map((btn, index) => {
+                      const bg = colors?.[btn.key] || defaultColors[btn.key];
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => setActiveBtn(btn.name)}
+                          style={{ backgroundColor: bg }}
+                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold text-white`}
+                        >
+                          <DoneIcon fontSize='small' className='p-[2px]' />
+                          {btn.name}
+                          <div
+                            onClick={() => handleHideOneLegend(btn.key)}
+                            className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'
+                          >
+                            <CloseOutlinedIcon className='text-red-500' style={{ fontSize: 10 }} />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
-            </div>
-            {/**Key labels */}
-            {defaultSettings.showLegends && (
-              <div className='mt-4 flex w-full flex-col justify-end gap-1 lg:mt-0 lg:w-auto'>
-                <div className='flex flex-row flex-wrap gap-4'>
-                  <span className='text-[12px] font-bold text-gray-700'>Legend</span>
-                  <div className='flex flex-row items-center gap-1'>
-                    <input
-                      type='checkbox'
-                      checked={hideAllChecked}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          handleHideAllLegend();
-                        } else {
-                          handleShowAllLegend();
-                        }
-                      }}
-                      className='h-2.5 w-2.5'
-                    />
-                    <label className='text-[10px] font-bold uppercase dark-blue-text'>HIDE ALL</label>
-                  </div>
 
-                  {/* INCLUDE REMOVED */}
-                  <div className='flex flex-row items-center gap-1'>
-                    <input
-                      type='checkbox'
-                      checked={includeRemoved}
-                      onChange={(e) => {
-                        setIncludeRemoved(e.target.checked);
-                        if (e.target.checked) {
-                          const merged = [...StatusLegends, ...removedLegends].filter(
-                            (v, i, self) => i === self.findIndex((x) => x.key === v.key)
-                          );
-                          setlegendStatus(merged);
-                        } else {
-                          const filtered = StatusLegends.filter((l) => !removedLegends.some((r) => r.key === l.key));
-                          setlegendStatus(filtered);
-                        }
-                      }}
-                      className='h-2.5 w-2.5'
-                    />
-                    <label className='text-[10px] font-bold uppercase dark-blue-text'>INCLUDE REMOVED</label>
-                  </div>
+              {/**Calender week navigations */}
+              <div className='flex flex-row items-center mt-2 gap-2 '>
+                <div
+                  className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                  onClick={() => {
+                    if (defaultSettings.enableWeekNav) {
+                      setWeekOffset((prev) => prev - 1);
+                    }
+                  }}>
+                  <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
                 </div>
-                <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-                  {StatusLegends.map((btn, index) => {
-                    const bg = colors?.[btn.key] || defaultColors[btn.key];
-                    return (
-                      <button
-                        key={index}
-                        onClick={() => setActiveBtn(btn.name)}
-                        style={{ backgroundColor: bg }}
-                        className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold text-white`}
-                      >
-                        <DoneIcon fontSize='small' className='p-[2px]' />
-                        {btn.name}
-                        <div
-                          onClick={() => handleHideOneLegend(btn.key)}
-                          className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'
-                        >
-                          <CloseOutlinedIcon className='text-red-500' style={{ fontSize: 10 }} />
-                        </div>
-                      </button>
-                    );
-                  })}
+                <span className='text-[12px] font-normal dark-blue-text'>
+                  {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
+                </span>
+                <div
+                  className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                  onClick={() => {
+                    if (defaultSettings.enableWeekNav) {
+                      setWeekOffset((prev) => prev + 1);
+                    }
+                  }}>
+                  <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
                 </div>
               </div>
-            )}
+            </div>
           </div>
 
           <div ref={tableWrapperRef} className={`relative overflow-auto ${type ? 'max-h-[45vh]' : 'max-h-[65vh]'}`}>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { NewAboutAssessment } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 const sampleAssessments = [
     {
@@ -20,10 +22,16 @@ const sampleAssessments = [
 
 const AbautAssessment = () => {
     const [showAssessmentForm, setShowAssessmentForm] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
 
+    const sortedItems = sortData(sampleAssessments, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
     return (
         <div className="px-2 w-full bg-gray-100">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Assessments</h2>
                 <button
                     className="retro-btn back-color text-white"
@@ -31,21 +39,46 @@ const AbautAssessment = () => {
                     New
                 </button>
             </div>
-            <div className="flex flex-row w-full gap-6">
-                <div className="w-full transition-all ease-linear duration-500 border overflow-auto">
-                    <div className="overflow-x-auto md:max-h-40">
+            <div className="flex flex-row w-full gap-6 ">
+                <div className="w-full transition-all ease-linear duration-500 border overflow-auto min-h-[62vh]">
+                    <div className="overflow-x-aut">
                         <table className="min-w-full text-sm text-gray-800">
                             <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                                 <tr>
-                                    <th className="px-4 py-2 text-left">Type</th>
-                                    <th className="px-4 py-2 text-left">Date</th>
-                                    <th className="px-4 py-2 text-left">Result</th>
-                                    <th className="px-4 py-2 text-left">Conducted By</th>
-                                    <th className="px-4 py-2 text-left">Status</th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Type
+                                            <ArrowDownUp size={12} onClick={() => requestSort('type')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('date')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Result
+                                            <ArrowDownUp size={12} onClick={() => requestSort('result')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Conducted By
+                                            <ArrowDownUp size={12} onClick={() => requestSort('conductedBy')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Status
+                                            <ArrowDownUp size={12} onClick={() => requestSort('status')} />
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className='background-color'>
-                                {sampleAssessments.map((entry, index) => (
+                                {sortedItems.map((entry, index) => (
                                     <tr
                                         key={index}
                                         className={`border-b last:border-none`}>

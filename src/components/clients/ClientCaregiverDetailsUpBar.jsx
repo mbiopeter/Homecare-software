@@ -143,7 +143,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                 </div>
                                 <div class="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •
-                                    <span >Fall Risk: High</span> •
+                                    <span >Fall Risk: <span className='text-red-600'>High</span></span> •
                                     <span >Code: Full</span> •
                                     <span >Dx: Dementia • HTN</span>
                                 </div>
@@ -164,7 +164,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                             BP: <span className="ml-2 font-bold dark-blue-text">{vitals.bloodPressure}</span>
                                         </td>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Temp: <span className="ml-2 font-bold dark-blue-text">{vitals.temperature}</span>
+                                            Temp: <span className="ml-2 font-bold dark-blue-text">{vitals.temperature} </span>
                                         </td>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
                                             Pulse: <span className="ml-2 font-bold dark-blue-text">{vitals.pulse}</span>
@@ -172,7 +172,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     </tr>
                                     <tr>
                                         <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Weight: <span className="ml-2 font-bold dark-blue-text">{vitals.weight}</span>
+                                            Weight: <span className="ml-2 font-bold dark-blue-text">{vitals.weight} BL</span>
                                         </td>
                                         <td colSpan={2} className='text-black font-normal back-border-no-shadow p-1'>
                                             Heart Rate: <span className="ml-2 font-bold dark-blue-text">{vitals.heartRate}</span>

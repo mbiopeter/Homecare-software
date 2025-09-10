@@ -43,6 +43,9 @@ import { RetroModal } from '../../../../components/RetroModal';
 
 import AddTaskIcon from '@mui/icons-material/AddTask';
 
+import { sortData, toggleSort } from "../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
+
 import {
     PencilIcon,
     ArrowPathIcon
@@ -592,7 +595,7 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
                             ))}
                         </div>
                     ) : (
-                        <p className="text-sm text-gray-500">No recent history available.</p>
+                        <p className="text-sm text-black">No recent history available.</p>
                     )}
                 </div>
             </div>
@@ -660,7 +663,7 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
                 </div>
 
                 {/* Local storage note */}
-                <div className="mt-6 text-xs text-gray-500 border-t pt-4">
+                <div className="mt-6 text-xs text-black border-t pt-4">
                     All data is stored locally in your browser (localStorage).
                 </div>
             </div>
@@ -1460,6 +1463,15 @@ export const Emar = ({ selectedDateStr }) => {
         );
     };
 
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(initialMedications, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
+
     return (
         <div className="p-2 font-normal text-sm">
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
@@ -1555,11 +1567,36 @@ export const Emar = ({ selectedDateStr }) => {
                                     checked={isAllSelected}
                                     ref={el => el && (el.indeterminate = isIndeterminate)}/>
                             </th>
-                            <th className="p-1 text-left w-[20%]">Medication</th>
-                            <th className="p-1 text-left w-[15%]">Dose / Route</th>
-                            <th className="p-1 text-left w-[10%]">Due</th>
-                            <th className="p-1 text-left w-[10%]">Status</th>
-                            <th className="p-1 text-left w-[20%]">Notes</th>
+                            <th className="p-1 text-left w-[20%]">
+                                <div className='flex gap-2 items-center'>
+                                    Medication
+                                    <ArrowDownUp size={12} onClick={() => requestSort('medication')} />
+                                </div>
+                            </th>
+                            <th className="p-1 text-left w-[15%]">
+                                <div className='flex gap-2 items-center'>
+                                    Dose / Route
+                                    <ArrowDownUp size={12} onClick={() => requestSort('dose')} />
+                                </div>
+                            </th>
+                            <th className="p-1 text-left w-[10%]">
+                                <div className='flex gap-2 items-center'>
+                                    Due
+                                    <ArrowDownUp size={12} onClick={() => requestSort('due')} />
+                                </div>
+                            </th>
+                            <th className="p-1 text-left w-[10%]">
+                                <div className='flex gap-2 items-center'>
+                                    Status
+                                    <ArrowDownUp size={12} onClick={() => requestSort('status')} />
+                                </div>
+                            </th>
+                            <th className="p-1 text-left w-[20%]">
+                                <div className='flex gap-2 items-center'>
+                                    Notes
+                                    <ArrowDownUp size={12} onClick={() => requestSort('notes')} />
+                                </div>
+                            </th>
                             <th className="p-1 text-left w-[22%]">Actions</th>
                         </tr>
                     </thead>
@@ -1569,7 +1606,7 @@ export const Emar = ({ selectedDateStr }) => {
                                 <td colSpan="8" className="text-center p-2">Loading medications...</td>
                             </tr>
                         ) : (
-                            filteredMedications.map((med) => (
+                            sortedItems.map((med) => (
                                 <>
                                     <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none':' border-b' }`}>
                                         <td className="p-1 text-left">
@@ -1673,6 +1710,14 @@ export const PocVitals = () => {
         { id: 6, time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10' },
     ];
 
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(vitalsEntries, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
     return (
         <div className="bg-gray-100 p-2 font-sans antialiased">
             <div className="mx-auto space-y-8">
@@ -1683,23 +1728,53 @@ export const PocVitals = () => {
                         <table className="min-w-full border border-black divide-y divide-black">
                             <thead className="table-background-color">
                                 <tr>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">BP</th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pulse</th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temp</th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">O₂</th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pain</th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            Time
+                                            <ArrowDownUp size={12} onClick={() => requestSort('time')} />
+                                        </div>
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            BP
+                                            <ArrowDownUp size={12} onClick={() => requestSort('bloodPressure')} />
+                                        </div>
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                    <div className='flex gap-2 items-center'>
+                                            Pulse
+                                            <ArrowDownUp size={12} onClick={() => requestSort('pulse')} />
+                                        </div>
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            Temp
+                                            <ArrowDownUp size={12} onClick={() => requestSort('temp')} />
+                                        </div>
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            O₂
+                                            <ArrowDownUp size={12} onClick={() => requestSort('o2')} />
+                                        </div>
+                                    </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            Pain
+                                            <ArrowDownUp size={12} onClick={() => requestSort('pain')} />
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="background-color divide-y divide-gray-400">
-                                {vitalsEntries.map(entry => (
+                                {sortedItems.map(entry => (
                                     <tr key={entry.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.time}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.bloodPressure}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pulse}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.temp}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.o2}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{entry.pain}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.time}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodPressure}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pulse}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.o2}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pain}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -1732,7 +1807,7 @@ export const PocADLs = ({ adls }) => {
                             <div className="flex items-center">
                                 <div className="mr-4 text-2xl">{item.icon}</div>
                                 <div>
-                                    <div className="text-sm text-gray-500">{item.label}</div>
+                                    <div className="text-sm text-black">{item.label}</div>
                                     <div className="text-lg font-semibold text-gray-800">
                                         {status ? 'Yes' : 'No'}
                                     </div>
@@ -1796,7 +1871,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
 
     if (isLoading) {
         return (
-            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-black">
                 Loading medications...
             </div>
         );
@@ -1804,7 +1879,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
 
     if (filteredMedications.length === 0) {
         return (
-            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-black">
                 No active medications with a prescription found for the selected date.
             </div>
         );
@@ -1836,7 +1911,7 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
                                 <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
                                 {med.medicationName}
                             </div>
-                            <div className="text-sm text-gray-500 flex items-center">
+                            <div className="text-sm text-black flex items-center">
                                 <InfoIcon className="mr-1" fontSize="small" />
                                 {med.genericName || 'N/A'} – {med.sideEffect || 'N/A'}
                             </div>
@@ -1933,7 +2008,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
                             ))}
                             </ul>
                         ) : (
-                            <div className="text-sm pl-8 text-gray-500 italic">No notes available.</div>
+                            <div className="text-sm pl-8 text-black italic">No notes available.</div>
                         )}
                     </div>
                 ))}
@@ -1945,7 +2020,7 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
 export const PocIncidents = ({ incidents = [] }) => {
     if (incidents === null) {
         return (
-            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-gray-500">
+            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-black">
                 No incidents reported.
             </div>
         );
@@ -2170,7 +2245,6 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
             )
         );
     };
-
     return (
         <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
             <div className="mx-auto space-y-8 ">
@@ -2180,26 +2254,26 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full md:w-auto">
                         <div className="bg-white p-2 rounded-none shadow border border-black text-center">
                             <div className="text-xl font-bold text-blue-600">{completionPercentage}%</div>
-                            <div className="text-xs text-gray-500">Completion</div>
+                            <div className="text-xs text-black">Completion</div>
                         </div>
                         <div className="bg-white p-2 rounded-none shadow border border-black text-center">
                             <div className="text-xl font-bold text-green-600">{completedTasks}</div>
-                            <div className="text-xs text-gray-500">Completed</div>
+                            <div className="text-xs text-black">Completed</div>
                         </div>
                         <div className="bg-white p-2 rounded-none shadow border border-black text-center">
                             <div className="text-xl font-bold text-yellow-600">{dueTasks}</div>
-                            <div className="text-xs text-gray-500">Due This Shift</div>
+                            <div className="text-xs text-black">Due This Shift</div>
                         </div>
                         <div className="bg-white p-2 rounded-none shadow border border-black text-center">
                             <div className="text-xl font-bold text-red-600">{refusedTasks}</div>
-                            <div className="text-xs text-gray-500">Refused</div>
+                            <div className="text-xs text-black">Refused</div>
                         </div>
                     </div>
                     <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
                         <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
                             <AddTaskIcon className="mr-2 text-white" /> Add Task
                         </button> 
-                        <button onClick={handleMarkAllAsDone} className="retro-btn border border-black">
+                        <button onClick={handleMarkAllAsDone} className="retro-btn text-white border border-black">
                             Mark All as Done
                         </button>
                         <div className="flex items-center w-full md:w-auto justify-center">
@@ -2216,12 +2290,12 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
 
                 {/* Conditional rendering for no incidents */}
                 {filteredTasks.length === 0 && selectedDateStr === todayStr && (
-                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-gray-500">
+                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-black">
                         No tasks due for this shift.
                     </div>
                 )}
                 {selectedDateStr !== todayStr && (
-                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-gray-500">
+                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-black">
                         No incidents reported.
                     </div>
                 )}
@@ -2237,9 +2311,9 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                     <thead className="border-t  table-background-color">
                                         <tr>
                                             
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Time</th>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Details</th>
+                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Status</th>
                                             <th scope="col" className="relative px-2 py-3">
                                                 <span className="sr-only">Actions</span>
                                             </th>
@@ -2248,17 +2322,17 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                     <tbody className=" divide-y divide-black">
                                         {groupedByType[type].map(task => (
                                             <tr key={task.id} className={task.status === 'completed' ? 'bg-inherit' : ''}>
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">{task.time}</td>
-                                                <td className="px-2 py-4 text-sm text-gray-500">
+                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-black">{task.time}</td>
+                                                <td className="px-2 py-4 text-sm text-black">
                                                     <div>{task.details}</div>
                                                     {task.status === 'completed' && task.completionTime && (
-                                                        <div className="text-xs text-gray-400 mt-1">Completed @ {task.completionTime}</div>
+                                                        <div className="text-xs text-gray-700 mt-1">Completed @ {task.completionTime}</div>
                                                     )}
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm">
                                                     <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${
-                                                        task.status === 'completed' ? 'bg-green-100 text-green-800' :
-                                                        task.status === 'due' ? 'bg-yellow-100 text-yellow-800' :
+                                                        task.status === 'completed' ? 'bg-green-600 text-green-100' :
+                                                        task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
                                                         'bg-red-100 text-red-800'
                                                     }`}>
                                                         {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
@@ -2266,7 +2340,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                                     <div className="flex flex-row items-center gap-2">
-                                                        <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn border border-black">
+                                                        <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn text-white border border-black">
                                                             <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
                                                             Edit
                                                         </button>
@@ -2319,7 +2393,7 @@ export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedicati
                             <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
                             {details.name}
                         </div>
-                        <div className="text-sm text-gray-500 flex items-center">
+                        <div className="text-sm text-black flex items-center">
                             <InfoIcon className="mr-1" fontSize="small" />
                             {details.type} – {details.reason}
                         </div>

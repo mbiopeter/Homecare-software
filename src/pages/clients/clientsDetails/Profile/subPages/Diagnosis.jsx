@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { NewDiagnosis } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 const diagnoses = [
     {
         code: 'F41.1',
@@ -60,10 +62,17 @@ const diagnoses = [
 
 const Diagnosis = () => {
     const [showDiagnosis, setShowDiagnosis] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(diagnoses, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
 
     return (
-        <div className="px-2 w-full bg-gray-100">
-            <div className="flex justify-between items-center mb-4">
+        <div className="px-2 w-full ">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Diagnosis</h2>
                 <button 
                     className='retro-btn back-color text-white' 
@@ -71,25 +80,70 @@ const Diagnosis = () => {
                     New
                 </button>
             </div>
-            <div className={`flex flex-row w-full gap-6`}>
-                <div className={`w-full bg-white transition-all ease-linear duration-500 border overflow-auto`}>
-                    <div className="overflow-x-auto md:max-h-60">
+            <div className={`flex flex-row w-full gap-6 min-h-[62vh]`}>
+                <div className={`w-full transition-all ease-linear duration-500 border overflow-auto`}>
+                    <div className="overflow-x-auto ">
                         <table className="min-w-full text-sm text-gray-800">
                             <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                                 <tr>
-                                    <th className="px-4 py-2 text-left text-nowrap">Code</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Description</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Date</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Resolved Date</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Rank</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Classification</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Comments</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Confidential</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Therapy</th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Code
+                                            <ArrowDownUp size={12} onClick={() => requestSort('code')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Description
+                                            <ArrowDownUp size={12} onClick={() => requestSort('description')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('date')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Resolved Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('resolvedDate')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Rank
+                                            <ArrowDownUp size={12} onClick={() => requestSort('rank')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Classification
+                                            <ArrowDownUp size={12} onClick={() => requestSort('classification')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Comments
+                                            <ArrowDownUp size={12} onClick={() => requestSort('comments')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Confidential
+                                            <ArrowDownUp size={12} onClick={() => requestSort('confidential')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Therapy
+                                            <ArrowDownUp size={12} onClick={() => requestSort('therapy')} />
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className='background-color'>
-                                {diagnoses.map((entry, index) => (
+                                {sortedItems.map((entry, index) => (
                                     <tr key={index} className={` border-b last:border-none`}>
                                         <td className="px-4 py-2">{entry.code}</td>
                                         <td className="px-4 py-2">{entry.description}</td>

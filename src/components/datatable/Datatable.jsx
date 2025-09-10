@@ -1,9 +1,12 @@
+import {useState} from 'react';
 import { Link } from "react-router-dom";
 import PersonIcon from '@mui/icons-material/Person';
 import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import { sortData, toggleSort } from "../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 
 const ActionLayout = ({row, datatype}) => (
@@ -18,6 +21,15 @@ const ActionLayout = ({row, datatype}) => (
 
 
 export const ReusableDataTable = ({ columns, rows, enableSelection = false, selected, setSelected , route, routeColumn, datatype}) => {
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(rows, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
+
     const idKey = datatype === 'Client' ? 'clientId' : 'caregiverId';
 
     const isRowSelected = (row) => selected.some(sel => sel[idKey] === row[idKey]);
@@ -35,6 +47,8 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
         });
     };
 
+    
+
     return (
         <div className="w-full">
             <div className="overflow-auto h-[82vh] border">
@@ -51,8 +65,11 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                 </th>
                             )}
                             {columns.map((col) => (
-                                <th key={col.key} className="p-2 text-[13px] whitespace-nowrap border-r border">
-                                    {col.label}
+                                <th key={col.key} className="p-2 flexitems-cent er gap-2 text-[13px] whitespace-nowrap border-r border">
+                                    <div className='flex gap-2 items-center'>
+                                        {col.label}
+                                        <ArrowDownUp size={12} onClick={() => requestSort(col.key)} />
+                                    </div>
                                 </th>
                             ))}
                             <th className="border-r border-t">
@@ -61,9 +78,9 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                         </tr>
                     </thead>
                     <tbody className="background-color">
-                        {rows?.length > 0 ? rows.map((row, index) => {
+                        {sortedItems?.length > 0 ? sortedItems.map((row, index) => {
                             const selectedRow = isRowSelected(row);
-                            const isLastRow = index === rows.length - 1;
+                            const isLastRow = index === sortedItems.length - 1;
                             return (
                                 <tr
                                     key={index}

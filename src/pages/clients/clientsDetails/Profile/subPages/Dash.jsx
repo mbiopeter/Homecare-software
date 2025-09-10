@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 const caaList = [
     'Cognitive Loss / Dementia',
@@ -58,6 +60,19 @@ const Dash = ({CurrentVitals, selectedClient}) => {
         { vital: 'Height', value: '139.0', date: date, time: time },
     ];
 
+    const [sortConfigVitals, setSortConfigVitals] = useState({ key: null, direction: null });
+    const [sortConfigDiet, setSortConfigDiet] = useState({ key: null, direction: null });
+
+    const sortedVitals = sortData(vitals, sortConfigVitals);
+    const sortedDiet = sortData(dietOrders, sortConfigDiet);
+
+    const requestSortVitals = (key) => {
+        setSortConfigVitals(toggleSort(sortConfigVitals, key));
+    };
+    const requestSortDiets = (key) => {
+        setSortConfigDiet(toggleSort(sortConfigDiet, key));
+    };
+
     return (
         <div className="flex flex-col gap-6 px-2 py-1">
             <div className="grid grid-cols-1 md:grid-cols-[3fr_1fr] gap-6">
@@ -67,14 +82,40 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                     <table className="min-w-full text-[14px] text-gray-700">
                         <thead className="table-background-color sticky top-[36px] z-20 border-b  text-left text-xs uppercase">
                             <tr>
-                                <th className="px-4 py-2">Vital Sign</th>
-                                <th className="px-4 py-2">Recent Value</th>
-                                <th className="px-4 py-2">Date</th>
-                                <th className="px-4 py-2">Time</th>
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Vital sign</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortVitals('vital')} />
+                                    </div>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Value</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortVitals('value')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Date</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortVitals('date')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Time</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortVitals('time')} />
+                                    </div>
+                                </th>
+                                </th>
                             </tr>
                         </thead>
                         <tbody className='background-color'>
-                        {vitals.map((item, index) => (
+                        {sortedVitals.map((item, index) => (
                             <tr key={index} className={` border-b last:border-0`}>
                                 <td className="px-4 py-2">{item.vital}</td>
                                 <td className="px-4 py-2 font-bold">{item.value}</td>
@@ -99,6 +140,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                         ))}
                     </ul>
                 </div>
+
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-[3fr_1fr] gap-6">
@@ -108,15 +150,50 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                     <table className="min-w-full table-background-color text-sm text-gray-700">
                         <thead className=" sticky top-[36px] z-20 border-b border-b-gray-300 text-left text-xs uppercase">
                             <tr>
-                                <th className="px-4 py-2">Start Date</th>
-                                <th className="px-4 py-2">Order Category</th>
-                                <th className="px-4 py-2">Order</th>
-                                <th className="px-4 py-2">Order Status</th>
-                                <th className="px-4 py-2">Revision Date</th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Start Date</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortDiets('startDate')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Order Category</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortDiets('category')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Orders</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortDiets('order')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Order status</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortDiets('status')} />
+                                    </div>
+                                </th>
+                                </th>
+                                <th className="px-4 py-2">
+                                <th className="px-4 py-2">                                 
+                                    <div className='flex gap-2 items-center'>
+                                        <span>Revision Date</span>
+                                        <ArrowDownUp size={12} onClick={() => requestSortDiets('revisionDate')} />
+                                    </div>
+                                </th>
+                                </th>
                             </tr>
                         </thead>
                         <tbody className='background-color'>
-                            {dietOrders.map((item, index) => (
+                            {sortedDiet.map((item, index) => (
                                 <tr key={index} className={` border-b  last:border-0`}>
                                     <td className="px-4 py-2">{item.startDate}</td>
                                     <td className="px-4 py-2">{item.category}</td>

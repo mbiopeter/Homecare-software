@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { NewMDS } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
+
 
 const assessments = [
     {
@@ -17,31 +20,76 @@ const assessments = [
     },
 ];
 
+
+
 const MDS = () => {
     const [showMDS, setShowMDS] = useState(false);
 
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(assessments, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
     return (
         <div className="px-2 w-full bg-gray-100">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">MDS Assessments</h2>
                 <button className='retro-btn back-color text-white' onClick={() => setShowMDS(true)}>New</button>
             </div>
-            <div className="w-full border overflow-auto">
-                <div className="overflow-x-auto md:max-h-40">
+            <div className="w-full border overflow-auto min-h-[62vh]">
+                <div className="overflow-x-auto ">
                     <table className="min-w-full text-sm text-gray-800">
                         <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
-                                <th className="px-4 py-2 text-left">Resident</th>
-                                <th className="px-4 py-2 text-left">Cognitive</th>
-                                <th className="px-4 py-2 text-left">ADL</th>
-                                <th className="px-4 py-2 text-left">Mood</th>
-                                <th className="px-4 py-2 text-left">Treatments</th>
-                                <th className="px-4 py-2 text-left">Assessment Date</th>
-                                <th className="px-4 py-2 text-left">Completed By</th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Resident
+                                            <ArrowDownUp size={12} onClick={() => requestSort('residentName')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Cognitive
+                                            <ArrowDownUp size={12} onClick={() => requestSort('cognitiveStatus')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            ADL
+                                            <ArrowDownUp size={12} onClick={() => requestSort('adlFunction')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Mood
+                                            <ArrowDownUp size={12} onClick={() => requestSort('mood')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Treatment
+                                            <ArrowDownUp size={12} onClick={() => requestSort('traetments')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Assesment Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('assessmentDate')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Completed By
+                                            <ArrowDownUp size={12} onClick={() => requestSort('immunization')} />
+                                        </div>
+                                </th>
                             </tr>
                         </thead>
                         <tbody className='background-color'>
-                            {assessments.map((entry, index) => (
+                            {sortedItems.map((entry, index) => (
                                 <tr key={index} className={`border-b `}>
                                     <td className="px-4 py-2">{entry.residentName}</td>
                                     <td className="px-4 py-2">{entry.cognitiveStatus}</td>

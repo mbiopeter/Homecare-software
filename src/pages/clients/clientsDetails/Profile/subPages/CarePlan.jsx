@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { NewCarePlan } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 const carePlans = [
     {
@@ -27,9 +29,17 @@ const carePlans = [
 const CarePlan = () => {
     const [showCarePlan, setShowCarePlan] = useState(false);
 
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(carePlans, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
+
     return (
         <div className="px-2 w-full">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Care Plan</h2>
                 <button
                     className=' text-white back-color retro-btn'
@@ -37,25 +47,60 @@ const CarePlan = () => {
                     New
                 </button>
             </div>
-            <div className="flex flex-row w-full gap-6">
-                <div className="w-full transition-all ease-linear duration-500 border overflow-auto">
-                    <div className="overflow-x-auto md:max-h-40">
+            <div className="flex flex-row w-full gap-6 ">
+                <div className="w-full transition-all ease-linear duration-500 border overflow-auto min-h-[62vh]">
+                    <div className="overflow-x-auto ">
                         <table className="min-w-full text-sm text-gray-800">
                             <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                                 <tr>
-                                    <th className="px-4 py-2 text-left">Goal</th>
-                                    <th className="px-4 py-2 text-left">Problem</th>
-                                    <th className="px-4 py-2 text-left">Intervention</th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Goal
+                                            <ArrowDownUp size={12} onClick={() => requestSort('goal')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Problem
+                                            <ArrowDownUp size={12} onClick={() => requestSort('problem')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Intervention
+                                            <ArrowDownUp size={12} onClick={() => requestSort('intervention')} />
+                                        </div>
+                                    </th>
                                     <th className="px-4 py-2 text-left">Outcome</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Responsible Party</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Start Date</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Review Date</th>
-                                    <th className="px-4 py-2 text-left text-nowrap">Status</th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Responsible Party
+                                            <ArrowDownUp size={12} onClick={() => requestSort('responsibleParty')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Start Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('startDate')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Reviw Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('reviewDate')} />
+                                        </div>
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-nowrap">
+                                        <div className='flex gap-2 items-center'>
+                                            Status
+                                            <ArrowDownUp size={12} onClick={() => requestSort('status')} />
+                                        </div>
+                                    </th>
                                     <th className="px-4 py-2 text-left text-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className='background-color'>
-                                {carePlans.map((entry, index) => (
+                                {sortedItems.map((entry, index) => (
                                     <tr key={index} className={` border-b  last:border-none`}>
                                         <td className="px-4 py-2">{entry.goal}</td>
                                         <td className="px-4 py-2">{entry.problem}</td>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { NewImmunization } from './subPagesComponents/Popups';
+import { sortData, toggleSort } from "../../../../../utils/sorting";
+import { ArrowDownUp } from 'lucide-react';
 
 /* const sampleImmunizations = [
     {
@@ -34,10 +36,17 @@ const Immune = ({selectedClient}) => {
     })) || [];
 
     const [immunizations, setImmunizations] = useState(sampleImmunizations);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+
+    const sortedItems = sortData(immunizations, sortConfig);
+
+    const requestSort = (key) => {
+        setSortConfig(toggleSort(sortConfig, key));
+    };
 
     return (
         <div className="px-2 w-full">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 pt-4">
                 <h2 className="text-[14px] font-semibold text-gray-700">Immunizations</h2>
                 <button
                     className="retro-btn back-color text-white"
@@ -45,19 +54,39 @@ const Immune = ({selectedClient}) => {
                     New
                 </button>
             </div>
-            <div className="w-full border overflow-auto">
-                <div className="overflow-x-auto md:max-h-40">
+            <div className="w-full border overflow-auto min-h-[62vh]">
+                <div className="overflow-x-auto ">
                     <table className="min-w-full text-sm text-gray-800">
                         <thead className="back-color text-white text-[14px] capitalize sticky top-0 z-20">
                             <tr>
-                                <th className="px-4 py-2 text-left">Immunization</th>
-                                <th className="px-4 py-2 text-left">Date</th>
-                                <th className="px-4 py-2 text-left">Outcome</th>
-                                <th className="px-4 py-2 text-left">Notes</th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Immunization
+                                            <ArrowDownUp size={12} onClick={() => requestSort('immunization')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Date
+                                            <ArrowDownUp size={12} onClick={() => requestSort('date')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                        <div className='flex gap-2 items-center'>
+                                            Outcome
+                                            <ArrowDownUp size={12} onClick={() => requestSort('outcome')} />
+                                        </div>
+                                </th>
+                                <th className="px-4 py-2 text-left">
+                                    <div className='flex gap-2 items-center'>
+                                        Notes
+                                        <ArrowDownUp size={12} onClick={() => requestSort('notes')} />
+                                    </div>
+                                </th>
                             </tr>
                         </thead>
                         <tbody className='background-color'>
-                            {immunizations.map((entry, index) => (
+                            {sortedItems.map((entry, index) => (
                                 <tr key={index} className={` border-b`}>
                                     <td className="px-4 py-2">{entry.immunization}</td>
                                     <td className="px-4 py-2">{entry.date}</td>
