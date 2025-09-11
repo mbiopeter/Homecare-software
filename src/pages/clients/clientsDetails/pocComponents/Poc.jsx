@@ -2954,63 +2954,205 @@ export const PocObservations = () => {
     );
 };
 
-export const PocHandOff = ({ handoffNotes = [], generalNotes = [], patientRequestNotes = [], familyInputNotes = [], callLogNotes = [], healthConcernNotes = [], }) => {
-    const noteSections = [
+export const PocHandOff = () => {
+    // Mock data to replicate the table rows and content.
+    const mockNotes = [
         {
-            label: 'Handoff Notes',
-            content: handoffNotes,
-            icon: <SwapHorizIcon style={{ color: '#f59e0b' }} className="mr-2" />,
+            time: '9/9/2025, 10:02:00 PM',
+            type: 'EMAR',
+            title: 'Insulin admin',
+            summary: 'Insulin lispro 6u prior to meal. BG 146 mg/dL.',
+            author: 'RN Drew',
+            status: 'Draft',
         },
         {
-            label: 'General Notes from Staff',
-            content: generalNotes,
-            icon: <NotesIcon style={{ color: '#3b82f6' }} className="mr-2" />,
+            time: '9/9/2025, 7:20:00 PM',
+            type: 'ADL',
+            title: 'Grooming assistance',
+            summary: 'Assisted with bathing and hair care. Skin intact. Lotion applied to elbows.',
+            author: 'CNA Kyle',
+            status: 'Signed',
         },
         {
-            label: 'Patient Request Notes',
-            content: patientRequestNotes,
-            icon: <RecordVoiceOverIcon style={{ color: '#10b981' }} className="mr-2" />,
+            time: '9/9/2025, 6:05:00 PM',
+            type: 'EMAR',
+            title: 'Morning meds',
+            summary: 'Administered Metformin 500mg with water. Patient tolerated well.',
+            author: 'Nurse Joy',
+            status: 'Draft',
         },
         {
-            label: 'Family Member Input Notes',
-            content: familyInputNotes,
-            icon: <PeopleIcon style={{ color: '#6366f1' }} className="mr-2" />,
-        },
-        {
-            label: 'Call Log Documentation Notes',
-            content: callLogNotes,
-            icon: <CallIcon style={{ color: '#ec4899' }} className="mr-2" />,
-        },
-        {
-            label: 'Health Concern Notes',
-            content: healthConcernNotes,
-            icon: <LocalHospitalIcon style={{ color: '#ef4444' }} className="mr-2" />,
+            time: '9/9/2025, 12:10:00 AM',
+            type: 'Progress',
+            title: 'PT session',
+            summary: 'Gait training with cane for 15 minutes. No dizziness reported.',
+            author: 'PT Alex',
+            status: 'Signed',
         },
     ];
 
-    return (
-        <div className="w-full mx-auto">
-            <div className="p-2 rounded-xl shadow-md border border-gray-200 bg-white space-y-4">
-                {noteSections.map(({ label, content, icon }) => (
-                    <div key={label} className="p-3 rounded-lg border border-gray-100 bg-gray-50 shadow-sm hover:shadow-md transition">
-                        <div className="flex items-center mb-2">
-                            {icon}
-                            <span className="text-sm font-semibold text-gray-800">{label}</span>
-                        </div>
+    const [filteredNotes, setFilteredNotes] = useState(mockNotes);
+    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedStatus, setSelectedStatus] = useState('All');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
-                        {Array.isArray(content) && content.length > 0 ? (
-                            <ul className="list-disc list-inside space-y-1 pl-4 text-sm text-black">
-                                {content.map((note, idx) => (
-                                    <li key={idx} className="whitespace-pre-line leading-relaxed">
-                                        {note}
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <div className="text-sm pl-8 text-black italic">No notes available.</div>
-                        )}
+    // Dynamically get unique categories and statuses from mock data for filters
+    const categories = ['All', ...new Set(mockNotes.map(note => note.type))];
+    const statuses = ['All', ...new Set(mockNotes.map(note => note.status))];
+    
+    // The modal state and functions have been removed as per your request.
+    // The button handlers below will need to be re-connected to your global
+    // modal logic if you want them to trigger a modal.
+
+    const resetFilters = () => {
+        setSelectedCategory('All');
+        setSelectedStatus('All');
+        setStartDate('');
+        setEndDate('');
+    };
+
+    const exportToCsv = (data) => {
+        const header = ["time", "type", "title", "summary", "author", "status"];
+        const rows = data.map(note => header.map(fieldName => JSON.stringify(note[fieldName])).join(',')).join('\n');
+        const csvContent = "data:text/csv;charset=utf-8," + header.join(',') + '\n' + rows;
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "notes_export.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    useEffect(() => {
+        let tempNotes = [...mockNotes];
+
+        if (selectedStatus !== 'All') {
+            tempNotes = tempNotes.filter(note => note.status === selectedStatus);
+        }
+
+        if (startDate) {
+            tempNotes = tempNotes.filter(note => new Date(note.time) >= new Date(startDate));
+        }
+
+        if (endDate) {
+            tempNotes = tempNotes.filter(note => {
+                const noteDate = new Date(note.time);
+                const endDateTime = new Date(endDate);
+                endDateTime.setHours(23, 59, 59, 999); 
+                return noteDate <= endDateTime;
+            });
+        }
+
+        setFilteredNotes(tempNotes);
+    }, [selectedCategory, selectedStatus, startDate, endDate, mockNotes]);
+
+    return (
+        <div className="flex flex-col items-center p-2 ">
+            <div className="w-full">
+                {/* Header and Filters Section */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
+                    <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                        <div>
+                            <label className="text-sm font-medium text-black block">Status</label>
+                            <select
+                                className="retro-input w-40"
+                                value={selectedStatus}
+                                onChange={(e) => setSelectedStatus(e.target.value)}>
+                                {statuses.map((item) => (<option value={item} key={item}>{item}</option>))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium text-black block">From</label>
+                            <input
+                                type="date"
+                                placeholder="dd/mm/yyyy"
+                                className="retro-input w-40"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}/>
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium text-black block">To</label>
+                            <input
+                                type="date"
+                                placeholder="dd/mm/yyyy"
+                                className="retro-input w-40"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}/>
+                        </div>
                     </div>
-                ))}
+                    <div className="flex flex-row gap-4 items-center mt-4 md:mt-0">
+                        <button className="flex items-center retro-btn" onClick={() => exportToCsv(filteredNotes)}>
+                            <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
+                            Export CSV
+                        </button>
+                        <button className="flex items-center retro-btn" onClick={resetFilters}>
+                            <ArrowPathIcon className="h-4 w-4 mr-1" />
+                            Reset
+                        </button>
+                        <button className="flex items-center retro-btn back-color text-white">
+                            <PlusIcon className="h-4 w-4 mr-1" />
+                            New Note
+                        </button>
+                    </div>
+                </div>
+
+                {/* Main Table Section */}
+                <div className="overflow-hidden">
+                    <table className="min-w-full border divide-y divide-black">
+                        <thead className="table-background-color ">
+                            <tr>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Time</th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Type</th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Title / Summary</th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Author</th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Status</th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-black">
+                            {filteredNotes.length > 0 ? (
+                                filteredNotes.map((note, index) => (
+                                    <tr key={index} className=" transition-colors">
+                                        <td className="px-2 whitespace-nowrap text-sm text-black">
+                                            {note.time}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold">
+                                            <span className="bg-white text-black rounded-full px-2 py-1">{note.type}</span>
+                                        </td>
+                                        <td className="px-6 py-4 max-w-sm">
+                                            <p className="font-semibold text-black">{note.title}</p>
+                                            <p className="mt-1 text-sm text-black">{note.summary}</p>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">
+                                            {note.author}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold">
+                                            <span className={`px-2 py-1 rounded-[2px] ${note.status === 'Signed' ? 'bg-lime-400 text-green-700' : 'bg-yellow-400 text-yellow-700'}`}>
+                                                {note.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-y-2">
+                                            <div className="flex space-x-2">
+                                                <button className="retro-btn">View</button>
+                                                <button className="retro-btn">Addendum</button>
+                                                <button className="retro-btn">Sign</button>
+                                                <button className="retro-btn">Audit</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
+                                        No notes found matching the selected filters.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );
