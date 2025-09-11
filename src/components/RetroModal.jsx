@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 
-export const RetroModal = ({ open, onClose, title = "Window",onSave, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large,onSave, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -73,7 +73,11 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                 aria-modal="true"
                 aria-labelledby="retroTitle"
                 style={{ left: position.x, top: position.y }}
-                className="z-50 fixed min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]">
+                className={`z-50 fixed ${
+                large 
+                    ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)] h-[90vh]' 
+                    : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
+                }`}>
                 <div className="background-color border border-black">
                     <div className="m-1 border border-black">
                         {/* Title bar */}
@@ -102,7 +106,7 @@ export const RetroModal = ({ open, onClose, title = "Window",onSave, children })
                             <div className="my-3 border-t  border-b border-[#808080]" />
 
                             {/* Actions */}
-                            <div className="flex items-center justify-end gap-3">
+                            <div className="flex items-center justify-end gap-3 cursor-move" onMouseDown={startDrag}>
                                 <button
                                     type="button"
                                     onClick={onClose}

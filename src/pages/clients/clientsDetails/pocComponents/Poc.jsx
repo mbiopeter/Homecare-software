@@ -1,20 +1,11 @@
-import ClearIcon from '@mui/icons-material/Clear';
 import DeleteIcon from '@mui/icons-material/Delete';
-import CircularProgress from '@mui/material/CircularProgress';
 import { FaChevronRight, FaChevronDown } from 'react-icons/fa';
-
-import ThermostatIcon from '@mui/icons-material/Thermostat';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import AirIcon from '@mui/icons-material/Air';
-import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
-import OpacityIcon from '@mui/icons-material/Opacity';
-import SentimentSatisfiedAltIcon from '@mui/icons-material/SentimentSatisfiedAlt';
+import * as XLSX from "xlsx";
 
 import ElderlyIcon from '@mui/icons-material/Elderly';
 import ShowerIcon from '@mui/icons-material/Shower';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import HotelIcon from '@mui/icons-material/Hotel';
-import PsychologyIcon from '@mui/icons-material/Psychology';
 import WcIcon from '@mui/icons-material/Wc';
 import TransferWithinAStationIcon from '@mui/icons-material/TransferWithinAStation';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -35,7 +26,7 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef  } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
@@ -50,6 +41,15 @@ import {
     PencilIcon,
     ArrowPathIcon
 } from '@heroicons/react/20/solid';
+
+import {
+    ChevronDownIcon,
+    ArrowDownTrayIcon,
+    MagnifyingGlassIcon,
+    PlusIcon,
+    LockClosedIcon
+} from '@heroicons/react/24/outline';
+
 
 //EMAR MODALS
 export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }) => {
@@ -118,7 +118,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
         console.log("Follow-up data to save:", dataToSave);
         // Add your logic to save the follow-up data to your backend here
-        
+
         setShowModal(false);
     };
 
@@ -126,7 +126,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Follow Up">
             <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
-                <div className="mb-4 text-sm text-gray-700">
+                <div className="mb-4 text-sm text-black">
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication && (
                         <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
@@ -137,7 +137,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="time">Time</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
                         <input
                             type="datetime-local"
                             id="time"
@@ -150,7 +150,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
                     {/* Pain Score */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="painScore">Pain Score (0-10)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="painScore">Pain Score (0-10)</label>
                         <input
                             type="number"
                             id="painScore"
@@ -166,7 +166,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
                     {/* Effectiveness */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="effectiveness">Effectiveness</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="effectiveness">Effectiveness</label>
                         <select
                             id="effectiveness"
                             value={followUpData.effectiveness}
@@ -182,7 +182,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
                     {/* Adverse Reactions */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="adverse">Adverse Reactions</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="adverse">Adverse Reactions</label>
                         <select
                             id="adverse"
                             value={followUpData.adverse}
@@ -199,7 +199,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
 
                 {/* Notes */}
                 <div className="mt-4">
-                    <label className="block text-sm font-medium text-gray-700" htmlFor="note">Notes</label>
+                    <label className="block text-sm font-medium text-black" htmlFor="note">Notes</label>
                     <textarea
                         id="note"
                         rows="3"
@@ -249,7 +249,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
             setErrors(validationErrors);
             return;
         }
-        
+
         console.log({ adminTime, dose, site, vitals, pain, reason, notes });
         setShowModal(false);
         // Add logic here to submit the data to your backend or state management
@@ -295,7 +295,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Give Medication">
             <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
-                <div className="mb-4 text-sm text-gray-700">
+                <div className="mb-4 text-sm text-black">
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication.type === 'bulk' ? (
                         <div className="flex flex-row items-center gap-2">
@@ -315,7 +315,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Admin Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="adminTime">Admin Time *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="adminTime">Admin Time *</label>
                         <input
                             type="datetime-local"
                             id="adminTime"
@@ -328,7 +328,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
 
                     {/* Dose */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="dose">Dose (optional, %)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="dose">Dose (optional, %)</label>
                         <input
                             type="number"
                             id="dose"
@@ -341,7 +341,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
 
                     {/* Site */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="site">Site (if applicable)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="site">Site (if applicable)</label>
                         <select
                             id="site"
                             value={site}
@@ -355,7 +355,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
 
                     {/* Vitals */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="vitals">Vitals (if required)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="vitals">Vitals (if required)</label>
                         <input
                             type="text"
                             id="vitals"
@@ -369,7 +369,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
                     {/* Pain score for PRN */}
                     {currentMedication.isPrn && (
                         <div>
-                            <label className="block text-sm font-medium text-gray-700" htmlFor="pain">Pain score</label>
+                            <label className="block text-sm font-medium text-black" htmlFor="pain">Pain score</label>
                             <input
                                 type="text"
                                 id="pain"
@@ -385,7 +385,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
                 {/* Reason for PRN (Mandatory if isPrn is true) */}
                 {currentMedication.isPrn && (
                     <div className="mt-4">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="reason">Reason for PRN *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="reason">Reason for PRN *</label>
                         <textarea
                             id="reason"
                             rows="3"
@@ -396,10 +396,10 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
                         {errors.reason && <p className="mt-1 text-xs text-red-500">{errors.reason}</p>}
                     </div>
                 )}
-                
+
                 {/* Notes */}
                 <div className="mt-4">
-                    <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
+                    <label className="block text-sm font-medium text-black" htmlFor="notes">Notes</label>
                     <textarea
                         id="notes"
                         rows="3"
@@ -477,22 +477,22 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Not Administered">
             <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
-                <div className="mb-4 text-sm text-gray-700">
+                <div className="mb-4 text-sm text-black">
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
                         {currentMedication.items.map((med, index) => (
-                            <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
+                            <span>{med.medication} {index === med.length - 1 ? '' : '·'}</span>
                         ))}
-                    </div>:
-                    <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
+                    </div> :
+                        <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
                     <p>Due: {date}, {currentMedication.due}</p>
                 </div>
-                
+
                 {/* Main Form Fields */}
                 <div className="grid grid-cols-1 gap-2">
                     {/* Reason for non-administration */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="reason">Reason</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="reason">Reason</label>
                         <select
                             id="reason"
                             value={reason}
@@ -511,7 +511,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
                     {/* Follow-up Reminder Section */}
                     <div className="flex items-end gap-2 mt-2">
                         <div className="flex-1">
-                            <label className="block text-sm font-medium text-gray-700" htmlFor="reminderValue">Follow-up Reminder in</label>
+                            <label className="block text-sm font-medium text-black" htmlFor="reminderValue">Follow-up Reminder in</label>
                             <input
                                 type="number"
                                 id="reminderValue"
@@ -523,7 +523,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
                             {errors.reminderValue && <p className="mt-1 text-xs text-red-500">{errors.reminderValue}</p>}
                         </div>
                         <div className="w-1/3">
-                            <label className="block text-sm font-medium text-gray-700 invisible" htmlFor="reminderUnit">Unit</label>
+                            <label className="block text-sm font-medium text-black invisible" htmlFor="reminderUnit">Unit</label>
                             <select
                                 id="reminderUnit"
                                 value={reminderUnit}
@@ -538,7 +538,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
 
                     {/* Notes */}
                     <div className="mt-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="notes">Notes</label>
                         <textarea
                             id="notes"
                             rows="3"
@@ -565,16 +565,16 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
         <RetroModal open={showModal} onClose={handleClose} title="Medication Details">
             <div className="p-2 rounded-lg">
                 {/* Patient and Medication Info */}
-                <div className="mb-4 text-sm text-gray-700">
+                <div className="mb-4 text-sm text-black">
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication && (
                         <>
                             {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
                                 {currentMedication.items.map((med, index) => (
-                                    <span>{med.medication} {index === med.length - 1 ? '':'·'}</span>
+                                    <span>{med.medication} {index === med.length - 1 ? '' : '·'}</span>
                                 ))}
-                            </div>:
-                            <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
+                            </div> :
+                                <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
                             <p>Due: {date}, {currentMedication.due} · Status: {currentMedication.status}</p>
                         </>
                     )}
@@ -590,7 +590,7 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
                                     <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
                                         {entry.type}
                                     </span>
-                                    <span className="text-gray-700">{entry.timestamp}</span>
+                                    <span className="text-black">{entry.timestamp}</span>
                                 </div>
                             ))}
                         </div>
@@ -628,7 +628,7 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
             <div className="p-2 rounded-lg">
                 {/* Nurse Name */}
                 <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700" htmlFor="nurseName">Nurse Name</label>
+                    <label className="block text-sm font-medium text-black" htmlFor="nurseName">Nurse Name</label>
                     <input
                         type="text"
                         id="nurseName"
@@ -640,7 +640,7 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 
                 {/* Overdue Window */}
                 <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
+                    <label className="block text-sm font-medium text-black" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
                     <input
                         type="number"
                         id="overdueWindow"
@@ -711,12 +711,12 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                 taskName: activity.label,
                 category: activity.category,
                 assistanceLevel: activity.details,
-                frequency: 'Daily', 
+                frequency: 'Daily',
                 timesOfDay: times,
                 customTime: activity.time,
-                startDate: '2025-09-08', 
-                endDate: '', 
-                instructions: 'Collect supplies; observe skin; ensure privacy.' 
+                startDate: '2025-09-08',
+                endDate: '',
+                instructions: 'Collect supplies; observe skin; ensure privacy.'
             });
         }
     }, [showModal, activity]);
@@ -747,7 +747,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Task Name */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="taskName">Task Name *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
                         <input
                             type="text"
                             id="taskName"
@@ -759,7 +759,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                     </div>
                     {/* Category */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="category">Category *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="category">Category *</label>
                         <select
                             id="category"
                             name="category"
@@ -786,7 +786,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                     </div>
                     {/* Assistance Level */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="assistanceLevel">Assistance Level</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
                         <select
                             id="assistanceLevel"
                             name="assistanceLevel"
@@ -806,7 +806,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                     </div>
                     {/* Frequency */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="frequency">Frequency *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
                         <select
                             id="frequency"
                             name="frequency"
@@ -821,82 +821,82 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                     </div>
                     {/* Times of Day */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Times of Day</label>
+                        <label className="block text-sm font-medium text-black">Times of Day</label>
                         <div className="flex flex-wrap gap-2 mt-2">
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="morning"
                                     checked={formData.timesOfDay.morning}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                    className="h-4 w-4 text-indigo-600 rounded" />
                                 <span className="ml-2">Morning</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="noon"
                                     checked={formData.timesOfDay.noon}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                    className="h-4 w-4 text-indigo-600 rounded" />
                                 <span className="ml-2">Noon</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="evening"
                                     checked={formData.timesOfDay.evening}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                    className="h-4 w-4 text-indigo-600 rounded" />
                                 <span className="ml-2">Evening</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="night"
                                     checked={formData.timesOfDay.night}
                                     onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded"/>
+                                    className="h-4 w-4 text-indigo-600 rounded" />
                                 <span className="ml-2">Night</span>
                             </label>
                         </div>
                     </div>
                     {/* Custom Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="customTime">Custom Time (HH:MM)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
                         <input
                             type="time"
                             id="customTime"
                             name="customTime"
                             value={formData.customTime}
                             onChange={handleInputChange}
-                            className="retro-input w-full"/>
+                            className="retro-input w-full" />
                     </div>
                     {/* Start Date */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="startDate">Start Date</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date</label>
                         <input
                             type="date"
                             id="startDate"
                             name="startDate"
                             value={formData.startDate}
                             onChange={handleInputChange}
-                            className="retro-input w-full"/>
+                            className="retro-input w-full" />
                     </div>
                     {/* End Date */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="endDate">End Date</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
                         <input
                             type="date"
                             id="endDate"
                             name="endDate"
                             value={formData.endDate}
                             onChange={handleInputChange}
-                            className="retro-input w-full"/>
+                            className="retro-input w-full" />
                     </div>
                     {/* Instructions */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="instructions">Instructions</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
                         <textarea
                             id="instructions"
                             name="instructions"
@@ -925,7 +925,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
             night: false
         },
         customTime: '',
-        startDate: new Date().toISOString().slice(0, 10), 
+        startDate: new Date().toISOString().slice(0, 10),
         endDate: '',
         instructions: ''
     });
@@ -984,7 +984,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
             completionTime: '',
             instructions: formData.instructions
         };
-        
+
 
         if (onAddTask) {
             onAddTask(newTask);
@@ -999,7 +999,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Task Name */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="taskName">Task Name *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
                         <input
                             type="text"
                             id="taskName"
@@ -1011,7 +1011,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Category */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="category">Category * uigu</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="category">Category * uigu</label>
                         <select
                             id="category"
                             name="category"
@@ -1038,7 +1038,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Assistance Level */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="assistanceLevel">Assistance Level</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
                         <select
                             id="assistanceLevel"
                             name="assistanceLevel"
@@ -1058,7 +1058,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Frequency */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="frequency">Frequency *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
                         <select
                             id="frequency"
                             name="frequency"
@@ -1073,9 +1073,9 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Times of Day */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Times of Day</label>
+                        <label className="block text-sm font-medium text-black">Times of Day</label>
                         <div className="flex flex-wrap gap-2 mt-2">
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="morning"
@@ -1085,7 +1085,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                                 />
                                 <span className="ml-2">Morning</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="noon"
@@ -1095,7 +1095,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                                 />
                                 <span className="ml-2">Noon</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="evening"
@@ -1105,7 +1105,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                                 />
                                 <span className="ml-2">Evening</span>
                             </label>
-                            <label className="flex items-center text-gray-700">
+                            <label className="flex items-center text-black">
                                 <input
                                     type="checkbox"
                                     name="night"
@@ -1119,7 +1119,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Custom Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="customTime">Custom Time (HH:MM)</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
                         <input
                             type="time"
                             id="customTime"
@@ -1131,7 +1131,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Start Date */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="startDate">Start Date *</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date *</label>
                         <input
                             type="date"
                             id="startDate"
@@ -1143,7 +1143,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* End Date */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="endDate">End Date</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
                         <input
                             type="date"
                             id="endDate"
@@ -1155,7 +1155,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     </div>
                     {/* Instructions */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="instructions">Instructions</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
                         <textarea
                             id="instructions"
                             name="instructions"
@@ -1206,7 +1206,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
         <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Record ADL">
             <div className="p-2 rounded-lg">
                 {activity && (
-                    <div className="mb-4 text-sm text-gray-700">
+                    <div className="mb-4 text-sm text-black">
                         <p className="font-bold text-gray-900">{activity.label} • {activity.category}</p>
                         <p>{new Date().toLocaleDateString('en-US')} @ {activity.time}</p>
                     </div>
@@ -1214,7 +1214,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {/* Status */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="status">Status</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="status">Status</label>
                         <select
                             id="status"
                             value={status}
@@ -1239,7 +1239,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
 
                     {/* Time */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="time">Time</label>
+                        <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
                         <input
                             type="time"
                             id="time"
@@ -1262,7 +1262,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
 
                 {/* Notes */}
                 <div className="mt-4">
-                    <label className="block text-sm font-medium text-gray-700" htmlFor="notes">Notes</label>
+                    <label className="block text-sm font-medium text-black" htmlFor="notes">Notes</label>
                     <textarea
                         id="notes"
                         rows="3"
@@ -1271,6 +1271,709 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                         className="retro-input w-full p-2"
                         placeholder="Outcome, safety issues, tolerance, BM, intake, etc."
                     ></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+
+//OBSERVATION MODAL
+export const NewGoalModal = ({ showModal, setShowModal, categories, statuses }) => {
+    const [patient, setPatient] = useState('');
+    const [category, setCategory] = useState('');
+    const [smartGoal, setSmartGoal] = useState('');
+    const [baselineValue, setBaselineValue] = useState('');
+    const [unit, setUnit] = useState('');
+    const [targetValue, setTargetValue] = useState('');
+    const [dueDate, setDueDate] = useState('');
+    const [status, setStatus] = useState('In Progress');
+    const [initialInterventions, setInitialInterventions] = useState('');
+
+    const [errors, setErrors] = useState({});
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!patient) newErrors.patient = 'Patient is required.';
+        if (!category) newErrors.category = 'Category is required.';
+        if (!smartGoal.trim()) newErrors.smartGoal = 'SMART Goal is required.';
+        if (!dueDate) newErrors.dueDate = 'Due Date is required.';
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        console.log({
+            patient,
+            category,
+            smartGoal,
+            baselineValue,
+            unit,
+            targetValue,
+            dueDate,
+            status,
+            initialInterventions
+        });
+        setShowModal(false);
+        // Add logic here to submit the data to your backend or state management
+    };
+
+    const handleInputChange = (e, field) => {
+        const value = e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
+        }
+
+        switch (field) {
+            case 'patient':
+                setPatient(value);
+                break;
+            case 'category':
+                setCategory(value);
+                break;
+            case 'smartGoal':
+                setSmartGoal(value);
+                break;
+            case 'baselineValue':
+                setBaselineValue(value);
+                break;
+            case 'unit':
+                setUnit(value);
+                break;
+            case 'targetValue':
+                setTargetValue(value);
+                break;
+            case 'dueDate':
+                setDueDate(value);
+                break;
+            case 'status':
+                setStatus(value);
+                break;
+            case 'initialInterventions':
+                setInitialInterventions(value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="New Goal" large={true}>
+            <div className="p-2 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Patient */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="patient">Patient *</label>
+                        <select
+                            id="patient"
+                            value={patient}
+                            onChange={(e) => handleInputChange(e, 'patient')}
+                            className={`retro-input w-full ${errors.patient ? 'border-red-500' : ''}`}>
+                            <option value="">John Doe</option>
+                        </select>
+                        {errors.patient && <p className="mt-1 text-xs text-red-500">{errors.patient}</p>}
+                    </div>
+
+                    {/* Category */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="category">Category *</label>
+                        <select
+                            id="category"
+                            value={category}
+                            onChange={(e) => handleInputChange(e, 'category')}
+                            className={`retro-input w-full ${errors.category ? 'border-red-500' : ''}`}>
+                            {categories.map((item, index) => (<option key={index} value={item}>{item}</option>))}
+                        </select>
+                        {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
+                    </div>
+                </div>
+
+                {/* SMART Goal */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="smartGoal">SMART Goal *</label>
+                    <input
+                        type="text"
+                        id="smartGoal"
+                        value={smartGoal}
+                        onChange={(e) => handleInputChange(e, 'smartGoal')}
+                        className={`retro-input w-full ${errors.smartGoal ? 'border-red-500' : ''}`}
+                        placeholder="e.g., Ambulate 50m with cane by 9/30 without dizziness"
+                    />
+                    {errors.smartGoal && <p className="mt-1 text-xs text-red-500">{errors.smartGoal}</p>}
+                </div>
+
+                {/* Baseline and Target Value */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mt-4">
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-black" htmlFor="baselineValue">Baseline value</label>
+                        <input
+                            type="text"
+                            id="baselineValue"
+                            value={baselineValue}
+                            onChange={(e) => handleInputChange(e, 'baselineValue')}
+                            className="retro-input w-full"
+                            placeholder="e.g., 10"
+                        />
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-black" htmlFor="unit_placeholder">&nbsp;</label>
+                        <input
+                            type="text"
+                            id="unit"
+                            value={unit}
+                            onChange={(e) => handleInputChange(e, 'unit')}
+                            className="retro-input w-full"
+                            placeholder="m / min / %"
+                        />
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-black" htmlFor="targetValue">Target value</label>
+                        <input
+                            type="text"
+                            id="targetValue"
+                            value={targetValue}
+                            onChange={(e) => handleInputChange(e, 'targetValue')}
+                            className="retro-input w-full"
+                            placeholder="e.g., 50"
+                        />
+                    </div>
+                    <div className="col-span-1">
+                        <label className="block text-sm font-medium text-black" htmlFor="unit_placeholder_2">&nbsp;</label>
+                        <input
+                            type="text"
+                            id="unit"
+                            value={unit}
+                            onChange={(e) => handleInputChange(e, 'unit')}
+                            className="retro-input w-full"
+                            placeholder="unit"
+                        />
+                    </div>
+                </div>
+
+                {/* Due By and Status */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="dueDate">Due by *</label>
+                        <input
+                            type="date"
+                            id="dueDate"
+                            value={dueDate}
+                            onChange={(e) => handleInputChange(e, 'dueDate')}
+                            className={`retro-input w-full ${errors.dueDate ? 'border-red-500' : ''}`}
+                        />
+                        {errors.dueDate && <p className="mt-1 text-xs text-red-500">{errors.dueDate}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="status">Status</label>
+                        <select
+                            id="status"
+                            value={status}
+                            onChange={(e) => handleInputChange(e, 'status')}
+                            className="retro-input w-full">
+                            {statuses.map((item, index) => (<option key={index} value={item}>{item}</option>))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* Initial Interventions */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="initialInterventions">Initial Interventions (optional)</label>
+                    <textarea
+                        id="initialInterventions"
+                        rows="3"
+                        value={initialInterventions}
+                        onChange={(e) => handleInputChange(e, 'initialInterventions')}
+                        className="retro-input w-full"
+                        placeholder="One per line, e.g., Gait training 15min BID; Educate on cane safety"
+                    ></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const RecordProgressModal = ({ showModal, setShowModal, currentGoal }) => {
+    const [metricValue, setMetricValue] = useState('');
+    const [unit, setUnit] = useState('');
+    const [note, setNote] = useState('');
+    const [containsPhi, setContainsPhi] = useState(false);
+
+    const [errors, setErrors] = useState({});
+
+    const validateFields = () => {
+        const newErrors = {};
+        // Add any required field validation here
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        console.log({
+            metricValue,
+            unit,
+            note,
+            containsPhi
+        });
+        setShowModal(false);
+        // Add logic here to submit the data to your backend or state management
+    };
+
+    const handleInputChange = (e, field) => {
+        const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
+        }
+
+        switch (field) {
+            case 'metricValue':
+                setMetricValue(value);
+                break;
+            case 'unit':
+                setUnit(value);
+                break;
+            case 'note':
+                setNote(value);
+                break;
+            case 'containsPhi':
+                setContainsPhi(value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Record Progress">
+            <div className="p-2 rounded-lg">
+                {/* Goal Info */}
+                <div className="mb-4 text-sm text-black">
+                    <p className="font-bold text-gray-900">Goal: {currentGoal}</p>
+                </div>
+
+                {/* Metric Value and Unit */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="metricValue">Metric value</label>
+                        <input
+                            type="text"
+                            id="metricValue"
+                            value={metricValue}
+                            onChange={(e) => handleInputChange(e, 'metricValue')}
+                            className="retro-input w-full"
+                            placeholder="e.g., 50"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="unit">Unit</label>
+                        <input
+                            type="text"
+                            id="unit"
+                            value={unit}
+                            onChange={(e) => handleInputChange(e, 'unit')}
+                            className="retro-input w-full"
+                            placeholder="cm²"
+                        />
+                    </div>
+                </div>
+
+                {/* Note */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="note">Note (SOAP optional)</label>
+                    <textarea
+                        id="note"
+                        rows="5"
+                        value={note}
+                        onChange={(e) => handleInputChange(e, 'note')}
+                        className="retro-input w-full"
+                        placeholder="S: ...\nO: ...\nA: ...\nP: ..."
+                    ></textarea>
+                </div>
+
+                {/* Checkbox for PHI */}
+                <div className="mt-4 flex items-center">
+                    <input
+                        type="checkbox"
+                        id="containsPhi"
+                        checked={containsPhi}
+                        onChange={(e) => handleInputChange(e, 'containsPhi')}
+                        className="form-checkbox h-4 w-4 text-blue-600 rounded"
+                    />
+                    <label className="ml-2 block text-sm text-black" htmlFor="containsPhi">Contains PHI beyond minimum necessary</label>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const AddInterventionModal = ({ showModal, setShowModal }) => {
+    const [description, setDescription] = useState('');
+    const [frequency, setFrequency] = useState('');
+    const [timesOfDay, setTimesOfDay] = useState('');
+    const [assignedRole, setAssignedRole] = useState('');
+    const [status, setStatus] = useState('Active');
+
+    const [errors, setErrors] = useState({});
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!description.trim()) newErrors.description = 'Description is required.';
+        if (!frequency) newErrors.frequency = 'Frequency is required.';
+        if (!assignedRole) newErrors.assignedRole = 'Assigned Role is required.';
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        console.log({
+            description,
+            frequency,
+            timesOfDay,
+            assignedRole,
+            status
+        });
+        setShowModal(false);
+    };
+
+    const handleInputChange = (e, field) => {
+        const value = e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
+        }
+
+        switch (field) {
+            case 'description':
+                setDescription(value);
+                break;
+            case 'frequency':
+                setFrequency(value);
+                break;
+            case 'timesOfDay':
+                setTimesOfDay(value);
+                break;
+            case 'assignedRole':
+                setAssignedRole(value);
+                break;
+            case 'status':
+                setStatus(value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add Intervention">
+            <div className="p-2 rounded-lg">
+                {/* Description */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="description">Description *</label>
+                    <textarea
+                        id="description"
+                        rows="3"
+                        value={description}
+                        onChange={(e) => handleInputChange(e, 'description')}
+                        className={`retro-input w-full ${errors.description ? 'border-red-500' : ''}`}
+                        placeholder="e.g., Gait training 15min BID"
+                    ></textarea>
+                    {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description}</p>}
+                </div>
+
+                {/* Frequency and Times of Day */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
+                        <input
+                            type="text"
+                            id="frequency"
+                            value={frequency}
+                            onChange={(e) => handleInputChange(e, 'frequency')}
+                            className={`retro-input w-full ${errors.frequency ? 'border-red-500' : ''}`}
+                            placeholder="BID"
+                        />
+                        {errors.frequency && <p className="mt-1 text-xs text-red-500">{errors.frequency}</p>}
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="timesOfDay">Times of day</label>
+                        <input
+                            type="text"
+                            id="timesOfDay"
+                            value={timesOfDay}
+                            onChange={(e) => handleInputChange(e, 'timesOfDay')}
+                            className="retro-input w-full"
+                            placeholder="AM, PM"
+                        />
+                    </div>
+                </div>
+
+                {/* Assigned Role and Status */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="assignedRole">Assigned role *</label>
+                        <select
+                            id="assignedRole"
+                            value={assignedRole}
+                            onChange={(e) => handleInputChange(e, 'assignedRole')}
+                            className={`retro-input w-full ${errors.assignedRole ? 'border-red-500' : ''}`}
+                            >
+                            {['CNA','PRN','PT','OT'].map((item, index) => (
+                                <option value={item} key={index}>{item}</option>
+                            ))}
+                        </select>
+                        {errors.assignedRole && <p className="mt-1 text-xs text-red-500">{errors.assignedRole}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="status">Status</label>
+                        <select
+                            id="status"
+                            value={status}
+                            onChange={(e) => handleInputChange(e, 'status')}
+                            className="retro-input w-full">
+                            {['Active','Paused','Completed'].map((item, index) => (
+                                <option value={item} key={index}>{item}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const ReviewSignModal = ({ showModal, setShowModal, goalData }) => {
+    const [signatureData, setSignatureData] = useState("");
+    const [isDrawing, setIsDrawing] = useState(false);
+    const canvasRef = useRef(null);
+    const contextRef = useRef(null);
+
+    // Setup canvas
+    useEffect(() => {
+        if (!showModal) return;
+
+        const canvas = canvasRef.current;
+        if (canvas) {
+            const context = canvas.getContext("2d");
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            canvas.width = width;
+            canvas.height = height;
+
+            context.lineCap = "round";
+            context.strokeStyle = "black";
+            context.lineWidth = 2;
+            contextRef.current = context;
+        }
+    }, [showModal]);
+
+    const startDrawing = (e) => {
+        if (!contextRef.current) return;
+
+        const { x, y } = getPosition(e);
+        contextRef.current.beginPath();
+        contextRef.current.moveTo(x, y);
+        setIsDrawing(true);
+        e.preventDefault();
+    };
+
+    const draw = (e) => {
+        if (!isDrawing || !contextRef.current) return;
+
+        const { x, y } = getPosition(e);
+        contextRef.current.lineTo(x, y);
+        contextRef.current.stroke();
+        e.preventDefault();
+    };
+
+    const stopDrawing = (e) => {
+        if (!isDrawing || !contextRef.current) return;
+        contextRef.current.closePath();
+        setIsDrawing(false);
+
+        const canvas = canvasRef.current;
+        setSignatureData(canvas.toDataURL("image/png"));
+        if (e) e.preventDefault();
+    };
+
+    const getPosition = (e) => {
+        const canvas = canvasRef.current;
+        const rect = canvas.getBoundingClientRect();
+
+        if (e.touches) {
+            return {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top,
+            };
+        } else {
+            return {
+                x: e.nativeEvent.offsetX,
+                y: e.nativeEvent.offsetY,
+            };
+        }
+    };
+
+    const clearSignature = () => {
+        const canvas = canvasRef.current;
+        const context = canvas.getContext("2d");
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        setSignatureData("");
+    };
+
+    const handleSave = () => {
+        if (signatureData) {
+            const signedGoal = {
+                ...goalData,
+                signature: signatureData,
+                signedAt: new Date().toISOString(),
+            };
+            console.log("Signed goal:", signedGoal);
+            setShowModal(false);
+
+        } else {
+            alert("Signature is required before saving.");
+        }
+    };
+
+    return (
+        <RetroModal
+            open={showModal}
+            onClose={() => setShowModal(false)}
+            onSave={handleSave}
+            title="Review & Sign">
+            <div className="p-2 rounded-lg">
+                {/* Goal Review Section */}
+                <div className="mb-4 text-sm text-black space-y-1">
+                    <p className="font-bold text-gray-900">{goalData?.title || "Goal Title"}</p>
+                    <p>{goalData?.details || "Baseline: — · Target: — · Due: —"}</p>
+                    <p>Status: {goalData?.status || "—"}</p>
+                    <p>
+                        Progress: {goalData?.progress ?? 0}% · {goalData?.lastProgress || "Last: —"}
+                    </p>
+                    <p>Category: {goalData?.category || "—"}</p>
+                    <p>
+                        Created By: {goalData?.createdBy || "—"} · {goalData?.createdAt || "—"}
+                    </p>
+                </div>
+
+                {/* Signature Section */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black mb-2">Signature</label>
+                    <div className="border border-gray-300 rounded-md p-1 bg-white">
+                        <canvas
+                            ref={canvasRef}
+                            className="w-full h-40 border border-dashed border-gray-400 rounded-md cursor-crosshair"
+                            onMouseDown={startDrawing}
+                            onMouseMove={draw}
+                            onMouseUp={stopDrawing}
+                            onMouseLeave={stopDrawing}
+                            onTouchStart={startDrawing}
+                            onTouchMove={draw}
+                            onTouchEnd={stopDrawing}
+                        ></canvas>
+                    </div>
+                    <div className="flex justify-end mt-2">
+                        <button
+                            type="button"
+                            onClick={clearSignature}
+                            className="text-xs text-blue-600 hover:text-blue-800">
+                            Clear Signature
+                        </button>
+                    </div>
+
+                    {/* Signature preview */}
+                    {signatureData && (
+                        <div className="mt-4">
+                            <p className="text-xs text-gray-500">Preview:</p>
+                            <img src={signatureData} alt="Signature preview" className="border rounded-md" />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+
+export const AuditLogsModal = ({ showModal, setShowModal, auditLogsData }) => {
+    // Mock data if no data is provided
+    const defaultData = [
+        { time: '9/11/2025, 1:49:05 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:33:04 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:30:10 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:30:10 PM', user: 'RN Taylor (RN)', action: 'goal_sign', goal: 'g3', details: '{}' },
+        { time: '9/11/2025, 1:29:16 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:11:17 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:00:51 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:58:20 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:58:01 PM', user: 'RN Taylor (RN)', action: 'intervention_add', goal: 'g3', details: '{"role":"CNA"}' },
+        { time: '9/11/2025, 12:58:01 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:47:21 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:41:22 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:41:20 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+    ];
+
+    const logs = auditLogsData || defaultData;
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Audit Logs">
+            <div className="">
+                <div className="overflow-auto border">
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="sticky table-background-color  top-0">
+                            <tr>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Time
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    User
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Action
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Goal
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Details
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-gray-200 text-sm text-gray-700">
+                            {logs.map((log, index) => (
+                                <tr key={index}>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.time}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.user}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.action}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.goal}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.details}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </RetroModal>
@@ -1397,7 +2100,7 @@ export const Emar = ({ selectedDateStr }) => {
             return med;
         }));
     };
-    
+
     // New function to handle follow-up completion
     const handleFollowUp = (medicationId) => {
         setMedications(prevMeds => prevMeds.map(med => {
@@ -1487,7 +2190,7 @@ export const Emar = ({ selectedDateStr }) => {
                     <button className="retro-btn py-1 px-4 2ext-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
                 </div>
             </div>
-            
+
             {/* Dashboard Header */}
             <div className="flex justify-between items-center p-2 background-color border border-black  mb-2">
                 <div className="flex space-x-2 overflow-auto items-center">
@@ -1519,7 +2222,7 @@ export const Emar = ({ selectedDateStr }) => {
                         className="retro-input text-xs"
                         placeholder="Search medication or notes..."
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}/>
+                        onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
                 <div className="hidden lg:flex space-x-2">
                     <div className="text-center p-1 retro-shadow">
@@ -1565,7 +2268,7 @@ export const Emar = ({ selectedDateStr }) => {
                                     className="w-3 h-3"
                                     onChange={handleSelectAll}
                                     checked={isAllSelected}
-                                    ref={el => el && (el.indeterminate = isIndeterminate)}/>
+                                    ref={el => el && (el.indeterminate = isIndeterminate)} />
                             </th>
                             <th className="p-1 text-left w-[20%]">
                                 <div className='flex gap-2 items-center'>
@@ -1608,7 +2311,7 @@ export const Emar = ({ selectedDateStr }) => {
                         ) : (
                             sortedItems.map((med) => (
                                 <>
-                                    <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none':' border-b' }`}>
+                                    <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none' : ' border-b'}`}>
                                         <td className="p-1 text-left">
                                             <div className="flex items-center space-x-2">
                                                 <span onClick={() => toggleRow(med.id)} className="text-xs">
@@ -1618,7 +2321,7 @@ export const Emar = ({ selectedDateStr }) => {
                                                     type="checkbox"
                                                     className="w-3 h-3"
                                                     checked={selectedMedications.includes(med.id)}
-                                                    onChange={() => handleSelectMedication(med.id)}/>
+                                                    onChange={() => handleSelectMedication(med.id)} />
                                             </div>
                                         </td>
                                         <td className="p-1 text-left font-bold">
@@ -1741,7 +2444,7 @@ export const PocVitals = () => {
                                         </div>
                                     </th>
                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                    <div className='flex gap-2 items-center'>
+                                        <div className='flex gap-2 items-center'>
                                             Pulse
                                             <ArrowDownUp size={12} onClick={() => requestSort('pulse')} />
                                         </div>
@@ -1857,17 +2560,17 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
     }, [clientId]);
 
     const filteredMedications = Array.isArray(medicationsData)
-    ? medicationsData.filter(med => {
-        const nextTime = new Date(med.nextTimeTimeToBeGiven);
-        const selectedDate = new Date(selectedDateStr);
+        ? medicationsData.filter(med => {
+            const nextTime = new Date(med.nextTimeTimeToBeGiven);
+            const selectedDate = new Date(selectedDateStr);
 
-        return med.isActive &&
-            med.enterPrescription &&
-            nextTime.getFullYear() === selectedDate.getFullYear() &&
-            nextTime.getMonth() === selectedDate.getMonth() &&
-            nextTime.getDate() === selectedDate.getDate();
+            return med.isActive &&
+                med.enterPrescription &&
+                nextTime.getFullYear() === selectedDate.getFullYear() &&
+                nextTime.getMonth() === selectedDate.getMonth() &&
+                nextTime.getDate() === selectedDate.getDate();
         })
-    : [];
+        : [];
 
     if (isLoading) {
         return (
@@ -1890,15 +2593,15 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
             <div className='flex flex-row flex-wrap gap-5 items-center pb-5'>
                 <div className='flex flex-row gap-2 items-center'>
                     <div className='w-5 h-5 rounded-md bg-green-300'></div>
-                    <span className='text-gray-700 font-normal text-[16px] capitalize'>administered</span>
+                    <span className='text-black font-normal text-[16px] capitalize'>administered</span>
                 </div>
                 <div className='flex flex-row gap-2 items-center'>
                     <div className='w-5 h-5 rounded-md bg-yellow-400'></div>
-                    <span className='text-gray-700 font-normal text-[16px] capitalize'>waiting</span>
+                    <span className='text-black font-normal text-[16px] capitalize'>waiting</span>
                 </div>
                 <div className='flex flex-row gap-2 items-center'>
                     <div className='w-5 h-5 rounded-md bg-red-300'></div>
-                    <span className='text-gray-700 font-normal text-[16px] capitalize'>overdued</span>
+                    <span className='text-black font-normal text-[16px] capitalize'>overdued</span>
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -1939,23 +2642,319 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
     );
 };
 
-export const PocObservations = ({ observation = '' }) => {
+
+export const PocObservations = () => {
+    const allGoals = [
+        {
+            patient: 'Patient',
+            category: 'Wound Care',
+            status: 'Not Started',
+            title: 'Reduce wound size by 50% within 4 weeks',
+            details: 'Baseline: 4 cm² - Target: 2 cm² - Due: 10/2/2025',
+            progress: 0,
+            lastProgress: 'Last: —',
+            createdBy: 'RN Taylor',
+            createdAt: '2025-09-06'
+        },
+        {
+            patient: 'Patient',
+            category: 'Medication Adherence',
+            status: 'In Progress',
+            signed: 'Signed',
+            title: 'Take insulin as ordered before meals for 14 consecutive days',
+            details: 'Baseline: 60 % - Target: 100 % - Due: 9/20/2025',
+            progress: 50,
+            lastProgress: 'Last: 85%',
+            createdBy: 'RN Drew',
+            createdAt: '2025-09-03'
+        },
+        {
+            patient: 'Patient',
+            category: 'Mobility',
+            status: 'In Progress',
+            signed: 'Signed',
+            title: 'Ambulate 50m with cane without dizziness by 09/30',
+            details: 'Baseline: 10 m - Target: 50 m - Due: 9/30/2025',
+            progress: 75,
+            lastProgress: 'Last: 30 m',
+            createdBy: 'RN Taylor',
+            createdAt: '2025-09-01'
+        }
+    ];
+
+    const categories = ['All', 'Mobility', 'Medication Adherence', 'ADL Indipendence', 'Wound Care', 'Cognition'];
+    const statuses = ['All', 'Not Started', 'In Progress', 'Met', 'Discontinued'];
+
+    const [filteredGoals, setFilteredGoals] = useState(allGoals);
+    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedStatus, setSelectedStatus] = useState('All');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+
+    const [currentGoal, setCurrentGoal] = useState('');
+    const [goalData, setGoalData] = useState(null);
+
+    //modals states
+    const [newGoalModal, setNewGoalModal] = useState(false);
+    const [recordGoalModal, setRecordGoalModal] = useState(false);
+    const [addInterventionModal, setAddInterventionModal] = useState(false);
+    const [reviewSignModal, setReviewSignModal] = useState(false);
+    const [auditLogsModal, setAuditLogsModal] = useState(false);
+
+
+    const applyFilters = () => {
+        let tempGoals = allGoals;
+
+        if (selectedCategory !== 'All') {
+            tempGoals = tempGoals.filter(goal => goal.category === selectedCategory);
+        }
+
+        if (selectedStatus !== 'All') {
+            tempGoals = tempGoals.filter(goal => goal.status === selectedStatus);
+        }
+        if (startDate && endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            tempGoals = tempGoals.filter(goal => {
+                const goalDate = new Date(goal.createdAt);
+                return goalDate >= start && goalDate <= end;
+            });
+        }
+
+        setFilteredGoals(tempGoals);
+    };
+
+    const resetFilters = () => {
+        setSelectedCategory('All');
+        setSelectedStatus('All');
+        setStartDate('');
+        setEndDate('');
+        setFilteredGoals(allGoals);
+    };
+
+    const exportToCsv = (filteredGoals) => {
+        const csvData = filteredGoals.map(goal => ({
+            Patient: goal.patient || "",
+            Category: goal.category || "",
+            Status: goal.status || "",
+            Title: goal.title || "",
+            Details: goal.details || "",
+            Progress: goal.progress ?? "",
+            LastProgress: goal.lastProgress ?? "",
+            CreatedBy: goal.createdBy || "",
+            CreatedAt: goal.createdAt || ""
+        }));
+
+        try {
+            const worksheet = XLSX.utils.json_to_sheet(csvData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Goals");
+            XLSX.writeFile(workbook, "poc_observations.csv", { bookType: "csv" });
+        } catch (error) {
+            console.error("CSV export failed:", error);
+        }
+    };
+
+    useEffect(() => {
+        applyFilters();
+    }, [selectedCategory, selectedStatus, startDate, endDate]);
+
     return (
-        <div className="w-full mx-auto">
-            <div className="p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
-                <div className="flex items-center mb-2">
-                    <NotesIcon style={{ color: '#6366f1' }} className="mr-2" />
-                    <span className="text-lg font-semibold text-gray-800">Observation</span>
+        <div className="p-2 font-sans">
+            <div>
+                {/* Filters */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
+                    <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                        <div>
+                            <label className="text-sm font-medium text-black block">Category</label>
+                            <div className="relative ">
+                                <select
+                                    className="retro-input w-40 h-8"
+                                    value={selectedCategory}
+                                    onChange={(e) => setSelectedCategory(e.target.value)}>
+                                    {categories.map((item, index) => (<option value={item} key={item}>{item}</option>))}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium text-black block">Status</label>
+                            <div className="relative">
+                                <select
+                                    className="retro-input w-40 h-8"
+                                    value={selectedStatus}
+                                    onChange={(e) => setSelectedStatus(e.target.value)}>
+                                    {statuses.map((item, index) => (<option value={item} key={item}>{item}</option>))}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium text-black block">From</label>
+                            <input
+                                type="date"
+                                placeholder="dd/mm/yyyy"
+                                className="retro-input w-40 h-8"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)} />
+                        </div>
+                        <div>
+                            <label className="text-sm font-medium text-black block">To</label>
+                            <input
+                                type="date"
+                                placeholder="dd/mm/yyyy"
+                                className="retro-input w-40 h-8"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex flex-row gap-4 items-center">
+                        <button className="flex items-center retro-btn" onClick={() => exportToCsv(filteredGoals)}>
+                            <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
+                            Export CSV
+                        </button>
+                        <button className="flex items-center retro-btn" onClick={resetFilters}>
+                            <ArrowPathIcon className="h-4 w-4 mr-1" />
+                            Reset
+                        </button>
+                        <button onClick={() => setNewGoalModal(true)} className="flex items-center retro-btn back-color text-white">
+                            <PlusIcon className="h-4 w-4 mr-1" />
+                            New Goal
+                        </button>
+                    </div>
                 </div>
-                <div className="text-sm text-gray-700 whitespace-pre-line leading-relaxed">
-                    {observation || 'No observations recorded.'}
+
+                {/* Summary Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <div className="p-4 border-t-6 border-t-blue-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
+                        <span className="text-sm font-medium text-gray-500">Goals In Progress</span>
+                        <span className="text-2xl font-bold text-gray-900 mt-1">
+                            {allGoals.filter(goal => goal.status === 'In Progress').length}
+                        </span>
+                    </div>
+                    <div className="p-4 border-t-6 border-t-green-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
+                        <span className="text-sm font-medium text-gray-500">Goals Met (30d)</span>
+                        <span className="text-2xl font-bold text-gray-900 mt-1">0</span>
+                    </div>
+                    <div className="p-4 border-t-6 border-t-red-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
+                        <span className="text-sm font-medium text-gray-500">Interventions Due Today</span>
+                        <span className="text-2xl font-bold text-gray-900 mt-1">
+                            {allGoals.filter(goal => goal.status === 'In Progress').length}
+                        </span>
+                    </div>
                 </div>
+
+                {/* Goal Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredGoals.length > 0 ? (
+                        filteredGoals.map((goal, index) => {
+                            const progress = Math.max(0, Math.min(goal.progress, 100));
+                            const y2 = 40 - (progress * 0.4);
+                            const strokeColor = progress === 0 ? "#9CA3AF" : "#3B82F6";
+
+                            return (
+                                <div key={index} className="border bg-slate-200 hover:shadow-md transition-shadow">
+                                    {/* Header */}
+                                    <div className="p-3 border-b border-gray-200">
+                                        <div className="flex justify-between items-center text-sm text-gray-500">
+                                            <span className="font-semibold text-gray-900">{goal.patient}</span>
+                                            <span>{goal.status}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-xs mt-1">
+                                            <span>Category: {goal.category}</span>
+                                            {goal.signed && (
+                                                <span className="text-xs font-semibold text-green-600">Signed</span>
+                                            )}
+                                        </div>
+                                        <h3 className="mt-2 text-sm font-semibold text-gray-800">{goal.title}</h3>
+                                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">{goal.details}</p>
+                                    </div>
+
+                                    {/* Dynamic Line Chart */}
+                                    <div className="p-3">
+                                        <div className="relative h-16 w-full">
+                                            <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="w-full h-full">
+                                                <line
+                                                    x1="0" y1="40"
+                                                    x2="100" y2={y2}
+                                                    stroke={strokeColor}
+                                                    strokeWidth="2" />
+                                            </svg>
+                                        </div>
+
+                                        {/* Progress Bar */}
+                                        <div className="mt-2">
+                                            <div className="flex justify-between text-xs text-gray-500 mb-1">
+                                                <span>{progress}% towards target</span>
+                                                <span>{goal.lastProgress}</span>
+                                            </div>
+                                            <div className="w-full h-2 bg-white rounded-full">
+                                                <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${progress}%` }}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div className="p-3 flex space-x-2 text-xs flex-wrap gap-2">
+                                        <button
+                                            onClick={() => {
+                                                setCurrentGoal(goal.title);
+                                                setRecordGoalModal(true);
+                                            }} 
+                                            className="retro-btn bg-white">Record</button>
+                                        <button 
+                                            onClick={() => setAddInterventionModal(true)}
+                                            className="retro-btn bg-white">Intervene</button>
+                                        <button
+                                            onClick={() => {
+                                                setReviewSignModal(true)
+                                                setGoalData(goal)
+                                            }}
+                                            className="retro-btn bg-white">Sign</button>
+                                        <button 
+                                            onClick={() => setAuditLogsModal(true)}
+                                            className="retro-btn back-color text-white">Audit</button>
+                                    </div>
+
+                                    {/* Footer */}
+                                    <div className="px-3 pb-3 text-xs text-gray-500">
+                                        <p>
+                                            <span>Created {goal.createdAt} by {goal.createdBy}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })
+                    ) : (
+                        <div className="col-span-1 md:col-span-2 lg:col-span-3 text-center p-8 bg-slate-200">
+                            <p className="text-gray-500">No goals found matching the selected filters.</p>
+                        </div>
+                    )}
+                </div>
+
+                {/* What this page provides section */}
+                <div className="mt-8 p-4 border border-l-6 rounded-br-2xl rounded-tr-2xl border-[#fcdf6f] bg-[#FFDB49FFa]">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-2">What this page provides</h3>
+                    <ul className="text-xs text-gray-600 list-disc ml-4 space-y-1">
+                        <li>SMART goal creation with baseline/target, due dates, and categories.</li>
+                        <li>Progress entries with numeric metrics + optional SOAP notes; sparkline trends and % towards target.</li>
+                        <li>Interventions with frequency, times of day, and role assignment.</li>
+                        <li>Care Plan Review & e-signature (RN prompt demo) and immutable audit trail.</li>
+                        <li>Privacy Mode, Quick hide, auto-lock on idle, and minimum-necessary CSV export.</li>
+                    </ul>
+                </div>
+
+                {/** Modals */}
+                <NewGoalModal showModal={newGoalModal} setShowModal={setNewGoalModal} categories={categories} statuses={statuses} />
+                <RecordProgressModal showModal={recordGoalModal} setShowModal={setRecordGoalModal} currentGoal={currentGoal}/>
+                <AddInterventionModal showModal={addInterventionModal} setShowModal={setAddInterventionModal}/>
+                <ReviewSignModal showModal={reviewSignModal} setShowModal={setReviewSignModal} goalData={goalData}/>
+                <AuditLogsModal showModal={auditLogsModal} setShowModal={setAuditLogsModal}/>
             </div>
         </div>
     );
 };
 
-export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequestNotes = [], familyInputNotes = [], callLogNotes = [], healthConcernNotes = [],}) => {
+export const PocHandOff = ({ handoffNotes = [], generalNotes = [], patientRequestNotes = [], familyInputNotes = [], callLogNotes = [], healthConcernNotes = [], }) => {
     const noteSections = [
         {
             label: 'Handoff Notes',
@@ -1998,14 +2997,14 @@ export const PocHandOff = ({handoffNotes = [], generalNotes = [], patientRequest
                             {icon}
                             <span className="text-sm font-semibold text-gray-800">{label}</span>
                         </div>
-        
+
                         {Array.isArray(content) && content.length > 0 ? (
-                            <ul className="list-disc list-inside space-y-1 pl-4 text-sm text-gray-700">
-                            {content.map((note, idx) => (
-                                <li key={idx} className="whitespace-pre-line leading-relaxed">
-                                {note}
-                                </li>
-                            ))}
+                            <ul className="list-disc list-inside space-y-1 pl-4 text-sm text-black">
+                                {content.map((note, idx) => (
+                                    <li key={idx} className="whitespace-pre-line leading-relaxed">
+                                        {note}
+                                    </li>
+                                ))}
                             </ul>
                         ) : (
                             <div className="text-sm pl-8 text-black italic">No notes available.</div>
@@ -2157,7 +3156,7 @@ export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
             <form className='flex flex-col gap-3 w-full p-2'>
                 {formFields.map(({ label, name, type, isRequired }) => (
                     <div className='flex flex-col gap-1 w-full' key={name}>
-                        <label className='text-[14px] text-gray-700'>
+                        <label className='text-[14px] text-black'>
                             {label}
                             {isRequired && <span className='text-red-700'> *</span>}
                         </label>
@@ -2205,7 +3204,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
         acc[task.type].push(task);
         return acc;
     }, {});
-    
+
     const totalTasks = tasks.length;
     const completedTasks = tasks.filter(t => t.status === 'completed').length;
     const dueTasks = tasks.filter(t => t.status === 'due').length;
@@ -2272,7 +3271,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                     <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
                         <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
                             <AddTaskIcon className="mr-2 text-white" /> Add Task
-                        </button> 
+                        </button>
                         <button onClick={handleMarkAllAsDone} className="retro-btn text-white border border-black">
                             Mark All as Done
                         </button>
@@ -2282,8 +3281,8 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                 id="showCompleted"
                                 checked={showCompleted}
                                 onChange={(e) => setShowCompleted(e.target.checked)}
-                                className="mr-2 h-4 w-4 text-blue-600 rounded-none"/>
-                            <label htmlFor="showCompleted" className="text-gray-700 text-sm">Show Completed</label>
+                                className="mr-2 h-4 w-4 text-blue-600 rounded-none" />
+                            <label htmlFor="showCompleted" className="text-black text-sm">Show Completed</label>
                         </div>
                     </div>
                 </div>
@@ -2310,7 +3309,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                 <table className="min-w-full divide-y p-2 divide-black">
                                     <thead className="border-t  table-background-color">
                                         <tr>
-                                            
+
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Time</th>
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Details</th>
                                             <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Status</th>
@@ -2326,15 +3325,14 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                                 <td className="px-2 py-4 text-sm text-black">
                                                     <div>{task.details}</div>
                                                     {task.status === 'completed' && task.completionTime && (
-                                                        <div className="text-xs text-gray-700 mt-1">Completed @ {task.completionTime}</div>
+                                                        <div className="text-xs text-black mt-1">Completed @ {task.completionTime}</div>
                                                     )}
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm">
-                                                    <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${
-                                                        task.status === 'completed' ? 'bg-green-600 text-green-100' :
-                                                        task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
-                                                        'bg-red-100 text-red-800'
-                                                    }`}>
+                                                    <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 text-green-100' :
+                                                            task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
+                                                                'bg-red-100 text-red-800'
+                                                        }`}>
                                                         {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
                                                     </span>
                                                 </td>
@@ -2378,48 +3376,48 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
 };
 
 export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedications, details }) => {
-    const[status, setStatus] = useState();
+    const [status, setStatus] = useState();
     const handleSubmitForm = () => {
         setShowTodaysMedications(false);
     }
 
-    
+
 
     return (
-            <RetroModal open={showTodaysMedications} onClose={() => setShowTodaysMedications(false)} title="Administer Medication">
-                <div className='p-2 flex flex-col gap-2'>
-                    <div className={` flex flex-col p-2 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
-                        <div className="flex items-center text-lg font-semibold text-gray-800">
-                            <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
-                            {details.name}
+        <RetroModal open={showTodaysMedications} onClose={() => setShowTodaysMedications(false)} title="Administer Medication">
+            <div className='p-2 flex flex-col gap-2'>
+                <div className={` flex flex-col p-2 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
+                    <div className="flex items-center text-lg font-semibold text-gray-800">
+                        <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
+                        {details.name}
+                    </div>
+                    <div className="text-sm text-black flex items-center">
+                        <InfoIcon className="mr-1" fontSize="small" />
+                        {details.type} – {details.reason}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                        <span className="font-medium">Dose:</span> {details.dose}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                        <span className="font-medium">Route:</span> {details.route}
+                    </div>
+                    <div className="flex justify-between text-sm text-gray-600">
+                        <div className="flex items-center">
+                            <AccessTimeIcon className="mr-1" fontSize="small" />
+                            {details.timeGiven}
                         </div>
-                        <div className="text-sm text-black flex items-center">
-                            <InfoIcon className="mr-1" fontSize="small" />
-                            {details.type} – {details.reason}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                            <span className="font-medium">Dose:</span> {details.dose}
-                        </div>
-                        <div className="text-sm text-gray-600">
-                            <span className="font-medium">Route:</span> {details.route}
-                        </div>
-                        <div className="flex justify-between text-sm text-gray-600">
-                            <div className="flex items-center">
-                                <AccessTimeIcon className="mr-1" fontSize="small" />
-                                {details.timeGiven}
-                            </div>
-                            <div className="flex items-center">
-                                <PersonIcon className="mr-1" fontSize="small" />
-                                {details.givenBy}
-                            </div>
+                        <div className="flex items-center">
+                            <PersonIcon className="mr-1" fontSize="small" />
+                            {details.givenBy}
                         </div>
                     </div>
-                    <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='retro-input'>
-                        <option value="overdued">Overdued</option>
-                        <option value="odmininstered">Admininstered</option>
-                    </select>
                 </div>
-            </RetroModal>
+                <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='retro-input'>
+                    <option value="overdued">Overdued</option>
+                    <option value="odmininstered">Admininstered</option>
+                </select>
+            </div>
+        </RetroModal>
     );
 };
 
@@ -2486,7 +3484,7 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
             />}
             <RetroModal open={showTodaysObservations} onClose={() => setShowTodaysObservations(false)} title="Observations">
                 <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full'>
-                    <label className='text-sm text-gray-700'>
+                    <label className='text-sm text-black'>
                         Observation Notes
                         <span className='text-red-700'> *</span>
                     </label>
@@ -2500,7 +3498,7 @@ export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObserv
                         }}
                         rows={8}
                         placeholder="Enter observations here..."
-                        className={`retro-input ${error && 'border-red-500' }`}
+                        className={`retro-input ${error && 'border-red-500'}`}
                     />
                     {error && <span className='text-red-500 text-[12px]'>{error}</span>}
                 </form>
@@ -2526,7 +3524,7 @@ const NoteField = ({ label, notes, setNotes, hasError, onFocus }) => {
     return (
         <div>
             <div className='flex items-center justify-between'>
-                <label className='text-sm font-semibold text-gray-700'>{label}</label>
+                <label className='text-sm font-semibold text-black'>{label}</label>
                 <button
                     type="button"
                     onClick={addNote}
@@ -2540,7 +3538,7 @@ const NoteField = ({ label, notes, setNotes, hasError, onFocus }) => {
                     <textarea
                         value={note}
                         onChange={(e) => handleNoteChange(index, e.target.value)}
-                        onFocus={onFocus} 
+                        onFocus={onFocus}
                         rows={3}
                         placeholder={`Enter ${label.toLowerCase()}...`}
                         className={`w-full retro-input ${hasError && note.trim() === '' && 'border-red-500'}`}
@@ -2795,14 +3793,14 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                     <div className='flex flex-col gap-2 pb-10'>
                         {incidents.map((incident, index) => (
                             <fieldset key={index} className='border border-gray-300 p-3 shadow-sm relative flex flex-col gap-2'>
-                                <legend className='text-[14px] px-2 font-[600] text-gray-700'>Incident {index + 1}</legend>
+                                <legend className='text-[14px] px-2 font-[600] text-black'>Incident {index + 1}</legend>
                                 {incidents.length > 1 && (
                                     <DeleteIcon
                                         className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
                                         onClick={() => handleRemoveIncident(index)} />
                                 )}
                                 <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-gray-700'>Time<span className='text-red-700'> *</span></label>
+                                    <label className='text-sm text-black'>Time<span className='text-red-700'> *</span></label>
                                     <input
                                         type="time"
                                         name="time"
@@ -2814,7 +3812,7 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                                 </div>
 
                                 <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-gray-700'>Description<span className='text-red-700'> *</span></label>
+                                    <label className='text-sm text-black'>Description<span className='text-red-700'> *</span></label>
                                     <textarea
                                         name="description"
                                         value={incident.description}
@@ -2827,7 +3825,7 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                                 </div>
 
                                 <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-gray-700'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
+                                    <label className='text-sm text-black'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
                                     <input
                                         type="text"
                                         name="staffNotified"
@@ -2839,7 +3837,7 @@ export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents })
                                 </div>
 
                                 <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-gray-700'>Location<span className='text-red-700'> *</span></label>
+                                    <label className='text-sm text-black'>Location<span className='text-red-700'> *</span></label>
                                     <input
                                         type="text"
                                         name="location"
