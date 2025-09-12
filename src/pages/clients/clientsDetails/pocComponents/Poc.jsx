@@ -26,7 +26,7 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
-import { useState, useEffect, useRef  } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
@@ -1739,8 +1739,8 @@ export const AddInterventionModal = ({ showModal, setShowModal }) => {
                             value={assignedRole}
                             onChange={(e) => handleInputChange(e, 'assignedRole')}
                             className={`retro-input w-full ${errors.assignedRole ? 'border-red-500' : ''}`}
-                            >
-                            {['CNA','PRN','PT','OT'].map((item, index) => (
+                        >
+                            {['CNA', 'PRN', 'PT', 'OT'].map((item, index) => (
                                 <option value={item} key={index}>{item}</option>
                             ))}
                         </select>
@@ -1754,7 +1754,7 @@ export const AddInterventionModal = ({ showModal, setShowModal }) => {
                             value={status}
                             onChange={(e) => handleInputChange(e, 'status')}
                             className="retro-input w-full">
-                            {['Active','Paused','Completed'].map((item, index) => (
+                            {['Active', 'Paused', 'Completed'].map((item, index) => (
                                 <option value={item} key={index}>{item}</option>
                             ))}
                         </select>
@@ -1917,7 +1917,6 @@ export const ReviewSignModal = ({ showModal, setShowModal, goalData }) => {
     );
 };
 
-
 export const AuditLogsModal = ({ showModal, setShowModal, auditLogsData }) => {
     // Mock data if no data is provided
     const defaultData = [
@@ -1980,6 +1979,1003 @@ export const AuditLogsModal = ({ showModal, setShowModal, auditLogsData }) => {
     );
 };
 
+//INCIDENT MODAL
+export const NewIncidentModal = ({ showModal, setShowModal }) => {
+    const [title, setTitle] = useState('');
+    const [category, setCategory] = useState('');
+    const [severity, setSeverity] = useState('');
+    const [occurredAt, setOccurredAt] = useState('');
+    const [location, setLocation] = useState('');
+    const [client, setClient] = useState('');
+    const [reporter, setReporter] = useState('');
+    const [assignTo, setAssignTo] = useState('');
+    const [description, setDescription] = useState('');
+
+    const [errors, setErrors] = useState({});
+
+    useEffect(() => {
+        if (showModal) {
+            setOccurredAt('2025-09-16T13:03');
+        }
+    }, [showModal]);
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!title.trim()) newErrors.title = 'Title is required.';
+        if (!category.trim()) newErrors.category = 'Category is required.';
+        if (!severity.trim()) newErrors.severity = 'Severity is required.';
+        if (!occurredAt) newErrors.occurredAt = 'Occurred At time is required.';
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+        console.log({
+            title,
+            category,
+            severity,
+            occurredAt,
+            location,
+            client,
+            reporter,
+            assignTo,
+            description,
+        });
+        setShowModal(false);
+    };
+
+    const handleInputChange = (e, field) => {
+        const value = e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
+        }
+
+        switch (field) {
+            case 'title':
+                setTitle(value);
+                break;
+            case 'category':
+                setCategory(value);
+                break;
+            case 'severity':
+                setSeverity(value);
+                break;
+            case 'occurredAt':
+                setOccurredAt(value);
+                break;
+            case 'location':
+                setLocation(value);
+                break;
+            case 'client':
+                setClient(value);
+                break;
+            case 'reporter':
+                setReporter(value);
+                break;
+            case 'assignTo':
+                setAssignTo(value);
+                break;
+            case 'description':
+                setDescription(value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="New Incident" large={true}>
+            <div className="p-2 rounded-lg">
+                {/* Form Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Title */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="title">Title</label>
+                        <input
+                            type="text"
+                            id="title"
+                            value={title}
+                            onChange={(e) => handleInputChange(e, 'title')}
+                            className={`retro-input w-full ${errors.title ? 'border-red-500' : ''}`}
+                            placeholder="" />
+                        {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title}</p>}
+                    </div>
+
+                    {/* Category */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="category">Category</label>
+                        <select
+                            id="category"
+                            value={category}
+                            onChange={(e) => handleInputChange(e, 'category')}
+                            className={`retro-input w-full ${errors.category ? 'border-red-500' : ''}`}>
+                            <option value="Fall">Fall</option>
+                            <option value="Medical Error">Medical Error</option>
+                            <option value="Behavior">Behavior</option>
+                            <option value="Pressure Injury">Pressure Injury</option>
+                            <option value="Equipment">Equipment</option>
+                            <option value="Others">Others</option>
+                        </select>
+                        {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
+                    </div>
+
+                    {/* Severity */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="severity">Severity</label>
+                        <select
+                            id="severity"
+                            value={severity}
+                            onChange={(e) => handleInputChange(e, 'severity')}
+                            className={`retro-input w-full ${errors.severity ? 'border-red-500' : ''}`}>
+                            <option value="Low">Low</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="High">High</option>
+                            <option value="Crital">Crital</option>
+                        </select>
+                        {errors.severity && <p className="mt-1 text-xs text-red-500">{errors.severity}</p>}
+                    </div>
+
+                    {/* Occurred At */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="occurredAt">Occurred at</label>
+                        <input
+                            type="datetime-local"
+                            id="occurredAt"
+                            value={occurredAt}
+                            onChange={(e) => handleInputChange(e, 'occurredAt')}
+                            className={`retro-input w-full ${errors.occurredAt ? 'border-red-500' : ''}`} />
+                        {errors.occurredAt && <p className="mt-1 text-xs text-red-500">{errors.occurredAt}</p>}
+                    </div>
+
+                    {/* Location */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="location">Location</label>
+                        <input
+                            type="text"
+                            id="location"
+                            value={location}
+                            onChange={(e) => handleInputChange(e, 'location')}
+                            className="retro-input w-full"
+                            placeholder="e.g., Room 204" />
+                    </div>
+
+                    {/* Client */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="client">Client</label>
+                        <input
+                            type="text"
+                            id="client"
+                            value={client}
+                            onChange={(e) => handleInputChange(e, 'client')}
+                            className="retro-input w-full"
+                            placeholder="Name or ID" />
+                    </div>
+
+                    {/* Reporter */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="reporter">Reporter</label>
+                        <input
+                            type="text"
+                            id="reporter"
+                            value={reporter}
+                            onChange={(e) => handleInputChange(e, 'reporter')}
+                            className="retro-input w-full"
+                            placeholder="Staff name" />
+                    </div>
+
+                    {/* Assign to */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="assignTo">Assign to</label>
+                        <select
+                            id="assignTo"
+                            value={assignTo}
+                            onChange={(e) => handleInputChange(e, 'assignTo')}
+                            className="retro-input w-full">
+                            <option value="RN Taylor">RN Taylor</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Description */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="description">Description</label>
+                    <textarea
+                        id="description"
+                        rows="3"
+                        value={description}
+                        onChange={(e) => handleInputChange(e, 'description')}
+                        className="retro-input w-full"
+                        placeholder=""></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const ViewIncidentModal = ({ showModal, setShowModal, incidentData, setIncidentData }) => {
+    const [note, setNote] = useState('');
+
+    const handleSaveNote = () => {
+        if (note.trim()) {
+            const now = new Date();
+            const newTimelineItem = {
+                timestamp: now.toLocaleString(),
+                author: 'RN Taylor',
+                note: note.trim(),
+            };
+
+            setIncidentData(prevData => {
+                if (!prevData) return prevData;
+                return {
+                    ...prevData,
+                    timeline: [...(prevData.timeline || []), newTimelineItem],
+                };
+            });
+            setNote('');
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="View Incident">
+            <div className="p-4 rounded-lg">
+                <div className="text-sm text-gray-700 mb-4">
+                    <p className="mb-2">Occurred {incidentData?.occurredAt} · Reported {incidentData?.reportedAt}</p>
+                    <h2 className="text-[16px] font-semibold text-gray-900 mb-2">{incidentData?.title}</h2>
+
+                    <div className="flex flex-row flex-wrap gap-2 mb-4">
+                        {incidentData?.tags?.map((tag, index) => (
+                            <span key={index} className="px-3 py-1 text-xs font-semibold rounded-full border border-gray-300 text-gray-600 bg-white shadow-sm">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 text-sm text-gray-800">
+                        <div>
+                            <span className="font-semibold">Location:</span> {incidentData?.location}
+                        </div>
+                        <div>
+                            <span className="font-semibold">Client:</span> {incidentData?.client}
+                        </div>
+                        <div>
+                            <span className="font-semibold">Reporter:</span> {incidentData?.reporter}
+                        </div>
+                        <div>
+                            <span className="font-semibold">Assigned:</span> {incidentData?.assigned}
+                        </div>
+                    </div>
+                    <p className="mt-4 text-gray-900">{incidentData?.description}</p>
+                    <p className="mt-4 text-sm font-semibold text-blue-600">{incidentData?.attachment}</p>
+                </div>
+
+                {/* Timeline Section */}
+                <div className="mt-6 border-t pt-4 border-gray-200">
+                    <h3 className="font-bold text-[16px] mb-2 text-gray-900">Timeline</h3>
+                    {incidentData?.timeline?.map((item, index) => (
+                        <div key={index} className="mb-2 text-sm text-gray-700">
+                            <span className="">{item.timestamp} — {item.author}</span>
+                            <p className="">{item.note}</p>
+                        </div>
+                    ))}
+
+                    {/* Add Note to Timeline */}
+                    <div className="flex mt-4 items-center gap-2">
+                        <input
+                            className="retro-input flex-grow"
+                            rows="2"
+                            placeholder="Add a note to timeline"
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
+                        />
+                        <button className="retro-btn px-4 py-1" onClick={handleSaveNote}>Add</button>
+                    </div>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const EditIncidentModal = ({ showModal, setShowModal, incidentData }) => {
+    const initialFormState = {
+        title: '',
+        category: 'Behavior',
+        severity: 'Moderate',
+        occurredAt: '',
+        location: '',
+        client: '',
+        reporter: '',
+        assignTo: 'RN Taylor',
+        description: ''
+    };
+    const [formData, setFormData] = useState(initialFormState);
+    const [errors, setErrors] = useState({});
+
+    useEffect(() => {
+        if (showModal && incidentData) {
+            setFormData({
+                title: incidentData?.title || '',
+                category: incidentData?.category || 'Behavior',
+                severity: incidentData?.severity || 'Moderate',
+                occurredAt: incidentData?.occurredAt || '',
+                location: incidentData?.location || '',
+                client: incidentData?.client || '',
+                reporter: incidentData?.reporter || '',
+                assignTo: incidentData?.assigned || 'RN Taylor',
+                description: incidentData?.description || ''
+            });
+        }
+    }, [showModal, incidentData]);
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!formData.title.trim()) newErrors.title = 'Title is required.';
+        if (!formData.category.trim()) newErrors.category = 'Category is required.';
+        if (!formData.severity.trim()) newErrors.severity = 'Severity is required.';
+        if (!formData.occurredAt) newErrors.occurredAt = 'Occurred At time is required.';
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        console.log(formData);
+        setShowModal(false);
+        // Add logic here to submit the updated data, for example:
+        // api.updateIncident(formData);
+    };
+
+    const handleInputChange = (e) => {
+        const { id, value } = e.target;
+        setFormData(prevData => ({
+            ...prevData,
+            [id]: value
+        }));
+
+        // Clear the specific error for the field being edited
+        if (errors[id]) {
+            setErrors(prevErrors => {
+                const newErrors = { ...prevErrors };
+                delete newErrors[id];
+                return newErrors;
+            });
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Edit Incident" large={true}>
+            <div className="p-2 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {/* Title */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="title">Title</label>
+                        <input
+                            type="text"
+                            id="title"
+                            value={formData.title}
+                            onChange={handleInputChange}
+                            className={`retro-input w-full ${errors.title ? 'border-red-500' : ''}`}
+                        />
+                        {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title}</p>}
+                    </div>
+
+                    {/* Category */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="category">Category</label>
+                        <select
+                            id="category"
+                            value={formData.category}
+                            onChange={handleInputChange}
+                            className={`retro-input w-full ${errors.category ? 'border-red-500' : ''}`}
+                        >
+                            <option value="Behavior">Behavior</option>
+                            <option value="Fall">Fall</option>
+                        </select>
+                        {errors.category && <p className="mt-1 text-xs text-red-500">{errors.category}</p>}
+                    </div>
+
+                    {/* Severity */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="severity">Severity</label>
+                        <select
+                            id="severity"
+                            value={formData.severity}
+                            onChange={handleInputChange}
+                            className={`retro-input w-full ${errors.severity ? 'border-red-500' : ''}`}
+                        >
+                            <option value="Moderate">Moderate</option>
+                            <option value="High">High</option>
+                        </select>
+                        {errors.severity && <p className="mt-1 text-xs text-red-500">{errors.severity}</p>}
+                    </div>
+
+                    {/* Occurred At */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="occurredAt">Occurred at</label>
+                        <input
+                            type="datetime-local"
+                            id="occurredAt"
+                            value={formData.occurredAt}
+                            onChange={handleInputChange}
+                            className={`retro-input w-full ${errors.occurredAt ? 'border-red-500' : ''}`}
+                        />
+                        {errors.occurredAt && <p className="mt-1 text-xs text-red-500">{errors.occurredAt}</p>}
+                    </div>
+
+                    {/* Location */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="location">Location</label>
+                        <input
+                            type="text"
+                            id="location"
+                            value={formData.location}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        />
+                    </div>
+
+                    {/* Client */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="client">Client</label>
+                        <input
+                            type="text"
+                            id="client"
+                            value={formData.client}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        />
+                    </div>
+
+                    {/* Reporter */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="reporter">Reporter</label>
+                        <input
+                            type="text"
+                            id="reporter"
+                            value={formData.reporter}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        />
+                    </div>
+
+                    {/* Assign to */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="assignTo">Assign to</label>
+                        <select
+                            id="assignTo"
+                            value={formData.assignTo}
+                            onChange={handleInputChange}
+                            className="retro-input w-full"
+                        >
+                            <option value="RN Taylor">RN Taylor</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Description */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="description">Description</label>
+                    <textarea
+                        id="description"
+                        rows="3"
+                        value={formData.description}
+                        onChange={handleInputChange}
+                        className="retro-input w-full"
+                    ></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const ResolveIncidentModal = ({ showModal, setShowModal, incidentData }) => {
+    // Define the initial state for the form, including a default for the resolvedAt time
+    const initialFormState = {
+        rootCause: '',
+        correctiveActions: '',
+        resolutionSummary: '',
+        resolvedAt: new Date().toISOString().slice(0, 16),
+    };
+
+    const [formData, setFormData] = useState(initialFormState);
+    const [errors, setErrors] = useState({});
+
+    // This useEffect is not strictly necessary for this modal but is included
+    // for consistency with the EditIncidentModal and for future-proofing.
+    // It would be useful if you wanted to pre-populate data from the incident.
+    useEffect(() => {
+        if (showModal) {
+            // Reset form data to initial state each time the modal is opened
+            setFormData(initialFormState);
+            setErrors({});
+        }
+    }, [showModal]);
+
+    const validateFields = () => {
+        const newErrors = {};
+        if (!formData.resolvedAt) newErrors.resolvedAt = 'Resolved At time is required.';
+        if (!formData.resolutionSummary.trim()) newErrors.resolutionSummary = 'Resolution Summary is required.';
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        console.log({
+            ...formData,
+            incidentId: incidentData?.id, // Include the incident ID for context
+        });
+
+        // Here you would add the logic to send the data to your backend
+        // For example: api.resolveIncident(incidentData?.id, formData);
+
+        setShowModal(false);
+    };
+
+    const handleInputChange = (e) => {
+        const { id, value } = e.target;
+        setFormData(prevData => ({
+            ...prevData,
+            [id]: value
+        }));
+
+        if (errors[id]) {
+            setErrors(prevErrors => {
+                const newErrors = { ...prevErrors };
+                delete newErrors[id];
+                return newErrors;
+            });
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Resolve Incident" large={true}>
+            <div className="p-2 rounded-lg">
+                {/* Root Cause */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="rootCause">Root cause (optional)</label>
+                    <input
+                        type="text"
+                        id="rootCause"
+                        placeholder="e.g., Wet floor not flagged"
+                        value={formData.rootCause}
+                        onChange={handleInputChange}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Corrective Actions */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="correctiveActions">Corrective actions</label>
+                    <textarea
+                        id="correctiveActions"
+                        rows="3"
+                        placeholder="One per line"
+                        value={formData.correctiveActions}
+                        onChange={handleInputChange}
+                        className="retro-input w-full"
+                    ></textarea>
+                </div>
+
+                {/* Resolution Summary */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="resolutionSummary">Resolution summary</label>
+                    <textarea
+                        id="resolutionSummary"
+                        rows="3"
+                        placeholder="Outcome, follow-up, notifications"
+                        value={formData.resolutionSummary}
+                        onChange={handleInputChange}
+                        className={`retro-input w-full ${errors.resolutionSummary ? 'border-red-500' : ''}`}
+                    ></textarea>
+                    {errors.resolutionSummary && <p className="mt-1 text-xs text-red-500">{errors.resolutionSummary}</p>}
+                </div>
+
+                {/* Resolved At */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="resolvedAt">Resolved at</label>
+                    <input
+                        type="datetime-local"
+                        id="resolvedAt"
+                        value={formData.resolvedAt}
+                        onChange={handleInputChange}
+                        className={`retro-input w-full ${errors.resolvedAt ? 'border-red-500' : ''}`}
+                    />
+                    {errors.resolvedAt && <p className="mt-1 text-xs text-red-500">{errors.resolvedAt}</p>}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+//NOTES MODAL
+export const ViewNotesModal = ({ showModal, setShowModal, noteData }) => {
+
+    if (!noteData) return null;
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="View Notes">
+            <div className="p-4 rounded-lg text-gray-700">
+                <div className="text-sm mb-4">
+                    <p className="mb-2">
+                        Created {noteData.time} · Updated {noteData.updated} · {noteData.author}
+                    </p>
+                    <div className="flex flex-row flex-wrap gap-2 mb-4">
+                        <span className="px-3 py-1 text-xs font-semibold rounded-full border border-gray-300 text-gray-600 bg-white shadow-sm">
+                            {noteData.tag}
+                        </span>
+                        <span className="px-3 py-1 text-xs font-semibold rounded-full border border-gray-300 text-gray-600 bg-white shadow-sm">
+                            {noteData.status}
+                        </span>
+                        <span className="px-3 py-1 text-xs font-semibold rounded-full border border-gray-300 text-gray-600 bg-white shadow-sm">
+                            Signed
+                        </span>
+                    </div>
+                    <p className="text-gray-900 font-semibold text-[16px] mb-2">Patient: {noteData.patient}</p>
+                    <p className="text-gray-900 font-semibold text-[16px] mb-2">{noteData.title}</p>
+                    <p className="mt-4 text-gray-900">{noteData.summary}</p>
+                </div>
+
+                <div className="mt-6 p-4 border">
+                    <h3 className="font-semibold text-gray-900 mb-2">Addenda</h3>
+                    {noteData.addenda && noteData.addenda.length > 0 ? (
+                        noteData.addenda.map((item, index) => (
+                            <div key={index} className="mb-2 text-sm">
+                                <span className="font-semibold">{item.timestamp} — {item.author}</span>
+                                <p className="">{item.text}</p>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm italic text-gray-500">No addenda have been added yet.</p>
+                    )}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const NewNotesModal = ({ showModal, setShowModal }) => {
+    const [note, setNote] = useState({
+        patient: '',
+        type: 'eMAR',
+        title: '',
+        summary: '',
+        tags: '',
+    });
+    const [showPreview, setShowPreview] = useState(false);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setNote(prevNote => ({ ...prevNote, [name]: value }));
+    };
+
+    const handleSave = () => {
+        if (note.patient && note.title && note.summary) {
+            const newNote = {
+                ...note,
+                time: new Date().toLocaleString(),
+                updated: new Date().toLocaleString(),
+                author: 'RN Taylor', 
+                status: 'Draft',
+                addenda: [],
+            };
+            setShowModal(false);
+            setNote({ patient: '', type: 'eMAR', title: '', summary: '', tags: '' }); // Reset form
+        } else {
+            alert('Please fill in all required fields: Patient, Title, and Note.');
+        }
+    };
+
+    const noteTypes = ['eMAR', 'ADL', 'Progress (SOAP)', 'Incident'];
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} large={true} title="New Note">
+            <div className="p-4 rounded-lg">
+                <div className="mb-4">
+                    {/* Type Field */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Type</label>
+                        <select
+                            name="type"
+                            value={note.type}
+                            onChange={handleInputChange}
+                            className="retro-input py-[6px] w-full mt-1">
+                            {noteTypes.map((type) => (
+                                <option key={type} value={type}>{type}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* Title Field */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700">Title</label>
+                    <input
+                        type="text"
+                        name="title"
+                        value={note.title}
+                        onChange={handleInputChange}
+                        className="retro-input w-full mt-1"/>
+                </div>
+
+                {/* Note and Preview Fields */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700">Note</label>
+                        <textarea
+                            name="summary"
+                            value={note.summary}
+                            onChange={handleInputChange}
+                            className="retro-input w-full h-40 mt-1"
+                        ></textarea>
+                    </div>
+                    <div>
+                        <div className="flex gap-5 justify-end items-center">
+                            <label className="block text-sm font-medium text-gray-700">Preview</label>
+                            <div className="flex items-center text-xs text-gray-500">
+                                <input
+                                    type="checkbox"
+                                    checked={showPreview}
+                                    onChange={(e) => setShowPreview(e.target.checked)}
+                                    className="mr-1"
+                                />
+                                Preview
+                            </div>
+                        </div>
+                        <div className="retro-input w-full h-40 mt-1 p-2 bg-gray-50 overflow-auto">
+                            {note.summary || 'Your note preview will appear here.'}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Tags Field */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700">Tags (comma separated)</label>
+                    <input
+                        type="text"
+                        name="tags"
+                        value={note.tags}
+                        onChange={handleInputChange}
+                        className="retro-input w-full mt-1"/>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const AddendumModal = ({ showModal, setShowModal }) => {
+    const [addendumText, setAddendumText] = useState('');
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Add Addendum">
+            <div className="p-4 rounded-lg">
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Addendum</label>
+                    <textarea
+                        className="retro-input w-full h-40"
+                        value={addendumText}
+                        onChange={(e) => setAddendumText(e.target.value)}
+                        placeholder="Enter your addendum here..."
+                    ></textarea>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const SignNotesModal = ({ showModal, setShowModal }) => {
+    const [signatureData, setSignatureData] = useState("");
+    const [isDrawing, setIsDrawing] = useState(false);
+    const canvasRef = useRef(null);
+    const contextRef = useRef(null);
+
+    // Setup canvas
+    useEffect(() => {
+        if (!showModal) return;
+
+        const canvas = canvasRef.current;
+        if (canvas) {
+            const context = canvas.getContext("2d");
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            canvas.width = width;
+            canvas.height = height;
+
+            context.lineCap = "round";
+            context.strokeStyle = "black";
+            context.lineWidth = 2;
+            contextRef.current = context;
+        }
+    }, [showModal]);
+
+    const startDrawing = (e) => {
+        if (!contextRef.current) return;
+
+        const { x, y } = getPosition(e);
+        contextRef.current.beginPath();
+        contextRef.current.moveTo(x, y);
+        setIsDrawing(true);
+        e.preventDefault();
+    };
+
+    const draw = (e) => {
+        if (!isDrawing || !contextRef.current) return;
+
+        const { x, y } = getPosition(e);
+        contextRef.current.lineTo(x, y);
+        contextRef.current.stroke();
+        e.preventDefault();
+    };
+
+    const stopDrawing = (e) => {
+        if (!isDrawing || !contextRef.current) return;
+        contextRef.current.closePath();
+        setIsDrawing(false);
+
+        const canvas = canvasRef.current;
+        setSignatureData(canvas.toDataURL("image/png"));
+        if (e) e.preventDefault();
+    };
+
+    const getPosition = (e) => {
+        const canvas = canvasRef.current;
+        const rect = canvas.getBoundingClientRect();
+
+        if (e.touches) {
+            return {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top,
+            };
+        } else {
+            return {
+                x: e.nativeEvent.offsetX,
+                y: e.nativeEvent.offsetY,
+            };
+        }
+    };
+
+    const clearSignature = () => {
+        const canvas = canvasRef.current;
+        const context = canvas.getContext("2d");
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        setSignatureData("");
+    };
+
+    const handleSave = () => {
+        if (signatureData) {
+            const signedGoal = {
+                ...goalData,
+                signature: signatureData,
+                signedAt: new Date().toISOString(),
+            };
+            console.log("Signed goal:", signedGoal);
+            setShowModal(false);
+
+        } else {
+            alert("Signature is required before saving.");
+        }
+    };
+
+    return (
+        <RetroModal
+            open={showModal}
+            onClose={() => setShowModal(false)}
+            onSave={handleSave}
+            title="Sign Notes">
+            <div className="p-2 rounded-lg">
+                {/* Signature Section */}
+                <div className="mt-4">
+                    <label className="block text-sm font-medium text-black mb-2">Signature</label>
+                    <div className="border border-gray-300 rounded-md p-1 bg-white">
+                        <canvas
+                            ref={canvasRef}
+                            className="w-full h-40 border border-dashed border-gray-400 rounded-md cursor-crosshair"
+                            onMouseDown={startDrawing}
+                            onMouseMove={draw}
+                            onMouseUp={stopDrawing}
+                            onMouseLeave={stopDrawing}
+                            onTouchStart={startDrawing}
+                            onTouchMove={draw}
+                            onTouchEnd={stopDrawing}
+                        ></canvas>
+                    </div>
+                    <div className="flex justify-end mt-2">
+                        <button
+                            type="button"
+                            onClick={clearSignature}
+                            className="text-xs text-blue-600 hover:text-blue-800">
+                            Clear Signature
+                        </button>
+                    </div>
+
+                    {/* Signature preview */}
+                    {signatureData && (
+                        <div className="mt-4">
+                            <p className="text-xs text-gray-500">Preview:</p>
+                            <img src={signatureData} alt="Signature preview" className="border rounded-md" />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const ActivityLogsModal = ({ showModal, setShowModal }) => {
+    // Mock data if no data is provided
+    const defaultData = [
+        { time: '9/11/2025, 1:49:05 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:33:04 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:30:10 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:30:10 PM', user: 'RN Taylor (RN)', action: 'goal_sign', goal: 'g3', details: '{}' },
+        { time: '9/11/2025, 1:29:16 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:11:17 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 1:00:51 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:58:20 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:58:01 PM', user: 'RN Taylor (RN)', action: 'intervention_add', goal: 'g3', details: '{"role":"CNA"}' },
+        { time: '9/11/2025, 12:58:01 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:47:21 PM', user: 'RN Taylor (RN)', action: 'auto_lock', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:41:22 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+        { time: '9/11/2025, 12:41:20 PM', user: 'RN Taylor (RN)', action: 'privacy_on', goal: '—', details: '{}' },
+    ];
+
+    const logs = defaultData;
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Activity Logs">
+            <div className="">
+                <div className="overflow-auto border">
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="sticky table-background-color  top-0">
+                            <tr>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Time
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    User
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Action
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Goal
+                                </th>
+                                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Details
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-gray-200 text-sm text-gray-700">
+                            {logs.map((log, index) => (
+                                <tr key={index}>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.time}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.user}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.action}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.goal}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">{log.details}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
 
 //EMAR
 export const Emar = ({ selectedDateStr }) => {
@@ -2642,7 +3638,6 @@ export const PocMedications = ({ selectedDateStr, handleAdministerMedication }) 
     );
 };
 
-
 export const PocObservations = () => {
     const allGoals = [
         {
@@ -2807,16 +3802,16 @@ export const PocObservations = () => {
                             />
                         </div>
                     </div>
-                    <div className="flex flex-row gap-4 items-center">
+                    <div className="flex flex-row gap-4 items-center text-[12px]">
                         <button className="flex items-center retro-btn" onClick={() => exportToCsv(filteredGoals)}>
                             <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
                             Export CSV
                         </button>
-                        <button className="flex items-center retro-btn" onClick={resetFilters}>
+                        <button className="flex items-center retro-btn text-[12px]" onClick={resetFilters}>
                             <ArrowPathIcon className="h-4 w-4 mr-1" />
                             Reset
                         </button>
-                        <button onClick={() => setNewGoalModal(true)} className="flex items-center retro-btn back-color text-white">
+                        <button onClick={() => setNewGoalModal(true)} className="flex items-center retro-btn back-color text-white text-[12px]">
                             <PlusIcon className="h-4 w-4 mr-1" />
                             New Goal
                         </button>
@@ -2827,17 +3822,17 @@ export const PocObservations = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                     <div className="p-4 border-t-6 border-t-blue-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
                         <span className="text-sm font-medium text-gray-500">Goals In Progress</span>
-                        <span className="text-2xl font-bold text-gray-900 mt-1">
+                        <span className="text-xl font-bold text-gray-900 mt-1">
                             {allGoals.filter(goal => goal.status === 'In Progress').length}
                         </span>
                     </div>
                     <div className="p-4 border-t-6 border-t-green-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
                         <span className="text-sm font-medium text-gray-500">Goals Met (30d)</span>
-                        <span className="text-2xl font-bold text-gray-900 mt-1">0</span>
+                        <span className="text-xl font-bold text-gray-900 mt-1">0</span>
                     </div>
                     <div className="p-4 border-t-6 border-t-red-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
                         <span className="text-sm font-medium text-gray-500">Interventions Due Today</span>
-                        <span className="text-2xl font-bold text-gray-900 mt-1">
+                        <span className="text-xl font-bold text-gray-900 mt-1">
                             {allGoals.filter(goal => goal.status === 'In Progress').length}
                         </span>
                     </div>
@@ -2899,9 +3894,9 @@ export const PocObservations = () => {
                                             onClick={() => {
                                                 setCurrentGoal(goal.title);
                                                 setRecordGoalModal(true);
-                                            }} 
+                                            }}
                                             className="retro-btn bg-white">Record</button>
-                                        <button 
+                                        <button
                                             onClick={() => setAddInterventionModal(true)}
                                             className="retro-btn bg-white">Intervene</button>
                                         <button
@@ -2910,7 +3905,7 @@ export const PocObservations = () => {
                                                 setGoalData(goal)
                                             }}
                                             className="retro-btn bg-white">Sign</button>
-                                        <button 
+                                        <button
                                             onClick={() => setAuditLogsModal(true)}
                                             className="retro-btn back-color text-white">Audit</button>
                                     </div>
@@ -2931,90 +3926,113 @@ export const PocObservations = () => {
                     )}
                 </div>
 
-                {/* What this page provides section */}
-                <div className="mt-8 p-4 border border-l-6 rounded-br-2xl rounded-tr-2xl border-[#fcdf6f] bg-[#FFDB49FFa]">
-                    <h3 className="text-sm font-semibold text-gray-800 mb-2">What this page provides</h3>
-                    <ul className="text-xs text-gray-600 list-disc ml-4 space-y-1">
-                        <li>SMART goal creation with baseline/target, due dates, and categories.</li>
-                        <li>Progress entries with numeric metrics + optional SOAP notes; sparkline trends and % towards target.</li>
-                        <li>Interventions with frequency, times of day, and role assignment.</li>
-                        <li>Care Plan Review & e-signature (RN prompt demo) and immutable audit trail.</li>
-                        <li>Privacy Mode, Quick hide, auto-lock on idle, and minimum-necessary CSV export.</li>
-                    </ul>
-                </div>
-
                 {/** Modals */}
                 <NewGoalModal showModal={newGoalModal} setShowModal={setNewGoalModal} categories={categories} statuses={statuses} />
-                <RecordProgressModal showModal={recordGoalModal} setShowModal={setRecordGoalModal} currentGoal={currentGoal}/>
-                <AddInterventionModal showModal={addInterventionModal} setShowModal={setAddInterventionModal}/>
-                <ReviewSignModal showModal={reviewSignModal} setShowModal={setReviewSignModal} goalData={goalData}/>
-                <AuditLogsModal showModal={auditLogsModal} setShowModal={setAuditLogsModal}/>
+                <RecordProgressModal showModal={recordGoalModal} setShowModal={setRecordGoalModal} currentGoal={currentGoal} />
+                <AddInterventionModal showModal={addInterventionModal} setShowModal={setAddInterventionModal} />
+                <ReviewSignModal showModal={reviewSignModal} setShowModal={setReviewSignModal} goalData={goalData} />
+                <AuditLogsModal showModal={auditLogsModal} setShowModal={setAuditLogsModal} />
             </div>
         </div>
     );
 };
 
 export const PocHandOff = () => {
-    // Mock data to replicate the table rows and content.
     const mockNotes = [
         {
             time: '9/9/2025, 10:02:00 PM',
-            type: 'EMAR',
+            updated: '9/9/2025, 10:02:00 PM',
+            author: 'RN Drew',
+            patient: 'John Smith',
+            tag: 'ADLs',
+            status: 'Draft',
             title: 'Insulin admin',
             summary: 'Insulin lispro 6u prior to meal. BG 146 mg/dL.',
-            author: 'RN Drew',
-            status: 'Draft',
+            addenda: [],
         },
         {
             time: '9/9/2025, 7:20:00 PM',
-            type: 'ADL',
+            updated: '9/10/2025, 08:30:00 AM',
+            author: 'CNA Kyle',
+            patient: 'Maria Lopez',
+            tag: 'MORNING',
+            status: 'Signed',
             title: 'Grooming assistance',
             summary: 'Assisted with bathing and hair care. Skin intact. Lotion applied to elbows.',
-            author: 'CNA Kyle',
-            status: 'Signed',
+            addenda: [
+                {
+                    timestamp: '9/9/2025, 8:05:00 PM',
+                    author: 'CNA Kyle',
+                    text: 'Prefers unscented soap.',
+                },
+            ],
         },
         {
             time: '9/9/2025, 6:05:00 PM',
-            type: 'EMAR',
+            updated: '9/9/2025, 6:05:00 PM',
+            author: 'Nurse Joy',
+            patient: 'David Rodriguez',
+            tag: 'MEDS',
+            status: 'Draft',
             title: 'Morning meds',
             summary: 'Administered Metformin 500mg with water. Patient tolerated well.',
-            author: 'Nurse Joy',
-            status: 'Draft',
+            addenda: [],
         },
         {
             time: '9/9/2025, 12:10:00 AM',
-            type: 'Progress',
+            updated: '9/11/2025, 02:00:00 PM',
+            author: 'PT Alex',
+            patient: 'Sarah Chen',
+            tag: 'ADLs',
+            status: 'Signed',
             title: 'PT session',
             summary: 'Gait training with cane for 15 minutes. No dizziness reported.',
-            author: 'PT Alex',
-            status: 'Signed',
+            addenda: [
+                {
+                    timestamp: '9/11/2025, 02:05:00 PM',
+                    author: 'PT Alex',
+                    text: 'Patient expressed confidence in using the cane on uneven surfaces.',
+                },
+            ],
         },
     ];
 
     const [filteredNotes, setFilteredNotes] = useState(mockNotes);
-    const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedStatus, setSelectedStatus] = useState('All');
+    const [selectedTag, setSelectedTag] = useState('All');
+    const [searchQuery, setSearchQuery] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
 
-    // Dynamically get unique categories and statuses from mock data for filters
-    const categories = ['All', ...new Set(mockNotes.map(note => note.type))];
     const statuses = ['All', ...new Set(mockNotes.map(note => note.status))];
-    
-    // The modal state and functions have been removed as per your request.
-    // The button handlers below will need to be re-connected to your global
-    // modal logic if you want them to trigger a modal.
+    const allTags = ['All', ...new Set(mockNotes.map(note => note.tag))];
+
+    //modals state
+    const [viewNotes, setViewNotes] = useState(false);
+    const [addNotes, setAddNotes] = useState(false);
+    const [addAddendumModal, setAddAddendumModal] = useState(false);
+    const [signModal, setSignModal] = useState(false);
+    const [auditLogsModal, setAuditLogsModal] = useState(false);
+    const [selectedNotes, setSelectedNotes] = useState(null)
 
     const resetFilters = () => {
-        setSelectedCategory('All');
         setSelectedStatus('All');
+        setSelectedTag('All');
+        setSearchQuery('');
         setStartDate('');
         setEndDate('');
     };
 
     const exportToCsv = (data) => {
-        const header = ["time", "type", "title", "summary", "author", "status"];
-        const rows = data.map(note => header.map(fieldName => JSON.stringify(note[fieldName])).join(',')).join('\n');
+        const header = ["time", "updated", "type", "title", "summary", "author", "status", "tag"];
+        const rows = data.map(note => header.map(fieldName => {
+            const value = note[fieldName];
+            if (Array.isArray(value)) {
+                return `"${value.join(', ')}"`;
+            }
+            return `"${value}"`;
+        }).join(',')).join('\n');
+
         const csvContent = "data:text/csv;charset=utf-8," + header.join(',') + '\n' + rows;
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
@@ -3025,28 +4043,53 @@ export const PocHandOff = () => {
         document.body.removeChild(link);
     };
 
+    const handleView = (note) => {
+        setSelectedNotes(note);
+        setViewNotes(true);
+    };
+
+    const handleAddendum = (note) => {
+        setAddAddendumModal(true);
+    };
+
+    const handleSign = (note) => {
+        setSignModal(true);
+    };
+
+    const handleActivity = (note) => {
+        setAuditLogsModal(true);
+    };
+
     useEffect(() => {
         let tempNotes = [...mockNotes];
-
         if (selectedStatus !== 'All') {
             tempNotes = tempNotes.filter(note => note.status === selectedStatus);
         }
-
+        if (selectedTag !== 'All') {
+            tempNotes = tempNotes.filter(note => note.tag === selectedTag);
+        }
+        if (searchQuery) {
+            const lowercasedQuery = searchQuery.toLowerCase();
+            tempNotes = tempNotes.filter(note =>
+                Object.values(note).some(value =>
+                    typeof value === 'string' && value.toLowerCase().includes(lowercasedQuery)
+                )
+            );
+        }
         if (startDate) {
             tempNotes = tempNotes.filter(note => new Date(note.time) >= new Date(startDate));
         }
-
         if (endDate) {
             tempNotes = tempNotes.filter(note => {
                 const noteDate = new Date(note.time);
                 const endDateTime = new Date(endDate);
-                endDateTime.setHours(23, 59, 59, 999); 
+                endDateTime.setHours(23, 59, 59, 999);
                 return noteDate <= endDateTime;
             });
         }
 
         setFilteredNotes(tempNotes);
-    }, [selectedCategory, selectedStatus, startDate, endDate, mockNotes]);
+    }, [selectedStatus, selectedTag, searchQuery, startDate, endDate]);
 
     return (
         <div className="flex flex-col items-center p-2 ">
@@ -3054,44 +4097,64 @@ export const PocHandOff = () => {
                 {/* Header and Filters Section */}
                 <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
                     <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                        {/* Search Input */}
                         <div>
-                            <label className="text-sm font-medium text-black block">Status</label>
+                            <label className="text-[12px] font-medium text-black block">Search</label>
+                            <input
+                                type="text"
+                                placeholder="Search all notes..."
+                                className="retro-input w-35 text-[12px]"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)} />
+                        </div>
+                        {/* Status Filter */}
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">Status</label>
                             <select
-                                className="retro-input w-40"
+                                className="retro-input w-35 text-[12px]"
                                 value={selectedStatus}
                                 onChange={(e) => setSelectedStatus(e.target.value)}>
                                 {statuses.map((item) => (<option value={item} key={item}>{item}</option>))}
                             </select>
                         </div>
+                        {/* Tag Filter */}
                         <div>
-                            <label className="text-sm font-medium text-black block">From</label>
+                            <label className="text-[12px] font-medium text-black block">Tags</label>
+                            <select
+                                className="retro-input w-35 text-[12px]"
+                                value={selectedTag}
+                                onChange={(e) => setSelectedTag(e.target.value)}>
+                                {allTags.map((tag) => (<option value={tag} key={tag}>{tag}</option>))}
+                            </select>
+                        </div>
+                        {/* Date Filters */}
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">From</label>
                             <input
                                 type="date"
-                                placeholder="dd/mm/yyyy"
-                                className="retro-input w-40"
+                                className="retro-input w-35 text-[12px]"
                                 value={startDate}
-                                onChange={(e) => setStartDate(e.target.value)}/>
+                                onChange={(e) => setStartDate(e.target.value)} />
                         </div>
                         <div>
-                            <label className="text-sm font-medium text-black block">To</label>
+                            <label className="text-[12px] font-medium text-black block">To</label>
                             <input
                                 type="date"
-                                placeholder="dd/mm/yyyy"
-                                className="retro-input w-40"
+                                className="retro-input w-35 text-[12px]"
                                 value={endDate}
-                                onChange={(e) => setEndDate(e.target.value)}/>
+                                onChange={(e) => setEndDate(e.target.value)} />
                         </div>
                     </div>
                     <div className="flex flex-row gap-4 items-center mt-4 md:mt-0">
-                        <button className="flex items-center retro-btn" onClick={() => exportToCsv(filteredNotes)}>
+                        <button className="flex items-center retro-btn text-[12px]" onClick={() => exportToCsv(filteredNotes)}>
                             <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
                             Export CSV
                         </button>
-                        <button className="flex items-center retro-btn" onClick={resetFilters}>
+                        <button className="flex items-center retro-btn text-[12px]" onClick={resetFilters}>
                             <ArrowPathIcon className="h-4 w-4 mr-1" />
                             Reset
                         </button>
-                        <button className="flex items-center retro-btn back-color text-white">
+                        <button onClick={() => setAddNotes(true)} className="flex items-center retro-btn text-[12px] back-color text-white">
                             <PlusIcon className="h-4 w-4 mr-1" />
                             New Note
                         </button>
@@ -3100,52 +4163,62 @@ export const PocHandOff = () => {
 
                 {/* Main Table Section */}
                 <div className="overflow-hidden">
-                    <table className="min-w-full border divide-y divide-black">
+                    <table className="min-w-full border divide-y divide-black table-fixed"> {/* Added table-fixed */}
                         <thead className="table-background-color ">
                             <tr>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Time</th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Type</th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Title / Summary</th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Author</th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Status</th>
-                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-black uppercase tracking-wider">Actions</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Time</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Type</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Title / Summary</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Tag</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Author</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Status</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Updated</th>
+                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="background-color divide-y divide-black">
                             {filteredNotes.length > 0 ? (
                                 filteredNotes.map((note, index) => (
-                                    <tr key={index} className=" transition-colors">
-                                        <td className="px-2 whitespace-nowrap text-sm text-black">
+                                    <tr key={index} className="transition-colors">
+                                        <td className="px-2 text-[12px] text-black">
                                             {note.time}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold">
-                                            <span className="bg-white text-black rounded-full px-2 py-1">{note.type}</span>
+                                        <td className="px-2 py-4 text-[12px] text-black">
+                                            {note.type}
                                         </td>
-                                        <td className="px-6 py-4 max-w-sm">
+                                        <td className="px-2 py-4 text-[12px]">
                                             <p className="font-semibold text-black">{note.title}</p>
-                                            <p className="mt-1 text-sm text-black">{note.summary}</p>
+                                            <p className="mt-1 text-black">{note.summary}</p>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">
+                                        {/* Styled Tag column */}
+                                        <td className="px-2 py-4 text-[12px] font-semibold">
+                                            <span className="bg-[#ffffff65] text-black lowercase rounded-full px-2 py-1">{note.tag}</span>
+                                        </td>
+                                        <td className="px-2 py-4 text-sm text-black">
                                             {note.author}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-xs font-semibold">
+                                        <td className="px-2 py-4 text-[12px] font-semibold">
                                             <span className={`px-2 py-1 rounded-[2px] ${note.status === 'Signed' ? 'bg-lime-400 text-green-700' : 'bg-yellow-400 text-yellow-700'}`}>
                                                 {note.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-y-2">
+                                        {/* Updated column before actions */}
+                                        <td className="px-2 text-[12px] text-black">
+                                            {note.updated}
+                                        </td>
+                                        <td className="px-2 py-2 text-[12px] font-medium space-y-2">
                                             <div className="flex space-x-2">
-                                                <button className="retro-btn">View</button>
-                                                <button className="retro-btn">Addendum</button>
-                                                <button className="retro-btn">Sign</button>
-                                                <button className="retro-btn">Audit</button>
+                                                <button className="retro-btn" onClick={() => handleView(note)}>View</button>
+                                                <button className="retro-btn" onClick={() => handleAddendum(note)}>Addendum</button>
+                                                <button className="retro-btn" onClick={() => handleSign(note)}>Sign</button>
+                                                <button className="retro-btn" onClick={() => handleActivity(note)}>Activity</button>
                                             </div>
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
+                                    <td colSpan="8" className="px-6 py-4 text-center text-gray-500">
                                         No notes found matching the selected filters.
                                     </td>
                                 </tr>
@@ -3154,50 +4227,393 @@ export const PocHandOff = () => {
                     </table>
                 </div>
             </div>
+            <ViewNotesModal showModal={viewNotes} setShowModal={setViewNotes} noteData={selectedNotes} updateNoteData={mockNotes} />
+            <NewNotesModal showModal={addNotes} setShowModal={setAddNotes} />
+            <AddendumModal showModal={addAddendumModal} setShowModal={setAddAddendumModal} />
+            <SignNotesModal showModal={signModal} setShowModal={setSignModal} />
+            <ActivityLogsModal showModal={auditLogsModal} setShowModal={setAuditLogsModal} />
         </div>
     );
 };
 
-export const PocIncidents = ({ incidents = [] }) => {
-    if (incidents === null) {
-        return (
-            <div className="w-full mx-auto p-2 rounded-xl shadow-md border border-gray-200 bg-white text-center text-black">
-                No incidents reported.
-            </div>
-        );
-    }
+export const PocIncidents = () => {
+    const mockIncidents = [
+        {
+            id: 1,
+            occurredAt: '2025-09-09T07:35',
+            reportedAt: '2025-09-09T07:50',
+            title: 'Unwitnessed fall near bathroom',
+            category: 'Fall',
+            severity: 'High',
+            status: 'Open',
+            assigned: 'RN Taylor',
+            location: 'Room 204',
+            client: 'John Doe',
+            reporter: 'CNA Kyle',
+            description: 'Client found sitting on floor by bathroom door. No head strike. Vitals stable. Assisted back to bed.',
+            tags: ['Fall', 'High', 'Open'],
+            attachment: 'photo_204.jpg',
+            timeline: [{
+                timestamp: '9/9/2025, 7:55:00 AM',
+                author: 'RN Taylor',
+                note: 'Assessed client; no visible injury.',
+            },],
+        },
+        {
+            id: 2,
+            occurredAt: '2025-09-08T12:30',
+            reportedAt: '2025-09-08T12:45',
+            title: 'Missed noon dose',
+            category: 'Medication Error',
+            severity: 'Moderate',
+            status: 'Under Review',
+            assigned: 'RN Taylor',
+            location: 'Medication Room',
+            client: 'Jane Smith',
+            reporter: 'RN Sarah',
+            description: 'Medication "A" was not administered at 12:00 PM as scheduled.',
+            tags: ['Medication Error', 'Moderate', 'Under Review'],
+            attachment: 'log_entry.pdf',
+            timeline: [{
+                timestamp: '9/8/2025, 12:45:00 PM',
+                author: 'RN Sarah',
+                note: 'Reported missed dose to supervisor.',
+            },],
+        },
+        {
+            id: 3,
+            occurredAt: '2025-09-07T18:40',
+            reportedAt: '2025-09-07T18:50',
+            title: 'Aggressive behavior toward staff',
+            category: 'Behavior',
+            severity: 'Critical',
+            status: 'Open',
+            assigned: 'Admin Dana',
+            location: 'Day Room',
+            client: 'Peter Jones',
+            reporter: 'Caregiver Ben',
+            description: 'Client became agitated and yelled at staff during activity time.',
+            tags: ['Behavior', 'Critical', 'Open'],
+            attachment: 'cctv_footage.mp4',
+            timeline: [{
+                timestamp: '9/7/2025, 6:50:00 PM',
+                author: 'Caregiver Ben',
+                note: 'De-escalated situation successfully.',
+            },],
+        },
+        {
+            id: 4,
+            occurredAt: '2025-09-06T11:00',
+            reportedAt: '2025-09-06T11:15',
+            title: 'Resident left unattended',
+            category: 'Elopement',
+            severity: 'High',
+            status: 'Resolved',
+            assigned: 'RN Taylor',
+            location: 'Lobby',
+            client: 'Mary Williams',
+            reporter: 'Security Tom',
+            description: 'Resident was found wandering in the lobby unattended.',
+            tags: ['Elopement', 'High', 'Resolved'],
+            attachment: 'incident_report_1.doc',
+            timeline: [{
+                timestamp: '9/6/2025, 11:15:00 AM',
+                author: 'Security Tom',
+                note: 'Resident escorted back to room.',
+            },],
+        },
+        {
+            id: 5,
+            occurredAt: '2025-09-05T09:00',
+            reportedAt: '2025-09-05T09:15',
+            title: 'Allergic reaction to new medication',
+            category: 'Medication Error',
+            severity: 'Critical',
+            status: 'Overdue',
+            assigned: 'Admin Dana',
+            location: 'Room 301',
+            client: 'Alice Johnson',
+            reporter: 'RN Sarah',
+            description: 'Client developed a rash after receiving a new medication.',
+            tags: ['Medication Error', 'Critical', 'Overdue'],
+            attachment: 'medical_report_301.pdf',
+            timeline: [{
+                timestamp: '9/5/2025, 9:15:00 AM',
+                author: 'RN Sarah',
+                note: 'Administered antihistamine and notified doctor.',
+            },],
+        },
+    ];
+
+    const [filteredIncidents, setFilteredIncidents] = useState(mockIncidents);
+    const [selectedStatus, setSelectedStatus] = useState('All');
+    const [selectedSeverity, setSelectedSeverity] = useState('All');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+
+    const severities = ['All', ...new Set(mockIncidents.map(incident => incident.severity))];
+    const statuses = ['All', ...new Set(mockIncidents.map(incident => incident.status))];
+
+    const resetFilters = () => {
+        setSelectedStatus('All');
+        setSelectedSeverity('All');
+        setSearchQuery('');
+        setStartDate('');
+        setEndDate('');
+    };
+
+    //modal state
+    const [showNewIncidentModal, setShowIncidentNewModal] = useState(false);
+    const [showViewIncidentModal, setShowIncidentViewModal] = useState(false);
+    const [showEditIncidentModal, setShowIncidentEditModal] = useState(false);
+    const [showResolveIncidentModal, setShowIncidentResolveModal] = useState(false);
+    const [selectedIncident, setSelectedIncident] = useState(null);
+
+    const exportToCsv = (data) => {
+        const header = ["id", "title", "description", "category", "severity", "status", "assigned", "occurredAt", "reportedAt", "location", "client", "reporter",];
+        const rows = data.map(incident => header.map(fieldName => {
+            const value = incident[fieldName];
+            if (Array.isArray(value)) {
+                return `"${value.join(', ')}"`;
+            }
+            return `"${value}"`;
+        }).join(',')).join('\n');
+
+        const csvContent = "data:text/csv;charset=utf-8," + header.join(',') + '\n' + rows;
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "incidents_export.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const handleView = (incident) => {
+        setSelectedIncident(incident);
+        setShowIncidentViewModal(true);
+    };
+
+    const handleEdit = (incident) => {
+        setSelectedIncident(incident);
+        setShowIncidentEditModal(true);
+    };
+
+    const handleResolve = (incident) => {
+        setSelectedIncident(incident);
+        setShowIncidentResolveModal(true);
+    };
+
+    const handleDelete = (incident) => {
+        console.log("Deleting incident:", incident);
+        // Implement your delete logic here
+    };
+
+    useEffect(() => {
+        let tempIncidents = [...mockIncidents];
+
+        if (selectedStatus !== 'All') {
+            tempIncidents = tempIncidents.filter(incident => incident.status === selectedStatus);
+        }
+        if (selectedSeverity !== 'All') {
+            tempIncidents = tempIncidents.filter(incident => incident.severity === selectedSeverity);
+        }
+        if (searchQuery) {
+            const lowercasedQuery = searchQuery.toLowerCase();
+            tempIncidents = tempIncidents.filter(incident =>
+                Object.values(incident).some(value =>
+                    typeof value === 'string' && value.toLowerCase().includes(lowercasedQuery)
+                )
+            );
+        }
+        if (startDate) {
+            tempIncidents = tempIncidents.filter(incident => new Date(incident.occurredAt) >= new Date(startDate));
+        }
+        if (endDate) {
+            tempIncidents = tempIncidents.filter(incident => {
+                const incidentDate = new Date(incident.occurredAt);
+                const endDateTime = new Date(endDate);
+                endDateTime.setHours(23, 59, 59, 999);
+                return incidentDate <= endDateTime;
+            });
+        }
+
+        setFilteredIncidents(tempIncidents);
+    }, [selectedStatus, selectedSeverity, searchQuery, startDate, endDate]);
+
+    const openIncidentsCount = mockIncidents.filter(incident => incident.status === 'Open').length;
+    const highCriticalCount = mockIncidents.filter(incident => incident.severity === 'High' || incident.severity === 'Critical').length;
+    const overdueCount = mockIncidents.filter(incident => incident.status === 'Overdue').length;
 
     return (
-        <div className="w-full mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {incidents.map((incident, index) => (
-                    <div key={index} className="p-2 rounded-xl shadow-md border border-gray-200 hover:shadow-md transition bg-white">
-                        <div className="flex items-center mb-2 text-lg font-semibold text-red-600">
-                            <ReportProblemIcon className="mr-2" />
-                            Incident
+        <div className="flex flex-col items-center p-4">
+            <div className="w-full">
+                {/* Header and Filters Section */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
+                    <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                        {/* Search Input */}
+                        <div>
+                            <label className="text-[12px] font-medium text-gray-700 block">Search</label>
+                            <input
+                                type="text"
+                                placeholder="Search all incidents..."
+                                className="w-48 retro-input"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)} />
                         </div>
-                        <div className="text-sm text-gray-800 mb-2">{incident.description}</div>
-                        <div className="flex text-sm text-gray-600 space-x-4">
-                            <div className="flex items-center">
-                                <AccessTimeIcon className="mr-1" fontSize="small" />
-                                {incident.time}
-                            </div>
-                            <div className="flex items-center">
-                                <PersonIcon className="mr-1" fontSize="small" />
-                                {incident.staffNotified}
-                            </div>
-                            <div className="flex items-center">
-                                <LocationOnIcon className="mr-1" fontSize="small" />
-                                {incident.location}
-                            </div>
+                        {/* Status Filter */}
+                        <div>
+                            <label className="text-[12px] font-medium text-gray-700 block">Status</label>
+                            <select
+                                className="w-36 retro-input py-[6px]"
+                                value={selectedStatus}
+                                onChange={(e) => setSelectedStatus(e.target.value)}>
+                                {statuses.map((item) => (<option value={item} key={item}>{item}</option>))}
+                            </select>
+                        </div>
+                        {/* Severity Filter */}
+                        <div>
+                            <label className="text-[12px] font-medium text-gray-700 block">Severity</label>
+                            <select
+                                className="w-36 retro-input py-[6px]"
+                                value={selectedSeverity}
+                                onChange={(e) => setSelectedSeverity(e.target.value)}>
+                                {severities.map((item) => (<option value={item} key={item}>{item}</option>))}
+                            </select>
+                        </div>
+                        {/* Date Filters */}
+                        <div>
+                            <label className="text-[12px] font-medium text-gray-700 block">From</label>
+                            <input
+                                type="date"
+                                className="w-36 retro-input"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)} />
+                        </div>
+                        <div>
+                            <label className="text-[12px] font-medium text-gray-700 block">To</label>
+                            <input
+                                type="date"
+                                className="w-36 retro-input"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)} />
                         </div>
                     </div>
-                ))}
+                    <div className="flex flex-row gap-2 items-center mt-4 md:mt-0">
+                        <button className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn" onClick={() => exportToCsv(filteredIncidents)}>
+                            <ArrowDownTrayIcon className="h-4 w-4 mr-1" />
+                            Export CSV
+                        </button>
+                        <button className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn" onClick={resetFilters}>
+                            <ArrowPathIcon className="h-4 w-4 mr-1" />
+                            Reset
+                        </button>
+                        <button onClick={() => setShowIncidentNewModal(true)} className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn">
+                            <PlusIcon className="h-4 w-4 mr-1" />
+                            New Incident
+                        </button>
+                    </div>
+                </div>
+
+                {/* Summary Cards Section */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 w-full">
+                    <div className="p-4 background-color border-t-4 border-blue-500 hover:shadow-md transition-shadow">
+                        <span className="text-sm font-medium text-gray-500">Open Incidents</span>
+                        <span className="block text-xl font-bold text-gray-900 mt-1">
+                            {openIncidentsCount}
+                        </span>
+                    </div>
+                    <div className="p-4 background-color border-t-4 border-red-500 hover:shadow-md transition-shadow">
+                        <span className="text-sm font-medium text-gray-500">High/Critical</span>
+                        <span className="block text-xl font-bold text-gray-900 mt-1">
+                            {highCriticalCount}
+                        </span>
+                    </div>
+                    <div className="p-4 background-color border-t-4 border-orange-500 hover:shadow-md transition-shadow">
+                        <span className="text-sm font-medium text-gray-500">Overdue</span>
+                        <span className="block text-xl font-bold text-gray-900 mt-1">
+                            {overdueCount}
+                        </span>
+                    </div>
+                </div>
+
+                {/* Main Table Section */}
+                <div className="overflow-hidden border">
+                    <table className="min-w-full divide-y divide-gray-black">
+                        <thead className="table-background-color ">
+                            <tr>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Occurred</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">ID / Title</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Category</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Severity</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Assigned</th>
+                                <th scope="col" className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-gray-black">
+                            {filteredIncidents.length > 0 ? (
+                                filteredIncidents.map((incident) => (
+                                    <tr key={incident.id}>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {new Date(incident.occurredAt).toLocaleString()}
+                                        </td>
+                                        <td className="px-4 py-4">
+                                            <p className="font-semibold text-gray-900 text-sm">{incident.title}</p>
+                                            <p className="mt-1 text-gray-500 text-xs">ID: {incident.id}</p>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                                            <span className="text-gray-800 lowercase rounded-full px-2 py-1 text-xs">
+                                                {incident.category}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-semibold">
+                                            <span className={`px-2 py-1 rounded-[2px] text-xs
+                                                ${incident.severity === 'Critical' ? 'bg-red-900 text-white' :
+                                                    incident.severity === 'High' ? 'bg-orange-600 text-white' :
+                                                        'bg-yellow-700 text-white'}`}>
+                                                {incident.severity}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-semibold">
+                                            <span className={`px-2 py-1 rounded-[2px] text-xs
+                                                ${incident.status === 'Overdue' ? 'bg-red-900 text-white' :
+                                                    incident.status === 'Open' ? 'bg-blue-700 text-white' :
+                                                        incident.status === 'Under Review' ? 'bg-yellow-700 text-white' :
+                                                            'bg-green-600 text-text'}`}>
+                                                {incident.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {incident.assigned}
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                            <button className="bg-blue-600 text-white retro-btn" onClick={() => handleView(incident)}>View</button>
+                                            <button className="bg-indigo-600 text-white retro-btn" onClick={() => handleEdit(incident)}>Edit</button>
+                                            <button className="bg-green-600 text-white retro-btn" onClick={() => handleResolve(incident)}>Resolve</button>
+                                            <button className="bg-red-600 text-white retro-btn" onClick={() => handleDelete(incident)}>Delete</button>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="7" className="px-6 py-4 text-center text-gray-500">
+                                        No incidents found matching the selected filters.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
+            <NewIncidentModal showModal={showNewIncidentModal} setShowModal={setShowIncidentNewModal} />
+            <ViewIncidentModal showModal={showViewIncidentModal} setShowModal={setShowIncidentViewModal} incidentData={selectedIncident} setIncidentData={setSelectedIncident} />
+            <EditIncidentModal showModal={showEditIncidentModal} setShowModal={setShowIncidentEditModal} incidentData={selectedIncident} />
+            <ResolveIncidentModal showModal={showResolveIncidentModal} setShowModal={setShowIncidentResolveModal} incidentData={selectedIncident} />
         </div>
     );
 };
-
 
 export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
     const [formData, setFormData] = useState({
@@ -3472,8 +4888,8 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                                 </td>
                                                 <td className="px-2 py-4 whitespace-nowrap text-sm">
                                                     <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 text-green-100' :
-                                                            task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
-                                                                'bg-red-100 text-red-800'
+                                                        task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
+                                                            'bg-red-100 text-red-800'
                                                         }`}>
                                                         {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
                                                     </span>
