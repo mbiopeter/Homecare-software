@@ -413,7 +413,7 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
     );
 };
 
-const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date }) => {
+const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date, handleSnooze }) => {
     // State to hold the reason, notes, and follow-up reminder details
     const [reason, setReason] = useState('');
     const [notes, setNotes] = useState('');
@@ -440,8 +440,7 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
             setErrors(validationErrors);
             return;
         }
-        // Logic to save the "not administered" details, including the reminder
-        console.log({ reason, notes, reminderValue, reminderUnit });
+        handleSnooze(currentMedication.id,reminderValue );
         setShowModal(false);
     };
 
@@ -553,12 +552,25 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date 
     );
 };
 
-const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, recentHistory }) => {
+const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, recentHistory, setRecentHistory }) => {
 
     const { clientName } = useParams();
 
     const handleClose = () => {
         setShowModal(false);
+    };
+    const medHistory = currentMedication?.id ? recentHistory[currentMedication.id] || [] : [];
+
+    const handleUndoLast = () => {
+        if (!currentMedication?.id) return;
+        setRecentHistory(prev => {
+            const prevMedHistory = prev[currentMedication.id] || [];
+            if (prevMedHistory.length === 0) return prev;
+            return {
+                ...prev,
+                [currentMedication.id]: prevMedHistory.slice(0, -1)
+            };
+        });
     };
 
     return (
@@ -569,12 +581,17 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
                     <p className="font-bold text-gray-900">{clientName}</p>
                     {currentMedication && (
                         <>
-                            {currentMedication.type === 'bulk' ? <div className='flex flex-row items-center gap-2'>
-                                {currentMedication.items.map((med, index) => (
-                                    <span>{med.medication} {index === med.length - 1 ? '' : '·'}</span>
-                                ))}
-                            </div> :
-                                <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>}
+                            {currentMedication.type === 'bulk' ? (
+                                <div className="flex flex-row items-center gap-2">
+                                    {currentMedication.items.map((med, index) => (
+                                        <span key={med.id}>
+                                            {med.medication} {index === currentMedication.items.length - 1 ? '' : '·'}
+                                        </span>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p>{currentMedication.medication} · {currentMedication.dose} · {currentMedication.route}</p>
+                            )}
                             <p>Due: {date}, {currentMedication.due} · Status: {currentMedication.status}</p>
                         </>
                     )}
@@ -583,16 +600,26 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
                 {/* Recent History Section */}
                 <div className="mt-6">
                     <h3 className="text-base font-bold text-gray-900 mb-2">Recent History</h3>
-                    {recentHistory && recentHistory.length > 0 ? (
+                    {medHistory.length > 0 ? (
                         <div className="space-y-2">
-                            {recentHistory.map((entry, index) => (
+                            {medHistory.map((entry, index) => (
                                 <div key={index} className="flex items-center gap-2 text-sm">
                                     <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-                                        {entry.type}
+                                        {entry.action}
                                     </span>
-                                    <span className="text-black">{entry.timestamp}</span>
+                                    <span className="text-black">{new Date(entry.time).toLocaleString()}</span>
                                 </div>
                             ))}
+
+                            {/* Undo Button */}
+                            <div className='w-full mt-5'>
+                                <button
+                                    onClick={handleUndoLast}
+                                    className="retro-btn">
+                                    Undo Last Action
+                                </button>                                
+                            </div>
+
                         </div>
                     ) : (
                         <p className="text-sm text-black">No recent history available.</p>
@@ -602,6 +629,7 @@ const VerifyEmarModal = ({ showModal, setShowModal, currentMedication, date, rec
         </RetroModal>
     );
 };
+
 
 const SettingEmarModal = ({ showModal, setShowModal }) => {
     const [nurseName, setNurseName] = useState('RN Demo');
@@ -2998,28 +3026,28 @@ export const Emar = ({ selectedDateStr }) => {
 
     const initialMedications = [
         {
-            id: 1, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 AM', status: 'Given', notes: 'RN Demo at 10:31 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the morning with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.'
+            id: 1, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 AM', status: 'Given', notes: 'RN Demo at 10:31 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the morning with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.', reminderTime: null
         },
         {
-            id: 2, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 PM', status: 'Reminder', notes: 'Reminder at 11:12 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the evening with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.'
+            id: 2, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 PM', status: 'Reminder', notes: 'Reminder at 11:12 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the evening with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.', reminderTime: new Date(new Date().getTime() + 5 * 60000).toISOString()
         },
         {
-            id: 3, medication: 'Atorvastatin', dose: '20 mg', route: 'PO', due: '09:00 PM', status: 'Reminder', notes: 'Reminder at 11:53 AM', medicationNotes: null, allergies: 'Penicillin', isPrn: false, instructions: 'Give orally once daily in the evening. Can be taken with or without food. Monitor for muscle pain or weakness.'
+            id: 3, medication: 'Atorvastatin', dose: '20 mg', route: 'PO', due: '09:00 PM', status: 'Reminder', notes: 'Reminder at 11:53 AM', medicationNotes: null, allergies: 'Penicillin', isPrn: false, instructions: 'Give orally once daily in the evening. Can be taken with or without food. Monitor for muscle pain or weakness.', reminderTime: new Date(new Date().getTime() + 10 * 60000).toISOString()
         },
         {
-            id: 4, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '08:00 AM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before breakfast. Check blood glucose prior to administration. Use a different injection site from the previous dose.'
+            id: 4, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '08:00 AM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before breakfast. Check blood glucose prior to administration. Use a different injection site from the previous dose.', reminderTime: null
         },
         {
-            id: 5, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '12:00 PM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before lunch. Confirm blood glucose level before administration. Rotate injection site.'
+            id: 5, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '12:00 PM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before lunch. Confirm blood glucose level before administration. Rotate injection site.', reminderTime: null
         },
         {
-            id: 6, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '06:00 PM', status: 'Overdue', notes: null, medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before dinner. Check blood glucose prior to giving. Rotate injection site to avoid lipodystrophy.'
+            id: 6, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '06:00 PM', status: 'Overdue', notes: null, medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before dinner. Check blood glucose prior to giving. Rotate injection site to avoid lipodystrophy.', reminderTime: null
         },
         {
-            id: 7, medication: 'Heparin', dose: '5000 units', route: 'SC', due: '08:00 AM', status: 'Overdue', notes: null, medicationNotes: 'Rotate sites', allergies: 'None', isPrn: false, instructions: 'Administer subcutaneously into the abdomen. Do not aspirate or massage site. Rotate injection sites to reduce irritation.'
+            id: 7, medication: 'Heparin', dose: '5000 units', route: 'SC', due: '08:00 AM', status: 'Overdue', notes: null, medicationNotes: 'Rotate sites', allergies: 'None', isPrn: false, instructions: 'Administer subcutaneously into the abdomen. Do not aspirate or massage site. Rotate injection sites to reduce irritation.', reminderTime: null
         },
         {
-            id: 8, medication: 'Tylenol', dose: '500 mg', route: 'PO', due: 'PRN', status: 'PRN', notes: null, medicationNotes: 'For mild to moderate pain (1-6) on the pain scale', allergies: 'None', isPrn: true, instructions: 'Administer orally as needed for mild to moderate pain (pain scale 1–6). Do not exceed 3000 mg in 24 hours. May give with food to reduce stomach upset.'
+            id: 8, medication: 'Tylenol', dose: '500 mg', route: 'PO', due: 'PRN', status: 'PRN', notes: null, medicationNotes: 'For mild to moderate pain (1-6) on the pain scale', allergies: 'None', isPrn: true, instructions: 'Administer orally as needed for mild to moderate pain (pain scale 1–6). Do not exceed 3000 mg in 24 hours. May give with food to reduce stomach upset.', reminderTime: null
         }
     ];
 
@@ -3042,12 +3070,32 @@ export const Emar = ({ selectedDateStr }) => {
     const [showVerifyModal, setShowVerifyModal] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
 
+    const audioRef = useRef(null);
+
     useEffect(() => {
         const timer = setInterval(() => {
             setCurrentTime(new Date());
         }, 1000);
         return () => clearInterval(timer);
     }, []);
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            const now = new Date();
+            medications.forEach(med => {
+                if (med.status === 'Reminder' && med.reminderTime && new Date(med.reminderTime) <= now) {
+                    setMedications(prevMeds => prevMeds.map(m =>
+                        m.id === med.id ? { ...m, status: 'Reminder', notes: `Reminder at ${now.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}` } : m
+                    ));
+                    if (audioRef.current) {
+                        audioRef.current.play();
+                    }
+                }
+            });
+        }, 1000);
+
+        return () => clearInterval(intervalId);
+    }, [medications]);
 
     const formattedDateTime = currentTime.toLocaleString('en-US', {
         month: 'numeric',
@@ -3058,6 +3106,19 @@ export const Emar = ({ selectedDateStr }) => {
         second: '2-digit',
         hour12: true,
     });
+
+    const getShiftTimeRange = (shift) => {
+        switch (shift) {
+            case 'day':
+                return ' (07:00 AM - 03:00 PM)';
+            case 'eve':
+                return ' (03:00 PM - 11:00 PM)';
+            case 'noc':
+                return ' (11:00 PM - 07:00 AM)';
+            default:
+                return '';
+        }
+    };
 
     const filteredMedications = medications.filter(med => {
         const matchesShift = shiftFilter === 'all';
@@ -3089,9 +3150,36 @@ export const Emar = ({ selectedDateStr }) => {
     };
 
     const handleGive = (medicationId) => {
+        handleSetRecentHistory(medicationId, { action: "Given", time: Date.now()});
         setMedications(prevMeds => prevMeds.map(med => {
-            if (med.id === medicationId && med.isPrn) {
-                return { ...med, status: 'Follow Up' };
+            if (med.id === medicationId && med.status !== 'Given') {
+                if (med.isPrn) {
+                    setShowGiveModal(true)
+                    return { ...med, status: 'Follow Up' };
+                }
+                setShowGiveModal(true)
+            }
+            return med;
+        }));
+    };
+
+    const handleSnooze = (medicationId, duration) => {
+        handleSetRecentHistory(medicationId, { action: "Snooze", time: Date.now()});
+        setMedications(prevMeds => prevMeds.map(med => {
+            if (med.id === medicationId && med.status !== 'Given') {
+                const snoozeTime = new Date();
+                snoozeTime.setMinutes(snoozeTime.getMinutes() + parseInt(duration, 10));
+                return { ...med, status: 'Reminder', notes: `Reminder at ${snoozeTime.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`, reminderTime: snoozeTime.toISOString() };
+            }
+            return med;
+        }));
+    };
+
+    const handleNotGiven = (medicationId) => {
+        handleSetRecentHistory(medicationId, { action: "NotGiven", time: Date.now()});
+        setMedications(prevMeds => prevMeds.map(med => {
+            if (med.id === medicationId && med.status !== 'Given') {
+                return { ...med, status: 'Not Given', notes: `Not Administered at ${new Date().toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}` };
             }
             return med;
         }));
@@ -3107,22 +3195,18 @@ export const Emar = ({ selectedDateStr }) => {
         }));
     };
 
-    const handleBulkGive = () => {
-        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
-        setCurrentMedication({ type: 'bulk', items: selectedMeds });
-        setShowGiveModal(true);
-    };
-
-    const handleBulkNotGiven = () => {
-        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
-        setCurrentMedication({ type: 'bulk', items: selectedMeds });
-        setShowNotAdministeredModal(true);
-    };
-
-    const handleBulkSnooze = () => {
-        const selectedMeds = filteredMedications.filter(med => selectedMedications.includes(med.id));
-        setCurrentMedication({ type: 'bulk', items: selectedMeds });
-        setShowGiveModal(true);
+    const handleBulkAction = (actionType) => {
+        const medsToUpdate = filteredMedications.filter(med => selectedMedications.includes(med.id));
+        if (actionType === 'give') {
+            setCurrentMedication({ type: 'bulk', items: medsToUpdate });
+            setShowGiveModal(true);
+        } else if (actionType === 'not given') {
+            setCurrentMedication({ type: 'bulk', items: medsToUpdate });
+            setShowNotAdministeredModal(true);
+        } else if (actionType === 'snooze') {
+            medsToUpdate.forEach(med => handleSnooze(med.id));
+            setSelectedMedications([]);
+        }
     };
 
     const handleClearSelection = () => {
@@ -3145,7 +3229,6 @@ export const Emar = ({ selectedDateStr }) => {
     const handlePrint = () => {
         const printContent = document.getElementById('medication-table-to-print').outerHTML;
         const originalContent = document.body.innerHTML;
-
         document.body.innerHTML = printContent;
         window.print();
         document.body.innerHTML = originalContent;
@@ -3164,15 +3247,45 @@ export const Emar = ({ selectedDateStr }) => {
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
 
-    const sortedItems = sortData(initialMedications, sortConfig);
+    const sortedItems = [...filteredMedications].sort((a, b) => {
+        if (!sortConfig.key) return 0;
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        if (aValue < bValue) return sortConfig.direction === 'ascending' ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === 'ascending' ? 1 : -1;
+        return 0;
+    });
+
+    const toggleSort = (config, key) => {
+        let direction = 'ascending';
+        if (config.key === key && config.direction === 'ascending') {
+            direction = 'descending';
+        }
+        return { key, direction };
+    };
 
     const requestSort = (key) => {
         setSortConfig(toggleSort(sortConfig, key));
     };
 
+    const handleSetRecentHistory = (med, history) => {
+        setRecentHistory(prev => {
+        if (prev[med]) {
+        return {
+            ...prev,
+            [med]: [...prev[med], history] 
+        };
+        }
+        return {
+        ...prev,
+        [med]: [history]
+        };
+    })}
 
     return (
         <div className="p-2 font-normal text-sm">
+            <audio ref={audioRef} src="/path/to/notification-sound.mp3" preload="auto" />
+
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
             <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                 <span className='text-[16px] hidden lg:flex'>Medication Administration</span>
@@ -3188,21 +3301,21 @@ export const Emar = ({ selectedDateStr }) => {
             </div>
 
             {/* Dashboard Header */}
-            <div className="flex justify-between items-center p-2 background-color border border-black  mb-2">
+            <div className="flex justify-between items-center p-2 background-color border border-black mb-2">
                 <div className="flex space-x-2 overflow-auto items-center">
-                    <span className="text-sm">Shift</span>
+                    <span className="text-base font-bold">Shift</span>
                     <select
-                        className="retro-input text-xs"
+                        className="retro-input text-sm"
                         value={shiftFilter}
                         onChange={(e) => setShiftFilter(e.target.value)}>
                         <option value="all">All</option>
-                        <option value="day">DAY</option>
-                        <option value="eve">EVE</option>
-                        <option value="noc">NOC</option>
+                        <option value="day">DAY{getShiftTimeRange('day')}</option>
+                        <option value="eve">EVE{getShiftTimeRange('eve')}</option>
+                        <option value="noc">NOC{getShiftTimeRange('noc')}</option>
                     </select>
-                    <span className="text-sm">Show</span>
+                    <span className="text-base font-bold">Show</span>
                     <select
-                        className="retro-input text-xs"
+                        className="retro-input text-sm"
                         value={showFilter}
                         onChange={(e) => setShowFilter(e.target.value)}>
                         <option value="all">All</option>
@@ -3215,7 +3328,7 @@ export const Emar = ({ selectedDateStr }) => {
                     </select>
                     <input
                         type="text"
-                        className="retro-input text-xs"
+                        className="retro-input text-sm"
                         placeholder="Search medication or notes..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)} />
@@ -3245,9 +3358,9 @@ export const Emar = ({ selectedDateStr }) => {
                 <div className="p-2 blackground-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mb-2 flex md:items-center space-x-2 flex-col md:flex-row ">
                     <span className="text-sm font-bold">Bulk action({selectedMedications.length} items)</span>
                     <div className='flex flex-row overflow-auto flex-noWrap items-center gap-2'>
-                        <button className="retro-btn text-xs" onClick={handleBulkGive}>Give</button>
-                        <button className="retro-btn text-xs" onClick={handleBulkNotGiven}>Not Given...</button>
-                        <button className="retro-btn text-xs" onClick={handleBulkSnooze}>Snooze</button>
+                        <button className="retro-btn text-xs" onClick={() => handleBulkAction('give')}>Give</button>
+                        <button className="retro-btn text-xs" onClick={() => handleBulkAction('not given')}>Not Given...</button>
+                        <button className="retro-btn text-xs" onClick={() => handleBulkAction('snooze')}>Snooze</button>
                         <button className="retro-btn text-xs" onClick={handleClearSelection}>Clear Selection</button>
                     </div>
                 </div>
@@ -3306,81 +3419,79 @@ export const Emar = ({ selectedDateStr }) => {
                             </tr>
                         ) : (
                             sortedItems.map((med) => (
-                                <>
-                                    <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none' : ' border-b'}`}>
-                                        <td className="p-1 text-left">
-                                            <div className="flex items-center space-x-2">
-                                                <span onClick={() => toggleRow(med.id)} className="text-xs">
-                                                    {expandedRows.includes(med.id) ? <FaChevronDown /> : <FaChevronRight />}
-                                                </span>
-                                                <input
-                                                    type="checkbox"
-                                                    className="w-3 h-3"
-                                                    checked={selectedMedications.includes(med.id)}
-                                                    onChange={() => handleSelectMedication(med.id)} />
-                                            </div>
-                                        </td>
-                                        <td className="p-1 text-left font-bold">
-                                            <div className="flex flex-col">
-                                                <span>{med.medication}</span>
-                                                <span className='font-normal text-[12px]'>Allergies: {med.allergies}</span>
-                                            </div>
-                                        </td>
-                                        <td className="p-1 text-left" title={`${med.dose} · ${med.route}`}>
-                                            <div className='flex flex-col'>
-                                                <span>{med.dose} · {med.route}</span>
-                                            </div>
-                                        </td>
-                                        <td className="p-1 text-left" title={med.due}>{med.due}</td>
-                                        <td className="p-1 text-left">
-                                            <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(med.status)}`}>
-                                                {med.status}
+                                <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none' : ' border-b'}`}>
+                                    <td className="p-1 text-left">
+                                        <div className="flex items-center space-x-2">
+                                            <span onClick={() => toggleRow(med.id)} className="text-xs cursor-pointer">
+                                                {expandedRows.includes(med.id) ? <FaChevronDown /> : <FaChevronRight />}
                                             </span>
-                                        </td>
-                                        <td className="p-1 text-left" title={med.notes}>{med.notes}</td>
-                                        <td className="p-1 text-left">
-                                            <div className="flex space-x-1">
-                                                <button onClick={() => {
+                                            <input
+                                                type="checkbox"
+                                                className="w-3 h-3"
+                                                checked={selectedMedications.includes(med.id)}
+                                                onChange={() => handleSelectMedication(med.id)} />
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left font-bold">
+                                        <div className="flex flex-col">
+                                            <span>{med.medication}</span>
+                                            <span className='font-normal text-[12px]'>Allergies: {med.allergies}</span>
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left" title={`${med.dose} · ${med.route}`}>
+                                        <div className='flex flex-col'>
+                                            <span>{med.dose} · {med.route}</span>
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left" title={med.due}>{med.due}</td>
+                                    <td className="p-1 text-left">
+                                        <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(med.status)}`}>
+                                            {med.status}
+                                        </span>
+                                    </td>
+                                    <td className="p-1 text-left" title={med.notes}>{med.notes}</td>
+                                    <td className="p-1 text-left">
+                                        <div className="flex space-x-1">
+                                            <button
+                                                onClick={() => {
                                                     setCurrentMedication(med);
-                                                    setRecentHistory([{ type: 'Given', timestamp: new Date().toLocaleString() }]);
                                                     if (med.status === 'Follow Up') {
                                                         setShowFollowUpModal(true);
                                                     } else {
-                                                        setShowGiveModal(true);
                                                         handleGive(med.id);
                                                     }
-                                                }} className="retro-btn text-xs">
-                                                    {med.status === 'Follow Up' ? 'Follow Up' : 'Give'}
-                                                </button>
-                                                <button className="retro-btn text-xs" onClick={() => {
+                                                }}
+                                                className="retro-btn text-xs"
+                                                disabled={med.status === 'Given'}>
+                                                {med.status === 'Follow Up' ? 'Follow Up' : 'Give'}
+                                            </button>
+                                            <button
+                                                className="retro-btn text-xs"
+                                                onClick={() => {
+                                                    setCurrentMedication(med);
+                                                    handleNotGiven(med.id);
                                                     setShowNotAdministeredModal(true);
-                                                    setCurrentMedication(med);
-                                                    setRecentHistory([{ type: 'Not Given', timestamp: new Date().toLocaleString() }]);
-                                                }}>Not Given...</button>
-                                                <button className="retro-btn text-xs" onClick={() => {
-                                                    setCurrentMedication(med);
-                                                    setRecentHistory([{ type: 'Snoozed', timestamp: new Date().toLocaleString() }]);
-                                                }}>Snooze</button>
-                                                <button className="retro-btn text-xs" onClick={() => {
+                                                }}
+                                                disabled={med.status === 'Given'}>
+                                                Not Given...
+                                            </button>
+                                            <button
+                                                className="retro-btn text-xs"
+                                                onClick={() => handleSnooze(med.id, '15')}
+                                                disabled={med.status === 'Given'}>
+                                                Snooze
+                                            </button>
+                                            <button
+                                                className="retro-btn text-xs"
+                                                onClick={() => {
                                                     setShowVerifyModal(true);
                                                     setCurrentMedication(med);
-                                                    setRecentHistory([{ type: 'Verified', timestamp: new Date().toLocaleString() }]);
-                                                }}>Verify</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    {expandedRows.includes(med.id) && (
-                                        <tr className="blackground-color border-b border-gray-400">
-                                            <td></td>
-                                            <td colSpan="6" className="">
-                                                <div className="flex flex-col blackground-color ">
-                                                    <span className='font-[500]'>Schedule:</span>
-                                                    <p className='italic'>{med.instructions || 'No specific instructions.'}</p>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </>
+                                                }}>
+                                                Verify
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
                             ))
                         )}
                     </tbody>
@@ -3390,23 +3501,22 @@ export const Emar = ({ selectedDateStr }) => {
             {/* Modals */}
             <GiveEmarModal showModal={showGiveModal} setShowModal={setShowGiveModal} currentMedication={currentMedication} date={selectedDateStr} />
             <FollowUpEmarModal showModal={showFollowUpModal} setShowModal={setShowFollowUpModal} currentMedication={currentMedication} onSave={() => handleFollowUp(currentMedication.id)} />
-            <NotAdministeredEmar showModal={showNotAdministeredModal} setShowModal={setShowNotAdministeredModal} currentMedication={currentMedication} date={selectedDateStr} />
+            <NotAdministeredEmar showModal={showNotAdministeredModal} setShowModal={setShowNotAdministeredModal} currentMedication={currentMedication} date={selectedDateStr} handleSnooze={handleSnooze}/>
             <VerifyEmarModal showModal={showVerifyModal} setShowModal={setShowVerifyModal} currentMedication={currentMedication} date={selectedDateStr} recentHistory={recentHistory} />
             <SettingEmarModal showModal={showSettingsModal} setShowModal={setShowSettingsModal} />
         </div>
     );
 };
 
-
 export const PocVitals = () => {
     // Sample data to display in the table
     const vitalsEntries = [
-        { id: 1, time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10' },
-        { id: 2, time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10' },
-        { id: 3, time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10' },
-        { id: 4, time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10' },
-        { id: 5, time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10' },
-        { id: 6, time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10' },
+        { id: 1,date:'10/10/2025', time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10' },
+        { id: 2,date:'10/10/2025', time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10' },
+        { id: 3,date:'10/10/2025', time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10' },
+        { id: 4,date:'10/10/2025', time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10' },
+        { id: 5,date:'10/10/2025', time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10' },
+        { id: 6,date:'10/10/2025', time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10' },
     ];
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
@@ -3429,7 +3539,7 @@ export const PocVitals = () => {
                                 <tr>
                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
                                         <div className='flex gap-2 items-center'>
-                                            Time
+                                            Date/Time
                                             <ArrowDownUp size={12} onClick={() => requestSort('time')} />
                                         </div>
                                     </th>
@@ -3468,7 +3578,7 @@ export const PocVitals = () => {
                             <tbody className="background-color divide-y divide-gray-400">
                                 {sortedItems.map(entry => (
                                     <tr key={entry.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.time}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.date}, {entry.time}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodPressure}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pulse}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>
@@ -3498,7 +3608,8 @@ export const PocADLs = ({ adls }) => {
 
     return (
         <div className="w-full mx-auto">
-            <div className="grid grid-cols-3 gap-2">
+
+            <div className="grid grid-cols-3 gap-2" id='adls-table-to-print'>
                 {items.map((item) => {
                     const status = Boolean(item.value);
                     return (
@@ -4589,10 +4700,10 @@ export const PocIncidents = () => {
                                             {incident.assigned}
                                         </td>
                                         <td className="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                            <button className="bg-blue-600 text-white retro-btn" onClick={() => handleView(incident)}>View</button>
-                                            <button className="bg-indigo-600 text-white retro-btn" onClick={() => handleEdit(incident)}>Edit</button>
-                                            <button className="bg-green-600 text-white retro-btn" onClick={() => handleResolve(incident)}>Resolve</button>
-                                            <button className="bg-red-600 text-white retro-btn" onClick={() => handleDelete(incident)}>Delete</button>
+                                            <button className="dark-blue-text retro-btn" onClick={() => handleView(incident)}>View</button>
+                                            <button className="dark-blue-text retro-btn" onClick={() => handleEdit(incident)}>Edit</button>
+                                            <button className="dark-blue-text retro-btn" onClick={() => handleResolve(incident)}>Resolve</button>
+                                            <button className="dark-blue-text retro-btn" onClick={() => handleDelete(incident)}>Delete</button>
                                         </td>
                                     </tr>
                                 ))
@@ -4614,125 +4725,6 @@ export const PocIncidents = () => {
         </div>
     );
 };
-
-export const TodaysVital = ({ setShowTodaysVitals, showTodaysVitals }) => {
-    const [formData, setFormData] = useState({
-        time: '',
-        systolicBP: '',
-        diastolicBP: '',
-        pulse: '',
-        temp: '',
-        o2: '',
-        pain: '',
-        painScale: '0/10',
-        notes: ''
-    });
-
-    const [errors, setErrors] = useState({});
-    const validationRules = {
-        time: (value) => value.trim() === '' ? 'Time is required.' : '',
-        systolicBP: (value) => {
-            if (value.trim() === '') return 'Systolic BP is required.';
-            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
-            return '';
-        },
-        diastolicBP: (value) => {
-            if (value.trim() === '') return 'Diastolic BP is required.';
-            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
-            return '';
-        },
-        pulse: (value) => {
-            if (value.trim() === '') return 'Pulse is required.';
-            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
-            return '';
-        },
-        temp: (value) => {
-            if (value.trim() === '') return 'Temperature is required.';
-            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
-            return '';
-        },
-        o2: (value) => {
-            if (value.trim() === '') return 'O2 Saturation is required.';
-            if (isNaN(value) || Number(value) <= 0) return 'Please enter a valid positive number.';
-            return '';
-        },
-        pain: (value) => value.trim() === '' ? 'Pain is required.' : '',
-    };
-
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-        // As the user types, clear the error for the specific field
-        // This provides real-time feedback and a better user experience
-        if (errors[name]) {
-            setErrors(prev => ({ ...prev, [name]: '' }));
-        }
-    };
-
-    const validateForm = () => {
-        const newErrors = {};
-        let isValid = true;
-        // Iterate through all defined validation rules to check each field.
-        Object.keys(validationRules).forEach(field => {
-            const error = validationRules[field](formData[field]);
-            if (error) {
-                newErrors[field] = error;
-                isValid = false;
-            }
-        });
-        setErrors(newErrors);
-        return isValid;
-    };
-
-    const handleSave = async () => {
-        // This function is now directly tied to the RetroModal's onSave prop.
-        if (!validateForm()) {
-            return; // Stop if validation fails. The errors state is already updated.
-        }
-        console.log('Form data is valid:', formData);
-        // Place your save/API call logic here
-        // e.g., await api.saveVitals(formData);
-    };
-
-    const formFields = [
-        { label: 'Time', name: 'time', type: 'text', isRequired: true },
-        { label: 'Systolic BP', name: 'systolicBP', type: 'number', isRequired: true },
-        { label: 'Diastolic BP', name: 'diastolicBP', type: 'number', isRequired: true },
-        { label: 'Pulse', name: 'pulse', type: 'number', isRequired: true },
-        { label: 'Temperature', name: 'temp', type: 'number', isRequired: true },
-        { label: 'O2 Saturation', name: 'o2', type: 'number', isRequired: true },
-        { label: 'Pain Scale (text)', name: 'pain', type: 'text', isRequired: true },
-    ];
-
-    return (
-        <RetroModal
-            open={showTodaysVitals}
-            onSave={handleSave} // Calls the new handleSave function
-            onClose={() => setShowTodaysVitals(false)}
-            title="Patient Vitals"
-        >
-            <form className='flex flex-col gap-3 w-full p-2'>
-                {formFields.map(({ label, name, type, isRequired }) => (
-                    <div className='flex flex-col gap-1 w-full' key={name}>
-                        <label className='text-[14px] text-black'>
-                            {label}
-                            {isRequired && <span className='text-red-700'> *</span>}
-                        </label>
-                        <input
-                            type={type}
-                            name={name}
-                            value={formData[name]}
-                            onChange={handleChange}
-                            className={`retro-input ${errors[name] ? 'border-red-500' : ''}`}
-                        />
-                        {errors[name] && <span className='text-red-500 text-[12px]'>{errors[name]}</span>}
-                    </div>
-                ))}
-            </form>
-        </RetroModal>
-    );
-};
-
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [tasks, setTasks] = useState([
         { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
@@ -4746,6 +4738,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [showAddTodaysAdls, setShowAddTodaysAdls] = useState(false);
     const [showRecordTodaysAdls, setShowRecordTodaysAdls] = useState(false);
     const [activity, setActivity] = useState({});
+    const [currentTime, setCurrentTime] = useState(new Date());
     const [showCompleted, setShowCompleted] = useState(true);
 
 
@@ -4802,10 +4795,62 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
             )
         );
     };
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date());
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const formattedDateTime = currentTime.toLocaleString('en-US', {
+        month: 'numeric',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+    });
+
+
+    const exportToExcel = () => {
+        const data = JSON.stringify(tasks, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'adls.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const handlePrint = () => {
+        const printContent = document.getElementById('adls-table-to-print').outerHTML;
+        const originalContent = document.body.innerHTML;
+        document.body.innerHTML = printContent;
+        window.print();
+        document.body.innerHTML = originalContent;
+        window.location.reload();
+    };
+
     return (
         <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
             <div className="mx-auto space-y-8 ">
-
+                {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
+                <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
+                    <span className='text-[16px] hidden lg:flex'>ADLS</span>
+                    <div className="flex items-center space-x-2">
+                        <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
+                            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                            <span>{formattedDateTime}</span>
+                        </button>
+                        <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
+                        <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
+                    </div>
+                </div>
                 {/* Summary Cards and Action Buttons */}
                 <div className="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full md:w-auto">
@@ -4859,7 +4904,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
 
 
                 {/* Task Tables - arranged in a 2-column grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id='adls-table-to-print'>
                     {Object.keys(groupedByType).map(type => (
                         <div key={type} className="background-color rounded-none shadow border border-black">
                             <h3 className="text-lg font-semibold p-2 text-gray-800 mb-4">{type}</h3>
@@ -4930,492 +4975,5 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                 <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} />
             </div>
         </div>
-    );
-};
-
-export const TodaysMedications = ({ setShowTodaysMedications, showTodaysMedications, details }) => {
-    const [status, setStatus] = useState();
-    const handleSubmitForm = () => {
-        setShowTodaysMedications(false);
-    }
-
-
-
-    return (
-        <RetroModal open={showTodaysMedications} onClose={() => setShowTodaysMedications(false)} title="Administer Medication">
-            <div className='p-2 flex flex-col gap-2'>
-                <div className={` flex flex-col p-2 shadow-md border border-gray-300 hover:shadow-md transition space-y-2`}>
-                    <div className="flex items-center text-lg font-semibold text-gray-800">
-                        <MedicationIcon style={{ color: '#3b82f6' }} className="mr-2" />
-                        {details.name}
-                    </div>
-                    <div className="text-sm text-black flex items-center">
-                        <InfoIcon className="mr-1" fontSize="small" />
-                        {details.type} – {details.reason}
-                    </div>
-                    <div className="text-sm text-gray-600">
-                        <span className="font-medium">Dose:</span> {details.dose}
-                    </div>
-                    <div className="text-sm text-gray-600">
-                        <span className="font-medium">Route:</span> {details.route}
-                    </div>
-                    <div className="flex justify-between text-sm text-gray-600">
-                        <div className="flex items-center">
-                            <AccessTimeIcon className="mr-1" fontSize="small" />
-                            {details.timeGiven}
-                        </div>
-                        <div className="flex items-center">
-                            <PersonIcon className="mr-1" fontSize="small" />
-                            {details.givenBy}
-                        </div>
-                    </div>
-                </div>
-                <select value={status || details.status} onChange={(e) => setStatus(e.target.value)} className='retro-input'>
-                    <option value="overdued">Overdued</option>
-                    <option value="odmininstered">Admininstered</option>
-                </select>
-            </div>
-        </RetroModal>
-    );
-};
-
-export const TodaysObservations = ({ setShowTodaysObservations, showTodaysObservations }) => {
-    const { clientId } = useParams();
-    const [observation, setObservation] = useState('');
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const [error, setError] = useState('');
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        // Validate the field
-        if (!observation.trim()) {
-            setError('Observation notes are required.');
-            return;
-        }
-
-        // Clear any previous error message
-        setError('');
-
-        try {
-            const payload = {
-                clientId: clientId,
-                observationId: null,
-                description: observation ?? null,
-                conclusion: null,
-                visit: null,
-            };
-
-            const response = await axios.post(
-                "https://api.clockincare.com/Observation",
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
-            );
-
-            if (response.data) {
-                setShowPopup(true);
-                setPopupTitle("Observation!");
-                setPopupMessage(`Observation was added successfully!`);
-            }
-
-        } catch (error) {
-            setShowPopup(true);
-            setPopupTitle("Observation!");
-            setPopupMessage("Observation was not added!");
-            return null;
-        }
-    };
-
-    return (
-        <>
-            {showPopup && <ToastModal
-                title={popupTitle}
-                message={popupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
-            <RetroModal open={showTodaysObservations} onClose={() => setShowTodaysObservations(false)} title="Observations">
-                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full'>
-                    <label className='text-sm text-black'>
-                        Observation Notes
-                        <span className='text-red-700'> *</span>
-                    </label>
-                    <textarea
-                        value={observation}
-                        onChange={(e) => {
-                            setObservation(e.target.value);
-                            if (error) {
-                                setError(''); // Clear error on change
-                            }
-                        }}
-                        rows={8}
-                        placeholder="Enter observations here..."
-                        className={`retro-input ${error && 'border-red-500'}`}
-                    />
-                    {error && <span className='text-red-500 text-[12px]'>{error}</span>}
-                </form>
-            </RetroModal>
-        </>
-    );
-};
-
-const NoteField = ({ label, notes, setNotes, hasError, onFocus }) => {
-    const handleNoteChange = (index, value) => {
-        const updated = [...notes];
-        updated[index] = value;
-        setNotes(updated);
-    };
-
-    const addNote = () => setNotes([...notes, '']);
-
-    const removeNote = (index) => {
-        const updated = notes.filter((_, i) => i !== index);
-        setNotes(updated.length > 0 ? updated : ['']);
-    };
-
-    return (
-        <div>
-            <div className='flex items-center justify-between'>
-                <label className='text-sm font-semibold text-black'>{label}</label>
-                <button
-                    type="button"
-                    onClick={addNote}
-                    className='text-xs text-blue-600 hover:underline cursor-pointer'
-                >
-                    Add Another Input
-                </button>
-            </div>
-            {notes.map((note, index) => (
-                <div key={index} className='relative'>
-                    <textarea
-                        value={note}
-                        onChange={(e) => handleNoteChange(index, e.target.value)}
-                        onFocus={onFocus}
-                        rows={3}
-                        placeholder={`Enter ${label.toLowerCase()}...`}
-                        className={`w-full retro-input ${hasError && note.trim() === '' && 'border-red-500'}`}
-                    />
-                    {notes.length > 1 && (
-                        <DeleteIcon
-                            fontSize='small'
-                            onClick={() => removeNote(index)}
-                            className="absolute top-2 right-2 text-red-500 cursor-pointer"
-                        />
-                    )}
-                </div>
-            ))}
-        </div>
-    );
-};
-
-export const TodaysHandOffNotes = ({ setShowTodaysHandOffNotes, showTodaysHandOffNotes }) => {
-    const [handoffNotes, setHandoffNotes] = useState(['']);
-    const [generalNotes, setGeneralNotes] = useState(['']);
-    const [patientRequestNotes, setPatientRequestNotes] = useState(['']);
-    const [familyInputNotes, setFamilyInputNotes] = useState(['']);
-    const [callLogNotes, setCallLogNotes] = useState(['']);
-    const [healthConcernNotes, setHealthConcernNotes] = useState(['']);
-
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const [formError, setFormError] = useState('');
-    const { clientId } = useParams();
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        // Check if any of the note fields have content
-        const allNotes = [
-            ...handoffNotes,
-            ...generalNotes,
-            ...patientRequestNotes,
-            ...familyInputNotes,
-            ...callLogNotes,
-            ...healthConcernNotes,
-        ];
-
-        const hasContent = allNotes.some(note => note.trim() !== '');
-
-        if (!hasContent) {
-            setFormError('At least one note field must be filled out.');
-            return;
-        }
-
-        // Clear the error if validation passes
-        setFormError('');
-
-        try {
-            const payload = {
-                clientId: clientId ?? null,
-                handoffNotes: handoffNotes.filter(note => note.trim() !== ''),
-                generalNotes: generalNotes.filter(note => note.trim() !== ''),
-                patientRequestNotes: patientRequestNotes.filter(note => note.trim() !== ''),
-                familyInputNotes: familyInputNotes.filter(note => note.trim() !== ''),
-                callLogNotes: callLogNotes.filter(note => note.trim() !== ''),
-                healthConcernNotes: healthConcernNotes.filter(note => note.trim() !== ''),
-            };
-
-            const response = await axios.post(
-                "https://api.clockincare.com/HandOffNote",
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
-            );
-
-            if (response.data) {
-                setShowPopup(true);
-                setPopupTitle("HandOff Notes!");
-                setPopupMessage("Notes were added successfully!");
-            }
-
-        } catch (error) {
-            setShowPopup(true);
-            setPopupTitle("HandOff Notes!");
-            setPopupMessage("Notes were not added!");
-        }
-    };
-
-    return (
-        <>
-            {showPopup && (
-                <ToastModal
-                    title={popupTitle}
-                    message={popupMessage}
-                    onClose={() => setShowPopup(false)}
-                />
-            )}
-            <RetroModal open={showTodaysHandOffNotes} onClose={() => setShowTodaysHandOffNotes(false)} title="HandOff Notes">
-                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full overflow-y-auto'>
-                    <NoteField label="Handoff Notes" notes={handoffNotes} setNotes={setHandoffNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                    <NoteField label="General Notes from Staff" notes={generalNotes} setNotes={setGeneralNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                    <NoteField label="Patient Request Notes" notes={patientRequestNotes} setNotes={setPatientRequestNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                    <NoteField label="Family Member Input Notes" notes={familyInputNotes} setNotes={setFamilyInputNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                    <NoteField label="Call Log Documentation Notes" notes={callLogNotes} setNotes={setCallLogNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-                    <NoteField label="Health Concern Notes" notes={healthConcernNotes} setNotes={setHealthConcernNotes} hasError={!!formError} onFocus={() => setFormError('')} />
-
-                    {formError && <span className='text-red-500 text-sm'>* {formError}</span>}
-                </form>
-            </RetroModal>
-        </>
-    );
-};
-
-export const TodaysIncidents = ({ setShowTodaysIncidents, showTodaysIncidents }) => {
-    const [incidents, setIncidents] = useState([
-        {
-            time: '',
-            description: '',
-            staffNotified: '',
-            location: ''
-        }
-    ]);
-
-    const [errors, setErrors] = useState([]);
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const { clientId } = useParams();
-
-    const handleChange = (index, e) => {
-        const { name, value } = e.target;
-        setIncidents(prev => {
-            const updated = [...prev];
-            updated[index][name] = value;
-            return updated;
-        });
-
-        // Clear the specific error when the user starts typing in a field
-        setErrors(prevErrors => {
-            const newErrors = [...prevErrors];
-            if (newErrors[index] && newErrors[index][name]) {
-                delete newErrors[index][name];
-            }
-            return newErrors;
-        });
-    };
-
-    const handleAddIncident = () => {
-        setIncidents(prev => [
-            ...prev,
-            { time: '', description: '', staffNotified: '', location: '' }
-        ]);
-        setErrors(prevErrors => [...prevErrors, {}]);
-    };
-
-    const handleRemoveIncident = (index) => {
-        setIncidents(prev => prev.filter((_, i) => i !== index));
-        setErrors(prevErrors => prevErrors.filter((_, i) => i !== index));
-    };
-
-    const validateForm = () => {
-        const newErrors = incidents.map(() => ({}));
-        let isValid = true;
-
-        incidents.forEach((incident, index) => {
-            if (!incident.time.trim()) {
-                newErrors[index].time = 'Time is required.';
-                isValid = false;
-            }
-            if (!incident.description.trim()) {
-                newErrors[index].description = 'Description is required.';
-                isValid = false;
-            }
-            if (!incident.staffNotified.trim()) {
-                newErrors[index].staffNotified = 'Staff notified is required.';
-                isValid = false;
-            }
-            if (!incident.location.trim()) {
-                newErrors[index].location = 'Location is required.';
-                isValid = false;
-            }
-        });
-
-        setErrors(newErrors);
-        return isValid;
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!validateForm()) {
-            console.log('Form has validation errors.');
-            return;
-        }
-
-        try {
-            const now = new Date().toISOString();
-
-            const payload = incidents.map((incident) => ({
-                clientId: clientId,
-                visitIncidentId: null,
-                type: null,
-                description: incident.description ?? null,
-                actionsTaken: null,
-                caregiverReport: null,
-                followUpRequired: null,
-                witnessReport: null,
-                notes: null,
-                dateAndTimeOccurred: incident.time ? `${new Date().toISOString().slice(0, 10)}T${incident.time}:00` : now,
-                staffNotified: incident.staffNotified ?? null,
-                location: incident.location ?? null,
-                visit: null,
-            }));
-
-            const response = await axios.post(
-                "https://api.clockincare.com/VisitIncident",
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
-            );
-
-            if (response.data) {
-                setShowPopup(true);
-                setPopupTitle("Incidents!");
-                setPopupMessage("Incidents were added successfully!");
-            }
-        } catch (error) {
-            console.log(error);
-            setShowPopup(true);
-            setPopupTitle("Incidents!");
-            setPopupMessage("Incidents were not added!");
-            return null;
-        }
-    };
-
-    return (
-        <>
-            {showPopup && (
-                <ToastModal
-                    title={popupTitle}
-                    message={popupMessage}
-                    onClose={() => setShowPopup(false)}
-                />
-            )}
-            <RetroModal open={showTodaysIncidents} onClose={() => setShowTodaysIncidents(false)} title="HandOff Notes">
-                <form onSubmit={handleSubmit} className='flex flex-col p-2 gap-2 h-full'>
-                    <div className='flex flex-col gap-2 pb-10'>
-                        {incidents.map((incident, index) => (
-                            <fieldset key={index} className='border border-gray-300 p-3 shadow-sm relative flex flex-col gap-2'>
-                                <legend className='text-[14px] px-2 font-[600] text-black'>Incident {index + 1}</legend>
-                                {incidents.length > 1 && (
-                                    <DeleteIcon
-                                        className="absolute top-2 right-2 text-red-500 hover:text-red-600 cursor-pointer"
-                                        onClick={() => handleRemoveIncident(index)} />
-                                )}
-                                <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-black'>Time<span className='text-red-700'> *</span></label>
-                                    <input
-                                        type="time"
-                                        name="time"
-                                        value={incident.time}
-                                        onChange={(e) => handleChange(index, e)}
-                                        className={`retro-input ${errors[index]?.time && 'border-red-500'}`}
-                                    />
-                                    {errors[index]?.time && <span className='text-red-500 text-[12px]'>{errors[index].time}</span>}
-                                </div>
-
-                                <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-black'>Description<span className='text-red-700'> *</span></label>
-                                    <textarea
-                                        name="description"
-                                        value={incident.description}
-                                        onChange={(e) => handleChange(index, e)}
-                                        rows={4}
-                                        className={`retro-input ${errors[index]?.description && 'border-red-500'}`}
-                                        placeholder="e.g. Patient experienced dizziness..."
-                                    />
-                                    {errors[index]?.description && <span className='text-red-500 text-[12px]'>{errors[index].description}</span>}
-                                </div>
-
-                                <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-black'>Staff Notified (ID)<span className='text-red-700'> *</span></label>
-                                    <input
-                                        type="text"
-                                        name="staffNotified"
-                                        value={incident.staffNotified}
-                                        onChange={(e) => handleChange(index, e)}
-                                        className={`retro-input ${errors[index]?.staffNotified && 'border-red-500'}`}
-                                    />
-                                    {errors[index]?.staffNotified && <span className='text-red-500 text-[12px]'>{errors[index].staffNotified}</span>}
-                                </div>
-
-                                <div className='flex flex-col gap-1'>
-                                    <label className='text-sm text-black'>Location<span className='text-red-700'> *</span></label>
-                                    <input
-                                        type="text"
-                                        name="location"
-                                        value={incident.location}
-                                        onChange={(e) => handleChange(index, e)}
-                                        className={`retro-input ${errors[index]?.location && 'border-red-500'}`}
-                                    />
-                                    {errors[index]?.location && <span className='text-red-500 text-[12px]'>{errors[index].location}</span>}
-                                </div>
-                            </fieldset>
-                        ))}
-                        <button
-                            type="button"
-                            onClick={handleAddIncident}
-                            className='p-2 bg-blue-600 retro-btn'>
-                            Add Another Incident
-                        </button>
-                    </div>
-                </form>
-            </RetroModal>
-        </>
     );
 };

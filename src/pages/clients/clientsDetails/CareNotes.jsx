@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import{ Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, TodaysHandOffNotes, TodaysIncidents, TodaysMedications, TodaysObservations, TodaysVital } from './pocComponents/Poc';
+import{ Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
@@ -271,23 +271,7 @@ const CareNotes = () => {
   //new poc new pop ups usestates
   const [showTodaysVitals, setShowTodaysVitals] = useState(false);
   const [showTodaysMedications, setShowTodaysMedications] = useState(false);
-  const [showTodaysObservations, setShowTodaysObservations] = useState(false);
-  const [showTodaysHandOffNotes, setShowTodaysHandOffNotes] = useState(false);
-  const [showTodaysIncidents, setShowTodaysIncidents] = useState(false);
 
-  const handleNewPoc = () => {
-    activeTab === 'Vitals' ? setShowTodaysVitals(true):
-    activeTab === 'Observations' ? setShowTodaysObservations(true):
-    activeTab === 'Handoff Notes' ? setShowTodaysHandOffNotes(true):
-    activeTab === 'Incidents' ? setShowTodaysIncidents(true):
-    null;
-  }
-
-  const formatToDateOnly = (isoString) => {
-    const date = new Date(isoString);
-    if (isNaN(date.getTime())) return null;
-    return date.toISOString().split("T")[0];
-  };
 
   const [showPopup, setShowPopup] = useState(false);
   const [popupTitle, setPopupTitle] = useState('');
@@ -425,19 +409,11 @@ const CareNotes = () => {
             </div>
             <div className='flex overflow-auto flex-row items-center gap-2 py-1'>
               <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-              {activePocData && activePocData.notCreated && activeTab !== 'ADLs' && activeTab !== 'EMAR' && selectedDateStr === todayStr && <button onClick={handleNewPoc}  className='retro-btn '>
-                Create Record
-              </button>}
             </div>
 
           </div>
           <div className='h-[68vh] overflow-auto'>
             {renderComponents()}
-            <TodaysVital showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
-            <TodaysMedications showTodaysMedications={showTodaysMedications} setShowTodaysMedications={setShowTodaysMedications} details={medicationDetails} />
-            <TodaysObservations showTodaysObservations={showTodaysObservations} setShowTodaysObservations={setShowTodaysObservations}/>
-            <TodaysHandOffNotes showTodaysHandOffNotes={showTodaysHandOffNotes} setShowTodaysHandOffNotes={setShowTodaysHandOffNotes}/>
-            <TodaysIncidents showTodaysIncidents={showTodaysIncidents} setShowTodaysIncidents={setShowTodaysIncidents}/>
           </div>
           
         </div>
