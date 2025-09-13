@@ -99,16 +99,8 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                                 <th className="px-4 py-2">
                                 <th className="px-4 py-2">                                 
                                     <div className='flex gap-2 items-center'>
-                                        <span>Date</span>
+                                        <span>Date/Time</span>
                                         <ArrowDownUp size={12} onClick={() => requestSortVitals('date')} />
-                                    </div>
-                                </th>
-                                </th>
-                                <th className="px-4 py-2">
-                                <th className="px-4 py-2">                                 
-                                    <div className='flex gap-2 items-center'>
-                                        <span>Time</span>
-                                        <ArrowDownUp size={12} onClick={() => requestSortVitals('time')} />
                                     </div>
                                 </th>
                                 </th>
@@ -119,8 +111,7 @@ const Dash = ({CurrentVitals, selectedClient}) => {
                             <tr key={index} className={` border-b last:border-0`}>
                                 <td className="px-4 py-2">{item.vital}</td>
                                 <td className="px-4 py-2 font-bold">{item.value}</td>
-                                <td className="px-4 py-2 font-bold">{item.date}</td>
-                                <td className="px-4 py-2 font-bold">{item.time}</td>
+                                <td className="px-4 py-2 font-bold">{item.date}, {item.time}</td>
                             </tr>
                         ))}
                         </tbody>

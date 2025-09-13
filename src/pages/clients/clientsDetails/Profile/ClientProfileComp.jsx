@@ -1,14 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
-import user from '../../../../assets/user.png';
-import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import ProfileSubPage from './subPages/ProfileSubPage';
 import Dash from './subPages/Dash';
 import Allergy from './subPages/Allergy';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import SaveIcon from '@mui/icons-material/Save';
 import Diagnosis from './subPages/Diagnosis';
 import Immune from './subPages/Immune';
-import Vitals from './subPages/Vitals';
 import ProgNotes from './subPages/ProgNotes';
 import CarePlan from './subPages/CarePlan';
 import MDS from './subPages/MDS';
@@ -61,17 +56,16 @@ const ClientProfileComp = ({ selectedClient }) => {
     const tabs = [
         { name: 'Dash' },
         { name: 'Profile' },
+        { name: 'Orders' },
+        { name: 'Health History' },
         { name: 'Med Diag' },
         { name: 'Allergy' },
         { name: 'Immune' },
-        { name: 'Vitals' },
         { name: 'MDS' },
         { name: 'Assmnts' },
         { name: 'Prog Notes' },
         { name: 'Care Plan' },
         { name: 'Insights' },
-        { name: 'Orders' },
-        { name: 'Health History' },
     ];
 
     const RenderClientProfilePage = () => {
@@ -86,8 +80,6 @@ const ClientProfileComp = ({ selectedClient }) => {
                 return <Diagnosis />;
             case 'Immune':
                 return <Immune selectedClient={selectedClient} />;
-            case 'Vitals':
-                return <Vitals selectedClient={selectedClient} />;
             case 'MDS':
                 return <MDS />;
             case 'Assmnts':
@@ -111,7 +103,7 @@ const ClientProfileComp = ({ selectedClient }) => {
 <div className='w-full relative flex flex-col'>
 
     {/* Navigation Tabs */}
-    <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row bg-white'>
+    <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
         {tabs.map((tab, index) => (
             <button 
                 key={index}

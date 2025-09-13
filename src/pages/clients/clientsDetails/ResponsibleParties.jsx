@@ -27,15 +27,15 @@ const iconMap = {
 };
 
 const FieldCard = ({ label, value, isEditing, onChange }) => (
-  <div className="flex items-start gap-3 p-4 rounded-lg shadow bg-white border border-gray-200">
+  <div className="flex items-start gap-3 p-2 background-color border">
     <div className="pt-1">
-      {iconMap[label] || <Badge className="text-gray-400" />}
+      {iconMap[label] || <Badge className="text-black" />}
     </div>
     <div className="w-full">
-      <div className="text-sm font-medium text-gray-600">{label}</div>
+      <div className="text-sm font-medium text-black">{label}</div>
       {isEditing ? (
         <input
-          className="w-full mt-1 border border-gray-300 rounded-md px-3 py-2 outline-blue-500 text-[14px]"
+          className="retro-input"
           value={value}
           onChange={(e) => onChange(label, e.target.value)}
         />
@@ -47,7 +47,7 @@ const FieldCard = ({ label, value, isEditing, onChange }) => (
 );
 
 const Section = ({ title, children }) => (
-  <div className="space-y-4 mb-6 shadow-lg p-4 border rounded-md border-gray-200 bg-white">
+  <div className="space-y-4 mb-6 shadow-lg p-4 border">
     <h3 className="text-[16px] font-semibold text-gray-700">{title}</h3>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {children}
@@ -169,16 +169,16 @@ const ResponsibleParties = () => {
   };
 
   return (
-    <div className="w-full h-[70vh] overflow-auto px-10 py-6 bg-white rounded-lg">
+    <div className="w-full overflow-auto">
       {/* Tabs */}
-      <div className="flex flex-wrap border-b border-gray-300 mb-4 sticky top-0 left-0 z-10 bg-white">
+      <div className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row">
         {tabs.map(tab => (
           <button
             key={tab.id}
-            className={`px-4 py-2 mr-2 text-sm font-medium rounded-t-md ${
+            className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${
               activeTab === tab.id
-                ? 'bg-blue-100 text-blue-700 border-b-2 border-blue-500'
-                : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+                ? 'retro-tab-active'
+                : 'retro-tab-inactive'
             }`}
             onClick={() => {
               setActiveTab(tab.id);
@@ -190,27 +190,29 @@ const ResponsibleParties = () => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-end gap-3 mb-4">
+      <div className="flex justify-end gap-3 p-2">
         {activeTab === 'family' || activeTab === 'emergency' ? (
-          <button onClick={() => setShowModal(true)} className="bg-[#261a6e] cursor-pointer text-white px-4 py-2 text-sm font-semibold rounded-md">
+          <button onClick={() => setShowModal(true)} className="retro-btn">
             Add a Member
           </button>
         ) : (
           <>
-            <button onClick={handleEditToggle} className="bg-[#261a6e] cursor-pointer text-white px-4 py-2 text-sm font-semibold rounded-md">
+            <button onClick={handleEditToggle} className="retro-btn">
               {isEditing ? 'Cancel' : 'Edit Details'}
             </button>
             {isEditing && (
-              <button onClick={handleSave} className="bg-green-600 text-white px-4 py-2 text-sm font-semibold rounded-md">
+              <button onClick={handleSave} className="bg-green-500 retro-btn">
                 Save
               </button>
             )}
           </>
         )}
       </div>
+      <div className='p-2'>
+        {/* Content */}
+        {renderFields()}        
+      </div>
 
-      {/* Content */}
-      {renderFields()}
 
       {/* Modal */}
       {renderModal()}

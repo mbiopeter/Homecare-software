@@ -28,9 +28,9 @@ const TextArea = ({ label, value, isEditing, onChange }) => (
 );
 
 const NoteCard = ({item, isEditing, onEdit, onSave, onDelete, onFieldChange, onExport,}) => (
-    <div className="bg-white rounded-xl shadow-md border border-gray-200 p-5 space-y-3 transition-all hover:shadow-lg">
+    <div className="background-color border p-2 space-y-3 transition-all">
         <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-800">Note - {item.date}</span>
+            <span className="text-sm font-semibold text-black">Note - {item.date}</span>
             <div className="flex gap-2">
                 {isEditing ? (
                 <Tooltip title="Save">

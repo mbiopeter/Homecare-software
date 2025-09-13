@@ -37,6 +37,8 @@ import AddTaskIcon from '@mui/icons-material/AddTask';
 import { sortData, toggleSort } from "../../../../utils/sorting";
 import { ArrowDownUp } from 'lucide-react';
 
+import notification from "../../../../assets/notification.mp3"
+
 import {
     PencilIcon,
     ArrowPathIcon
@@ -3070,6 +3072,7 @@ export const Emar = ({ selectedDateStr }) => {
     const [showVerifyModal, setShowVerifyModal] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
 
+
     const audioRef = useRef(null);
 
     useEffect(() => {
@@ -3082,20 +3085,40 @@ export const Emar = ({ selectedDateStr }) => {
     useEffect(() => {
         const intervalId = setInterval(() => {
             const now = new Date();
-            medications.forEach(med => {
-                if (med.status === 'Reminder' && med.reminderTime && new Date(med.reminderTime) <= now) {
-                    setMedications(prevMeds => prevMeds.map(m =>
-                        m.id === med.id ? { ...m, status: 'Reminder', notes: `Reminder at ${now.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}` } : m
-                    ));
-                    if (audioRef.current) {
-                        audioRef.current.play();
-                    }
+
+            setMedications(prevMeds =>
+            prevMeds.map(med => {
+                if (
+                med.status === "Reminder" &&
+                med.reminderTime &&
+                new Date(med.reminderTime) <= now &&
+                !med.notified // 👈 only if not already played
+                ) {
+                // Play sound once
+                if (audioRef.current) {
+                    audioRef.current.currentTime = 0;
+                    audioRef.current.play();
                 }
-            });
+
+                // Mark as notified
+                return {
+                    ...med,
+                    notified: true,
+                    notes: `Reminder at ${now.toLocaleString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                    })}`,
+                };
+                }
+                return med;
+            })
+            );
         }, 1000);
 
         return () => clearInterval(intervalId);
     }, [medications]);
+
 
     const formattedDateTime = currentTime.toLocaleString('en-US', {
         month: 'numeric',
@@ -3164,16 +3187,32 @@ export const Emar = ({ selectedDateStr }) => {
     };
 
     const handleSnooze = (medicationId, duration) => {
-        handleSetRecentHistory(medicationId, { action: "Snooze", time: Date.now()});
-        setMedications(prevMeds => prevMeds.map(med => {
-            if (med.id === medicationId && med.status !== 'Given') {
-                const snoozeTime = new Date();
-                snoozeTime.setMinutes(snoozeTime.getMinutes() + parseInt(duration, 10));
-                return { ...med, status: 'Reminder', notes: `Reminder at ${snoozeTime.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`, reminderTime: snoozeTime.toISOString() };
-            }
-            return med;
-        }));
+    handleSetRecentHistory(medicationId, { action: "Snooze", time: Date.now() });
+
+    setMedications(prevMeds =>
+        prevMeds.map(med => {
+        if (med.id === medicationId && med.status !== "Given") {
+            const snoozeTime = new Date();
+            snoozeTime.setMinutes(
+            snoozeTime.getMinutes() + parseInt(duration, 10)
+            );
+            return {
+            ...med,
+            status: "Reminder",
+            notes: `Reminder at ${snoozeTime.toLocaleString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+            })}`,
+            reminderTime: snoozeTime.toISOString(),
+            notified: false, // 👈 reset so sound can play again
+            };
+        }
+        return med;
+        })
+    );
     };
+
 
     const handleNotGiven = (medicationId) => {
         handleSetRecentHistory(medicationId, { action: "NotGiven", time: Date.now()});
@@ -3284,7 +3323,7 @@ export const Emar = ({ selectedDateStr }) => {
 
     return (
         <div className="p-2 font-normal text-sm">
-            <audio ref={audioRef} src="/path/to/notification-sound.mp3" preload="auto" />
+            <audio ref={audioRef} src={notification} preload="auto" />
 
             {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
             <div className="flex justify-between items-center p-2 background-color border border-black mb-4">

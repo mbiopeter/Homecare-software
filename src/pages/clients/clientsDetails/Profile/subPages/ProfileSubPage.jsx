@@ -102,8 +102,8 @@ const ProfileSubPage = ({ selectedClient }) => {
     return (
         <div className="flex flex-col md:flex-row w-full min-h-[71vh] relative">
             {/* Sidebar Navigation */}
-            <aside className="w-full md:w-64 border-b md:border-r bg-white md:static sticky top-0 z-20">
-                <nav className="flex md:flex-col overflow-x-auto md:overflow-y-auto">
+            <aside className="w-full md:w-64 border-b md:border-r bg-white sticky top-0 left-0 h-[60vh] md:h-auto">
+                <nav className="flex md:flex-col overflow-x-auto md:overflow-y-auto max-h-screen">
                     {Object.keys(sectionLabels).map((section) => (
                         <button
                             key={section}
@@ -118,7 +118,6 @@ const ProfileSubPage = ({ selectedClient }) => {
                     ))}
                 </nav>
             </aside>
-
             {/* Main Content */}
             <main className="flex-1 p-6 relative">
                 <h2 className="text-xl font-bold mb-6">
@@ -126,10 +125,10 @@ const ProfileSubPage = ({ selectedClient }) => {
                 </h2>
 
                 {/* Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid  grid-cols-1  gap-6">
                     {Object.entries(currentSectionData).map(([field, value]) => (
-                        <div key={field} className="border p-4 bg-white">
-                            <label className="block text-sm font-semibold mb-2">
+                        <div key={field} className="p-4 bg-white">
+                            <label className="block text-sm text-black font-semibold mb-2">
                                 {labelMap[field] || field}
                             </label>
                             <input
@@ -141,7 +140,7 @@ const ProfileSubPage = ({ selectedClient }) => {
                                 }
                                 className={`h-10 w-full px-2 border text-sm ${
                                     edit
-                                        ? "border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                                        ? "border-blue-500 text-blue-700 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                                         : "bg-gray-100 text-gray-700"
                                 }`}
                             />

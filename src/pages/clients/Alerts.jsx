@@ -59,12 +59,12 @@ const ClientAlertPage = () => {
     };
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 py-6">
+        <div className="w-full mx-auto p-2">
             <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-800">Client Alerts</h2>
+                <h2 className="text-[16px] font-bold text-gray-800">Client Alerts</h2>
                 <button
                 onClick={() => setShowModal(true)}
-                className="flex items-center gap-1 text-sm bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700">
+                className="retro-btn flex items-center gap-2">
                 <AddAlertIcon fontSize="small" />
                     Add Notification
                 </button>
@@ -78,7 +78,7 @@ const ClientAlertPage = () => {
                     alerts.map((alert) => (
                         <div
                         key={alert.id}
-                        className={`flex items-start gap-3 border rounded-md p-4 bg-white shadow-sm relative ${alert.status === 'unread' ? 'border-blue-400' : 'border-gray-200'}`}>
+                        className={`flex items-start gap-3 border  p-4 background-color  relative ${alert.status === 'unread' ? 'border-blue-400' : 'border-black'}`}>
                             <div className="mt-1">{alertIcons[alert.type]}</div>
                             <div className="flex-1">
                                 <h4 className="font-semibold text-sm text-gray-800">{alert.title}</h4>
@@ -97,7 +97,7 @@ const ClientAlertPage = () => {
                             </div>
                             <button
                                 onClick={() => handleDelete(alert.id)}
-                                className="absolute top-2 right-2 text-gray-400 hover:text-red-500">
+                                className="absolute top-2 right-2 text-gray-900 hover:text-red-500">
                                 <DeleteIcon fontSize="small" />
                             </button>
                         </div>

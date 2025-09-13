@@ -180,23 +180,23 @@ const ClientNoteLogs = ({ clientId }) => {
 
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
+    <div className="p-2">
       {/* Date View - shows last 5 dates */}
       <div className="flex flex-row justify-end p-3 overflow-auto h-auto w-full gap-2 items-center">
         <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
       </div>
 
       {/* Tab Navigation */}
-      <div className="mb-4 border-b border-gray-200">
-        <nav className="flex flex-wrap space-x-1">
+      <div className="mb-4">
+        <nav className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row bg-white">
           {Object.keys(filteredNotes).map((noteType) => (
             <button
               key={noteType}
               onClick={() => setActiveTab(noteType)}
-              className={`py-2 px-3 font-medium text-sm rounded-t-md ${
+              className={`px-3 py-2 font-medium dark-blue-text whitespace-nowrap text-sm ${
                 activeTab === noteType
-                  ? 'bg-white border-l border-r border-t border-gray-200 text-blue-600'
-                  : 'bg-gray-100 text-gray-600 hover:text-gray-800 hover:bg-gray-200'
+                  ? 'retro-tab-active'
+                  : 'retro-tab-inactive'
               }`}>
               <span>{noteTypeNames[noteType]}</span>
               <span className="ml-2 bg-gray-200 text-gray-600 text-xs py-1 px-2 rounded-full">
@@ -208,9 +208,9 @@ const ClientNoteLogs = ({ clientId }) => {
       </div>
 
       {/* Notes Display Section */}
-      <div className="border border-gray-200 rounded-md">
-        <div className="bg-gray-100 p-3 flex items-center border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-700">
+      <div className="border">
+        <div className="background-color p-3 flex items-center border-b">
+          <h3 className="text-[16px] font-semibold text-gray-700">
             {noteTypeNames[activeTab]}
           </h3>
           <span className="ml-auto bg-gray-200 text-gray-600 text-sm py-1 px-2 rounded-full">
@@ -224,7 +224,7 @@ const ClientNoteLogs = ({ clientId }) => {
           ) : (
             <ul className="space-y-3">
               {filteredNotes[activeTab].map((note) => (
-                <li key={note.id} className="bg-gray-100 p-3 rounded-md border border-gray-200 shadow-sm">
+                <li key={note.id} className="background-color p-3 border">
                   <p className="text-gray-700 mb-2 text-sm">{note.content}</p>
                   <div className="flex items-center text-sm text-gray-500">
                     <Calendar className="h-4 w-4 mr-1 text-gray-500" />

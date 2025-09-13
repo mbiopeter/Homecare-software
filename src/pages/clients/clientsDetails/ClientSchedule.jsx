@@ -910,16 +910,20 @@ const ClientSchedule = () => {
             </Modal>
 
             {/**Page navigation */}
-            <div className='flex flex-row items-center shadow-md rounded-sm border border-gray-200 py-3 px-5'>
-              <div className='px-3 cursor-pointer'>
-                <span onClick={() => setActiveTab('Schedule')} className={`text-[14px] text-gray-700 font-bold  ${activeTab === 'Schedule' && 'border-b-3  border-b-blue-500'}`}>Schedule</span>
-              </div>
-              <div  onClick={() => setActiveTab('Self Centered Care')} className={`text-[14px] text-gray-700 cursor-pointer font-bold  ${activeTab === 'Self Centered Care' && 'border-b-3  border-b-blue-500'}`}>
-                <span className='text-[14px] text-gray-700 font-bold'>Self Centered Care</span>
-              </div>
+            <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row bg-white'>
+              <button 
+                onClick={() => setActiveTab('Schedule')}
+                className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${activeTab === 'Schedule' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                Schedule
+              </button>
+              <button 
+                onClick={() => setActiveTab('Self Centered')}
+                className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${activeTab === 'Self Centered' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                Self Centered
+              </button>
             </div>
 
-            <div className="w-full h-[65vh] overflow-auto flex flex-col gap-2 bg-amber py-4 px-8 ">
+            <div className="w-full overflow-auto flex flex-col gap-2 bg-amber p-2 ">
                 {renderComponents()}
                 
             </div>
@@ -1087,24 +1091,24 @@ const Schedule = ({setIsScheduleModalOpen}) => {
     },
   ];
   return(
-    <div className="w-full shadow-lg rounded-[3px] h-auto border-[1px] border-gray-300 rounded-0 flex flex-col bg-white">
-      <div className="w-full bg-gray-100 p-3 flex items-center justify-between border-b border-gray-300 rounded-t-lg">
+    <div className="w-full h-auto border  flex flex-col bg-white">
+      <div className="w-full background-color p-3 flex items-center justify-between border-b ">
           <span className="text-[14px] text-gray-800 font-semibold">
               <ErrorIcon className="rotate-180 mr-[5px] text-gray-500"  fontSize='medium' />
               Active Schedules
           </span>
           <button 
               onClick={() => setIsScheduleModalOpen(true)}
-              className="py-2 cursor-pointer px-3 text-[14px] shadow-md text-white font-medium rounded bg-[#3e269b] transition">
+              className="retro-btn">
               New Schedule
           </button>
       </div>
 
-      <div className="grid p-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-[14px] text-gray-700">
+      <div className="grid p-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-[14px] text-gray-700">
         {scheduleData.map((item, index) => (
           <div
             key={index}
-            className="rounded-md border border-gray-200 shadow-sm bg-white p-5 hover:shadow-md transition-shadow duration-200 flex flex-col gap-2">
+            className="border p-5 hover:duration-200 flex flex-col gap-2 background-color">
             <div className="flex justify-between items-center mb-2">
               <h3 className="text-lg font-semibold text-blue-700 flex items-center gap-1">
                 <PersonIcon fontSize="small" className="text-blue-500" />

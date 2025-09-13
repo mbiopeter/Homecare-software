@@ -94,7 +94,7 @@ export default function BillingPage() {
         case "Dashboard":
             return (
                 <section>
-                    <h2 className="text-[18px] font-bold mb-4">🧾 Billing Overview</h2>
+                    <h2 className="text-[16px] font-bold mb-4">Billing Overview</h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <Card title="Total Billed" value="$14,560.00" color="text-blue-700" />
                         <Card title="Paid to Date" value="$10,000.00" color="text-green-600" />
@@ -108,7 +108,7 @@ export default function BillingPage() {
         case "Clients":
             return (
                 <section>
-                    <h2 className="text-[18px] font-bold text-gray-700 mb-6 flex items-center">
+                    <h2 className="text-[16px] font-bold text-gray-700 mb-6 flex items-center">
                         <PersonIcon className="mr-2 text-blue-700" fontSize='medium' />
                         Client Information
                     </h2>
@@ -167,11 +167,11 @@ export default function BillingPage() {
     const secondItem = pathSegments[2];
 
     return (
-        <div className="bg-gray-100 h-[90vh] font-sans">
+        <div className="h-[90vh]">
             {/* Navigation Bar */}
-            <nav className="mb-6 sticky top-0 left-0  flex gap-4 bg-white py-4 px-6 rounded shadow">
+            <nav className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row">
                 {tabs.map(tab => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`text-[16px] font-medium ${activeTab === tab ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600'}`}>
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === tab ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                         {tab}
                     </button>
                 ))}
@@ -185,24 +185,24 @@ export default function BillingPage() {
 }
 
 const Card = ({ title, value, color }) => (
-    <div className="bg-white p-4 rounded-sm border border-gray-200 shadow-md">
+    <div className="background-color p-4 border">
         <p className="text-gray-700">{title}</p>
         <h2 className={`text-xl font-bold ${color}`}>{value}</h2>
     </div>
 );
 
 const InfoRow = ({ icon, label, value }) => (
-    <div className="flex flex-col p-4 bg-gray-50 rounded-md shadow-sm">
+    <div className="flex flex-col p-2 border text-black background-color">
         <div className="flex items-center mb-1 text-gray-600">
             <span className="mr-2">{icon}</span>
             <span className="text-sm font-semibold">{label}</span>
         </div>
-        <div className="text-base text-gray-900">{value}</div>
+        <div className="text-base">{value}</div>
     </div>
 );
 const Client = ({fullName, dob, ssnOrMedicaidId, primaryPayer, secondaryPayer, admissionDate, dischargeDate, icd10Code,}) => {
     return (
-        <div className="w-full p-6 bg-white rounded-md shadow-lg">
+        <div className="w-full p-2 border">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <InfoRow icon={<PersonIcon className="text-blue-600" />} label="Full Name" value={fullName}/>
                 <InfoRow icon={<CakeIcon className="text-pink-500" />} label="DOB" value={dob}/>
