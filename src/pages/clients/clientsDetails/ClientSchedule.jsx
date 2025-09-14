@@ -29,6 +29,8 @@ import { PhoneOutgoing } from 'lucide-react';
 import { MessageCircleMore } from 'lucide-react';
 
 import { RetroModal } from '../../../components/RetroModal';
+import { ArrowDownTrayIcon, ArrowPathIcon, PlusIcon, CogIcon,UserIcon, XMarkIcon } from '@heroicons/react/24/outline';
+
 
 // all caregivers and the service they provide
 const caregivers = [
@@ -873,6 +875,7 @@ const Modal = ({ isOpen, onClose, title }) => {
 
 
 const ClientSchedule = () => {
+  
     const { clientName } = useParams();
     // States to control the modals
     const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
@@ -894,6 +897,7 @@ const ClientSchedule = () => {
 
     return (
         <div className="w-full flex flex-col bg-white">
+          peter
           <ToastContainer />
             {/* Modal for new schedule */}
             <Modal 
@@ -935,238 +939,324 @@ const ClientSchedule = () => {
 export default ClientSchedule;
 
 const SelfCentered = ({ setIsCaregiverModalOpen }) => {
-  //specifica client caregiver and their specific assigned services
-  const [caregiverData, setCaregiverData] = useState([
-    {
-      caregiver: "Peter",
-      services: [
-        { id: 1, name: "Medication Assistance" },
-        { id: 2, name: "Companionship" },
-      ],
-    },
-    {
-      caregiver: "Sarah",
-      services: [
-        { id: 3, name: "Physical Therapy" },
-        { id: 4, name: "Transportation" },
-      ],
-    },
-  ]);
+    // specific client caregiver and their specific assigned services
+    const [caregiverData, setCaregiverData] = useState([
+        {
+            caregiver: "Peter",
+            services: [
+                { id: 1, name: "Medication Assistance" },
+                { id: 2, name: "Companionship" },
+            ],
+        },
+        {
+            caregiver: "Sarah",
+            services: [
+                { id: 3, name: "Physical Therapy" },
+                { id: 4, name: "Transportation" },
+            ],
+        },
+    ]);
 
-  const [editIndex, setEditIndex] = useState(null);
+    const [editIndex, setEditIndex] = useState(null);
 
-  const handleEditToggle = (index) => {
-    setEditIndex(editIndex === index ? null : index);
-  };
+    const handleEditToggle = (index) => {
+        setEditIndex(editIndex === index ? null : index);
+    };
 
-  const handleServiceDelete = (caregiverIndex, serviceId) => {
-    const updated = [...caregiverData];
-    updated[caregiverIndex].services = updated[caregiverIndex].services.filter(
-      (s) => s.id !== serviceId
-    );
-  
-    // If no services left, remove the entire caregiver
-    if (updated[caregiverIndex].services.length === 0) {
-      updated.splice(caregiverIndex, 1);
-      // If the removed index was the one being edited, clear edit mode
-      if (editIndex === caregiverIndex) {
-        setEditIndex(null);
-      } else if (editIndex > caregiverIndex) {
-        setEditIndex(editIndex - 1);
-      }
-    }
-  
-    setCaregiverData(updated);
-  };
+    const handleServiceDelete = (caregiverIndex, serviceId) => {
+        const updated = [...caregiverData];
+        updated[caregiverIndex].services = updated[caregiverIndex].services.filter(
+            (s) => s.id !== serviceId
+        );
 
-  return (
-    <div className="w-full shadow-lg border border-gray-300 flex flex-col bg-white">
-      <div className="w-full bg-gray-100 p-3 flex items-center justify-between border-b border-gray-300">
-        <span className="text-[14px] text-gray-800 font-semibold">
-          <ErrorIcon className="rotate-180 mr-[5px] text-gray-500" fontSize="medium" />
-          Self centered care
-        </span>
-        <button
-          onClick={() => setIsCaregiverModalOpen(true)}
-          className="py-2 px-3 text-[14px] shadow-md text-white font-medium rounded bg-[#3e269b] transition">
-          Add CareGiver
-        </button>
-      </div>
+        // If no services left, remove the entire caregiver
+        if (updated[caregiverIndex].services.length === 0) {
+            updated.splice(caregiverIndex, 1);
+            // If the removed index was the one being edited, clear edit mode
+            if (editIndex === caregiverIndex) {
+                setEditIndex(null);
+            } else if (editIndex > caregiverIndex) {
+                setEditIndex(editIndex - 1);
+            }
+        }
+        setCaregiverData(updated);
+    };
 
-      <div className="overflow-y-auto w-full">
-        <table className="w-full border-collapse">
-          <thead className="bg-gray-200 text-gray-700 text-[12px] font-medium sticky top-0">
-            <tr>
-              <th className="py-4 px-3 text-left">CAREGIVER</th>
-              <th className="py-4 px-3 text-left">SERVICES</th>
-              <th className="py-4 px-3 text-left"></th>
-            </tr>
-          </thead>
-          <tbody className="text-gray-700 text-[12px]">
-            {caregiverData.map((item, index) => (
-              <tr key={index} className="border-b border-gray-300 hover:bg-gray-100 transition">
-                <td className="py-4 px-3">{item.caregiver}</td>
-                <td className="py-4 px-3">
-                  <div className="flex flex-row gap-2 flex-wrap">
-                    {item.services.map((service) => (
-                      <div key={service.id} className="relative group">
-                        <button className="px-3 py-1 text-[13px] font-medium rounded-[4px] bg-gray-200">
-                          {service.name}
-                        </button>
-                        {editIndex === index && (
-                          <CloseIcon
-                            fontSize="small"
-                            onClick={() => handleServiceDelete(index, service.id)}
-                            className="absolute -top-1 -right-1 text-red-500 cursor-pointer bg-white rounded-full p-[2px] border border-gray-300 shadow-sm"
-                            style={{ fontSize: 16 }}/>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </td>
-                <td className="py-4 px-3">
-                  <EditIcon
-                    className="cursor-pointer text-gray-600 hover:text-blue-600"
-                    fontSize="small"
-                    onClick={() => handleEditToggle(index)}/>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-};
-
-const Schedule = ({setIsScheduleModalOpen}) => {
-  const scheduleData = [
-    {
-      visitType: 'Hourly',
-      service: 'Standard Care',
-      caregiver: 'Ferrell, Will',
-      startDate: '2025-06-01',
-      endDate: '2025-06-30',
-      noEndDate: false,
-      startTime: '08:00',
-      endTime: '12:00',
-      doNotBill: false,
-      doNotPay: false,
-      mileage: '10',
-      inheritADLs: true,
-      frequency: 'Weekly',
-      selectedDays: ['Mon', 'Wed', 'Fri'],
-    },
-    {
-      visitType: 'Live-in',
-      service: 'Skilled Nursing',
-      caregiver: 'Smith, John',
-      startDate: '2025-06-05',
-      endDate: '',
-      noEndDate: true,
-      startTime: '18:00',
-      endTime: '08:00',
-      doNotBill: true,
-      doNotPay: false,
-      mileage: '',
-      inheritADLs: false,
-      frequency: 'Daily',
-      selectedDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    },
-    {
-      visitType: '24-Hour',
-      service: 'Companionship',
-      caregiver: 'Doe, Jane',
-      startDate: '2025-06-10',
-      endDate: '2025-06-20',
-      noEndDate: false,
-      startTime: '00:00',
-      endTime: '23:59',
-      doNotBill: false,
-      doNotPay: true,
-      mileage: '5',
-      inheritADLs: true,
-      frequency: 'Custom',
-      selectedDays: ['Tue', 'Thu'],
-    },
-  ];
-  return(
-    <div className="w-full h-auto border  flex flex-col bg-white">
-      <div className="w-full background-color p-3 flex items-center justify-between border-b ">
-          <span className="text-[14px] text-gray-800 font-semibold">
-              <ErrorIcon className="rotate-180 mr-[5px] text-gray-500"  fontSize='medium' />
-              Active Schedules
-          </span>
-          <button 
-              onClick={() => setIsScheduleModalOpen(true)}
-              className="retro-btn">
-              New Schedule
-          </button>
-      </div>
-
-      <div className="grid p-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-[14px] text-gray-700">
-        {scheduleData.map((item, index) => (
-          <div
-            key={index}
-            className="border p-5 hover:duration-200 flex flex-col gap-2 background-color">
-            <div className="flex justify-between items-center mb-2">
-              <h3 className="text-lg font-semibold text-blue-700 flex items-center gap-1">
-                <PersonIcon fontSize="small" className="text-blue-500" />
-                {item.caregiver}
-              </h3>
-              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                {item.visitType}
-              </span>
+    return (
+        <div className="w-full border-2 border-black flex flex-col background-color">
+            <div className="w-full table-background-color p-3 flex items-center justify-between border-b-2 border-black">
+                <span className="flex items-center text-[12px] font-medium text-black uppercase">
+                    <CogIcon className="h-4 w-4 mr-1 text-gray-500" />
+                    Self Centered Care
+                </span>
+                <button
+                    onClick={() => setIsCaregiverModalOpen(true)}
+                    className="flex items-center retro-btn text-[12px] back-color text-white">
+                    <PlusIcon className="h-4 w-4 mr-1" />
+                    Add Caregiver
+                </button>
             </div>
 
-            <p className="flex items-center gap-2">
-              <LocalHospitalIcon fontSize="small" className="text-indigo-500" />
-              <span className="font-medium">Service:</span> {item.service}
-            </p>
+            <div className="overflow-y-auto w-full">
+                <table className="min-w-full border-collapse">
+                    <thead className="table-background-color text-black text-[12px] font-medium sticky top-0 border-b border-black">
+                        <tr>
+                            <th className="py-2 px-3 text-left uppercase">
+                                <span className="flex items-center"><UserIcon className="h-4 w-4 mr-1" fontSize='small' />Caregiver</span>
+                            </th>
+                            <th className="py-2 px-3 text-left uppercase">
+                                <span className="flex items-center"><LocalHospitalIcon className="h-4 w-4 mr-1" fontSize='small' />Services</span>
+                            </th>
+                            <th className="py-2 px-3 text-left uppercase"></th>
+                        </tr>
+                    </thead>
+                    <tbody className="text-black text-[12px] divide-y divide-black">
+                        {caregiverData.map((item, index) => (
+                            <tr key={index} className="transition-colors">
+                                <td className="py-2 px-3">{item.caregiver}</td>
+                                <td className="py-2 px-3">
+                                    <div className="flex flex-row gap-2 flex-wrap">
+                                        {item.services.map((service) => (
+                                            <div key={service.id} className="relative group">
+                                                <button className="px-2 py-1 text-[12px] font-medium rounded-[4px] border border-gray-400">
+                                                    {service.name}
+                                                </button>
+                                                {editIndex === index && (
+                                                    <XMarkIcon
+                                                        onClick={() => handleServiceDelete(index, service.id)}
+                                                        className="absolute -top-2 -right-2 h-4 w-4 text-red-500 cursor-pointer bg-white rounded-full border border-gray-300 shadow-sm"
+                                                    />
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </td>
+                                <td className="py-2 px-3">
+                                    <button onClick={() => handleEditToggle(index)} className="retro-btn p-1 text-[10px]">
+                                        <EditIcon className="h-4 w-4 cursor-pointer text-gray-600 hover:text-blue-600" fontSize="small" />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
 
-            <p className="flex items-center gap-2">
-              <CalendarTodayIcon fontSize="small" className="text-blue-400" />
-              <span className="font-medium">Start:</span> {item.startDate}
-            </p>
+const Schedule = ({ setIsScheduleModalOpen }) => {
+    const scheduleData = [
+        {
+            visitType: 'Hourly',
+            service: 'Standard Care',
+            caregiver: 'Ferrell, Will',
+            startDate: '2025-06-01',
+            endDate: '2025-06-30',
+            noEndDate: false,
+            startTime: '08:00',
+            endTime: '12:00',
+            doNotBill: false,
+            doNotPay: false,
+            mileage: '10',
+            inheritADLs: true,
+            frequency: 'Weekly',
+            selectedDays: ['Mon', 'Wed', 'Fri'],
+        },
+        {
+            visitType: 'Live-in',
+            service: 'Skilled Nursing',
+            caregiver: 'Smith, John',
+            startDate: '2025-06-05',
+            endDate: '',
+            noEndDate: true,
+            startTime: '18:00',
+            endTime: '08:00',
+            doNotBill: true,
+            doNotPay: false,
+            mileage: '',
+            inheritADLs: false,
+            frequency: 'Daily',
+            selectedDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        },
+        {
+            visitType: '24-Hour',
+            service: 'Companionship',
+            caregiver: 'Doe, Jane',
+            startDate: '2025-06-10',
+            endDate: '2025-06-20',
+            noEndDate: false,
+            startTime: '00:00',
+            endTime: '23:59',
+            doNotBill: false,
+            doNotPay: true,
+            mileage: '5',
+            inheritADLs: true,
+            frequency: 'Custom',
+            selectedDays: ['Tue', 'Thu'],
+        },
+    ];
 
-            <p className="flex items-center gap-2">
-              <CalendarTodayIcon fontSize="small" className="text-blue-400" />
-              <span className="font-medium">End:</span> {item.noEndDate ? 'No End Date' : item.endDate}
-            </p>
+    const [filteredData, setFilteredData] = useState(scheduleData);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedType, setSelectedType] = useState('All');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
-            <p className="flex items-center gap-2">
-              <AccessTimeIcon fontSize="small" className="text-emerald-500" />
-              <span className="font-medium">Time:</span> {item.startTime} – {item.endTime}
-            </p>
+    const allVisitTypes = ['All', ...new Set(scheduleData.map(item => item.visitType))];
 
-            <p className="flex items-center gap-2">
-              <TodayIcon fontSize="small" className="text-purple-500" />
-              <span className="font-medium">Days:</span> {item.selectedDays.join(', ')}
-            </p>
+    const resetFilters = () => {
+        setSearchQuery('');
+        setSelectedType('All');
+        setStartDate('');
+        setEndDate('');
+    };
 
-            <p className="flex items-center gap-2">
-              <RepeatIcon fontSize="small" className="text-cyan-600" />
-              <span className="font-medium">Frequency:</span> {item.frequency}
-            </p>
+    useEffect(() => {
+        let tempData = [...scheduleData];
+        if (selectedType !== 'All') {
+            tempData = tempData.filter(item => item.visitType === selectedType);
+        }
+        if (searchQuery) {
+            const lowercasedQuery = searchQuery.toLowerCase();
+            tempData = tempData.filter(item =>
+                Object.values(item).some(value =>
+                    typeof value === 'string' && value.toLowerCase().includes(lowercasedQuery)
+                ) || item.selectedDays.some(day => day.toLowerCase().includes(lowercasedQuery))
+            );
+        }
+        if (startDate) {
+            tempData = tempData.filter(item => new Date(item.startDate) >= new Date(startDate));
+        }
+        if (endDate) {
+            tempData = tempData.filter(item => {
+                const itemEndDate = new Date(item.endDate);
+                const endDateTime = new Date(endDate);
+                endDateTime.setHours(23, 59, 59, 999);
+                return itemEndDate <= endDateTime;
+            });
+        }
+        setFilteredData(tempData);
+    }, [selectedType, searchQuery, startDate, endDate]);
 
-            <p className="flex items-center gap-2">
-              <DirectionsCarIcon fontSize="small" className="text-orange-500" />
-              <span className="font-medium">Mileage:</span> {item.mileage || 'N/A'}
-            </p>
+    return (
+        <div className="flex flex-col items-center p-2">
+            <div className="w-full">
+                {/* Header with Filters */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
+                    <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                        {/* Search Input */}
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">Search</label>
+                            <input
+                                type="text"
+                                placeholder="Search all..."
+                                className="retro-input w-35 text-[12px]"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)} />
+                        </div>
+                        {/* Type Filter */}
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">Visit Type</label>
+                            <select
+                                className="retro-input w-35 text-[12px]"
+                                value={selectedType}
+                                onChange={(e) => setSelectedType(e.target.value)}>
+                                {allVisitTypes.map((type) => (<option value={type} key={type}>{type}</option>))}
+                            </select>
+                        </div>
+                        {/* Date Filters */}
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">From</label>
+                            <input
+                                type="date"
+                                className="retro-input w-35 text-[12px]"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)} />
+                        </div>
+                        <div>
+                            <label className="text-[12px] font-medium text-black block">To</label>
+                            <input
+                                type="date"
+                                className="retro-input w-35 text-[12px]"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)} />
+                        </div>
+                    </div>
+                    <div className="flex flex-row gap-4 items-center mt-4 md:mt-0">
+                        <button className="flex items-center retro-btn text-[12px]" onClick={resetFilters}>
+                            <ArrowPathIcon className="h-4 w-4 mr-1" />
+                            Reset
+                        </button>
+                        <button onClick={() => setIsScheduleModalOpen(true)} className="flex items-center retro-btn text-[12px] back-color text-white">
+                            <PlusIcon className="h-4 w-4 mr-1" />
+                            New Schedule
+                        </button>
+                    </div>
+                </div>
 
-            <p className="flex items-center gap-2">
-              <FlagIcon fontSize="small" className="text-red-500" />
-              <span className="font-medium">Flags:</span>{' '}
-              {[
-                item.doNotBill && 'Do Not Bill',
-                item.doNotPay && 'Do Not Pay',
-                item.inheritADLs && 'Inherit ADLs',
-              ].filter(Boolean).join(', ') || 'None'}
-            </p>
-          </div>
-        ))}
-      </div>
-
-  </div>
-  )
-}
+                {/* Main Table Section */}
+                <div className="overflow-hidden">
+                    <table className="min-w-full border divide-y divide-black table-fixed">
+                        <thead className="table-background-color">
+                            <tr>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><PersonIcon className="h-4 w-4 mr-1" fontSize='small'/>Caregiver</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><LocalHospitalIcon className="h-4 w-4 mr-1" fontSize='small'/>Service</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><CalendarTodayIcon className="h-4 w-4 mr-1" fontSize='small'/>Start / End Date</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><AccessTimeIcon className="h-4 w-4 mr-1" fontSize='small'/>Time</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><RepeatIcon className="h-4 w-4 mr-1" fontSize='small'/>Frequency</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><DirectionsCarIcon className="h-4 w-4 mr-1" fontSize='small'/>Mileage</span>
+                                </th>
+                                <th scope="col" className="py-2 text-left text-[12px] px-2 text-black uppercase">
+                                    <span className="flex items-center"><FlagIcon className="h-4 w-4 mr-1" fontSize='small'/>Flags</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-black">
+                            {filteredData.length > 0 ? (
+                                filteredData.map((item, index) => (
+                                    <tr key={index} className="transition-colors">
+                                        <td className="px-2 py-4 text-[12px] text-black">{item.caregiver}</td>
+                                        <td className="px-2 py-4 text-sm text-black">{item.service}</td>
+                                        <td className="px-2 py-4 text-[12px] text-black">
+                                            {item.startDate} to {item.noEndDate ? 'No End Date' : item.endDate}
+                                        </td>
+                                        <td className="px-2 py-4 text-[12px] text-black">{item.startTime} - {item.endTime}</td>
+                                        <td className="px-2 py-4 text-[12px] text-black">
+                                            <span className="font-semibold">{item.frequency}:</span> {item.selectedDays.join(', ')}
+                                        </td>
+                                        <td className="px-2 py-4 text-[12px] text-black">{item.mileage || 'N/A'}</td>
+                                        <td className="px-2 py-4 text-[12px] text-black">
+                                            {[
+                                                item.doNotBill && 'Do Not Bill',
+                                                item.doNotPay && 'Do Not Pay',
+                                                item.inheritADLs && 'Inherit ADLs',
+                                            ].filter(Boolean).join(', ') || 'None'}
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="7" className="px-6 py-4 text-center text-gray-500">
+                                        No schedules found matching the selected filters.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    );
+};

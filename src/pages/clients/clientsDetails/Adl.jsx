@@ -1,93 +1,16 @@
 import React, { useState } from 'react';
 import {
-    AccountCircle as AccountCircleIcon,
-    AccessTime as AccessTimeIcon,
-    CalendarMonth as CalendarMonthIcon,
-    Edit as EditIcon,
-    Save as SaveIcon,
-    Delete as DeleteIcon,
-    Search as SearchIcon,
-} from '@mui/icons-material';
-import { Tooltip } from '@mui/material';
+    MagnifyingGlassIcon,
+    ArrowPathIcon,
+    PlusIcon,
+    TrashIcon,
+} from '@heroicons/react/24/outline';
+import {
+    Tooltip,
+} from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AddAdls from './popUps/NewAdls';
-
-const ICONS = {
-    Fall: <AccountCircleIcon fontSize="small" />,
-    Injury: <AccessTimeIcon fontSize="small" />,
-    'Health Decline': <CalendarMonthIcon fontSize="small" />,
-};
-
-    const AdlCard = ({ item, isEditing, onEdit, onSave, onDelete, onChange }) => {
-    const icon = ICONS[item.incidentType] || <AccountCircleIcon />;
-
-    const renderField = (label, field) => (
-        <div className="flex flex-col gap-1">
-        <span className="font-medium text-sm text-gray-600">{label}</span>
-        {isEditing ? (
-            <textarea
-            className="w-full p-2 text-sm border border-gray-300 rounded-lg resize-none"
-            rows={2}
-            value={item[field]}
-            onChange={(e) => onChange(field, e.target.value)}
-            />
-        ) : (
-            <p className="text-sm text-gray-700 bg-gray-100 p-2 rounded whitespace-pre-wrap">{item[field]}</p>
-        )}
-        </div>
-    );
-
-    return (
-        <div className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 transition-all p-5 space-y-3">
-            <div className="flex items-center gap-3">
-                <div className="w-11 h-11 bg-blue-500 text-white rounded-full flex items-center justify-center">
-                    {icon}
-                </div>
-                <div>
-                    <p className="font-semibold text-base">{item.incidentType}</p>
-                    <p className="text-sm text-gray-500">{item.date}</p>
-                </div>
-            </div>
-
-            {renderField('Daily Tasks Completed', 'dailyTasksCompleted')}
-            {renderField('Mobility Status', 'mobilityStatus')}
-            {renderField('Assistance Required?', 'assistanceRequired')}
-            {renderField('Cognitive Functioning Observations', 'cognitiveFunctioning')}
-            {renderField('Caregiver Comment', 'caregiverComment')}
-
-            <div className="flex justify-end gap-3 pt-2">
-                {isEditing ? (
-                <Tooltip title="Save">
-                    <button
-                    onClick={onSave}
-                    className="p-2 rounded-full hover:bg-green-100 text-green-600"
-                    aria-label="Save">
-                        <SaveIcon />
-                    </button>
-                </Tooltip>
-                ) : (
-                <Tooltip title="Edit">
-                    <button
-                    onClick={onEdit}
-                    className="p-2 rounded-full hover:bg-blue-100 text-blue-600"
-                    aria-label="Edit">
-                        <EditIcon />
-                    </button>
-                </Tooltip>
-                )}
-                <Tooltip title="Delete">
-                    <button
-                        onClick={onDelete}
-                        className="p-2 rounded-full hover:bg-red-100 text-red-600"
-                        aria-label="Delete">
-                            <DeleteIcon />
-                    </button>
-                </Tooltip>
-            </div>
-        </div>
-    );
-};
 
 const Adl = () => {
     const initialData = [
@@ -144,90 +67,134 @@ const Adl = () => {
     ];
 
     const [data, setData] = useState(initialData);
-    const [editingId, setEditingId] = useState(null);
-    const [editBuffer, setEditBuffer] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('All');
+    const [showAddAdls, setShowAddAdls] = useState(false);
 
-    const startEditing = (item) => {
-        setEditingId(item.id);
-        setEditBuffer({ ...item });
-    };
-
-    const saveChanges = () => {
-        setData((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...editBuffer } : item))
-        );
-        setEditingId(null);
-        toast.success('Changes saved!');
-    };
+    const adlIncidentTypes = ['All', 'Fall', 'Injury', 'Health Decline'];
 
     const deleteItem = (id) => {
         setData((prev) => prev.filter((item) => item.id !== id));
         toast.success('Entry deleted.');
     };
 
-    const updateField = (field, value) => {
-        setEditBuffer((prev) => ({ ...prev, [field]: value }));
-    };
-
     const filteredData = data.filter((item) => {
         const matchesType = filterType === 'All' || item.incidentType === filterType;
         const text = Object.values(item)
-        .join(' ')
-        .toLowerCase();
+            .join(' ')
+            .toLowerCase();
         const matchesSearch = text.includes(searchTerm.toLowerCase());
         return matchesType && matchesSearch;
     });
 
-    const [showAddAdls, setShowAddAdls] = useState(false);
+    const resetFilters = () => {
+        setSearchTerm('');
+        setFilterType('All');
+    };
+
     return (
-        <div className="w-full px-8 py-4">
-            {/**Search and filter */}
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-3">
-                <span>Adls</span>
-                <div className='flex flex-row items-center'>
-                    <div className='border rounded-full px-2 overflow-hidden shadow-md flex flex-row items-center  border-gray-200'>
-                        <SearchIcon className='text-gray-700' fontSize='medium' />
-                        <input
-                        type="text"
-                        placeholder="Search by any field"
-                        className="px-3 py-2 border-none outline-none rounded-full text-sm w-full max-w-xs"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}/>
+        <div className="flex flex-col items-center p-2">
+            {/* Header with Filters and Actions */}
+            <div className="w-full border-2 border-black flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 background-color">
+                <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                    {/* Search Input */}
+                    <div>
+                        <div className="relative">
+                            <input
+                                type="text"
+                                placeholder="Search all..."
+                                className="retro-input pl-8 w-35 text-[12px]"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                            <MagnifyingGlassIcon className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+                        </div>
+                    </div>
+                    {/* Filter by Type */}
+                    <div>
                         <select
-                            className="p-2 border-none outline-none rounded-lg text-sm"
+                            className="retro-input w-35 text-[12px]"
                             value={filterType}
                             onChange={(e) => setFilterType(e.target.value)}>
-                            <option value="All">All Types</option>
-                            <option value="Fall">Fall</option>
-                            <option value="Injury">Injury</option>
-                            <option value="Health Decline">Health Decline</option>
+                            {adlIncidentTypes.map((type) => (
+                                <option key={type} value={type}>{type}</option>
+                            ))}
                         </select>
-                        <button
-                            onClick={() => setShowAddAdls(true)}
-                            className="ml-2 px-3 text-nowrap py-1 bg-blue-600 text-white rounded-full text-sm hover:bg-blue-700">
-                            + New
-                        </button>
                     </div>
-
+                </div>
+                <div className="flex flex-row gap-4 items-center mt-4 md:mt-0">
+                    <button className="flex items-center retro-btn text-[12px]" onClick={resetFilters}>
+                        <ArrowPathIcon className="h-4 w-4 mr-1" />
+                        Reset
+                    </button>
+                    <button
+                        onClick={() => setShowAddAdls(true)}
+                        className="flex items-center retro-btn text-[12px]">
+                        <PlusIcon className="h-4 w-4 mr-1" />
+                        New Entry
+                    </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4 shadow-md max-h-[62vh] overflow-auto">
-                {filteredData.map((item) => (
-                <AdlCard
-                    key={item.id}
-                    item={editingId === item.id ? editBuffer : item}
-                    isEditing={editingId === item.id}
-                    onEdit={() => startEditing(item)}
-                    onSave={saveChanges}
-                    onDelete={() => deleteItem(item.id)}
-                    onChange={updateField}/>
-                ))}
+            {/* ADLs Table */}
+            <div className="w-full background-color overflow-auto max-h-[62vh] border border-black">
+                <table className="w-full table-auto border-collapse">
+                    <thead className="table-background-color">
+                        <tr className="text-left text-xs font-medium uppercase tracking-wider text-black">
+                            <th className="px-2 py-2 border-b border-black">Date</th>
+                            <th className="px-2 py-2 border-b border-black">Incident Type</th>
+                            <th className="px-2 py-2 border-b border-black">Daily Tasks</th>
+                            <th className="px-2 py-2 border-b border-black">Mobility Status</th>
+                            <th className="px-2 py-2 border-b border-black">Assistance Required</th>
+                            <th className="px-2 py-2 border-b border-black">Cognitive Functioning</th>
+                            <th className="px-2 py-2 border-b border-black">Caregiver Comment</th>
+                            <th className="px-2 py-2 border-b border-black text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black">
+                        {filteredData.length > 0 ? (
+                            filteredData.map((item) => (
+                                <tr key={item.id} className="transition-colors">
+                                    <td className="px-2 py-2 text-black text-xs">{item.date}</td>
+                                    <td className="px-2 py-2 text-black text-xs">{item.incidentType}</td>
+                                    <td className="px-2 py-2 text-black text-xs">
+                                        <p className="whitespace-pre-wrap">{item.dailyTasksCompleted}</p>
+                                    </td>
+                                    <td className="px-2 py-2 text-black text-xs">
+                                        <p className="whitespace-pre-wrap">{item.mobilityStatus}</p>
+                                    </td>
+                                    <td className="px-2 py-2 text-black text-xs">
+                                        <p className="whitespace-pre-wrap">{item.assistanceRequired}</p>
+                                    </td>
+                                    <td className="px-2 py-2 text-black text-xs">
+                                        <p className="whitespace-pre-wrap">{item.cognitiveFunctioning}</p>
+                                    </td>
+                                    <td className="px-2 py-2 text-black text-xs">
+                                        <p className="whitespace-pre-wrap">{item.caregiverComment}</p>
+                                    </td>
+                                    <td className="px-2 py-2 text-center">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <Tooltip title="Delete">
+                                                <button onClick={() => deleteItem(item.id)} className="p-1 rounded-full text-red-600 hover:bg-red-100 transition">
+                                                    <TrashIcon className="h-4 w-4" />
+                                                </button>
+                                            </Tooltip>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="8" className="py-10 text-center text-gray-500 text-sm">
+                                    No ADL records found.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
             </div>
 
-            <AddAdls showAddAdls={showAddAdls} setShowAddAdls={setShowAddAdls}/>
+            <AddAdls showAddAdls={showAddAdls} setShowAddAdls={setShowAddAdls} />
             <ToastContainer />
         </div>
     );

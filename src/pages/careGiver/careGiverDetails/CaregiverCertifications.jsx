@@ -17,14 +17,12 @@ const CaregiverCertifications = () => {
     
     return(
         <div className='flex flex-col'>
-            <div className='px-4 py-3 shadow border-b border-b-gray-200 flex flex-row gap-5'>
-                <div className='relative' onClick={() => setActiveTab('Certifications')}>
-                    <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>Certifications</span>
-                    {activeTab === 'Certifications' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+            <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
+                <div className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active' : 'retro-tab-inactive'}` }onClick={() => setActiveTab('Certifications')}>
+                    Certifications
                 </div>
-                <div className='relative' onClick={() => setActiveTab('Evaluation')}>
-                    <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>Evaluation</span>
-                    {activeTab === 'Evaluation' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+                <div className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${ activeTab ==='Evaluation' ? 'retro-tab-active' : 'retro-tab-inactive'}`} onClick={() => setActiveTab('Evaluation')}>
+                    Evaluation
                 </div>
             </div>
             <div className='p-4 max-h-[67vh]  overflow-auto'>
@@ -33,6 +31,7 @@ const CaregiverCertifications = () => {
         </div>
     )
 };
+
 
 export default CaregiverCertifications;
 
@@ -84,12 +83,12 @@ const EvaluateCertifications = ({Mapcertifications}) => {
     };
 
     return (
-        <div className="py-6 w-full px-10 mx-auto space-y-6">
+        <div className="w-full mx-auto space-y-6">
             <div className='flex flex-row justify-end items-center'>
                 <div >
                     <button
                         onClick={collectData}
-                        className="bg-[#2b2279] text-white px-4 py-2 rounded hover:bg-green-700">
+                        className="retro-btn">
                         Submit
                     </button>
                 </div>
@@ -97,19 +96,19 @@ const EvaluateCertifications = ({Mapcertifications}) => {
 
 
             {/* Certifications Section */}
-            <section className='border border-gray-200 shadow-md p-4'>
-                <div className='border-b border-b-gray-300 mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Caregiver Certifications</h2>
+            <section className='border background-color p-4'>
+                <div className='border-b mb-2'>
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Caregiver Certifications</h2>
                 </div>
                 
                 {certifications.map((item, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative bg-gray-50 py-2">
+                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative  py-2">
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>NAME</label>
+                            <label className='text-[14px] text-black'>NAME</label>
                             <select
                                 value={item.type}
                                 onChange={(e) => handleChange(setCertifications, certifications, index, 'type', e.target.value)}
-                                className="border border-gray-300 outline-blue-400 p-2 rounded w-60 text-gray-700">
+                                className="retro-input">
                                 <option value="">Select a Certification...</option>
                                 {Mapcertifications.map((item, index) => (
                                     <option key={index} value={item.name}>{item.name}</option>
@@ -118,17 +117,17 @@ const EvaluateCertifications = ({Mapcertifications}) => {
                             </select>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>EXP. DATE</label>
+                            <label className='text-[14px] text-black'>EXP. DATE</label>
                             <input
-                                className='border border-gray-300 outline-blue-400 p-2 rounded text-gray-700'
+                                className='retro-input'
                                 type="date"
                                 value={item.date}
                                 onChange={(e) => handleChange(setCertifications, certifications, index, 'date', e.target.value)}/>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>REMINDER</label>
+                            <label className='text-[14px] text-black'>REMINDER</label>
                             <select
-                                className='border border-gray-300 outline-blue-400 p-2 rounded text-gray-700'
+                                className='retro-input'
                                 value={item.frequency}
                                 onChange={(e) => handleChange(setCertifications, certifications, index, 'frequency', e.target.value)}>
                                 <option>7 Days</option>
@@ -137,13 +136,13 @@ const EvaluateCertifications = ({Mapcertifications}) => {
                             </select>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>NOTE</label>
+                            <label className='text-[14px] text-black'>NOTE</label>
                             <input
                                 type="text"
                                 value={item.note}
                                 placeholder="Note"
                                 onChange={(e) => handleChange(setCertifications, certifications, index, 'note', e.target.value)}
-                                className="border p-2 border-gray-300 outline-blue-400 rounded flex-1 text-gray-700"/>
+                                className="retro-input"/>
                         </div>
                         {index > 0 && (
                             <DeleteIcon
@@ -154,56 +153,56 @@ const EvaluateCertifications = ({Mapcertifications}) => {
                 ))}
                 <button
                     onClick={() => addField(setCertifications, certifications)}
-                    className="bg-[#2d21ce] cursor-pointer text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
+                    className="bg-[#2d21ce]  text-white retro-btn">
                     + Add another certification
                 </button>
             </section>
 
             {/* Evaluations Section */}
-            <section className='border border-gray-200 shadow-md p-4'>
-                <div className='border-b border-b-gray-300 mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Caregiver Evaluations</h2>
+            <section className='border background-color p-4'>
+                <div className='border-b mb-2'>
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Caregiver Evaluations</h2>
                 </div>
                 {evaluations.map((item, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative bg-gray-50 py-2">
+                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative py-2">
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>NAME</label>
+                            <label className='text-[14px] text-black'>NAME</label>
                             <select
                                 value={item.type}
                                 onChange={(e) => handleChange(setEvaluations, evaluations, index, 'type', e.target.value)}
-                                className="border p-2 rounded w-60 border-gray-300 outline-blue-400 text-gray-700 ">
+                                className="retro-input ">
                                 <option value="">Select an Evaluation...</option>
                                 <option value="Quarterly Review">Quarterly Review</option>
                                 <option value="Annual Evaluation">Annual Evaluation</option>
                             </select>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>EXP. DATE</label>
+                            <label className='text-[14px] text-black'>EXP. DATE</label>
                             <input
                                 type="date"
                                 value={item.date}
                                 onChange={(e) => handleChange(setEvaluations, evaluations, index, 'date', e.target.value)}
-                                className="border p-2 rounded  border-gray-300 outline-blue-400 text-gray-700"/>
+                                className="retro-input"/>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>REMINDER</label>
+                            <label className='text-[14px] text-black'>REMINDER</label>
                             <select
                                 value={item.frequency}
                                 onChange={(e) => handleChange(setEvaluations, evaluations, index, 'frequency', e.target.value)}
-                                className="border p-2 rounded  border-gray-300 outline-blue-400 text-gray-700">
+                                className="retro-input">
                                 <option>7 Days</option>
                                 <option>14 Days</option>
                                 <option>30 Days</option>
                             </select>
                         </div>
                         <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-gray-500'>NOTE</label>
+                            <label className='text-[14px] text-black'>NOTE</label>
                             <input
                                 type="text"
                                 value={item.note}
                                 placeholder="Note"
                                 onChange={(e) => handleChange(setEvaluations, evaluations, index, 'note', e.target.value)}
-                                className="border p-2 rounded flex-1 border-gray-300 outline-blue-400 text-gray-700"/>
+                                className="retro-input"/>
                         </div>
                         {index > 0 && (
                             <DeleteIcon
@@ -214,34 +213,34 @@ const EvaluateCertifications = ({Mapcertifications}) => {
                 ))}
                 <button
                     onClick={() => addField(setEvaluations, evaluations)}
-                    className="bg-[#2d21ce] cursor-pointer text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
+                    className="bg-[#2d21ce]  text-white retro-btn">
                     + Add another evaluation
                 </button>
             </section>
 
             {/* Care Plan Signatures */}
-            <section className='border border-gray-200 shadow-md p-4'>
-                <div className='border-b border-b-gray-300 mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Care Plan Signatures</h2>
+            <section className='border background-color p-4'>
+                <div className='border-b mb-2'>
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Care Plan Signatures</h2>
                 </div>
-                <div className="border border-gray-300 p-3 text-center rounded-md text-gray-500 text-[14px] italic">
+                <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
                     No signatures stored (or no care plans found)
                 </div>
             </section>
 
             {/* CareAcademy Section */}
-            <section className='border border-gray-200 shadow-md p-4'>
-                <div className='border-b border-b-gray-300 mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">CareAcademy</h2>
+            <section className='border background-color p-4'>
+                <div className='border-b mb-2'>
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">CareAcademy</h2>
                 </div>
 
-                <div className="flex flex-wrap gap-x-12 gap-y-4 bg-gray-50 py-4 px-2">
+                <div className="flex flex-wrap gap-x-12 gap-y-4 py-4 px-2">
                     <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-gray-500 w-28'>STATUS</label>
+                        <label className='text-[14px] text-black w-28'>STATUS</label>
                         <select
                             value={careAcademy.status}
                             onChange={(e) => setCareAcademy({ ...careAcademy, status: e.target.value })}
-                            className="border p-2 rounded w-full border-gray-300 outline-blue-400 text-gray-700">
+                            className="retro-input">
                             <option value="">Select status</option>
                             <option value="In Progress">In Progress</option>
                             <option value="Completed">Completed</option>
@@ -250,31 +249,31 @@ const EvaluateCertifications = ({Mapcertifications}) => {
                     </div>
 
                     <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-gray-500 w-28'>LOCATION</label>
+                        <label className='text-[14px] text-black w-28'>LOCATION</label>
                         <input
                             type="text"
                             value={careAcademy.location}
                             onChange={(e) => setCareAcademy({ ...careAcademy, location: e.target.value })}
                             placeholder="e.g. Online"
-                            className="border p-2 rounded w-full border-gray-300 outline-blue-400 text-gray-700"/>
+                            className="retro-input"/>
                     </div>
 
                     <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-gray-500 w-28'>ENROLLED</label>
+                        <label className='text-[14px] text-black w-28'>ENROLLED</label>
                         <input
                             type="date"
                             value={careAcademy.enrolledDate}
                             onChange={(e) => setCareAcademy({ ...careAcademy, enrolledDate: e.target.value })}
-                            className="border p-2 rounded w-full border-gray-300 outline-blue-400 text-gray-700"/>
+                            className="retro-input"/>
                     </div>
 
                     <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-gray-500 w-28'>LAST ACTIVITY</label>
+                        <label className='text-[14px] text-black w-28'>LAST ACTIVITY</label>
                         <input
                             type="date"
                             value={careAcademy.lastActivity}
                             onChange={(e) => setCareAcademy({ ...careAcademy, lastActivity: e.target.value })}
-                            className="border p-2 rounded w-full border-gray-300 outline-blue-400 text-gray-700"/>
+                            className="retro-input"/>
                     </div>
                 </div>
             </section>
@@ -356,14 +355,14 @@ const Certifications = ({certifications, setCertifications}) => {
     };
 
     return (
-        <div className="w-full flex flex-col gap-5 p-4 ">
+        <div className="w-full flex flex-col gap-5 p-2 ">
 
             <div className="flex w-full justify-center">
-                <label className="w-full border-2 border-dashed border-blue-400 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
-                    <UploadIcon className="text-blue-600" fontSize="large" />
+                <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
+                    <UploadIcon className="text-black" fontSize="large" />
                     <div>
                         <p className="font-semibold text-gray-800">Upload Certification</p>
-                        <p className="text-sm text-gray-500">Select Here To Upload</p>
+                        <p className="text-sm text-black">Select Here To Upload</p>
                     </div>
                     <input
                         type="file"
@@ -376,7 +375,7 @@ const Certifications = ({certifications, setCertifications}) => {
 
             <div className="flex flex-row flex-wrap gap-6 text-center">
                 {certifications.map(cert => (
-                    <div key={cert.id} className="flex flex-col items-center bg-white p-4 rounded-sm border border-gray-200 shadow-md hover:shadow-lg transition-all">
+                    <div key={cert.id} className="flex flex-col items-center background-color p-4 border">
                         <div className="mb-2">{cert.icon}</div>
                         <p className="text-sm font-medium truncate w-full">{cert.name}</p>
                         <div className="flex gap-2 mt-3">

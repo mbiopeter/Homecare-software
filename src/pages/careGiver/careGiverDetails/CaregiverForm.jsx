@@ -183,9 +183,9 @@ const CaregiverForm = () => {
     };
 
     const renderList = (list, setList, fields, label, isDocument = false) => (
-        <div className="p-4 shadow rounded border border-gray-200 space-y-4">
-            <div className="border-b border-gray-300 mb-4">
-                <h2 className="text-[16px] font-semibold mb-2 text-gray-700">{label}</h2>
+        <div className="p-2 background-color border space-y-4">
+            <div className="border-b mb-4">
+                <h2 className="text-[16px] font-semibold mb-2 text-black">{label}</h2>
             </div>
             {list.map((item, index) => (
                 <div key={index} className="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
@@ -193,7 +193,7 @@ const CaregiverForm = () => {
                     <div key={field.name} className="space-y-1">
                         <label className="block text-sm font-medium">{field.label}</label>
                         <input
-                            className="w-full border border-gray-300 outline-blue-400 p-2 rounded"
+                            className="w-full retro-input"
                             name={field.name}
                             value={item[field.name] || ''}
                             onChange={e => {
@@ -208,7 +208,7 @@ const CaregiverForm = () => {
                     <div className="space-y-1">
                         <label className="block text-sm font-medium">Upload Document</label>
                         <input
-                            className="w-full border p-2 rounded border-gray-300 outline-blue-400"
+                            className="w-full retro-input"
                             type="file"
                             onChange={e => {
                                 const newList = [...list];
@@ -236,16 +236,16 @@ const CaregiverForm = () => {
     );
 
     return (
-        <div className="w-full h-[72vh] overflow-auto px-10 mx-auto py-6 space-y-6 text-gray-700">
+        <div className="w-full h-[72vh] overflow-auto p-2 mx-auto  space-y-6 text-black">
             <div className='w-full flex flex-row items-center justify-end'>
-                <button className="bg-[#2b2279] text-white px-4 py-2 cursor-pointer rounded text-sm hover:bg-blue-700">
+                <button className="retro-btn">
                     Save
                 </button>
             </div>
 
-            <div className="p-4 shadow rounded border border-gray-200 space-y-4">
+            <div className="p-2 border space-y-4 background-color">
                 <div className="border-b border-gray-300 mb-4">
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Personal Information</h2>
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Personal Information</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
@@ -256,7 +256,7 @@ const CaregiverForm = () => {
                     <div key={name} className="space-y-1">
                     <label className="block text-sm font-medium">{name.replace(/([A-Z])/g, ' $1')}</label>
                     <input
-                        className="w-full border border-gray-300 outline-blue-400 p-2 rounded"
+                        className="w-full retro-input"
                         name={name}
                         value={form[name] || ''}
                         onChange={handleChange}
@@ -298,9 +298,9 @@ const CaregiverForm = () => {
                 { name: 'expiery', label: 'Expiration Date', type: 'date' }
             ], 'Caregiver Documents', true)}
 
-            <div className="p-4 shadow rounded border border-gray-200 space-y-4">
-                <div className="border-b border-gray-300 mb-2">
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Preffered Schedule</h2>
+            <div className="p-2 border background-color space-y-4">
+                <div className="border-b mb-2">
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Preffered Schedule</h2>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {Object.keys(form.preferredSchedule).map(day => (
@@ -316,33 +316,33 @@ const CaregiverForm = () => {
                 </div>
             </div>
 
-            <div className="p-4 shadow rounded border border-gray-200 space-y-4">
-                <div className="border-b border-gray-300 mb-2">
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">File Uploads</h2>
+            <div className="p-4 border background-color space-y-4">
+                <div className="border-b  mb-2">
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">File Uploads</h2>
                 </div>
-                <input className="w-full border border-gray-300 outline-blue-400 p-2 rounded" type="file" multiple onChange={handleFileChange} />
+                <input className="w-full retro-input" type="file" multiple onChange={handleFileChange} />
             </div>
 
-            <div className="p-4 shadow rounded border border-gray-200 space-y-4">
-                <div className="border-b border-gray-300 mb-2">
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Digital Signature</h2>
+            <div className="p-4 border background-color space-y-4">
+                <div className="border-b  mb-2">
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Digital Signature</h2>
                 </div>
                 <input
-                    className="w-full border border-gray-300 outline-blue-400 p-2 rounded"
+                    className="w-full retro-input"
                     name="signature"
                     value={form.signature}
                     onChange={handleChange}
                     placeholder="Type your full name as signature"/>
             </div>
 
-            <div className="p-4 shadow rounded border border-gray-200 space-y-4">
-                <div className="border-b border-gray-300 mb-2">
-                    <h2 className="text-[16px] font-semibold mb-2 text-gray-700">Additional Notes</h2>
+            <div className="p-4 border background-color space-y-4">
+                <div className="border-b  mb-2">
+                    <h2 className="text-[16px] font-semibold mb-2 text-black">Additional Notes</h2>
                 </div>
                 <textarea
                     rows={4}
                     name="notes"
-                    className="w-full border border-gray-300 outline-blue-400 p-2 rounded"
+                    className="w-full retro-input"
                     value={form.notes}
                     onChange={handleChange}
                     placeholder="Any specific preferences or conditions..."/>
