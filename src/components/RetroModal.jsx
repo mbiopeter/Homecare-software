@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 
-export const RetroModal = ({ open, onClose, title = "Window", large,onSave, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -113,6 +113,12 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave, chil
                                     className="min-w-24 px-4 py-1 retro-btn">
                                     Cancel
                                 </button>
+                                {onCliear &&<button
+                                    type="button"
+                                    onClick={onCliear}
+                                    className="min-w-24 px-4 py-1 retro-btn">
+                                    Clear
+                                </button>}
                                 <button
                                     type="button"
                                     onClick={handleOk}

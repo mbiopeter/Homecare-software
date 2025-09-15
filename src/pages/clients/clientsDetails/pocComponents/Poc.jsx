@@ -3008,17 +3008,22 @@ export const ActivityLogsModal = ({ showModal, setShowModal }) => {
 };
 
 //EMAR
+
 export const Emar = ({ selectedDateStr }) => {
     const getStatusColor = (status) => {
         switch (status) {
             case 'Overdue':
                 return 'bg-red-500 text-white';
+            case 'Due':
+                return 'bg-blue-500 text-white';
             case 'Reminder':
                 return 'bg-yellow-400 text-gray-800';
-            case 'Given':
-                return 'bg-green-500 text-white';
             case 'PRN':
                 return 'bg-blue-400 text-white';
+            case 'Given':
+                return 'bg-green-500 text-white';
+            case 'Not Given':
+                return 'bg-gray-500 text-white';
             case 'Follow Up':
                 return 'bg-purple-500 text-white';
             default:
@@ -3028,30 +3033,187 @@ export const Emar = ({ selectedDateStr }) => {
 
     const initialMedications = [
         {
-            id: 1, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 AM', status: 'Given', notes: 'RN Demo at 10:31 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the morning with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.', reminderTime: null
+            id: 1,
+            medication: 'Lisinopril',
+            strength: '10 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'Day',
+            status: 'Given',
+            dueStatus: 'Completed',
+            notes: 'RN Demo at 10:31 AM',
+            medicationNotes: 'Hold if SBP < 100',
+            allergies: 'Penicillin',
+            isPrn: false,
+            instructions: 'Administer orally in the morning with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 2, medication: 'Lisinopril', dose: '10 mg', route: 'PO', due: '08:00 PM', status: 'Reminder', notes: 'Reminder at 11:12 AM', medicationNotes: 'Hold if SBP < 100', allergies: 'Penicillin', isPrn: false, instructions: 'Administer orally in the evening with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.', reminderTime: new Date(new Date().getTime() + 5 * 60000).toISOString()
+            id: 2,
+            medication: 'Lisinopril',
+            strength: '10 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'Evening',
+            status: 'Reminder',
+            dueStatus: 'Due Soon',
+            notes: 'Reminder at 11:12 AM',
+            medicationNotes: 'Hold if SBP < 100',
+            allergies: 'Penicillin',
+            isPrn: false,
+            instructions: 'Administer orally in the evening with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.',
+            reminderTime: new Date(new Date().getTime() + 5 * 60000).toISOString(),
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 3, medication: 'Atorvastatin', dose: '20 mg', route: 'PO', due: '09:00 PM', status: 'Reminder', notes: 'Reminder at 11:53 AM', medicationNotes: null, allergies: 'Penicillin', isPrn: false, instructions: 'Give orally once daily in the evening. Can be taken with or without food. Monitor for muscle pain or weakness.', reminderTime: new Date(new Date().getTime() + 10 * 60000).toISOString()
+            id: 3,
+            medication: 'Atorvastatin',
+            strength: '20 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'Night',
+            status: 'Reminder',
+            dueStatus: 'Due Soon',
+            notes: 'Reminder at 11:53 AM',
+            medicationNotes: null,
+            allergies: 'Penicillin',
+            isPrn: false,
+            instructions: 'Give orally once daily in the evening. Can be taken with or without food. Monitor for muscle pain or weakness.',
+            reminderTime: new Date(new Date().getTime() + 10 * 60000).toISOString(),
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 4, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '08:00 AM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before breakfast. Check blood glucose prior to administration. Use a different injection site from the previous dose.', reminderTime: null
+            id: 4,
+            medication: 'Insulin Lispro',
+            strength: '6 units',
+            form: 'Inj',
+            route: 'SC',
+            shift: 'Day',
+            status: 'Reminder',
+            dueStatus: 'Due',
+            notes: 'Reminder at 11:13 AM',
+            medicationNotes: null,
+            allergies: 'None',
+            isPrn: false,
+            instructions: 'Inject subcutaneously before breakfast. Check blood glucose prior to administration. Use a different injection site from the previous dose.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 5, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '12:00 PM', status: 'Reminder', notes: 'Reminder at 11:13 AM', medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before lunch. Confirm blood glucose level before administration. Rotate injection site.', reminderTime: null
+            id: 5,
+            medication: 'Insulin Lispro',
+            strength: '6 units',
+            form: 'Inj',
+            route: 'SC',
+            shift: 'Evening',
+            status: 'Reminder',
+            dueStatus: 'Due',
+            notes: 'Reminder at 11:13 AM',
+            medicationNotes: null,
+            allergies: 'None',
+            isPrn: false,
+            instructions: 'Inject subcutaneously before lunch. Confirm blood glucose level before administration. Rotate injection site.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 6, medication: 'Insulin Lispro', dose: '6 units', route: 'SC', due: '06:00 PM', status: 'Overdue', notes: null, medicationNotes: null, allergies: 'None', isPrn: false, instructions: 'Inject subcutaneously before dinner. Check blood glucose prior to giving. Rotate injection site to avoid lipodystrophy.', reminderTime: null
+            id: 6,
+            medication: 'Insulin Lispro',
+            strength: '6 units',
+            form: 'Inj',
+            route: 'SC',
+            shift: 'Evening',
+            status: 'Overdue',
+            dueStatus: 'Past Due',
+            notes: null,
+            medicationNotes: null,
+            allergies: 'None',
+            isPrn: false,
+            instructions: 'Inject subcutaneously before dinner. Check blood glucose prior to giving. Rotate injection site to avoid lipodystrophy.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 7, medication: 'Heparin', dose: '5000 units', route: 'SC', due: '08:00 AM', status: 'Overdue', notes: null, medicationNotes: 'Rotate sites', allergies: 'None', isPrn: false, instructions: 'Administer subcutaneously into the abdomen. Do not aspirate or massage site. Rotate injection sites to reduce irritation.', reminderTime: null
+            id: 7,
+            medication: 'Heparin',
+            strength: '5000 units',
+            form: 'Inj',
+            route: 'SC',
+            shift: 'Day',
+            status: 'Overdue',
+            dueStatus: 'Past Due',
+            notes: null,
+            medicationNotes: 'Rotate sites',
+            allergies: 'None',
+            isPrn: false,
+            instructions: 'Administer subcutaneously into the abdomen. Do not aspirate or massage site. Rotate injection sites to reduce irritation.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         },
         {
-            id: 8, medication: 'Tylenol', dose: '500 mg', route: 'PO', due: 'PRN', status: 'PRN', notes: null, medicationNotes: 'For mild to moderate pain (1-6) on the pain scale', allergies: 'None', isPrn: true, instructions: 'Administer orally as needed for mild to moderate pain (pain scale 1–6). Do not exceed 3000 mg in 24 hours. May give with food to reduce stomach upset.', reminderTime: null
+            id: 8,
+            medication: 'Tylenol',
+            strength: '500 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'PRN',
+            status: 'PRN',
+            dueStatus: 'As Needed',
+            notes: null,
+            medicationNotes: 'For mild to moderate pain (1-6) on the pain scale',
+            allergies: 'None',
+            isPrn: true,
+            instructions: 'Administer orally as needed for mild to moderate pain (pain scale 1–6). Do not exceed 3000 mg in 24 hours. May give with food to reduce stomach upset.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
+        },
+        {
+            id: 9,
+            medication: 'Metformin',
+            strength: '500 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'Morning',
+            status: 'Reminder',
+            dueStatus: 'Due Soon',
+            notes: 'Reminder at 8:00 AM',
+            medicationNotes: 'Take with food to minimize GI upset',
+            allergies: 'None',
+            isPrn: false,
+            instructions: 'Give orally twice daily with meals. Monitor blood glucose regularly.',
+            reminderTime: new Date(new Date().getTime() + 60 * 60000).toISOString(),
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
+        },
+        {
+            id: 10,
+            medication: 'Furosemide',
+            strength: '40 mg',
+            form: 'Tab',
+            route: 'Oral Pill',
+            shift: 'Morning',
+            status: 'Given',
+            dueStatus: 'Completed',
+            notes: 'Administered at 9:15 AM',
+            medicationNotes: 'Monitor urine output and electrolytes',
+            allergies: 'Sulfa drugs',
+            isPrn: false,
+            instructions: 'Administer orally in the morning to avoid nighttime urination. Monitor potassium levels.',
+            reminderTime: null,
+            startDateTime: '2025-09-15, 12:30PM',
+            endDateTime: '2025-10-15, 12:30PM'
         }
     ];
+
 
     const { clientId } = useParams();
     const [isLoading, setIsLoading] = useState(false);
@@ -3132,11 +3294,11 @@ export const Emar = ({ selectedDateStr }) => {
 
     const getShiftTimeRange = (shift) => {
         switch (shift) {
-            case 'day':
+            case 'Day':
                 return ' (07:00 AM - 03:00 PM)';
-            case 'eve':
+            case 'Evening':
                 return ' (03:00 PM - 11:00 PM)';
-            case 'noc':
+            case 'Night':
                 return ' (11:00 PM - 07:00 AM)';
             default:
                 return '';
@@ -3144,7 +3306,7 @@ export const Emar = ({ selectedDateStr }) => {
     };
 
     const filteredMedications = medications.filter(med => {
-        const matchesShift = shiftFilter === 'all';
+        const matchesShift = shiftFilter === 'all' || med.shift === shiftFilter;
         const matchesShow = showFilter === 'all' || med.status.toLowerCase() === showFilter.toLowerCase();
         const matchesSearch = searchTerm === '' ||
             (med.medication && med.medication.toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -3312,7 +3474,7 @@ export const Emar = ({ selectedDateStr }) => {
         if (prev[med]) {
         return {
             ...prev,
-            [med]: [...prev[med], history] 
+            [med]: [...prev[med], history]
         };
         }
         return {
@@ -3348,9 +3510,10 @@ export const Emar = ({ selectedDateStr }) => {
                         value={shiftFilter}
                         onChange={(e) => setShiftFilter(e.target.value)}>
                         <option value="all">All</option>
-                        <option value="day">DAY{getShiftTimeRange('day')}</option>
-                        <option value="eve">EVE{getShiftTimeRange('eve')}</option>
-                        <option value="noc">NOC{getShiftTimeRange('noc')}</option>
+                        <option value="Day">DAY{getShiftTimeRange('Day')}</option>
+                        <option value="Evening">EVE{getShiftTimeRange('Evening')}</option>
+                        <option value="Night">NOC{getShiftTimeRange('Night')}</option>
+                        <option value="PRN">PRN</option>
                     </select>
                     <span className="text-base font-bold">Show</span>
                     <select
@@ -3358,7 +3521,7 @@ export const Emar = ({ selectedDateStr }) => {
                         value={showFilter}
                         onChange={(e) => setShowFilter(e.target.value)}>
                         <option value="all">All</option>
-                        <option value="due now">Due Now</option>
+                        <option value="due">Due Now</option>
                         <option value="overdue">Overdue</option>
                         <option value="reminder">Reminder</option>
                         <option value="given">Given</option>
@@ -3379,7 +3542,7 @@ export const Emar = ({ selectedDateStr }) => {
                     </div>
                     <div className="text-center p-1 retro-shadow">
                         <p className="text-xs font-normal">Due Now</p>
-                        <p className="font-bold dark-blue-text">{filteredMedications.filter(m => m.status === 'Due Now').length}</p>
+                        <p className="font-bold dark-blue-text">{filteredMedications.filter(m => m.status === 'Due').length}</p>
                     </div>
                     <div className="text-center p-1 retro-shadow">
                         <p className="text-xs font-normal">Reminders</p>
@@ -3426,7 +3589,13 @@ export const Emar = ({ selectedDateStr }) => {
                             </th>
                             <th className="p-1 text-left w-[15%]">
                                 <div className='flex gap-2 items-center'>
-                                    Dose / Route
+                                    start Date
+                                    <ArrowDownUp size={12} onClick={() => requestSort('dose')} />
+                                </div>
+                            </th>
+                            <th className="p-1 text-left w-[15%]">
+                                <div className='flex gap-2 items-center'>
+                                    End Date
                                     <ArrowDownUp size={12} onClick={() => requestSort('dose')} />
                                 </div>
                             </th>
@@ -3458,6 +3627,7 @@ export const Emar = ({ selectedDateStr }) => {
                             </tr>
                         ) : (
                             sortedItems.map((med) => (
+                                <>
                                 <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none' : ' border-b'}`}>
                                     <td className="p-1 text-left">
                                         <div className="flex items-center space-x-2">
@@ -3473,16 +3643,21 @@ export const Emar = ({ selectedDateStr }) => {
                                     </td>
                                     <td className="p-1 text-left font-bold">
                                         <div className="flex flex-col">
-                                            <span>{med.medication}</span>
+                                            <span>{`${med.medication} (${med.route}) — ${med.strength} ${med.form}`}</span>
                                             <span className='font-normal text-[12px]'>Allergies: {med.allergies}</span>
                                         </div>
                                     </td>
-                                    <td className="p-1 text-left" title={`${med.dose} · ${med.route}`}>
+                                    <td className="p-1 dark-blue-text text-left" title={`${med.startDateTime}`}>
                                         <div className='flex flex-col'>
-                                            <span>{med.dose} · {med.route}</span>
+                                            <span>{med.startDateTime}</span>
                                         </div>
                                     </td>
-                                    <td className="p-1 text-left" title={med.due}>{med.due}</td>
+                                    <td className="p-1 dark-blue-text text-left" title={`${med.endDateTime}`}>
+                                        <div className='flex flex-col'>
+                                            <span>{med.endDateTime}</span>
+                                        </div>
+                                    </td>
+                                    <td className="p-1 text-left" title={med.due}>{med.shift}</td>
                                     <td className="p-1 text-left">
                                         <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(med.status)}`}>
                                             {med.status}
@@ -3531,6 +3706,18 @@ export const Emar = ({ selectedDateStr }) => {
                                         </div>
                                     </td>
                                 </tr>
+                                {expandedRows.includes(med.id) && (
+                                    <tr className="border-b background-color border-gray-400">
+                                        <td></td>
+                                        <td colSpan="7" className="p-2 text-left ">
+                                            <div className="flex flex-col space-y-1">
+                                                <p className="font-bold">Instructions:</p>
+                                                <p>{med.instructions}</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                                </>
                             ))
                         )}
                     </tbody>

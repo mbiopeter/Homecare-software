@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState , useRef} from 'react';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -498,13 +498,13 @@ export const Medications = ({ setCurrentMedicationPage }) => {
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>):
-            <div className="flex flex-col gap-3 shadow-lg p-2">
+            <div className="flex flex-col gap-3 shadow-lg p-2 min-h-[70vh]">
 
                 <div className='flex items-center justify-between '>
                     <h6 className='font-[700] hidden md:block text-black'>Medication List</h6>
                     <div className='flex flex-row flex-wrap gap-5'>
-                        <button className='retro-btn back-color' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
-                        <button className='retro-btn back-color' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
+                        <button className='retro-btn text-white back-color' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
+                        <button className='retro-btn text-white back-color' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
                     </div>
                 </div>
 
@@ -587,7 +587,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                     </>
                 )}
-                <div onClick={handleShowAddMedicalDetails} className='absolute c bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'>
+                <div onClick={handleShowAddMedicalDetails} className='fixed bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'>
                     <AddIcon className='text-white' />
                 </div>
                 <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} setMedicationsData={setMedicationsData} />
@@ -892,497 +892,1076 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
 };
 
 
-const AddMedicalDetails = ({ setShowAddMedicalDetails, showAddMedicalDetails, setMedicationsData }) => {
-    const [medicationName, setMedicationName] = useState('');
-    const [medicationClassification, setMedicationClassification] = useState('');
-    const [localDate, setLocalDate] = useState('');
-    const [localHour, setLocalHour] = useState('');
-    const [localMinute, setLocalMinute] = useState('');
-    const [localAmpm, setLocalAmpm] = useState('AM');
-    const [dateFilled, setDateFilled] = useState('');
-    const [dateToBeGiven, setDateToBeGiven] = useState('');
-    const [shift, setShift] = useState('');
-    const [vitals, setVitals] = useState('');
-    const [site, setSite] = useState('');
-    const [allergies, setAllergies] = useState('');
-    const [strengthValue, setStrengthValue] = useState('');
-    const [strengthUnit, setStrengthUnit] = useState('Mg');
-    const [dosageValue, setDosageValue] = useState('');
-    const [dosageUnit, setDosageUnit] = useState('Tablet');
-    const [route, setRoute] = useState('');
-    const [enterPrescription, setEnterPrescription] = useState(false);
-    const [genericName, setGenericName] = useState('');
-    const [sideEffect, setSideEffect] = useState('');
-    const [notes, setNotes] = useState('');
-    const [addedBy, setAddedBy] = useState('');
+export function AddMedicalDetails ({ onSaved = () => {}, authToken = null,showAddMedicalDetails,setShowAddMedicalDetails, setMedicationsData }) {
+    const AUTH = { token: authToken || localStorage.getItem("token") || null, role: "Prescriber", name: "Dr. Jane Smith" };
 
-    // State for Prescribed
-    const [frequency, setFrequency] = useState('');
-    const [time, setTime] = useState('');
-    const [duration, setDuration] = useState('');
-    const [dateDiscontinued, setDateDiscontinued] = useState('');
-
-    // State for PRN
-    const [painScale, setPainScale] = useState('5');
-    const [followUpAfter, setFollowUpAfter] = useState('');
-    const [indication, setIndication] = useState('');
-    const [maxDailyDoseMg, setMaxDailyDoseMg] = useState('');
-    const [minIntervalMins, setMinIntervalMins] = useState('');
-
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    const { clientId } = useParams();
-
-    // State for validation errors
-    const [errors, setErrors] = useState({});
-
-    // Set default date to today
-    useEffect(() => {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        setLocalDate(`${yyyy}-${mm}-${dd}`);
-    }, []);
-
-    const updateDateFilled = (d, h, m, ap) => {
-        if (!d || !h || !m || !ap) return;
-        const formatted = `${d} ${h.padStart(2, '0')}:${m.padStart(2, '0')} ${ap}`;
-        setDateFilled(formatted);
+    const getCurrentDateTime = () => {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
     };
 
-    const validateForm = () => {
-        let formErrors = {};
+    // --- Core state (medication + order + prescriber + pharmacy + misc)
+    const [drugInput, setDrugInput] = useState("");
+    const [productRxcui, setProductRxcui] = useState("");
+    const [productLabel, setProductLabel] = useState("");
+    const [ndcList, setNdcList] = useState([]);
+    const [selectedNdc, setSelectedNdc] = useState("");
+    const [ndcLoading, setNdcLoading] = useState(false);
+
+    const [orderType, setOrderType] = useState("scheduled");
+
+    // dose
+    const [doseAmount, setDoseAmount] = useState("");
+    const [doseUnit, setDoseUnit] = useState("");
+
+    // route / frequency / times
+    const [route, setRoute] = useState("Oral");
+    const [frequency, setFrequency] = useState("once daily");
+    const [timesSelected, setTimesSelected] = useState([]);
+    const [customTime, setCustomTime] = useState("");
+
+    // PRN fields
+    const [prnReason, setPrnReason] = useState("");
+    const [prnMinInterval, setPrnMinInterval] = useState("");
+    const [prnMaxPerDay, setPrnMaxPerDay] = useState("");
+
+    // start/end/instructions
+    const [startAt, setStartAt] = useState(getCurrentDateTime());
+    const [endAt, setEndAt] = useState(getCurrentDateTime());
+    const [instructions, setInstructions] = useState("");
+
+    const [indication, setIndication] = useState(''); 
+    const [minIntervalMins, setMinIntervalMins] = useState('');
+    const [maxDailyDoseMg, setMaxDailyDoseMg] = useState(''); 
+
+    // prescription
+    const [rxQty, setRxQty] = useState("");
+    const [rxQtyUnit, setRxQtyUnit] = useState("");
+    const [rxDaysSupply, setRxDaysSupply] = useState("");
+    const [rxRefills, setRxRefills] = useState("");
+    const [rxDAW, setRxDAW] = useState("0");
+    const [rxMethod, setRxMethod] = useState("eprescribe");
+    const [rxSchedule, setRxSchedule] = useState("");
+
+    // prescriber
+    const [rxPrescriberName, setRxPrescriberName] = useState("");
+    const [rxPrescriberNPI, setRxPrescriberNPI] = useState("");
+    const [rxPrescriberDEA, setRxPrescriberDEA] = useState("");
+    const [epcsCode, setEpcsCode] = useState("");
+
+    // pharmacy
+    const [rxPharmName, setRxPharmName] = useState("");
+    const [rxPharmNCPDP, setRxPharmNCPDP] = useState("");
+    const [rxPharmPhone, setRxPharmPhone] = useState("");
+    const [rxPharmAddr, setRxPharmAddr] = useState("");
+
+    // keep some patient-related contextual fields as requested
+    const [weightKg, setWeightKg] = useState("");
+    const [diagnosisText, setDiagnosisText] = useState("");
+    const [icd10, setIcd10] = useState("");
+    const [site, setSite] = useState("");
+    const [vitalsRequired, setVitalsRequired] = useState("");
+
+    // allergies as chips
+    const [allergies, setAllergies] = useState([]);
+    const allergyInputRef = useRef(null);
+
+    // misc UI
+    const [sigPreview, setSigPreview] = useState("—");
+    const [suggestions, setSuggestions] = useState([]);
+    const [listboxOpen, setListboxOpen] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [alerts, setAlerts] = useState([]);
+    const [epcsModalOpen, setEpcsModalOpen] = useState(false);
+    const [toast, setToast] = useState("");
+
+    // errors
+    const [errors, setErrors] = useState({});
+
+    // refs for keyboard navigation
+    const listboxRef = useRef(null);
+    const drugInputRef = useRef(null);
+
+    // ----------------------------
+    // Utilities
+    // ----------------------------
+    function getAuthHeaders() {
+        const headers = { "Content-Type": "application/json" };
+        if (AUTH.token) headers["Authorization"] = `Bearer ${AUTH.token}`;
+        return headers;
+    }
+
+    function showToast(msg, ms = 1500) {
+        setToast(msg);
+        setTimeout(() => setToast(""), ms);
+    }
+
+    function showBanner(msg, level = "info") {
+        setBanner({ msg, level });
+        if (level !== "error") {
+            setTimeout(() => setBanner(null), 3000);
+        }
+    }
+
+    function debounce(fn, ms = 220) {
+        let t = null;
+        return (...a) => {
+            clearTimeout(t);
+            t = setTimeout(() => fn(...a), ms);
+        };
+    }
+
+    // ----------------------------
+    // NPI & DEA validators (from your HTML)
+    // ----------------------------
+    function isValidNPI(npi) {
+        const raw = (npi || "").replace(/\D/g, "");
+        if (raw.length !== 10) return false;
+        const first9 = raw.slice(0, 9),
+            check = Number(raw[9]);
+        const base = "80840" + first9;
+        let sum = 0,
+            dbl = true;
+        for (let i = base.length - 1; i >= 0; i--) {
+            let d = Number(base[i]);
+            if (dbl) {
+                d *= 2;
+                if (d > 9) d -= 9;
+            }
+            sum += d;
+            dbl = !dbl;
+        }
+        const expected = (10 - (sum % 10)) % 10;
+        return expected === check;
+    }
+
+    function isValidDEA(dea) {
+        const s = (dea || "").toUpperCase().trim();
+        if (!/^[A-Z]{2}\d{7}$/.test(s)) return false;
+        const d = s.slice(2).split("").map(Number);
+        const sum = (d[0] + d[2] + d[4]) + 2 * (d[1] + d[3] + d[5]);
+        return (sum % 10) === d[6];
+    }
+
+    // ----------------------------
+    // Typeahead + RxTerms
+    // ----------------------------
+    const flattenRxTerms = (json) => {
+        const names = json?.[1] || [];
+        const extra = json?.[2] || {};
+        const strengths = extra?.STRENGTHS_AND_FORMS || [];
+        const rxcuis = extra?.RXCUIS || [];
+        return names.flatMap((name, i) =>
+            (strengths[i] || []).map((s, j) => ({ name, strength: String(s).trim(), rxcui: (rxcuis?.[i]?.[j]) || null }))
+        );
+    };
+
+    const doSearch = debounce(async (q) => {
+        if (!q || q.length < 2) {
+            setSuggestions([]);
+            setListboxOpen(false);
+            return;
+        }
+        const tryRender = async (res) => {
+            if (!res.ok) throw new Error("bad status " + res.status);
+            const json = await res.json();
+            const rows = flattenRxTerms(json);
+            setSuggestions(rows.slice(0, 60));
+            setListboxOpen(rows.length > 0);
+        };
+        try {
+            // try proxy first 
+            const proxyUrl = `/api/proxy/rxterms?terms=${encodeURIComponent(q)}&count=20&df=DISPLAY_NAME&ef=STRENGTHS_AND_FORMS,RXCUIS`;
+            await tryRender(await fetch(proxyUrl));
+        } catch (e1) {
+            try {
+                const directUrl = `https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search?terms=${encodeURIComponent(q)}&count=20&df=DISPLAY_NAME&ef=STRENGTHS_AND_FORMS,RXCUIS`;
+                await tryRender(await fetch(directUrl));
+            } catch (e2) {
+                showBanner("Drug search failed (proxy and direct). Check network or enable the proxy endpoint.", "error");
+                setSuggestions([]);
+                setListboxOpen(false);
+            }
+        }
+    }, 220);
+
+    useEffect(() => {
+        doSearch(drugInput.trim());
+    }, [drugInput]);
+
+    // keyboard nav for listbox
+    useEffect(() => {
+        function onDocClick(e) {
+            if (!listboxRef.current) return;
+            if (!listboxRef.current.contains(e.target) && e.target !== drugInputRef.current) {
+                setListboxOpen(false);
+            }
+        }
+        document.addEventListener("click", onDocClick);
+        return () => document.removeEventListener("click", onDocClick);
+    }, []);
+
+    function selectSuggestion(item) {
+        const fullLabel = `${item.name} — ${item.strength}`;
+        setDrugInput(fullLabel);
+        setProductLabel(fullLabel);
+        setProductRxcui(item.rxcui || "");
+        setSelectedNdc("");
+        setNdcList([]);
+        setListboxOpen(false);
+
+        // if strength includes a numeric value, prefill dose (simple heuristic)
+        const doseMatch = item.strength.match(/^\s*(\d+(?:\.\d+)?)\s*([A-Za-zµ\/]+)\b/);
+        if (doseMatch) {
+            setDoseAmount(doseMatch[1]);
+            setDoseUnit(doseMatch[2]);
+        }
+        // attempt route hint in parentheses in product name
+        const routeMatch = item.name.match(/\(([^)]+)\)/);
+        if (routeMatch) {
+            const hint = routeMatch[1].toLowerCase();
+            const candidates = ["oral", "subcutaneous", "intravenous", "topical", "ophthalmic", "inhalation", "otic", "nasal"];
+            const idx = candidates.findIndex(t => hint.includes(t));
+            if (idx >= 0) setRoute(candidates[idx][0].toUpperCase() + candidates[idx].slice(1));
+        }
+
+        // enable NDC fetch if rxcui available
+    }
+
+    // ----------------------------
+    // NDC fetch (proxy, returns list)
+    // ----------------------------
+    async function fetchNDCsForRxcui(rxcui) {
+        if (!rxcui) return;
+        setNdcLoading(true);
+        setNdcList([]);
+        setSelectedNdc("");
+        try {
+            const res = await fetch(`/api/proxy/rxnav/ndcs/${encodeURIComponent(rxcui)}`);
+            if (!res.ok) throw new Error("ndc proxy failed");
+            const json = await res.json();
+            const list = json?.ndcGroup?.ndcList?.ndc || [];
+            setNdcList(list);
+        } catch (err) {
+            showBanner("Could not fetch NDCs (proxy).", "error");
+        } finally {
+            setNdcLoading(false);
+        }
+    }
+
+    // when productRxcui changes, try to fetch ndcs? leave behind button to fetch
+    useEffect(() => {
+        if (!productRxcui) {
+            setNdcList([]);
+            setSelectedNdc("");
+            return;
+        }
+        // do not auto-fetch to avoid spamming NDC API — user must click button
+    }, [productRxcui]);
+
+    // ----------------------------
+    // Time selection helpers
+    // ----------------------------
+    const presetTimes = ["08:00", "12:00", "18:00", "22:00"];
+
+    function togglePresetTime(t) {
+        setTimesSelected((prev) => {
+            const exists = prev.includes(t);
+            if (exists) return prev.filter(x => x !== t);
+            return [...prev, t].sort();
+        });
+    }
+
+    useEffect(() => {
+        // include custom time if set
+        if (customTime) {
+            setTimesSelected(prev => {
+                if (!prev.includes(customTime)) return [...prev, customTime].sort();
+                return prev;
+            });
+        }
+    }, [customTime]);
+
+    function selectedTimes() {
+        return timesSelected.slice();
+    }
+
+    function dosesPerDay() {
+        if (orderType === "scheduled") {
+            const t = selectedTimes();
+            if (t.length) return t.length;
+            const map = { "once daily": 1, "twice daily": 2, "three times daily": 3, "every 6 hours": 4 };
+            return map[frequency] || null;
+        }
+        if (orderType === "prn") {
+            const max = Number(prnMaxPerDay || 0);
+            return max > 0 ? max : null;
+        }
+        return null;
+    }
+
+    // ----------------------------
+    // SIG preview
+    // ----------------------------
+    function updateSigPreview() {
+        const type = orderType;
+        const label = productLabel || drugInput.trim();
+        const doseAmt = doseAmount;
+        const doseUnitText = doseUnit;
+        const routeText = route;
+        const freq = frequency;
+
+        let sig = label || "—";
+        if (doseAmt || doseUnitText) sig += ` ${doseAmt}${doseUnitText ? (" " + doseUnitText) : ""}`;
+        if (routeText) sig += ` ${routeText.toLowerCase()}`;
+
+        if (type === "prn") {
+            const reason = prnReason || "symptoms";
+            const minInt = prnMinInterval;
+            const max24 = prnMaxPerDay;
+            sig += `, as needed for ${reason}`;
+            if (minInt) sig += `, min interval ${minInt}`;
+            if (max24) sig += `, max ${max24}/24h`;
+        } else {
+            const times = selectedTimes();
+            sig += times.length ? ` at ${times.join(", ")}` : (freq ? `, ${freq}` : "");
+        }
+
+        setSigPreview(sig);
+    }
+
+    useEffect(() => {
+        updateSigPreview();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+        productLabel, drugInput, doseAmount, doseUnit, route, frequency, timesSelected, prnReason, prnMinInterval, prnMaxPerDay, orderType
+    ]);
+
+    useEffect(() => {
+        if (orderType === 'prn') {
+            setFrequency('as needed');
+        }
+    }, [orderType]);
+
+    // ----------------------------
+    // Validators / alerts (quantity vs days supply etc.)
+    // ----------------------------
+    function runRxValidators({ onSubmit = false } = {}) {
+        const msgs = [];
+        const method = rxMethod;
+        const schedule = rxSchedule;
+        const npi = rxPrescriberNPI.trim();
+        const presc = rxPrescriberName.trim();
+        const dea = rxPrescriberDEA.trim();
+
+        if (method !== "print") {
+            if (!presc) msgs.push({ level: "error", title: "Prescriber", text: "Name is required for ePrescribe/Phone-in." });
+            if (!npi) msgs.push({ level: "error", title: "Prescriber NPI", text: "NPI is required for ePrescribe/Phone-in." });
+            else if (!isValidNPI(npi)) msgs.push({ level: "error", title: "Prescriber NPI", text: "Invalid NPI (check digit failed)." });
+        } else if (npi && !isValidNPI(npi)) {
+            msgs.push({ level: "warn", title: "Prescriber NPI", text: "NPI looks invalid; printing will proceed but verify the number." });
+        }
+
+        if (schedule) {
+            // controlled
+            if (!dea) msgs.push({ level: "error", title: "DEA number", text: "DEA is required for controlled substances." });
+            else if (!isValidDEA(dea)) msgs.push({ level: "error", title: "DEA number", text: "DEA format/checksum appears invalid." });
+            if (method !== "eprescribe") msgs.push({ level: "error", title: "Method", text: "Controlled prescriptions must be sent via EPCS (set Method to ePrescribe)." });
+            if (!epcsCode.trim()) msgs.push({ level: "error", title: "EPCS 2FA", text: "Enter an OTP/token to sign (demo placeholder)." });
+        }
+
+        const qty = Number(rxQty || 0);
+        const days = Number(rxDaysSupply || 0);
+        const unit = (rxQtyUnit || "").toLowerCase();
+        const dpd = dosesPerDay();
+        if (qty && days && dpd) {
+            const expected = dpd * days;
+            const isDiscrete = /tab|tablet|cap|capsule|pill|suppos|patch|lozenge|chew|spray|film/.test(unit);
+            const tol = isDiscrete ? 0.10 : 0.30;
+            const low = expected * (1 - tol), high = expected * (1 + tol);
+            if (qty < low || qty > high) {
+                msgs.push({ level: isDiscrete ? "error" : "warn", title: "Quantity vs days’ supply", text: `Expected ~${expected.toFixed(0)} ${unit || "units"} from ${dpd}/day × ${days} day(s); got ${qty}.` });
+            } else {
+                msgs.push({ level: "info", title: "Quantity sanity check", text: `${qty} aligns with ~${expected.toFixed(0)} over ${days} day(s) at ${dpd}/day.` });
+            }
+        } else if (qty && (!days || dpd === null)) {
+            msgs.push({ level: "warn", title: "Incomplete supply context", text: "Set Days’ supply and frequency/times (or PRN max/day) for validation." });
+        }
+
+        setAlerts(msgs);
+        if (onSubmit && msgs.some(m => m.level === "error")) return false;
+        return true;
+    }
+
+    useEffect(() => {
+        runRxValidators();
+    }, [rxMethod, rxPrescriberName, rxPrescriberNPI, rxPrescriberDEA, rxQty, rxQtyUnit, rxDaysSupply, rxRefills, prnMaxPerDay, frequency, customTime, rxPharmName, rxPharmNCPDP, rxSchedule, epcsCode]);
+
+    // ----------------------------
+    // Form validation before submit (fields required)
+    // ----------------------------
+    function validateForm() {
+        const formErrors = {};
         let isValid = true;
 
-        if (!medicationName.trim()) {
-            formErrors.medicationName = 'Medication name is required.';
+        if (!productLabel && !drugInput.trim()) {
+            formErrors.drugInput = "Medication name is required.";
             isValid = false;
         }
-
-        if (!medicationClassification) {
-            formErrors.medicationClassification = 'Medication classification is required.';
+        if (!doseAmount || !String(doseAmount).trim()) {
+            formErrors.doseAmount = "Dose amount is required.";
             isValid = false;
         }
-        
-        if (!shift) {
-            formErrors.shift = 'Shift is required.';
+        if (!doseUnit || !doseUnit.trim()) {
+            formErrors.doseUnit = "Dose unit is required.";
             isValid = false;
         }
-        
-        if (!site.trim()) {
-            formErrors.site = 'Site is required.';
-            isValid = false;
-        }
-
-        if (!dateFilled) {
-            formErrors.dateFilled = 'Date filled is required.';
-            isValid = false;
-        } else if (!localDate || !localHour || !localMinute) {
-            formErrors.dateFilled = 'Date and time must be complete.';
-            isValid = false;
-        }
-
-        if (!strengthValue.trim()) {
-            formErrors.strengthValue = 'Strength is required.';
-            isValid = false;
-        }
-
-        if (!dosageValue.trim()) {
-            formErrors.dosageValue = 'Dosage is required.';
-            isValid = false;
-        }
-
         if (!route) {
-            formErrors.route = 'Route is required.';
+            formErrors.route = "Route is required.";
             isValid = false;
         }
-
-        if (medicationClassification === 'Prescribed') {
+        if (orderType === "scheduled") {
             if (!frequency) {
-                formErrors.frequency = 'Frequency is required.';
+                formErrors.frequency = "Frequency is required.";
                 isValid = false;
             }
-            if (!time) {
-                formErrors.time = 'Time is required.';
+        } else if (orderType === "prn") {
+            if (!prnReason) {
+                formErrors.prnReason = "PRN reason is required.";
                 isValid = false;
             }
-            if (!duration.trim()) {
-                formErrors.duration = 'Duration is required.';
+            if (!prnMinInterval) {
+                formErrors.prnMinInterval = "Minimum interval is required.";
                 isValid = false;
             }
-            if (!dateDiscontinued) {
-                formErrors.dateDiscontinued = 'Date discontinued is required.';
+            if (!prnMaxPerDay) {
+                formErrors.prnMaxPerDay = "Max per 24h is required.";
                 isValid = false;
             }
-            if (!dateToBeGiven.trim()) {
-                formErrors.dateToBeGiven = 'Date to be administered is required.';
+        }
+
+        // Prescriber checks for eRx/phone
+        if (rxMethod !== "print") {
+            if (!rxPrescriberName) {
+                formErrors.rxPrescriberName = "Prescriber name is required.";
                 isValid = false;
             }
-        } else if (medicationClassification === 'PRN') {
-            if (!followUpAfter) {
-                formErrors.followUpAfter = 'Follow up after is required.';
+            if (!rxPrescriberNPI) {
+                formErrors.rxPrescriberNPI = "Prescriber NPI is required.";
+                isValid = false;
+            } else if (!isValidNPI(rxPrescriberNPI)) {
+                formErrors.rxPrescriberNPI = "NPI appears invalid.";
                 isValid = false;
             }
-            if (!indication) {
-                formErrors.indication = 'Indication is required.';
+        }
+
+        // controlled schedule => DEA & epcs
+        if (rxSchedule) {
+            if (!rxPrescriberDEA) {
+                formErrors.rxPrescriberDEA = "DEA is required for controlled substances.";
+                isValid = false;
+            } else if (!isValidDEA(rxPrescriberDEA)) {
+                formErrors.rxPrescriberDEA = "DEA appears invalid.";
                 isValid = false;
             }
-            if (!maxDailyDoseMg.trim()) {
-                formErrors.maxDailyDoseMg = 'Max daily dose is required.';
+            if (rxMethod !== "eprescribe") {
+                formErrors.rxMethod = "Controlled prescriptions must use ePrescribe (EPCS).";
                 isValid = false;
             }
-            if (!minIntervalMins.trim()) {
-                formErrors.minIntervalMins = 'Minimum interval is required.';
+            if (!epcsCode.trim()) {
+                formErrors.epcsCode = "EPCS token required for controlled substances (demo).";
                 isValid = false;
             }
         }
 
         setErrors(formErrors);
         return isValid;
-    };
+    }
 
-    const handleSave = async () => {
+    // ----------------------------
+    // Build payload
+    // ----------------------------
+    function buildPayload() {
+        return {
+            orderType,
+            product: {
+                rxcui: productRxcui || null,
+                label: productLabel || drugInput.trim() || null,
+                ndc: selectedNdc || null
+            },
+            dose: {
+                amount: Number(doseAmount || 0),
+                unit: doseUnit || null
+            },
+            route,
+            freq: frequency,
+            prn: orderType === "prn" ? {
+                reason: prnReason || "",
+                minInterval: prnMinInterval || "",
+                maxPer24h: Number(prnMaxPerDay || 0) || null
+            } : null,
+            times: orderType === "scheduled" ? selectedTimes() : [],
+            start: startAt || null,
+            end: endAt || null,
+            instructions: instructions.trim() || "",
+            sig: sigPreview,
+            context: {
+                weightKg: weightKg ? Number(weightKg) : null,
+                diagnosis: { text: diagnosisText || "", icd10: icd10 || "" },
+                allergies: allergies.slice()
+            },
+            prescription: {
+                quantity: Number(rxQty || 0) || null,
+                quantityUnit: rxQtyUnit || null,
+                daysSupply: Number(rxDaysSupply || 0) || null,
+                refills: Number(rxRefills || 0) || 0,
+                daw: rxDAW,
+                method: rxMethod,
+                schedule: rxSchedule || "",
+                epcs2fa: epcsCode || "",
+                prescriber: {
+                    name: rxPrescriberName || "",
+                    npi: rxPrescriberNPI || "",
+                    dea: rxPrescriberDEA || ""
+                },
+                pharmacy: {
+                    name: rxPharmName || "",
+                    ncpdp: rxPharmNCPDP || "",
+                    phone: rxPharmPhone || "",
+                    address: rxPharmAddr || ""
+                },
+                note: instructions.trim() || ""
+            }
+        };
+    }
+
+    // ----------------------------
+    // Submit handler
+    // ----------------------------
+    async function handleSubmit(e) {
+        if (e && e.preventDefault) e.preventDefault();
         if (!validateForm()) {
+            showBanner("Fix the highlighted issues before continuing.", "error");
+            return;
+        }
+        if (!runRxValidators({ onSubmit: true })) {
+            showBanner("Fix the highlighted issues before continuing.", "error");
             return;
         }
 
+        const payload = buildPayload();
+        setBusy(true);
         try {
-            const commonPayload = {
-                clientMedicationId: null,
-                medicationName: medicationName ?? null,
-                medicationClassification: medicationClassification ?? null,
-                shift: shift ?? null,
-                vitals: vitals ?? null,
-                site: site ?? null,
-                allergies: allergies ?? null,
-                dateFilled: dateFilled ?? null,
-                strengthValue: strengthValue ?? null,
-                strengthUnit: strengthUnit ?? null,
-                dosageValue: dosageValue ?? null,
-                dosageUnit: dosageUnit ?? null,
-                route: route ?? null,
-                enterPrescription: enterPrescription ?? null,
-                genericName: genericName ?? null,
-                sideEffect: sideEffect ?? null,
-                notes: notes ?? null,
-                isActive: true,
-                client: {
-                    clientId: clientId
-                },
-            };
-
-            let specificPayload = {};
-            if (medicationClassification === 'Prescribed') {
-                specificPayload = {
-                    frequency: frequency ?? null,
-                    time: time ?? null,
-                    duration: duration ?? null,
-                    dateDiscontinued: dateDiscontinued ?? null,
-                    nextTimeTimeToBeGiven: dateToBeGiven ?? null,
-                };
-            } else if (medicationClassification === 'PRN') {
-                specificPayload = {
-                    painScale: painScale ?? null,
-                    followUpAfter: followUpAfter ?? null,
-                    indication: indication ?? null,
-                    maxDailyDoseMg: maxDailyDoseMg ?? null,
-                    minIntervalMins: minIntervalMins ?? null,
-                };
+            const res = await axios.post("/api/med-orders", payload, { headers: getAuthHeaders() });
+            const resData = res.data || {};
+            // handle eRx flow if needed
+            if (payload.prescription.method === "eprescribe") {
+                // open EPCS modal for confirmation
+                setEpcsModalOpen(true);
+                createdOrderRef.current = resData.id || null;
+                showToast("Order saved. Confirm eRx to send.", 1500);
+            } else if (payload.prescription.method === "print") {
+                window.open(`/api/med-orders/${resData.id}/print`, "_blank");
+                showToast("Print generated");
+                onSaved(resData);
+            } else if (payload.prescription.method === "phone") {
+                window.open(`/api/med-orders/${resData.id}/phone`, "_blank");
+                showToast("Phone script ready");
+                onSaved(resData);
+            } else {
+                showToast("Saved");
+                onSaved(resData);
             }
-
-            const payload = { ...commonPayload, ...specificPayload };
-            console.log('current request', JSON.stringify(payload, null, 4));
-
-            const response = await axios.post(
-                `https://api.clockincare.com/CurrentClientMedication`,
-                payload,
-                {
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
-            );
-            
-            if (response.data) {
-                const data = response.data;
-                setShowPopup(true);
-                setPopupTitle('Medication!');
-                setPopupMessage(`${response.data.medicationName} was added successfully!`);
-
-                setMedicationsData(prev => [...prev, {
-                    currentClientMedicationId: data?.currentClientMedicationId,
-                    medicationName: data?.medicationName,
-                    dateFilled: data?.dateFilled,
-                    shift: data?.shift,
-                    vitals: data?.vitals,
-                    site: data?.site,
-                    allergies: data?.allergies,
-                    strengthValue: data?.strengthValue,
-                    strengthUnit: data?.strengthUnit,
-                    dosageValue: data?.dosageValue,
-                    dosageUnit: data?.dosageUnit,
-                    frequency: data?.frequency,
-                    time: data?.time,
-                    route: data?.route,
-                    duration: data?.duration,
-                    dateDiscontinued: data?.dateDiscontinued,
-                    enterPrescription: data?.enterPrescription,
-                    genericName: data?.genericName,
-                    sideEffect: data?.sideEffect,
-                    notes: data?.notes,
-                    isActive: data?.isActive,
-                    medicationClassification: data?.medicationClassification,
-                    nextTimeTimeToBeGiven: data?.nextTimeTimeToBeGiven,
-                    createdDate: data?.createdDate,
-                    lastModifiedDate: data?.lastModifiedDate,
-                    createdBy: data?.createdBy,
-                    lastModifiedBy: data?.lastModifiedBy,
-                    painScale: data?.painScale,
-                    followUpAfter: data?.followUpAfter,
-                    indication: data?.indication,
-                    maxDailyDoseMg: data?.maxDailyDoseMg,
-                    minIntervalMins: data?.minIntervalMins,
-                }]);
-            }
-        } catch (error) {
-            console.log(error);
-            setShowPopup(true);
-            setPopupTitle('Medication!');
-            setPopupMessage('Failed to add medication.');
-            return null;
+        } catch (err) {
+            console.error(err);
+            showBanner(`Save failed: ${err?.message || err}`, "error");
+        } finally {
+            setBusy(false);
         }
-    };
+    }
+
+    const createdOrderRef = useRef(null);
+
+    async function confirmERxSend() {
+        const id = createdOrderRef.current;
+        if (!id) {
+            setEpcsModalOpen(false);
+            showBanner("No order to send eRx for.", "error");
+            return;
+        }
+        try {
+            await axios.post(`/api/med-orders/${id}/erx`, { otp: epcsCode || "" }, { headers: getAuthHeaders() });
+            setEpcsModalOpen(false);
+            showToast("eRx submitted");
+            showBanner("Prescription sent electronically.", "ok");
+            onSaved({ id });
+        } catch (err) {
+            showBanner(`eRx failed: ${err?.message || err}`, "error");
+        }
+    }
+
+    // ----------------------------
+    // allergy chips handling
+    // ----------------------------
+    function handleAllergyKeyDown(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const v = (e.target.value || "").trim();
+            if (!v) return;
+            setAllergies(prev => Array.from(new Set([...prev, v])));
+            e.target.value = "";
+        }
+    }
+
+    function removeAllergy(a) {
+        setAllergies(prev => prev.filter(x => x !== a));
+    }
+
+    // ----------------------------
+    // small helpers
+    // ----------------------------
+    function clearForm() {
+        setDrugInput("");
+        setProductRxcui("");
+        setProductLabel("");
+        setNdcList([]);
+        setSelectedNdc("");
+        setDoseAmount("");
+        setDoseUnit("");
+        setRoute("Oral");
+        setFrequency("once daily");
+        setTimesSelected([]);
+        setCustomTime("");
+        setPrnReason("");
+        setPrnMinInterval("");
+        setPrnMaxPerDay("");
+        setStartAt("");
+        setEndAt("");
+        setInstructions("");
+        setRxQty("");
+        setRxQtyUnit("");
+        setRxDaysSupply("");
+        setRxRefills("");
+        setRxDAW("0");
+        setRxMethod("eprescribe");
+        setRxSchedule("");
+        setRxPrescriberName("");
+        setRxPrescriberNPI("");
+        setRxPrescriberDEA("");
+        setEpcsCode("");
+        setRxPharmName("");
+        setRxPharmNCPDP("");
+        setRxPharmPhone("");
+        setRxPharmAddr("");
+        setWeightKg("");
+        setDiagnosisText("");
+        setIcd10("");
+        setAllergies([]);
+        setSigPreview("—");
+        setErrors({});
+        setAlerts([]);
+        showBanner("Form cleared.", "info");
+    }
 
     return (
-        <>
-            {showPopup && <ToastModal
-                title={popupTitle}
-                message={popupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
-            <RetroModal open={showAddMedicalDetails} onClose={() => setShowAddMedicalDetails(false)} onSave={handleSave} title="Medication">
-                <div className='overflow-x-hidden'>
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[700]'>Medication name <span className='text-red-700'>*</span></span>
-                        <input type="text" value={medicationName} onChange={(e) => setMedicationName(e.target.value)} className={ `retro-input ${errors.medicationName && 'border-red-500'} `} />
-                        {errors.medicationName && <span className='text-red-500 text-[12px]'>{errors.medicationName}</span>}
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[600]'>Medication Classification <span className='text-red-700'>*</span></span>
-                        <select value={medicationClassification} onChange={(e) => setMedicationClassification(e.target.value)} className={`retro-input ${errors.medicationClassification && 'border-red-500'}`}>
-                            <option value=''>Select Classification</option>
-                            <option value='Prescribed'>Prescribed</option>
-                            <option value='PRN'>PRN</option>
-                        </select>
-                        {errors.medicationClassification && <span className='text-red-500 text-[12px]'>{errors.medicationClassification}</span>}
-                    </div>
-                    
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[600]'>Shift <span className='text-red-700'>*</span></span>
-                        <select value={shift} onChange={(e) => setShift(e.target.value)} className={`retro-input ${errors.shift && 'border-red-500'}`}>
-                            <option value=''>Select Shift</option>
-                            <option value='DAY'>DAY(8:00-16:00)</option>
-                            <option value='NOC'>NOC(16:00-0:00)</option>
-                            <option value='EVE'>EVE(0:00-8:00)</option>
-                        </select>
-                        {errors.shift && <span className='text-red-500 text-[12px]'>{errors.shift}</span>}
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[600]'>Vitals (optional)</span>
-                        <input type="text" value={vitals} onChange={(e) => setVitals(e.target.value)} className='retro-input' />
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[600]'>Site <span className='text-red-700'>*</span></span>
-                        <input type="text" value={site} onChange={(e) => setSite(e.target.value)} className={`retro-input ${errors.site && 'border-red-500'}`} />
-                        {errors.site && <span className='text-red-500 text-[12px]'>{errors.site}</span>}
-                    </div>
-                    
-                    <div className='flex flex-col gap-1 p-4'>
-                        <span className='text-[12px] text-black font-[600]'>Allergies (optional)</span>
-                        <select value={allergies} onChange={(e) => setAllergies(e.target.value)} className='retro-input'>
-                            <option value="">Select an allergy...</option>
-                            <option value="None">None</option>
-                            <option value="Penicillin">Penicillin</option>
-                            <option value="Sulfa Drugs">Sulfa Drugs</option>
-                            <option value="Latex">Latex</option>
-                            <option value="Pollen">Pollen</option>
-                            <option value="Dairy">Dairy</option>
-                            <option value="Gluten">Gluten</option>
-                            <option value="Nuts">Nuts</option>
-                        </select>
-                    </div>
-
-                    <div className='flex flex-col gap-1 px-4'>
-                        <span className='text-[12px] text-black font-[600]'>Date Filled <span className='text-red-700'>*</span></span>
-                        <div className='flex items-center gap-2'>
-                            <input type="date" value={localDate} onChange={(e) => { setLocalDate(e.target.value); updateDateFilled(e.target.value, localHour, localMinute, localAmpm); }} className={`retro-input ${errors.dateFilled && 'border-red-500'}`} />
-                            <input type="number" placeholder="HH" min="1" max="12" value={localHour} onChange={(e) => { setLocalHour(e.target.value); updateDateFilled(localDate, e.target.value, localMinute, localAmpm); }} className={`retro-input ${errors.dateFilled &&'border-red-500'}`} />
-                            <span className='text-black font-[600]'>:</span>
-                            <input type="number" placeholder="MM" min="0" max="59" value={localMinute} onChange={(e) => { setLocalMinute(e.target.value); updateDateFilled(localDate, localHour, e.target.value, localAmpm); }} className={`retro-input ${errors.dateFilled && 'border-red-500'}`} />
-                            <div className='flex items-center gap-1'>
-                                <label className='flex items-center gap-1 text-sm'>
-                                    <input type="radio" value="AM" checked={localAmpm === 'AM'} onChange={() => { setLocalAmpm('AM'); updateDateFilled(localDate, localHour, localMinute, 'AM'); }} /> AM
-                                </label>
-                                <label className='flex items-center gap-1 text-sm'>
-                                    <input type="radio" value="PM" checked={localAmpm === 'PM'} onChange={() => { setLocalAmpm('PM'); updateDateFilled(localDate, localHour, localMinute, 'PM'); }} /> PM
-                                </label>
-                            </div>
+        <RetroModal
+                open={showAddMedicalDetails}
+                onClose={() => setShowAddMedicalDetails(false)}
+                onSave={handleSubmit}
+                onCliear={clearForm}
+                title="Medication">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 border p-4">
+                {/* Drug input / typeahead */}
+                <div className="md:col-span-2 relative">
+                    <label className="block text-xs text-black">Medication (type to search)</label>
+                    <div className="mt-1 relative">
+                        <input
+                            ref={drugInputRef}
+                            type="text"
+                            value={drugInput}
+                            onChange={(e) => { setDrugInput(e.target.value); setProductLabel(""); setProductRxcui(""); }}
+                            autoComplete="off"
+                            className={`retro-input py-2 w-full ${errors.drugInput ? "border-red-500" : ""}`}
+                            placeholder="e.g., metformin, amlodipine, insulin lispro"
+                            aria-autocomplete="list"
+                            aria-expanded={listboxOpen}
+                            aria-controls="drugListbox"/>
+                        <div id="drugListbox" ref={listboxRef} className={`popover mt-2 w-full ${listboxOpen ? "" : "hidden"}`} role="listbox" aria-label="Medication suggestions">
+                            {suggestions.map((r, i) => (
+                                <button
+                                    key={`${r.name}-${i}`}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={i === 0}
+                                    className="w-full text-left px-3 py-2 hover:bg-slate-200"
+                                    onClick={() => selectSuggestion(r)}
+                                    data-rxcui={r.rxcui || ""}
+                                    data-name={r.name}
+                                    data-strength={r.strength}>
+                                    <div className="font-medium">{r.name} - {r.strength}</div>
+                                    <div className="text-xs text-black">RxCUI: {r.rxcui || "—"}</div>
+                                </button>
+                            ))}
                         </div>
-                        {errors.dateFilled && <span className='text-red-500 text-[12px]'>{errors.dateFilled}</span>}
                     </div>
+                    <input type="hidden" value={productRxcui} />
+                    <input type="hidden" value={productLabel} />
+                    <p className="mt-1 text-xs text-black">Results include full product name + strength. Choosing one can prefill dose and suggest route.</p>
+                </div>
 
-                    <div className='flex flex-col gap-1 py-4 px-4'>
-                        <span className='text-[12px] text-black font-[600]'>Strength <span className='text-red-700'>*</span></span>
-                        <div className='flex flex-row gap-4'>
-                            <input type="text" value={strengthValue} onChange={(e) => setStrengthValue(e.target.value)} className={`retro-input ${errors.strengthValue && 'border-red-500'}`} />
-                            <select value={strengthUnit} onChange={(e) => setStrengthUnit(e.target.value)} className={`retro-input ${errors.strengthValue && 'border-red-500'}`}>
-                                <option value="">Select Unit</option>
-                                <option value="mg">mg</option>
-                                <option value="g">g</option>
-                                <option value="ml">ml</option>
-                                <option value="mcg">mcg</option>
-                            </select>
-                        </div>
-                        {errors.strengthValue && <span className='text-red-500 text-[12px]'>{errors.strengthValue}</span>}
-                    </div>
-
-                    <div className='flex flex-col gap-1 py-4 px-4'>
-                        <span className='text-[12px] text-black font-[600]'>Dosage <span className='text-red-700'>*</span></span>
-                        <div className='flex flex-row gap-4'>
-                            <input type="text" value={dosageValue} onChange={(e) => setDosageValue(e.target.value)} className={`retro-input ${errors.dosageValue && 'border-red-500'}`} />
-                            <select value={dosageUnit} onChange={(e) => setDosageUnit(e.target.value)} className={`retro-input ${errors.dosageValue && 'border-red-500'}`}>
-                                <option value="">Select Unit</option>
-                                <option value="tablet">Tablet</option>
-                                <option value="capsule">Capsule</option>
-                                <option value="syrup">Syrup</option>
-                                <option value="injection">Injection</option>
-                            </select>
-                        </div>
-                        {errors.dosageValue && <span className='text-red-500 text-[12px]'>{errors.dosageValue}</span>}
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Route<span className='text-red-700'>*</span></span>
-                        <select value={route} onChange={(e) => setRoute(e.target.value)} className={`retro-input ${errors.route && 'border-red-500' }`}>
-                            <option value="">Select</option>
-                            <option value="Oral">Oral</option>
-                            <option value="Injection">Injection</option>
+                {/* NDC selection & fetch */}
+                <div className="md:flex md:items-end md:gap-2">
+                    <div className="flex-1 col-span-1">
+                        <label className="block text-xs text-black">NDC (optional)</label>
+                        <select value={selectedNdc} onChange={(e) => setSelectedNdc(e.target.value)} className="mt-1 retro-input py-2 w-full" disabled={ndcLoading || !productRxcui}>
+                            <option value="">{ndcLoading ? "Loading…" : (ndcList.length ? "Select NDC…" : "Fetch NDCs…")}</option>
+                            {ndcList.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
-                        {errors.route && <span className='text-red-500 text-[12px]'>{errors.route}</span>}
                     </div>
+                    <button
+                        type="button"
+                        onClick={() => fetchNDCsForRxcui(productRxcui)}
+                        className="retro-btn"
+                        disabled={!productRxcui || ndcLoading}>
+                        Fetch NDCs
+                    </button>
+                </div>
 
-                    {medicationClassification === 'Prescribed' && (
-                        <>
-                            <div className='grid grid-cols-2 gap-2'>
-                                <div className='flex flex-col gap-1 p-3'>
-                                    <span className='text-[12px] text-black font-[600]'>Frequency<span className='text-red-700'>*</span></span>
-                                    <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className={`retro-input ${errors.frequency && 'border-red-500'}`}>
-                                        <option value="" selected></option>
-                                        <option value="QD">QD(Once daily)</option>
-                                        <option value="BID">BID(Twice daily)</option>
-                                        <option value="TID">TID(Thrice daily)</option>
-                                        <option value="QID">QID(Four times daily)</option>
-                                    </select>
-                                    {errors.frequency && <span className='text-red-500 text-[12px]'>{errors.frequency}</span>}
-                                </div>
-                                <div className='flex flex-col gap-1 p-3'>
-                                    <span className='text-[12px] text-black font-[600]'>Time<span className='text-red-700'>*</span></span>
-                                    <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`retro-input ${errors.time && 'border-red-500'}`} />
-                                    {errors.time && <span className='text-red-500 text-[12px]'>{errors.time}</span>}
-                                </div>
-                            </div>
+                {/* Order type */}
+                <div className="md:col-span-2">
+                    <fieldset className="flex flex-wrap items-center gap-4">
+                        <legend className="block text-xs text-black">Order type</legend>
+                        <label className="flex items-center gap-2 text-sm"><input type="radio" name="ordertype" value="scheduled" checked={orderType === "scheduled"} onChange={() => setOrderType("scheduled")} /> Scheduled</label>
+                        <label className="flex items-center gap-2 text-sm"><input type="radio" name="ordertype" value="prn" checked={orderType === "prn"} onChange={() => setOrderType("prn")} /> PRN</label>
+                    </fieldset>
+                </div>
 
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Duration<span className='text-red-700'>*</span></span>
-                                <input type="text" value={duration} onChange={(e) => setDuration(e.target.value)} className={`retro-input ${errors.duration && 'border-red-500'}`} />
-                                {errors.duration && <span className='text-red-500 text-[12px]'>{errors.duration}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Date Discontinued<span className='text-red-700'>*</span></span>
-                                <input type="date" value={dateDiscontinued} onChange={(e) => setDateDiscontinued(e.target.value)} className={`retro-input ${errors.dateDiscontinued && 'border-red-500'}`} />
-                                {errors.dateDiscontinued && <span className='text-red-500 text-[12px]'>{errors.dateDiscontinued}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Date To Be Given<span className='text-red-700'>*</span></span>
-                                <input type="date" value={dateToBeGiven} onChange={(e) => setDateToBeGiven(e.target.value)} className={`retro-input ${errors.dateToBeGiven && 'border-red-500'}`} />
-                                {errors.dateToBeGiven && <span className='text-red-500 text-[12px]'>{errors.dateToBeGiven}</span>}
-                            </div>
-                            <span className='text-[12px] p-4 pb-0 italic black font-[600]'>if short term medication, add date of last scheduled dose</span>
-                        </>
-                    )}
-
-                    {medicationClassification === 'PRN' && (
-                        <>
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Pain Scale<span className='text-red-700'>*</span></span>
-                                <input type="range" min="0" max="10" value={painScale} onChange={(e) => setPainScale(e.target.value)} className='w-full ' />
-                                <span className='text-center'>{painScale}</span>
-                                {errors.painScale && <span className='text-red-500 text-[12px]'>{errors.painScale}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Follow up after<span className='text-red-700'>*</span></span>
-                                <input type="text" value={followUpAfter} onChange={(e) => setFollowUpAfter(e.target.value)} className={`retro-input ${errors.followUpAfter && 'border-red-500'}`} />
-                                {errors.followUpAfter && <span className='text-red-500 text-[12px]'>{errors.followUpAfter}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Indication<span className='text-red-700'>*</span></span>
-                                <select value={indication} onChange={(e) => setIndication(e.target.value)} className={`retro-input ${errors.indication && 'border-red-500'}`}>
-                                    <option value="">Select Indication</option>
-                                    <option value="Pain">Pain</option>
-                                    <option value="Fever">Fever</option>
-                                    <option value="Headache">Headache</option>
-                                </select>
-                                {errors.indication && <span className='text-red-500 text-[12px]'>{errors.indication}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Max Daily Dose (mg)<span className='text-red-700'>*</span></span>
-                                <input type="number" value={maxDailyDoseMg} onChange={(e) => setMaxDailyDoseMg(e.target.value)} className={`retro-input ${errors.maxDailyDoseMg && 'border-red-500'}`} />
-                                {errors.maxDailyDoseMg && <span className='text-red-500 text-[12px]'>{errors.maxDailyDoseMg}</span>}
-                            </div>
-
-                            <div className='flex flex-col gap-1 p-3'>
-                                <span className='text-[12px] text-black font-[600]'>Min Interval (Mins)<span className='text-red-700'>*</span></span>
-                                <input type="number" value={minIntervalMins} onChange={(e) => setMinIntervalMins(e.target.value)} className={`retro-input ${errors.minIntervalMins && 'border-red-500'}`} />
-                                {errors.minIntervalMins && <span className='text-red-500 text-[12px]'>{errors.minIntervalMins}</span>}
-                            </div>
-                        </>
-                    )}
-
-                    <div className='p-4 flex items-center flex-row gap-1'>
-                        <input type="checkbox" checked={enterPrescription} onChange={() => setEnterPrescription(!enterPrescription)} className='w-5 h-5' />
-                        <span className='text-[14px] black font-[600]'>Prescribe The Medication</span>
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Generic Name</span>
-                        <input type="text" value={genericName} onChange={(e) => setGenericName(e.target.value)} className='retro-input' />
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Side Effect</span>
-                        <textarea value={sideEffect} onChange={(e) => setSideEffect(e.target.value)} className='retro-input'></textarea>
-                    </div>
-
-                    <div className='flex flex-col gap-1 p-3'>
-                        <span className='text-[12px] text-black font-[600]'>Notes</span>
-                        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className='retro-input'></textarea>
+                {/* Dose */}
+                <div>
+                    <label className="block text-xs text-black">Dose</label>
+                    <div className="mt-1 flex gap-2">
+                        <input type="number" min="0" step="0.5" value={doseAmount} onChange={(e) => setDoseAmount(e.target.value)} className={`w-28 retro-input py-2 ${errors.doseAmount ? "border-red-500" : ""}`} placeholder="e.g., 500" />
+                        <input type="text" value={doseUnit} onChange={(e) => setDoseUnit(e.target.value)} className={`w-40 retro-input py-2 ${errors.doseUnit ? "border-red-500" : ""}`} placeholder="mg, mL, units" />
                     </div>
                 </div>
-            </RetroModal>
-        </>
+
+                {/* Route */}
+                <div className='col-span-1'>
+                    <label className="block text-xs text-black">Route</label>
+                    <select value={route} onChange={(e) => setRoute(e.target.value)} className="mt-1 w-full retro-input py-2 ">
+                        <option>Oral</option><option>Subcutaneous</option><option>Intravenous</option>
+                        <option>Topical</option><option>Ophthalmic</option><option>Inhalation</option>
+                        <option>Otic</option><option>Nasal</option>
+                    </select>
+                </div>
+
+                {/* Frequency */}
+                <div>
+                    <label className="block text-xs text-black">Frequency</label>
+                    <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className="mt-1 retro-input py-2 w-full">
+                        <option value="once daily">Once daily</option>
+                        <option value="twice daily">Twice daily</option>
+                        <option value="three times daily">Three times daily</option>
+                        <option value="every 6 hours">Every 6 hours</option>
+                        <option value="as needed">As needed</option>
+                    </select>
+                </div>
+
+                {/* Start/End */}
+                <div>
+                    <label className="block text-xs text-black">Start</label>
+                    <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} className="mt-1 retro-input py-2 w-full" />
+                </div>
+                <div className='col-span-2 '>
+                    <label className="block text-xs text-black">End (optional)</label>
+                    <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} className="mt-1 retro-input py-2 w-full" />
+                </div>
+
+                {/* Instructions */}
+                <div className="md:col-span-2">
+                    <label className="block text-xs text-black">Additional instructions</label>
+                    <input type="text" value={instructions} onChange={(e) => setInstructions(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., with food, hold if BG < 80" />
+                </div>
+
+                {/* Scheduled times */}
+                <div id="scheduledFields" className={`md:col-span-2 ${orderType === "prn" ? "hidden" : ""}`}>
+                    <label className="block text-xs text-black">Administration times</label>
+                    <div className="mt-1 flex flex-wrap gap-2">
+                        {presetTimes.map(t => (
+                            <label key={t} className="border px-2 py-1 text-sm flex items-center gap-2">
+                                <input className="timeOpt" type="checkbox" checked={timesSelected.includes(t)} onChange={() => togglePresetTime(t)} />
+                                <span>{t}</span>
+                            </label>
+                        ))}
+                        <input id="customTime" type="time" value={customTime} onChange={(e) => setCustomTime(e.target.value)} className="retro-input" title="Custom time" />
+                    </div>
+                </div>
+
+                {/* Prn fields */}
+                <div className={`col-span-2 grid grid-cols-3 gap-2  ${orderType !== "prn" ? "hidden" : ""}`}>
+                    <div className="flex flex-col gap-1">
+                        <label className="block text-xs text-black">PRN Reason<span className="text-red-700">*</span></label>
+                        <input
+                            type="text"
+                            value={indication}
+                            onChange={(e) => setIndication(e.target.value)}
+                            className={`retro-input ${errors.indication && 'border-red-500'}`}/>
+                        {errors.indication && <span className="text-red-500 text-[12px]">{errors.indication}</span>}
+                    </div>
+                    
+                    <div className="flex flex-col gap-1">
+                        <label className="block text-xs text-black">Min Interval (mins)<span className="text-red-700">*</span></label>
+                        <input
+                            type="number"
+                            value={minIntervalMins}
+                            onChange={(e) => setMinIntervalMins(e.target.value)}
+                            className={`retro-input ${errors.minIntervalMins && 'border-red-500'}`}
+                        />
+                        {errors.minIntervalMins && <span className="text-red-500 text-[12px]">{errors.minIntervalMins}</span>}
+                    </div>
+                    
+                    <div className="flex flex-col gap-1">
+                        <label className="block text-xs text-black">Max Dose / 24h<span className="text-red-700">*</span></label>
+                        <input
+                            type="number"
+                            value={maxDailyDoseMg}
+                            onChange={(e) => setMaxDailyDoseMg(e.target.value)}
+                            className={`retro-input ${errors.maxDailyDoseMg && 'border-red-500'}`}
+                        />
+                        {errors.maxDailyDoseMg && <span className="text-red-500 text-[12px]">{errors.maxDailyDoseMg}</span>}
+                    </div>
+                </div>
+
+
+                {/* PRN fields */}
+                <div id="prnFields" className={`hidden md:col-span-2 ${orderType === "prn" ? "" : "hidden"}`}>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-xs text-black">PRN reason</label>
+                            <input type="text" value={prnReason} onChange={(e) => setPrnReason(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., pain, nausea" />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-black">Min interval</label>
+                            <input type="text" value={prnMinInterval} onChange={(e) => setPrnMinInterval(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 6 hours" />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-black">Max doses / 24h</label>
+                            <input type="number" min="1" value={prnMaxPerDay} onChange={(e) => setPrnMaxPerDay(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 4" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* SIG Preview */}
+                <div className="md:col-span-2">
+                    <div className="border  bg-slate-300 p-3">
+                        <div className="text-xs text-black">SIG Preview</div>
+                        <div id="sigPrev" className="mt-1 text-sm font-medium">{sigPreview}</div>
+                    </div>
+                </div>
+
+                {/* Context: weight, diagnosis, icd10, allergies */}
+                <div className='col-span-2'>
+                    <label className="block text-xs text-black">Weight (kg)</label>
+                    <input type="number" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="mt-1 retro-input py-2 w-full" />
+                </div>
+                <div className='col-span-2 '>
+                    <label className="block text-xs text-black">Site</label>
+                    <input type="text" value={icd10} onChange={(e) => setSite(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., Lower abdomen" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Vitals Required</label>
+                    <select value={rxDAW} onChange={(e) => setVitalsRequired(e.target.value)} className="mt-1 retro-input py-2 w-full" title="NCPDP DAW codes">
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Diagnosis/Indication</label>
+                    <input type="text" value={diagnosisText} onChange={(e) => setDiagnosisText(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., Type 2 diabetes mellitus" />
+                </div>
+                <div className='col-span-2 '>
+                    <label className="block text-xs text-black">ICD-10 (optional)</label>
+                    <input type="text" value={icd10} onChange={(e) => setIcd10(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., E11.9" />
+                </div>
+
+                <div className="md:col-span-2">
+                    <label className="block text-xs text-black">Allergies (press Enter to add)</label>
+                    <div className="mt-1 flex gap-2 items-center">
+                        <input
+                            ref={allergyInputRef}
+                            id="algInput"
+                            className="retro-input w-full py-2"
+                            placeholder="e.g., Penicillin"
+                            onKeyDown={handleAllergyKeyDown}
+                        />
+                        <div id="algChips" className="flex flex-wrap gap-2">
+                            {allergies.map(a => (
+                                <span key={a} className="chip">
+                                    {a} <button type="button" className="text-black ml-1" onClick={() => removeAllergy(a)}>✕</button>
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Prescriber section */}
+                <div className="md:col-span-2 mt-3">
+                    <h2 className="text-sm font-semibold">Prescriber</h2>
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Prescriber name</label>
+                    <input type="text" value={rxPrescriberName} onChange={(e) => setRxPrescriberName(e.target.value)} className={`mt-1 retro-input py-2 w-full ${errors.rxPrescriberName ? "border-red-500" : ""}`} placeholder="Dr. Jane Smith" />
+                    {errors.rxPrescriberName && <div className="text-red-500 text-xs mt-1">{errors.rxPrescriberName}</div>}
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Prescriber NPI</label>
+                    <input type="text" value={rxPrescriberNPI} onChange={(e) => setRxPrescriberNPI(e.target.value)} className={`mt-1 retro-input py-2 w-full ${errors.rxPrescriberNPI ? "border-red-500" : ""}`} placeholder="10 digits" />
+                    {errors.rxPrescriberNPI && <div className="text-red-500 text-xs mt-1">{errors.rxPrescriberNPI}</div>}
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Prescriber DEA (for controlled)</label>
+                    <input type="text" value={rxPrescriberDEA} onChange={(e) => setRxPrescriberDEA(e.target.value)} className={`mt-1 retro-input py-2 w-full ${errors.rxPrescriberDEA ? "border-red-500" : ""}`} placeholder="AB1234563" />
+                    {errors.rxPrescriberDEA && <div className="text-red-500 text-xs mt-1">{errors.rxPrescriberDEA}</div>}
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Prescriber phone</label>
+                    <input type="tel" value={""} onChange={() => {}} className="mt-1 retro-input py-2 w-full" placeholder="(555) 555-5555" />
+                </div>
+
+                {/* Pharmacy */}
+                <div className="md:col-span-2 mt-2">
+                    <h2 className="text-sm font-semibold">Pharmacy</h2>
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Pharmacy name</label>
+                    <input type="text" value={rxPharmName} onChange={(e) => setRxPharmName(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="Preferred Pharmacy" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Pharmacy NCPDP</label>
+                    <input type="text" value={rxPharmNCPDP} onChange={(e) => setRxPharmNCPDP(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 1234567" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Pharmacy phone</label>
+                    <input type="tel" value={rxPharmPhone} onChange={(e) => setRxPharmPhone(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="(555) 555-5555" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Pharmacy address</label>
+                    <input type="text" value={rxPharmAddr} onChange={(e) => setRxPharmAddr(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="Street, City, ST ZIP" />
+                </div>
+
+                {/* Prescription details */}
+                <div className="md:col-span-2 mt-2">
+                    <h2 className="text-sm font-semibold">Prescription (dispensing) details</h2>
+                </div>
+
+                <div id="rxAlerts" className={`md:col-span-2 ${alerts.length ? "" : "hidden"} border p-3 text-sm`} aria-live="polite">
+                    {alerts.map((a, i) => (
+                        <div key={i} className="mb-1">
+                            <strong>{a.title}:</strong> {a.text}
+                        </div>
+                    ))}
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Quantity to dispense</label>
+                    <input type="number" min="0" step="1" value={rxQty} onChange={(e) => setRxQty(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 60" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Quantity unit</label>
+                    <input type="text" value={rxQtyUnit} onChange={(e) => setRxQtyUnit(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="tablets, mL, pens" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Days’ supply</label>
+                    <input type="number" min="1" step="1" value={rxDaysSupply} onChange={(e) => setRxDaysSupply(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 30" />
+                </div>
+                <div>
+                    <label className="block text-xs text-black">Refills</label>
+                    <input type="number" min="0" step="1" value={rxRefills} onChange={(e) => setRxRefills(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 2" />
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">DAW (Dispense As Written)</label>
+                    <select value={rxDAW} onChange={(e) => setRxDAW(e.target.value)} className="mt-1 retro-input py-2 w-full" title="NCPDP DAW codes">
+                        <option value="0">0 — No product selection indicated</option>
+                        <option value="1">1 — Substitution not allowed by prescriber</option>
+                        <option value="2">2 — Substitution allowed, patient requested product dispensed</option>
+                        <option value="3">3 — Substitution allowed, pharmacist selected product dispensed</option>
+                        <option value="4">4 — Substitution allowed, generic drug not in stock</option>
+                        <option value="5">5 — Substitution allowed, brand drug dispensed as generic</option>
+                        <option value="6">6 — Override</option>
+                        <option value="7">7 — Substitution not allowed, brand mandated</option>
+                        <option value="8">8 — Substitution allowed, generic not available</option>
+                        <option value="9">9 — Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label className="block text-xs text-black">Method</label>
+                    <select value={rxMethod} onChange={(e) => setRxMethod(e.target.value)} className="mt-1 retro-input py-2 w-full">
+                        <option value="eprescribe">ePrescribe</option>
+                        <option value="print">Print</option>
+                        <option value="phone">Phone-in</option>
+                    </select>
+                </div>
+
+                <div className='col-span-2 '>
+                    <label className="block text-xs text-black">Controlled schedule</label>
+                    <select value={rxSchedule} onChange={(e) => setRxSchedule(e.target.value)} className="mt-1 retro-input py-2 w-full">
+                        <option value="">Not controlled</option>
+                        <option value="II">Schedule II</option>
+                        <option value="III">Schedule III</option>
+                        <option value="IV">Schedule IV</option>
+                        <option value="V">Schedule V</option>
+                    </select>
+                </div>
+
+                {rxSchedule && (
+                    <div id="epcsBox" className="md:col-span-2">
+                        <label className="block text-xs text-black">EPCS 2-Factor (demo)</label>
+                        <input id="epcsCode" value={epcsCode} onChange={(e) => setEpcsCode(e.target.value)} className={`mt-1 retro-input py-2 w-full ${errors.epcsCode ? "border-red-500" : ""}`} placeholder="Enter OTP/Token" />
+                        <p className="mt-1 text-xs text-black">In production, this is validated by your DEA-certified eRx vendor.</p>
+                        {errors.epcsCode && <div className="text-red-500 text-xs mt-1">{errors.epcsCode}</div>}
+                    </div>
+                )}
+
+                <div className="md:col-span-2">
+                    <label className="block text-xs text-black">Note to pharmacist (optional)</label>
+                    <input type="text" value={instructions} onChange={(e) => setInstructions(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., OK to partial fill" />
+                </div>
+            </form>
+
+            {/* EPCS confirm modal */}
+            {epcsModalOpen && (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+                    <div className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
+                        <div role="dialog" aria-modal="true" aria-labelledby="epcsTitle" className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                            <h3 id="epcsTitle" className="font-semibold">Confirm ePrescribe</h3>
+                            <button className="p-2" onClick={() => setEpcsModalOpen(false)} aria-label="Close">✕</button>
+                        </div>
+                        <div className="p-4 space-y-3">
+                            <p className="text-sm text-slate-700">Send this prescription electronically to the selected pharmacy?</p>
+                            <div className="text-xs text-black">For controlled substances a valid OTP/token is required.</div>
+                            <div className="flex items-center justify-end gap-2 pt-1">
+                                <button type="button" className="px-3 py-2 rounded-lg border border-slate-300" onClick={() => setEpcsModalOpen(false)}>Cancel</button>
+                                <button id="btnConfirmERx" className="px-3 py-2 rounded-lg bg-emerald-600 text-white" onClick={confirmERxSend}>Send eRx</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </RetroModal>
     );
-};
+}
 
 
 
