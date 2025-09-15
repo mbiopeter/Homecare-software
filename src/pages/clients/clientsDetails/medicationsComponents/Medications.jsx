@@ -1574,6 +1574,7 @@ export function AddMedicalDetails ({ onSaved = () => {}, authToken = null,showAd
                 onClose={() => setShowAddMedicalDetails(false)}
                 onSave={handleSubmit}
                 onCliear={clearForm}
+                large={true}
                 title="Medication">
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 border p-4">
                 {/* Drug input / typeahead */}

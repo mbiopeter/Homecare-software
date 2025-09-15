@@ -75,7 +75,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                 style={{ left: position.x, top: position.y }}
                 className={`z-50 fixed ${
                 large 
-                    ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)] h-[90vh]' 
+                    ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]' 
                     : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
                 }`}>
                 <div className="background-color border border-black">
