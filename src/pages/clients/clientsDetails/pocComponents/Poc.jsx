@@ -3007,8 +3007,197 @@ export const ActivityLogsModal = ({ showModal, setShowModal }) => {
     );
 };
 
-//EMAR
+//Vital Modal
 
+export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
+    // State variables for each vital sign and other form data
+    const [date, setDate] = useState('');
+    const [time, setTime] = useState('');
+    const [bloodPressure, setBloodPressure] = useState('');
+    const [pulse, setPulse] = useState('');
+    const [temperature, setTemperature] = useState('');
+    const [o2, setO2] = useState('');
+    const [painScale, setPainScale] = useState('');
+    const [errors, setErrors] = useState({});
+
+    // Autofill date and time on modal open
+    useEffect(() => {
+        if (showModal) {
+            const now = new Date();
+            const today = now.toISOString().slice(0, 10); // YYYY-MM-DD
+            const currentTime = now.toTimeString().slice(0, 5); // HH:MM
+            setDate(today);
+            setTime(currentTime);
+        }
+    }, [showModal]);
+
+    // Simple validation
+    const validateFields = () => {
+        const newErrors = {};
+        if (!bloodPressure.trim()) newErrors.bloodPressure = 'Blood Pressure is required.';
+        if (!pulse.trim()) newErrors.pulse = 'Pulse is required.';
+        if (!temperature.trim()) newErrors.temperature = 'Temperature is required.';
+        if (!o2.trim()) newErrors.o2 = 'O2 Saturation is required.';
+        const painNumber = Number(painScale);
+        if (painScale.trim() === '' || isNaN(painNumber) || painNumber < 0 || painNumber > 10) {
+            newErrors.painScale = 'Pain Scale must be a number between 0 and 10.';
+        }
+        return newErrors;
+    };
+
+    const handleSave = () => {
+        const validationErrors = validateFields();
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        // Log the data to be saved
+        console.log({ date, time, bloodPressure, pulse, temperature, o2, painScale });
+        
+        // Close the modal and add your data submission logic here
+        setShowModal(false);
+    };
+
+    // Generic input change handler to clear errors and update state
+    const handleInputChange = (e, field) => {
+        const value = e.target.value;
+        const newErrors = { ...errors };
+
+        if (newErrors[field]) {
+            delete newErrors[field];
+            setErrors(newErrors);
+        }
+
+        switch (field) {
+            case 'bloodPressure':
+                setBloodPressure(value);
+                break;
+            case 'pulse':
+                setPulse(value);
+                break;
+            case 'temperature':
+                setTemperature(value);
+                break;
+            case 'o2':
+                setO2(value);
+                break;
+            case 'painScale':
+                setPainScale(value);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="New Vitals">
+            <div className="p-2 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Date Field */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="date">Date</label>
+                        <input
+                            type="date"
+                            id="date"
+                            value={date}
+                            readOnly
+                            className="retro-input w-full bg-gray-100 cursor-not-allowed"
+                        />
+                    </div>
+
+                    {/* Time Field */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
+                        <input
+                            type="time"
+                            id="time"
+                            value={time}
+                            readOnly
+                            className="retro-input w-full bg-gray-100 cursor-not-allowed"
+                        />
+                    </div>
+
+                    {/* Blood Pressure */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="bloodPressure">Blood Pressure *</label>
+                        <input
+                            type="text"
+                            id="bloodPressure"
+                            value={bloodPressure}
+                            onChange={(e) => handleInputChange(e, 'bloodPressure')}
+                            className={`retro-input w-full ${errors.bloodPressure ? 'border-red-500' : ''}`}
+                            placeholder="e.g., 120/80"
+                        />
+                        {errors.bloodPressure && <p className="mt-1 text-xs text-red-500">{errors.bloodPressure}</p>}
+                    </div>
+
+                    {/* Pulse */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="pulse">Pulse *</label>
+                        <input
+                            type="number"
+                            id="pulse"
+                            value={pulse}
+                            onChange={(e) => handleInputChange(e, 'pulse')}
+                            className={`retro-input w-full ${errors.pulse ? 'border-red-500' : ''}`}
+                            placeholder="e.g., 72"
+                        />
+                        {errors.pulse && <p className="mt-1 text-xs text-red-500">{errors.pulse}</p>}
+                    </div>
+
+                    {/* Temperature */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="temperature">Temperature *</label>
+                        <input
+                            type="number"
+                            id="temperature"
+                            value={temperature}
+                            onChange={(e) => handleInputChange(e, 'temperature')}
+                            className={`retro-input w-full ${errors.temperature ? 'border-red-500' : ''}`}
+                            placeholder="e.g., 98.6"
+                        />
+                        {errors.temperature && <p className="mt-1 text-xs text-red-500">{errors.temperature}</p>}
+                    </div>
+
+                    {/* O2 Saturation */}
+                    <div>
+                        <label className="block text-sm font-medium text-black" htmlFor="o2">O2 Saturation *</label>
+                        <input
+                            type="number"
+                            id="o2"
+                            value={o2}
+                            onChange={(e) => handleInputChange(e, 'o2')}
+                            className={`retro-input w-full ${errors.o2 ? 'border-red-500' : ''}`}
+                            placeholder="e.g., 99"
+                        />
+                        {errors.o2 && <p className="mt-1 text-xs text-red-500">{errors.o2}</p>}
+                    </div>
+                    
+                    {/* Pain Scale */}
+                    <div className="col-span-1 md:col-span-2">
+                        <label className="block text-sm font-medium text-black" htmlFor="painScale">Pain Scale (out of 10) *</label>
+                        <input
+                            type="number"
+                            id="painScale"
+                            value={painScale}
+                            onChange={(e) => handleInputChange(e, 'painScale')}
+                            className={`retro-input w-full ${errors.painScale ? 'border-red-500' : ''}`}
+                            min="0"
+                            max="10"
+                            placeholder="e.g., 5"
+                        />
+                        {errors.painScale && <p className="mt-1 text-xs text-red-500">{errors.painScale}</p>}
+                    </div>
+
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+
+//EMAR
 export const Emar = ({ selectedDateStr }) => {
     const getStatusColor = (status) => {
         switch (status) {
@@ -3712,7 +3901,7 @@ export const Emar = ({ selectedDateStr }) => {
                                         <td colSpan="7" className="p-2 text-left ">
                                             <div className="flex flex-col space-y-1">
                                                 <p className="font-bold">Instructions:</p>
-                                                <p>{med.instructions}</p>
+                                                <p className="italic">{med.instructions}</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -3734,6 +3923,7 @@ export const Emar = ({ selectedDateStr }) => {
     );
 };
 
+
 export const PocVitals = () => {
     // Sample data to display in the table
     const vitalsEntries = [
@@ -3746,6 +3936,7 @@ export const PocVitals = () => {
     ];
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+    const [showModal, setShowModal] = useState(false);
 
     const sortedItems = sortData(vitalsEntries, sortConfig);
 
@@ -3758,7 +3949,10 @@ export const PocVitals = () => {
             <div className="mx-auto space-y-8">
                 {/* Recent Vitals Table */}
                 <div className="p-2 border border-gray-200 mt-8">
-                    <h2 className="text-[16px] font-bold mb-6 text-gray-800">Recent Vitals</h2>
+                    <div className="flex flex-row items-center justify-between">
+                        <h2 className="text-[16px] font-bold mb-6 text-gray-800">Recent Vitals</h2>
+                        <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
+                    </div>
                     <div className="overflow-x-auto border border-gray-200">
                         <table className="min-w-full border border-black divide-y divide-black">
                             <thead className="table-background-color">
@@ -3817,6 +4011,7 @@ export const PocVitals = () => {
                     </div>
                 </div>
             </div>
+            <NewPocVitalsModal showModal={showModal} setShowModal={setShowModal} />
         </div>
     );
 };
