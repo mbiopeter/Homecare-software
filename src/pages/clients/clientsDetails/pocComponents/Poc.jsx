@@ -16,16 +16,6 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PersonIcon from '@mui/icons-material/Person';
 import InfoIcon from '@mui/icons-material/Info';
 
-
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import NotesIcon from '@mui/icons-material/Notes';
-import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOver';
-import PeopleIcon from '@mui/icons-material/People';
-import CallIcon from '@mui/icons-material/Call';
-import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
-
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import { useState, useEffect, useRef } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
@@ -3778,14 +3768,8 @@ export const Emar = ({ selectedDateStr }) => {
                             </th>
                             <th className="p-1 text-left w-[15%]">
                                 <div className='flex gap-2 items-center'>
-                                    start Date
-                                    <ArrowDownUp size={12} onClick={() => requestSort('dose')} />
-                                </div>
-                            </th>
-                            <th className="p-1 text-left w-[15%]">
-                                <div className='flex gap-2 items-center'>
-                                    End Date
-                                    <ArrowDownUp size={12} onClick={() => requestSort('dose')} />
+                                    Route
+                                    <ArrowDownUp size={12} onClick={() => requestSort('route')} />
                                 </div>
                             </th>
                             <th className="p-1 text-left w-[10%]">
@@ -3836,14 +3820,9 @@ export const Emar = ({ selectedDateStr }) => {
                                             <span className='font-normal text-[12px]'>Allergies: {med.allergies}</span>
                                         </div>
                                     </td>
-                                    <td className="p-1 dark-blue-text text-left" title={`${med.startDateTime}`}>
+                                    <td className="p-1 text-left" title={`${med.route}`}>
                                         <div className='flex flex-col'>
-                                            <span>{med.startDateTime}</span>
-                                        </div>
-                                    </td>
-                                    <td className="p-1 dark-blue-text text-left" title={`${med.endDateTime}`}>
-                                        <div className='flex flex-col'>
-                                            <span>{med.endDateTime}</span>
+                                            <span>{med.route}</span>
                                         </div>
                                     </td>
                                     <td className="p-1 text-left" title={med.due}>{med.shift}</td>
@@ -3998,7 +3977,7 @@ export const PocVitals = () => {
                             <tbody className="background-color divide-y divide-gray-400">
                                 {sortedItems.map(entry => (
                                     <tr key={entry.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.date}, {entry.time}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm dark-blue-text">{entry.date}, {entry.time}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodPressure}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pulse}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>

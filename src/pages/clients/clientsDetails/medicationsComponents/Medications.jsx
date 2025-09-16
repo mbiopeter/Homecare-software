@@ -305,7 +305,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                 <button
                                     onClick={() => setActiveMedicationTab(item)}
                                     key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-gray-900 px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                                     {item}
                                     <SwapVertIcon 
                                         fontSize='small' 
@@ -317,7 +317,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedPrescriptions.map((item, index) => (
                                 <div onClick={() => handleShowMedicalDetails(item)} key={index} className='back-border-no-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'>
-                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
+                                    <h6 className={`font-[700] text-sm text-black ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
                                     <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
                                     {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
                                     {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
@@ -347,7 +347,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                 <button
                                     onClick={() => setActiveMedicationTab(item)}
                                     key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-gray-900 px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                                     {item}
                                     <SwapVertIcon 
                                         fontSize='small' 

@@ -15,7 +15,9 @@ import { Medications } from '../medicationsComponents/Medications';
 import { RenderTreatments } from '../ClientProfile';
 
 const ClientProfileComp = ({ selectedClient }) => {
-    const [activeTab, setAtiveTab] = useState('Dash');
+    const [activeTab, setAtiveTab] = useState(
+        localStorage.getItem('clientProfileNav') || 'Dash'
+    );
     const { allClients } = useContext(ItemsContext);
 
     const location = useLocation();
@@ -108,7 +110,10 @@ const ClientProfileComp = ({ selectedClient }) => {
             <button 
                 key={index}
                 className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${tab.name === activeTab ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-                onClick={() => setAtiveTab(tab.name)}>
+                onClick={() => {
+                    setAtiveTab(tab.name);
+                    localStorage.setItem('clientProfileNav',tab.name )
+                }}>
                 {tab.name}
             </button>
         ))}

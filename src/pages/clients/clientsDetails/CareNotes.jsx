@@ -5,7 +5,7 @@ import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
 
 
-const navLinks = ['Vitals','ADLs','EMAR','Observations','Handoff Notes','Incidents'];
+const navLinks = ['Vitals','ADLs','EMAR','PROGRESS','NOTES','Incidents'];
 
 const initialPocData = [
   {
@@ -264,7 +264,9 @@ const CareNotes = () => {
     }
   }, [selectedDate, pocData]);
 
-  const [activeTab, setActiveTab] = useState('EMAR')
+  const [activeTab, setActiveTab] = useState(
+    localStorage.getItem('pocNav') || 'VITALS'
+  )
 
   const[medicationDetails, setMedicationDetails]  = useState({})
 
@@ -347,9 +349,9 @@ const CareNotes = () => {
           <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
         ) : activeTab === 'EMAR' ? (
           <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
-        ) : activeTab === 'Observations' ? (
+        ) : activeTab === 'PROGRESS' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
-        ) : activeTab === 'Handoff Notes' ? (
+        ) : activeTab === 'NOTES' ? (
           <PocHandOff
             handoffNotes={getLastAvailableData('handoffNotes')}
             generalNotes={getLastAvailableData('generalNotes')}
@@ -400,7 +402,10 @@ const CareNotes = () => {
             <div className="flex overflow-x-auto retro-tab-container">
                 {navLinks.map((item, index) => (
                     <div 
-                        onClick={() => setActiveTab(item)} 
+                        onClick={() => {
+                          setActiveTab(item);
+                          localStorage.setItem('pocNav',item);
+                        }} 
                         key={index} 
                         className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
                         <span className="uppercase dark-blue-text">{item}</span>
