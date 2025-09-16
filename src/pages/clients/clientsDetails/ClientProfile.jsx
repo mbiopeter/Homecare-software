@@ -40,7 +40,7 @@ const ClientProfile = () => {
 
 
   return (
-    <div className="flex flex-col h-[79vh] bg-gray-100">
+    <div className="flex flex-col h-[79vh]">
         <div 
           ref={contentRef}
           className="flex-1  overflow-y-auto" >
@@ -48,7 +48,6 @@ const ClientProfile = () => {
             <ClientProfileComp selectedClient={selectedClient} />
           </div>
         </div>
-      {/* Footer - Fixed at bottom */}
       <footer className="bg-gray-200 p-1z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
         <div>ClockInCare • Copyright © 2025</div>
       </footer>
