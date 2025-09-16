@@ -10,43 +10,43 @@ import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 const ClientCaregiverDetailsUpBar = () => {
     const { category, clientName, clientId } = useParams();
     const { allClientDetails, allCaregiverDetails } = useContext(ItemsContext);
+    const [activeTab,setActiveBar] = useState('profile');
 
     const [selectedEntity, setSelectedEntity] = useState({});
-    const [activeBar, setActiveBar] = useState('PROFILE');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null);
 
     const location = useLocation();
 
     const clientNavLinks = [
-        { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}` },
-        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}` },
-        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}` },
-        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}` },
-        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}` },
-        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}` },
-        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}` },
-        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}` },
-        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}` },
-        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}` },
-        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}` },
-        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}` },
-        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}` },
-        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}` },
-        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}` },
+        { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile' },
+        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender' },
+        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule' },
+        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes' },
+        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts' },
+        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog' },
+        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties' },
+        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing' },
+        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet' },
+        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions' },
+        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents' },
+        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare' },
+        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents' },
+        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl' },
+        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service' },
     ];
 
     const caregiverNavLinks = [
-        { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}` },
-        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}` },
-        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}` },
-        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}` },
-        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}` },
-        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}` },
-        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}` },
+        { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile' },
+        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar' },
+        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications' },
+        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability' },
+        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails' },
+        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents' },
+        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form' },
         {
             name: 'REPORTS',
-            link: `/${category}/reports/monthly/${clientName}/${clientId}`,
+            link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',
             dropdown: [
                 { name: 'MONTHLY', link: `/${category}/reports/monthly/${clientName}/${clientId}` },
                 { name: 'PAYROLL', link: `/${category}/reports/payroll/${clientName}/${clientId}` },
@@ -109,6 +109,15 @@ const ClientCaregiverDetailsUpBar = () => {
     }, [location.pathname, navLinks]);
 
     const toggleMenu = () => setIsMenuOpen(prev => !prev);
+
+    const routerLoc = useLocation();
+
+    const pathSegments = routerLoc.pathname.split("/").filter(Boolean);
+
+    useEffect(() => {
+        setActiveBar(pathSegments[1]);
+    },[pathSegments])
+    
 
     return (
         <div className="flex flex-col font-normal text-sm">
@@ -242,11 +251,14 @@ const ClientCaregiverDetailsUpBar = () => {
                 <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
-                            <Link to={item.link} className="flex gap-[5px] flex-col items-center" onClick={() => setActiveBar(item.name)}>
-                                <span className={`dark-blue-text text-[10px] font-bold text-nowrap mb-[5px]`}>
+                            <Link to={item.link} className="flex gap-[5px] flex-col items-center" >
+                                <span className={`dark-blue-text text-[10px] font-bold text-nowrap mb-[5px]` }>
                                     {item.name}
                                 </span>
-                                <span className={`absolute -bottom-[0px] left-0 h-[3px] bg-black rounded-0 ${activeBar === item.name ? 'w-full' : 'w-0 group-hover:w-full transition-all duration-300'}`}></span>
+                                <span
+                                className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-black duration-300
+                                    ${activeTab === item.linkName ? 'w-full' : 'w-0 group-hover:w-full'}
+                                `}></span>
                             </Link>
                             {item.dropdown && (
                                 <div className="absolute top-full right-0 mt-0 w-48 background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] z-100 hidden group-hover:block">
