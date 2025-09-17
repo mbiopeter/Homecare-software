@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 
-export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -106,25 +106,44 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                             <div className="my-3 border-t  border-b border-[#808080]" />
 
                             {/* Actions */}
-                            <div className="flex items-center justify-end gap-3 cursor-move" onMouseDown={startDrag}>
-                                <button
-                                    type="button"
-                                    onClick={onClose}
-                                    className="min-w-24 px-4 py-1 retro-btn">
-                                    Cancel
-                                </button>
-                                {onCliear &&<button
-                                    type="button"
-                                    onClick={onCliear}
-                                    className="min-w-24 px-4 py-1 retro-btn">
-                                    Clear
-                                </button>}
-                                <button
-                                    type="button"
-                                    onClick={handleOk}
-                                    className="min-w-24 px-4 py-1 retro-btn">
-                                    {onSave ? 'SAVE': 'OK'}
-                                </button>
+                            <div className={`flex items-center ${onEdit && onPrint ? 'justify-between':'justify-end'} cursor-move`} onMouseDown={startDrag}>
+                                {onEdit && onPrint &&
+                                    <div className="flex items-center gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={onPrint}
+                                            className="min-w-24 px-4 py-1 retro-btn">
+                                            Print
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={onEdit}
+                                            className="min-w-24 px-4 py-1 retro-btn">
+                                            {isEditing ?'Save':'Edit'}
+                                        </button> 
+                                    </div>
+                                }
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={onClose}
+                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        Cancel
+                                    </button>
+
+                                    {onCliear &&<button
+                                        type="button"
+                                        onClick={onCliear}
+                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        Clear
+                                    </button>}
+                                    <button
+                                        type="button"
+                                        onClick={handleOk}
+                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        {onSave ? 'SAVE': 'OK'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>

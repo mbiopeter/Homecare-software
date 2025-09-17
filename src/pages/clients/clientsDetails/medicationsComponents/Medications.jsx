@@ -11,7 +11,6 @@ import { ToastModal } from '../../../../components/ToastModal';
 import { RetroModal } from '../../../../components/RetroModal';
 import { useParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
-import jsPDF from "jspdf";
 
 export const Notifications = ({setCurrentMedicationPage}) => {
     return (
@@ -163,7 +162,6 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
     const [showViewRefills, setShowViewRefills] = useState(false);
     const [details, setDetails] = useState({});
-    const [refillDetails, setRefillDetails] = useState({});
     const [activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
     const [activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
     const [isLoading, setIsLoading] = useState(false);
@@ -172,14 +170,16 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
         setShowMedicalDetails(true);
-    }
+    };
+
     const handleShowViewRefills = (details) => {
         setRefillDetails(details);
         setShowViewRefills(true);
-    }
+    };
+
     const handleShowAddMedicalDetails = () => {
         setShowAddMedicalDetails(true);
-    }
+    };
 
     // sorting function
     const sortData = (data, sortKey) => {
@@ -238,17 +238,28 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 dateDiscontinued: null,
                 frequency: "Take 1 tablet twice daily",
                 route: "Oral",
-                refills: 2,
-                isActive: true,
-                enterPrescription: true,
-                diagnosis: "Bacterial infection",
-                prescriber: "Dr. Jane Smith",
-                pharmacy: "Good Health Pharmacy",
-                ndc: "12345-6789",
-                sideEffects: "Nausea, rash",
-                allergies: ["Penicillin"],
-                vitals: true,
-                orderType: "Scheduled",
+                enterPrescription: true,   // important for sorting into prescriptions
+                dispensing: {
+                    quantityToDispense: "30 tablets",
+                    daysSupply: "15",
+                    refills: "2",
+                    daw: "0 — No product selection indicated",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: "Take with full glass of water"
+                },
+                prescriber: {
+                    name: "Dr. Jane Smith",
+                    npi: "1234567893",
+                    dea: "AB1234563",
+                    phone: "(555) 123-4567",
+                    address: "456 Clinic Rd, Springfield, NY 12345"
+                },
+                pharmacy: {
+                    name: "Good Health Pharmacy",
+                    ncpdp: "9876543",
+                    phone: "(555) 555-1234",
+                    address: "100 Pharmacy Blvd, Springfield, NY 12345"
+                }
             },
             {
                 medicationName: "Ibuprofen",
@@ -257,24 +268,33 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 dateDiscontinued: "2025-09-10",
                 frequency: "Take as needed for pain",
                 route: "Oral",
-                refills: 0,
-                isActive: false,
                 enterPrescription: false,
-                diagnosis: "Headache",
-                prescriber: "Dr. John Doe",
-                pharmacy: "Community Pharmacy",
-                ndc: "54321-9876",
-                sideEffects: "Stomach upset",
-                allergies: [],
-                vitals: false,
-                orderType: "PRN",
-                prnReason: "Pain",
-                prnInterval: "Every 6 hours",
-                prnMax: 4
+                dispensing: {
+                    quantityToDispense: "20 tablets",
+                    daysSupply: "10",
+                    refills: "0",
+                    daw: "0 — No product selection indicated",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: null
+                },
+                prescriber: {
+                    name: "Dr. John Doe",
+                    npi: "9876543210",
+                    dea: "CD7890123",
+                    phone: "(555) 987-6543",
+                    address: "789 Medical Plaza, Springfield, NY 12345"
+                },
+                pharmacy: {
+                    name: "Community Pharmacy",
+                    ncpdp: "2345678",
+                    phone: "(555) 444-5555",
+                    address: "200 Elm St, Springfield, NY 12345"
+                }
             }
         ];
         setMedicationsData(dummyMeds);
     }, []);
+
 
     const isDiscontinued = (item) => {
         const now = new Date();
@@ -285,14 +305,25 @@ export const Medications = ({ setCurrentMedicationPage }) => {
         isLoading ? (
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
-            </div>) :
+            </div>
+        ) : (
             <div className="flex flex-col gap-3 shadow-lg p-2 min-h-[70vh]">
 
                 <div className='flex items-center justify-between '>
                     <h6 className='font-[700] hidden md:block text-black'>Medication List</h6>
                     <div className='flex flex-row flex-wrap gap-5'>
-                        <button className='retro-btn text-white back-color' onClick={() => setCurrentMedicationPage('Notifications')}>Set up Notification</button>
-                        <button className='retro-btn text-white back-color' onClick={() => setCurrentMedicationPage('printReports')}>Print out medications</button>
+                        <button
+                            className='retro-btn text-white back-color'
+                            onClick={() => setCurrentMedicationPage('Notifications')}
+                        >
+                            Set up Notification
+                        </button>
+                        <button
+                            className='retro-btn text-white back-color'
+                            onClick={() => setCurrentMedicationPage('printReports')}
+                        >
+                            Print out medications
+                        </button>
                     </div>
                 </div>
 
@@ -300,26 +331,30 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                     <>
                         <h6 className=' hidden md:block text-black'>Despensed prescription medications</h6>
                         <div className='flex flex-row flex-wrap items-center retro-tab-container'>
-                            <button className='py-1 retro-btn px-2 text-black text-sm' >Sort by</button>
+                            <button className='py-1 retro-btn px-2 text-black text-sm'>Sort by</button>
                             {sortOptions.map((item, index) => (
                                 <button
                                     onClick={() => setActiveMedicationTab(item)}
                                     key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+                                >
                                     {item}
-                                    <SwapVertIcon 
-                                        fontSize='small' 
-                                        className="ml-1" 
-                                    />
+                                    <SwapVertIcon fontSize='small' className="ml-1" />
                                 </button>
                             ))}
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedPrescriptions.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className='back-border-no-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'>
-                                    <h6 className={`font-[700] text-sm text-black ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
+                                <div
+                                    onClick={() => handleShowMedicalDetails(item)}
+                                    key={index}
+                                    className='back-border-no-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'
+                                >
+                                    <h6 className={`font-[700] text-sm text-black ${isDiscontinued(item) && 'line-through'}`}>
+                                        {item.medicationName}
+                                    </h6>
                                     <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
                                     {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
                                     <span className='text-black font-[500] text-[12px]'>Generic Name</span>
                                     <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
@@ -327,12 +362,12 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                     <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
                                     <span className='text-black font-[500] text-[12px]'>Source</span>
                                     <span className='text-black font-[500] text-[12px]'>{item.route}</span>
-                                    <button onClick={() => handleShowViewRefills(item)} className='retro-btn back-color py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
                                 </div>
                             ))}
                         </div>
                     </>
                 )}
+
                 {sortedOtherMedications.length > 0 && (
                     <>
                         <h6 className='font-[700] text-black'>Other medications</h6>
@@ -342,26 +377,30 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </p>
                         <h6 className=' text-black '>Show filter option</h6>
                         <div className='flex flex-row flex-wrap items-center retro-tab-container'>
-                            <button className='retro-btn py-1 px-2 text-black text-sm' >Sort by</button>
+                            <button className='retro-btn py-1 px-2 text-black text-sm'>Sort by</button>
                             {sortOptions.map((item, index) => (
                                 <button
                                     onClick={() => setActiveMedicationTab(item)}
                                     key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+                                >
                                     {item}
-                                    <SwapVertIcon 
-                                        fontSize='small' 
-                                        className="ml-1" 
-                                    />
+                                    <SwapVertIcon fontSize='small' className="ml-1" />
                                 </button>
                             ))}
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
                             {sortedOtherMedications.map((item, index) => (
-                                <div onClick={() => handleShowMedicalDetails(item)} key={index} className=' p-3 back-border-no-shadow background-color  flex flex-col gap-1 justify-start items-start'>
-                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>{item.medicationName}</h6>
+                                <div
+                                    onClick={() => handleShowMedicalDetails(item)}
+                                    key={index}
+                                    className=' p-3 back-border-no-shadow background-color  flex flex-col gap-1 justify-start items-start'
+                                >
+                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>
+                                        {item.medicationName}
+                                    </h6>
                                     <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) &&  <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
+                                    {isDiscontinued(item) && <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
                                     {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
                                     <span className='text-black font-[500] text-[12px]'>Generic Name</span>
                                     <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
@@ -369,23 +408,34 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                     <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
                                     <span className='text-black font-[500] text-[12px]'>Source</span>
                                     <span className='text-black font-[500] text-[12px]'>{item.route}</span>
-                                    <button onClick={() => handleShowViewRefills(item)} className='retro-btn back-color py-1 px-2 text-white text-[10px] capitalize'>View Refills</button>
                                 </div>
                             ))}
                         </div>
                     </>
                 )}
-                <div onClick={handleShowAddMedicalDetails} className='fixed bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'>
+
+                <div
+                    onClick={handleShowAddMedicalDetails}
+                    className='fixed bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'
+                >
                     <AddIcon className='text-white' />
                 </div>
-                <MedicalDetails showMedicalDetails={showMedicalDetails} setShowMedicalDetails={setShowMedicalDetails} details={details} setMedicationsData={setMedicationsData} />
-                <AddMedicalDetails showAddMedicalDetails={showAddMedicalDetails} setShowAddMedicalDetails={setShowAddMedicalDetails} setMedicationsData={setMedicationsData} />
-                <ViewRefills showViewRefills={showViewRefills} setShowViewRefills={setShowViewRefills} setShowMedicalDetails={setShowMedicalDetails} refillDetails={refillDetails} />
+
+                <MedicalDetails
+                    showMedicalDetails={showMedicalDetails}
+                    setShowMedicalDetails={setShowMedicalDetails}
+                    details={details}
+                    setMedicationsData={setMedicationsData}
+                />
+                <AddMedicalDetails
+                    showAddMedicalDetails={showAddMedicalDetails}
+                    setShowAddMedicalDetails={setShowAddMedicalDetails}
+                    setMedicationsData={setMedicationsData}
+                />
             </div>
-    )
-}
-
-
+        )
+    );
+};
 
 export const PrintReports = ({setCurrentMedicationPage}) => {
     const[showOptions, setShowOptions] = useState(false);
@@ -547,6 +597,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
     );
 };
 
+
 const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, setMedicationsData }) => {
     const [discontinueAlert, setDiscontinueAlert] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -564,22 +615,16 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
     const payload = {
         clientMedicationId: details?.clientMedicationId,
         medicationName: details?.medicationName ?? null,
-        medicationClassification: details?.medicationClassification ?? null,
         dateFilled: details?.dateFilled ?? null,
-        strengthValue: details?.strengthValue ?? null,
-        strengthUnit: details?.strengthUnit ?? null,
         dosageValue: details?.dosageValue ?? null,
         dosageUnit: details?.dosageUnit ?? null,
         frequency: details?.frequency ?? null,
         time: details?.time ?? null,
         route: details?.route ?? null,
-        duration: details?.duration ?? null,
         dateDiscontinued: new Date().toISOString().split("T")[0] ?? null,
         enterPrescription: details?.enterPrescription ?? null,
         genericName: details?.genericName ?? null,
-        sideEffect: details?.sideEffect ?? null,
         notes: details?.notes ?? null,
-        nextTimeTimeToBeGiven: details?.dateToBeGiven ?? null,
         isActive: false,
         client: { clientId },
     };
@@ -614,85 +659,145 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
         }
     };
 
-    return (
-        <>
-            {showPopup && (
-                <ToastModal
-                    title={popupTitle}
-                    message={popupMessage}
-                    onClose={() => setShowPopup(false)}
-                />
-            )}
-
-            <RetroModal open={showMedicalDetails} onClose={() => setShowMedicalDetails(false)} title="Medication Details">
-                <div className="flex flex-col gap-3 overflow-y-auto p-3">
-                    {/* Discontinue Button */}
-                    {!isDiscontinued(details) && (
-                        <div className="w-40">
-                            <button className="retro-btn" onClick={() => setDiscontinueAlert(true)}>
-                                Discontinue
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Discontinue Confirmation */}
-                    {discontinueAlert && (
-                        <div className="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                            <h2 className="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
-                            <p className="text-black text-[12px]">
-                                Do you really want to discontinue this medication? This process cannot be undone.
-                            </p>
-                            <div className="flex justify-end space-x-3">
-                                <button
-                                    onClick={() => setDiscontinueAlert(false)}
-                                    className="px-2 rounded-sm bg-gray-200 text-[12px] text-black hover:bg-gray-300 transition"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        handleDiscontinueMedications();
-                                        setDiscontinueAlert(false);
-                                    }}
-                                    className="px-2 rounded-sm bg-red-600 text-[12px] text-white hover:bg-red-700 transition"
-                                >
-                                    Confirm
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Medication Info */}
-                    <div className="grid grid-cols-2 gap-4">
-                        {[
-                            ["Medication Name", details.medicationName],
-                            ["Generic Name", details.genericName],
-                            ["Date Filled", details.dateFilled],
-                            ["Date Discontinued", details.dateDiscontinued || "N/A"],
-                            ["Frequency", details.frequency],
-                            ["Route", details.route],
-                            ["Diagnosis", details.diagnosis],
-                            ["Prescriber", details.prescriber],
-                            ["Pharmacy", details.pharmacy],
-                            ["NDC", details.ndc],
-                            ["Side Effects", details.sideEffects],
-                            ["Allergies", (details.allergies || []).join(", ")],
-                            ["Vitals Required", details.vitals ? "Yes" : "No"],
-                            ["Order Type", details.orderType],
-                            ["Active", details.isActive ? "Yes" : "No"],
-                            ["Notes", details.notes],
-                        ].map(([label, value], idx) => (
-                            <div key={idx} className="flex flex-col">
-                                <span className="text-black font-normal text-[12px]">{label}</span>
-                                <span className="text-black font-[500] text-[12px]">{value}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </RetroModal>
-        </>
+    const CategorySection = ({ title, children }) => (
+        <div className="border">
+            <div className="border-b p-2 table-background-color">
+                <h2 className="text-[14px] font-semibold text-black">{title}</h2>
+            </div>    
+            <div className="p-2">
+                {children}
+            </div>
+        </div>
     );
-};
+
+    const DetailItem = ({ label, value }) =>
+        value ? (
+            <div className="flex flex-row gap-5">
+                <div className='w-1/3'>
+                    <span className="text-black font-bold text-[12px]">{label}</span>
+                </div>
+                <span className="text-black font-normal text-[12px]">{value}</span>
+            </div>
+        ) : null;
+
+    return (
+            <>
+                {showPopup && (
+                    <ToastModal
+                        title={popupTitle}
+                        message={popupMessage}
+                        onClose={() => setShowPopup(false)}
+                    />
+                )}
+
+                <RetroModal
+                    open={showMedicalDetails}
+                    onClose={() => setShowMedicalDetails(false)}
+                    title="Medication Details">
+                    <div className="flex flex-col gap-3 overflow-y-auto p-1">
+                        {/* Discontinue Button */}
+                        {!isDiscontinued(details) && (
+                            <div className="w-40">
+                                <button className="retro-btn" onClick={() => setDiscontinueAlert(true)}>
+                                    Discontinue
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Discontinue Confirmation */}
+                        {discontinueAlert && (
+                            <div className="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
+                                <h2 className="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
+                                <p className="text-black text-[12px]">
+                                    Do you really want to discontinue this medication? This process cannot be undone.
+                                </p>
+                                <div className="flex justify-end space-x-3">
+                                    <button
+                                        onClick={() => setDiscontinueAlert(false)}
+                                        className="px-2 rounded-sm bg-gray-200 text-[12px] text-black hover:bg-gray-300 transition"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            handleDiscontinueMedications();
+                                            setDiscontinueAlert(false);
+                                        }}
+                                        className="px-2 rounded-sm bg-red-600 text-[12px] text-white hover:bg-red-700 transition"
+                                    >
+                                        Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Patient Section */}
+                        {details?.client && (
+                            <CategorySection title="Patient">
+                                <DetailItem label="Full Name" value={details.client.fullName} />
+                                <DetailItem label="Date of Birth" value={details.client.dateOfBirth} />
+                                <DetailItem label="Sex" value={details.client.sex} />
+                                <DetailItem label="Weight (kg)" value={details.client.weight} />
+                                <DetailItem label="Address" value={details.client.address} />
+                                <DetailItem label="Phone" value={details.client.phone} />
+                                {details.allergies?.length > 0 && (
+                                    <DetailItem label="Allergies" value={details.allergies.join(", ")} />
+                                )}
+                            </CategorySection>
+                        )}
+
+                        {/* Prescriber Section */}
+                        {details?.prescriber && (
+                            <CategorySection title="Prescriber">
+                                <DetailItem label="Prescriber Name" value={details.prescriber.name} />
+                                <DetailItem label="NPI" value={details.prescriber.npi} />
+                                <DetailItem label="DEA" value={details.prescriber.dea} />
+                                <DetailItem label="Phone" value={details.prescriber.phone} />
+                                <DetailItem label="Address" value={details.prescriber.address} />
+                            </CategorySection>
+                        )}
+
+                        {/* Pharmacy Section */}
+                        {details?.pharmacy && (
+                            <CategorySection title="Pharmacy">
+                                <DetailItem label="Pharmacy Name" value={details.pharmacy.name} />
+                                <DetailItem label="NCPDP" value={details.pharmacy.ncpdp} />
+                                <DetailItem label="Phone" value={details.pharmacy.phone} />
+                                <DetailItem label="Address" value={details.pharmacy.address} />
+                            </CategorySection>
+                        )}
+
+                        {/* Medication Section */}
+                        <CategorySection title="Medication">
+                            <DetailItem label="Medication Name" value={details?.medicationName} />
+                            <DetailItem label="Generic Name" value={details?.genericName} />
+                            <DetailItem label="Date Filled" value={details?.dateFilled} />
+                            <DetailItem label="Date Discontinued" value={details?.dateDiscontinued} />
+                            <DetailItem label="Frequency" value={details?.frequency} />
+                            <DetailItem label="Time" value={details?.time} />
+                            <DetailItem label="Route" value={details?.route} />
+                            <DetailItem label="Additional Instructions" value={details?.additionalInstructions} />
+                            <DetailItem label="Side Effects" value={details?.sideEffects} />
+                            <DetailItem label="Notes" value={details?.notes} />
+                        </CategorySection>
+
+                        {/* Dispensing Section */}
+                        {details?.dispensing && (
+                            <CategorySection title="Dispensing">
+                                <DetailItem label="Quantity to Dispense" value={details.dispensing.quantityToDispense} />
+                                <DetailItem label="Days' Supply" value={details.dispensing.daysSupply} />
+                                <DetailItem label="Refills" value={details.dispensing.refills} />
+                                <DetailItem label="DAW" value={details.dispensing.daw} />
+                                <DetailItem label="Controlled Schedule" value={details.dispensing.controlledSchedule} />
+                                <DetailItem label="Note to Pharmacist" value={details.dispensing.noteToPharmacist} />
+                            </CategorySection>
+                        )}
+                    </div>
+                </RetroModal>
+            </>
+    );
+    };
+
 
 
 export function AddMedicalDetails ({
@@ -1452,147 +1557,3 @@ export function AddMedicalDetails ({
 
 
 
-const ViewRefills = ({ setShowViewRefills, showViewRefills, setShowMedicalDetails, refillDetails }) => {
-    const [quantityDispense, setQuantityDispense] = useState("");
-    const [quantityUnit, setQuantityUnit] = useState("");
-    const [daysSupply, setDaysSupply] = useState("");
-    const [refills, setRefills] = useState("");
-
-    const handleCloseCard = () => {
-        setShowViewRefills(false);
-        setShowMedicalDetails(false);
-    };
-
-    const handlePrintPDF = () => {
-        const doc = new jsPDF();
-
-        // Header
-        doc.setFontSize(18);
-        doc.text("Prescription Receipt", 105, 20, { align: "center" });
-        doc.setFontSize(12);
-        doc.text("To be sent to pharmacy", 105, 28, { align: "center" });
-        doc.line(20, 32, 190, 32);
-
-        // Prescription Inputs
-        doc.setFontSize(14);
-        doc.text("Prescription Details", 20, 45);
-        doc.setFontSize(12);
-        doc.text(`Quantity to Dispense: ${quantityDispense}`, 20, 55);
-        doc.text(`Quantity Unit: ${quantityUnit}`, 20, 65);
-        doc.text(`Days’ Supply: ${daysSupply}`, 20, 75);
-        doc.text(`Refills: ${refills}`, 20, 85);
-
-        doc.line(20, 92, 190, 92);
-
-        // Medication Details
-        doc.setFontSize(14);
-        doc.text("Medication Information", 20, 105);
-        doc.setFontSize(12);
-
-        const details = [
-            ["Medication", refillDetails.medicationName],
-            ["Generic Name", refillDetails.genericName],
-            ["Date Filled", refillDetails.dateFilled],
-            ["Date Discontinued", refillDetails.dateDiscontinued || "N/A"],
-            ["Instructions", refillDetails.frequency],
-            ["Route", refillDetails.route],
-            ["Diagnosis", refillDetails.diagnosis],
-            ["Prescriber", refillDetails.prescriber],
-            ["Pharmacy", refillDetails.pharmacy],
-            ["NDC", refillDetails.ndc],
-            ["Side Effects", refillDetails.sideEffects],
-            ["Allergies", (refillDetails.allergies || []).join(", ")],
-            ["Vitals Required", refillDetails.vitals ? "Yes" : "No"],
-            ["Order Type", refillDetails.orderType],
-            ["Active", refillDetails.isActive ? "Yes" : "No"],
-        ];
-
-        let y = 115;
-        details.forEach(([label, value]) => {
-            doc.text(`${label}:`, 20, y);
-            doc.text(`${value || ""}`, 80, y);
-            y += 10;
-        });
-
-        // Footer
-        doc.line(20, y + 5, 190, y + 5);
-        doc.setFontSize(10);
-        doc.text("End of Receipt", 105, y + 15, { align: "center" });
-
-        doc.save("prescription-receipt.pdf");
-    };
-
-    return (
-        <RetroModal open={showViewRefills} onClose={handleCloseCard} title="Medication Prescription">
-            <div className="flex flex-col gap-4 p-4">
-                {/* Prescription input fields */}
-                <div className="grid grid-cols-2 gap-4 border-b border-b-gray-200 pb-4">
-                    <div className="flex flex-col">
-                        <label className="text-[12px] text-black">Quantity to Dispense</label>
-                        <input
-                            type="text"
-                            value={quantityDispense}
-                            onChange={(e) => setQuantityDispense(e.target.value)}
-                            className="retro-input"
-                        />
-                    </div>
-                    <div className="flex flex-col">
-                        <label className="text-[12px] text-black">Quantity Unit</label>
-                        <input
-                            type="text"
-                            value={quantityUnit}
-                            onChange={(e) => setQuantityUnit(e.target.value)}
-                            className="retro-input"
-                        />
-                    </div>
-                    <div className="flex flex-col">
-                        <label className="text-[12px] text-black">Days’ Supply</label>
-                        <input
-                            type="text"
-                            value={daysSupply}
-                            onChange={(e) => setDaysSupply(e.target.value)}
-                            className="retro-input"
-                        />
-                    </div>
-                    <div className="flex flex-col">
-                        <label className="text-[12px] text-black">Refills</label>
-                        <input
-                            type="text"
-                            value={refills}
-                            onChange={(e) => setRefills(e.target.value)}
-                            className="retro-input"
-                        />
-                    </div>
-                </div>
-
-                {/* Medication details */}
-                <div className="flex flex-col gap-2">
-                    <h6 className="text-[15px] font-bold text-black">
-                        {refillDetails.medicationName} ({refillDetails.genericName})
-                    </h6>
-                    <p className="text-[12px] text-black">Date Filled: {refillDetails.dateFilled}</p>
-                    <p className="text-[12px] text-black">Date Discontinued: {refillDetails.dateDiscontinued || "N/A"}</p>
-                    <p className="text-[12px] text-black">Instructions: {refillDetails.frequency}</p>
-                    <p className="text-[12px] text-black">Route: {refillDetails.route}</p>
-                    <p className="text-[12px] text-black">Diagnosis: {refillDetails.diagnosis}</p>
-                    <p className="text-[12px] text-black">Prescriber: {refillDetails.prescriber}</p>
-                    <p className="text-[12px] text-black">Pharmacy: {refillDetails.pharmacy}</p>
-                    <p className="text-[12px] text-black">NDC: {refillDetails.ndc}</p>
-                    <p className="text-[12px] text-black">Side Effects: {refillDetails.sideEffects}</p>
-                    <p className="text-[12px] text-black">Allergies: {(refillDetails.allergies || []).join(", ")}</p>
-                    <p className="text-[12px] text-black">Vitals Required: {refillDetails.vitals ? "Yes" : "No"}</p>
-                    <p className="text-[12px] text-black">Order Type: {refillDetails.orderType}</p>
-                    <p className="text-[12px] text-black">Active: {refillDetails.isActive ? "Yes" : "No"}</p>
-                </div>
-
-                {/* Print PDF button */}
-                <button
-                    onClick={handlePrintPDF}
-                    className="retro-btn back-color py-2 px-4 text-white text-sm capitalize mt-4"
-                >
-                    Print Prescription PDF
-                </button>
-            </div>
-        </RetroModal>
-    );
-};
