@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Edit3, Save } from "lucide-react";
 
-// Define section labels
 const sectionLabels = {
     bio: "Biographical Information",
     address: "Address Information",
@@ -9,7 +8,6 @@ const sectionLabels = {
     admin: "Administrative Details",
 };
 
-// Human-readable field labels
 const labelMap = {
     firstName: "First Name",
     middleName: "Middle Name",
@@ -118,32 +116,31 @@ const ProfileSubPage = ({ selectedClient }) => {
                     ))}
                 </nav>
             </aside>
+
             {/* Main Content */}
-            <main className="flex-1 p-6 relative">
-                <h2 className="text-xl font-bold mb-6">
+            <main className="flex-1 p-2 relative">
+                <h2 className="text-xl font-bold mb-2">
                     {sectionLabels[activeSection]}
                 </h2>
 
-                {/* Fields */}
-                <div className="grid  grid-cols-1  gap-6">
+                <div className="grid grid-cols-1">
                     {Object.entries(currentSectionData).map(([field, value]) => (
-                        <div key={field} className="p-4 bg-white">
-                            <label className="block text-sm text-black font-semibold mb-2">
-                                {labelMap[field] || field}
-                            </label>
-                            <input
-                                type="text"
-                                disabled={!edit}
-                                value={value}
-                                onChange={(e) =>
-                                    handleChange(activeSection, field, e.target.value)
-                                }
-                                className={`h-10 w-full px-2 border text-sm ${
-                                    edit
-                                        ? "border-blue-500 text-blue-700 focus:ring-1 focus:ring-blue-500 focus:outline-none"
-                                        : "bg-gray-100 text-gray-700"
-                                }`}
-                            />
+                        <div key={field} className="p-2 flex items-center">
+                            <span className="w-60 font-semibold text-gray-700">
+                                {labelMap[field] || field}:
+                            </span>
+                            {edit ? (
+                                <input
+                                    type="text"
+                                    value={value}
+                                    onChange={(e) =>
+                                        handleChange(activeSection, field, e.target.value)
+                                    }
+                                    className="border border-blue-500 w-[70%] text-blue-700 retro-input"
+                                />
+                            ) : (
+                                <span className="flex-1 text-gray-700">{value}</span>
+                            )}
                         </div>
                     ))}
                 </div>
