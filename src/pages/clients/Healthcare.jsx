@@ -179,14 +179,14 @@ const Healthcare = () => {
                         {filteredData.length > 0 ? (
                             filteredData.map((entry) => (
                                 <tr key={entry.id} className="">
-                                    <td className="px-2 py-2 text-black text-xs">{entry.date}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.chronicConditions}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.recentDiagnosis}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.prescribedMedications}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.vaccinationStatus}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.labReports}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.doctorRecommendations}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{entry.medicalHistoryOverview}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.date}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.chronicConditions}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.recentDiagnosis}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.prescribedMedications}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.vaccinationStatus}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.labReports}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.doctorRecommendations}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{entry.medicalHistoryOverview}</td>
                                 </tr>
                             ))
                         ) : (

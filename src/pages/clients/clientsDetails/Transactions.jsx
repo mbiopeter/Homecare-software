@@ -330,21 +330,21 @@ const Transactions = () => {
                                                 <UserIcon className="h-3 w-3" />
                                             </div>
                                             <div className="flex flex-col">
-                                                <span className="font-medium text-black text-xs">{user.name}</span>
-                                                <span className="text-[10px] text-gray-500">{user.email}</span>
+                                                <span className="font-medium text-black text-[14px]">{user.name}</span>
+                                                <span className="text-[12px] text-gray-700">{user.email}</span>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-2 py-1 text-black text-xs">{user.role}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">{user.role}</td>
                                     <td className="px-2 py-1 whitespace-nowrap">
                                         <StatusBadge status={user.status} />
                                     </td>
-                                    <td className="px-2 py-1 text-black text-xs">{user.date}</td>
-                                    <td className="px-2 py-1 text-black text-xs">${user.transactionHistory}</td>
-                                    <td className="px-2 py-1 text-black text-xs">${user.invoicesPaid}</td>
-                                    <td className="px-2 py-1 text-black text-xs">${user.refundsAdjustments}</td>
-                                    <td className="px-2 py-1 text-black text-xs">${user.insuranceClaims}</td>
-                                    <td className="px-2 py-1 text-black text-xs">${user.electronicPayments}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">{user.date}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">${user.transactionHistory}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">${user.invoicesPaid}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">${user.refundsAdjustments}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">${user.insuranceClaims}</td>
+                                    <td className="px-2 py-1 text-black text-[14px]">${user.electronicPayments}</td>
                                 </tr>
                             ))
                         ) : (

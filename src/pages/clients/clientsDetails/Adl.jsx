@@ -155,21 +155,21 @@ const Adl = () => {
                         {filteredData.length > 0 ? (
                             filteredData.map((item) => (
                                 <tr key={item.id} className="transition-colors">
-                                    <td className="px-2 py-2 text-black text-xs">{item.date}</td>
-                                    <td className="px-2 py-2 text-black text-xs">{item.incidentType}</td>
-                                    <td className="px-2 py-2 text-black text-xs">
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.date}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.incidentType}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">
                                         <p className="whitespace-pre-wrap">{item.dailyTasksCompleted}</p>
                                     </td>
-                                    <td className="px-2 py-2 text-black text-xs">
+                                    <td className="px-2 py-2 text-black text-[14px]">
                                         <p className="whitespace-pre-wrap">{item.mobilityStatus}</p>
                                     </td>
-                                    <td className="px-2 py-2 text-black text-xs">
+                                    <td className="px-2 py-2 text-black text-[14px]">
                                         <p className="whitespace-pre-wrap">{item.assistanceRequired}</p>
                                     </td>
-                                    <td className="px-2 py-2 text-black text-xs">
+                                    <td className="px-2 py-2 text-black text-[14px]">
                                         <p className="whitespace-pre-wrap">{item.cognitiveFunctioning}</p>
                                     </td>
-                                    <td className="px-2 py-2 text-black text-xs">
+                                    <td className="px-2 py-2 text-black text-[14px]">
                                         <p className="whitespace-pre-wrap">{item.caregiverComment}</p>
                                     </td>
                                     <td className="px-2 py-2 text-center">
