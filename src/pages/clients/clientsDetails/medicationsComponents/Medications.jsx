@@ -796,9 +796,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 </RetroModal>
             </>
     );
-    };
-
-
+};
 
 export function AddMedicalDetails ({
     onSaved = () => {},
@@ -857,6 +855,9 @@ export function AddMedicalDetails ({
     const [rxDAW, setRxDAW] = useState("0");
     const [rxMethod, setRxMethod] = useState("eprescribe");
     const [rxSchedule, setRxSchedule] = useState("");
+    const [rxQuantity, setRxQuantity] = useState(0);
+    const [rxDaySupply, setRxDaySupply] = useState();
+    const [rxRefills, setRxRefills] = useState();
 
     // Prescriber / Pharmacy names (now use simple lists/datalist)
     const [rxPrescriberName, setRxPrescriberName] = useState(AUTH.name || "");
@@ -883,6 +884,7 @@ export function AddMedicalDetails ({
     // allergies as chips
     const [allergies, setAllergies] = useState([]);
     const allergyInputRef = useRef(null);
+
 
     // misc UI
     const [sigPreview, setSigPreview] = useState("—");
@@ -1546,9 +1548,21 @@ export function AddMedicalDetails ({
             </div>
             )}
 
+            <div className="col-span-1">
+                <label className="block text-xs text-black">Quantity</label>
+                <input type="text" value={rxQuantity} onChange={(e) => setRxQuantity(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g.,10" />
+            </div>
+            <div className="col-span-1">
+                <label className="block text-xs text-black">Days Supply</label>
+                <input type="text" value={rxDaySupply} onChange={(e) => setRxDaySupply(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 30" />
+            </div>
             <div className="col-span-2">
-            <label className="block text-xs text-black">Note to pharmacist (optional)</label>
-            <input type="text" value={instructions} onChange={(e) => setInstructions(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., OK to partial fill" />
+                <label className="block text-xs text-black">Refills</label>
+                <input type="text" value={rxRefills} onChange={(e) => setRxRefills(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., 2" />
+            </div>
+            <div className="col-span-2">
+                <label className="block text-xs text-black">Note to pharmacist (optional)</label>
+                <input type="text" value={instructions} onChange={(e) => setInstructions(e.target.value)} className="mt-1 retro-input py-2 w-full" placeholder="e.g., OK to partial fill" />
             </div>
         </form>
         </RetroModal>

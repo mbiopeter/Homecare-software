@@ -33,7 +33,7 @@ const CategorySection = ({ title, children }) => (
     </div>
 );
 
-const DetailItem = ({ label, section = null, field = null, textarea = false }) => {
+const DetailItem = ({ label, section = null, field = null, textarea = false, select=false, options=[] }) => {
     const { formData, handleChange, isEditing } = useContext(FormContext);
 
     const inputValue = section
@@ -56,7 +56,13 @@ const DetailItem = ({ label, section = null, field = null, textarea = false }) =
                             onChange={handleInput}
                             rows={3}
                         />
-                    ) : (
+                    ) :select ? (
+                        <select value={inputValue} onChange={handleInput} className='retro-input w-full text-[12px]'>
+                            {options.map((item, index) => (
+                                <option key={index} value={item}>{item}</option>
+                            ))}
+                        </select>
+                    ):(
                         <input
                             className="retro-input w-full text-[12px]"
                             value={inputValue}
@@ -275,7 +281,12 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
                 <div className="flex flex-col gap-3 p-2">
                     {/* Prescriber */}
                     <CategorySection title="Prescriber">
-                        <DetailItem label="Name" section="prescriber" field="name" />
+                        <DetailItem label="Name" section="prescriber" field="name" select={true} options={[
+                            "Dr. Jane Smith",
+                            "Dr. John Doe",
+                            "Dr. Amina Patel",
+                            "Dr. Samuel Johnson"
+                        ]} />
                         <DetailItem label="NPI" section="prescriber" field="npi" />
                         <DetailItem label="DEA" section="prescriber" field="dea" />
                         <DetailItem label="Phone" section="prescriber" field="phone" />
@@ -284,7 +295,7 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
 
                     {/* Pharmacy */}
                     <CategorySection title="Pharmacy">
-                        <DetailItem label="Name" section="pharmacy" field="name" />
+                        <DetailItem label="Name" section="pharmacy" field="name" select={true} options={['HealthPlus Pharmacy','CityCare Pharmacy','GoodHealth Pharmacy','Community Pharmacy']} />
                         <DetailItem label="NCPDP" section="pharmacy" field="ncpdp" />
                         <DetailItem label="Phone" section="pharmacy" field="phone" />
                         <DetailItem label="Address" section="pharmacy" field="address" textarea />
@@ -311,8 +322,24 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
                         <DetailItem label="Quantity" section="dispensing" field="quantityToDispense" />
                         <DetailItem label="Days' Supply" section="dispensing" field="daysSupply" />
                         <DetailItem label="Refills" section="dispensing" field="refills" />
-                        <DetailItem label="DAW" section="dispensing" field="daw" />
-                        <DetailItem label="Controlled Schedule" section="dispensing" field="controlledSchedule" />
+                        <DetailItem label="DAW" section="dispensing" field="daw" select={true} options={[
+                            '0 — No product selection indicated',
+                            '1 — Substitution not allowed by prescriber',
+                            '2 — Substitution allowed, patient requested product dispensed',
+                            '3 — Substitution allowed, pharmacist selected product dispensed',
+                            '4 — Substitution allowed, generic drug not in stock',
+                            '5 — Substitution allowed, brand drug dispensed as generic',
+                            '6 — Override',
+                            '7 — Substitution not allowed, brand mandated',
+                            '8 — Substitution allowed, generic not available',
+                            '9 — Other'
+                        ]}/>
+                        <DetailItem label="Controlled Schedule" section="dispensing" field="controlledSchedule" select={true} options={[
+                            'Not controlled',
+                            'Schedule II',
+                            'Schedule IV',
+                            'Schedule V'
+                        ]} />
                         <DetailItem label="Note to Pharmacist" section="dispensing" field="noteToPharmacist" textarea />
                     </CategorySection>
                 </div>
@@ -617,8 +644,7 @@ export const RefillHistory = () => {
                                 filteredRefills.map((med, index) => (
                                     <tr
                                         key={index}
-                                        className="border-b border-t border-gray-black"
-                                    >
+                                        className="border-b border-t border-gray-black">
                                         <td className="px-4 py-4 text-sm font-medium whitespace-nowrap">
                                             <p className="font-semibold">{med.medicationName}</p>
                                             <p className="text-xs text-gray-500">
