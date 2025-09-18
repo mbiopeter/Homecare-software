@@ -4856,6 +4856,7 @@ export const PocIncidents = () => {
         },
     ];
 
+    const [incidents, setIncidents] = useState(mockIncidents);
     const [filteredIncidents, setFilteredIncidents] = useState(mockIncidents);
     const [selectedStatus, setSelectedStatus] = useState('All');
     const [selectedSeverity, setSelectedSeverity] = useState('All');
@@ -4863,8 +4864,8 @@ export const PocIncidents = () => {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
 
-    const severities = ['All', ...new Set(mockIncidents.map(incident => incident.severity))];
-    const statuses = ['All', ...new Set(mockIncidents.map(incident => incident.status))];
+    const severities = ['All', ...new Set(incidents.map(incident => incident.severity))];
+    const statuses = ['All', ...new Set(incidents.map(incident => incident.status))];
 
     const resetFilters = () => {
         setSelectedStatus('All');
@@ -4916,13 +4917,19 @@ export const PocIncidents = () => {
         setShowIncidentResolveModal(true);
     };
 
+    const handleReview = (incidentId) => {
+        setIncidents(prevIncidents => prevIncidents.map(incident =>
+            incident.id === incidentId ? { ...incident, status: 'Under Review' } : incident
+        ));
+    };
+
     const handleDelete = (incident) => {
         console.log("Deleting incident:", incident);
         // Implement your delete logic here
     };
 
     useEffect(() => {
-        let tempIncidents = [...mockIncidents];
+        let tempIncidents = [...incidents];
 
         if (selectedStatus !== 'All') {
             tempIncidents = tempIncidents.filter(incident => incident.status === selectedStatus);
@@ -4951,11 +4958,11 @@ export const PocIncidents = () => {
         }
 
         setFilteredIncidents(tempIncidents);
-    }, [selectedStatus, selectedSeverity, searchQuery, startDate, endDate]);
+    }, [incidents, selectedStatus, selectedSeverity, searchQuery, startDate, endDate]);
 
-    const openIncidentsCount = mockIncidents.filter(incident => incident.status === 'Open').length;
-    const highCriticalCount = mockIncidents.filter(incident => incident.severity === 'High' || incident.severity === 'Critical').length;
-    const overdueCount = mockIncidents.filter(incident => incident.status === 'Overdue').length;
+    const openIncidentsCount = incidents.filter(incident => incident.status === 'Open').length;
+    const highCriticalCount = incidents.filter(incident => incident.severity === 'High' || incident.severity === 'Critical').length;
+    const overdueCount = incidents.filter(incident => incident.status === 'Overdue').length;
 
     return (
         <div className="flex flex-col items-center p-4">
@@ -5102,7 +5109,12 @@ export const PocIncidents = () => {
                                         <td className="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                             <button className="dark-blue-text retro-btn" onClick={() => handleView(incident)}>View</button>
                                             <button className="dark-blue-text retro-btn" onClick={() => handleEdit(incident)}>Edit</button>
-                                            <button className="dark-blue-text retro-btn" onClick={() => handleResolve(incident)}>Resolve</button>
+                                            {incident.status !== 'Under Review' && incident.status !== 'Resolved' && (
+                                                <button className="dark-blue-text retro-btn" onClick={() => handleReview(incident.id)}>Review</button>
+                                            )}
+                                            {incident.status === 'Under Review' && (
+                                                <button className="dark-blue-text retro-btn" onClick={() => handleResolve(incident)}>Resolve</button>
+                                            )}
                                             <button className="dark-blue-text retro-btn" onClick={() => handleDelete(incident)}>Delete</button>
                                         </td>
                                     </tr>
@@ -5125,6 +5137,8 @@ export const PocIncidents = () => {
         </div>
     );
 };
+
+
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [tasks, setTasks] = useState([
         { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },

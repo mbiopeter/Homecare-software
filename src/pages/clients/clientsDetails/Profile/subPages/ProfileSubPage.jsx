@@ -64,10 +64,10 @@ const ProfileSubPage = ({ selectedClient }) => {
         insurance: {
             primaryInsurance: selectedClient?.primaryInsuarance || "N/A",
             policyNumber: selectedClient?.policyNumber || "N/A",
-            billingStreet: selectedClient?.billingStreet || "N/A",
-            billingCity: selectedClient?.billingCity || "N/A",
-            billingState: selectedClient?.billingState || "N/A",
-            billingZip: selectedClient?.billingZip || "N/A",
+            billingStreet: selectedClient?.billingStreet || "",
+            billingCity: selectedClient?.billingCity || "",
+            billingState: selectedClient?.billingState || "",
+            billingZip: selectedClient?.billingZip || "",
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -97,14 +97,15 @@ const ProfileSubPage = ({ selectedClient }) => {
             },
         }));
 
-        // Only fetch suggestions for address fields
-        if (section === "address") {
+        // Fetch suggestions for address + insurance address fields
+        if (section === "address" || section === "insurance") {
             setActiveField(field);
-            if (field === "street") {
+
+            if (field.toLowerCase().includes("street")) {
                 suggestStreet(value).then(setSuggestions);
-            } else if (field === "city" || field === "state") {
+            } else if (field.toLowerCase().includes("city") || field.toLowerCase().includes("state")) {
                 suggestCityState(value).then(setSuggestions);
-            } else if (field === "zip") {
+            } else if (field.toLowerCase().includes("zip")) {
                 suggestPostalCode(value).then(setSuggestions);
             } else {
                 setSuggestions([]);
@@ -112,34 +113,32 @@ const ProfileSubPage = ({ selectedClient }) => {
         }
     };
 
-    const handleSelectSuggestion = (feature, field) => {
-        const newData = { ...profileData.address };
+    const handleSelectSuggestion = (feature, section, field) => {
+        const newData = { ...profileData[section] };
 
-        // Only fill the field the user clicked
-        if (field === "street") {
-            newData.street = feature.text || newData.street;
-            // Also fill city/state/zip from the same feature context to maintain consistency
+        if (field.toLowerCase().includes("street")) {
+            newData[field] = feature.text || newData[field];
             const context = feature.context || [];
             context.forEach((c) => {
-                if (c.id.startsWith("place")) newData.city = c.text;
-                if (c.id.startsWith("region")) newData.state = c.text;
-                if (c.id.startsWith("postcode")) newData.zip = c.text;
+                if (c.id.startsWith("place")) newData[field.includes("billing") ? "billingCity" : "city"] = c.text;
+                if (c.id.startsWith("region")) newData[field.includes("billing") ? "billingState" : "state"] = c.text;
+                if (c.id.startsWith("postcode")) newData[field.includes("billing") ? "billingZip" : "zip"] = c.text;
             });
-        } else if (field === "city") {
-            newData.city = feature.text || newData.city;
+        } else if (field.toLowerCase().includes("city")) {
+            newData[field] = feature.text || newData[field];
             const context = feature.context || [];
             context.forEach((c) => {
-                if (c.id.startsWith("region")) newData.state = c.text;
+                if (c.id.startsWith("region")) newData[field.includes("billing") ? "billingState" : "state"] = c.text;
             });
-        } else if (field === "state") {
-            newData.state = feature.text || newData.state;
-        } else if (field === "zip") {
-            newData.zip = feature.text || newData.zip;
+        } else if (field.toLowerCase().includes("state")) {
+            newData[field] = feature.text || newData[field];
+        } else if (field.toLowerCase().includes("zip")) {
+            newData[field] = feature.text || newData[field];
         }
 
         setProfileData((prev) => ({
             ...prev,
-            address: newData,
+            [section]: newData,
         }));
         setSuggestions([]);
         setActiveField("");
@@ -192,9 +191,9 @@ const ProfileSubPage = ({ selectedClient }) => {
                                 <span className="flex-1 text-gray-700">{value}</span>
                             )}
 
-                            {/* Suggestions dropdown for address fields */}
+                            {/* Suggestions dropdown for address & insurance fields */}
                             {edit &&
-                                activeSection === "address" &&
+                                (activeSection === "address" || activeSection === "insurance") &&
                                 activeField === field &&
                                 suggestions.length > 0 && (
                                     <ul className="absolute top-full left-60 mt-1 w-[70%] max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
@@ -202,7 +201,9 @@ const ProfileSubPage = ({ selectedClient }) => {
                                             <li
                                                 key={s.id}
                                                 className="p-2 hover:bg-blue-100 cursor-pointer"
-                                                onClick={() => handleSelectSuggestion(s, field)}>
+                                                onClick={() =>
+                                                    handleSelectSuggestion(s, activeSection, field)
+                                                }>
                                                 {s.place_name}
                                             </li>
                                         ))}
