@@ -91,7 +91,7 @@ const Insights = () => {
 
     return (
         <div className="px-2 w-full">
-            <div className="flex justify-between items-center mb-4 pt-4">
+            <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                 <div className='flex flex-row gap-5 items-center'>
                     <h2 className="text-[14px] font-semibold text-gray-700">Progress Notes</h2>
                     <div className='px-5 flex flex-row gap-3 items-center'>

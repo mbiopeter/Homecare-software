@@ -72,13 +72,13 @@ const Diagnosis = () => {
 
     return (
         <div className="px-2 w-full ">
-            <div className="flex justify-between items-center mb-4 pt-4">
+            <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                 <h2 className="text-[14px] font-semibold text-gray-700">Diagnosis</h2>
                 <button 
                     className='retro-btn back-color text-white' 
                     onClick={() => setShowDiagnosis(true)}>
                     New
-                </button>
+                </button> 
             </div>
             <div className={`flex flex-row w-full gap-6 min-h-[62vh]`}>
                 <div className={`w-full transition-all ease-linear duration-500 border overflow-auto`}>

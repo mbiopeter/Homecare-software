@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Edit3, Save } from "lucide-react";
-import { suggestStreet, suggestCityState, suggestPostalCode } from "../../../../../utils/mapBox";
+import {
+    suggestCityState,
+    suggestPostalCode,
+} from "../../../../../utils/mapBox";
 
 const sectionLabels = {
     bio: "Biographical Information",
@@ -83,6 +86,7 @@ const ProfileSubPage = ({ selectedClient }) => {
     const [activeSection, setActiveSection] = useState("bio");
     const [suggestions, setSuggestions] = useState([]);
     const [activeField, setActiveField] = useState("");
+    const [errors, setErrors] = useState({});
 
     useEffect(() => {
         setProfileData(initializeProfileData());
@@ -97,18 +101,28 @@ const ProfileSubPage = ({ selectedClient }) => {
             },
         }));
 
-        // Fetch suggestions for address + insurance address fields
         if (section === "address" || section === "insurance") {
             setActiveField(field);
 
-            if (field.toLowerCase().includes("street")) {
-                suggestStreet(value).then(setSuggestions);
-            } else if (field.toLowerCase().includes("city") || field.toLowerCase().includes("state")) {
+            // disable suggestions for street + billingStreet
+            if (field.toLowerCase().includes("city") || field.toLowerCase().includes("state")) {
                 suggestCityState(value).then(setSuggestions);
             } else if (field.toLowerCase().includes("zip")) {
                 suggestPostalCode(value).then(setSuggestions);
             } else {
                 setSuggestions([]);
+            }
+
+            // add validation for suggestion-based fields
+            if (
+                field.toLowerCase().includes("city") ||
+                field.toLowerCase().includes("state") ||
+                field.toLowerCase().includes("zip")
+            ) {
+                setErrors((prev) => ({
+                    ...prev,
+                    [`${section}.${field}`]: value ? "Select from available options." : "",
+                }));
             }
         }
     };
@@ -116,19 +130,11 @@ const ProfileSubPage = ({ selectedClient }) => {
     const handleSelectSuggestion = (feature, section, field) => {
         const newData = { ...profileData[section] };
 
-        if (field.toLowerCase().includes("street")) {
+        if (field.toLowerCase().includes("city")) {
             newData[field] = feature.text || newData[field];
-            const context = feature.context || [];
-            context.forEach((c) => {
-                if (c.id.startsWith("place")) newData[field.includes("billing") ? "billingCity" : "city"] = c.text;
-                if (c.id.startsWith("region")) newData[field.includes("billing") ? "billingState" : "state"] = c.text;
-                if (c.id.startsWith("postcode")) newData[field.includes("billing") ? "billingZip" : "zip"] = c.text;
-            });
-        } else if (field.toLowerCase().includes("city")) {
-            newData[field] = feature.text || newData[field];
-            const context = feature.context || [];
-            context.forEach((c) => {
-                if (c.id.startsWith("region")) newData[field.includes("billing") ? "billingState" : "state"] = c.text;
+            feature.context?.forEach((c) => {
+                if (c.id.startsWith("region"))
+                    newData[field.includes("billing") ? "billingState" : "state"] = c.text;
             });
         } else if (field.toLowerCase().includes("state")) {
             newData[field] = feature.text || newData[field];
@@ -140,11 +146,19 @@ const ProfileSubPage = ({ selectedClient }) => {
             ...prev,
             [section]: newData,
         }));
+
+        // clear error after valid selection
+        setErrors((prev) => ({
+            ...prev,
+            [`${section}.${field}`]: "",
+        }));
+
         setSuggestions([]);
         setActiveField("");
     };
 
     const currentSectionData = profileData[activeSection];
+    const hasErrors = Object.values(errors).some((msg) => msg);
 
     return (
         <div className="flex flex-col md:flex-row w-full min-h-[71vh] relative">
@@ -173,30 +187,41 @@ const ProfileSubPage = ({ selectedClient }) => {
                 </h2>
 
                 <div className="grid grid-cols-1">
-                    {Object.entries(currentSectionData).map(([field, value]) => (
-                        <div key={field} className="p-2 flex items-center relative">
-                            <span className="w-60 font-semibold text-gray-700">
-                                {labelMap[field] || field}:
-                            </span>
-                            {edit ? (
-                                <input
-                                    type="text"
-                                    value={value}
-                                    onChange={(e) =>
-                                        handleChange(activeSection, field, e.target.value)
-                                    }
-                                    className="border border-blue-500 w-[70%] text-blue-700 retro-input"
-                                />
-                            ) : (
-                                <span className="flex-1 text-gray-700">{value}</span>
-                            )}
+                    {Object.entries(currentSectionData).map(([field, value]) => {
+                        const fieldKey = `${activeSection}.${field}`;
+                        const isAddressOrInsurance =
+                            activeSection === "address" || activeSection === "insurance";
+                        const showSuggestions =
+                            edit &&
+                            isAddressOrInsurance &&
+                            activeField === field &&
+                            suggestions.length > 0;
 
-                            {/* Suggestions dropdown for address & insurance fields */}
-                            {edit &&
-                                (activeSection === "address" || activeSection === "insurance") &&
-                                activeField === field &&
-                                suggestions.length > 0 && (
-                                    <ul className="absolute top-full left-60 mt-1 w-[70%] max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
+                        return (
+                            <div key={field} className="p-2 flex flex-col relative">
+                                <div className="flex items-center">
+                                    <span className="w-60 font-semibold text-gray-700">
+                                        {labelMap[field] || field}:
+                                    </span>
+                                    {edit ? (
+                                        <input
+                                            type="text"
+                                            value={value}
+                                            onChange={(e) =>
+                                                handleChange(activeSection, field, e.target.value)
+                                            }
+                                            className={`border w-[70%] text-blue-700 retro-input ${
+                                                errors[fieldKey] ? "border-red-500" : "border-blue-500"
+                                            }`}
+                                        />
+                                    ) : (
+                                        <span className="flex-1 text-gray-700">{value}</span>
+                                    )}
+                                </div>
+
+                                {/* Suggestions dropdown */}
+                                {showSuggestions && (
+                                    <ul className="absolute left-60 mt-1 w-[70%] max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
                                         {suggestions.map((s) => (
                                             <li
                                                 key={s.id}
@@ -209,8 +234,16 @@ const ProfileSubPage = ({ selectedClient }) => {
                                         ))}
                                     </ul>
                                 )}
-                        </div>
-                    ))}
+
+                                {/* Error message */}
+                                {errors[fieldKey] && (
+                                    <p className="text-red-500 text-sm mt-1 ml-60">
+                                        {errors[fieldKey]}
+                                    </p>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
 
                 {/* Floating Buttons */}
@@ -218,7 +251,10 @@ const ProfileSubPage = ({ selectedClient }) => {
                     <button
                         onClick={() => setEdit(false)}
                         title="Save"
-                        className="w-12 h-12 flex items-center justify-center border bg-white hover:bg-gray-100">
+                        disabled={hasErrors}
+                        className={`w-12 h-12 flex items-center justify-center border bg-white hover:bg-gray-100 ${
+                            hasErrors ? "opacity-50 cursor-not-allowed" : ""
+                        }`}>
                         <Save className="h-5 w-5 text-blue-600" />
                     </button>
                     <button
