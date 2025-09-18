@@ -81,6 +81,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
 import TestingComponents from "./pages/TestingComponents/TestingComponents";
+import MapBoxApi from "./pages/TestingComponents/MapBox";
 const NotFound = () => {
     return (
         <div className="w-full h-[80vh] flex items-center justify-center p-5">
@@ -135,6 +136,7 @@ function App() {
         <Routes>
           {/* Login Route (No UpBar) */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/mapbox" element={<MapBoxApi />} />
           <Route path="/apply-online" element={<MultiStepForm />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
 

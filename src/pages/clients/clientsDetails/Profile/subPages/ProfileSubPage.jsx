@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Edit3, Save } from "lucide-react";
+import { suggestStreet, suggestCityState, suggestPostalCode } from "../../../../../utils/mapBox";
 
 const sectionLabels = {
     bio: "Biographical Information",
@@ -55,10 +56,10 @@ const ProfileSubPage = ({ selectedClient }) => {
             email: selectedClient?.email || "N/A",
         },
         address: {
-            street: selectedClient?.street || "N/A",
-            city: selectedClient?.city || "N/A",
-            state: selectedClient?.state || "N/A",
-            zip: selectedClient?.zip || "N/A",
+            street: selectedClient?.street || "",
+            city: selectedClient?.city || "",
+            state: selectedClient?.state || "",
+            zip: selectedClient?.zip || "",
         },
         insurance: {
             primaryInsurance: selectedClient?.primaryInsuarance || "N/A",
@@ -80,6 +81,8 @@ const ProfileSubPage = ({ selectedClient }) => {
     const [edit, setEdit] = useState(false);
     const [profileData, setProfileData] = useState(initializeProfileData());
     const [activeSection, setActiveSection] = useState("bio");
+    const [suggestions, setSuggestions] = useState([]);
+    const [activeField, setActiveField] = useState("");
 
     useEffect(() => {
         setProfileData(initializeProfileData());
@@ -93,6 +96,53 @@ const ProfileSubPage = ({ selectedClient }) => {
                 [field]: value,
             },
         }));
+
+        // Only fetch suggestions for address fields
+        if (section === "address") {
+            setActiveField(field);
+            if (field === "street") {
+                suggestStreet(value).then(setSuggestions);
+            } else if (field === "city" || field === "state") {
+                suggestCityState(value).then(setSuggestions);
+            } else if (field === "zip") {
+                suggestPostalCode(value).then(setSuggestions);
+            } else {
+                setSuggestions([]);
+            }
+        }
+    };
+
+    const handleSelectSuggestion = (feature, field) => {
+        const newData = { ...profileData.address };
+
+        // Only fill the field the user clicked
+        if (field === "street") {
+            newData.street = feature.text || newData.street;
+            // Also fill city/state/zip from the same feature context to maintain consistency
+            const context = feature.context || [];
+            context.forEach((c) => {
+                if (c.id.startsWith("place")) newData.city = c.text;
+                if (c.id.startsWith("region")) newData.state = c.text;
+                if (c.id.startsWith("postcode")) newData.zip = c.text;
+            });
+        } else if (field === "city") {
+            newData.city = feature.text || newData.city;
+            const context = feature.context || [];
+            context.forEach((c) => {
+                if (c.id.startsWith("region")) newData.state = c.text;
+            });
+        } else if (field === "state") {
+            newData.state = feature.text || newData.state;
+        } else if (field === "zip") {
+            newData.zip = feature.text || newData.zip;
+        }
+
+        setProfileData((prev) => ({
+            ...prev,
+            address: newData,
+        }));
+        setSuggestions([]);
+        setActiveField("");
     };
 
     const currentSectionData = profileData[activeSection];
@@ -125,7 +175,7 @@ const ProfileSubPage = ({ selectedClient }) => {
 
                 <div className="grid grid-cols-1">
                     {Object.entries(currentSectionData).map(([field, value]) => (
-                        <div key={field} className="p-2 flex items-center">
+                        <div key={field} className="p-2 flex items-center relative">
                             <span className="w-60 font-semibold text-gray-700">
                                 {labelMap[field] || field}:
                             </span>
@@ -141,6 +191,23 @@ const ProfileSubPage = ({ selectedClient }) => {
                             ) : (
                                 <span className="flex-1 text-gray-700">{value}</span>
                             )}
+
+                            {/* Suggestions dropdown for address fields */}
+                            {edit &&
+                                activeSection === "address" &&
+                                activeField === field &&
+                                suggestions.length > 0 && (
+                                    <ul className="absolute top-full left-60 mt-1 w-[70%] max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
+                                        {suggestions.map((s) => (
+                                            <li
+                                                key={s.id}
+                                                className="p-2 hover:bg-blue-100 cursor-pointer"
+                                                onClick={() => handleSelectSuggestion(s, field)}>
+                                                {s.place_name}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                         </div>
                     ))}
                 </div>
