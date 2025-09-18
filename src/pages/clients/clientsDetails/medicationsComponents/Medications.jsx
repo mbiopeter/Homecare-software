@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState , useRef} from 'react';
+import React, { useEffect, useMemo, useState , useRef,useCallback, createContext, useContext} from 'react';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -11,6 +11,12 @@ import { ToastModal } from '../../../../components/ToastModal';
 import { RetroModal } from '../../../../components/RetroModal';
 import { useParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
+import ArrowDownTrayIcon from '@mui/icons-material/ArrowDownward';
+import ArrowPathIcon from '@mui/icons-material/Refresh';
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import {PlusIcon, PrinterIcon } from "@heroicons/react/24/outline";
+
 
 export const Notifications = ({setCurrentMedicationPage}) => {
     return (
@@ -155,80 +161,62 @@ export const Notifications = ({setCurrentMedicationPage}) => {
     )
 }
 
-export const Medications = ({ setCurrentMedicationPage }) => {
-    const sortOptions = ['Medication name', 'Date Filed', 'Date Discontinued', 'Generic Name', 'Instructions', 'Source'];
 
+
+
+export const Medications = ({ setCurrentMedicationPage }) => {
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
     const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
     const [showViewRefills, setShowViewRefills] = useState(false);
     const [details, setDetails] = useState({});
-    const [activeMedicationTab, setActiveMedicationTab] = useState('Medication name');
-    const [activeMedicationTwoTab, setActiveMedicationTowTab] = useState('Medication name');
-    const [isLoading, setIsLoading] = useState(false);
     const [medicationsData, setMedicationsData] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [dateFrom, setDateFrom] = useState('');
+    const [dateTo, setDateTo] = useState('');
 
     const handleShowMedicalDetails = (details) => {
         setDetails(details);
         setShowMedicalDetails(true);
     };
 
-    const handleShowViewRefills = (details) => {
-        setRefillDetails(details);
-        setShowViewRefills(true);
-    };
-
     const handleShowAddMedicalDetails = () => {
         setShowAddMedicalDetails(true);
     };
 
-    // sorting function
-    const sortData = (data, sortKey) => {
-        const sorted = [...data];
-        switch (sortKey) {
-            case "Medication name":
-                return sorted.sort((a, b) => a.medicationName.localeCompare(b.medicationName));
-            case "Date Filed":
-                return sorted.sort((a, b) => new Date(b.dateFilled) - new Date(a.dateFilled));
-            case "Date Discontinued":
-                return sorted.sort((a, b) =>
-                    (b.dateDiscontinued ? new Date(b.dateDiscontinued) : 0) -
-                    (a.dateDiscontinued ? new Date(a.dateDiscontinued) : 0)
-                );
-            case "Generic Name":
-                return sorted.sort((a, b) => a.genericName.localeCompare(b.genericName));
-            case "Instructions":
-                return sorted.sort((a, b) => a.frequency.localeCompare(b.frequency));
-            case "Source":
-                return sorted.sort((a, b) => a.route.localeCompare(b.route));
-            default:
-                return sorted;
-        }
+    const handleShowViewRefills = (details) => {
+        setDetails(details);
+        setShowViewRefills(true);
     };
 
-    const meds = Array.isArray(medicationsData) ? medicationsData : [];
+    const getStatus = (item) => {
+        if (item.status === 'Paid') {
+            return 'Paid';
+        }
+        const now = new Date();
+        if (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now) {
+            return 'Discontinued';
+        }
+        return 'Active';
+    };
 
-    // memoized sorted data
-    const prescriptions = useMemo(
-        () => meds.filter(item => item.enterPrescription),
-        [meds]
-    );
+    const calculateNextDue = (item) => {
+        if (!item.dateFilled || !item.dispensing.daysSupply) {
+            return null;
+        }
+        const filledDate = new Date(item.dateFilled);
+        filledDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
+        const today = new Date();
+        const overdueDays = Math.floor((today - filledDate) / (1000 * 60 * 60 * 24));
+        const formattedDate = filledDate.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        return {
+            date: formattedDate,
+            isOverdue: overdueDays > 0,
+            overdueDays: overdueDays,
+        };
+    };
 
-    const otherMedications = useMemo(
-        () => meds.filter(item => !item.enterPrescription),
-        [meds]
-    );
-
-    const sortedPrescriptions = useMemo(
-        () => sortData(prescriptions, activeMedicationTab),
-        [prescriptions, activeMedicationTab]
-    );
-
-    const sortedOtherMedications = useMemo(
-        () => sortData(otherMedications, activeMedicationTwoTab),
-        [otherMedications, activeMedicationTwoTab]
-    );
-
-    // Dummy data instead of API fetch
     useEffect(() => {
         const dummyMeds = [
             {
@@ -236,69 +224,241 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 genericName: "Amoxicillin",
                 dateFilled: "2025-09-01",
                 dateDiscontinued: null,
-                frequency: "Take 1 tablet twice daily",
-                route: "Oral",
-                enterPrescription: true,   // important for sorting into prescriptions
+                status: "Paid",
                 dispensing: {
                     quantityToDispense: "30 tablets",
                     daysSupply: "15",
-                    refills: "2",
                     daw: "0 — No product selection indicated",
+                    refills: "3",
                     controlledSchedule: "Not controlled",
-                    noteToPharmacist: "Take with full glass of water"
-                },
-                prescriber: {
-                    name: "Dr. Jane Smith",
-                    npi: "1234567893",
-                    dea: "AB1234563",
-                    phone: "(555) 123-4567",
-                    address: "456 Clinic Rd, Springfield, NY 12345"
+                    noteToPharmacist: "Take with food.",
                 },
                 pharmacy: {
                     name: "Good Health Pharmacy",
-                    ncpdp: "9876543",
                     phone: "(555) 555-1234",
-                    address: "100 Pharmacy Blvd, Springfield, NY 12345"
-                }
+                    fax: "(555) 555-1235",
+                    ncpdp: "1234567",
+                    address: "123 Pharmacy Lane, Healthville",
+                },
+                notes: "Patient tolerates well.",
+                additionalInstructions: "Take one tablet every 12 hours.",
+                sideEffects: "Drowsiness, nausea.",
+                rxCUI: "123456",
+                ndc: "0123-4567-89",
+                dosageValue: "500",
+                dosageUnit: "mg",
+                route: "Oral",
+                frequency: "BID",
+                times: "Morning, Evening",
+                prescriber: {
+                    name: "Dr. Jane Smith",
+                    npi: "9876543210",
+                    dea: "AB1234567",
+                    phone: "(555) 123-4567",
+                    address: "456 Clinic Drive, Medcity",
+                },
+                client: {
+                    fullName: "John Doe",
+                    dateOfBirth: "1985-06-15",
+                    sex: "Male",
+                    weight: "78kg",
+                    address: "123 Main St, Springfield, USA",
+                    phone: "(555) 987-6543",
+                },
+                allergies: ["Penicillin"],
             },
             {
                 medicationName: "Ibuprofen",
                 genericName: "Ibuprofen",
                 dateFilled: "2025-08-15",
-                dateDiscontinued: "2025-09-10",
-                frequency: "Take as needed for pain",
-                route: "Oral",
-                enterPrescription: false,
+                dateDiscontinued: null,
+                status: "Paid",
                 dispensing: {
                     quantityToDispense: "20 tablets",
                     daysSupply: "10",
-                    refills: "0",
                     daw: "0 — No product selection indicated",
+                    refills: "0",
                     controlledSchedule: "Not controlled",
-                    noteToPharmacist: null
-                },
-                prescriber: {
-                    name: "Dr. John Doe",
-                    npi: "9876543210",
-                    dea: "CD7890123",
-                    phone: "(555) 987-6543",
-                    address: "789 Medical Plaza, Springfield, NY 12345"
+                    noteToPharmacist: "PRN for pain.",
                 },
                 pharmacy: {
                     name: "Community Pharmacy",
-                    ncpdp: "2345678",
                     phone: "(555) 444-5555",
-                    address: "200 Elm St, Springfield, NY 12345"
-                }
-            }
+                    fax: "(555) 444-5556",
+                    ncpdp: "7654321",
+                    address: "789 Local Street, Townsville",
+                },
+                notes: "Good for minor aches.",
+                additionalInstructions: "Take as needed for pain.",
+                sideEffects: "Stomach upset.",
+                rxCUI: "654321",
+                ndc: "9876-5432-10",
+                dosageValue: "200",
+                dosageUnit: "mg",
+                route: "Oral",
+                frequency: "PRN",
+                times: "As needed",
+                prescriber: {
+                    name: "Dr. John Doe",
+                    npi: "1122334455",
+                    dea: "",
+                    phone: "(555) 123-4567",
+                    address: "456 Clinic Drive, Medcity",
+                },
+                client: {
+                    fullName: "Jane Smith",
+                    dateOfBirth: "1990-11-20",
+                    sex: "Female",
+                    weight: "65kg",
+                    address: "456 Maple Ave, Villageton, USA",
+                    phone: "(555) 111-2222",
+                },
+                allergies: [],
+            },
+            {
+                medicationName: "Lisinopril",
+                genericName: "Lisinopril",
+                dateFilled: "2025-08-10",
+                dateDiscontinued: "2025-09-15",
+                status: "Paid",
+                dispensing: {
+                    quantityToDispense: "30 tablets",
+                    daysSupply: "30",
+                    daw: "0 — No product selection indicated",
+                    refills: "1",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: "Monitor blood pressure.",
+                },
+                pharmacy: {
+                    name: "City Medical Pharmacy",
+                    phone: "(555) 111-2222",
+                    fax: "(555) 111-2223",
+                    ncpdp: "9988776",
+                    address: "321 Downtown Blvd, City Center",
+                },
+                notes: "Patient switched to new medication.",
+                additionalInstructions: "Take one tablet daily.",
+                sideEffects: "Dizziness, dry cough.",
+                rxCUI: "987654",
+                ndc: "1122-3344-55",
+                dosageValue: "10",
+                dosageUnit: "mg",
+                route: "Oral",
+                frequency: "Daily",
+                times: "Morning",
+                prescriber: {
+                    name: "Dr. Amina Patel",
+                    npi: "6677889900",
+                    dea: "",
+                    phone: "(555) 123-4567",
+                    address: "456 Clinic Drive, Medcity",
+                },
+                client: {
+                    fullName: "Peter Jones",
+                    dateOfBirth: "1975-03-05",
+                    sex: "Male",
+                    weight: "90kg",
+                    address: "789 Hillside Rd, Summit City, USA",
+                    phone: "(555) 333-4444",
+                },
+                allergies: ["Sulfa drugs"],
+            },
         ];
         setMedicationsData(dummyMeds);
     }, []);
 
+    const filteredMeds = useMemo(() => {
+        return medicationsData.filter((item) => {
+            const medicationNameMatch = item.medicationName.toLowerCase().includes(searchQuery.toLowerCase());
+            const statusMatch = statusFilter === 'All' || getStatus(item).toLowerCase() === statusFilter.toLowerCase();
+            const dateFromMatch = !dateFrom || new Date(item.dateFilled) >= new Date(dateFrom);
+            const dateToMatch = !dateTo || new Date(item.dateFilled) <= new Date(dateTo);
+            return medicationNameMatch && statusMatch && dateFromMatch && dateToMatch;
+        });
+    }, [medicationsData, searchQuery, statusFilter, dateFrom, dateTo]);
 
-    const isDiscontinued = (item) => {
-        const now = new Date();
-        return item.isActive === false || (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now);
+    const totalFills = filteredMeds.length;
+    const lastFill = filteredMeds.length > 0 ? filteredMeds[0] : null;
+    const nextDue = lastFill ? calculateNextDue(lastFill) : null;
+    const totalPaid = medicationsData.filter((item) => item.status === 'Paid').length;
+    const totalActive = medicationsData.filter((item) => getStatus(item) === 'Active').length;
+    const totalDiscontinued = medicationsData.filter((item) => getStatus(item) === 'Discontinued').length;
+
+    const resetFilters = () => {
+        setSearchQuery('');
+        setStatusFilter('All');
+        setDateFrom('');
+        setDateTo('');
+    };
+
+    const exportToCsv = (data) => {
+        const header = [
+            'medicationName',
+            'genericName',
+            'dateFilled',
+            'dateDiscontinued',
+            'status',
+            'dispensing.quantityToDispense',
+            'dispensing.daysSupply',
+            'dispensing.refills',
+            'dispensing.daw',
+            'dispensing.controlledSchedule',
+            'dispensing.noteToPharmacist',
+            'pharmacy.name',
+            'pharmacy.phone',
+            'pharmacy.fax',
+            'pharmacy.ncpdp',
+            'pharmacy.address',
+            'notes',
+            'additionalInstructions',
+            'sideEffects',
+            'rxCUI',
+            'ndc',
+            'dosageValue',
+            'dosageUnit',
+            'route',
+            'frequency',
+            'times',
+            'prescriber.name',
+            'prescriber.npi',
+            'prescriber.dea',
+            'prescriber.phone',
+            'prescriber.address',
+            'client.fullName',
+            'client.dateOfBirth',
+            'client.sex',
+            'client.weight',
+            'client.address',
+            'client.phone',
+            'allergies',
+        ];
+
+        const getNestedValue = (obj, path) => {
+            return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+        };
+
+        const rows = data
+            .map((r) =>
+                header
+                    .map((field) => {
+                        let value = getNestedValue(r, field);
+                        if (Array.isArray(value)) {
+                            value = value.join(', ');
+                        }
+                        return `"${value !== undefined ? value : ''}"`;
+                    })
+                    .join(',')
+            )
+            .join('\n');
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + header.join(',') + '\n' + rows;
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', 'medications.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     return (
@@ -307,130 +467,224 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>
         ) : (
-            <div className="flex flex-col gap-3 shadow-lg p-2 min-h-[70vh]">
+            <div className="flex flex-col p-4 items-center">
+                <div className="w-full">
+                    {/* Filters and Action Buttons */}
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">
+                        <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
+                            <div>
+                                <label className="text-[12px] font-medium text-gray-700 block">
+                                    Search
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="Search pharmacy, product, generic..."
+                                    className="w-48 retro-input"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[12px] font-medium text-gray-700 block">
+                                    Status
+                                </label>
+                                <select
+                                    className="w-36 retro-input py-[6px]"
+                                    value={statusFilter}
+                                    onChange={(e) => setStatusFilter(e.target.value)}
+                                >
+                                    <option value="All">All</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Discontinued">Discontinued</option>
+                                    <option value="Active">Active</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="text-[12px] font-medium text-gray-700 block">
+                                    From
+                                </label>
+                                <input
+                                    type="date"
+                                    className="w-36 retro-input"
+                                    value={dateFrom}
+                                    onChange={(e) => setDateFrom(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[12px] font-medium text-gray-700 block">
+                                    To
+                                </label>
+                                <input
+                                    type="date"
+                                    className="w-36 retro-input"
+                                    value={dateTo}
+                                    onChange={(e) => setDateTo(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex flex-row gap-2 items-center mt-4 md:mt-0">
+                            <button
+                                className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn"
+                                onClick={() => exportToCsv(filteredMeds)}
+                            >
+                                <ArrowDownTrayIcon className="h-4 w-4 mr-1" />
+                                Export CSV
+                            </button>
+                            <button
+                                className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn"
+                                onClick={resetFilters}
+                            >
+                                <ArrowPathIcon className="h-4 w-4 mr-1" />
+                                Reset
+                            </button>
+                            <button
+                                onClick={handleShowAddMedicalDetails}
+                                className="text-[12px] flex flex-row items-center gap-1 py-2 retro-btn"
+                            >
+                                <PlusIcon className="h-4 w-4 mr-1" />
+                                New Order
+                            </button>
+                        </div>
+                    </div>
 
-                <div className='flex items-center justify-between '>
-                    <h6 className='font-[700] hidden md:block text-black'>Medication List</h6>
-                    <div className='flex flex-row flex-wrap gap-5'>
-                        <button
-                            className='retro-btn text-white back-color'
-                            onClick={() => setCurrentMedicationPage('Notifications')}
-                        >
-                            Set up Notification
-                        </button>
-                        <button
-                            className='retro-btn text-white back-color'
-                            onClick={() => setCurrentMedicationPage('printReports')}
-                        >
-                            Print out medications
-                        </button>
+                    {/* Status Counters (Reduced size) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6 w-full">
+                        <div className="p-2 background-color border">
+                            <span className="text-xs font-medium text-gray-500">
+                                Total Fills
+                            </span>
+                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                                {totalFills}
+                            </span>
+                        </div>
+                        <div className="p-2 background-color border">
+                            <span className="text-xs font-medium text-gray-500">
+                                Active
+                            </span>
+                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                                {totalActive}
+                            </span>
+                        </div>
+                        <div className="p-2 background-color border">
+                            <span className="text-xs font-medium text-gray-500">
+                                Discontinued
+                            </span>
+                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                                {totalDiscontinued}
+                            </span>
+                        </div>
+                        <div className="p-2 background-color border">
+                            <span className="text-xs font-medium text-gray-500">
+                                Last Fill
+                            </span>
+                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                                {lastFill?.dateFilled ? new Date(lastFill.dateFilled).toLocaleDateString() : 'N/A'}
+                            </span>
+                            <span className="block text-xs text-gray-500 mt-1">
+                                {lastFill?.pharmacy?.name || ''}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Medication Table */}
+                    <div className="overflow-x-auto border">
+                        <table className="min-w-full divide-y divide-gray-black">
+                            <thead className="table-background-color">
+                                <tr>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        MEDICATION
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        DISPENSED
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        PHARMACY
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        QTY / DAYS
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        DAW
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        STATUS
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        ACTIONS
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="background-color">
+                                {filteredMeds.length > 0 ? (
+                                    filteredMeds.map((item, index) => (
+                                        <tr key={index} className="border-b border-t border-gray-black">
+                                            <td className="px-4 py-4 text-sm font-medium whitespace-nowrap">
+                                                <p className={`font-semibold ${item.dateDiscontinued  ? 'line-through text-gray-500' : ''}`}>
+                                                    {item.medicationName}
+                                                </p>
+                                                <p className="text-xs text-gray-500">{item.genericName}</p>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                {item.dateFilled}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                <p className="font-semibold">{item.pharmacy.name}</p>
+                                                <p className="text-xs text-gray-500">
+                                                    {item.pharmacy.phone}
+                                                </p>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                {item.dispensing.quantityToDispense} /{' '}
+                                                {item.dispensing.daysSupply}d
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                {item.dispensing.daw}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm font-semibold whitespace-nowrap">
+                                                <span
+                                                    className={`px-2 py-1 rounded-[2px] text-xs ${getStatus(item) === 'Paid' ? 'bg-green-600 text-white' : getStatus(item) === 'Discontinued' ? 'bg-gray-500 text-white' : 'bg-blue-600 text-white'}`}>
+                                                    {getStatus(item)}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm space-x-2 flex flex-row items-center gap-3">
+                                                <button
+                                                    onClick={() => handleShowMedicalDetails(item)}
+                                                    className="dark-blue-text retro-btn">
+                                                    Details
+                                                </button>
+                                                <button
+                                                    onClick={() => handleShowViewRefills(item)}
+                                                    className="dark-blue-text retro-btn flex items-center">
+                                                    <PrinterIcon className="h-4 w-4 mr-1" />
+                                                    Print
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="7" className="px-6 py-4 text-center text-gray-500">
+                                            No medications found matching filters.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
-                {sortedPrescriptions.length > 0 && (
-                    <>
-                        <h6 className=' hidden md:block text-black'>Despensed prescription medications</h6>
-                        <div className='flex flex-row flex-wrap items-center retro-tab-container'>
-                            <button className='py-1 retro-btn px-2 text-black text-sm'>Sort by</button>
-                            {sortOptions.map((item, index) => (
-                                <button
-                                    onClick={() => setActiveMedicationTab(item)}
-                                    key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-                                >
-                                    {item}
-                                    <SwapVertIcon fontSize='small' className="ml-1" />
-                                </button>
-                            ))}
-                        </div>
-                        <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
-                            {sortedPrescriptions.map((item, index) => (
-                                <div
-                                    onClick={() => handleShowMedicalDetails(item)}
-                                    key={index}
-                                    className='back-border-no-shadow background-color p-3  flex flex-col gap-1 justify-start items-start'
-                                >
-                                    <h6 className={`font-[700] text-sm text-black ${isDiscontinued(item) && 'line-through'}`}>
-                                        {item.medicationName}
-                                    </h6>
-                                    <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) && <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
-                                    {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
-                                    <span className='text-black font-[500] text-[12px]'>Generic Name</span>
-                                    <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
-                                    <span className='text-black font-[500] text-[12px]'>Instructions</span>
-                                    <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
-                                    <span className='text-black font-[500] text-[12px]'>Source</span>
-                                    <span className='text-black font-[500] text-[12px]'>{item.route}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                )}
-
-                {sortedOtherMedications.length > 0 && (
-                    <>
-                        <h6 className='font-[700] text-black'>Other medications</h6>
-                        <p className='text-sm text-black'>
-                            Add other prescriptions, over the counter medications, and vitamin or herbal supplements.<br />
-                            Click on the information icon <HelpOutlineIcon fontSize='small' className='text-black' /> to find out more about each medicine
-                        </p>
-                        <h6 className=' text-black '>Show filter option</h6>
-                        <div className='flex flex-row flex-wrap items-center retro-tab-container'>
-                            <button className='retro-btn py-1 px-2 text-black text-sm'>Sort by</button>
-                            {sortOptions.map((item, index) => (
-                                <button
-                                    onClick={() => setActiveMedicationTab(item)}
-                                    key={index}
-                                    className={`flex flex-row items-center whitespace-nowrap text-xs text-black px-3 py-1 font-medium ${activeMedicationTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}
-                                >
-                                    {item}
-                                    <SwapVertIcon fontSize='small' className="ml-1" />
-                                </button>
-                            ))}
-                        </div>
-                        <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
-                            {sortedOtherMedications.map((item, index) => (
-                                <div
-                                    onClick={() => handleShowMedicalDetails(item)}
-                                    key={index}
-                                    className=' p-3 back-border-no-shadow background-color  flex flex-col gap-1 justify-start items-start'
-                                >
-                                    <h6 className={`font-[700] text-sm text-gay-700 ${isDiscontinued(item) && 'line-through'}`}>
-                                        {item.medicationName}
-                                    </h6>
-                                    <span className='text-black font-normal text-[12px]'>Date Filled {item.dateFilled}</span>
-                                    {isDiscontinued(item) && <span className='text-black font-[500] text-[12px]'>Date Discontinued</span>}
-                                    {isDiscontinued(item) && <span className='text-black font-normal text-[12px]'>{item.dateDiscontinued}</span>}
-                                    <span className='text-black font-[500] text-[12px]'>Generic Name</span>
-                                    <span className='text-black font-[500] text-[12px]'>{item.genericName}</span>
-                                    <span className='text-black font-[500] text-[12px]'>Instructions</span>
-                                    <span className='text-black font-[500] text-[12px] capitalize'>{item.frequency}</span>
-                                    <span className='text-black font-[500] text-[12px]'>Source</span>
-                                    <span className='text-black font-[500] text-[12px]'>{item.route}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                )}
-
-                <div
-                    onClick={handleShowAddMedicalDetails}
-                    className='fixed bottom-10 right-10 h-12 w-12 flex items-center justify-center rounded-full back-border-no-shadow back-color'
-                >
-                    <AddIcon className='text-white' />
-                </div>
-
                 <MedicalDetails
-                    showMedicalDetails={showMedicalDetails}
                     setShowMedicalDetails={setShowMedicalDetails}
+                    showMedicalDetails={showMedicalDetails}
                     details={details}
-                    setMedicationsData={setMedicationsData}
                 />
                 <AddMedicalDetails
-                    showAddMedicalDetails={showAddMedicalDetails}
                     setShowAddMedicalDetails={setShowAddMedicalDetails}
-                    setMedicationsData={setMedicationsData}
+                    showAddMedicalDetails={showAddMedicalDetails}
+                />
+                <ViewRefillsModal
+                    setShowViewRefills={setShowViewRefills}
+                    showViewRefills={showViewRefills}
+                    details={details}
                 />
             </div>
         )
@@ -1569,5 +1823,349 @@ export function AddMedicalDetails ({
     );
 }
 
+
+const FormContext = createContext();
+const useFormData = (initialData) => {
+    const [formData, setFormData] = useState(initialData || {});
+
+    const handleChange = useCallback((section, field, value) => {
+        setFormData((prev) => {
+            if (!section) return { ...prev, [field]: value };
+            return {
+                ...prev,
+                [section]: {
+                    ...(prev[section] || {}),
+                    [field]: value,
+                },
+            };
+        });
+    }, []);
+
+    return { formData, setFormData, handleChange };
+};
+
+const CategorySection = ({ title, children }) => (
+    <div className="border mb-3">
+        <div className="border-b p-2 table-background-color">
+            <h2 className="text-[14px] font-semibold text-black">{title}</h2>
+        </div>
+        <div className="p-2">{children}</div>
+    </div>
+);
+
+const DetailItem = ({ label, section = null, field = null, textarea = false, select=false, options=[] }) => {
+    const { formData, handleChange, isEditing } = useContext(FormContext);
+
+    const inputValue = section
+        ? formData?.[section]?.[field] ?? ""
+        : formData?.[field] ?? "";
+
+    const handleInput = (e) => handleChange(section, field, e.target.value);
+
+    return (
+        <div className="flex flex-row gap-5 mb-2">
+            <div className="w-1/3">
+                <span className="text-black font-bold text-[12px]">{label}</span>
+            </div>
+            <div className="flex-1 w-3/4">
+                {isEditing ? (
+                    textarea ? (
+                        <textarea
+                            className="retro-input w-full text-[12px]"
+                            value={inputValue}
+                            onChange={handleInput}
+                            rows={3}
+                        />
+                    ) :select ? (
+                        <select value={inputValue} onChange={handleInput} className='retro-input w-full text-[12px]'>
+                            {options.map((item, index) => (
+                                <option key={index} value={item}>{item}</option>
+                            ))}
+                        </select>
+                    ):(
+                        <input
+                            className="retro-input w-full text-[12px]"
+                            value={inputValue}
+                            onChange={handleInput}
+                        />
+                    )
+                ) : (
+                    <span className="text-black text-[12px] whitespace-pre-wrap">
+                        {inputValue || "—"}
+                    </span>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details }) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const { formData, setFormData, handleChange } = useFormData({});
+
+    // initialize only when modal opens
+    useEffect(() => {
+        if (showViewRefills) {
+            setFormData(details ? JSON.parse(JSON.stringify(details)) : {});
+        }
+    }, [showViewRefills, details, setFormData]);
+
+    const handleClose = () => setShowViewRefills(false);
+
+    const handlePrint = () => {
+        const doc = new jsPDF("p", "pt", "a4");
+        const now = new Date();
+        const timestamp = now.toISOString().slice(0, 16).replace("T", " ");
+
+        const drawHeader = () => {
+            doc.setFillColor(5, 90, 70);
+            doc.rect(0, 0, doc.internal.pageSize.width, 36, "F");
+
+            doc.setFontSize(14);
+            doc.setTextColor(255, 255, 255);
+            doc.text("ClockInCare: Medication  Fax", 36, 24);
+
+            doc.setFontSize(10);
+            doc.text(timestamp, doc.internal.pageSize.width - 36, 24, {
+                align: "right",
+            });
+
+            doc.setTextColor(0, 0, 0);
+        };
+
+        drawHeader();
+
+        const disclaimer = [
+            "Faxed prescriptions are accepted at pharmacist’s discretion and per federal/state regulations.",
+            "For controlled substances, use EPCS or other permitted methods.",
+            "• This fax contains confidential patient information (PHI). If you are not the intended recipient,",
+            "  please contact the sender and destroy all copies.",
+            "• For Schedule II controlled substances, electronic prescribing (EPCS) or a valid written",
+            "  prescription is required per federal regulations."
+        ];
+
+        const commonOpts = {
+            theme: "grid",
+            styles: { fontSize: 10, cellPadding: 6 },
+        };
+
+        autoTable(doc, {
+            ...commonOpts,
+            startY: 70,
+            head: [["To", "Fax", "From", "Phone", "Date", "Pages", "Re"]],
+            body: [[
+                formData?.pharmacy?.name || "",
+                formData?.pharmacy?.fax || formData?.pharmacy?.phone || "",
+                formData?.fromName || "ClockInCare Family Practice",
+                formData?.fromPhone || "(555) 123-4567",
+                now.toISOString().slice(0, 10),
+                "2",
+                `Medication order for ${formData?.client?.fullName || ""}`.trim()
+            ]],
+        });
+
+        // ✅ Patient Info (vertical / row layout)
+        const patient = formData?.client || {
+            fullName: "John Doe",
+            dateOfBirth: "1985-06-15",
+            sex: "Male",
+            weight: "78kg",
+            address: "123 Main St, Springfield, USA",
+            phone: "(555) 987-6543",
+        };
+        const allergies = formData?.allergies?.length
+            ? formData.allergies.join(", ")
+            : "None";
+
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 14,
+            head: [["Patient Information", ""]],
+            body: [
+                ["Full Name", patient.fullName],
+                ["Date of Birth", patient.dateOfBirth],
+                ["Sex", patient.sex],
+                ["Weight", patient.weight],
+                ["Address", patient.address],
+                ["Phone", patient.phone],
+                ["Allergies", allergies],
+            ],
+        });
+
+        // Prescriber
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 12,
+            head: [["Prescriber"]],
+            body: [[
+                `Name: ${formData?.prescriber?.name || ""}\n` +
+                `NPI: ${formData?.prescriber?.npi || ""}\n` +
+                `DEA: ${formData?.prescriber?.dea || ""}\n` +
+                `Phone: ${formData?.prescriber?.phone || ""}\n` +
+                `Address: ${formData?.prescriber?.address || ""}`
+            ]],
+        });
+
+        // Pharmacy
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 12,
+            head: [["Pharmacy"]],
+            body: [[
+                `Name: ${formData?.pharmacy?.name || ""}\n` +
+                `NCPDP: ${formData?.pharmacy?.ncpdp || ""}\n` +
+                `Phone: ${formData?.pharmacy?.phone || ""}\n` +
+                `Address: ${formData?.pharmacy?.address || ""}`
+            ]],
+        });
+
+        // Medication
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 20,
+            head: [["Product", "SIG / Notes", "Date/Times"]],
+            body: [[
+                `${formData?.medicationName || ""} ${
+                    formData?.dosageValue
+                        ? `— ${formData.dosageValue}${formData.dosageUnit || ""}`
+                        : ""
+                }`,
+                formData?.additionalInstructions || "",
+                `${formData?.dateFilled || ""} ${formData?.time || ""}`,
+            ]],
+        });
+
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [["Medication Details", ""]],
+            body: [
+                ["RxCUI", formData?.rxCUI || ""],
+                ["NDC", formData?.ndc || ""],
+                ["Dose", formData?.dosageValue ? `${formData.dosageValue} ${formData.dosageUnit || ""}` : ""],
+                ["Route", formData?.route || ""],
+                ["Frequency", formData?.frequency || ""],
+                ["Times", formData?.times || ""],
+                ["Instructions", formData?.additionalInstructions || ""],
+                ["Side Effects", formData?.sideEffects || ""],
+                ["Notes", formData?.notes || ""],
+            ],
+        });
+
+        // Dispensing
+        autoTable(doc, {
+            ...commonOpts,
+            startY: doc.lastAutoTable.finalY + 12,
+            head: [["Dispensing"]],
+            body: [[
+                `Quantity: ${formData?.dispensing?.quantityToDispense || ""}\n` +
+                `Days' supply: ${formData?.dispensing?.daysSupply || ""}\n` +
+                `Refills: ${formData?.dispensing?.refills || ""}\n` +
+                `DAW: ${formData?.dispensing?.daw || ""}\n` +
+                `Schedule: ${formData?.dispensing?.controlledSchedule || ""}\n` +
+                `Note: ${formData?.dispensing?.noteToPharmacist || ""}`
+            ]],
+        });
+
+        // ✅ Footer & signature stay on SAME PAGE
+        const sigY = doc.lastAutoTable.finalY + 40;
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.text("Prescriber signature", 80, sigY);
+        doc.text("Date", 360, sigY);
+        doc.text("______________________________", 60, sigY + 18);
+        doc.text("____/____/______", 360, sigY + 18);
+
+        const disclaimerY = sigY + 50;
+        doc.setFontSize(8);
+        doc.setTextColor(80);
+        disclaimer.forEach((line, i) => {
+            doc.text(line, 36, disclaimerY + i * 12);
+        });
+
+        doc.save(
+            `${(formData?.medicationName || "rx").replace(/\s+/g, "")}.pdf`
+        );
+    };
+
+    return (
+        <RetroModal
+            open={showViewRefills}
+            onClose={handleClose}
+            isEditing={isEditing}
+            onPrint={handlePrint}
+            onEdit={() => setIsEditing((prev) => !prev)}
+            title="Refills">
+            <FormContext.Provider value={{formData, handleChange, isEditing }}>
+                {/* Content sections */}
+                <div className="flex flex-col gap-3 p-2">
+                    {/* Prescriber */}
+                    <CategorySection title="Prescriber">
+                        <DetailItem label="Name" section="prescriber" field="name" select={true} options={[
+                            "Dr. Jane Smith",
+                            "Dr. John Doe",
+                            "Dr. Amina Patel",
+                            "Dr. Samuel Johnson"
+                        ]} />
+                        <DetailItem label="NPI" section="prescriber" field="npi" />
+                        <DetailItem label="DEA" section="prescriber" field="dea" />
+                        <DetailItem label="Phone" section="prescriber" field="phone" />
+                        <DetailItem label="Address" section="prescriber" field="address" textarea />
+                    </CategorySection>
+
+                    {/* Pharmacy */}
+                    <CategorySection title="Pharmacy">
+                        <DetailItem label="Name" section="pharmacy" field="name" select={true} options={['HealthPlus Pharmacy','CityCare Pharmacy','GoodHealth Pharmacy','Community Pharmacy']} />
+                        <DetailItem label="NCPDP" section="pharmacy" field="ncpdp" />
+                        <DetailItem label="Phone" section="pharmacy" field="phone" />
+                        <DetailItem label="Address" section="pharmacy" field="address" textarea />
+                    </CategorySection>
+
+                    {/* Medication */}
+                    <CategorySection title="Medication">
+                        <DetailItem label="Medication Name" field="medicationName" />
+                        <DetailItem label="Generic Name" field="genericName" />
+                        <DetailItem label="Date Filled" field="dateFilled" />
+                        <DetailItem label="Date Discontinued" field="dateDiscontinued" />
+                        <DetailItem label="Frequency" field="frequency" />
+                        <DetailItem label="Times" field="times" />
+                        <DetailItem label="Route" field="route" />
+                        <DetailItem label="Additional Instructions" field="additionalInstructions" textarea />
+                        <DetailItem label="Side Effects" field="sideEffects" textarea />
+                        <DetailItem label="Notes" field="notes" textarea />
+                        <DetailItem label="RxCUI" field="rxCUI" />
+                        <DetailItem label="NDC" field="ndc" />
+                    </CategorySection>
+
+                    {/* Dispensing */}
+                    <CategorySection title="Dispensing">
+                        <DetailItem label="Quantity" section="dispensing" field="quantityToDispense" />
+                        <DetailItem label="Days' Supply" section="dispensing" field="daysSupply" />
+                        <DetailItem label="Refills" section="dispensing" field="refills" />
+                        <DetailItem label="DAW" section="dispensing" field="daw" select={true} options={[
+                            '0 — No product selection indicated',
+                            '1 — Substitution not allowed by prescriber',
+                            '2 — Substitution allowed, patient requested product dispensed',
+                            '3 — Substitution allowed, pharmacist selected product dispensed',
+                            '4 — Substitution allowed, generic drug not in stock',
+                            '5 — Substitution allowed, brand drug dispensed as generic',
+                            '6 — Override',
+                            '7 — Substitution not allowed, brand mandated',
+                            '8 — Substitution allowed, generic not available',
+                            '9 — Other'
+                        ]}/>
+                        <DetailItem label="Controlled Schedule" section="dispensing" field="controlledSchedule" select={true} options={[
+                            'Not controlled',
+                            'Schedule II',
+                            'Schedule IV',
+                            'Schedule V'
+                        ]} />
+                        <DetailItem label="Note to Pharmacist" section="dispensing" field="noteToPharmacist" textarea />
+                    </CategorySection>
+                </div>
+            </FormContext.Provider>
+        </RetroModal>
+    );
+};
 
 

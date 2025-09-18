@@ -13,7 +13,6 @@ import { useLocation } from 'react-router-dom';
 import { ItemsContext } from '../../../../api/FetchContextApi';
 import { Medications } from '../medicationsComponents/Medications';
 import { RenderTreatments } from '../ClientProfile';
-import { RefillHistory } from '../medicationsComponents/RefillHistory';
 
 const ClientProfileComp = ({ selectedClient }) => {
     const [activeTab, setAtiveTab] = useState(
@@ -60,7 +59,6 @@ const ClientProfileComp = ({ selectedClient }) => {
         { name: 'Dash' },
         { name: 'Profile' },
         { name: 'Orders' },
-        { name: 'Refills' },
         { name: 'Health History' },
         { name: 'Med Diag' },
         { name: 'Allergy' },
@@ -96,8 +94,6 @@ const ClientProfileComp = ({ selectedClient }) => {
                 return <Insights />;
             case 'Orders':
                 return <Medications />;
-            case 'Refills':
-                return <RefillHistory />;
             case 'Health History':
                 return <RenderTreatments />;
             default:
