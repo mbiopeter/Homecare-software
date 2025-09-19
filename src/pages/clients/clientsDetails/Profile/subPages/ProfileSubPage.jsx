@@ -78,7 +78,7 @@ export default function ProfileSubPage({ selectedClient }) {
             city: selectedClient?.city || "",
             state: selectedClient?.state || "",
             zip: selectedClient?.zip || "",
-            country: selectedClient?.country || "KE", // hidden but used
+            country: selectedClient?.country || "KE",
         },
         insurance: {
             primaryInsurance: selectedClient?.primaryInsurance || "N/A",
@@ -87,7 +87,7 @@ export default function ProfileSubPage({ selectedClient }) {
             billingCity: selectedClient?.billingCity || "",
             billingState: selectedClient?.billingState || "",
             billingZip: selectedClient?.billingZip || "",
-            country: selectedClient?.billingCountry || "KE", // hidden but used
+            country: selectedClient?.billingCountry || "KE",
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -106,7 +106,7 @@ export default function ProfileSubPage({ selectedClient }) {
     const [streetErrors, setStreetErrors] = useState({}); 
     const [selectedFeatureByField, setSelectedFeatureByField] = useState({});
 
-    const [userCountry, setUserCountry] = useState("KE");
+    const [userCountry, setUserCountry] = useState("US");
 
     useEffect(() => {
         setProfileData(initializeProfileData());
@@ -138,8 +138,7 @@ export default function ProfileSubPage({ selectedClient }) {
             setSuggestions([]);
             return;
         }
-        const countryCode = profileData[section]?.country || userCountry;
-
+        const countryCode = userCountry;
         try {
             const res = await suggestAddress(value, countryCode);
             setSuggestions(res || []);
@@ -176,14 +175,10 @@ export default function ProfileSubPage({ selectedClient }) {
     const handleStreetSelect = (feature, section, field) => {
         const key = fieldKey(section, field);
         const newSection = { ...profileData[section] };
-        // If feature is address-like, place_name will be a full address. If it's a place, place_name contains "Mombasa, Kenya".
         newSection[field] = feature.place_name || feature.text || newSection[field];
-
-        // Extract city/state/zip robustly and assign to correct fields
         const { city, state, zip } = extractPlaceParts(feature);
 
         if (section === "insurance") {
-            // insurance uses billingCity/billingState/billingZip
             if (city) newSection["billingCity"] = city;
             if (state) newSection["billingState"] = state;
             if (zip) newSection["billingZip"] = zip;
@@ -201,19 +196,14 @@ export default function ProfileSubPage({ selectedClient }) {
         setActiveStreetKey("");
     };
 
-    // On blur of a street input: allow closing of suggestions but show error if user didn't pick a suggestion
     const handleStreetBlur = (section, field) => {
         const key = fieldKey(section, field);
-
-        // If user has a value but didn't select from suggestions, show error.
         const value = profileData[section][field];
         const selected = selectedFeatureByField[key];
 
-        // Show error if there is a typed value AND no recorded selected feature for that field
         if (value && !selected) {
             setStreetErrors((prev) => ({ ...prev, [key]: true }));
         } else {
-            // clear error if selected
             setStreetErrors((prev) => {
                 const next = { ...prev };
                 delete next[key];
@@ -221,12 +211,10 @@ export default function ProfileSubPage({ selectedClient }) {
             });
         }
 
-        // close suggestions after small delay so click can register
         setTimeout(() => setSuggestions([]), 150);
         setActiveStreetKey("");
     };
 
-    // Generic change handler for non-street fields
     const handleChange = (section, field, value) => {
         setProfileData((prev) => ({
             ...prev,
@@ -235,8 +223,6 @@ export default function ProfileSubPage({ selectedClient }) {
     };
 
     const currentSectionData = profileData[activeSection];
-
-    // if any street error present -> disable save
     const hasErrors = Object.keys(streetErrors).some((k) => streetErrors[k]);
 
     return (
@@ -261,16 +247,13 @@ export default function ProfileSubPage({ selectedClient }) {
 
             {/* Main Content */}
             <main className="flex-1 p-2 relative">
-                <div className="background-color p-2 border">
+                <div className="background-color p-2 border flex items-center justify-between">
                     <h2 className="text-[20px] font-semibold text-gray-700">{sectionLabels[activeSection]}</h2>
+                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{userCountry}</span>
                 </div>
                 
 
                 <div className="grid grid-cols-1">
-                    {/*
-                        Render all fields for the active section except we hide the country field from the UI
-                        (country remains in profileData[section].country for API use).
-                    */}
                     {Object.entries(currentSectionData)
                         .filter(([field]) => field !== "country")
                         .map(([field, value]) => {

@@ -161,9 +161,6 @@ export const Notifications = ({setCurrentMedicationPage}) => {
     )
 }
 
-
-
-
 export const Medications = ({ setCurrentMedicationPage }) => {
     const [showMedicalDetails, setShowMedicalDetails] = useState(false);
     const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
@@ -191,9 +188,6 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     };
 
     const getStatus = (item) => {
-        if (item.status === 'Paid') {
-            return 'Paid';
-        }
         const now = new Date();
         if (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now) {
             return 'Discontinued';
@@ -201,188 +195,295 @@ export const Medications = ({ setCurrentMedicationPage }) => {
         return 'Active';
     };
 
-    const calculateNextDue = (item) => {
-        if (!item.dateFilled || !item.dispensing.daysSupply) {
+    const calculateNextEligibleRefillDate = (item) => {
+        if (!item.dateFilled || !item.dispensing.daysSupply || parseInt(item.dispensing.refills) <= 0) {
             return null;
         }
         const filledDate = new Date(item.dateFilled);
-        filledDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
-        const today = new Date();
-        const overdueDays = Math.floor((today - filledDate) / (1000 * 60 * 60 * 24));
-        const formattedDate = filledDate.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-        return {
-            date: formattedDate,
-            isOverdue: overdueDays > 0,
-            overdueDays: overdueDays,
-        };
+        const nextRefillDate = new Date(filledDate);
+        nextRefillDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
+        return nextRefillDate.toLocaleDateString('en-US');
     };
 
     useEffect(() => {
         const dummyMeds = [
             {
-                medicationName: "Amoxicillin",
-                genericName: "Amoxicillin",
-                dateFilled: "2025-09-01",
-                dateDiscontinued: null,
-                status: "Paid",
-                dispensing: {
-                    quantityToDispense: "30 tablets",
-                    daysSupply: "15",
-                    daw: "0 — No product selection indicated",
-                    refills: "3",
-                    controlledSchedule: "Not controlled",
-                    noteToPharmacist: "Take with food.",
-                },
-                pharmacy: {
-                    name: "Good Health Pharmacy",
-                    phone: "(555) 555-1234",
-                    fax: "(555) 555-1235",
-                    ncpdp: "1234567",
-                    address: "123 Pharmacy Lane, Healthville",
-                },
-                notes: "Patient tolerates well.",
-                additionalInstructions: "Take one tablet every 12 hours.",
-                sideEffects: "Drowsiness, nausea.",
-                rxCUI: "123456",
-                ndc: "0123-4567-89",
+                orderId: "MO-2025-01428",
+                medicationName: "Metformin",
+                genericName: "Metformin HCl",
+                brandName: "Glucophage",
                 dosageValue: "500",
                 dosageUnit: "mg",
-                route: "Oral",
+                form: "tablet",
+                sig: "Take one tablet by mouth twice a day with meals. Refills available until next appointment.",
+                type: "Scheduled",
+                route: "PO",
                 frequency: "BID",
-                times: "Morning, Evening",
+                dateStart: "2025-09-01",
+                dateEnd: null,
+                status: "Active",
+                refillsUsed: 2,
+                refillsTotal: 5,
                 prescriber: {
-                    name: "Dr. Jane Smith",
-                    npi: "9876543210",
+                    name: "Dr. J. Lee",
+                    npi: "1234567890",
                     dea: "AB1234567",
-                    phone: "(555) 123-4567",
-                    address: "456 Clinic Drive, Medcity",
+                    phone: "(555) 111-2222",
+                    address: "100 Medical Plaza, Suite 200, Healthville, CA 90210"
+                },
+                pharmacy: {
+                    name: "CVS Pharmacy",
+                    ncpdp: "1234567",
+                    phone: "(555) 333-4444",
+                    fax: "(555) 333-4445",
+                    address: "200 Main Street, Healthville, CA 90210"
+                },
+                lastActivity: {
+                    timestamp: "2025-09-18T09:32:00Z",
+                    action: "eRx sent",
+                    who: "J. Lee"
                 },
                 client: {
                     fullName: "John Doe",
+                    mrn: "JD12345",
                     dateOfBirth: "1985-06-15",
                     sex: "Male",
                     weight: "78kg",
                     address: "123 Main St, Springfield, USA",
-                    phone: "(555) 987-6543",
+                    phone: "(555) 987-6543"
                 },
-                allergies: ["Penicillin"],
-            },
-            {
-                medicationName: "Ibuprofen",
-                genericName: "Ibuprofen",
-                dateFilled: "2025-08-15",
-                dateDiscontinued: null,
-                status: "Paid",
+                additionalInstructions: "Monitor blood glucose levels regularly. Avoid skipping doses.",
+                sideEffects: "Nausea, diarrhea, stomach upset.",
+                notes: "Patient reports good tolerance to medication. No side effects noted.",
+                rxCUI: "6980",
+                ndc: "51672-4029-1",
                 dispensing: {
-                    quantityToDispense: "20 tablets",
-                    daysSupply: "10",
-                    daw: "0 — No product selection indicated",
-                    refills: "0",
-                    controlledSchedule: "Not controlled",
-                    noteToPharmacist: "PRN for pain.",
-                },
-                pharmacy: {
-                    name: "Community Pharmacy",
-                    phone: "(555) 444-5555",
-                    fax: "(555) 444-5556",
-                    ncpdp: "7654321",
-                    address: "789 Local Street, Townsville",
-                },
-                notes: "Good for minor aches.",
-                additionalInstructions: "Take as needed for pain.",
-                sideEffects: "Stomach upset.",
-                rxCUI: "654321",
-                ndc: "9876-5432-10",
-                dosageValue: "200",
-                dosageUnit: "mg",
-                route: "Oral",
-                frequency: "PRN",
-                times: "As needed",
-                prescriber: {
-                    name: "Dr. John Doe",
-                    npi: "1122334455",
-                    dea: "",
-                    phone: "(555) 123-4567",
-                    address: "456 Clinic Drive, Medcity",
-                },
-                client: {
-                    fullName: "Jane Smith",
-                    dateOfBirth: "1990-11-20",
-                    sex: "Female",
-                    weight: "65kg",
-                    address: "456 Maple Ave, Villageton, USA",
-                    phone: "(555) 111-2222",
-                },
-                allergies: [],
-            },
-            {
-                medicationName: "Lisinopril",
-                genericName: "Lisinopril",
-                dateFilled: "2025-08-10",
-                dateDiscontinued: "2025-09-15",
-                status: "Paid",
-                dispensing: {
-                    quantityToDispense: "30 tablets",
+                    quantityToDispense: "60",
                     daysSupply: "30",
+                    refills: "3",
                     daw: "0 — No product selection indicated",
-                    refills: "1",
                     controlledSchedule: "Not controlled",
-                    noteToPharmacist: "Monitor blood pressure.",
+                    noteToPharmacist: "Dispense in original bottle. Please counsel on common side effects."
                 },
-                pharmacy: {
-                    name: "City Medical Pharmacy",
-                    phone: "(555) 111-2222",
-                    fax: "(555) 111-2223",
-                    ncpdp: "9988776",
-                    address: "321 Downtown Blvd, City Center",
-                },
-                notes: "Patient switched to new medication.",
-                additionalInstructions: "Take one tablet daily.",
-                sideEffects: "Dizziness, dry cough.",
-                rxCUI: "987654",
-                ndc: "1122-3344-55",
-                dosageValue: "10",
-                dosageUnit: "mg",
-                route: "Oral",
-                frequency: "Daily",
-                times: "Morning",
+                dateFilled: "2025-09-01",
+                time: "morning and evening",
+                allergies: ["Penicillin", "Sulfa drugs"],
+                fromName: "ClockInCare Family Practice",
+                fromPhone: "(555) 123-4567"
+            },
+            {
+                orderId: "MO-2025-01429",
+                medicationName: "Albuterol",
+                genericName: "Albuterol Sulfate",
+                brandName: "Ventolin",
+                dosageValue: "90",
+                dosageUnit: "mcg",
+                form: "HFA",
+                sig: "Inhale 2 puffs every 4 to 6 hours as needed for shortness of breath.",
+                type: "PRN",
+                route: "Inhalation",
+                frequency: "PRN",
+                dateStart: "2025-09-10",
+                dateEnd: null,
+                status: "On Hold",
+                refillsUsed: 0,
+                refillsTotal: 2,
                 prescriber: {
                     name: "Dr. Amina Patel",
                     npi: "6677889900",
-                    dea: "",
-                    phone: "(555) 123-4567",
-                    address: "456 Clinic Drive, Medcity",
+                    dea: "CD2345678",
+                    phone: "(555) 222-3333",
+                    address: "300 Asthma Center, Suite 150, Breatherton, CA 90211"
+                },
+                pharmacy: {
+                    name: "Walgreens Pharmacy",
+                    ncpdp: "8765432",
+                    phone: "(555) 555-6666",
+                    fax: "(555) 555-6667",
+                    address: "400 Pine Street, Breatherton, CA 90211"
+                },
+                lastActivity: {
+                    timestamp: "2025-09-19T10:00:00Z",
+                    action: "Order placed on hold",
+                    who: "M. White"
+                },
+                client: {
+                    fullName: "Jane Smith",
+                    mrn: "JS67890",
+                    dateOfBirth: "1995-03-20",
+                    sex: "Female",
+                    weight: "65kg",
+                    address: "456 Oak Ave, Lakeland, USA",
+                    phone: "(555) 999-8888"
+                },
+                additionalInstructions: "Use a spacer for better drug delivery. Do not exceed 8 puffs in 24 hours.",
+                sideEffects: "Tremors, headache, palpitations.",
+                notes: "Patient is traveling, requested hold until return.",
+                rxCUI: "10091",
+                ndc: "00054-2009-11",
+                dispensing: {
+                    quantityToDispense: "1",
+                    daysSupply: "90",
+                    refills: "1",
+                    daw: "1 — Substitution not allowed by prescriber",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: "Please confirm insurance coverage before dispensing."
+                },
+                dateFilled: "2025-09-10",
+                time: "as needed",
+                allergies: ["Aspirin"],
+                fromName: "ClockInCare Family Practice",
+                fromPhone: "(555) 123-4567"
+            },
+            {
+                orderId: "MO-2025-01430",
+                medicationName: "Lisinopril",
+                genericName: "Lisinopril",
+                brandName: "Zestril",
+                dosageValue: "10",
+                dosageUnit: "mg",
+                form: "tablet",
+                sig: "Take one tablet once daily.",
+                type: "Scheduled",
+                route: "PO",
+                frequency: "Daily",
+                dateStart: "2025-08-10",
+                dateEnd: "2025-09-15",
+                status: "Discontinued",
+                refillsUsed: 1,
+                refillsTotal: 1,
+                prescriber: {
+                    name: "Dr. Amina Patel",
+                    npi: "6677889900",
+                    dea: "CD2345678",
+                    phone: "(555) 222-3333",
+                    address: "300 Asthma Center, Suite 150, Breatherton, CA 90211"
+                },
+                pharmacy: {
+                    name: "City Medical Pharmacy",
+                    ncpdp: "9988776",
+                    phone: "(555) 777-8888",
+                    fax: "(555) 777-8889",
+                    address: "500 Downtown Blvd, Metropolis, USA"
+                },
+                lastActivity: {
+                    timestamp: "2025-09-15T14:20:00Z",
+                    action: "Order discontinued",
+                    who: "A. Patel"
                 },
                 client: {
                     fullName: "Peter Jones",
-                    dateOfBirth: "1975-03-05",
+                    mrn: "PJ45678",
+                    dateOfBirth: "1975-11-05",
                     sex: "Male",
-                    weight: "90kg",
-                    address: "789 Hillside Rd, Summit City, USA",
-                    phone: "(555) 333-4444",
+                    weight: "85kg",
+                    address: "789 River Rd, Riverton, USA",
+                    phone: "(555) 444-5555"
                 },
-                allergies: ["Sulfa drugs"],
+                additionalInstructions: "Take in the morning with or without food. Avoid potassium supplements.",
+                sideEffects: "Dizziness, dry cough.",
+                notes: "Switched to a different blood pressure medication.",
+                rxCUI: "6363",
+                ndc: "00093-0857-01",
+                dispensing: {
+                    quantityToDispense: "30",
+                    daysSupply: "30",
+                    refills: "0",
+                    daw: "0 — No product selection indicated",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: "Discontinued, do not fill."
+                },
+                dateFilled: "2025-08-10",
+                time: "once daily",
+                allergies: ["Captopril"],
+                fromName: "ClockInCare Family Practice",
+                fromPhone: "(555) 123-4567"
             },
+            {
+                orderId: "MO-2025-01431",
+                medicationName: "Atorvastatin",
+                genericName: "Atorvastatin Calcium",
+                brandName: "Lipitor",
+                dosageValue: "20",
+                dosageUnit: "mg",
+                form: "tablet",
+                sig: "Take one tablet by mouth at bedtime.",
+                type: "Scheduled",
+                route: "PO",
+                frequency: "Daily",
+                dateStart: "2025-08-01",
+                dateEnd: null,
+                status: "Active",
+                refillsUsed: 1,
+                refillsTotal: 3,
+                prescriber: {
+                    name: "Dr. Jane Smith",
+                    npi: "9876543210",
+                    dea: "EF4567890",
+                    phone: "(555) 888-9999",
+                    address: "600 Cardiology Way, Heartburg, USA"
+                },
+                pharmacy: {
+                    name: "Good Health Pharmacy",
+                    ncpdp: "1234567",
+                    phone: "(555) 999-0000",
+                    fax: "(555) 999-0001",
+                    address: "700 Main St, Goodtown, USA"
+                },
+                lastActivity: {
+                    timestamp: "2025-09-12T11:00:00Z",
+                    action: "Refill requested",
+                    who: "P. Jones"
+                },
+                client: {
+                    fullName: "Peter Jones",
+                    mrn: "PJ45678",
+                    dateOfBirth: "1975-11-05",
+                    sex: "Male",
+                    weight: "85kg",
+                    address: "789 River Rd, Riverton, USA",
+                    phone: "(555) 444-5555"
+                },
+                additionalInstructions: "Take at the same time each day, preferably at night.",
+                sideEffects: "Muscle pain, liver enzyme abnormalities.",
+                notes: "Follow-up lipid panel scheduled in 3 months.",
+                rxCUI: "31093",
+                ndc: "0071-0155-23",
+                dispensing: {
+                    quantityToDispense: "90",
+                    daysSupply: "90",
+                    refills: "2",
+                    daw: "0 — No product selection indicated",
+                    controlledSchedule: "Not controlled",
+                    noteToPharmacist: "No generic substitution."
+                },
+                dateFilled: "2025-08-01",
+                time: "at bedtime",
+                allergies: ["None"],
+                fromName: "ClockInCare Family Practice",
+                fromPhone: "(555) 123-4567"
+            }
         ];
         setMedicationsData(dummyMeds);
     }, []);
 
     const filteredMeds = useMemo(() => {
         return medicationsData.filter((item) => {
-            const medicationNameMatch = item.medicationName.toLowerCase().includes(searchQuery.toLowerCase());
-            const statusMatch = statusFilter === 'All' || getStatus(item).toLowerCase() === statusFilter.toLowerCase();
-            const dateFromMatch = !dateFrom || new Date(item.dateFilled) >= new Date(dateFrom);
-            const dateToMatch = !dateTo || new Date(item.dateFilled) <= new Date(dateTo);
+            const medicationNameMatch = item.medicationName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (item.brandName && item.brandName.toLowerCase().includes(searchQuery.toLowerCase())) ||
+                item.client.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                item.pharmacy.name.toLowerCase().includes(searchQuery.toLowerCase());
+            const statusMatch = statusFilter === 'All' || item.status.toLowerCase() === statusFilter.toLowerCase();
+            const dateFromMatch = !dateFrom || new Date(item.dateStart) >= new Date(dateFrom);
+            const dateToMatch = !dateTo || (item.dateEnd && new Date(item.dateEnd) <= new Date(dateTo));
             return medicationNameMatch && statusMatch && dateFromMatch && dateToMatch;
         });
     }, [medicationsData, searchQuery, statusFilter, dateFrom, dateTo]);
 
-    const totalFills = filteredMeds.length;
-    const lastFill = filteredMeds.length > 0 ? filteredMeds[0] : null;
-    const nextDue = lastFill ? calculateNextDue(lastFill) : null;
-    const totalPaid = medicationsData.filter((item) => item.status === 'Paid').length;
-    const totalActive = medicationsData.filter((item) => getStatus(item) === 'Active').length;
-    const totalDiscontinued = medicationsData.filter((item) => getStatus(item) === 'Discontinued').length;
+    const totalOrders = filteredMeds.length;
+    const totalActive = medicationsData.filter((item) => item.status === 'Active').length;
+    const totalDiscontinued = medicationsData.filter((item) => item.status === 'Discontinued').length;
+    const totalOnHold = medicationsData.filter((item) => item.status === 'On Hold').length;
 
     const resetFilters = () => {
         setSearchQuery('');
@@ -393,63 +494,36 @@ export const Medications = ({ setCurrentMedicationPage }) => {
 
     const exportToCsv = (data) => {
         const header = [
-            'medicationName',
-            'genericName',
-            'dateFilled',
-            'dateDiscontinued',
-            'status',
-            'dispensing.quantityToDispense',
-            'dispensing.daysSupply',
-            'dispensing.refills',
-            'dispensing.daw',
-            'dispensing.controlledSchedule',
-            'dispensing.noteToPharmacist',
-            'pharmacy.name',
-            'pharmacy.phone',
-            'pharmacy.fax',
-            'pharmacy.ncpdp',
-            'pharmacy.address',
-            'notes',
-            'additionalInstructions',
-            'sideEffects',
-            'rxCUI',
-            'ndc',
-            'dosageValue',
-            'dosageUnit',
-            'route',
-            'frequency',
-            'times',
-            'prescriber.name',
-            'prescriber.npi',
-            'prescriber.dea',
-            'prescriber.phone',
-            'prescriber.address',
-            'client.fullName',
-            'client.dateOfBirth',
-            'client.sex',
-            'client.weight',
-            'client.address',
-            'client.phone',
-            'allergies',
+            'Order ID',
+            'Patient',
+            'Medication',
+            'SIG',
+            'Type',
+            'Route / Freq',
+            'Start Date',
+            'End Date',
+            'Status',
+            'Refills',
+            'Prescriber',
+            'Pharmacy',
+            'Last Activity',
         ];
 
-        const getNestedValue = (obj, path) => {
-            return path.split('.').reduce((acc, part) => acc && acc[part], obj);
-        };
-
-        const rows = data
-            .map((r) =>
-                header
-                    .map((field) => {
-                        let value = getNestedValue(r, field);
-                        if (Array.isArray(value)) {
-                            value = value.join(', ');
-                        }
-                        return `"${value !== undefined ? value : ''}"`;
-                    })
-                    .join(',')
-            )
-            .join('\n');
+        const rows = data.map((item) => [
+            `"${item.orderId}"`,
+            `"${item.client.fullName} (${item.client.mrn})`,
+            `"${item.medicationName} (${item.brandName}) ${item.dosageValue} ${item.dosageUnit} ${item.form}"`,
+            `"${item.sig.replace(/"/g, '""')}"`,
+            `"${item.type}"`,
+            `"${item.route} • ${item.frequency}"`,
+            `"${item.dateStart}"`,
+            `"${item.dateEnd || 'Active'}"`,
+            `"${item.status}"`,
+            `"${item.refillsUsed}/${item.refillsTotal}"`,
+            `"${item.prescriber.name}"`,
+            `"${item.pharmacy.name}"`,
+            `"${item.lastActivity.action} • ${new Date(item.lastActivity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} by ${item.lastActivity.who}"`,
+        ].join(',')).join('\n');
 
         const csvContent = 'data:text/csv;charset=utf-8,' + header.join(',') + '\n' + rows;
         const encodedUri = encodeURI(csvContent);
@@ -459,6 +533,27 @@ export const Medications = ({ setCurrentMedicationPage }) => {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    };
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'Active':
+                return 'bg-blue-600 text-white';
+            case 'Discontinued':
+                return 'bg-gray-500 text-white';
+            case 'On Hold':
+                return 'bg-orange-500 text-white';
+            case 'Expired':
+                return 'bg-red-500 text-white';
+            case 'Sent':
+                return 'bg-green-600 text-white';
+            case 'Failed':
+                return 'bg-red-700 text-white';
+            case 'Draft':
+                return 'bg-yellow-500 text-black';
+            default:
+                return 'bg-gray-400 text-white';
+        }
     };
 
     return (
@@ -478,7 +573,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="Search pharmacy, product, generic..."
+                                    placeholder="Search patient, medication, pharmacy..."
                                     className="w-48 retro-input"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -494,9 +589,13 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                     onChange={(e) => setStatusFilter(e.target.value)}
                                 >
                                     <option value="All">All</option>
-                                    <option value="Paid">Paid</option>
-                                    <option value="Discontinued">Discontinued</option>
                                     <option value="Active">Active</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Discontinued">Discontinued</option>
+                                    <option value="Expired">Expired</option>
+                                    <option value="Sent">Sent (eRx)</option>
+                                    <option value="Failed">Failed (eRx)</option>
+                                    <option value="Draft">Draft</option>
                                 </select>
                             </div>
                             <div>
@@ -548,13 +647,13 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                     </div>
 
                     {/* Status Counters (Reduced size) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6 w-full">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 w-full">
                         <div className="p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Total Fills
+                                Total Orders
                             </span>
                             <span className="block text-[14px] font-bold text-gray-900 mt-1">
-                                {totalFills}
+                                {totalOrders}
                             </span>
                         </div>
                         <div className="p-2 background-color border">
@@ -567,21 +666,18 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                         <div className="p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Discontinued
+                                On Hold
                             </span>
                             <span className="block text-[14px] font-bold text-gray-900 mt-1">
-                                {totalDiscontinued}
+                                {totalOnHold}
                             </span>
                         </div>
                         <div className="p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Last Fill
+                                Discontinued
                             </span>
                             <span className="block text-[14px] font-bold text-gray-900 mt-1">
-                                {lastFill?.dateFilled ? new Date(lastFill.dateFilled).toLocaleDateString() : 'N/A'}
-                            </span>
-                            <span className="block text-xs text-gray-500 mt-1">
-                                {lastFill?.pharmacy?.name || ''}
+                                {totalDiscontinued}
                             </span>
                         </div>
                     </div>
@@ -592,22 +688,40 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                             <thead className="table-background-color">
                                 <tr>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        PATIENT
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        ORDER ID
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
                                         MEDICATION
                                     </th>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
-                                        DISPENSED
+                                        SIG
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        TYPE
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        ROUTE / FREQ
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        START → END
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        STATUS
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        REFILLS
+                                    </th>
+                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
+                                        PRESCRIBER
                                     </th>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
                                         PHARMACY
                                     </th>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
-                                        QTY / DAYS
-                                    </th>
-                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
-                                        DAW
-                                    </th>
-                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
-                                        STATUS
+                                        LAST ACTIVITY
                                     </th>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
                                         ACTIONS
@@ -619,43 +733,68 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                     filteredMeds.map((item, index) => (
                                         <tr key={index} className="border-b border-t border-gray-black">
                                             <td className="px-4 py-4 text-sm font-medium whitespace-nowrap">
-                                                <p className={`font-semibold ${item.dateDiscontinued  ? 'line-through text-gray-500' : ''}`}>
-                                                    {item.medicationName}
-                                                </p>
-                                                <p className="text-xs text-gray-500">{item.genericName}</p>
-                                            </td>
-                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
-                                                {item.dateFilled}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
-                                                <p className="font-semibold">{item.pharmacy.name}</p>
+                                                <span onClick={() => handleShowMedicalDetails(item)} className="cursor-pointer font-semibold text-blue-600">
+                                                    {item.client.fullName}
+                                                </span>
                                                 <p className="text-xs text-gray-500">
-                                                    {item.pharmacy.phone}
+                                                    {item.client.mrn}
                                                 </p>
                                             </td>
-                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
-                                                {item.dispensing.quantityToDispense} /{' '}
-                                                {item.dispensing.daysSupply}d
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap" title="Click to copy">
+                                                {item.orderId}
                                             </td>
                                             <td className="px-4 py-4 text-sm whitespace-nowrap">
-                                                {item.dispensing.daw}
+                                                <p className="font-semibold">{item.medicationName} ({item.brandName})</p>
+                                                <p className="text-xs text-gray-500">{item.dosageValue} {item.dosageUnit} {item.form}</p>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap overflow-hidden max-w-[150px] text-ellipsis" title={item.sig}>
+                                                {item.sig.length > 80 ? `${item.sig.substring(0, 77)}...` : item.sig}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                <span className={`px-2 py-1 rounded-[2px] text-xs font-semibold ${item.type === 'Scheduled' ? 'bg-blue-200 text-blue-800' : 'bg-gray-200 text-gray-800'}`}>
+                                                    {item.type}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap" title={`${item.route} - ${item.frequency}`}>
+                                                {item.route} • {item.frequency}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                {item.dateStart} → {item.dateEnd || 'Active'}
                                             </td>
                                             <td className="px-4 py-4 text-sm font-semibold whitespace-nowrap">
-                                                <span
-                                                    className={`px-2 py-1 rounded-[2px] text-xs ${getStatus(item) === 'Paid' ? 'bg-green-600 text-white' : getStatus(item) === 'Discontinued' ? 'bg-gray-500 text-white' : 'bg-blue-600 text-white'}`}>
-                                                    {getStatus(item)}
+                                                <span className={`px-2 py-1 rounded-[2px] text-xs font-semibold ${getStatusColor(item.status)}`}>
+                                                    {item.status}
                                                 </span>
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                {item.refillsUsed}/{item.refillsTotal}
+                                                {item.refillsTotal > item.refillsUsed && (
+                                                    <p className="text-xs text-gray-500">
+                                                        Next: {calculateNextEligibleRefillDate(item)}
+                                                    </p>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap" title={`NPI: ${item.prescriber.npi}`}>
+                                                {item.prescriber.name}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap" title={`NCPDP: ${item.pharmacy.ncpdp}`}>
+                                                {item.pharmacy.name}
+                                            </td>
+                                            <td className="px-4 py-4 text-sm whitespace-nowrap">
+                                                <p>{item.lastActivity.action} • {new Date(item.lastActivity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                                <p className="text-xs text-gray-500">by {item.lastActivity.who}</p>
                                             </td>
                                             <td className="px-4 py-4 text-sm space-x-2 flex flex-row items-center gap-3">
                                                 <button
                                                     onClick={() => handleShowMedicalDetails(item)}
-                                                    className="dark-blue-text retro-btn">
+                                                    className="dark-blue-text retro-btn"
+                                                >
                                                     Details
                                                 </button>
                                                 <button
                                                     onClick={() => handleShowViewRefills(item)}
-                                                    className="dark-blue-text retro-btn flex items-center">
-                                                    <PrinterIcon className="h-4 w-4 mr-1" />
+                                                    className="dark-blue-text retro-btn flex items-center"
+                                                >
                                                     Print
                                                 </button>
                                             </td>
@@ -663,7 +802,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="7" className="px-6 py-4 text-center text-gray-500">
+                                        <td colSpan="13" className="px-6 py-4 text-center text-gray-500">
                                             No medications found matching filters.
                                         </td>
                                     </tr>
@@ -852,7 +991,7 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 };
 
 
-const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, setMedicationsData }) => {
+const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, setMedicationsData, setShowViewRefills }) => {
     const [discontinueAlert, setDiscontinueAlert] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
@@ -862,51 +1001,47 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
     const { clientId } = useParams();
 
     const isDiscontinued = (item) => {
-        const now = new Date();
-        return item.isActive === false || (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now);
+        return item?.status?.toLowerCase() === 'discontinued';
     };
 
     const payload = {
-        clientMedicationId: details?.clientMedicationId,
-        medicationName: details?.medicationName ?? null,
-        dateFilled: details?.dateFilled ?? null,
-        dosageValue: details?.dosageValue ?? null,
-        dosageUnit: details?.dosageUnit ?? null,
-        frequency: details?.frequency ?? null,
-        time: details?.time ?? null,
-        route: details?.route ?? null,
-        dateDiscontinued: new Date().toISOString().split("T")[0] ?? null,
-        enterPrescription: details?.enterPrescription ?? null,
-        genericName: details?.genericName ?? null,
-        notes: details?.notes ?? null,
-        isActive: false,
-        client: { clientId },
+        // This payload needs to be adjusted based on the new API endpoint's requirements
+        // For a PATCH request, you typically only send the fields being updated.
+        // Assuming the new API only needs the ID and the new status/discontinued date.
+        // The rest of the data is typically not sent.
+        orderId: details?.orderId,
+        status: 'Discontinued',
+        lastActivity: {
+            timestamp: new Date().toISOString(),
+            action: 'Order discontinued',
+            who: 'User Name', // Replace with dynamic user info
+        },
     };
 
     const handleDiscontinueMedications = async () => {
         try {
             setIsLoading(true);
             const response = await axios.patch(
-                `https://api.clockincare.com/CurrentClientMedication/${details.currentClientMedicationId}`,
+                `https://api.clockincare.com/medications/${details.orderId}`, // Assuming a new endpoint structure
                 payload,
-                { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
             );
 
             if (response) {
                 setMedicationsData(prevData =>
                     prevData.map(item =>
-                        item.currentClientMedicationId === details.currentClientMedicationId ? response.data : item
+                        item.orderId === details.orderId ? { ...item, ...response.data } : item
                     )
                 );
 
                 setShowPopup(true);
-                setPopupTitle("Medication!");
+                setPopupTitle('Medication Discontinued!');
                 setPopupMessage(`${details.medicationName} was discontinued successfully!`);
             }
         } catch (error) {
             console.error(error);
             setShowPopup(true);
-            setPopupTitle("Medication!");
+            setPopupTitle('Error!');
             setPopupMessage(`Failed to discontinue ${details.medicationName}!`);
         } finally {
             setIsLoading(false);
@@ -917,7 +1052,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
         <div className="border">
             <div className="border-b p-2 table-background-color">
                 <h2 className="text-[14px] font-semibold text-black">{title}</h2>
-            </div>    
+            </div>
             <div className="p-2">
                 {children}
             </div>
@@ -930,125 +1065,197 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 <div className='w-1/3'>
                     <span className="text-black font-bold text-[12px]">{label}</span>
                 </div>
-                <span className="text-black font-normal text-[12px]">{value}</span>
+                <span className="text-black font-normal text-[12px] break-words">{value}</span>
             </div>
         ) : null;
 
-    return (
-            <>
-                {showPopup && (
-                    <ToastModal
-                        title={popupTitle}
-                        message={popupMessage}
-                        onClose={() => setShowPopup(false)}
-                    />
-                )}
+    const getStatusColor = (status) => {
+        switch (status?.toLowerCase()) {
+            case 'active':
+                return 'bg-blue-600 text-white';
+            case 'discontinued':
+                return 'bg-gray-500 text-white';
+            case 'on hold':
+                return 'bg-orange-500 text-white';
+            case 'expired':
+                return 'bg-red-500 text-white';
+            case 'sent':
+                return 'bg-green-600 text-white';
+            case 'failed':
+                return 'bg-red-700 text-white';
+            case 'draft':
+                return 'bg-yellow-500 text-black';
+            default:
+                return 'bg-gray-400 text-white';
+        }
+    };
 
-                <RetroModal
-                    open={showMedicalDetails}
-                    onClose={() => setShowMedicalDetails(false)}
-                    title="Medication Details">
-                    <div className="flex flex-col gap-3 overflow-y-auto p-1">
-                        {/* Discontinue Button */}
-                        {!isDiscontinued(details) && (
-                            <div className="w-40">
-                                <button className="retro-btn" onClick={() => setDiscontinueAlert(true)}>
-                                    Discontinue
+    const calculateNextEligibleRefillDate = (item) => {
+        if (!item.dateFilled || !item.dispensing.daysSupply || parseInt(item.refillsTotal) <= parseInt(item.refillsUsed)) {
+            return 'No next refill';
+        }
+        const filledDate = new Date(item.dateStart);
+        const nextRefillDate = new Date(filledDate);
+        nextRefillDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
+        return nextRefillDate.toLocaleDateString('en-US');
+    };
+
+    return (
+        <>
+            {showPopup && (
+                <ToastModal
+                    title={popupTitle}
+                    message={popupMessage}
+                    onClose={() => setShowPopup(false)}
+                />
+            )}
+
+            <RetroModal
+                open={showMedicalDetails}
+                onClose={() => setShowMedicalDetails(false)}
+                title="Medication Details"
+            >
+                <div className="flex flex-col gap-3 overflow-y-auto p-1 max-h-[80vh]">
+                    {isLoading ? (
+                        <div className='flex justify-center items-center py-10'>
+                            <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+                        </div>
+                    ) : (
+                        <>
+                            {/* Action Buttons */}
+                            <div className="flex flex-row gap-2">
+                                {!isDiscontinued(details) && (
+                                    <button className="retro-btn text-sm px-4" onClick={() => setDiscontinueAlert(true)}>
+                                        Discontinue
+                                    </button>
+                                )}
+                                <button className="retro-btn text-sm px-4" onClick={() => setShowViewRefills(true)}>
+                                    View Activity
                                 </button>
                             </div>
-                        )}
 
-                        {/* Discontinue Confirmation */}
-                        {discontinueAlert && (
-                            <div className="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                                <h2 className="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
-                                <p className="text-black text-[12px]">
-                                    Do you really want to discontinue this medication? This process cannot be undone.
-                                </p>
-                                <div className="flex justify-end space-x-3">
-                                    <button
-                                        onClick={() => setDiscontinueAlert(false)}
-                                        className="px-2 rounded-sm bg-gray-200 text-[12px] text-black hover:bg-gray-300 transition"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            handleDiscontinueMedications();
-                                            setDiscontinueAlert(false);
-                                        }}
-                                        className="px-2 rounded-sm bg-red-600 text-[12px] text-white hover:bg-red-700 transition"
-                                    >
-                                        Confirm
-                                    </button>
+                            {/* Discontinue Confirmation */}
+                            {discontinueAlert && (
+                                <div className="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
+                                    <h2 className="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
+                                    <p className="text-black text-[12px]">
+                                        Do you really want to discontinue this medication? This process cannot be undone.
+                                    </p>
+                                    <div className="flex justify-end space-x-3 mt-4">
+                                        <button
+                                            onClick={() => setDiscontinueAlert(false)}
+                                            className="px-4 py-1 rounded-sm bg-gray-200 text-[12px] text-black hover:bg-gray-300 transition"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                handleDiscontinueMedications();
+                                                setDiscontinueAlert(false);
+                                            }}
+                                            className="px-4 py-1 rounded-sm bg-red-600 text-[12px] text-white hover:bg-red-700 transition"
+                                        >
+                                            Confirm
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
 
-                        {/* Patient Section */}
-                        {details?.client && (
-                            <CategorySection title="Patient">
-                                <DetailItem label="Full Name" value={details.client.fullName} />
-                                <DetailItem label="Date of Birth" value={details.client.dateOfBirth} />
-                                <DetailItem label="Sex" value={details.client.sex} />
-                                <DetailItem label="Weight (kg)" value={details.client.weight} />
-                                <DetailItem label="Address" value={details.client.address} />
-                                <DetailItem label="Phone" value={details.client.phone} />
-                                {details.allergies?.length > 0 && (
-                                    <DetailItem label="Allergies" value={details.allergies.join(", ")} />
-                                )}
-                            </CategorySection>
-                        )}
+                            {/* Patient Section */}
+                            {details?.client && (
+                                <CategorySection title="Patient">
+                                    <DetailItem label="Full Name" value={details.client.fullName} />
+                                    <DetailItem label="MRN" value={details.client.mrn} />
+                                    <DetailItem label="Date of Birth" value={details.client.dateOfBirth} />
+                                    <DetailItem label="Sex" value={details.client.sex} />
+                                    <DetailItem label="Weight (kg)" value={details.client.weight} />
+                                    <DetailItem label="Address" value={details.client.address} />
+                                    <DetailItem label="Phone" value={details.client.phone} />
+                                    {details.allergies?.length > 0 && (
+                                        <DetailItem label="Allergies" value={details.allergies.join(", ")} />
+                                    )}
+                                </CategorySection>
+                            )}
 
-                        {/* Prescriber Section */}
-                        {details?.prescriber && (
-                            <CategorySection title="Prescriber">
-                                <DetailItem label="Prescriber Name" value={details.prescriber.name} />
-                                <DetailItem label="NPI" value={details.prescriber.npi} />
-                                <DetailItem label="DEA" value={details.prescriber.dea} />
-                                <DetailItem label="Phone" value={details.prescriber.phone} />
-                                <DetailItem label="Address" value={details.prescriber.address} />
-                            </CategorySection>
-                        )}
+                            {/* Order Details */}
+                            {details && (
+                                <CategorySection title="Order Details">
+                                    <DetailItem label="Order ID" value={details.orderId} />
+                                    <DetailItem label="Status" value={
+                                        <span className={`px-2 py-1 rounded-[2px] text-xs font-semibold ${getStatusColor(details.status)}`}>
+                                            {details.status}
+                                        </span>
+                                    } />
+                                    <DetailItem label="Type" value={
+                                        <span className={`px-2 py-1 rounded-[2px] text-xs font-semibold ${details.type === 'Scheduled' ? 'bg-blue-200 text-blue-800' : 'bg-gray-200 text-gray-800'}`}>
+                                            {details.type}
+                                        </span>
+                                    } />
+                                    <DetailItem label="Date Filled" value={details.dateFilled} />
+                                    <DetailItem label="Start Date" value={details.dateStart} />
+                                    <DetailItem label="End Date" value={details.dateEnd} />
+                                </CategorySection>
+                            )}
 
-                        {/* Pharmacy Section */}
-                        {details?.pharmacy && (
-                            <CategorySection title="Pharmacy">
-                                <DetailItem label="Pharmacy Name" value={details.pharmacy.name} />
-                                <DetailItem label="NCPDP" value={details.pharmacy.ncpdp} />
-                                <DetailItem label="Phone" value={details.pharmacy.phone} />
-                                <DetailItem label="Address" value={details.pharmacy.address} />
-                            </CategorySection>
-                        )}
+                            {/* Prescriber Section */}
+                            {details?.prescriber && (
+                                <CategorySection title="Prescriber">
+                                    <DetailItem label="Prescriber Name" value={details.prescriber.name} />
+                                    <DetailItem label="NPI" value={details.prescriber.npi} />
+                                    <DetailItem label="DEA" value={details.prescriber.dea} />
+                                    <DetailItem label="Phone" value={details.prescriber.phone} />
+                                    <DetailItem label="Address" value={details.prescriber.address} />
+                                </CategorySection>
+                            )}
 
-                        {/* Medication Section */}
-                        <CategorySection title="Medication">
-                            <DetailItem label="Medication Name" value={details?.medicationName} />
-                            <DetailItem label="Generic Name" value={details?.genericName} />
-                            <DetailItem label="Date Filled" value={details?.dateFilled} />
-                            <DetailItem label="Date Discontinued" value={details?.dateDiscontinued} />
-                            <DetailItem label="Frequency" value={details?.frequency} />
-                            <DetailItem label="Time" value={details?.time} />
-                            <DetailItem label="Route" value={details?.route} />
-                            <DetailItem label="Additional Instructions" value={details?.additionalInstructions} />
-                            <DetailItem label="Side Effects" value={details?.sideEffects} />
-                            <DetailItem label="Notes" value={details?.notes} />
-                        </CategorySection>
+                            {/* Pharmacy Section */}
+                            {details?.pharmacy && (
+                                <CategorySection title="Pharmacy">
+                                    <DetailItem label="Pharmacy Name" value={details.pharmacy.name} />
+                                    <DetailItem label="NCPDP" value={details.pharmacy.ncpdp} />
+                                    <DetailItem label="Phone" value={details.pharmacy.phone} />
+                                    <DetailItem label="Address" value={details.pharmacy.address} />
+                                </CategorySection>
+                            )}
 
-                        {/* Dispensing Section */}
-                        {details?.dispensing && (
-                            <CategorySection title="Dispensing">
-                                <DetailItem label="Quantity to Dispense" value={details.dispensing.quantityToDispense} />
-                                <DetailItem label="Days' Supply" value={details.dispensing.daysSupply} />
-                                <DetailItem label="Refills" value={details.dispensing.refills} />
-                                <DetailItem label="DAW" value={details.dispensing.daw} />
-                                <DetailItem label="Controlled Schedule" value={details.dispensing.controlledSchedule} />
-                                <DetailItem label="Note to Pharmacist" value={details.dispensing.noteToPharmacist} />
-                            </CategorySection>
-                        )}
-                    </div>
-                </RetroModal>
-            </>
+                            {/* Medication Section */}
+                            {details && (
+                                <CategorySection title="Medication">
+                                    <DetailItem label="Medication" value={`${details.medicationName} (${details.brandName})`} />
+                                    <DetailItem label="Dosage" value={`${details.dosageValue} ${details.dosageUnit} ${details.form}`} />
+                                    <DetailItem label="SIG" value={details.sig} />
+                                    <DetailItem label="Route" value={details.route} />
+                                    <DetailItem label="Frequency" value={details.frequency} />
+                                    <DetailItem label="Notes" value={details.notes} />
+                                </CategorySection>
+                            )}
+
+                            {/* Dispensing Section */}
+                            {details?.dispensing && (
+                                <CategorySection title="Dispensing">
+                                    <DetailItem label="Quantity to Dispense" value={details.dispensing.quantityToDispense} />
+                                    <DetailItem label="Days' Supply" value={details.dispensing.daysSupply} />
+                                    <DetailItem label="Refills" value={`${details.refillsUsed} used of ${details.refillsTotal}`} />
+                                    <DetailItem label="Next Refill Date" value={calculateNextEligibleRefillDate(details)} />
+                                    <DetailItem label="DAW" value={details.dispensing.daw} />
+                                    <DetailItem label="Controlled Schedule" value={details.dispensing.controlledSchedule} />
+                                    <DetailItem label="Note to Pharmacist" value={details.dispensing.noteToPharmacist} />
+                                </CategorySection>
+                            )}
+
+                            {/* Last Activity Section */}
+                            {details?.lastActivity && (
+                                <CategorySection title="Last Activity">
+                                    <DetailItem label="Timestamp" value={new Date(details.lastActivity.timestamp).toLocaleString()} />
+                                    <DetailItem label="Action" value={details.lastActivity.action} />
+                                    <DetailItem label="By" value={details.lastActivity.who} />
+                                </CategorySection>
+                            )}
+                        </>
+                    )}
+                </div>
+            </RetroModal>
+        </>
     );
 };
 
@@ -1899,7 +2106,7 @@ const DetailItem = ({ label, section = null, field = null, textarea = false, sel
     );
 };
 
-export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details }) => {
+const ViewRefillsModal = ({ setShowViewRefills, showViewRefills, details }) => {
     const [isEditing, setIsEditing] = useState(false);
     const { formData, setFormData, handleChange } = useFormData({});
 
@@ -1926,6 +2133,7 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
             doc.text("ClockInCare: Medication  Fax", 36, 24);
 
             doc.setFontSize(10);
+            doc.setTextColor(255, 255, 255); // Keep text white for header
             doc.text(timestamp, doc.internal.pageSize.width - 36, 24, {
                 align: "right",
             });
@@ -2096,7 +2304,7 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
             onPrint={handlePrint}
             onEdit={() => setIsEditing((prev) => !prev)}
             title="Refills">
-            <FormContext.Provider value={{formData, handleChange, isEditing }}>
+            <FormContext.Provider value={{ formData, handleChange, isEditing }}>
                 {/* Content sections */}
                 <div className="flex flex-col gap-3 p-2">
                     {/* Prescriber */}
@@ -2115,7 +2323,7 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
 
                     {/* Pharmacy */}
                     <CategorySection title="Pharmacy">
-                        <DetailItem label="Name" section="pharmacy" field="name" select={true} options={['HealthPlus Pharmacy','CityCare Pharmacy','GoodHealth Pharmacy','Community Pharmacy']} />
+                        <DetailItem label="Name" section="pharmacy" field="name" select={true} options={['HealthPlus Pharmacy', 'CityCare Pharmacy', 'GoodHealth Pharmacy', 'Community Pharmacy']} />
                         <DetailItem label="NCPDP" section="pharmacy" field="ncpdp" />
                         <DetailItem label="Phone" section="pharmacy" field="phone" />
                         <DetailItem label="Address" section="pharmacy" field="address" textarea />
@@ -2153,7 +2361,7 @@ export const ViewRefillsModal  = ({ setShowViewRefills, showViewRefills, details
                             '7 — Substitution not allowed, brand mandated',
                             '8 — Substitution allowed, generic not available',
                             '9 — Other'
-                        ]}/>
+                        ]} />
                         <DetailItem label="Controlled Schedule" section="dispensing" field="controlledSchedule" select={true} options={[
                             'Not controlled',
                             'Schedule II',
