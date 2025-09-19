@@ -3804,14 +3804,14 @@ export const Emar = ({ selectedDateStr }) => {
                                 <tr key={med.id} className={`border-gray-400 last:border-b-0 ${expandedRows.includes(med.id) ? 'border-b-none' : ' border-b'}`}>
                                     <td className="p-1 text-left">
                                         <div className="flex items-center space-x-2">
-                                            <span onClick={() => toggleRow(med.id)} className="text-xs cursor-pointer">
-                                                {expandedRows.includes(med.id) ? <FaChevronDown /> : <FaChevronRight />}
-                                            </span>
                                             <input
                                                 type="checkbox"
                                                 className="w-3 h-3"
                                                 checked={selectedMedications.includes(med.id)}
                                                 onChange={() => handleSelectMedication(med.id)} />
+                                                <span onClick={() => toggleRow(med.id)} className="text-xs cursor-pointer">
+                                                    {expandedRows.includes(med.id) ? <FaChevronDown /> : <FaChevronRight />}
+                                                </span>
                                         </div>
                                     </td>
                                     <td className="p-1 text-left font-bold">
