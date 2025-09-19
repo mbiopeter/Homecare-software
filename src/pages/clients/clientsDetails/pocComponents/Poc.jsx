@@ -3227,7 +3227,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Administer orally in the morning with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '10:00 AM'
         },
         {
             id: 2,
@@ -3245,7 +3246,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Administer orally in the evening with or without food. Monitor blood pressure before giving. Hold if systolic BP is below 100.',
             reminderTime: new Date(new Date().getTime() + 5 * 60000).toISOString(),
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '6:00 PM'
         },
         {
             id: 3,
@@ -3263,7 +3265,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Give orally once daily in the evening. Can be taken with or without food. Monitor for muscle pain or weakness.',
             reminderTime: new Date(new Date().getTime() + 10 * 60000).toISOString(),
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '9:00 PM'
         },
         {
             id: 4,
@@ -3281,7 +3284,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Inject subcutaneously before breakfast. Check blood glucose prior to administration. Use a different injection site from the previous dose.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '8:00 AM'
         },
         {
             id: 5,
@@ -3299,7 +3303,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Inject subcutaneously before lunch. Confirm blood glucose level before administration. Rotate injection site.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '12:00 PM'
         },
         {
             id: 6,
@@ -3317,7 +3322,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Inject subcutaneously before dinner. Check blood glucose prior to giving. Rotate injection site to avoid lipodystrophy.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '6:00 PM'
         },
         {
             id: 7,
@@ -3335,7 +3341,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Administer subcutaneously into the abdomen. Do not aspirate or massage site. Rotate injection sites to reduce irritation.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '10:00 AM'
         },
         {
             id: 8,
@@ -3353,7 +3360,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Administer orally as needed for mild to moderate pain (pain scale 1–6). Do not exceed 3000 mg in 24 hours. May give with food to reduce stomach upset.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: 'As needed'
         },
         {
             id: 9,
@@ -3371,7 +3379,8 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Give orally twice daily with meals. Monitor blood glucose regularly.',
             reminderTime: new Date(new Date().getTime() + 60 * 60000).toISOString(),
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '8:00 AM'
         },
         {
             id: 10,
@@ -3389,10 +3398,10 @@ export const Emar = ({ selectedDateStr }) => {
             instructions: 'Administer orally in the morning to avoid nighttime urination. Monitor potassium levels.',
             reminderTime: null,
             startDateTime: '2025-09-15, 12:30PM',
-            endDateTime: '2025-10-15, 12:30PM'
+            endDateTime: '2025-10-15, 12:30PM',
+            dueTime: '9:00 AM'
         }
     ];
-
 
     const { clientId } = useParams();
     const [isLoading, setIsLoading] = useState(false);
@@ -3825,7 +3834,7 @@ export const Emar = ({ selectedDateStr }) => {
                                             <span>{med.route}</span>
                                         </div>
                                     </td>
-                                    <td className="p-1 text-left" title={med.due}>{med.shift}</td>
+                                    <td className="p-1 text-left" title={med.due}>{med.dueTime}</td>
                                     <td className="p-1 text-left">
                                         <span className={`px-1 py-0.5 text-xs rounded ${getStatusColor(med.status)}`}>
                                             {med.status}
