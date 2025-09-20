@@ -161,52 +161,7 @@ export const Notifications = ({setCurrentMedicationPage}) => {
     )
 }
 
-export const Medications = ({ setCurrentMedicationPage }) => {
-    const [showMedicalDetails, setShowMedicalDetails] = useState(false);
-    const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
-    const [showViewRefills, setShowViewRefills] = useState(false);
-    const [details, setDetails] = useState({});
-    const [medicationsData, setMedicationsData] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('All');
-    const [dateFrom, setDateFrom] = useState('');
-    const [dateTo, setDateTo] = useState('');
-
-    const handleShowMedicalDetails = (details) => {
-        setDetails(details);
-        setShowMedicalDetails(true);
-    };
-
-    const handleShowAddMedicalDetails = () => {
-        setShowAddMedicalDetails(true);
-    };
-
-    const handleShowViewRefills = (details) => {
-        setDetails(details);
-        setShowViewRefills(true);
-    };
-
-    const getStatus = (item) => {
-        const now = new Date();
-        if (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now) {
-            return 'Discontinued';
-        }
-        return 'Active';
-    };
-
-    const calculateNextEligibleRefillDate = (item) => {
-        if (!item.dateFilled || !item.dispensing.daysSupply || parseInt(item.dispensing.refills) <= 0) {
-            return null;
-        }
-        const filledDate = new Date(item.dateFilled);
-        const nextRefillDate = new Date(filledDate);
-        nextRefillDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
-        return nextRefillDate.toLocaleDateString('en-US');
-    };
-
-    useEffect(() => {
-        const dummyMeds = [
+const orderData = [
             {
                 orderId: "MO-2025-01428",
                 medicationName: "Metformin",
@@ -463,7 +418,58 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 fromName: "ClockInCare Family Practice",
                 fromPhone: "(555) 123-4567"
             }
-        ];
+]
+export const Medications = ({ setCurrentMedicationPage }) => {
+    const [showMedicalDetails, setShowMedicalDetails] = useState(false);
+    const [showAddMedicalDetails, setShowAddMedicalDetails] = useState(false);
+    const [showViewRefills, setShowViewRefills] = useState(false);
+    const [showAddRefills, setShowAddRefills] = useState(false);
+    const [details, setDetails] = useState({});
+    const [medicationsData, setMedicationsData] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [dateFrom, setDateFrom] = useState('');
+    const [dateTo, setDateTo] = useState('');
+    
+    const handleShowMedicalDetails = (details) => {
+        setDetails(details);
+        setShowMedicalDetails(true);
+    };
+
+    const handleShowAddMedicalDetails = () => {
+        setShowAddMedicalDetails(true);
+    };
+
+    const handleShowViewRefills = (details) => {
+        setDetails(details);
+        setShowViewRefills(true);
+    };
+    const handleRefill = (details) => {
+        setDetails(details);
+        setShowAddRefills(true);
+    };
+
+    const getStatus = (item) => {
+        const now = new Date();
+        if (item.dateDiscontinued && new Date(item.dateDiscontinued) <= now) {
+            return 'Discontinued';
+        }
+        return 'Active';
+    };
+
+    const calculateNextEligibleRefillDate = (item) => {
+        if (!item.dateFilled || !item.dispensing.daysSupply || parseInt(item.dispensing.refills) <= 0) {
+            return null;
+        }
+        const filledDate = new Date(item.dateFilled);
+        const nextRefillDate = new Date(filledDate);
+        nextRefillDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
+        return nextRefillDate.toLocaleDateString('en-US');
+    };
+
+    useEffect(() => {
+        const dummyMeds = orderData;
         setMedicationsData(dummyMeds);
     }, []);
 
@@ -484,6 +490,8 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const totalActive = medicationsData.filter((item) => item.status === 'Active').length;
     const totalDiscontinued = medicationsData.filter((item) => item.status === 'Discontinued').length;
     const totalOnHold = medicationsData.filter((item) => item.status === 'On Hold').length;
+    const totalPendingRefills = medicationsData.filter(item => parseInt(item.refillsTotal) > parseInt(item.refillsUsed)).length;
+
 
     const resetFilters = () => {
         setSearchQuery('');
@@ -495,7 +503,6 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const exportToCsv = (data) => {
         const header = [
             'Order ID',
-            'Patient',
             'Medication',
             'SIG',
             'Type',
@@ -511,7 +518,6 @@ export const Medications = ({ setCurrentMedicationPage }) => {
 
         const rows = data.map((item) => [
             `"${item.orderId}"`,
-            `"${item.client.fullName} (${item.client.mrn})`,
             `"${item.medicationName} (${item.brandName}) ${item.dosageValue} ${item.dosageUnit} ${item.form}"`,
             `"${item.sig.replace(/"/g, '""')}"`,
             `"${item.type}"`,
@@ -645,51 +651,54 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                             </button>
                         </div>
                     </div>
-
-                    {/* Status Counters (Reduced size) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 w-full">
-                        <div className="p-2 background-color border">
+                    {/* Status Counters (arranged in a single row) */}
+                    <div className="flex flex-wrap gap-4 mb-6 w-full">
+                        <div className="flex items-center gap-2 p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Total Orders
+                                Total Orders:
                             </span>
-                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                            <span className="text-sm font-bold text-gray-900">
                                 {totalOrders}
                             </span>
                         </div>
-                        <div className="p-2 background-color border">
+                        <div className="flex items-center gap-2 p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Active
+                                Active:
                             </span>
-                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                            <span className="text-sm font-bold text-gray-900">
                                 {totalActive}
                             </span>
                         </div>
-                        <div className="p-2 background-color border">
+                        <div className="flex items-center gap-2 p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                On Hold
+                                On Hold:
                             </span>
-                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                            <span className="text-sm font-bold text-gray-900">
                                 {totalOnHold}
                             </span>
                         </div>
-                        <div className="p-2 background-color border">
+                        <div className="flex items-center gap-2 p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                Discontinued
+                                Discontinued:
                             </span>
-                            <span className="block text-[14px] font-bold text-gray-900 mt-1">
+                            <span className="text-sm font-bold text-gray-900">
                                 {totalDiscontinued}
                             </span>
                         </div>
+                        <div className="flex items-center gap-2 p-2 background-color border">
+                            <span className="text-xs font-medium text-gray-500">
+                                Pending Refills:
+                            </span>
+                            <span className="text-sm font-bold text-gray-900">
+                                {totalPendingRefills}
+                            </span>
+                        </div>
                     </div>
-
                     {/* Medication Table */}
                     <div className="overflow-x-auto border">
                         <table className="min-w-full divide-y divide-gray-black">
                             <thead className="table-background-color">
                                 <tr>
-                                    <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
-                                        PATIENT
-                                    </th>
                                     <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase whitespace-nowrap">
                                         ORDER ID
                                     </th>
@@ -732,14 +741,6 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                 {filteredMeds.length > 0 ? (
                                     filteredMeds.map((item, index) => (
                                         <tr key={index} className="border-b border-t border-gray-black">
-                                            <td className="px-4 py-4 text-sm font-medium whitespace-nowrap">
-                                                <span onClick={() => handleShowMedicalDetails(item)} className="cursor-pointer font-semibold text-blue-600">
-                                                    {item.client.fullName}
-                                                </span>
-                                                <p className="text-xs text-gray-500">
-                                                    {item.client.mrn}
-                                                </p>
-                                            </td>
                                             <td className="px-4 py-4 text-sm whitespace-nowrap" title="Click to copy">
                                                 {item.orderId}
                                             </td>
@@ -787,22 +788,27 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                             <td className="px-4 py-4 text-sm space-x-2 flex flex-row items-center gap-3">
                                                 <button
                                                     onClick={() => handleShowMedicalDetails(item)}
-                                                    className="dark-blue-text retro-btn"
-                                                >
+                                                    className="dark-blue-text retro-btn">
                                                     Details
                                                 </button>
                                                 <button
                                                     onClick={() => handleShowViewRefills(item)}
-                                                    className="dark-blue-text retro-btn flex items-center"
-                                                >
+                                                    className="dark-blue-text retro-btn flex items-center">
                                                     Print
                                                 </button>
+                                                {item.refillsTotal > item.refillsUsed && (
+                                                    <button
+                                                        onClick={() => handleRefill(item)}
+                                                        className="dark-blue-text retro-btn flex items-center">
+                                                        Refill
+                                                    </button>
+                                                )}
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="13" className="px-6 py-4 text-center text-gray-500">
+                                        <td colSpan="12" className="px-6 py-4 text-center text-gray-500">
                                             No medications found matching filters.
                                         </td>
                                     </tr>
@@ -823,6 +829,11 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 <ViewRefillsModal
                     setShowViewRefills={setShowViewRefills}
                     showViewRefills={showViewRefills}
+                    details={details}
+                />
+                <AddRefillsModal
+                    setShowAddRefills={setShowAddRefills}
+                    showAddRefills={showAddRefills}
                     details={details}
                 />
             </div>
@@ -2304,6 +2315,99 @@ const ViewRefillsModal = ({ setShowViewRefills, showViewRefills, details }) => {
             onPrint={handlePrint}
             onEdit={() => setIsEditing((prev) => !prev)}
             title="Refills">
+            <FormContext.Provider value={{ formData, handleChange, isEditing }}>
+                {/* Content sections */}
+                <div className="flex flex-col gap-3 p-2">
+                    {/* Prescriber */}
+                    <CategorySection title="Prescriber">
+                        <DetailItem label="Name" section="prescriber" field="name" select={true} options={[
+                            "Dr. Jane Smith",
+                            "Dr. John Doe",
+                            "Dr. Amina Patel",
+                            "Dr. Samuel Johnson"
+                        ]} />
+                        <DetailItem label="NPI" section="prescriber" field="npi" />
+                        <DetailItem label="DEA" section="prescriber" field="dea" />
+                        <DetailItem label="Phone" section="prescriber" field="phone" />
+                        <DetailItem label="Address" section="prescriber" field="address" textarea />
+                    </CategorySection>
+
+                    {/* Pharmacy */}
+                    <CategorySection title="Pharmacy">
+                        <DetailItem label="Name" section="pharmacy" field="name" select={true} options={['HealthPlus Pharmacy', 'CityCare Pharmacy', 'GoodHealth Pharmacy', 'Community Pharmacy']} />
+                        <DetailItem label="NCPDP" section="pharmacy" field="ncpdp" />
+                        <DetailItem label="Phone" section="pharmacy" field="phone" />
+                        <DetailItem label="Address" section="pharmacy" field="address" textarea />
+                    </CategorySection>
+
+                    {/* Medication */}
+                    <CategorySection title="Medication">
+                        <DetailItem label="Medication Name" field="medicationName" />
+                        <DetailItem label="Generic Name" field="genericName" />
+                        <DetailItem label="Date Filled" field="dateFilled" />
+                        <DetailItem label="Date Discontinued" field="dateDiscontinued" />
+                        <DetailItem label="Frequency" field="frequency" />
+                        <DetailItem label="Times" field="times" />
+                        <DetailItem label="Route" field="route" />
+                        <DetailItem label="Additional Instructions" field="additionalInstructions" textarea />
+                        <DetailItem label="Side Effects" field="sideEffects" textarea />
+                        <DetailItem label="Notes" field="notes" textarea />
+                        <DetailItem label="RxCUI" field="rxCUI" />
+                        <DetailItem label="NDC" field="ndc" />
+                    </CategorySection>
+
+                    {/* Dispensing */}
+                    <CategorySection title="Dispensing">
+                        <DetailItem label="Quantity" section="dispensing" field="quantityToDispense" />
+                        <DetailItem label="Days' Supply" section="dispensing" field="daysSupply" />
+                        <DetailItem label="Refills" section="dispensing" field="refills" />
+                        <DetailItem label="DAW" section="dispensing" field="daw" select={true} options={[
+                            '0 — No product selection indicated',
+                            '1 — Substitution not allowed by prescriber',
+                            '2 — Substitution allowed, patient requested product dispensed',
+                            '3 — Substitution allowed, pharmacist selected product dispensed',
+                            '4 — Substitution allowed, generic drug not in stock',
+                            '5 — Substitution allowed, brand drug dispensed as generic',
+                            '6 — Override',
+                            '7 — Substitution not allowed, brand mandated',
+                            '8 — Substitution allowed, generic not available',
+                            '9 — Other'
+                        ]} />
+                        <DetailItem label="Controlled Schedule" section="dispensing" field="controlledSchedule" select={true} options={[
+                            'Not controlled',
+                            'Schedule II',
+                            'Schedule IV',
+                            'Schedule V'
+                        ]} />
+                        <DetailItem label="Note to Pharmacist" section="dispensing" field="noteToPharmacist" textarea />
+                    </CategorySection>
+                </div>
+            </FormContext.Provider>
+        </RetroModal>
+    );
+};
+
+const AddRefillsModal = ({ setShowAddRefills, showAddRefills, details }) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const { formData, setFormData, handleChange } = useFormData({});
+
+    // initialize only when modal opens
+    useEffect(() => {
+        if (showAddRefills) {
+            setFormData(details ? JSON.parse(JSON.stringify(details)) : {});
+        }
+    }, [showAddRefills, details, setFormData]);
+
+    const handleClose = () => setShowAddRefills(false);
+;
+
+    return (
+        <RetroModal
+            open={showAddRefills}
+            onClose={handleClose}
+            isEditing={isEditing}
+            onEdit={() => setIsEditing((prev) => !prev)}
+            title="Update Refills">
             <FormContext.Provider value={{ formData, handleChange, isEditing }}>
                 {/* Content sections */}
                 <div className="flex flex-col gap-3 p-2">

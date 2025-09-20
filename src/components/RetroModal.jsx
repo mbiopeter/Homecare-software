@@ -107,22 +107,22 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
 
                             {/* Actions */}
                             <div className={`flex items-center ${onEdit && onPrint ? 'justify-between':'justify-end'} cursor-move`} onMouseDown={startDrag}>
-                                {onEdit && onPrint &&
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            type="button"
-                                            onClick={onPrint}
-                                            className="min-w-24 px-4 py-1 retro-btn">
-                                            Print
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={onEdit}
-                                            className="min-w-24 px-4 py-1 retro-btn">
-                                            {isEditing ?'Save':'Edit'}
-                                        </button> 
-                                    </div>
-                                }
+                                <div className="flex items-center gap-3">
+                                    {onPrint &&<button
+                                        type="button"
+                                        onClick={onPrint}
+                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        Print
+                                    </button>}
+
+                                    {onEdit &&<button
+                                        type="button"
+                                        onClick={onEdit}
+                                        className="min-w-24 mr-3 px-4 py-1 retro-btn">
+                                        {isEditing ?'Save':'Edit'}
+                                    </button>}
+                                </div>
+
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
