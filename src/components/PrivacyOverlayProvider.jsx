@@ -57,13 +57,13 @@ export function PrivacyOverlayProvider({ children }) {
     return (
         <PrivacyContext.Provider value={{ hidden, hide, unhide, toggle }}>
             {/* Main content */}
-            <div className={`${hidden ? "blur-sm pointer-events-none select-none" : ""}`}>
+            <div className={`${hidden ? "pointer-events-none select-none" : ""}`}>
                 {children}
             </div>
 
             {/* Overlay */}
             {hidden && (
-                <div className="fixed inset-0 z-[9999] bg-[#000000bb] flex flex-col items-center justify-center">
+                <div className="fixed inset-0 z-[9999] bg-slate-200 flex flex-col items-center justify-center">
                     <p className="text-white text-lg font-semibold mb-4">
                         Screen hidden for security
                     </p>
