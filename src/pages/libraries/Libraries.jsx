@@ -190,10 +190,6 @@ const DataTableWithFilters = ({
                             <ArrowPathIcon className="h-4 w-4 mr-1" />
                             Reset
                         </button>
-                        <button className="flex items-center retro-btn text-[12px] back-color text-white">
-                            <PlusIcon className="h-4 w-4 mr-1" />
-                            New Note
-                        </button>
                     </div>
                 </div>
 
@@ -1020,7 +1016,7 @@ const Libraries = () => {
                 <div className="flex w-full pt-12">
                     {/* Sidebar */}
                     {activeTab === "Users" && (
-                        <aside className="hidden md:block w-56 border-r border-gray-200 py-4 px-2">
+                        <aside className="hidden md:block w-56 border-r bg-white py-4 px-2">
                             <ul className="space-y-2">
                                 {userCategories.map((category) => (
                                     <li key={category}>
@@ -1028,7 +1024,7 @@ const Libraries = () => {
                                             onClick={() => setActiveUserCategory(category)}
                                             className={`w-full text-left px-3 py-2 text-sm font-medium transition-colors ${
                                                 activeUserCategory === category
-                                                    ? "bg-blue-200 text-blue-600"
+                                                    ? " border background-color"
                                                     : "text-gray-700 hover:bg-gray-100"
                                             }`}>
                                             {category}
