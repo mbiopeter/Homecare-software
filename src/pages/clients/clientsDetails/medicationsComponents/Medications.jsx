@@ -1016,16 +1016,12 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
     };
 
     const payload = {
-        // This payload needs to be adjusted based on the new API endpoint's requirements
-        // For a PATCH request, you typically only send the fields being updated.
-        // Assuming the new API only needs the ID and the new status/discontinued date.
-        // The rest of the data is typically not sent.
         orderId: details?.orderId,
         status: 'Discontinued',
         lastActivity: {
             timestamp: new Date().toISOString(),
             action: 'Order discontinued',
-            who: 'User Name', // Replace with dynamic user info
+            who: 'User Name', 
         },
     };
 
@@ -1033,7 +1029,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
         try {
             setIsLoading(true);
             const response = await axios.patch(
-                `https://api.clockincare.com/medications/${details.orderId}`, // Assuming a new endpoint structure
+                `https://api.clockincare.com/medications/${details.orderId}`,
                 payload,
                 { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
             );
@@ -1126,7 +1122,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 onClose={() => setShowMedicalDetails(false)}
                 title="Medication Details"
             >
-                <div className="flex flex-col gap-3 overflow-y-auto p-1 max-h-[80vh]">
+                <div className="flex flex-col gap-3">
                     {isLoading ? (
                         <div className='flex justify-center items-center py-10'>
                             <CircularProgress sx={{ color: '#0516FF' }} size={40} />
@@ -1135,14 +1131,18 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                         <>
                             {/* Action Buttons */}
                             <div className="flex flex-row gap-2">
+                                {details.status !== 'On Hold' && (
+                                    <button className="retro-btn text-sm px-4" >
+                                        On Hold
+                                    </button>
+                                )}
+
                                 {!isDiscontinued(details) && (
                                     <button className="retro-btn text-sm px-4" onClick={() => setDiscontinueAlert(true)}>
                                         Discontinue
                                     </button>
                                 )}
-                                <button className="retro-btn text-sm px-4" onClick={() => setShowViewRefills(true)}>
-                                    View Activity
-                                </button>
+
                             </div>
 
                             {/* Discontinue Confirmation */}
