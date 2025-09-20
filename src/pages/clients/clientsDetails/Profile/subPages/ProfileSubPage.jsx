@@ -172,29 +172,6 @@ export default function ProfileSubPage({ selectedClient }) {
     };
 
 
-    const handleStreetSelect = (feature, section, field) => {
-        const key = fieldKey(section, field);
-        const newSection = { ...profileData[section] };
-        newSection[field] = feature.place_name || feature.text || newSection[field];
-        const { city, state, zip } = extractPlaceParts(feature);
-
-        if (section === "insurance") {
-            if (city) newSection["billingCity"] = city;
-            if (state) newSection["billingState"] = state;
-            if (zip) newSection["billingZip"] = zip;
-        } else {
-            if (city) newSection["city"] = city;
-            if (state) newSection["state"] = state;
-            if (zip) newSection["zip"] = zip;
-        }
-
-        // Save selection
-        setProfileData((prev) => ({ ...prev, [section]: newSection }));
-        setSelectedFeatureByField((prev) => ({ ...prev, [key]: feature.id || feature.place_name }));
-        setStreetErrors((prev) => ({ ...prev, [key]: false }));
-        setSuggestions([]);
-        setActiveStreetKey("");
-    };
 
     const handleStreetBlur = (section, field) => {
         const key = fieldKey(section, field);
@@ -221,6 +198,65 @@ export default function ProfileSubPage({ selectedClient }) {
             [section]: { ...prev[section], [field]: value },
         }));
     };
+
+
+const [baseStreet, setBaseStreet] = useState("");
+
+
+    const handleStreetSelect = (feature, section, field) => {
+        const key = fieldKey(section, field);
+        const newSection = { ...profileData[section] };
+        newSection[field] = feature.place_name || feature.text || newSection[field];
+
+        if (section === "address" && field === "street") {
+            setBaseStreet(newSection[field]);
+        }
+
+        const { city, state, zip } = extractPlaceParts(feature);
+
+        if (section === "insurance") {
+            if (city) newSection["billingCity"] = city;
+            if (state) newSection["billingState"] = state;
+            if (zip) newSection["billingZip"] = zip;
+        } else {
+            if (city) newSection["city"] = city;
+            if (state) newSection["state"] = state;
+            if (zip) newSection["zip"] = zip;
+        }
+
+        setProfileData((prev) => ({ ...prev, [section]: newSection }));
+        setSelectedFeatureByField((prev) => ({ ...prev, [key]: feature.id || feature.place_name }));
+        setStreetErrors((prev) => ({ ...prev, [key]: false }));
+        setSuggestions([]);
+        setActiveStreetKey("");
+    };
+
+    useEffect(() => {
+        const { apt } = profileData.address;
+        if (!baseStreet) return;
+
+        const parts = baseStreet.split(",");
+        if (parts.length < 2) return;
+
+        const city = parts[0].trim();
+        const rest = parts.slice(1).map((p) => p.trim());
+
+        const updatedStreet = apt
+            ? [city, apt, ...rest].join(", ")
+            : [city, ...rest].join(", ");
+
+        if (profileData.address.street !== updatedStreet) {
+            setProfileData((prev) => ({
+                ...prev,
+                address: {
+                    ...prev.address,
+                    street: updatedStreet,
+                },
+            }));
+        }
+    }, [profileData.address.apt, baseStreet]);
+
+
 
     const currentSectionData = profileData[activeSection];
     const hasErrors = Object.keys(streetErrors).some((k) => streetErrors[k]);

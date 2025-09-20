@@ -29,7 +29,7 @@ const ClientProfile = () => {
     const [selectedClient, setSelectedClient] = useState({});
 
     useEffect(() => {
-        const client = allClientDetails.find(
+        const client = allClientDetails?.find(
             (c) => String(c.clientId) === String(clientId)
         );
         setSelectedClient(client || {});
