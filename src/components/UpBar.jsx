@@ -11,6 +11,8 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { MessageCircleMore } from 'lucide-react';
 import { ChevronDown, ChevronRight  } from 'lucide-react';
+import { EyeOff, Eye } from "lucide-react";
+import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 
 // === NAV LINKS (unchanged logic) ===
 const navLinks = [
@@ -37,6 +39,9 @@ const navLinks = [
 
 // === COMPONENT START ===
 const UpBar = ({ user }) => {
+
+    const { hidden, toggle } = usePrivacyOverlay();
+
     const [activeNav, setActiveNav] = useState('AxisCare');
     const [openDropdown, setOpenDropdown] = useState(null);
     const [showCharts, setShowCharts] = useState(false);
@@ -218,6 +223,9 @@ const UpBar = ({ user }) => {
                                 onChange={handleSearch}
                                 className="w-[160px] bg-transparent text-[12px] outline-none placeholder-[#666]"
                             />
+                        </div>
+                        <div className="cursor-pointer" onClick={toggle}>
+                            <Eye className="text-[#ccc] cursor-pointer hover:text-white" />
                         </div>
                         <div className="md:hidden">
                             <SearchOutlinedIcon className="text-[#ccc] cursor-pointer" />

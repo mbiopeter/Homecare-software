@@ -82,6 +82,8 @@ import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
 import TestingComponents from "./pages/TestingComponents/TestingComponents";
 import MapBoxApi from "./pages/TestingComponents/MapBox";
+
+import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 const NotFound = () => {
     return (
         <div className="w-full h-[80vh] flex items-center justify-center p-5">
@@ -130,99 +132,101 @@ function App() {
   const {loading } = useContext(ItemsContext);
   const [user,setUser] = useState();
   return (
-    <PrimeReactProvider>
-      <Router>
-        <AppInitializer setUser={setUser} />
-        <Routes>
-          {/* Login Route (No UpBar) */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/mapbox" element={<MapBoxApi />} />
-          <Route path="/apply-online" element={<MultiStepForm />} />
-          <Route path="/admin/profile" element={<AdminProfile />} />
+    <PrivacyOverlayProvider>
+      <PrimeReactProvider>
+        <Router>
+          <AppInitializer setUser={setUser} />
+          <Routes>
+            {/* Login Route (No UpBar) */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/mapbox" element={<MapBoxApi />} />
+            <Route path="/apply-online" element={<MultiStepForm />} />
+            <Route path="/admin/profile" element={<AdminProfile />} />
 
-          {/* Wrap all routes requiring UpBar inside MainLayout */}
-          <Route element={<MainLayout user={user !== undefined && user} />}>
-            <Route path="/" element={<Home />} />
+            {/* Wrap all routes requiring UpBar inside MainLayout */}
+            <Route element={<MainLayout user={user !== undefined && user} />}>
+              <Route path="/" element={<Home />} />
 
-            {/* Clients related routes */}
-            <Route path="/clients" element={<AllClients />} />
-            <Route path="/" element={<ClientdLayout />}>
-              {/* Updated route with conditional rendering */}
-              <Route path="/:category/profile/:clientName/:clientId" element={<ProfileRouter />} />
-              <Route path="/:category/calendar/:clientName/:clientId" element={<ClientCalendar />} />            
+              {/* Clients related routes */}
+              <Route path="/clients" element={<AllClients />} />
+              <Route path="/" element={<ClientdLayout />}>
+                {/* Updated route with conditional rendering */}
+                <Route path="/:category/profile/:clientName/:clientId" element={<ProfileRouter />} />
+                <Route path="/:category/calendar/:clientName/:clientId" element={<ClientCalendar />} />            
+                
+                {/* Updated route with conditional rendering for Schedule */}
+                <Route path="/:category/shedule/:clientName/:clientId" element={<ScheduleRouter />} />
+                <Route path="/:category/notes/:clientName/:clientId" element={<ClientCareNote />} /> 
+                <Route path="/:category/visitcharts/:clientName/:clientId" element={<VisistCharts />} />
+                <Route path="/:category/invoice/:clientName/:clientId" element={<Invoice />} />
+                <Route path="/:category/transactions/:clientName/:clientId" element={<Transactions />} />
+                <Route path="/:category/documents/:clientName/:clientId" element={<Documents />} />
+                <Route path="/:category/tasks/:clientName/:clientId" element={<Task />} />
+                <Route path="/:category/adl/:clientName/:clientId" element={<Adl />} />
+                <Route path="/:category/alerts/:clientName/:clientId" element={<ClientAlertPage />} />
+                <Route path="/:category/attachments/:clientName/:clientId" element={<Attachments />} />
+                <Route path="/:category/customeFields/:clientName/:clientId" element={<CustomField />} />
+                <Route path="/:category/reports/:clientName/:clientId" element={<Reports />} />
+                <Route path="/:category/emr-chart/:clientName/:clientId" element={<EMRChart />} />
+                <Route path="/:category/reports/monthly/:clientName/:clientId" element={<Reports />} />
+                <Route path="/:category/reports/payroll/:clientName/:clientId" element={<Reports />} />
+                <Route path="/:category/reports/missed/:clientName/:clientId" element={<Reports />} />
+                <Route path="/:category/reports/patient/:clientName/:clientId" element={<Reports />} />
+                <Route path="/:category/wallet/:clientName/:clientId" element={<Wallet />} />
+                <Route path="/:category/healthcare/:clientName/:clientId" element={<Healthcare />} />
+                <Route path="/:category/incidents/:clientName/:clientId" element={<Incidents />} />
+                <Route path="/:category/attributes/:clientName/:clientId" element={<Attributes />} />
+                <Route path="/:category/notes-list/:clientName/:clientId" element={<NotesList />} />
+                <Route path="/:category/calendar/past-events" element={<ClientDeletedEventsCalendar />} />   
+                <Route path="/:category/billing/:clientName/:clientId" element={<ClientBillingSection />} />
+                <Route path="/:category/responsive-parties/:clientName/:clientId" element={<ResponsibleParties />} />
+                <Route path="/:category/care-notes/:clientName/:clientId" element={<CareNotes />} />
+                <Route path="/:category/certifications/:clientName/:clientId" element={<CaregiverCertifications />} />
+                <Route path="/:category/payDetails/:clientName/:clientId" element={<CaregiverPayDetails />} />
+                <Route path="/:category/availability/:clientName/:clientId" element={<CaregiverAvailability />} />
+                <Route path="/:category/form/:clientName/:clientId" element={<CaregiverForm />} />
+                <Route path="/:category/service/:clientName/:clientId" element={<ClientServicesPage />} />
+              {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
+
+                {/* Updated route with conditional rendering for NoteLogs */}
+                <Route path="/:category/notesLog/:clientName/:clientId" element={<NoteLogsRouter />} />
+
+                <Route path="/:category/*" element={<NotFound />} />
+              </Route>
+
+              {/* CareGiver related routes */}
+              {userRolesAndPermissions?.caregivers &&<Route path="/caregivers" element={<CareGiver page='caregivers'/>} /> } 
+
+
+              {/* Other routes */}
+              {userRolesAndPermissions?.clientsSchedule && <Route path="/scheduling" element={<ShedulingCalender />} />}
+              <Route path="/scheduling/tasks" element={<TaskCalendar />} />
+              <Route path="/scheduling/visits" element={<VisitCalendar />} />
               
-              {/* Updated route with conditional rendering for Schedule */}
-              <Route path="/:category/shedule/:clientName/:clientId" element={<ScheduleRouter />} />
-              <Route path="/:category/notes/:clientName/:clientId" element={<ClientCareNote />} /> 
-              <Route path="/:category/visitcharts/:clientName/:clientId" element={<VisistCharts />} />
-              <Route path="/:category/invoice/:clientName/:clientId" element={<Invoice />} />
-              <Route path="/:category/transactions/:clientName/:clientId" element={<Transactions />} />
-              <Route path="/:category/documents/:clientName/:clientId" element={<Documents />} />
-              <Route path="/:category/tasks/:clientName/:clientId" element={<Task />} />
-              <Route path="/:category/adl/:clientName/:clientId" element={<Adl />} />
-              <Route path="/:category/alerts/:clientName/:clientId" element={<ClientAlertPage />} />
-              <Route path="/:category/attachments/:clientName/:clientId" element={<Attachments />} />
-              <Route path="/:category/customeFields/:clientName/:clientId" element={<CustomField />} />
-              <Route path="/:category/reports/:clientName/:clientId" element={<Reports />} />
-              <Route path="/:category/emr-chart/:clientName/:clientId" element={<EMRChart />} />
-              <Route path="/:category/reports/monthly/:clientName/:clientId" element={<Reports />} />
-              <Route path="/:category/reports/payroll/:clientName/:clientId" element={<Reports />} />
-              <Route path="/:category/reports/missed/:clientName/:clientId" element={<Reports />} />
-              <Route path="/:category/reports/patient/:clientName/:clientId" element={<Reports />} />
-              <Route path="/:category/wallet/:clientName/:clientId" element={<Wallet />} />
-              <Route path="/:category/healthcare/:clientName/:clientId" element={<Healthcare />} />
-              <Route path="/:category/incidents/:clientName/:clientId" element={<Incidents />} />
-              <Route path="/:category/attributes/:clientName/:clientId" element={<Attributes />} />
-              <Route path="/:category/notes-list/:clientName/:clientId" element={<NotesList />} />
-              <Route path="/:category/calendar/past-events" element={<ClientDeletedEventsCalendar />} />   
-              <Route path="/:category/billing/:clientName/:clientId" element={<ClientBillingSection />} />
-              <Route path="/:category/responsive-parties/:clientName/:clientId" element={<ResponsibleParties />} />
-              <Route path="/:category/care-notes/:clientName/:clientId" element={<CareNotes />} />
-              <Route path="/:category/certifications/:clientName/:clientId" element={<CaregiverCertifications />} />
-              <Route path="/:category/payDetails/:clientName/:clientId" element={<CaregiverPayDetails />} />
-              <Route path="/:category/availability/:clientName/:clientId" element={<CaregiverAvailability />} />
-              <Route path="/:category/form/:clientName/:clientId" element={<CaregiverForm />} />
-              <Route path="/:category/service/:clientName/:clientId" element={<ClientServicesPage />} />
-            {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
+              <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
+              {userRolesAndPermissions?.alerts &&<Route path="/alerts" element={<Alerts page='alerts'/>} /> } 
+              <Route path="/calls" element={<Calls page='calls'/>} />  
+              <Route path="/payroll" element={<PayrollPage />} />  
+              <Route path="/billing" element={<PayRoll />} />  
+              {userRolesAndPermissions?.payrollBilling && <Route path="/PayrollBilling" element={<PayrollBilling />} /> }
+              <Route path="/billing/:id" element={<BillingPage />} />  
+              <Route path="/massaging" element={<Message />} /> 
+              {userRolesAndPermissions?.marketing && <Route path="/marketing" element={<Marketing />} /> }
+              <Route path="/reports" element={<Reports />} />  
+              <Route path="/telephony" element={<Telephony />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/claims" element={<Claims />} />
+              <Route path="/Communication" element={<Communication />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/settings" element={<Libraries />} />
+              <Route path="/testing" element={<TestingComponents />} />
 
-              {/* Updated route with conditional rendering for NoteLogs */}
-              <Route path="/:category/notesLog/:clientName/:clientId" element={<NoteLogsRouter />} />
-
-              <Route path="/:category/*" element={<NotFound />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
-
-            {/* CareGiver related routes */}
-            {userRolesAndPermissions?.caregivers &&<Route path="/caregivers" element={<CareGiver page='caregivers'/>} /> } 
-
-
-            {/* Other routes */}
-            {userRolesAndPermissions?.clientsSchedule && <Route path="/scheduling" element={<ShedulingCalender />} />}
-            <Route path="/scheduling/tasks" element={<TaskCalendar />} />
-            <Route path="/scheduling/visits" element={<VisitCalendar />} />
-            
-            <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
-            {userRolesAndPermissions?.alerts &&<Route path="/alerts" element={<Alerts page='alerts'/>} /> } 
-            <Route path="/calls" element={<Calls page='calls'/>} />  
-            <Route path="/payroll" element={<PayrollPage />} />  
-            <Route path="/billing" element={<PayRoll />} />  
-            {userRolesAndPermissions?.payrollBilling && <Route path="/PayrollBilling" element={<PayrollBilling />} /> }
-            <Route path="/billing/:id" element={<BillingPage />} />  
-            <Route path="/massaging" element={<Message />} /> 
-            {userRolesAndPermissions?.marketing && <Route path="/marketing" element={<Marketing />} /> }
-            <Route path="/reports" element={<Reports />} />  
-            <Route path="/telephony" element={<Telephony />} />
-            <Route path="/help" element={<Help />} />
-            <Route path="/claims" element={<Claims />} />
-            <Route path="/Communication" element={<Communication />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/settings" element={<Libraries />} />
-            <Route path="/testing" element={<TestingComponents />} />
-
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </Router>
-    </PrimeReactProvider>
+          </Routes>
+        </Router>
+      </PrimeReactProvider>
+    </PrivacyOverlayProvider>
   );
 }
 
