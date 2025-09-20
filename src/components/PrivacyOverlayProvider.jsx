@@ -64,15 +64,9 @@ export function PrivacyOverlayProvider({ children }) {
             {/* Overlay */}
             {hidden && (
                 <div className="fixed inset-0 z-[9999] bg-slate-200 flex flex-col items-center justify-center">
-                    <p className="text-white text-lg font-semibold mb-4">
-                        Screen hidden for security
+                    <p className="text-black text-lg font-semibold mb-4">
+                        Screen <span onClick={unhide} className="cursor-pointer">hidden </span>for Privacy
                     </p>
-                    <button
-                        onClick={unhide}
-                        className="flex items-center px-4 py-2 retro-btn">
-                        <Eye className="w-5 h-5 mr-2 text-green-900" />
-                        Unhide
-                    </button>
                 </div>
             )}
         </PrivacyContext.Provider>
