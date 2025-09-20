@@ -63,8 +63,8 @@ export function PrivacyOverlayProvider({ children }) {
 
             {/* Overlay */}
             {hidden && (
-                <div className="fixed inset-0 z-[9999] bg-[#00000000] flex flex-col items-center justify-center">
-                    <p className="text-black text-lg font-semibold mb-4">
+                <div className="fixed inset-0 z-[9999] bg-[#000000bb] flex flex-col items-center justify-center">
+                    <p className="text-white text-lg font-semibold mb-4">
                         Screen hidden for security
                     </p>
                     <button
