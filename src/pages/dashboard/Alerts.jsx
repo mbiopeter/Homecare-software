@@ -25,14 +25,14 @@ const Alerts = () => {
 
     const alerts = useMemo(() => {
         return initialAlerts.map(alert => {
-        const [date] = alert.dateTime.split('T');
-        return {
-            ...alert,
-            date,
-            action: <ActionLayout />,
-        };
+            const [date] = alert.dateTime.split("T");
+            return {
+                ...alert,
+                date,
+                action: <ActionLayout />, // this matches the column key
+            };
         });
-    }, []);
+    }, [initialAlerts]);
 
     const [filteredAlerts, setFilteredAlerts] = useState(alerts);
 
