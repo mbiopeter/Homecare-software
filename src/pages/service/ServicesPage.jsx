@@ -40,8 +40,7 @@ export default function ServicesPage() {
         <select
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full rounded-md p-2 bg-white shadow-sm border border-gray-200 focus:ring-2 focus:ring-blue-400 focus:outline-none text-gray-700"
-        >
+            className="w-full retro-input py-2">
             {placeholder && <option value="">{placeholder}</option>}
             {options.map((opt) => (
                 <option key={opt} value={opt}>{opt}</option>
@@ -50,11 +49,13 @@ export default function ServicesPage() {
     );
 
     return (
-        <div className="p-6 space-y-6 bg-[#fcfcfc] min-h-screen">
-            <h1 className="text-xl pt-6 font-bold text-gray-800">Services Management</h1>
-
+        <div className="space-y-6 min-h-screen">
+            <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
+                <h1 className="text-xl  font-bold text-gray-800">Services Management</h1>
+            </div>
+            
             {/* New Service Selector */}
-            <div className="p-6 rounded-md shadow bg-white">
+            <div className="p-6 background-color border">
                 <h2 className="text-lg font-semibold mb-4">Create New Service</h2>
                 <div className="grid md:grid-cols-3 gap-4">
                     <SelectBox
@@ -82,7 +83,7 @@ export default function ServicesPage() {
                 <div className="mt-4">
                     <button
                         onClick={handleAddService}
-                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow"
+                        className="flex items-center gap-2 bg-blue-600 retro-btn text-white"
                     >
                         <Plus size={16} /> Add Service
                     </button>
@@ -97,7 +98,7 @@ export default function ServicesPage() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                     >
-                        <div className="p-5 rounded-md shadow bg-white hover:shadow-md transition">
+                        <div className="p-5 border background-color hover:shadow-md transition">
                             {editingId === service.id ? (
                                 <div className="space-y-3">
                                     <SelectBox
@@ -121,13 +122,13 @@ export default function ServicesPage() {
                                     <div className="flex gap-2 mt-3">
                                         <button
                                             onClick={() => handleSave(service.id)}
-                                            className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md shadow"
+                                            className="flex items-center gap-1 bg-green-600 retro-btn"
                                         >
                                             <Save size={14} /> Save
                                         </button>
                                         <button
                                             onClick={() => setEditingId(null)}
-                                            className="flex items-center gap-1 bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded-md shadow"
+                                            className="flex items-center gap-1 bg-gray-200 retro-btn"
                                         >
                                             <X size={14} /> Cancel
                                         </button>
@@ -142,13 +143,13 @@ export default function ServicesPage() {
                                     <div className="flex gap-2 mt-3">
                                         <button
                                             onClick={() => handleEdit(service)}
-                                            className="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1 rounded-md shadow"
+                                            className="flex items-center gap-1 bg-gray-100 retro-btn"
                                         >
                                             <Edit3 size={14} /> Edit
                                         </button>
                                         <button
                                             onClick={() => handleDelete(service.id)}
-                                            className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md shadow"
+                                            className="flex items-center gap-1 bg-red-600 retro-btn"
                                         >
                                             <Trash2 size={14} /> Delete
                                         </button>

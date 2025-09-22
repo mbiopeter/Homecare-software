@@ -220,7 +220,8 @@ const orderData = [
                     controlledSchedule: "Not controlled",
                     noteToPharmacist: "Dispense in original bottle. Please counsel on common side effects."
                 },
-                dateFilled: "2025-09-01",
+                // 👇 Adjusted dateFilled so that next refill date = 2025-09-25 (3 days from today 2025-09-22)
+                dateFilled: "2025-08-26",
                 time: "morning and evening",
                 allergies: ["Penicillin", "Sulfa drugs"],
                 fromName: "ClockInCare Family Practice",
@@ -240,7 +241,7 @@ const orderData = [
                 frequency: "PRN",
                 dateStart: "2025-09-10",
                 dateEnd: null,
-                status: "On Hold",
+                status: "Hold",
                 refillsUsed: 0,
                 refillsTotal: 2,
                 prescriber: {
@@ -259,7 +260,7 @@ const orderData = [
                 },
                 lastActivity: {
                     timestamp: "2025-09-19T10:00:00Z",
-                    action: "Order placed on hold",
+                    action: "Order placed Hold",
                     who: "M. White"
                 },
                 client: {
@@ -459,13 +460,18 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     };
 
     const calculateNextEligibleRefillDate = (item) => {
-        if (!item.dateFilled || !item.dispensing.daysSupply || parseInt(item.dispensing.refills) <= 0) {
-            return null;
-        }
+        if (!item?.dateFilled || !item?.dispensing?.daysSupply) return null;
+
+        const daysSupply = Number(item.dispensing.daysSupply);
+        if (!Number.isFinite(daysSupply) || daysSupply <= 0) return null;
+
         const filledDate = new Date(item.dateFilled);
+        if (isNaN(filledDate)) return null;
+
+        // If dateFilled represents the last fill, next eligible refill = last fill + daysSupply
         const nextRefillDate = new Date(filledDate);
-        nextRefillDate.setDate(filledDate.getDate() + parseInt(item.dispensing.daysSupply));
-        return nextRefillDate.toLocaleDateString('en-US');
+        nextRefillDate.setDate(nextRefillDate.getDate() + daysSupply);
+        return nextRefillDate;
     };
 
     useEffect(() => {
@@ -489,7 +495,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
     const totalOrders = filteredMeds.length;
     const totalActive = medicationsData.filter((item) => item.status === 'Active').length;
     const totalDiscontinued = medicationsData.filter((item) => item.status === 'Discontinued').length;
-    const totalOnHold = medicationsData.filter((item) => item.status === 'On Hold').length;
+    const totalHold = medicationsData.filter((item) => item.status === 'Hold').length;
     const totalPendingRefills = medicationsData.filter(item => parseInt(item.refillsTotal) > parseInt(item.refillsUsed)).length;
 
 
@@ -547,7 +553,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 return 'bg-blue-600 text-white';
             case 'Discontinued':
                 return 'bg-gray-500 text-white';
-            case 'On Hold':
+            case 'Hold':
                 return 'bg-orange-500 text-white';
             case 'Expired':
                 return 'bg-red-500 text-white';
@@ -596,7 +602,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                 >
                                     <option value="All">All</option>
                                     <option value="Active">Active</option>
-                                    <option value="On Hold">On Hold</option>
+                                    <option value="Hold">Hold</option>
                                     <option value="Discontinued">Discontinued</option>
                                     <option value="Expired">Expired</option>
                                     <option value="Sent">Sent (eRx)</option>
@@ -671,10 +677,10 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                         </div>
                         <div className="flex items-center gap-2 p-2 background-color border">
                             <span className="text-xs font-medium text-gray-500">
-                                On Hold:
+                                Hold:
                             </span>
                             <span className="text-sm font-bold text-gray-900">
-                                {totalOnHold}
+                                {totalHold }
                             </span>
                         </div>
                         <div className="flex items-center gap-2 p-2 background-color border">
@@ -768,13 +774,34 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-4 text-sm whitespace-nowrap">
-                                                {item.refillsUsed}/{item.refillsTotal}
+                                                <div className="flex items-center gap-2">
+                                                    <span>{item.refillsUsed}/{item.refillsTotal}</span>
+
+                                                    {item.refillsTotal > item.refillsUsed && (() => {
+                                                        const nextRefillDate = calculateNextEligibleRefillDate(item);
+                                                        if (!nextRefillDate) return null;
+
+                                                        const today = new Date();
+                                                        const diffDays = Math.ceil((nextRefillDate - today) / (1000 * 60 * 60 * 24));
+
+                                                        return (
+                                                            diffDays <= 5 && diffDays >= 0 && (
+                                                                <button className="bg-yellow-100 text-yellow-800 text-xs px-2 py-0.5 rounded">
+                                                                    Upcoming Refill
+                                                                </button>
+                                                            )
+                                                        );
+                                                    })()}
+                                                </div>
+
                                                 {item.refillsTotal > item.refillsUsed && (
                                                     <p className="text-xs text-gray-500">
-                                                        Next: {calculateNextEligibleRefillDate(item)}
+                                                        Next: {calculateNextEligibleRefillDate(item)?.toLocaleDateString("en-US")}
                                                     </p>
                                                 )}
                                             </td>
+
+
                                             <td className="px-4 py-4 text-sm whitespace-nowrap" title={`NPI: ${item.prescriber.npi}`}>
                                                 {item.prescriber.name}
                                             </td>
@@ -1082,7 +1109,7 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 return 'bg-blue-600 text-white';
             case 'discontinued':
                 return 'bg-gray-500 text-white';
-            case 'on hold':
+            case 'Hold':
                 return 'bg-orange-500 text-white';
             case 'expired':
                 return 'bg-red-500 text-white';
@@ -1131,9 +1158,9 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                         <>
                             {/* Action Buttons */}
                             <div className="flex flex-row gap-2">
-                                {details.status !== 'On Hold' && (
+                                {details.status !== 'Hold' && (
                                     <button className="retro-btn text-sm px-4" >
-                                        On Hold
+                                        Hold
                                     </button>
                                 )}
 
@@ -1644,9 +1671,59 @@ export function AddMedicalDetails ({
         return dummyPharmacies.filter(p => p.toLowerCase().includes(q.toLowerCase()));
     }
 
+    function handleSubmit() {
+
+        const data = {
+            drugInput,
+            productRxcui,
+            productLabel,
+            selectedNdc,
+            ndcList,
+            orderType,
+            doseAmount,
+            doseUnit,
+            route,
+            frequency,
+            timesSelected,
+            customTime,
+            prnReason,
+            prnMinInterval,
+            prnMaxPerDay,
+            indication,
+            minIntervalMins,
+            maxDailyDoseMg,
+            startAt,
+            endAt,
+            instructions,
+            sigPreview,
+            site,
+            vitalsRequired,
+            diagnosisText,
+            icd10,
+            doNotGiveIfBPAbove100,
+            allergies,
+            sideEffects,
+            rxPrescriberName,
+            rxPharmName,
+            rxDAW,
+            rxMethod,
+            rxSchedule,
+            rxQuantity,
+            rxDaySupply,
+            rxRefills,
+            epcsCode,
+            alerts,
+        };
+
+        console.log("📦 Final JSON Payload:", JSON.stringify(data, null, 4));
+    }
+
+
+
     return (
         <RetroModal
         open={showAddMedicalDetails}
+        onSave={handleSubmit}
         onClose={() => setShowAddMedicalDetails(false)}
         large={true}
         title="Medication">

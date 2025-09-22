@@ -4339,24 +4339,28 @@ export const PocObservations = () => {
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <div className="p-4 border-t-6 border-t-blue-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
-                        <span className="text-sm font-medium text-gray-500">Goals In Progress</span>
-                        <span className="text-xl font-bold text-gray-900 mt-1">
-                            {allGoals.filter(goal => goal.status === 'In Progress').length}
+                <div className="flex flex-wrap gap-4 mb-6 w-full">
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-blue-500">
+                        <span className="text-xs font-medium text-gray-500">Goals In Progress:</span>
+                        <span className="text-sm font-bold text-gray-900">
+                            {allGoals.filter(goal => goal.status === "In Progress").length}
                         </span>
                     </div>
-                    <div className="p-4 border-t-6 border-t-green-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
-                        <span className="text-sm font-medium text-gray-500">Goals Met (30d)</span>
-                        <span className="text-xl font-bold text-gray-900 mt-1">0</span>
+
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-green-500">
+                        <span className="text-xs font-medium text-gray-500">Goals Met (30d):</span>
+                        <span className="text-sm font-bold text-gray-900">0</span>
                     </div>
-                    <div className="p-4 border-t-6 border-t-red-500 background-color shadow-sm hover:shadow-md transition-shadow flex flex-col items-start">
-                        <span className="text-sm font-medium text-gray-500">Interventions Due Today</span>
-                        <span className="text-xl font-bold text-gray-900 mt-1">
-                            {allGoals.filter(goal => goal.status === 'In Progress').length}
+
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-red-500">
+                        <span className="text-xs font-medium text-gray-500">Interventions Due Today:</span>
+                        <span className="text-sm font-bold text-gray-900">
+                            {allGoals.filter(goal => goal.status === "In Progress").length}
                         </span>
                     </div>
                 </div>
+
+
 
                 {/* Goal Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -14,7 +14,7 @@ import {
     AdminPanelSettings as AdminPanelSettingsIcon,
 } from '@mui/icons-material';
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
-import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
+import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal,CreatePharmacyModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
 import { handleFetchSpecificUser, userRolesAndPermissions } from '../../Roles';
 import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformationOutlined';
 import ServicesPage from '../service/ServicesPage';
@@ -89,8 +89,6 @@ const DataTable = ({ columns, rows, enableSelection = false, selected, setSelect
         </div>
     );
 };
-
-
 
 const DataTableWithFilters = ({
     columns,
@@ -207,8 +205,6 @@ const DataTableWithFilters = ({
         </div>
     );
 };
-
-
 
 const userColumns = [
     { key: "role", label: "Role" },
@@ -677,37 +673,62 @@ const caseManagerRows = [
 ];
 
 const physicianColumns = [
+    { key: "prescriberName", label: "Prescriber Name" },
     { key: "name", label: "Name" },
-    { key: "physicianId", label: "Physician ID" },
-    { key: "specialty", label: "Specialty" },
-    { key: "facility", label: "Facility" },
-    { key: "email", label: "Email" },
+    { key: "npi", label: "NPI" },
+    { key: "dea", label: "DEA" },
     { key: "phone", label: "Phone" },
-    { key: "status", label: "Status" },
+    { key: "address", label: "Address" }
 ];
 
 const physicianRows = [
     {
         id: 1,
-        name: "Dr. Emily Zhang",
-        physicianId: "PHY1001",
-        specialty: "Cardiology",
-        facility: "Chicago North",
-        email: "emily.z@clinic.com",
+        prescriberName: "Dr. Emily Zhang",
+        name: "Emily Zhang",
+        npi: "NPI1001",
+        dea: "DEA1001",
         phone: "312-222-3344",
-        status: "Active"
+        address: "Chicago North"
     },
     {
         id: 2,
-        name: "Dr. James King",
-        physicianId: "PHY1002",
-        specialty: "Orthopedics",
-        facility: "South Suburban",
-        email: "james.k@clinic.com",
+        prescriberName: "Dr. James King",
+        name: "James King",
+        npi: "NPI1002",
+        dea: "DEA1002",
         phone: "312-999-7788",
-        status: "Active"
+        address: "South Suburban"
     }
 ];
+
+
+// Columns
+const pharmacyColumns = [
+    { key: "name", label: "Name" },
+    { key: "ncpdp", label: "NCPDP" },
+    { key: "phone", label: "Phone" },
+    { key: "address", label: "Address" }
+];
+
+// Example Rows
+const pharmacyRows = [
+    {
+        id: 1,
+        name: "CVS Pharmacy",
+        ncpdp: "NCPDP1001",
+        phone: "312-555-1212",
+        address: "123 Main St, Chicago, IL"
+    },
+    {
+        id: 2,
+        name: "Walgreens",
+        ncpdp: "NCPDP1002",
+        phone: "312-555-3434",
+        address: "456 Oak St, Chicago, IL"
+    }
+];
+
 
 const referralColumns = [
     { key: "name", label: "Referral Name" },
@@ -738,6 +759,8 @@ const referralRows = [
         status: "Inactive"
     }
 ];
+
+
 
 const billingColumns = [
     { key: "code", label: "Code" },
@@ -838,6 +861,21 @@ const libraryMap = {
             status: "text-green-600"
         }
     },
+    "Pharmacy": {
+        columns: pharmacyColumns,
+        rows: pharmacyRows,
+        filterableKeys: ["specialty", "facility", "status"],
+        iconMap: {
+            specialty: <LocalHospitalIcon />,
+            facility: <ApartmentIcon />,
+            status: <BadgeIcon />
+        },
+        colorMap: {
+            specialty: "text-green-600",
+            facility: "text-indigo-600",
+            status: "text-green-600"
+        }
+    },
     "Referral Source": {
         columns: referralColumns,
         rows: referralRows,
@@ -873,6 +911,7 @@ const librariesData = [
     { name: 'Cosigners', icon: <GroupIcon fontSize='small' className='text-purple-500' /> },
     { name: 'Case Managers Info', icon: <SupportAgentIcon fontSize='small' className='text-orange-500' /> },
     { name: 'Physicians', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
+    { name: 'Pharmacy', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
     { name: 'Referral Source', icon: <ShareIcon fontSize='small' className='text-teal-500' /> },
     { name: 'Billing Code', icon: <ReceiptIcon fontSize='small' className='text-yellow-500' /> }
 ];
@@ -903,6 +942,7 @@ const Libraries = () => {
     const [showEditCaseManagerModal, setShowEditCaseManagerModal] = useState(false);
     const [showNewPhysicianModal, setShowNewPhysicianModal] = useState(false);
     const [showEditPhysicianModal, setShowEditPhysicianModal] = useState(false);
+    const [showNewPharmacyModal, setShowNewPharmacyModal] = useState(false);
     const [showNewReferralModal, setShowNewReferralModal] = useState(false);
     const [showEditReferralModal, setShowEditReferralModal] = useState(false);
 
@@ -935,6 +975,9 @@ const Libraries = () => {
                 break;
             case "Physicians":
                 setShowNewPhysicianModal(true);
+                break;
+            case "Pharmacy":
+                setShowNewPharmacyModal(true);
                 break;
             case "Referral Sources":
                 setShowNewReferralModal(true);
@@ -1145,6 +1188,11 @@ const Libraries = () => {
             <EditPhysicianModal
                 showModal={showEditPhysicianModal}
                 setShowModal={setShowEditPhysicianModal}
+                physicians={selected}
+            />
+            <CreatePharmacyModal
+                showModal={showNewPharmacyModal}
+                setShowModal={setShowNewPharmacyModal}
                 physicians={selected}
             />
             <CreateReferralSourceModal

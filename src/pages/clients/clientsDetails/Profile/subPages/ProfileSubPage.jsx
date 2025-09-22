@@ -270,10 +270,10 @@ const [baseStreet, setBaseStreet] = useState("");
                         <button
                             key={section}
                             onClick={() => setActiveSection(section)}
-                            className={`px-4 py-1 md:py-3 text-sm text-nowrap font-medium text-left transition-colors ${
+                            className={`px-4 py-1 md:py-3 m-2 text-sm text-nowrap font-medium text-left transition-colors ${
                                 activeSection === section
-                                    ? "bg-blue-50 text-blue-600 border-l-4 border-blue-600"
-                                    : "text-gray-600 hover:bg-gray-100"
+                                    ? " border background-color"
+                                    : "text-gray-700 hover:bg-gray-100"
                             }`}>
                             {sectionLabels[section]}
                         </button>

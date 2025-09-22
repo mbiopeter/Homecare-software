@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect,useRef } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
 import InfoIcon from '@mui/icons-material/Info';
 import Switch from '@mui/material/Switch';
@@ -6,6 +6,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import ShieldIcon from '@mui/icons-material/Shield';
 import { ToastModal } from '../../components/ToastModal';
 import { RetroModal } from '../../components/RetroModal';
+import { suggestAddress, detectUserCountry } from "../../utils/mapBox";
 
 
 export const permissionSchema = {
@@ -1014,78 +1015,154 @@ export const EditCaseManagerModal = ({ showModal, setShowModal, caseManagers }) 
 
 export const CreatePhysicianModal = ({ showModal, setShowModal }) => {
     const [formData, setFormData] = useState({
+        prescriberName: "",
         name: "",
-        physicianId: "",
-        specialty: "",
-        facility: "",
-        email: "",
+        npi: "",
+        dea: "",
         phone: "",
-        status: "Active"
+        address: ""
     });
 
-    const handleChange = (key, value) => {
+    const [addressSuggestions, setAddressSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [addressSelected, setAddressSelected] = useState(false);
+    const [addressError, setAddressError] = useState(false);
+    const [userCountry, setUserCountry] = useState(null);
+
+    const suggestionBoxRef = useRef(null);
+
+    // detect user country when modal opens
+    useEffect(() => {
+        if (showModal) {
+            detectUserCountry().then((country) => {
+                setUserCountry(country || "US"); // fallback to US if detection fails
+            });
+        }
+    }, [showModal]);
+
+    // handle clicking outside
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (suggestionBoxRef.current && !suggestionBoxRef.current.contains(e.target)) {
+                setShowSuggestions(false);
+                if (!addressSelected && formData.address) {
+                    setAddressError(true);
+                }
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [formData.address, addressSelected]);
+
+    const handleChange = async (key, value) => {
         setFormData((prev) => ({ ...prev, [key]: value }));
+
+        if (key === "address") {
+            setAddressSelected(false);
+            setAddressError(false);
+
+            if (value.length >= 3 && userCountry) {
+                const suggestions = await suggestAddress(value, userCountry);
+                setAddressSuggestions(suggestions);
+                setShowSuggestions(true);
+            } else {
+                setAddressSuggestions([]);
+                setShowSuggestions(false);
+            }
+        }
+    };
+
+    const handleSelectAddress = (suggestion) => {
+        setFormData((prev) => ({ ...prev, address: suggestion.place_name }));
+        setAddressSelected(true);
+        setAddressError(false);
+        setShowSuggestions(false);
     };
 
     const handleCreate = () => {
+        if (!addressSelected && formData.address) {
+            setAddressError(true);
+            return;
+        }
+
         const newPhysician = {
             ...formData,
             id: Date.now()
         };
 
-        console.log("New Physician Created:", newPhysician);
+        console.log("New Prescriber Created:", newPhysician);
 
         setFormData({
+            prescriberName: "",
             name: "",
-            physicianId: "",
-            specialty: "",
-            facility: "",
-            email: "",
+            npi: "",
+            dea: "",
             phone: "",
-            status: "Active"
+            address: ""
         });
 
         setShowModal(false);
     };
 
-    const isValid = formData.name && formData.physicianId && formData.specialty && formData.facility && formData.email && formData.phone;
+    const isValid =
+        formData.prescriberName &&
+        formData.name &&
+        formData.npi &&
+        formData.dea &&
+        formData.phone &&
+        formData.address &&
+        addressSelected;
 
     return (
         <RetroModal
             open={showModal}
             onSave={handleCreate}
             onClose={() => setShowModal(false)}
-            title="New Physician">
+            title="New Prescriber">
 
-                <div className="p-4 grid gap-4 text-sm text-black">
-                    {["name", "physicianId", "specialty", "facility", "email", "phone"].map((field) => (
-                        <div key={field}>
-                            <label className="block mb-1 font-semibold capitalize">{field}</label>
-                            <input
-                                type="text"
-                                value={formData[field]}
-                                onChange={(e) => handleChange(field, e.target.value)}
-                                className="retro-input w-full"
-                            />
-                        </div>
-                    ))}
-
-                    <div>
-                        <label className="block mb-1 font-semibold">Status</label>
-                        <select
-                            value={formData.status}
-                            onChange={(e) => handleChange("status", e.target.value)}
+            <div className="p-4 grid gap-4 text-sm text-black">
+                {["prescriberName", "name", "npi", "dea", "phone"].map((field) => (
+                    <div key={field}>
+                        <label className="block mb-1 font-semibold capitalize">{field}</label>
+                        <input
+                            type="text"
+                            value={formData[field]}
+                            onChange={(e) => handleChange(field, e.target.value)}
                             className="retro-input w-full"
-                        >
-                            <option>Active</option>
-                            <option>Inactive</option>
-                        </select>
+                        />
                     </div>
+                ))}
+
+                {/* Address with suggestions */}
+                <div ref={suggestionBoxRef} className="relative">
+                    <label className="block mb-1 font-semibold">Address</label>
+                    <input
+                        type="text"
+                        value={formData.address}
+                        onChange={(e) => handleChange("address", e.target.value)}
+                        className={`retro-input w-full ${addressError ? "border-red-500" : ""}`}
+                    />
+                    {showSuggestions && addressSuggestions.length > 0 && (
+                        <ul className="absolute bg-white border rounded shadow-md mt-1 max-h-40 overflow-y-auto w-full z-50">
+                            {addressSuggestions.map((sug) => (
+                                <li
+                                    key={sug.id}
+                                    onClick={() => handleSelectAddress(sug)}
+                                    className="p-2 hover:bg-gray-100 cursor-pointer"
+                                >
+                                    {sug.place_name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {addressError && (
+                        <p className="text-red-600 text-xs mt-1">Please select an address from the list.</p>
+                    )}
                 </div>
+            </div>
         </RetroModal>
     );
 };
-
 export const EditPhysicianModal = ({ showModal, setShowModal, physicians }) => {
     const [edited, setEdited] = useState([]);
 
@@ -1156,6 +1233,151 @@ export const EditPhysicianModal = ({ showModal, setShowModal, physicians }) => {
                         ))
                     )}
                 </div>
+        </RetroModal>
+    );
+};
+
+export const CreatePharmacyModal = ({ showModal, setShowModal }) => {
+    const [formData, setFormData] = useState({
+        name: "",
+        ncpdp: "",
+        phone: "",
+        address: ""
+    });
+
+    const [addressSuggestions, setAddressSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [addressSelected, setAddressSelected] = useState(false);
+    const [addressError, setAddressError] = useState(false);
+    const [userCountry, setUserCountry] = useState(null);
+
+    const suggestionBoxRef = useRef(null);
+
+    // detect user country when modal opens
+    useEffect(() => {
+        if (showModal) {
+            detectUserCountry().then((country) => {
+                setUserCountry(country || "US");
+            });
+        }
+    }, [showModal]);
+
+    // handle clicking outside
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (suggestionBoxRef.current && !suggestionBoxRef.current.contains(e.target)) {
+                setShowSuggestions(false);
+                if (!addressSelected && formData.address) {
+                    setAddressError(true);
+                }
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [formData.address, addressSelected]);
+
+    const handleChange = async (key, value) => {
+        setFormData((prev) => ({ ...prev, [key]: value }));
+
+        if (key === "address") {
+            setAddressSelected(false);
+            setAddressError(false);
+
+            if (value.length >= 3 && userCountry) {
+                const suggestions = await suggestAddress(value, userCountry);
+                setAddressSuggestions(suggestions);
+                setShowSuggestions(true);
+            } else {
+                setAddressSuggestions([]);
+                setShowSuggestions(false);
+            }
+        }
+    };
+
+    const handleSelectAddress = (suggestion) => {
+        setFormData((prev) => ({ ...prev, address: suggestion.place_name }));
+        setAddressSelected(true);
+        setAddressError(false);
+        setShowSuggestions(false);
+    };
+
+    const handleCreate = () => {
+        if (!addressSelected && formData.address) {
+            setAddressError(true);
+            return;
+        }
+
+        const newPharmacy = {
+            ...formData,
+            id: Date.now()
+        };
+
+        console.log("New Pharmacy Created:", newPharmacy);
+
+        setFormData({
+            name: "",
+            ncpdp: "",
+            phone: "",
+            address: ""
+        });
+
+        setShowModal(false);
+    };
+
+    const isValid =
+        formData.name &&
+        formData.ncpdp &&
+        formData.phone &&
+        formData.address &&
+        addressSelected;
+
+    return (
+        <RetroModal
+            open={showModal}
+            onSave={handleCreate}
+            onClose={() => setShowModal(false)}
+            title="New Pharmacy">
+
+            <div className="p-4 grid gap-4 text-sm text-black">
+                {["name", "ncpdp", "phone"].map((field) => (
+                    <div key={field}>
+                        <label className="block mb-1 font-semibold capitalize">{field}</label>
+                        <input
+                            type="text"
+                            value={formData[field]}
+                            onChange={(e) => handleChange(field, e.target.value)}
+                            className="retro-input w-full"
+                        />
+                    </div>
+                ))}
+
+                {/* Address with suggestions */}
+                <div ref={suggestionBoxRef} className="relative">
+                    <label className="block mb-1 font-semibold">Address</label>
+                    <input
+                        type="text"
+                        value={formData.address}
+                        onChange={(e) => handleChange("address", e.target.value)}
+                        className={`retro-input w-full ${addressError ? "border-red-500" : ""}`}
+                    />
+                    {showSuggestions && addressSuggestions.length > 0 && (
+                        <ul className="absolute bg-white border rounded shadow-md mt-1 max-h-40 overflow-y-auto w-full z-50">
+                            {addressSuggestions.map((sug) => (
+                                <li
+                                    key={sug.id}
+                                    onClick={() => handleSelectAddress(sug)}
+                                    className="p-2 hover:bg-gray-100 cursor-pointer"
+                                >
+                                    {sug.place_name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {addressError && (
+                        <p className="text-red-600 text-xs mt-1">Please select an address from the list.</p>
+                    )}
+                </div>
+            </div>
         </RetroModal>
     );
 };

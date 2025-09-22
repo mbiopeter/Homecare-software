@@ -29,18 +29,18 @@ export function PrivacyOverlayProvider({ children }) {
     const resetTimer = () => {
         if (timerRef.current) clearTimeout(timerRef.current);
 
-        if (manualHide) return; // don’t override manual hide
+        if (manualHide) return;
 
         timerRef.current = setTimeout(() => {
             setHidden(true);
-        }, 60000); // 1 min
+        }, 180000); 
     };
 
     useEffect(() => {
         const events = ["mousemove", "mousedown", "keydown", "touchstart"];
         const onActivity = () => {
             if (!manualHide && hidden) {
-                setHidden(false); // auto-unhide only if auto-hidden
+                setHidden(false); 
             }
             resetTimer();
         };
@@ -63,11 +63,12 @@ export function PrivacyOverlayProvider({ children }) {
 
             {/* Overlay */}
             {hidden && (
-                <div className="fixed inset-0 z-[9999] bg-slate-200 flex flex-col items-center justify-center">
+                <form onSubmit={unhide} className="fixed inset-0 z-[9999] bg-slate-200 flex flex-col items-center justify-center">
                     <p className="text-black text-lg font-semibold mb-4">
-                        Screen <span onClick={unhide} className="cursor-pointer">hidden </span>for Privacy
+                        Screen <span  onClick={unhide} className="cursor-pointer">hidden </span>for Privacy
                     </p>
-                </div>
+                    <button type="submit" className="hidden"></button>
+                </form>
             )}
         </PrivacyContext.Provider>
     );
