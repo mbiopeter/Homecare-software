@@ -29,18 +29,15 @@ const PayrollBilling = () => {
     return (
         <div>
 
-            <div className='px-4 py-2 sticky top-9 bg-white left-0 z-10 shadow-sm border-b border-b-gray-200 flex flex-row gap-4'>
+            <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div className='relative cursor-pointer' onClick={() => setActive('Dashboard')}>
-                    <span className='text-[14px] font-[500] text-gray-700'>Dashboard</span>
-                    {active === 'Dashboard' &&<span className='absolute -bottom-2 left-0 w-full h-[3px] bg-blue-500 ronded-md'></span>}
+                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('PayRoll')}>
-                    <span className='text-[14px] font-[500] text-gray-700'>PayRoll</span>
-                    {active === 'PayRoll' &&<span className='absolute -bottom-2 left-0 w-full h-[3px] bg-blue-500 ronded-md'></span>}
+                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'PayRoll' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>PayRoll</span>
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
-                    <span className='text-[14px] font-[500] text-gray-700'>Billing</span>
-                    {active === 'Billing' &&<span className='absolute -bottom-2 left-0 w-full h-[3px] bg-blue-500 ronded-md'></span>}
+                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
                 </div>
             </div>
 
@@ -167,7 +164,7 @@ const Dashboard = () => {
         <div className='px-6 py-2 flex flex-col gap-2'>
             <div className='grid grid-cols-1 mt-2 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2'>
                 {dashData.map((item, index) => (
-                    <div className='p-2 shadow-md border flex justify-between border-gray-100'>
+                    <div className='p-2  border flex justify-between '>
                         <div className='flex flex-col gap-1'>
                             <span className='flex text-[13px]'>Gross Revenue</span>
                             <span className='flex text-[18px] font-bold'>$ {item.revenue}</span>
@@ -179,27 +176,27 @@ const Dashboard = () => {
                     </div>
                 ))}
             </div>
-            <div className="grid grid-col-1 md:grid-cols-2 gap-6 bg-white">
+            <div className="grid grid-col-1 md:grid-cols-2 gap-6 ">
                 {/* Chart 1: Revenue & Hours */}
-                <div className=" p-4 rounded shadow-md border border-gray-100">
+                <div className=" p-4 background-color  border ">
                     <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
                     <Bar data={revenueAndHoursData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 2: Gross Profit & Margin */}
-                <div className=" p-4 rounded shadow-md border border-gray-100">
+                <div className=" p-4 background-color border ">
                     <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Gross Profit & Margin Over Time</h2>
                     <Line data={profitAndMarginData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 3: Revenue Change % */}
-                <div className=" p-4 rounded shadow-md border border-gray-100">
+                <div className=" p-4 background-color border ">
                     <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Revenue Change from Previous Month</h2>
                     <Bar data={revenueChangeData} options={{ responsive: true }} />
                 </div>
         
                 {/* Chart 4: Profit Change % */}
-                <div className=" p-4 rounded shadow-md border border-gray-100">
+                <div className=" p-4 background-color  border ">
                     <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Profit Change from Previous Month</h2>
                     <Bar data={profitChangeData} options={{ responsive: true }} />
                 </div>

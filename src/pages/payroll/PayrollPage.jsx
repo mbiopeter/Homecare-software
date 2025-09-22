@@ -296,10 +296,10 @@ const PayrollPage = () => {
         }).filter(Boolean);
 
     return (
-        <div className="px-6 py-3 bg-gray-50 space-y-6">
-            <div className="bg-white p-2 rounded-md shadow border border-gray-200">
+        <div className="px-6 py-3 space-y-6">
+            <div className=" p-2  border ">
                 {/* Header */}
-                <div className="flex justify-between items-center mb-4">
+                <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <h2 className="text-[15px] font-semibold text-gray-700">Payroll Batch</h2>
                     <div className="flex items-center gap-4">
                         <span className="text-sm font-medium text-gray-600">Show Paid</span>
@@ -308,7 +308,7 @@ const PayrollPage = () => {
                 </div>
 
                 {/* Controls */}
-                <div className="flex justify-between mb-4 gap-10 flex-wrap">
+                <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <div className="flex items-center gap-3">
                         <label className="text-[14px] font-medium text-gray-600">Week</label>
                         <TextField
@@ -316,9 +316,9 @@ const PayrollPage = () => {
                             value={startDate.format('MMM DD, YYYY')}
                             disabled
                             sx={{ width: 140 }} />
-                        <Button size="medium" onClick={handlePrev} variant="contained">PREV</Button>
-                        <Button size="medium" onClick={handleCurrent} variant="contained">CURRENT</Button>
-                        <Button size="medium" onClick={handleNext} variant="contained">NEXT</Button>
+                        <Button className='retro-btn' size="medium" onClick={handlePrev} variant="contained">PREV</Button>
+                        <Button className='retro-btn'  size="medium" onClick={handleCurrent} variant="contained">CURRENT</Button>
+                        <Button className='retro-btn'  size="medium" onClick={handleNext} variant="contained">NEXT</Button>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -335,8 +335,8 @@ const PayrollPage = () => {
                 </div>
 
                 {/* Filters */}
-                <div className="flex justify-between items-center mb-5 flex-wrap gap-6">
-                    <TextField select size="small" label="Caregiver Class" defaultValue="All" sx={{ minWidth: 200 }}>
+                <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
+                    <TextField select className='retro-input' size="small" label="Caregiver Class" defaultValue="All" sx={{ minWidth: 200 }}>
                         <MenuItem value="All">All</MenuItem>
                     </TextField>
 
@@ -347,48 +347,48 @@ const PayrollPage = () => {
                 </div>
 
                 {/* Table */}
-                <div className="overflow-auto border max-h-[55vh] border-gray-200 rounded">
+                <div className="overflow-auto border max-h-[55vh]  rounded">
                     <table className="w-full text-[12px] text-gray-700 border-collapse">
-                        <thead className="bg-blue-100 sticky top-0 z-10  text-left">
+                        <thead className="table-background-color sticky top-0 z-10  text-left">
                             <tr>
-                                <th className="border border-gray-200 px-2 py-1">Caregiver</th>
-                                <th className="border border-gray-200 px-2 py-1">Visit Date</th>
-                                <th className="border border-gray-200 px-2 py-1">Client</th>
-                                <th className="border border-gray-200 px-2 py-1">Service</th>
-                                <th className="border border-gray-200 px-2 py-1 text-right">Overtime</th>
-                                <th className="border border-gray-200 px-2 py-1 text-right">Hours</th>
-                                <th className="border border-gray-200 px-2 py-1 text-right">Days</th>
-                                <th className="border border-gray-200 px-2 py-1">Inter-Visit Mileage</th>
-                                <th className="border border-gray-200 px-2 py-1">Mileage</th>
-                                <th className="border border-gray-200 px-2 py-1">Expenses</th>
-                                <th className="border border-gray-200 px-2 py-1">QB Status</th>
+                                <th className="border  px-2 py-1">Caregiver</th>
+                                <th className="border  px-2 py-1">Visit Date</th>
+                                <th className="border  px-2 py-1">Client</th>
+                                <th className="border  px-2 py-1">Service</th>
+                                <th className="border  px-2 py-1 text-right">Overtime</th>
+                                <th className="border  px-2 py-1 text-right">Hours</th>
+                                <th className="border  px-2 py-1 text-right">Days</th>
+                                <th className="border  px-2 py-1">Inter-Visit Mileage</th>
+                                <th className="border  px-2 py-1">Mileage</th>
+                                <th className="border  px-2 py-1">Expenses</th>
+                                <th className="border  px-2 py-1">QB Status</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className='background-color'>
                             {filteredData.map((group, groupIdx) =>
                                 group.visits.map((visit, idx) => (
 
-                                    <tr key={`${groupIdx}-${idx}`} className="border border-gray-200">
+                                    <tr key={`${groupIdx}-${idx}`} className="border ">
                                         {idx === 0 && (
                                             <td
                                                 rowSpan={group.visits.length}
-                                                className="border-r border-gray-200 bg-blue-50 text-center align-middle font-semibold"
+                                                className="border-r  bg-blue-50 text-center align-middle font-semibold"
                                             >
                                                 {group.caregiver}
                                             </td>
                                         )}
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{`${visit.date} ${visit.time}`}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{`${visit.date} ${visit.time}`}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
+                                        <td className={`px-2 border  py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
                                             {visit.overtime > 0 ? visit.overtime.toFixed(2) : ''}
                                         </td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
-                                        <td className={`px-2 border border-gray-200 py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
+                                        <td className={`px-2 border  py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
+                                        <td className={`px-2 border  py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
+                                        <td className={`px-2 border  py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
                                     </tr>
                                 ))
                             )}

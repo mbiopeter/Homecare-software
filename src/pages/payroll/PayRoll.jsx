@@ -52,9 +52,9 @@ const BillingTab = ({handleSingleBill}) => {
         <div className="p-6">
 
             {/* Search bar */}
-            <div className='flex flex-row justify-between items-center'>
+            <div className='flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color'>
                 <span className='text-[18px] text-gray-700 font-bold'>Clients Billing</span>
-                <div className="relative mb-5 w-full max-w-md rounded-[30px]">
+                <div className="relative w-full max-w-md rounded-[30px] border">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <SearchIcon className="text-gray-400" />
                     </div>
@@ -68,22 +68,22 @@ const BillingTab = ({handleSingleBill}) => {
             </div>
 
             {/* Scrollable table with sticky header */}
-            <div className="overflow-x-auto max-h-[500px] overflow-y-auto rounded-lg shadow-lg border border-gray-200">
+            <div className="overflow-x-auto max-h-[500px] overflow-y-auto  shadow-lg border">
                 <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50 sticky top-0 z-10">
+                    <thead className="table-background-color sticky top-0 z-10">
                         <tr>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">First Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Last Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Hourly Rate/Salary</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Payment Method</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Bank Details</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Tax ID/SSN</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Overtime Pay Rate</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Payment Frequency</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 bg-gray-50">Action</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">First Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Last Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Hourly Rate/Salary</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Payment Method</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Bank Details</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Tax ID/SSN</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Overtime Pay Rate</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Payment Frequency</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 bg-white">
+                    <tbody className="divide-y background-color">
                         {filteredData.map((client, index) => (
                             <tr key={index}>
                                 <td className="px-4 py-3 text-sm text-gray-800">{client.firstName}</td>

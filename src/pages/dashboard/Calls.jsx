@@ -7,12 +7,7 @@ import MessageIcon from '@mui/icons-material/Message';
 import CallIcon from '@mui/icons-material/Call';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
 
-const ActionLayout = () => (
-    <div className="flex justify-center flex-row gap-[10px]">
-        <MessageIcon fontSize="small" className="text-blue-800 cursor-pointer" />
-        <CallIcon fontSize="small" className="text-blue-800 cursor-pointer" />
-    </div>
-    );
+
 
     const Calls = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -29,7 +24,6 @@ const ActionLayout = () => (
     // Enrich each call with action and icon components
     const enrichedCalls = calls.map(call => ({
         ...call,
-        action: <ActionLayout />
     }));
 
     const [filteredData, setFilteredData] = useState(enrichedCalls);
@@ -51,14 +45,13 @@ const ActionLayout = () => (
         { key: 'date', label: 'Date' },
         { key: 'time', label: 'Time' },
         { key: 'duration', label: 'Duration' },
-        { key: 'action', label: 'Action' }
     ];
 
     return (
         <div className="w-full flex items-center justify-center p-4">
             <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                 {/* Header */}
-                <div className="flex bg-blue-600 items-center justify-between px-6 py-1 rounded-t-md">
+                <div className="flex back-color items-center justify-between px-6 py-1 ">
                 <span className="text-white text-[16px] font-semibold">All Calls</span>
                 <div className="relative">
                     <input
@@ -66,7 +59,7 @@ const ActionLayout = () => (
                     placeholder="Search calls..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 text-[14px] pr-4 py-1 outline-blue-700 rounded-md border bg-white border-gray-300 text-gray-700 placeholder-gray-500"
+                    className="pl-10 pr-4 retro-input"
                     />
                     <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
                 </div>

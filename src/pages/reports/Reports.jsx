@@ -193,7 +193,7 @@ const Reports = () => {
             </div>
         </div>
 
-        <div className="bg-white shadow border border-gray-200 rounded-xl overflow-hidden h-[70vh]">
+        <div className="border h-[70vh]">
             <DataGrid
             rows={rows}
             columns={columns}
@@ -203,7 +203,7 @@ const Reports = () => {
             sx={{
                 fontSize: '0.85rem',
                 '& .MuiDataGrid-columnHeaders': {
-                backgroundColor: '#f3f4f6',
+                backgroundColor: '#D4D6DBFF',
                 fontWeight: 'bold',
                 },
                 '& .MuiDataGrid-row:hover': {

@@ -34,14 +34,12 @@ const CareGiverProfile = () => {
   return (
     <div className='flex flex-col w-full'>
 
-      <div className='px-4 py-3 shadow border-b border-b-gray-200 flex flex-row gap-5'>
+      <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
         <div className='relative' onClick={() => setActive('Personal')}>
-            <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>Personal Information</span>
-            {active === 'Personal' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Personal Information</span>
         </div>
         <div className='relative' onClick={() => setActive('ClockInCare')}>
-            <span className='text-[16px] font-medium text-gray-700 cursor-pointer'>ClockInCare Information</span>
-            {active === 'ClockInCare' &&<span className='-bottom-3 left-0 absolute w-full h-1 bg-blue-500'></span>}
+            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
         </div>
       </div>
 
@@ -152,8 +150,8 @@ const PersonalInformation = ({selectedCaregiver}) => {
     }
   };
   return (
-    <div className="w-full mx-auto p-6 h-[65vh] overflow-auto bg-white border border-gray-200 rounded-md shadow">
-      <div className="flex justify-between items-center mb-6">
+    <div className="w-full mx-auto p-2 h-[65vh] overflow-auto  border ">
+      <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
         <h2 className="text-xl font-semibold text-gray-800">Personal Information</h2>
         <button onClick={toggleEdit} className="text-blue-600">
           {editing ? <SaveIcon fontSize='medium' className='cursor-pointer'/> : <EditIcon className='cursor-pointer' fontSize='medium'/>}
@@ -162,11 +160,11 @@ const PersonalInformation = ({selectedCaregiver}) => {
 
       <div className="flex gap-6">
         {/* Profile Image */}
-        <div className="flex flex-col">
+{/*         <div className="flex flex-col">
           <img src={profileImage || 'https://via.placeholder.com/100'}className="w-45 h-45 rounded-md border border-gray-200  shadow-md object-cover"/>
           {editing && (
             <input type="file" accept="image/*" onChange={handleImageUpload} className="mt-4 text-[14px] text-center"/>)}
-        </div>
+        </div> */}
 
         <div className="flex-1 space-y-4 text-sm text-gray-800">
 
@@ -174,22 +172,22 @@ const PersonalInformation = ({selectedCaregiver}) => {
           <div className="grid grid-cols-4 gap-4 items-center">
             <label>First Name</label>
             {editing
-              ? <input name="firstName" value={data.firstName} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="firstName" value={data.firstName} onChange={handleChange} className="py-2 col-span-3 retro-input" />
               : <div className="col-span-3">{data.firstName}</div>}
 
             <label>Middle Initial</label>
             {editing
-              ? <input name="middleInitial" value={data.middleInitial} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="middleInitial" value={data.middleInitial} onChange={handleChange} className="py-2 col-span-3 retro-input" />
               : <div className="col-span-3">{data.middleInitial || '-'}</div>}
 
             <label>Last Name</label>
             {editing
-              ? <input name="lastName" value={data.lastName} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="lastName" value={data.lastName} onChange={handleChange} className="py-2 col-span-3 retro-input" />
               : <div className="col-span-3">{data.lastName}</div>}
 
             <label>Goes By</label>
             {editing
-              ? <input name="goesBy" value={data.goesBy} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="goesBy" value={data.goesBy} onChange={handleChange} className="py-2 col-span-3 retro-input" />
               : <div className="col-span-3">{data.goesBy || '-'}</div>}
           </div>
 
@@ -200,11 +198,11 @@ const PersonalInformation = ({selectedCaregiver}) => {
               {editing ? (
                 <>
                   <label className="flex items-center gap-1">
-                    <input type="radio" name="gender" value="Female" checked={data.gender === 'Female'} onChange={handleChange} />
+                    <input type="radio" name="gender" value="Female" className='retro-input' checked={data.gender === 'Female'} onChange={handleChange} />
                     Female
                   </label>
                   <label className="flex items-center gap-1">
-                    <input type="radio" name="gender" value="Male" checked={data.gender === 'Male'} onChange={handleChange} />
+                    <input type="radio" name="gender" value="Male" className='retro-input' checked={data.gender === 'Male'} onChange={handleChange} />
                     Male
                   </label>
                 </>
@@ -220,11 +218,11 @@ const PersonalInformation = ({selectedCaregiver}) => {
             <div className="col-span-3 flex gap-2 items-center">
               {editing ? (
                 <>
-                  <select name="dobMonth" value={data.dobMonth} onChange={handleChange} className="border p-2 border-gray-300 outline-blue-400 rounded">
+                  <select name="dobMonth" value={data.dobMonth} onChange={handleChange} className="retro-input">
                     {months.map(m => <option key={m}>{m}</option>)}
                   </select>
-                  <input name="dobDay" value={data.dobDay} onChange={handleChange} className="w-14 border p-2 border-gray-300 outline-blue-400 rounded" />
-                  <input name="dobYear" value={data.dobYear} onChange={handleChange} className="w-20 border p-2 border-gray-300 outline-blue-400 rounded" />
+                  <input name="dobDay" value={data.dobDay} onChange={handleChange} className="retro-input" />
+                  <input name="dobYear" value={data.dobYear} onChange={handleChange} className="retro-input" />
                 </>
               ) : (
                 <span>{`${data.dobMonth} ${data.dobDay}, ${data.dobYear}`}</span>
@@ -236,7 +234,7 @@ const PersonalInformation = ({selectedCaregiver}) => {
           <div className="grid grid-cols-4 gap-4 items-center">
             <label>Entered Age</label>
             {editing
-              ? <input name="age" value={data.age} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="age" value={data.age} onChange={handleChange} className="retro-input" />
               : <div className="col-span-3">{data.age}</div>}
           </div>
 
@@ -244,7 +242,7 @@ const PersonalInformation = ({selectedCaregiver}) => {
           <div className="grid grid-cols-4 gap-4 items-center">
             <label>Ethnicity</label>
             {editing
-              ? <input name="ethnicity" value={data.ethnicity} onChange={handleChange} className="col-span-3 border border-gray-200 p-2 outline-blue-400 max-w-[500px] rounded" />
+              ? <input name="ethnicity" value={data.ethnicity} onChange={handleChange} className="retro-input" />
               : <div className="col-span-3">{data.ethnicity || '-'}</div>}
           </div>
 
@@ -253,7 +251,7 @@ const PersonalInformation = ({selectedCaregiver}) => {
             <label>Driver License Number</label>
             <div className="col-span-3 flex items-center gap-2">
               {editing
-                ? <input name="licenseNumber" value={data.licenseNumber} onChange={handleChange} className="border border-gray-200 p-2 outline-blue-400 w-[500px] rounded" />
+                ? <input name="licenseNumber" value={data.licenseNumber} onChange={handleChange} className="border retro-input" />
                 : <span>{data.licenseNumber}</span>}
               <ShieldIcon className="text-green-500" />
             </div>
@@ -265,12 +263,12 @@ const PersonalInformation = ({selectedCaregiver}) => {
             <div className="col-span-3 flex gap-2 items-center">
               {editing ? (
                 <>
-                  <select name="dlIssueMonth" value={data.dlIssueMonth} onChange={handleChange} className="border border-gray-300 outline-blue-400 p-2  rounded">
+                  <select name="dlIssueMonth" value={data.dlIssueMonth} onChange={handleChange} className="retro-input">
                     <option value="">Month</option>
                     {months.map(m => <option key={m}>{m}</option>)}
                   </select>
-                  <input name="dlIssueDay" value={data.dlIssueDay} onChange={handleChange} className="w-14 border p-2 border-gray-300 outline-blue-400 rounded" />
-                  <input name="dlIssueYear" value={data.dlIssueYear} onChange={handleChange} className="w-20 border p-2 border-gray-300 outline-blue-400 rounded" />
+                  <input name="dlIssueDay" value={data.dlIssueDay} onChange={handleChange} className="w-14 retro-btn" />
+                  <input name="dlIssueYear" value={data.dlIssueYear} onChange={handleChange} className="w-20 retro-btn" />
                 </>
               ) : (
                 <span>
@@ -397,7 +395,7 @@ const ClockInCareInformation = ({ selectedCaregiver }) => {
             <input
               value={data.status}
               onChange={(e) => handleChange("status", e.target.value)}
-              className="col-span-3 border border-gray-200 p-2 outline-blue-400 rounded max-w-[500px]"
+              className="col-span-3 retro-input"
             />
           ) : (
             <div className="col-span-3">{data.status}</div>
@@ -415,7 +413,7 @@ const ClockInCareInformation = ({ selectedCaregiver }) => {
                 onChange={(e) => handleChange("caregiverClass", e.target.value)}
                 input={<OutlinedInput />}
                 renderValue={(selected) => selected.join(", ")}
-                className="min-w-[300px] text-[12px] border-gray-300 w-[500px]"
+                className="min-w-[300px] retro-input"
               >
                 {caregiverOptions.map((name) => (
                   <MenuItem key={name} value={name}>
@@ -461,7 +459,7 @@ const ClockInCareInformation = ({ selectedCaregiver }) => {
               <input
                 value={data[key]}
                 onChange={(e) => handleChange(key, e.target.value)}
-                className="col-span-3 max-w-[500px] border border-gray-200 p-2 outline-blue-400 rounded"
+                className="col-span-3 max-w-[500px] retro-input"
               />
             ) : (
               <div className="col-span-3">{data[key] || "-"}</div>
