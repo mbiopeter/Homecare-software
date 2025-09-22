@@ -158,22 +158,22 @@ const Communication = () => {
 
     return (
         <div className="p-6 w-full bg-gray-100">
-            <div className="bg-blue-500 px-3 py-1">
+            <div className="back-color px-3 py-1">
                 <div className="flex items-center justify-between">
                     <span className="font-semibold text-white text-[14px]">Messages</span>
                     <div className='flex flex-row gap-6 items-center'>
                         <div className="flex items-center gap-4 text-[14px] text-white font-medium">
-                            <button onClick={goBack} className="hover:text-gray-200 border rounded-sm p-[4px] border-gray-50">
+                            <button onClick={goBack} className="retro-btn">
                                 <ArrowBackIosNewIcon fontSize="small" />
                             </button>
                             <span>{formatDate(weekStart)} - {formatDate(weekEnd)}</span>
-                            <button onClick={goForward} className="hover:text-gray-200 border rounded-sm p-[4px] border-gray-50">
+                            <button onClick={goForward} className="retro-btn">
                                 <ArrowForwardIosIcon fontSize="small" />
                             </button>
                         </div>
                         <button
                             onClick={() => setShowCreateModal(true)}
-                            className="bg-white text-sm text-gray-800 px-4 py-2 rounded shadow-sm">
+                            className="retro-btn text-sm text-white">
                             New
                         </button>
                     </div>
@@ -181,29 +181,29 @@ const Communication = () => {
             </div>
 
             <div className="overflow-x-auto max-h-[55vh] overflow-y-auto pb-4">
-                <table className="min-w-full text-sm bg-white shadow border-y border-gray-200">
-                    <thead className="bg-gray-100 sticky top-0 z-10">
+                <table className="min-w-full text-sm border-y border">
+                    <thead className="bg-gray-100 sticky top-0 z-10 table-background-color">
                         <tr>
-                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border-gray-200">Date Posted</th>
-                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border-gray-200">Created By</th>
-                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border-gray-200">Position</th>
-                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border-gray-200">Message</th>
-                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border-gray-200">Don't Display After</th>
+                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border">Date Posted</th>
+                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border">Created By</th>
+                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border">Position</th>
+                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border">Message</th>
+                            <th className="text-left px-6 py-3 whitespace-nowrap border-y border">Don't Display After</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody className='background-color'>
                         {filteredMessages.length > 0 ? (
                             filteredMessages.map((msg) => (
                                 <tr key={msg.id} className="align-top">
-                                    <td className="px-6 py-3 border-y border-gray-200">{msg.datePosted.toLocaleString()}</td>
-                                    <td className="px-6 py-3 border-y border-gray-200 text-blue-500 font-semibold">{msg.createdBy}</td>
-                                    <td className="px-6 py-3 border-y border-gray-200">{msg.position}</td>
-                                    <td className="px-6 py-3 border-y border-gray-200">
-                                        <div className="bg-gray-50 rounded-md p-3 text-gray-800 whitespace-pre-line">
+                                    <td className="px-6 py-3 border-y border">{msg.datePosted.toLocaleString()}</td>
+                                    <td className="px-6 py-3 border-y border text-blue-500 font-semibold">{msg.createdBy}</td>
+                                    <td className="px-6 py-3 border-y border">{msg.position}</td>
+                                    <td className="px-6 py-3 border-y border">
+                                        <div className="bg-gray-50  p-3 text-gray-800 whitespace-pre-line">
                                             {msg.message}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-3 border-y border-gray-200">{msg.dontDisplayAfter}</td>
+                                    <td className="px-6 py-3 border-y border">{msg.dontDisplayAfter}</td>
                                 </tr>
                             ))
                         ) : (
@@ -217,9 +217,9 @@ const Communication = () => {
                 </table>
             </div>
 
-            <div className="grid grid-cols-2 mt-4 gap-6">
-                <div className="border max-h-[20vh] border-gray-200 rounded bg-white shadow-sm p-4">
-                    <h3 className="text-sm font-semibold mb-3 border-b border-gray-200 pb-2">Shift Reports</h3>
+            <div className="grid  background-color grid-cols-2 mt-4 gap-6">
+                <div className="border max-h-[20vh] border p-2">
+                    <h3 className="text-sm font-semibold mb-3 border-b  pb-2">Shift Reports</h3>
                     {['NOC', 'DAY', 'EVE'].map(shift => (
                         <p
                             key={shift}
@@ -229,8 +229,8 @@ const Communication = () => {
                         </p>
                     ))}
                 </div>
-                <div className="border max-h-[20vh] overflow-auto border-gray-200 rounded bg-white shadow-sm p-4">
-                    <h3 className="text-sm sticky top-0 left-0 bg-white font-semibold mb-3 border-b border-gray-200 pb-2">Summary Reports</h3>
+                <div className="border max-h-[20vh] background-color overflow-auto border p-2">
+                    <h3 className="text-sm sticky top-0 left-0 font-semibold mb-3 border-b  pb-2">Summary Reports</h3>
                     {[...Array(7)].map((_, i) => {
                         const d = new Date(weekStart);
                         d.setDate(d.getDate() + i);

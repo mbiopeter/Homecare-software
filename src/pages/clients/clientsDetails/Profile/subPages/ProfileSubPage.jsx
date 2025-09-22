@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Edit3, Save } from "lucide-react";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox";
-
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 const sectionLabels = {
     bio: "Biographical Information",
     address: "Address Information",
@@ -270,12 +270,13 @@ const [baseStreet, setBaseStreet] = useState("");
                         <button
                             key={section}
                             onClick={() => setActiveSection(section)}
-                            className={`px-4 py-1 md:py-3 m-2 text-sm text-nowrap font-medium text-left transition-colors ${
+                            className={`px-4 py-1 flex flex-row items-center justify-between md:py-3 m-2 text-sm text-nowrap font-medium text-left transition-colors ${
                                 activeSection === section
                                     ? " border background-color"
                                     : "text-gray-700 hover:bg-gray-100"
                             }`}>
                             {sectionLabels[section]}
+                            <PlayArrowIcon className={`${activeSection === section ? 'text-black' : 'text-gray-700'}`}/>
                         </button>
                     ))}
                 </nav>

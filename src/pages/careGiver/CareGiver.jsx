@@ -136,7 +136,7 @@ const CareGiver = () => {
                         enableSelection={true}
                         selected={selected}
                         setSelected={setSelected}
-                        route={'/caregiver/profile'}
+                        route={'/caregiver'}
                         routeColumn='name'/>
 
                     {/* New Caregiver Popup */}

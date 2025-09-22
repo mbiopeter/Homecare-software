@@ -150,12 +150,12 @@ const ClientCaregiverDetailsUpBar = () => {
                                 <div className='flex items-center gap-4'>
                                     <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
                                 </div>
-                                <div class="mt-1 flex gap-2">
+                                {category === 'allClients' && <div class="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •
                                     <span >Fall Risk: <span className='text-red-600'>High</span></span> •
                                     <span >Code: Full</span> •
                                     <span >Dx: Dementia • HTN</span>
-                                </div>
+                                </div>}
                             </div>
                         </div>
                     </div>

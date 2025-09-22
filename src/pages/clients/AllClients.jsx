@@ -11,15 +11,6 @@ import CircularProgress from '@mui/material/CircularProgress';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { RetroModal } from '../../components/RetroModal';
 
-const ActionLayout = () => (
-    <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
-        <PersonIcon className="text-[#296FB4FF]" fontSize="small" />
-        <ListIcon className="text-[#296FB4FF]" fontSize="small" />
-        <InsertInvitationIcon className="text-[#296FB4FF]" fontSize="small" />
-        <EmailIcon className="text-[#296FB4FF]" fontSize="small" />
-        <DeleteOutlineOutlinedIcon className="text-[#296FB4FF]" fontSize="small" />
-    </div>
-);
 
 const AllClients = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -57,10 +48,11 @@ const AllClients = () => {
         { key: "gender", label: "Gender" },
         { key: "dateOfBirth", label: "Date of Birth" },
         { key: "phone", label: "Phone" },
-        { key: "email", label: "Email" },
+        //{ key: "email", label: "Email" },
         { key: "admin", label: "Caregiver Admin" },
-        { key: "race", label: "Race" },
-        { key: "maritalStatus", label: "Marital Status" },
+        { key: "address", label: "Address" },
+        //{ key: "race", label: "Race" },
+        //{ key: "maritalStatus", label: "Marital Status" },
         { key: "primaryInsuarance", label: "Insurance Provider" },
         { key: "policyNumber", label: "Policy Number" },
     ];
@@ -99,7 +91,7 @@ const AllClients = () => {
                     enableSelection={true}
                     selected={selected}
                     setSelected={setSelected}
-                    route={'/allClients/profile'}
+                    route={'/allClients'}
                     routeColumn='name'/>
 
                 <RetroModal open={isNewClientCardOpen} onClose={handleCloseNewClientCard}  title="New client">

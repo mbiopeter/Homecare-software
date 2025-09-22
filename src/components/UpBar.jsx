@@ -13,6 +13,7 @@ import { MessageCircleMore } from 'lucide-react';
 import { ChevronDown, ChevronRight  } from 'lucide-react';
 import { EyeOff, Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
+import NotificationsIcon from '@mui/icons-material/Notifications';
 
 // === NAV LINKS (unchanged logic) ===
 const navLinks = [
@@ -237,11 +238,11 @@ const UpBar = ({ user }) => {
                         />
 
                         <div className="relative">
-                            <CampaignOutlinedIcon
+                            <NotificationsIcon
                                 className="text-[#ccc] cursor-pointer hover:text-white"
                                 onClick={handleNotificationsClick}
                             />
-                            <div className="absolute -bottom-1 rounded-full -right-1 w-4 h-4 bg-[#888] text-white text-[9px] flex items-center justify-center font-bold">
+                            <div className="absolute bottom-0 rounded-full right-0 w-3 h-3 bg-[#888] text-white text-[7px] flex items-center justify-center font-bold">
                                 2
                             </div>
                         </div>

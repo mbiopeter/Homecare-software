@@ -71,7 +71,10 @@ const DataTable = ({ columns, rows, enableSelection = false, selected, setSelect
                                             <input
                                                 type="checkbox"
                                                 checked={selectedRow}
-                                                onChange={() => handleRowClick(row)}
+                                                onChange={() => {
+                                                    e.stopPropagation(); 
+                                                    handleRowClick(row)}
+                                                }
                                                 className="accent-blue-600"/>
                                         </td>
                                     )}
