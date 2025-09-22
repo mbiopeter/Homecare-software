@@ -195,7 +195,7 @@ function App() {
               </Route>
 
               {/* CareGiver related routes */}
-              {userRolesAndPermissions?.caregivers &&<Route path="/caregivers" element={<CareGiver page='caregivers'/>} /> } 
+              <Route path="/caregivers" element={<CareGiver page='caregivers'/>} />
 
 
               {/* Other routes */}
