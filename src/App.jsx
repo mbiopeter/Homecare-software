@@ -204,14 +204,14 @@ function App() {
               <Route path="/scheduling/visits" element={<VisitCalendar />} />
               
               <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
-              {userRolesAndPermissions?.alerts &&<Route path="/alerts" element={<Alerts page='alerts'/>} /> } 
+              <Route path="/alerts" element={<Alerts page='alerts'/>} /> 
               <Route path="/calls" element={<Calls page='calls'/>} />  
               <Route path="/payroll" element={<PayrollPage />} />  
               <Route path="/billing" element={<PayRoll />} />  
-              {userRolesAndPermissions?.payrollBilling && <Route path="/PayrollBilling" element={<PayrollBilling />} /> }
+              <Route path="/PayrollBilling" element={<PayrollBilling />} />
               <Route path="/billing/:id" element={<BillingPage />} />  
               <Route path="/massaging" element={<Message />} /> 
-              {userRolesAndPermissions?.marketing && <Route path="/marketing" element={<Marketing />} /> }
+              <Route path="/marketing" element={<Marketing />} /> 
               <Route path="/reports" element={<Reports />} />  
               <Route path="/telephony" element={<Telephony />} />
               <Route path="/help" element={<Help />} />
