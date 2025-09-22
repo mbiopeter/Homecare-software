@@ -7,6 +7,7 @@ import EmailIcon from '@mui/icons-material/Email';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { sortData, toggleSort } from "../../utils/sorting";
 import { ArrowDownUp } from 'lucide-react';
+import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
 
 
 const ActionLayout = ({ route,name, id }) => {
@@ -32,6 +33,13 @@ const ActionLayout = ({ route,name, id }) => {
                 to={`${route}/calendar/${name}/${id}`}
                 onClick={(e) => e.stopPropagation()}>
                 <InsertInvitationIcon
+                    className="text-[#0909af] cursor-pointer"
+                    fontSize="small"/>
+            </Link>
+            <Link
+                to={`${route}/care-notes/${name}/${id}`}
+                onClick={(e) => e.stopPropagation()}>
+                <MedicalServicesOutlinedIcon
                     className="text-[#0909af] cursor-pointer"
                     fontSize="small"/>
             </Link>
@@ -96,7 +104,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                         ))}
 
                                         <td className="p-2">
-                                            <ActionLayout route={route} name={row.name} id={row[idKey]} />
+                                            {datatype && <ActionLayout route={route} name={row.name} id={row[idKey]} />}
                                         </td>
                                     </tr>
                                 );

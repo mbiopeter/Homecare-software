@@ -323,9 +323,9 @@ const PayrollPage = () => {
 
                     <div className="flex items-center gap-3">
                         <label className="text-[14px] font-medium text-gray-600">Payroll Period</label>
-                        <TextField size="small" type="date" value={startDate.format('YYYY-MM-DD')} disabled />
+                        <TextField className="retro-input" size="small" type="date" value={startDate.format('YYYY-MM-DD')} disabled />
                         <span className="text-sm text-gray-600">to</span>
-                        <TextField size="small" type="date" value={endDate.format('YYYY-MM-DD')} disabled />
+                        <TextField className="retro-input" size="small" type="date" value={endDate.format('YYYY-MM-DD')} disabled />
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -336,7 +336,7 @@ const PayrollPage = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
-                    <TextField select className='retro-input' size="small" label="Caregiver Class" defaultValue="All" sx={{ minWidth: 200 }}>
+                    <TextField className="retro-input" select  size="small" label="Caregiver Class" defaultValue="All" sx={{ minWidth: 200 }}>
                         <MenuItem value="All">All</MenuItem>
                     </TextField>
 

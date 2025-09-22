@@ -164,7 +164,7 @@ const Dashboard = () => {
         <div className='px-6 py-2 flex flex-col gap-2'>
             <div className='grid grid-cols-1 mt-2 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2'>
                 {dashData.map((item, index) => (
-                    <div className='p-2  border flex justify-between '>
+                    <div className='p-2 background-color  border flex justify-between '>
                         <div className='flex flex-col gap-1'>
                             <span className='flex text-[13px]'>Gross Revenue</span>
                             <span className='flex text-[18px] font-bold'>$ {item.revenue}</span>

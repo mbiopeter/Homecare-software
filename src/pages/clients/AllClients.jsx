@@ -50,7 +50,7 @@ const AllClients = () => {
         { key: "phone", label: "Phone" },
         //{ key: "email", label: "Email" },
         { key: "admin", label: "Caregiver Admin" },
-        { key: "address", label: "Address" },
+        { key: "address", label: "Address/Location" },
         //{ key: "race", label: "Race" },
         //{ key: "maritalStatus", label: "Marital Status" },
         { key: "primaryInsuarance", label: "Insurance Provider" },
