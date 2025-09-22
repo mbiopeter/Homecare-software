@@ -11,7 +11,7 @@ import { ArrowDownUp } from 'lucide-react';
 
 const ActionLayout = ({ route,name, id }) => {
     return (
-        <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
+        <div className="flex flex-row gap-[10px]  items-center justify-center">
             {/* Profile */}
             <Link
                 to={`${route}/profile/${name}/${id}`}
@@ -82,7 +82,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                     <tr
                                         key={rowKey}
                                         className={`border-t ${isLastRow ? 'border-b border' : ''} hover:table-background-color ${isRowSelected(row) ? 'bg-purple-100' : ''}`}
-                                        onClick={() => enableSelection && handleRowClick(row)}>
+                                    >
                                         {columns.map((col) => (
                                             <td key={col.key} className="p-2 border-r border text-[12px]">
                                                 {routeColumn === col.key ? (
