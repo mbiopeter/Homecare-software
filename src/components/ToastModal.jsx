@@ -30,18 +30,3 @@ export const  ToastModal = ({ title, message, onClose }) => {
         </div>
     );
 }
-
-/* export default function App() {
-  const [showPopup, setShowPopup] = useState(true);
-
-  return (
-    <div className="h-screen flex items-center justify-center bg-gray-900">
-      {showPopup && (
-        <Popup
-          message="This WinRAR copy has been successfully registered. Thank you!"
-          onClose={() => setShowPopup(false)}
-        />
-      )}
-    </div>
-  );
-} */

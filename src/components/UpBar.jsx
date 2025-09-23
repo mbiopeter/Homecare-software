@@ -10,10 +10,11 @@ import { userRolesAndPermissions } from '../Roles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { MessageCircleMore } from 'lucide-react';
-import { ChevronDown, ChevronRight  } from 'lucide-react';
-import { EyeOff, Eye } from "lucide-react";
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 import NotificationsIcon from '@mui/icons-material/Notifications';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 // === NAV LINKS (unchanged logic) ===
 const navLinks = [
@@ -38,9 +39,15 @@ const navLinks = [
     { name: "Settings", link: "/settings" },
 ].filter(Boolean);
 
+// dummy notifications
+const dummyNotifications = [
+    { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
+    { id: 2, title: 'system alert', message: 'scheduled maintenance tonight', read: false },
+    { id: 3, title: 'update', message: 'your profile has been updated successfully', read: true },
+];
+
 // === COMPONENT START ===
 const UpBar = ({ user }) => {
-
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');
@@ -50,6 +57,10 @@ const UpBar = ({ user }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [userInnitials, setUserInnitials] = useState('');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [notifications, setNotifications] = useState(dummyNotifications);
+    const [expandedId, setExpandedId] = useState(null);
+
     const navigate = useNavigate();
 
     const handleNavClick = (item) => {
@@ -61,13 +72,8 @@ const UpBar = ({ user }) => {
         setActiveNav(item.name);
     };
 
-    const handleSearch = (e) => {
-        setSearchQuery(e.target.value);
-        console.log('Searching for:', e.target.value);
-    };
-
+    const handleSearch = (e) => setSearchQuery(e.target.value);
     const handleHelpClick = () => navigate('/help');
-    const handleNotificationsClick = () => navigate('/alerts');
     const toggleAdminDropdown = () => setShowAdminDropdown(prev => !prev);
     const toggleMenu = () => setIsMenuOpen(prev => !prev);
 
@@ -83,6 +89,7 @@ const UpBar = ({ user }) => {
 
     const dropdownRef = useRef(null);
     const menuRef = useRef(null);
+    const notifRef = useRef(null);
 
     useEffect(() => {
         function handleClickOutside(event) {
@@ -92,12 +99,22 @@ const UpBar = ({ user }) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
                 setIsMenuOpen(false);
             }
+            if (notifRef.current && !notifRef.current.contains(event.target)) {
+                setShowNotifications(false);
+            }
         }
         document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    const toggleExpand = (id) => {
+        setExpandedId(prev => (prev === id ? null : id));
+        setNotifications(prev =>
+            prev.map(n => (n.id === id ? { ...n, read: true } : n))
+        );
+    };
+
+    const unreadCount = notifications.filter(n => !n.read).length;
 
     const darkBorder = 'border border-[#444] hover:border-[#888]';
 
@@ -112,11 +129,13 @@ const UpBar = ({ user }) => {
                             <MenuIcon />
                         </button>
                     </div>
+
+                    {/* mobile menu */}
                     <div
                         ref={menuRef}
                         className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-white ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                         <div className="flex justify-between items-center p-4 border-b border-[#333]">
-                            <span className="text-xs uppercase tracking-widest">Menu</span>
+                            <span className="text-xs uppercase tracking-widest">menu</span>
                             <button onClick={toggleMenu} className="text-white hover:text-white" aria-label="Close menu">
                                 <CloseIcon />
                             </button>
@@ -129,14 +148,11 @@ const UpBar = ({ user }) => {
                                         to={item.link}
                                         className={`block text-[13px] font-[600] py-2 px-2 bg-[#1f1f1f] ${darkBorder} hover:bg-[#333] hover:text-white`}
                                         onClick={() => {
-                                            if (!item.dropdown) {
-                                                setIsMenuOpen(false);
-                                            }
+                                            if (!item.dropdown) setIsMenuOpen(false);
                                             handleNavClick(item);
                                         }}>
                                         {item.name}
                                     </Link>
-
                                     {item.dropdown && (
                                         <button
                                             onClick={() => handleNavClick(item)}
@@ -145,7 +161,6 @@ const UpBar = ({ user }) => {
                                             {openDropdown === item.name ? '▲' : '▼'}
                                         </button>
                                     )}
-
                                     {item.dropdown && openDropdown === item.name && (
                                         <div className="flex flex-col pl-4 mt-2 space-y-1">
                                             {item.dropdown.map((dropItem, dropIndex) => (
@@ -157,8 +172,7 @@ const UpBar = ({ user }) => {
                                                         setActiveNav(item.name);
                                                         setOpenDropdown(null);
                                                         setIsMenuOpen(false);
-                                                    }}
-                                                >
+                                                    }}>
                                                     {dropItem.name}
                                                 </Link>
                                             ))}
@@ -169,16 +183,14 @@ const UpBar = ({ user }) => {
                         </nav>
                     </div>
 
+                    {/* desktop menu */}
                     <div className="hidden md:flex flex-row gap-3">
                         {navLinks.map((item, index) => (
                             <div key={index} className="relative">
-                                <div
-                                    className="cursor-pointer group"
-                                    onClick={() => handleNavClick(item)}>
+                                <div className="cursor-pointer group" onClick={() => handleNavClick(item)}>
                                     <Link to={item.link}>
-                                        <span
-                                            className={`text-[11px] flex flex-row gap-1 items-center font-[700] px-2 py-1 ${darkBorder} transition-all duration-300 ${activeNav === item.name ? 'text-white border-[#888] bg-[#1f1f1f]' : 'text-[#FFF] border-[#444] bg-[#121212]'} group-hover:border-[#888] group-hover:text-white`}> 
-                                            {item.dropdown && openDropdown === item.name ? <ChevronRight size={14}/> :item.dropdown && <ChevronDown size={14}/>}
+                                        <span className={`text-[11px] flex flex-row gap-1 items-center font-[700] px-2 py-1 ${darkBorder} transition-all duration-300 ${activeNav === item.name ? 'text-white border-[#888] bg-[#1f1f1f]' : 'text-[#FFF] border-[#444] bg-[#121212]'} group-hover:border-[#888] group-hover:text-white`}>
+                                            {item.dropdown && openDropdown === item.name ? <ChevronRight size={14} /> : item.dropdown && <ChevronDown size={14} />}
                                             {item.name}
                                         </span>
                                     </Link>
@@ -189,12 +201,8 @@ const UpBar = ({ user }) => {
                                         <span className="absolute -bottom-[6px] left-0 h-[2px] bg-gradient-to-r from-[#444] to-transparent w-0 transition-all duration-300 group-hover:w-full" />
                                     )}
                                 </div>
-
                                 {item.dropdown && openDropdown === item.name && (
-                                    <div
-                                        ref={dropdownRef}
-                                        className="absolute top-full left-0 mt-1 w-48 bg-[#1a1a1a] text-[#ccc] border border-[#444] z-10"
-                                    >
+                                    <div ref={dropdownRef} className="absolute top-full left-0 mt-1 w-48 bg-[#1a1a1a] text-[#ccc] border border-[#444] z-10">
                                         {item.dropdown.map((dropItem, dropIndex) => (
                                             <Link
                                                 to={dropItem.link}
@@ -203,8 +211,7 @@ const UpBar = ({ user }) => {
                                                 onClick={() => {
                                                     setActiveNav(item.name);
                                                     setOpenDropdown(null);
-                                                }}
-                                            >
+                                                }}>
                                                 {dropItem.name}
                                             </Link>
                                         ))}
@@ -214,43 +221,66 @@ const UpBar = ({ user }) => {
                         ))}
                     </div>
 
+                    {/* right controls */}
                     <div className="flex flex-row items-center gap-4 relative">
                         <div className="hidden md:flex items-center gap-2 px-3 py-[2px] bg-[#1f1f1f] text-[#ccc] border border-[#444]">
                             <SearchOutlinedIcon className="text-[#888] text-[14px]" />
                             <input
                                 type="text"
-                                placeholder="Jump to anyone"
+                                placeholder="jump to anyone"
                                 value={searchQuery}
                                 onChange={handleSearch}
                                 className="w-[160px] bg-transparent text-[12px] outline-none placeholder-[#666]"
                             />
                         </div>
+
                         <div className="cursor-pointer" onClick={toggle}>
                             <Eye className="text-[#ccc] cursor-pointer hover:text-white" />
                         </div>
+
                         <div className="md:hidden">
                             <SearchOutlinedIcon className="text-[#ccc] cursor-pointer" />
                         </div>
 
-                        <MessageCircleMore
-                            className="text-[#ccc] cursor-pointer hover:text-white"
-                            onClick={() => setShowCharts(!showCharts)}
-                        />
+                        <MessageCircleMore className="text-[#ccc] cursor-pointer hover:text-white" onClick={() => setShowCharts(!showCharts)} />
 
-                        <div className="relative">
+                        {/* notifications dropdown */}
+                        <div className="relative" ref={notifRef}>
                             <NotificationsIcon
                                 className="text-[#ccc] cursor-pointer hover:text-white"
-                                onClick={handleNotificationsClick}
+                                onClick={() => setShowNotifications(prev => !prev)}
                             />
-                            <div className="absolute bottom-0 rounded-full right-0 w-3 h-3 bg-[#888] text-white text-[7px] flex items-center justify-center font-bold">
-                                2
-                            </div>
+                            {unreadCount > 0 && (
+                                <div className="absolute bottom-0 rounded-full right-0 w-3 h-3 bg-red-500 text-white text-[7px] flex items-center justify-center font-bold">
+                                    {unreadCount}
+                                </div>
+                            )}
+                            {showNotifications && (
+                                <div className="absolute right-0 mt-2 w-80 bg-white text-black shadow-lg  border max-h-64 overflow-y-auto z-50">
+                                    <div className='p-2 border-b-2 gap-2 back-color flex items-center'>
+                                        <CampaignOutlinedIcon className='text-white' />
+                                        <span className='font-bold text-sm text-white capitalize '>Notifications</span>
+                                    </div>
+                                    {notifications.map(n => (
+                                        <div
+                                            key={n.id}
+                                            className={`px-4 py-2 text-sm cursor-pointer border-b hover:bg-gray-100 ${expandedId === n.id ? 'bg-gray-50' : ''}`}
+                                            onClick={() => toggleExpand(n.id)}
+                                        >
+                                            <div className="flex justify-between items-center">
+                                                <span className="font-[500] lowercase">{n.title}</span>
+                                                {!n.read && <span className="w-2 h-2 rounded-full bg-red-500"></span>}
+                                            </div>
+                                            {expandedId === n.id && (
+                                                <p className="mt-1 text-xs text-gray-600 lowercase">{n.message}</p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
-                        <HelpOutlineOutlinedIcon
-                            className="text-[#ccc] cursor-pointer hover:text-white"
-                            onClick={handleHelpClick}
-                        />
+                        <HelpOutlineOutlinedIcon className="text-[#ccc] cursor-pointer hover:text-white" onClick={handleHelpClick} />
 
                         <div
                             className="w-8 h-8 bg-[#1f1f1f] border border-[#444] text-[#ccc] flex items-center justify-center font-bold cursor-pointer hover:border-[#888] hover:text-white"

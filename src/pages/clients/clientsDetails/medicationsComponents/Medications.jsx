@@ -16,6 +16,7 @@ import ArrowPathIcon from '@mui/icons-material/Refresh';
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import {PlusIcon, PrinterIcon } from "@heroicons/react/24/outline";
+import { ConfirmationModal } from '../../../../components/ConfirmationModal';
 
 
 export const Notifications = ({setCurrentMedicationPage}) => {
@@ -1030,7 +1031,9 @@ const TypeOfDataOptions = ({ setShowDataType, showDataType }) => {
 
 
 const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, setMedicationsData, setShowViewRefills }) => {
-    const [discontinueAlert, setDiscontinueAlert] = useState(false);
+    const [confirmationAlert, setConfirmationAlert] = useState(false);
+    const [confirmationMessage, setConfirmationMessage] = useState('');
+    const [confirmationTitle, setConfirmationTitle] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const [popupTitle, setPopupTitle] = useState('');
@@ -1067,7 +1070,6 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                         item.orderId === details.orderId ? { ...item, ...response.data } : item
                     )
                 );
-
                 setShowPopup(true);
                 setPopupTitle('Medication Discontinued!');
                 setPopupMessage(`${details.medicationName} was discontinued successfully!`);
@@ -1140,15 +1142,13 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                 <ToastModal
                     title={popupTitle}
                     message={popupMessage}
-                    onClose={() => setShowPopup(false)}
-                />
+                    onClose={() => setShowPopup(false)}/>
             )}
 
             <RetroModal
                 open={showMedicalDetails}
                 onClose={() => setShowMedicalDetails(false)}
-                title="Medication Details"
-            >
+                title="Medication Details">
                 <div className="flex flex-col gap-3">
                     {isLoading ? (
                         <div className='flex justify-center items-center py-10'>
@@ -1159,13 +1159,25 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                             {/* Action Buttons */}
                             <div className="flex flex-row gap-2">
                                 {details.status !== 'Hold' && (
-                                    <button className="retro-btn text-sm px-4" >
+                                    <button 
+                                        onClick={() => {
+                                            setConfirmationAlert(true)
+                                            setConfirmationTitle('Hold');
+                                            setConfirmationMessage('Are you sure you want to hold this medication? click OK to complete the action');
+                                        }}
+                                        className="retro-btn text-sm px-4" >
                                         Hold
                                     </button>
                                 )}
 
                                 {!isDiscontinued(details) && (
-                                    <button className="retro-btn text-sm px-4" onClick={() => setDiscontinueAlert(true)}>
+                                    <button 
+                                        onClick={() => {
+                                            setConfirmationAlert(true);
+                                            setConfirmationTitle('Discontinue');
+                                            setConfirmationMessage('Are you sure you want to discontinue this medication? click OK to complete the action');
+                                        }}
+                                        className="retro-btn text-sm px-4">
                                         Discontinue
                                     </button>
                                 )}
@@ -1173,30 +1185,20 @@ const MedicalDetails = ({ setShowMedicalDetails, showMedicalDetails, details, se
                             </div>
 
                             {/* Discontinue Confirmation */}
-                            {discontinueAlert && (
-                                <div className="bg-white rounded-md border border-gray-200 shadow-md w-full p-4">
-                                    <h2 className="text-[14px] font-semibold text-black mb-2">Are you sure?</h2>
-                                    <p className="text-black text-[12px]">
-                                        Do you really want to discontinue this medication? This process cannot be undone.
-                                    </p>
-                                    <div className="flex justify-end space-x-3 mt-4">
-                                        <button
-                                            onClick={() => setDiscontinueAlert(false)}
-                                            className="px-4 py-1 rounded-sm bg-gray-200 text-[12px] text-black hover:bg-gray-300 transition"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            onClick={() => {
-                                                handleDiscontinueMedications();
-                                                setDiscontinueAlert(false);
-                                            }}
-                                            className="px-4 py-1 rounded-sm bg-red-600 text-[12px] text-white hover:bg-red-700 transition"
-                                        >
-                                            Confirm
-                                        </button>
-                                    </div>
-                                </div>
+                            {confirmationAlert && (
+                                <ConfirmationModal 
+                                    title={confirmationTitle} 
+                                    message={confirmationMessage} 
+                                    onClose={() => setConfirmationAlert(false)}
+                                    onSave={() => {
+                                        if(confirmationTitle === 'Discontinue'){
+                                            handleDiscontinueMedications();
+                                            setConfirmationAlert(false);                                            
+                                        }else{
+                                            setConfirmationAlert(false);  
+                                        }
+
+                                    }}/>
                             )}
 
                             {/* Patient Section */}
