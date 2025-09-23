@@ -60,7 +60,7 @@ export const FormInput = ({
                 type={type}
                 placeholder={`Enter ${label}`}
                 required={required}
-                className={`border border-black ${errorMessage ? 'border-red-500' : 'border-gray-300'} retro-input`}
+                className={`border  ${errorMessage ? 'border-red-500' : 'border-black'} retro-input`}
             />
         </div>
     );

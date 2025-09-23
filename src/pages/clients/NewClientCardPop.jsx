@@ -437,18 +437,18 @@ const NewClientCardPop = ({ onClose }) => {
             />}
             <div >
                 <ToastContainer />
-                <div className="back-color w-full flex justify-center items-centerborder-b p-4 border-gray-300">
+                <div className="back-color w-full flex justify-center items-centerborder-b p-2 border-gray-300">
                     <FormProgressBar steps={pages} currentStep={currentPage} iconMap={iconMap} />
                 </div>
-                <div className="p-5 flex flex-col gap-5 justify-start overflow-y-auto">
+                <div className="flex flex-col gap-5 justify-start overflow-y-auto">
                     {renderFields()}
                 </div>
 
-                <div className="flex justify-between items-center mt-4 px-5 my-6">
+                <div className="flex py-2 justify-between items-center ">
                     <button
                         onClick={() => setCurrentPage(p => p - 1)}
                         disabled={currentPage === 0}
-                        className={`px-4 py-2 text-sm rounded ${currentPage === 0
+                        className={`retro-btn ${currentPage === 0
                             ? 'bg-gray-300 text-gray-600 cursor-not-allowed'
                             : 'back-color text-white'
                             }`}>
@@ -463,8 +463,7 @@ const NewClientCardPop = ({ onClose }) => {
                                         handleSubmit(requestBody);
                                     }
                                 }}
-                                className={`px-4 py-2 text-sm rounded bg-green-600 text-white hover:bg-green-700`}
-                            >
+                                className={`retro-btn bg-green-600 text-white hover:bg-green-700`}>
                                 {loading ? 'Submiting...' : 'Submit'}
                             </button>
                         ) : (
@@ -477,19 +476,17 @@ const NewClientCardPop = ({ onClose }) => {
                                             setCurrentPage((p) => p + 1);
                                         }
                                     }}
-                                    className={`px-4 py-2 text-sm rounded bg-blue-500 text-white hover:bg-blue-600`}
-                                >
+                                    className={`retro-btn bg-blue-500 text-white hover:bg-blue-600`}>
                                     Next
                                 </button>
                                 <button
                                     onClick={() => setCurrentPage(p => p + 1)}
-                                    className="px-4 py-2 text-sm rounded bg-yellow-500 text-white hover:bg-yellow-600"
-                                >
+                                    className="retro-btn bg-yellow-500 text-white hover:bg-yellow-600">
                                     Skip
                                 </button>
                             </> 
                         )}
-                        <button onClick={onClose} className="bg-[#cc2b2b] text-sm rounded text-white px-4 py-2 shadow hover:bg-gray-300">
+                        <button onClick={onClose} className="bg-[#cc2b2b] text-sm retro-btn text-white px-4 py-2 shadow hover:bg-gray-300">
                             Cancel
                         </button>
                     </div>

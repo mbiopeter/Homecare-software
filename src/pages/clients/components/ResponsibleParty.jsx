@@ -149,8 +149,8 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
     return (
         <div className="space-y-8 p-4">
             {/* Family Members */}
-            <fieldset className="border border-gray-300 p-3 rounded">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Family Members & Guardians</legend>
+            <fieldset className="border  p-2 ">
+                <legend className="text-sm font-semibold text-black px-1">Family Members & Guardians</legend>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
                     <FormInput label="First Name" name="firstName" value={newFamilyMember.firstName} onChange={handleFamilyChange}/>
                     <FormInput label="Middle Name" name="middleName" value={newFamilyMember.middleName} onChange={handleFamilyChange} />
@@ -159,11 +159,11 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
                     <FormInput label="Phone" name="phone" type="tel" value={newFamilyMember.phone} onChange={handleFamilyChange} />
                     <FormInput label="Email" name="email" type="email" value={newFamilyMember.email} onChange={handleFamilyChange} />
                 </div>
-                <button type="button" className="p-3 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm" onClick={addFamilyMember}>+ Add</button>
+                <button type="button" className="retro-btn back-color text-white" onClick={addFamilyMember}>+ Add</button>
 
                 <div className="space-y-3 mt-4">
                     {familyMembers.map((member, idx) => (
-                        <div key={idx} className="flex justify-between items-start p-2 border border-gray-400 rounded">
+                        <div key={idx} className="flex justify-between items-start p-2 border  ">
                             <div className="text-sm space-y-1">
                                 <div className="font-semibold">{member.firstName} {member.middleName} {member.lastName}</div>
                                 <div className="text-gray-500">{member.relationship}</div>
@@ -179,11 +179,11 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
             </fieldset>
 
             {/* Power of Attorney */}
-            <fieldset className="border border-gray-300 p-3 rounded">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Power of Attorney Details</legend>
+            <fieldset className="border p-2 ">
+                <legend className="text-sm font-semibold text-black px-1">Power of Attorney Details</legend>
                 <div className="flex flex-row gap-4 py-4">
                     <input type="checkbox" checked={powerOfAntonyAsClient} onChange={() => setPowerOfAntonyAsClient(!powerOfAntonyAsClient)} />
-                    <span className="text-[14px] text-gray-700 font-bold">Same as client</span>
+                    <span className="text-[14px] text-black font-bold">Same as client</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(poaFields, poaDetails, setPoaDetails)}
@@ -191,27 +191,27 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
             </fieldset>
 
             {/* Billing + Communication */}
-            <fieldset className="border border-gray-300 p-3 rounded">
-                <legend className="text-sm font-semibold text-gray-700 px-1">Billing Contact</legend>
+            <fieldset className="border p-2 ">
+                <legend className="text-sm font-semibold text-black px-1">Billing Contact</legend>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {renderFields(billingFields, billingDetails, setBillingDetails)}
                 </div>
-                <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-300 mt-3">
-                    <legend className="text-[14px] font-semibold text-gray-700">Preferred Communication Mode</legend>
+                <fieldset className="grid grid-cols-2 gap-4 p-4 border  mt-3">
+                    <legend className="text-[14px] font-semibold text-black">Preferred Communication Mode</legend>
                     {renderFields(commPrefFields, communicationPrefs, setCommunicationPrefs)}
                 </fieldset>
             </fieldset>
 
             {/* Emergency Contacts */}
             <fieldset>
-                <legend className="text-sm font-semibold text-gray-700 px-1">Emergency Contact Information</legend>
-                <div className="bg-red-50 border-l-4 border-red-500 p-3 mb-3 text-xs text-red-700">
+                <legend className="text-sm font-semibold text-black px-1">Emergency Contact Information</legend>
+                <div className=" border-l-4 border-red-500 p-2 mb-3 text-xs text-red-700">
                     Please provide at least one emergency contact. This information is crucial for emergency situations.
                 </div>
 
                 {emergencyContacts.map((contact, index) => (
-                    <fieldset key={index} className="border border-gray-300 rounded-lg p-3 mb-4 bg-gray-50 relative">
-                        <legend className="text-sm font-semibold text-gray-700 px-1">
+                    <fieldset key={index} className="border -lg p-2 mb-4  relative">
+                        <legend className="text-sm font-semibold text-black px-1">
                             {index === 0 ? 'Primary Emergency Contact' : `Secondary Emergency Contact ${index}`}
                         </legend>
                         <div className="flex justify-end items-center mb-2">
@@ -229,7 +229,7 @@ const ResponsiblePartyPop = ({ setClientData, finishedMedications, responsibleDa
                         </div>
                     </fieldset>
                 ))}
-                <button type="button" className="text-blue-600 hover:text-blue-800 text-xs mt-2" onClick={addEmergencyContact}>
+                <button type="button" className="retro-btn back-color text-white" onClick={addEmergencyContact}>
                     + Add Secondary Contact
                 </button>
             </fieldset>

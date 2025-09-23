@@ -32,7 +32,7 @@ export const VitalCard = ({ setClientData, vitalsData = {}, errors = {}, finishe
     }, [vitals, finishedMedications]);
 
     return (
-        <fieldset className="grid grid-cols-2 gap-4 p-4 border rounded border-gray-400">
+        <fieldset className="grid grid-cols-2 gap-4 p-2 border">
             <legend className="text-sm font-semibold text-gray-700 px-1">Current Vitals</legend>
             {vitalFields.map((field) => (
                 <FormInput

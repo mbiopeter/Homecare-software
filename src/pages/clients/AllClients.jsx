@@ -94,7 +94,7 @@ const AllClients = () => {
                     route={'/allClients'}
                     routeColumn='name'/>
 
-                <RetroModal open={isNewClientCardOpen} onClose={handleCloseNewClientCard}  title="New client">
+                <RetroModal open={isNewClientCardOpen} large={true} onClose={handleCloseNewClientCard}  title="New client">
                     <NewClientCardPop
                         onClose={handleCloseNewClientCard}
                         setFetchallClients={setFetchAllClients}

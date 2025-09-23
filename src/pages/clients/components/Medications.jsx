@@ -67,7 +67,7 @@ const Medications = ({ setClientData, medicalData = [], finishedMedications = fa
     return (
         <div className="flex flex-col gap-4">
             {medications.map((med, index) => (
-                <fieldset key={index} className="relative border border-gray-300 p-4 rounded grid grid-cols-2 gap-3">
+                <fieldset key={index} className="relative border  p-2  grid grid-cols-2 gap-3">
                     <legend className="text-sm font-semibold text-gray-700 px-1">Medication {index + 1}</legend>
 
                     {medicationFields.map(field => {
@@ -114,7 +114,7 @@ const Medications = ({ setClientData, medicalData = [], finishedMedications = fa
 
             <button
                 onClick={handleAdd}
-                className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                className="self-start retro-btn"
             >
                 + Add Medication
             </button>
