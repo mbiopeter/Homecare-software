@@ -35,6 +35,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DescriptionIcon from '@mui/icons-material/Description';
 import EditIcon from '@mui/icons-material/Edit';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { RetroModal } from '../../components/RetroModal';
 
 const tabs = [
     "Dashboard",
@@ -94,13 +95,13 @@ export default function BillingPage() {
         case "Dashboard":
             return (
                 <section>
-                    <h2 className="text-[16px] font-bold mb-4">Billing Overview</h2>
+                    <h2 className="text-[16px] font-bold items-stretch p-2 mb-2 border background-color">Billing Overview</h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <Card title="Total Billed" value="$14,560.00" color="text-blue-700" />
                         <Card title="Paid to Date" value="$10,000.00" color="text-green-600" />
                         <Card title="Outstanding Balance" value="$4,560.00" color="text-red-500" />
                     </div>
-                    <div className="h-[50vh]">
+                    <div className="h-[50vh] border background-color">
                         <canvas ref={chartRef} className="w-full h-full" />
                     </div>
                 </section>
@@ -108,7 +109,7 @@ export default function BillingPage() {
         case "Clients":
             return (
                 <section>
-                    <h2 className="text-[16px] font-bold text-gray-700 mb-6 flex items-center">
+                    <h2 className="text-[16px] font-bold text-black mt-2 items-stretch p-2 mb-2 border background-color">
                         <PersonIcon className="mr-2 text-blue-700" fontSize='medium' />
                         Client Information
                     </h2>
@@ -121,8 +122,8 @@ export default function BillingPage() {
             );
         case "Service Logs":
             return (
-            <section>
-                <h2 className="text-[18px] font-bold text-gray-700 mb-6 flex items-center">
+            <section >
+                <h2 className="text-[18px] font-bold text-black flex flex-col mt-2 md:flex-row items-stretch md:items-center  p-2 mb-2 border background-color">
                     <MedicalInformationOutlinedIcon className="mr-2 text-blue-700" fontSize='medium' />
                     Service Logs
                 </h2>
@@ -132,11 +133,11 @@ export default function BillingPage() {
         case "Payers":
             return (
             <section >
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <h2 className="text-[18px] font-semibold text-gray-800 flex items-center gap-2">
                         🗂 Invoice History
                     </h2>
-                    <button onClick={() => setShowPayerModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-2 cursor-pointer py-1 rounded-md transition">
+                    <button onClick={() => setShowPayerModal(true)} className="retro-btn back-color text-white ">
                         Create Payer Information
                     </button>
                 </div>
@@ -152,7 +153,7 @@ export default function BillingPage() {
         case "Settings":
             return (
             <section>
-                <h2 className="text-[18px] font-bold text-gray-700 mb-6 flex items-center">
+                <h2 className="text-[18px] font-bold text-black items-stretch p-2 mb-2 border background-color">
                     <SettingsOutlinedIcon className="mr-2 text-blue-700" fontSize='medium' />
                     Compliance & Audit Tools
                 </h2>
@@ -186,13 +187,13 @@ export default function BillingPage() {
 
 const Card = ({ title, value, color }) => (
     <div className="background-color p-4 border">
-        <p className="text-gray-700">{title}</p>
+        <p className="text-black">{title}</p>
         <h2 className={`text-xl font-bold ${color}`}>{value}</h2>
     </div>
 );
 
 const InfoRow = ({ icon, label, value }) => (
-    <div className="flex flex-col p-2 border text-black background-color">
+    <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
         <div className="flex items-center mb-1 text-gray-600">
             <span className="mr-2">{icon}</span>
             <span className="text-sm font-semibold">{label}</span>
@@ -354,19 +355,18 @@ const Invoices = () => {
 
     return (
         <section>
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                 <h2 className="text-lg font-semibold text-gray-800">🧾 Payment Invoice History</h2>
                 <button
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md"
-                    onClick={() => setShowInvoiceModal(true)}
-                >
+                    className="text-white back-color retro-btn"
+                    onClick={() => setShowInvoiceModal(true)}>
                     + Generate Invoice
                 </button>
             </div>
 
-            <div className="overflow-x-auto rounded shadow">
-                <table className="w-full text-sm text-left border border-gray-200 bg-white">
-                    <thead className="bg-gray-100 text-gray-700">
+            <div className="overflow-x-auto ">
+                <table className="w-full text-sm text-left border">
+                    <thead className="table-background-color text-black">
                         <tr>
                             <th className="px-4 py-3 border-b">Date</th>
                             <th className="px-4 py-3 border-b">Invoice #</th>
@@ -378,7 +378,7 @@ const Invoices = () => {
                             <th className="px-4 py-3 border-b">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y background-color">
                         {invoiceList.map((invoice) => (
                             <tr key={invoice.id} className="hover:bg-gray-50">
                                 <td className="px-4 py-3">{invoice.date}</td>
@@ -402,47 +402,39 @@ const Invoices = () => {
             </div>
 
             {/* Modal */}
-            <div className={`fixed inset-0 bg-[#fff0] bg-opacity-30 z-9999 flex justify-end transition-opacity duration-300 ${showInvoiceModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg transition-all duration-300 ${showInvoiceModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col h-full'>
-                        <div className='flex items-center gap-2 p-3 bg-gray-800'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowInvoiceModal(false)} />
-                            <h6 className='text-white font-medium'>Generate Invoice</h6>
-                        </div>
-                        <div className='flex flex-col gap-3 p-4 overflow-y-auto'>
-                            {invoiceInputs.map((input, index) => (
-                                <div key={index} className='flex flex-col'>
-                                    <label className='text-sm text-gray-700'>
-                                        {input.label} {input.required && <span className='text-red-600'>*</span>}
-                                    </label>
-                                    {input.name === 'status' ? (
-                                        <select
-                                            value={invoice[input.name]}
-                                            onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
-                                            className={`border rounded px-2 py-2 text-sm ${errors[input.name] ? 'border-red-500' : 'border-gray-300'}`}
-                                        >
-                                            <option value="unpaid">Unpaid</option>
-                                            <option value="pending">Pending</option>
-                                            <option value="paid">Paid</option>
-                                        </select>
-                                    ) : (
-                                        <input
-                                            type={input.name.includes('Date') ? 'date' : input.name === 'amount' ? 'number' : 'text'}
-                                            value={invoice[input.name]}
-                                            onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
-                                            className={`border rounded px-2 py-2 text-sm ${errors[input.name] ? 'border-red-500' : 'border-gray-300'}`}
-                                        />
-                                    )}
-                                    {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
-                                </div>
-                            ))}
-                            <button onClick={handleGenerateInvoice} className='mt-4 bg-blue-700 hover:bg-blue-800 text-white py-2 rounded text-sm font-semibold'>
-                                Generate Invoice
-                            </button>
-                        </div>
+            <RetroModal open={showInvoiceModal} onSave={handleGenerateInvoice} onClose={() => setShowInvoiceModal(false)} title="Invoice">  
+                <div className='flex flex-col h-full'>
+                    <div className='flex flex-col gap-3 p-4 overflow-y-auto'>
+                        {invoiceInputs.map((input, index) => (
+                            <div key={index} className='flex flex-col'>
+                                <label className='text-sm text-black'>
+                                    {input.label} {input.required && <span className='text-red-600'>*</span>}
+                                </label>
+                                {input.name === 'status' ? (
+                                    <select
+                                        value={invoice[input.name]}
+                                        onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
+                                        className={`retro-input ${errors[input.name] ? 'border-red-500' : 'border'}`}>
+                                        <option value="unpaid">Unpaid</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="paid">Paid</option>
+                                    </select>
+                                ) : (
+                                    <input
+                                        type={input.name.includes('Date') ? 'date' : input.name === 'amount' ? 'number' : 'text'}
+                                        value={invoice[input.name]}
+                                        onChange={(e) => handleInvoiceOnChange(input.name, e.target.value)}
+                                        className={`retro-input ${errors[input.name] ? 'border-red-500' : 'border'}`}
+                                    />
+                                )}
+                                {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
+                            </div>
+                        ))}
                     </div>
                 </div>
-            </div>
+            </RetroModal>
+
+
         </section>
     );
 };
@@ -473,11 +465,11 @@ const Logs = () => {
     ];
 
     return (
-        <section className="p-6 bg-white rounded-xl shadow-sm">
+        <section className="p-6 border">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {logs.map((log, index) => (
-                <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">
-                    <div className="grid grid-cols-1 gap-2 text-sm text-gray-700">
+                <div key={index} className="p-4 border background-color">
+                    <div className="grid grid-cols-1 gap-2 text-sm text-black">
                         <div className="flex items-center gap-3">
                             <MedicalServicesIcon className="text-blue-600" />
                             <span className="font-medium">{log.serviceType}</span>
@@ -606,11 +598,11 @@ const Payer = ({ showPayerModal, setShowPayerModal }) => {
     };
 
     return (
-        <section className="bg-white rounded-xl p-4 shadow-sm">
-            <div className="flex justify-between items-center mb-6">
+        <section className="border p-4">
+            <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                 <h2 className="text-lg font-semibold text-gray-800">🏛️ Payer Information</h2>
                 <button
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md"
+                    className="back-color text-white retro-btn"
                     onClick={() => setShowPayerModal(true)}
                 >
                     + Add New Payer
@@ -618,11 +610,11 @@ const Payer = ({ showPayerModal, setShowPayerModal }) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {payers.map((payer, index) => (
-                    <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">
-                        <div className="grid grid-cols-1 gap-2 text-sm text-gray-700">
+                    <div key={index} className=" border p-4 shadow-sm background-color hover:shadow-md transition">
+                        <div className="grid grid-cols-1 gap-2 text-sm text-black">
                             <div className="flex items-center gap-3">
                                 <AssignmentIndIcon className="text-blue-600" />
-                                <span className="font-medium">Plan ID:</span>
+                                <span className="font-medium">Plan ID:</span> 
                                 <span>{payer.planId}</span>
                             </div>
                             <div className="flex items-center gap-3">
@@ -656,12 +648,12 @@ const Payer = ({ showPayerModal, setShowPayerModal }) => {
                         <div className='flex flex-col gap-2 p-4'>
                             {payerInputs.map((input, index) => (
                                 <div key={index} className='flex flex-col gap-1'>
-                                    <span className='text-[14px] text-gray-700'>{input.label} {input.required && <span className='text-red-700'>*</span>}</span>
+                                    <span className='text-[14px] text-black'>{input.label} {input.required && <span className='text-red-700'>*</span>}</span>
                                     <input
                                         type="text"
                                         value={payerDetails[input.name]}
                                         onChange={(e) => handlePayerOnChange(input.name, e.target.value)}
-                                        className={`border py-2 text-gray-700 text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
+                                        className={`border py-2 text-black text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
                                     />
                                     {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
                                 </div>
@@ -724,25 +716,25 @@ const Reports = () => {
     
     return (
         <section >
-            <div className='flex flex-row justify-between items-center'>
-                <h2 className="text-[18px] font-semibold text-gray-800 mb-4">
+            <div className='flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color'>
+                <h2 className="text-[18px] font-semibold text-gray-800">
                     <LeaderboardIcon  className="mr-2 text-blue-700" fontSize='medium'  /> 
                     Reports & Analytics
                 </h2>
-                <div className="flex justify-end gap-3 mb-4">
-                    <button onClick={exportToCSV} className="bg-blue-600 text-white px-2 cursor-pointer py-1 rounded hover:bg-blue-700">
+                <div className="flex justify-end gap-3 ">
+                    <button onClick={exportToCSV} className="bg-blue-600 retro-btn hover:bg-blue-700">
                         Export CSV
                     </button>
-                    <button onClick={exportToPDF} className="bg-green-600 text-white px-2 cursor-pointer py-1 rounded hover:bg-green-700">
+                    <button onClick={exportToPDF} className="bg-green-600 retro-btn hover:bg-green-700">
                         Export PDF
                     </button>
                 </div>
             </div>
-            <section className="p-6 bg-white rounded-md shadow-sm overflow-y-auto h-[70vh]">
+            <section className="p-2 border overflow-y-auto h-[70vh]">
                 {/* Table */}
                 <div className="overflow-x-auto mb-8">
-                    <table className="min-w-full bg-white border border-gray-200 rounded-md shadow text-sm max-h-[50vh] overflow-auto text-left">
-                        <thead className="bg-gray-100  text-gray-700">
+                    <table className="min-w-full rounded-md shadow text-sm max-h-[50vh] overflow-auto text-left">
+                        <thead className="table-background-color  text-black">
                             <tr>
                                 <th className="px-4 py-3 border-b">AR Aging</th>
                                 <th className="px-4 py-3 border-b">Payer</th>
@@ -751,9 +743,9 @@ const Reports = () => {
                                 <th className="px-4 py-2 border-b text-right">Amount</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200">
+                        <tbody className="divide-y background-color">
                             {reportTable.map((item, idx) => (
-                                <tr key={idx} className="border-t hover:bg-gray-50">
+                                <tr key={idx} className="border-t ">
                                     <td className="px-4 py-3">{item.arAging}</td>
                                     <td className="px-4 py-3">{item.payer}</td>
                                     <td className="px-4 py-3">{item.client}</td>
@@ -768,7 +760,7 @@ const Reports = () => {
                 {/* Charts */}
                 <div className="grid md:grid-cols-2 gap-6">
                     {/* Monthly Collections Bar Chart */}
-                    <div className="bg-gray-50 p-4 rounded border border-gray-200 shadow">
+                    <div className="background-color p-4 border  shadow">
                         <h3 className="text-[18px] font-medium mb-2">📈 Monthly Collections</h3>
                         <ResponsiveContainer width="100%" height={250}>
                         <BarChart data={monthlyCollections}>
@@ -781,7 +773,7 @@ const Reports = () => {
                     </div>
         
                     {/* Denials Trend Line Chart */}
-                    <div className="bg-gray-50 p-4 rounded border border-gray-200 shadow">
+                    <div className=" p-4  border background-color shadow">
                         <h3 className="text-[18px] font-medium mb-2">📉 Denials Trend</h3>
                         <ResponsiveContainer width="100%" height={250}>
                         <LineChart data={denialTrends}>
@@ -797,6 +789,7 @@ const Reports = () => {
         </section>
     );
 };
+
 
 const Settings = () => {
     const [checklist, setChecklist] = useState({
@@ -828,13 +821,13 @@ const Settings = () => {
     ];
 
     return (
-        <section className="p-6 bg-white rounded-xl shadow-sm relative mb-2">
+        <section className="p-2 border relative mb-2">
             <div className="mb-8">
-                <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-medium text-gray-700 flex items-center gap-2">
+                <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
+                    <h3 className="text-lg font-medium text-black flex items-center gap-2">
                         <AssignmentTurnedInIcon className="text-blue-600" /> Compliance Checklist
                     </h3>
-                    <button onClick={() => setShowSettingsModal(true)} className="text-white rounded-full px-2 py-1 bg-blue-600 cursor-pointer text-[12px] font-bold flex items-center gap-1 hover:bg-blue-400">
+                    <button onClick={() => setShowSettingsModal(true)} className="text-white rounded-full retro-btn back-color">
                         <EditIcon fontSize="extra-small" /> Edit
                     </button>
                 </div>
@@ -856,10 +849,10 @@ const Settings = () => {
     
             {/* Audit Logs */}
             <div className="mb-8 ">
-                <h3 className="text-[17px] font-medium text-gray-700 mb-4 flex items-center gap-2">
+                <h3 className="text-[17px] font-medium text-black mb-4 flex items-center gap-2">
                     <HistoryIcon className="text-amber-500" /> Internal Audit Logs
                 </h3>
-                <div className="bg-gray-50 shadow rounded-md flex flex-col gap-2 p-4 border border-gray-200  text-sm text-gray-600">
+                <div className="background-color flex flex-col gap-2 p-4 border text-sm text-gray-600">
                     <p>🕒 2025-06-01 – Audit triggered: Services vs. Notes mismatch.</p>
                     <p>🕒 2025-05-28 – Physician order verified for Jane Smith.</p>
                     <p>🕒 2025-05-25 – ICD code updated for INV-1032.</p>
@@ -868,12 +861,12 @@ const Settings = () => {
     
             {/* File Upload */}
             <div>
-            <h3 className="text-lg font-medium text-gray-700 mb-4 flex items-center gap-2">
+            <h3 className="text-lg font-medium text-black mb-4 flex items-center gap-2">
                 <UploadFileIcon className="text-purple-600" /> Secure Document Uploads
             </h3>
             <input type="file" multiple onChange={handleUpload} className="block mb-4 text-sm text-gray-600"/>
                 {uploadedFiles.length > 0 && (
-                    <ul className="text-sm text-gray-700 space-y-1">
+                    <ul className="text-sm text-black space-y-1">
                         {uploadedFiles.map((file, index) => (
                             <li key={index} className="flex items-center gap-2">
                                 <DescriptionIcon className="text-gray-500" />
@@ -885,27 +878,18 @@ const Settings = () => {
             </div>
     
             {/* Settings Modal */}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showSettingsModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white  shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showSettingsModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col overflow-hidden text-nowrap'>
-                        <div className='w-full  flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowSettingsModal(false)} />
-                            <h6 className='text-white text-nowrap'>Edit Compliance Settings</h6>
+            <RetroModal open={showSettingsModal} onSave={handleSaveSettings} onClose={() => setShowSettingsModal(false)} title="Billing Settings">  
+                <div className='flex flex-col overflow-hidden text-nowrap'>
+                    <div className='flex flex-col gap-2 p-4'>
+                        {checklistInputs.map((input, index) => (
+                        <div key={index} className='flex items-center gap-2'>
+                            <input type="checkbox" checked={checklist[input.name]} onChange={() => handleChecklistChange(input.name)}/>
+                            <label className='text-sm text-black'>{input.label}</label>
                         </div>
-                        <div className='flex flex-col gap-2 p-4'>
-                            {checklistInputs.map((input, index) => (
-                            <div key={index} className='flex items-center gap-2'>
-                                <input type="checkbox" checked={checklist[input.name]} onChange={() => handleChecklistChange(input.name)}/>
-                                <label className='text-sm text-gray-700'>{input.label}</label>
-                            </div>
-                            ))}
-                            <button onClick={handleSaveSettings} className='p-2 mt-4 rounded-sm bg-blue-900 cursor-pointer font-[700] text-[14px] text-white'>
-                                Save Settings
-                            </button>
-                        </div>
+                        ))}
                     </div>
                 </div>
-            </div>
+            </RetroModal>
         </section>
         );
 };
