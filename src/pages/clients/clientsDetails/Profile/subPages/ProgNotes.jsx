@@ -3,26 +3,46 @@ import { NewProgNote } from './subPagesComponents/Popups';
 import { sortData, toggleSort } from "../../../../../utils/sorting";
 import { ArrowDownUp } from 'lucide-react';
 
-
-const initialNotes = [
+const initialGoals = [
     {
-        type: 'Follow-up',
-        followUpTo: 'Initial assessment on 5/15',
-        carePlanItem: 'Medication adherence',
-        effectiveDate: '2025-05-18T10:30',
-        notes: 'Patient is responding well to medication. Continue monitoring.',
-        shiftReport: true,
-        report24h: false,
-        communicationReport: true,
-        editCarePlan: false,
-        position: 'RN',
-        createdBy: 'Nurse Joy',
-        createdDate: '2025-05-18',
+        patient: 'Patient',
+        category: 'Wound Care',
+        status: 'Not Started',
+        title: 'Reduce wound size by 50% within 4 weeks',
+        details: 'Baseline: 4 cm² - Target: 2 cm² - Due: 10/2/2025',
+        progress: 0,
+        lastProgress: 'Last: —',
+        createdBy: 'RN Taylor',
+        createdAt: '2025-09-06'
+    },
+    {
+        patient: 'Patient',
+        category: 'Medication Adherence',
+        status: 'In Progress',
+        signed: 'Signed',
+        title: 'Take insulin as ordered before meals for 14 consecutive days',
+        details: 'Baseline: 60 % - Target: 100 % - Due: 9/20/2025',
+        progress: 50,
+        lastProgress: 'Last: 85%',
+        createdBy: 'RN Drew',
+        createdAt: '2025-09-03'
+    },
+    {
+        patient: 'Patient',
+        category: 'Mobility',
+        status: 'In Progress',
+        signed: 'Signed',
+        title: 'Ambulate 50m with cane without dizziness by 09/30',
+        details: 'Baseline: 10 m - Target: 50 m - Due: 9/30/2025',
+        progress: 75,
+        lastProgress: 'Last: 30 m',
+        createdBy: 'RN Taylor',
+        createdAt: '2025-09-01'
     }
 ];
 
 const ProgNotes = () => {
-    const [notes, setNotes] = useState(initialNotes);
+    const [notes, setNotes] = useState(initialGoals);
     const [showForm, setShowForm] = useState(false);
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
 
@@ -48,38 +68,38 @@ const ProgNotes = () => {
                             <tr>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            Type
-                                            <ArrowDownUp size={12} onClick={() => requestSort('type')} />
+                                            Category
+                                            <ArrowDownUp size={12} onClick={() => requestSort('category')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            Follow up To
-                                            <ArrowDownUp size={12} onClick={() => requestSort('followUpTo')} />
+                                            Title
+                                            <ArrowDownUp size={12} onClick={() => requestSort('title')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            Care Plan Ite
-                                            <ArrowDownUp size={12} onClick={() => requestSort('carePlanItem')} />
+                                            Status
+                                            <ArrowDownUp size={12} onClick={() => requestSort('status')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            Effective Dates
-                                            <ArrowDownUp size={12} onClick={() => requestSort('effectiveDate')} />
+                                            Details
+                                            <ArrowDownUp size={12} onClick={() => requestSort('details')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            Show On Shift
-                                            <ArrowDownUp size={12} onClick={() => requestSort('shiftReport')} />
+                                            Progress
+                                            <ArrowDownUp size={12} onClick={() => requestSort('progress')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
-                                            24 hr Report
-                                            <ArrowDownUp size={12} onClick={() => requestSort('report24h')} />
+                                            Last Progress
+                                            <ArrowDownUp size={12} onClick={() => requestSort('lastProgress')} />
                                         </div>
                                 </th>
                                 <th className="px-4 py-2 text-left">
@@ -91,7 +111,7 @@ const ProgNotes = () => {
                                 <th className="px-4 py-2 text-left">
                                         <div className='flex gap-2 items-center'>
                                             Created Date
-                                            <ArrowDownUp size={12} onClick={() => requestSort('createdData')} />
+                                            <ArrowDownUp size={12} onClick={() => requestSort('createdAt')} />
                                         </div>
                                 </th>
                             </tr>
@@ -99,14 +119,14 @@ const ProgNotes = () => {
                         <tbody className='background-color'>
                             {sortedItems.map((entry, idx) => (
                                 <tr key={idx} className={` border-b`}>
-                                    <td className="px-4 py-2">{entry.type}</td>
-                                    <td className="px-4 py-2">{entry.followUpTo}</td>
-                                    <td className="px-4 py-2">{entry.carePlanItem}</td>
-                                    <td className="px-4 py-2">{entry.effectiveDate}</td>
-                                    <td className="px-4 py-2">{entry.shiftReport ? 'Yes' : 'No'}</td>
-                                    <td className="px-4 py-2">{entry.report24h ? 'Yes' : 'No'}</td>
-                                    <td className="px-4 py-2">{entry.createdBy} ({entry.position})</td>
-                                    <td className="px-4 py-2">{entry.createdDate}</td>
+                                    <td className="px-4 py-2">{entry.category}</td>
+                                    <td className="px-4 py-2">{entry.title}</td>
+                                    <td className="px-4 py-2">{entry.status}</td>
+                                    <td className="px-4 py-2">{entry.details}</td>
+                                    <td className="px-4 py-2">{entry.progress}%</td>
+                                    <td className="px-4 py-2">{entry.lastProgress}</td>
+                                    <td className="px-4 py-2">{entry.createdBy}</td>
+                                    <td className="px-4 py-2">{entry.createdAt}</td>
                                 </tr>
                             ))}
                         </tbody>

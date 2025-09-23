@@ -66,7 +66,7 @@ const EmploymentHistory = ({ setCaregiverData, employmentData = [], errors = {} 
             {employmentList.map((entry, i) => (
                 <fieldset
                     key={i}
-                    className="border flex flex-col gap-2 border-gray-300 p-4 rounded relative"
+                    className="border flex flex-col gap-2 p-2 relative"
                 >
                     <legend className="text-sm font-semibold text-gray-700 px-1">Employment {i + 1}</legend>
 
@@ -109,7 +109,7 @@ const EmploymentHistory = ({ setCaregiverData, employmentData = [], errors = {} 
             <button
                 type="button"
                 onClick={handleAddEmployment}
-                className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                className="self-start retro-btn text-white"
             >
                 + Add Employment
             </button>

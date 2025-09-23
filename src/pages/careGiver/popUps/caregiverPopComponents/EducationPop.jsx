@@ -70,7 +70,7 @@ const EducationPop = ({ setCaregiverData, educationData = [], errors = {} }) => 
             {educationList.map((entry, i) => (
                 <fieldset
                     key={i}
-                    className="border flex flex-col gap-2 border-gray-300 p-4 rounded relative"
+                    className="border flex flex-col gap-2  p-2  relative"
                 >
                     <legend className="text-sm font-semibold text-gray-700 px-1">
                         Education {i + 1}
@@ -114,7 +114,7 @@ const EducationPop = ({ setCaregiverData, educationData = [], errors = {} }) => 
             <button
                 type="button"
                 onClick={handleAddEducation}
-                className="self-start px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                className="self-start text-white retro-btn"
             >
                 + Add Education
             </button>

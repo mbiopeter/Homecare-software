@@ -141,7 +141,7 @@ const CareGiver = () => {
 
                     {/* New Caregiver Popup */}
                     {isPopupOpen && (
-                    <RetroModal open={isPopupOpen} onClose={handleClosePopup} onSave={handleSaveCaregiver} title="Incidents">
+                    <RetroModal open={isPopupOpen} large={true} onClose={handleClosePopup} onSave={handleSaveCaregiver} title="Incidents">
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}

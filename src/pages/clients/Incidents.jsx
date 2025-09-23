@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     MagnifyingGlassIcon,
     ArrowPathIcon,
@@ -8,54 +8,127 @@ import {
     TrashIcon,
 } from '@heroicons/react/24/outline';
 import PropTypes from 'prop-types';
-import {
-    Tooltip,
-} from '@mui/material';
+import { Tooltip } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AddIncident from './clientsDetails/popUps/NewIncident';
 
 const Incidents = () => {
-    const initialData = [
+    const mockIncidents = [
         {
             id: 1,
-            incidentType: 'Fall',
-            date: '2025-03-01',
-            time: '14:30',
-            caregiverReport: 'Resident slipped in the bathroom.',
-            actionsTaken: 'Assisted to bed, checked for injuries.',
-            followUpRequired: 'Yes, doctor evaluation scheduled.',
-            witnessReports: 'Another resident saw the fall.',
+            occurredAt: '2025-09-09T07:35',
+            reportedAt: '2025-09-09T07:50',
+            title: 'Unwitnessed fall near bathroom',
+            category: 'Fall',
+            severity: 'High',
+            status: 'Open',
+            assigned: 'RN Taylor',
+            location: 'Room 204',
+            client: 'John Doe',
+            reporter: 'CNA Kyle',
+            description: 'Client found sitting on floor by bathroom door. No head strike. Vitals stable. Assisted back to bed.',
+            tags: ['Fall', 'High', 'Open'],
+            attachment: 'photo_204.jpg',
+            timeline: [{
+                timestamp: '9/9/2025, 7:55:00 AM',
+                author: 'RN Taylor',
+                note: 'Assessed client; no visible injury.',
+            }],
         },
         {
             id: 2,
-            incidentType: 'Injury',
-            date: '2025-03-02',
-            time: '10:15',
-            caregiverReport: 'Minor cut while using wheelchair.',
-            actionsTaken: 'Cleaned wound, applied bandage.',
-            followUpRequired: 'No',
-            witnessReports: 'Staff member present.',
+            occurredAt: '2025-09-08T12:30',
+            reportedAt: '2025-09-08T12:45',
+            title: 'Missed noon dose',
+            category: 'Medication Error',
+            severity: 'Moderate',
+            status: 'Under Review',
+            assigned: 'RN Taylor',
+            location: 'Medication Room',
+            client: 'Jane Smith',
+            reporter: 'RN Sarah',
+            description: 'Medication "A" was not administered at 12:00 PM as scheduled.',
+            tags: ['Medication Error', 'Moderate', 'Under Review'],
+            attachment: 'log_entry.pdf',
+            timeline: [{
+                timestamp: '9/8/2025, 12:45:00 PM',
+                author: 'RN Sarah',
+                note: 'Reported missed dose to supervisor.',
+            }],
         },
         {
             id: 3,
-            incidentType: 'Health Decline',
-            date: '2025-03-03',
-            time: '08:45',
-            caregiverReport: 'Increased fatigue, difficulty breathing.',
-            actionsTaken: 'Monitored vitals, notified physician.',
-            followUpRequired: 'Yes, further medical assessment.',
-            witnessReports: 'No witnesses.',
+            occurredAt: '2025-09-07T18:40',
+            reportedAt: '2025-09-07T18:50',
+            title: 'Aggressive behavior toward staff',
+            category: 'Behavior',
+            severity: 'Critical',
+            status: 'Open',
+            assigned: 'Admin Dana',
+            location: 'Day Room',
+            client: 'Peter Jones',
+            reporter: 'Caregiver Ben',
+            description: 'Client became agitated and yelled at staff during activity time.',
+            tags: ['Behavior', 'Critical', 'Open'],
+            attachment: 'cctv_footage.mp4',
+            timeline: [{
+                timestamp: '9/7/2025, 6:50:00 PM',
+                author: 'Caregiver Ben',
+                note: 'De-escalated situation successfully.',
+            }],
+        },
+        {
+            id: 4,
+            occurredAt: '2025-09-06T11:00',
+            reportedAt: '2025-09-06T11:15',
+            title: 'Resident left unattended',
+            category: 'Elopement',
+            severity: 'High',
+            status: 'Resolved',
+            assigned: 'RN Taylor',
+            location: 'Lobby',
+            client: 'Mary Williams',
+            reporter: 'Security Tom',
+            description: 'Resident was found wandering in the lobby unattended.',
+            tags: ['Elopement', 'High', 'Resolved'],
+            attachment: 'incident_report_1.doc',
+            timeline: [{
+                timestamp: '9/6/2025, 11:15:00 AM',
+                author: 'Security Tom',
+                note: 'Resident escorted back to room.',
+            }],
+        },
+        {
+            id: 5,
+            occurredAt: '2025-09-05T09:00',
+            reportedAt: '2025-09-05T09:15',
+            title: 'Allergic reaction to new medication',
+            category: 'Medication Error',
+            severity: 'Critical',
+            status: 'Overdue',
+            assigned: 'Admin Dana',
+            location: 'Room 301',
+            client: 'Alice Johnson',
+            reporter: 'RN Sarah',
+            description: 'Client developed a rash after receiving a new medication.',
+            tags: ['Medication Error', 'Critical', 'Overdue'],
+            attachment: 'medical_report_301.pdf',
+            timeline: [{
+                timestamp: '9/5/2025, 9:15:00 AM',
+                author: 'RN Sarah',
+                note: 'Administered antihistamine and notified doctor.',
+            }],
         },
     ];
 
-    const [data, setData] = useState(initialData);
+    const [data, setData] = useState(mockIncidents);
     const [editingId, setEditingId] = useState(null);
     const [editBuffer, setEditBuffer] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('All');
     const [showAddIncident, setShowAddIncident] = useState(false);
-    const incidentTypes = ['All', 'Fall', 'Injury', 'Health Decline'];
+    const incidentTypes = ['All', ...new Set(mockIncidents.map(i => i.category))];
 
     const startEditing = (item) => {
         setEditingId(item.id);
@@ -80,7 +153,7 @@ const Incidents = () => {
     };
 
     const filteredData = data.filter((item) => {
-        const matchesType = filterType === 'All' || item.incidentType === filterType;
+        const matchesType = filterType === 'All' || item.category === filterType;
         const text = Object.values(item)
             .join(' ')
             .toLowerCase();
@@ -142,12 +215,17 @@ const Incidents = () => {
                 <table className="w-full table-auto border-collapse">
                     <thead className="table-background-color">
                         <tr className="text-left text-xs font-medium uppercase tracking-wider text-black">
-                            <th className="px-2 py-2 border-b border-black">Date</th>
-                            <th className="px-2 py-2 border-b border-black">Incident Type</th>
-                            <th className="px-2 py-2 border-b border-black">Caregiver Report</th>
-                            <th className="px-2 py-2 border-b border-black">Actions Taken</th>
-                            <th className="px-2 py-2 border-b border-black">Follow-up</th>
-                            <th className="px-2 py-2 border-b border-black">Witness Reports</th>
+                            <th className="px-2 py-2 border-b border-black">Occurred At</th>
+                            <th className="px-2 py-2 border-b border-black">Reported At</th>
+                            <th className="px-2 py-2 border-b border-black">Title</th>
+                            <th className="px-2 py-2 border-b border-black">Category</th>
+                            <th className="px-2 py-2 border-b border-black">Severity</th>
+                            <th className="px-2 py-2 border-b border-black">Status</th>
+                            <th className="px-2 py-2 border-b border-black">Assigned</th>
+                            <th className="px-2 py-2 border-b border-black">Location</th>
+                            <th className="px-2 py-2 border-b border-black">Client</th>
+                            <th className="px-2 py-2 border-b border-black">Reporter</th>
+                            <th className="px-2 py-2 border-b border-black">Description</th>
                             <th className="px-2 py-2 border-b border-black text-center">Actions</th>
                         </tr>
                     </thead>
@@ -155,54 +233,26 @@ const Incidents = () => {
                         {filteredData.length > 0 ? (
                             filteredData.map((item) => (
                                 <tr key={item.id} className="transition-colors">
-                                    <td className="px-2 py-2 text-black text-[14px]">{item.date}</td>
-                                    <td className="px-2 py-2 text-black text-[14px]">{item.incidentType}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.occurredAt}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.reportedAt}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.title}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.category}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.severity}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.status}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.assigned}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.location}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.client}</td>
+                                    <td className="px-2 py-2 text-black text-[14px]">{item.reporter}</td>
                                     <td className="px-2 py-2 text-black text-[14px]">
                                         {editingId === item.id ? (
                                             <textarea
                                                 className="retro-input"
                                                 rows={2}
-                                                value={editBuffer.caregiverReport}
-                                                onChange={(e) => updateField('caregiverReport', e.target.value)}
+                                                value={editBuffer.description}
+                                                onChange={(e) => updateField('description', e.target.value)}
                                             />
                                         ) : (
-                                            <p className="whitespace-pre-wrap">{item.caregiverReport}</p>
-                                        )}
-                                    </td>
-                                    <td className="px-2 py-2 text-black text-[14px]">
-                                        {editingId === item.id ? (
-                                            <textarea
-                                                className="retro-input"
-                                                rows={2}
-                                                value={editBuffer.actionsTaken}
-                                                onChange={(e) => updateField('actionsTaken', e.target.value)}
-                                            />
-                                        ) : (
-                                            <p className="whitespace-pre-wrap">{item.actionsTaken}</p>
-                                        )}
-                                    </td>
-                                    <td className="px-2 py-2 text-black text-[14px]">
-                                        {editingId === item.id ? (
-                                            <textarea
-                                                className="retro-input"
-                                                rows={2}
-                                                value={editBuffer.followUpRequired}
-                                                onChange={(e) => updateField('followUpRequired', e.target.value)}
-                                            />
-                                        ) : (
-                                            <p className="whitespace-pre-wrap">{item.followUpRequired}</p>
-                                        )}
-                                    </td>
-                                    <td className="px-2 py-2 text-black text-[14px]">
-                                        {editingId === item.id ? (
-                                            <textarea
-                                                className="retro-input"
-                                                rows={2}
-                                                value={editBuffer.witnessReports}
-                                                onChange={(e) => updateField('witnessReports', e.target.value)}
-                                            />
-                                        ) : (
-                                            <p className="whitespace-pre-wrap">{item.witnessReports}</p>
+                                            <p className="whitespace-pre-wrap">{item.description}</p>
                                         )}
                                     </td>
                                     <td className="px-2 py-2 text-center">
@@ -231,7 +281,7 @@ const Incidents = () => {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="7" className="py-10 text-center text-gray-500 text-sm">
+                                <td colSpan="12" className="py-10 text-center text-gray-500 text-sm">
                                     No incident records found.
                                 </td>
                             </tr>

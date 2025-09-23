@@ -4691,7 +4691,6 @@ export const PocHandOff = () => {
                         <thead className="table-background-color ">
                             <tr>
                                 <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Time</th>
-                                <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Type</th>
                                 <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Title / Summary</th>
                                 <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Tag</th>
                                 <th scope="col" className=" py-2 text-left text-[12px] px-2 text-black uppercase">Author</th>
@@ -4706,9 +4705,6 @@ export const PocHandOff = () => {
                                     <tr key={index} className="transition-colors">
                                         <td className="px-2 text-[12px] text-black">
                                             {note.time}
-                                        </td>
-                                        <td className="px-2 py-4 text-[12px] text-black">
-                                            {note.type}
                                         </td>
                                         <td className="px-2 py-4 text-[12px]">
                                             <p className="font-semibold text-black">{note.title}</p>
