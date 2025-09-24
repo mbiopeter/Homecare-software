@@ -12,6 +12,7 @@ import {
 } from 'chart.js';
 import PayrollPage from './PayrollPage';
 import PayRoll from './PayRoll';
+import PayrollSettings from './PayrollSettings';
 // Register the necessary components for Chart.js
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
 
@@ -23,21 +24,25 @@ const PayrollBilling = () => {
             active === 'Dashboard' ? <Dashboard />:
             active === 'PayRoll' ? <PayrollPage />:
             active === 'Billing' ? <PayRoll />:
+            active === 'Settings' ? <PayrollSettings />:
             null
         )
     }
     return (
         <div>
 
-            <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
+            <div className='w-full sticky top-10 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div className='relative cursor-pointer' onClick={() => setActive('Dashboard')}>
-                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
+                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('PayRoll')}>
-                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'PayRoll' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>PayRoll</span>
+                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'PayRoll' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>PayRoll</span>
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
-                    <span className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
+                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
+                </div>
+                <div className='relative cursor-pointer' onClick={() => setActive('Settings')}>
+                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Settings' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Settings</span>
                 </div>
             </div>
 

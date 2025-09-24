@@ -66,22 +66,22 @@ export const ProfileCardPop = ({ setClientData, profileData = {}, errors = {} })
 
     const buildWithApt = (parts = [], apt = '') => {
         if (!parts || parts.length === 0) return apt ? apt : '';
+        
         const trimmed = parts.map(p => p.trim());
         if (!apt) return trimmed.join(', ');
+        
         const aptStr = String(apt).trim();
         if (!aptStr) return trimmed.join(', ');
 
-        let insertIndex = Math.max(trimmed.length - 1, 1);
-        const likelyCity = trimmed.length >= 2 ? trimmed[trimmed.length - 2] : null;
-        if (likelyCity) {
-            const idx = trimmed.findIndex(p => p.toLowerCase() === likelyCity.toLowerCase());
-            if (idx !== -1) insertIndex = idx + 1;
-        }
+        // Insert apartment after the first item
+        const insertIndex = 1;
 
         const newParts = [...trimmed];
         newParts.splice(insertIndex, 0, aptStr);
+
         return newParts.join(', ');
     };
+
 
     const handleChange = async (name, value) => {
         setInputData(prev => {
@@ -184,7 +184,7 @@ export const ProfileCardPop = ({ setClientData, profileData = {}, errors = {} })
                                 {suggestions.map(s => (
                                     <li
                                         key={s.id}
-                                        className="flex items-center gap-2 p-2 hover:bg-blue-100 cursor-pointer text-sm"
+                                        className="flex items-center gap-2 p-2 bg-white hover:bg-blue-100 cursor-pointer text-sm"
                                         onClick={() => handleSelectSuggestion(s, field.name)}
                                     >
                                         <MapPin className="w-4 h-4 text-gray-500" />

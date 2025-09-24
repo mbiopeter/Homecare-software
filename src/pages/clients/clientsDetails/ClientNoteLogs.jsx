@@ -86,7 +86,7 @@ const ClientNoteLogs = () => {
             <button
               key={tag}
               onClick={() => setActiveTag(tag)}
-              className={`px-3 py-2 font-medium dark-blue-text whitespace-nowrap text-sm ${
+              className={`px-3 py-2 font-medium  whitespace-nowrap text-sm ${
                 activeTag === tag ? 'retro-tab-active' : 'retro-tab-inactive'
               }`}>
               <span>{tag}</span>

@@ -29,7 +29,7 @@ const iconMap = {
 
 
 const NewClientCardPop = ({ onClose }) => {
-    const pages = ['profile', 'responsibleParty', 'health_History', 'medications', 'vitals', 'document'];
+    const pages = ['profile', 'responsibleParty', 'health_History'/* , 'medications' */, 'vitals', 'document'];
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false)
     const [currentPage, setCurrentPage] = useState(0);
@@ -325,7 +325,7 @@ const NewClientCardPop = ({ onClose }) => {
             'street',
             'zip'
         ],
-        medications: [
+/*         medications: [
             'medicationName',
             'dateFilled',
             'strengthValue',
@@ -334,7 +334,7 @@ const NewClientCardPop = ({ onClose }) => {
             'dosageUnit',
             'frequency',
             'route'
-        ],
+        ], */
         vitals: [
             'bloodPressure',
             'heartRate',
@@ -413,8 +413,8 @@ const NewClientCardPop = ({ onClose }) => {
     const renderFields = () => {
         const current = pages[currentPage];
         switch (current) {
-            case 'medications':
-                return <Medications setClientData={setClientData} medicalData={clientData.medications} errors={errors} finishedMedications={pages[currentPage] === 'medications' && true}/>;
+/*             case 'medications':
+                return <Medications setClientData={setClientData} medicalData={clientData.medications} errors={errors} finishedMedications={pages[currentPage] === 'medications' && true}/>; */
             case 'responsibleParty':
                 return <ResponsiblePartyPop setClientData={setClientData} responsibleData={clientData.responsibleParty} errors={errors}/>;
             case 'health_History':

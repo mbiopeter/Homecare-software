@@ -18,6 +18,7 @@ import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, Crea
 import { handleFetchSpecificUser, userRolesAndPermissions } from '../../Roles';
 import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformationOutlined';
 import ServicesPage from '../service/ServicesPage';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { ArrowDownTrayIcon, ArrowPathIcon, PlusIcon } from '@heroicons/react/24/outline';
 
 const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
@@ -1062,18 +1063,19 @@ const Libraries = () => {
                 <div className="flex w-full pt-12">
                     {/* Sidebar */}
                     {activeTab === "Users" && (
-                        <aside className="hidden md:block w-56 border-r bg-white py-4 px-2">
+                        <aside className="hidden md:block w-56 border-r border-l ml-1 bg-white py-4 px-2">
                             <ul className="space-y-2">
                                 {userCategories.map((category) => (
                                     <li key={category}>
                                         <button
                                             onClick={() => setActiveUserCategory(category)}
-                                            className={`w-full text-left px-3 py-2 text-sm font-medium transition-colors ${
+                                            className={`w-full  flex items-center justify-between text-left px-3 py-2 text-sm font-medium transition-colors ${
                                                 activeUserCategory === category
                                                     ? " border background-color"
                                                     : "text-gray-700 hover:bg-gray-100"
                                             }`}>
                                             {category}
+                                            <PlayArrowIcon className={`${activeUserCategory === category ? 'text-black' : 'text-gray-700'}`}/>
                                         </button>
                                     </li>
                                 ))}

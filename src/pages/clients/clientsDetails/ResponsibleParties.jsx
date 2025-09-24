@@ -175,7 +175,7 @@ const ResponsibleParties = () => {
         {tabs.map(tab => (
           <button
             key={tab.id}
-            className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${
+            className={`px-3 py-1 font-medium  whitespace-nowrap text-sm ${
               activeTab === tab.id
                 ? 'retro-tab-active'
                 : 'retro-tab-inactive'

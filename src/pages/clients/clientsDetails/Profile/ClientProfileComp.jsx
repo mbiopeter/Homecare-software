@@ -109,7 +109,7 @@ const ClientProfileComp = ({ selectedClient }) => {
         {tabs.map((tab, index) => (
             <button 
                 key={index}
-                className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${tab.name === activeTab ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+                className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${tab.name === activeTab ? 'retro-tab-active' : 'retro-tab-inactive'}`}
                 onClick={() => {
                     setAtiveTab(tab.name);
                     localStorage.setItem('clientProfileNav',tab.name )

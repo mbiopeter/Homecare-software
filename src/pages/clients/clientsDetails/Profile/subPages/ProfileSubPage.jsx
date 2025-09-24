@@ -28,6 +28,7 @@ const labelMap = {
     city: "City",
     state: "State / Region",
     zip: "Postal Code",
+    houseNumber: "House Number",
     primaryInsurance: "Primary Insurance",
     policyNumber: "Policy Number",
     billingStreet: "Billing Street Address",
@@ -47,6 +48,7 @@ const placeholderMap = {
     city: "City",
     state: "State",
     zip: "ZIP",
+    houseNumber: "House Number",
     billingStreet: "123 Main St",
     billingCity: "City",
     billingState: "State",
@@ -73,11 +75,12 @@ export default function ProfileSubPage({ selectedClient }) {
             email: selectedClient?.email || "N/A",
         },
         address: {
-            street: selectedClient?.street || "",
-            apt: selectedClient?.apt || "",
-            city: selectedClient?.city || "",
-            state: selectedClient?.state || "",
-            zip: selectedClient?.zip || "",
+            street: selectedClient?.street || "N/A",
+            apt: selectedClient?.apt || "N/A",
+            city: selectedClient?.city || "N/A",
+            state: selectedClient?.state || "N/A",
+            zip: selectedClient?.zip || "N/A",
+            houseNumber: selectedClient?.houseNumber || "N/A",
             country: selectedClient?.country || "KE",
         },
         insurance: {
@@ -264,7 +267,7 @@ const [baseStreet, setBaseStreet] = useState("");
     return (
         <div className="flex flex-col md:flex-row w-full min-h-[71vh] relative">
             {/* Sidebar Navigation */}
-            <aside className="w-full md:w-64 border-b md:border-r bg-white sticky top-0 left-0 h-[60vh] md:h-auto">
+            <aside className="w-full md:w-64 border-b md:border-r md:border-l md:ml-1 bg-white sticky top-0 left-0 h-[60vh] md:h-auto">
                 <nav className="flex md:flex-col overflow-x-auto md:overflow-y-auto max-h-screen">
                     {Object.keys(sectionLabels).map((section) => (
                         <button

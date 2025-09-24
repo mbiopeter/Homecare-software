@@ -172,7 +172,7 @@ export default function BillingPage() {
             {/* Navigation Bar */}
             <nav className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row">
                 {tabs.map(tab => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === tab ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`px-3 py-1 font-medium  whitespace-nowrap text-sm ${activeTab === tab ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                         {tab}
                     </button>
                 ))}
