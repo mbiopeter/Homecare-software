@@ -108,7 +108,7 @@ export const FollowUpEmarModal = ({ showModal, setShowModal, currentMedication }
             note: followUpData.note,
         };
 
-        console.log("Follow-up data to save:", dataToSave);
+        console.log("Follow-up data to save:", JSON.stringify(dataToSave, null, 4));
         // Add your logic to save the follow-up data to your backend here
 
         setShowModal(false);
@@ -241,8 +241,8 @@ export const GiveEmarModal = ({ showModal, setShowModal, currentMedication, date
             setErrors(validationErrors);
             return;
         }
-
-        console.log({ adminTime, dose, site, vitals, pain, reason, notes });
+        const payload = { adminTime, dose, site, vitals, pain, reason, notes }
+        console.log('give payload', JSON.stringify(payload, null, 4));
         setShowModal(false);
         // Add logic here to submit the data to your backend or state management
     };
@@ -432,7 +432,9 @@ const NotAdministeredEmar = ({ showModal, setShowModal, currentMedication, date,
             setErrors(validationErrors);
             return;
         }
-        handleSnooze(currentMedication.id,reminderValue );
+        const payload = {reason, notes,reminderValue,  }
+        handleSnooze(currentMedication.id, reminderValue);
+        console.log('Not Given', JSON.stringify(payload, null, 4));
         setShowModal(false);
     };
 
@@ -1005,6 +1007,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
             instructions: formData.instructions
         };
 
+        console.log('adls payload', JSON.stringify(newTask, null, 4));
 
         if (onAddTask) {
             onAddTask(newTask);
@@ -1216,9 +1219,10 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return;
-        }
+        };
+        const payload = { status, time, notes }
 
-        console.log('Recorded ADL:', { status, time, notes });
+        console.log('Recorded ADL:',JSON.stringify(payload, null, 4));
         setShowModal(false);
     };
 
@@ -1328,7 +1332,7 @@ export const NewGoalModal = ({ showModal, setShowModal, categories, statuses }) 
             return;
         }
 
-        console.log({
+        const payload ={
             patient,
             category,
             smartGoal,
@@ -1338,7 +1342,8 @@ export const NewGoalModal = ({ showModal, setShowModal, categories, statuses }) 
             dueDate,
             status,
             initialInterventions
-        });
+        };
+        console.log('New goal payload', JSON.stringify(payload, null, 4));
         setShowModal(false);
         // Add logic here to submit the data to your backend or state management
     };
@@ -1397,7 +1402,8 @@ export const NewGoalModal = ({ showModal, setShowModal, categories, statuses }) 
                             value={patient}
                             onChange={(e) => handleInputChange(e, 'patient')}
                             className={`retro-input w-full ${errors.patient ? 'border-red-500' : ''}`}>
-                            <option value="">John Doe</option>
+                            <option  value="">Select</option>
+                            <option selected value="John Doe">John Doe</option>
                         </select>
                         {errors.patient && <p className="mt-1 text-xs text-red-500">{errors.patient}</p>}
                     </div>
@@ -1542,12 +1548,13 @@ export const RecordProgressModal = ({ showModal, setShowModal, currentGoal }) =>
             return;
         }
 
-        console.log({
+        const payload = {
             metricValue,
             unit,
             note,
             containsPhi
-        });
+        };
+        console.log('Record progres payload', JSON.stringify(payload, null, 4))
         setShowModal(false);
         // Add logic here to submit the data to your backend or state management
     };
@@ -1666,13 +1673,14 @@ export const AddInterventionModal = ({ showModal, setShowModal }) => {
             return;
         }
 
-        console.log({
+        const payload = {
             description,
             frequency,
             timesOfDay,
             assignedRole,
             status
-        });
+        };
+        console.log('progress payload', JSON.stringify(payload, null, 4));
         setShowModal(false);
     };
 
@@ -1870,7 +1878,7 @@ export const ReviewSignModal = ({ showModal, setShowModal, goalData }) => {
                 signature: signatureData,
                 signedAt: new Date().toISOString(),
             };
-            console.log("Signed goal:", signedGoal);
+            console.log("Signed goal:", JSON.stringify(signedGoal, null, 4));
             setShowModal(false);
 
         } else {
@@ -2034,7 +2042,7 @@ export const NewIncidentModal = ({ showModal, setShowModal }) => {
             setErrors(validationErrors);
             return;
         }
-        console.log({
+        const payLoad = {
             title,
             category,
             severity,
@@ -2044,7 +2052,8 @@ export const NewIncidentModal = ({ showModal, setShowModal }) => {
             reporter,
             assignTo,
             description,
-        });
+        };
+        console.log('IncidentPayload', JSON.stringify(payLoad, null, 4))
         setShowModal(false);
     };
 
@@ -2535,13 +2544,12 @@ export const ResolveIncidentModal = ({ showModal, setShowModal, incidentData }) 
             return;
         }
 
-        console.log({
+        const payload = {
             ...formData,
-            incidentId: incidentData?.id, // Include the incident ID for context
-        });
+            incidentId: incidentData?.id, 
+        };
 
-        // Here you would add the logic to send the data to your backend
-        // For example: api.resolveIncident(incidentData?.id, formData);
+        console.log('Resolve payload', JSON.stringify(payload, null, 4));
 
         setShowModal(false);
     };
@@ -2684,7 +2692,6 @@ export const NewNotesModal = ({ showModal, setShowModal }) => {
     };
 
     const handleSave = () => {
-        if (note.patient && note.title && note.summary) {
             const newNote = {
                 ...note,
                 time: new Date().toLocaleString(),
@@ -2693,11 +2700,9 @@ export const NewNotesModal = ({ showModal, setShowModal }) => {
                 status: 'Draft',
                 addenda: [],
             };
+            console.log('notes pyaload', JSON.stringify(newNote, null, 4));
             setShowModal(false);
             setNote({ patient: '', type: 'eMAR', title: '', summary: '', tags: '' }); // Reset form
-        } else {
-            alert('Please fill in all required fields: Patient, Title, and Note.');
-        }
     };
 
     const noteTypes = ['eMAR', 'ADL', 'Progress (SOAP)', 'Incident'];
@@ -2780,8 +2785,13 @@ export const NewNotesModal = ({ showModal, setShowModal }) => {
 export const AddendumModal = ({ showModal, setShowModal }) => {
     const [addendumText, setAddendumText] = useState('');
 
+    const handleSave = () => {
+        console.log('addendumText payload', JSON.stringify(addendumText, null, 4))
+    }
+    
+
     return (
-        <RetroModal open={showModal} onClose={() => setShowModal(false)} title="Add Addendum">
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add Addendum">
             <div className="p-4 rounded-lg">
                 <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Addendum</label>
@@ -3041,9 +3051,10 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
             setErrors(validationErrors);
             return;
         }
+        const payload = { date, time, bloodPressure, pulse, temperature, o2, painScale }
 
         // Log the data to be saved
-        console.log({ date, time, bloodPressure, pulse, temperature, o2, painScale });
+        console.log('Vitals payload', JSON.stringify(payload, null, 4));
         
         // Close the modal and add your data submission logic here
         setShowModal(false);
@@ -3937,8 +3948,8 @@ export const PocVitals = () => {
             <div className="mx-auto space-y-8">
                 {/* Recent Vitals Table */}
                 <div className="p-2 border border-gray-200 mt-8">
-                    <div className="flex flex-row items-center justify-between">
-                        <h2 className="text-[16px] font-bold mb-6 text-gray-800">Recent Vitals</h2>
+                    <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
+                        <h2 className="text-[16px] font-bold text-gray-800">Recent Vitals</h2>
                         <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
                     </div>
                     <div className="overflow-x-auto border border-gray-200">
@@ -4703,7 +4714,7 @@ export const PocHandOff = () => {
                             {filteredNotes.length > 0 ? (
                                 filteredNotes.map((note, index) => (
                                     <tr key={index} className="transition-colors">
-                                        <td className="px-2 text-[12px] text-black">
+                                        <td className="px-2 text-[12px] dark-blue-text">
                                             {note.time}
                                         </td>
                                         <td className="px-2 py-4 text-[12px]">
@@ -5043,28 +5054,27 @@ export const PocIncidents = () => {
                     </div>
                 </div>
 
-                {/* Summary Cards Section */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 w-full">
-                    <div className="p-4 background-color border-t-4 border-blue-500 hover:shadow-md transition-shadow">
-                        <span className="text-sm font-medium text-gray-500">Open Incidents</span>
-                        <span className="block text-xl font-bold text-gray-900 mt-1">
-                            {openIncidentsCount}
-                        </span>
-                    </div>
-                    <div className="p-4 background-color border-t-4 border-red-500 hover:shadow-md transition-shadow">
-                        <span className="text-sm font-medium text-gray-500">High/Critical</span>
-                        <span className="block text-xl font-bold text-gray-900 mt-1">
+                {/* Summary Cards */}
+                <div className="flex flex-wrap gap-4 mb-6 w-full">
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-blue-500">
+                        <span className="text-xs font-medium text-gray-500">Open Incidents:</span>
+                        <span className="text-sm font-bold text-gray-900">
                             {highCriticalCount}
                         </span>
                     </div>
-                    <div className="p-4 background-color border-t-4 border-orange-500 hover:shadow-md transition-shadow">
-                        <span className="text-sm font-medium text-gray-500">Overdue</span>
-                        <span className="block text-xl font-bold text-gray-900 mt-1">
+
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-green-500">
+                        <span className="text-xs font-medium text-gray-500">High/Critical:</span>
+                        <span className="text-sm font-bold text-gray-900">0</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 p-2 background-color border-t-4 border-t-red-500">
+                        <span className="text-xs font-medium text-gray-500">Overdue:</span>
+                        <span className="text-sm font-bold text-gray-900">
                             {overdueCount}
                         </span>
                     </div>
                 </div>
-
                 {/* Main Table Section */}
                 <div className="overflow-hidden border">
                     <table className="min-w-full divide-y divide-gray-black">
@@ -5083,7 +5093,7 @@ export const PocIncidents = () => {
                             {filteredIncidents.length > 0 ? (
                                 filteredIncidents.map((incident) => (
                                     <tr key={incident.id}>
-                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium dark-blue-text">
                                             {new Date(incident.occurredAt).toLocaleString()}
                                         </td>
                                         <td className="px-4 py-4">

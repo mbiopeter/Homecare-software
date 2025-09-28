@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Switch, Checkbox, TextField, MenuItem, Button } from '@mui/material';
+import { Switch, Checkbox, TextField, MenuItem, } from '@mui/material';
 import dayjs from 'dayjs';
+import PayrollSettingsModal from './PayrollSettings'
 
 const sampleData = [
     {
@@ -274,6 +275,7 @@ const PayrollPage = () => {
     const [showPaid, setShowPaid] = useState(true);
     const [biWeekly, setBiWeekly] = useState(false);
     const [startDate, setStartDate] = useState(dayjs('2025-03-10'));
+    const [showModal,setShowModal] = useState(false);
 
     const periodLength = biWeekly ? 14 : 7;
     const endDate = startDate.add(periodLength - 1, 'day');
@@ -296,12 +298,13 @@ const PayrollPage = () => {
         }).filter(Boolean);
 
     return (
-        <div className="px-6 py-3 space-y-6">
+        <div className="p-2 space-y-6">
             <div className=" p-2  border ">
                 {/* Header */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <h2 className="text-[15px] font-semibold text-gray-700">Payroll Batch</h2>
                     <div className="flex items-center gap-4">
+                        <button className='retro-btn' onClick={() => setShowModal(true)}>Settings</button>
                         <span className="text-sm font-medium text-gray-600">Show Paid</span>
                         <Switch checked={showPaid} onChange={() => setShowPaid(!showPaid)} />
                     </div>
@@ -311,21 +314,21 @@ const PayrollPage = () => {
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <div className="flex items-center gap-3">
                         <label className="text-[14px] font-medium text-gray-600">Week</label>
-                        <TextField
+                        <input
                             size="small"
                             value={startDate.format('MMM DD, YYYY')}
                             disabled
-                            sx={{ width: 140 }} />
-                        <Button className='retro-btn' size="medium" onClick={handlePrev} variant="contained">PREV</Button>
-                        <Button className='retro-btn'  size="medium" onClick={handleCurrent} variant="contained">CURRENT</Button>
-                        <Button className='retro-btn'  size="medium" onClick={handleNext} variant="contained">NEXT</Button>
+                            className='retro-input w-40' />
+                        <button className='retro-btn' onClick={handlePrev} >PREV</button>
+                        <button className='retro-btn'  onClick={handleCurrent} >CURRENT</button>
+                        <button className='retro-btn'  onClick={handleNext} >NEXT</button>
                     </div>
 
                     <div className="flex items-center gap-3">
                         <label className="text-[14px] font-medium text-gray-600">Payroll Period</label>
-                        <TextField className="retro-input" size="small" type="date" value={startDate.format('YYYY-MM-DD')} disabled />
+                        <input className="retro-input w-40" type="date" value={startDate.format('YYYY-MM-DD')} disabled />
                         <span className="text-sm text-gray-600">to</span>
-                        <TextField className="retro-input" size="small" type="date" value={endDate.format('YYYY-MM-DD')} disabled />
+                        <input className="retro-input w-40" type="date" value={endDate.format('YYYY-MM-DD')} disabled />
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -336,9 +339,9 @@ const PayrollPage = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
-                    <TextField className="retro-input" select  size="small" label="Caregiver Class" defaultValue="All" sx={{ minWidth: 200 }}>
-                        <MenuItem value="All">All</MenuItem>
-                    </TextField>
+                    <select className="retro-input w-40" label="Caregiver Class" defaultValue="All">
+                        <option value="All">All</option>
+                    </select>
 
                     <div className="flex items-center gap-2 text-sm">
                         <Checkbox checked />
@@ -396,6 +399,7 @@ const PayrollPage = () => {
                     </table>
                 </div>
             </div>
+            <PayrollSettingsModal setShowModal={setShowModal} showModal={showModal}/>
         </div>
     );
 };

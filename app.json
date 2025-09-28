@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "61c65c84-28a3-4fef-89a1-cb16a41e0d84"
+      }
+    },
+    "android": {
+      "package": "com.mbiopeter.healthcare"
+    }
+  }
+}

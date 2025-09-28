@@ -15,9 +15,13 @@ export const NewAllergy = ({ setShowAlergies, showAlergies }) => {
             [name]:value
         }))
     }
-    const inputs =['allergen','type','category','reaction','severity']
+    const inputs =['allergen','type','category','reaction','severity'];
+
+    const handleSaveAllergy = () => {
+        console.log('Alergy Payload', JSON.stringify(alergyFields, null, 4));
+    }
     return (
-        <RetroModal open={showAlergies} onClose={() => setShowAlergies(false)}  title="Alergies">
+        <RetroModal open={showAlergies} onClose={() => setShowAlergies(false)} onSave={handleSaveAllergy} title="Alergies">
             <div className='flex flex-col gap-5 p-4'>
                 <span className='text-[14px] text-gray-700 font-[700]'>New Allergy</span>
                 {inputs.map((item,index) => (
@@ -55,8 +59,12 @@ export const NewDiagnosis = ({ setShowDiagnosis, showDiagnosis }) => {
         }));
     };
 
+    const handleSaveDiagnosis = () => {
+        console.log('Diagnosis Payload', JSON.stringify(diagnosisFields, null, 4));
+    }
+
     return (
-        <RetroModal open={showDiagnosis} onClose={() => setShowDiagnosis(false)}  title="Diagnosis">
+        <RetroModal open={showDiagnosis} onClose={() => setShowDiagnosis(false)} onSave={handleSaveDiagnosis}  title="Diagnosis">
             <div className='flex flex-col gap-5 p-4 overflow-auto'>
                 {['code', 'description', 'date', 'resolvedDate', 'rank', 'classification'].map((field, index) => (
                     <div key={index} className="flex flex-col min-w-[200px]">
@@ -113,11 +121,12 @@ export const NewImmunization = ({ showImmunizationForm, setShowImmunizationForm,
     const handleChange = (name, value) => {
         setFields(prev => ({ ...prev, [name]: value }));
     };
-
     const handleSubmit = () => {
         addImmunization(fields);
         setShowImmunizationForm(false);
+        console.log('Alergy Payload', JSON.stringify(fields, null, 4));
         setFields({ immunization: '', date: '', outcome: '', notes: '' });
+
     };
 
     return (
@@ -223,6 +232,7 @@ export const NewProgNote = ({ showForm, setShowForm, addNote }) => {
     const handleSubmit = () => {
         addNote(formFields);
         setShowForm(false);
+        console.log('Prog Note getUniqPayload', JSON.stringify(formFields, null, 4))
         setFormFields({
             type: '',
             followUpTo: '',
@@ -314,8 +324,9 @@ export const NewInsights = ({ showForm, setShowForm, addInsights }) => {
     };
 
     const handleSubmit = () => {
-        addInsights(formFields);
+        //addInsights(formFields);
         setShowForm(false);
+        console.log('insight Payload', JSON.stringify(formFields, null, 4));
         setFormFields({
             dateSubmitted: new Date().toISOString().split('T')[0],
             dateVisited: '',
@@ -329,6 +340,7 @@ export const NewInsights = ({ showForm, setShowForm, addInsights }) => {
         { label: 'Caregiver', name: 'caregiver' },
         { label: 'Question', name: 'question' },
     ];
+
 
     return (
         <RetroModal open={showForm} onSave={handleSubmit} onClose={() => setShowForm(false)}  title="Prog Notes">
@@ -396,8 +408,12 @@ export const NewCarePlan = ({ setShowCarePlan, showCarePlan }) => {
         { name: 'status', label: 'Status' },
     ];
 
+    const handleSavecarePlan = () => {
+        console.log('care plane Payload', JSON.stringify(carePlanFields, null, 4));
+    }
+
     return (
-        <RetroModal open={showCarePlan}  onClose={() => setShowCarePlan(false)}  title="Care Plan">
+        <RetroModal open={showCarePlan} onSave={handleSavecarePlan} onClose={() => setShowCarePlan(false)}  title="Care Plan">
                 <div className='flex flex-col gap-5 p-4'>
                     {fields.map(({ name, label, type = 'text' }, index) => (
                         <div key={index} className="flex flex-col min-w-[200px]">
@@ -434,6 +450,9 @@ export const NewMDS = ({ showMDS, setShowMDS }) => {
         setMDSFields(prev => ({ ...prev, [field]: value }));
     };
 
+    const handleSaveMDS = () => {
+        console.log('Mds Payload', JSON.stringify(mdsFields, null, 4));
+    }
     const fields = [
         { label: 'Resident Name', name: 'residentName', type: 'text' },
         { label: 'Date of Birth', name: 'dob', type: 'date' },
@@ -449,7 +468,7 @@ export const NewMDS = ({ showMDS, setShowMDS }) => {
     ];
 
     return (
-        <RetroModal open={showMDS}  onClose={() => setShowMDS(false)}  title="MDS">
+        <RetroModal open={showMDS}  onClose={() => setShowMDS(false)} onSave={handleSaveMDS}  title="MDS">
             <div className='flex flex-col gap-4 p-4'>
                 {fields.map((field, index) => (
                     <div key={index} className="flex flex-col">
@@ -492,9 +511,11 @@ export const NewAboutAssessment = ({ setShowAssessmentForm, showAssessmentForm }
         { name: 'conductedBy', label: 'Conducted By' },
         { name: 'status', label: 'Status' },
     ];
-
+    const handleSaveAssessment = () => {
+        console.log('assessment Payload', JSON.stringify(assessment, null, 4));
+    }
     return (
-        <RetroModal open={showAssessmentForm}  onClose={() => setShowAssessmentForm(false)}  title="Assesment Form">
+        <RetroModal open={showAssessmentForm} onSave={handleSaveAssessment}  onClose={() => setShowAssessmentForm(false)}  title="Assesment Form">
             <div className="flex flex-col gap-5 p-4">
                 <span className="text-[14px] text-gray-700 font-[700]">Assessment Details</span>
                 {fields.map(({ name, label, type = 'text' }, index) => (

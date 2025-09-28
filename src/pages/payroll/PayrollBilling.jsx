@@ -12,7 +12,6 @@ import {
 } from 'chart.js';
 import PayrollPage from './PayrollPage';
 import PayRoll from './PayRoll';
-import PayrollSettings from './PayrollSettings';
 // Register the necessary components for Chart.js
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
 
@@ -24,7 +23,6 @@ const PayrollBilling = () => {
             active === 'Dashboard' ? <Dashboard />:
             active === 'PayRoll' ? <PayrollPage />:
             active === 'Billing' ? <PayRoll />:
-            active === 'Settings' ? <PayrollSettings />:
             null
         )
     }
@@ -40,9 +38,6 @@ const PayrollBilling = () => {
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
-                </div>
-                <div className='relative cursor-pointer' onClick={() => setActive('Settings')}>
-                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Settings' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Settings</span>
                 </div>
             </div>
 

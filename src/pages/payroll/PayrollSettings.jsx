@@ -1,6 +1,7 @@
 import React, { useState } from "react";
+import {RetroModal} from '../../components/RetroModal';
 
-const PayrollSettings = () => {
+const PayrollSettingsModal = ({showModal,setShowModal}) => {
     const [caregiverClasses, setCaregiverClasses] = useState([
         { class: "Class A", baseRate: 25, overtimeRate: 37.5 },
         { class: "Class B", baseRate: 30, overtimeRate: 45 },
@@ -33,15 +34,7 @@ const PayrollSettings = () => {
     };
 
     return (
-        <div className="p-2 space-y-8 ">
-            <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900 ">
-                    Payroll Settings
-                </h2>
-                <button onClick={handleSave} className="retro-btn">
-                    Save Settings
-                </button>
-            </div>
+        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Settings">  
             {/* Payroll Policies */}
             <div className="border border-black space-y-4">
                 <h3 className="text-xl background-color p-2 font-semibold text-gray-900 border-b border-black pb-2">
@@ -185,8 +178,8 @@ const PayrollSettings = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </RetroModal>
     );
-};
+}
 
-export default PayrollSettings;
+export default PayrollSettingsModal;

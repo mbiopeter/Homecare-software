@@ -163,13 +163,13 @@ const Communication = () => {
                     <span className="font-semibold text-white text-[14px]">Messages</span>
                     <div className='flex flex-row gap-6 items-center'>
                         <div className="flex items-center gap-4 text-[14px] text-white font-medium">
-                            <button onClick={goBack} className="retro-btn">
+                            <div onClick={goBack} className="retro-shadow px-2 py-1 bg-slate-400">
                                 <ArrowBackIosNewIcon fontSize="small" />
-                            </button>
+                            </div>
                             <span>{formatDate(weekStart)} - {formatDate(weekEnd)}</span>
-                            <button onClick={goForward} className="retro-btn">
+                            <div onClick={goForward} className="retro-shadow px-2 py-1 bg-slate-400">
                                 <ArrowForwardIosIcon fontSize="small" />
-                            </button>
+                            </div>
                         </div>
                         <button
                             onClick={() => setShowCreateModal(true)}
