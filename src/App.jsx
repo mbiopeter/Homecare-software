@@ -164,21 +164,21 @@ function App() {
 
   const [fastLoad, setFastLoad] = useState(localStorage.getItem('fastLoadRole') || true);
 
-const handleSetAdminAsDefault = () => {
-    const LOCAL_STORAGE_KEY = 'userRolesPermissions';
+  const handleSetAdminAsDefault = () => {
+      const LOCAL_STORAGE_KEY = 'userRolesPermissions';
 
-    const defaultUser = [
-        {
-            id: 1,
-            name: 'Admin',
-            role: ['Admin'],
-            permissions: {} 
-        }
-    ];
+      const defaultUser = [
+          {
+              id: 1,
+              name: 'Admin',
+              roles: ['Admin']
+          }
+      ];
 
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultUser));
-    setFastLoad(false);
-};
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultUser));
+      setFastLoad(false);
+  };
+
 
   useEffect(() => {
     if(fastLoad){
