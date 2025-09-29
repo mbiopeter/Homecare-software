@@ -166,7 +166,11 @@ function App() {
 
   const handleSetAdminAsDefault = () => {
     const LOCAL_STORAGE_KEY = 'userRolesPermissions';
-    localStorage.setItem('Admin', LOCAL_STORAGE_KEY);
+    localStorage.setItem(LOCAL_STORAGE_KEY, {
+      id:1,
+      name:'Admin',
+      role:['Admin']
+    });
     setFastLoad(false);
   }
 
