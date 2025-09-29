@@ -246,7 +246,8 @@ function App() {
               <Route path="/claims" element={<ProtectedElement hasAccess={BillingRoles} element={<Claims />} />} />
               <Route path="/Communication" element={<ProtectedElement hasAccess={homeRoles} element={<Communication />} />} />
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
-              <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
+              <Route path="/settings" element={<Libraries />} />
+            {/*   <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} /> */}
               <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>
