@@ -176,6 +176,7 @@ function App() {
       ];
 
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultUser));
+      localStorage.setItem('fastLoadRole', false);
       setFastLoad(false);
   };
 
