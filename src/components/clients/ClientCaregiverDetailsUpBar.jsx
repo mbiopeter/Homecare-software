@@ -1,13 +1,17 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
-import { ItemsContext } from '../../api/FetchContextApi';
+// Assuming the useUserRoles is available through a shared context/hook file
+import { ItemsContext, useUserRoles } from '../../api/FetchContextApi'; 
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import user from '../../assets/user.png';
 import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 
 const ClientCaregiverDetailsUpBar = () => {
+    // 👇 Use the hook to get role checking function
+    const { hasRole } = useUserRoles();
+
     const { category, clientName, clientId } = useParams();
     const { allClientDetails, allCaregiverDetails } = useContext(ItemsContext);
     const [activeTab,setActiveBar] = useState('profile');
@@ -18,35 +22,39 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const location = useLocation();
 
-    const clientNavLinks = [
-        { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile' },
-        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender' },
-        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule' },
-        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes' },
-        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts' },
-        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog' },
-        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties' },
-        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing' },
-        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet' },
-        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions' },
-        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents' },
-        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare' },
-        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents' },
-        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl' },
-        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service' },
+    // === NAV LINKS WITH ROLE REQUIREMENTS ===
+    // Assuming 'Admin' has all access, and other roles have restricted access.
+    // Adjust roles based on your 'userRolesAndPermissions' definition.
+    const baseClientNavLinks = [
+        { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
+        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] },
+        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] },
+        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties', roles: ['Admin', 'Case Manager'] },
+        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
+        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare', roles: ['Admin', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents', roles: ['Admin', 'Case Manager'] },
+        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service', roles: ['Admin', 'Case Manager'] },
     ];
 
-    const caregiverNavLinks = [
-        { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile' },
-        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar' },
-        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications' },
-        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability' },
-        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails' },
-        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents' },
-        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form' },
+    const baseCaregiverNavLinks = [
+        { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile', roles: ['Admin', 'Case Manager', 'Billing Specialist', 'IT Support'] },
+        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar', roles: ['Admin', 'Case Manager'] },
+        { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications', roles: ['Admin', 'Case Manager'] },
+        { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
+        { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
+        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },
         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',
+            roles: ['Admin', 'Case Manager', 'Billing Specialist'],
             dropdown: [
                 { name: 'MONTHLY', link: `/${category}/reports/monthly/${clientName}/${clientId}` },
                 { name: 'PAYROLL', link: `/${category}/reports/payroll/${clientName}/${clientId}` },
@@ -56,7 +64,11 @@ const ClientCaregiverDetailsUpBar = () => {
         }
     ];
 
-    const navLinks = category === 'caregiver' ? caregiverNavLinks : clientNavLinks;
+    // 👇 Filter the links based on the user's role
+    const filteredClientLinks = baseClientNavLinks.filter(item => hasRole(item.roles));
+    const filteredCaregiverLinks = baseCaregiverNavLinks.filter(item => hasRole(item.roles));
+
+    const navLinks = category === 'caregiver' ? filteredCaregiverLinks : filteredClientLinks;
 
     const [vitals, setVitals] = useState({
         bloodPressure: 'N/A',
@@ -114,17 +126,23 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const pathSegments = routerLoc.pathname.split("/").filter(Boolean);
 
+    // This logic seems incorrect for setting `activeBar` based on the URL. 
+    // It should probably check against `linkName` or the full path. 
+    // I'll leave the original logic here but note the path segment usage might need refinement 
+    // depending on the exact route structure you use for deep links (e.g., reports).
     useEffect(() => {
-        setActiveBar(pathSegments[1]);
+        // This attempts to set activeTab based on the first segment after category.
+        // E.g., for /caregiver/profile/..., pathSegments[1] is 'profile'.
+        setActiveBar(pathSegments[1]); 
     },[pathSegments])
     
 
     return (
         <div className="flex flex-col font-normal text-sm">
-            {/* Header Section */}
+            {/* Header Section (Unchanged) */}
             <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-4 py-1">
+                {/* Mobile Display */}
                 <div className="flex justify-between items-center flex-wrap md:hidden">
-                    {/* Mobile Display */}
                     <div className='flex flex-col text-xs'>
                         <h2 className='text-sm text-black font-bold'>{selectedEntity?.name || 'N/A'}</h2>
                         <span>Status: {selectedEntity?.user?.chatStatus || 'N/A'}</span>
@@ -135,7 +153,7 @@ const ClientCaregiverDetailsUpBar = () => {
                     </button>
                 </div>
 
-                {/* Desktop Display */}
+                {/* Desktop Display (Unchanged) */}
                 <div className="hidden md:flex flex-wrap items-center justify-between">
                     <div className='flex items-center gap-4'>
                         <div className='h-20 w-20 retro-shadow p-1 flex items-center justify-center overflow-hidden'>
@@ -148,9 +166,9 @@ const ClientCaregiverDetailsUpBar = () => {
                                     (<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)
                                 </h2>
                                 <div className='flex items-center gap-4'>
-                                    <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
+                                    <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
                                 </div>
-                                {category === 'allClients' && <div class="mt-1 flex gap-2">
+                                {category === 'allClients' && <div className="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •
                                     <span >Fall Risk: <span className='text-red-600'>High</span></span> •
                                     <span >Code: Full</span> •
@@ -194,7 +212,7 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
             </div>
 
-            {/* Navigation Bar */}
+            {/* Navigation Bar - NOW USING FILTERED LINKS */}
             <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
                 {/* Mobile Menu */}
                 <div className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
@@ -204,6 +222,7 @@ const ClientCaregiverDetailsUpBar = () => {
                         </button>
                     </div>
                     <nav className="flex flex-col p-4 space-y-2">
+                        {/* Use the filtered navLinks */}
                         {navLinks.map((item, index) => (
                             <div key={index}>
                                 <div className="flex items-center justify-between">
@@ -249,6 +268,7 @@ const ClientCaregiverDetailsUpBar = () => {
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
+                    {/* Use the filtered navLinks */}
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
                             <Link to={item.link} className="flex gap-[5px] flex-col items-center" >

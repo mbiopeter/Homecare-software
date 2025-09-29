@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useRef, useContext } from 'react';
 import SockJS from 'sockjs-client';
 import Stomp from 'stompjs'; 
 
@@ -6,6 +6,89 @@ import { AllCaregiverDetailsApi, AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
+
+
+const LOCAL_STORAGE_KEY = 'userRolesPermissions';
+
+const getInitialRoles = () => {
+    const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+};
+
+export const UserRolesContext = createContext({
+    roles: [],
+    updateRoles: () => {},
+    fetchRoles: () => [],
+    fetchSpecificUserRoles: () => [],
+    hasRole: () => false,
+});
+
+export const useUserRoles = () => {
+    const context = useContext(UserRolesContext);
+    if (!context) {
+        throw new Error('useUserRoles must be used within a UserRolesProvider');
+    }
+    return context;
+};
+
+export const UserRolesProvider = ({ children }) => {
+    const [userRoles, setUserRoles] = useState(getInitialRoles());
+
+    const updateRoles = (newRolesArray) => {
+        if (Array.isArray(newRolesArray)) {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newRolesArray));
+            setUserRoles(newRolesArray);
+        } else {
+            console.error("updateRoles received a non-array value:", newRolesArray);
+        }
+    };
+
+    const fetchRoles = () => {
+        const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+        return stored ? JSON.parse(stored) : [];
+    };
+
+    const fetchSpecificUserRoles = () => {
+        const id = Number(localStorage.getItem('UserId'));
+        if (!id) return [];
+
+        const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!stored) return [];
+
+        const parsed = JSON.parse(stored);
+        const user = parsed.find((u) => u.id === id);
+
+        return user?.roles || [];
+    };
+
+    const hasRole = (requiredRoles) => {
+        if (!requiredRoles || requiredRoles.length === 0) return false;
+        const currentUserRoles = fetchSpecificUserRoles();
+        return requiredRoles.some(role => currentUserRoles.includes(role));
+    };
+
+    useEffect(() => {
+        const syncRoles = () => {
+            const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+            setUserRoles(stored ? JSON.parse(stored) : []);
+        };
+
+        window.addEventListener('storage', syncRoles);
+        return () => window.removeEventListener('storage', syncRoles);
+    }, []);
+
+    return (
+        <UserRolesContext.Provider value={{
+            roles: userRoles,
+            updateRoles,
+            fetchRoles,
+            fetchSpecificUserRoles,
+            hasRole,
+        }}>
+            {children}
+        </UserRolesContext.Provider>
+    );
+};
 
 export const ItemsContext = createContext();
 
@@ -21,7 +104,6 @@ export const FetchItemsProvider = ({ children }) => {
     const [allClientDetails, setAllClientDetails] = useState([]);
     const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
 
-    // Keep reference to WebSocket client
     const stompClientRef = useRef(null);
 
     const fetchData = useCallback(async () => {
@@ -52,7 +134,6 @@ export const FetchItemsProvider = ({ children }) => {
             setVisitTypes(visitType);
             setAllClientDetails(allClientDetails);
             setAllCaregiverDetails(allCaregiverDetails);
-
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
@@ -77,17 +158,14 @@ export const FetchItemsProvider = ({ children }) => {
                 {},
                 () => {
                     reconnectAttempts = 0;
-
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
-                            const updates = Array.isArray(updatedVisit.data)? updatedVisit.data: [updatedVisit.data];
+                            const updates = Array.isArray(updatedVisit.data) ? updatedVisit.data : [updatedVisit.data];
 
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
-
                                 updates.forEach((visit) => {
-                                    // normal add/update
                                     if (visit.visitCode) {
                                         const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                         if (exists) {
@@ -98,23 +176,20 @@ export const FetchItemsProvider = ({ children }) => {
                                             updatedState = [...updatedState, visit];
                                         }
                                     }
-                                    //delete by matching visitCode == visitId
                                     else if (visit.visitId) {
                                         updatedState = updatedState.filter(
                                             (v) => v.visitCode !== visit.visitId
                                         );
                                     }
                                 });
-
                                 return updatedState;
                             });
-                            console.log('update visit',JSON.stringify(updates, null, 4))
+                            console.log('update visit', JSON.stringify(updates, null, 4))
                         } catch (err) {
                         }
                     });
                 },
                 (error) => {
-                    //console.error("STOMP connection error:", error);
                     reconnectAttempts++;
                     const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
 
@@ -131,16 +206,14 @@ export const FetchItemsProvider = ({ children }) => {
 
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
-
             if (subscription) {
                 subscription.unsubscribe();
             }
-
             if (stompClientRef.current && stompClientRef.current.connected) {
-                //stompClientRef.current.disconnect(() => console.log("Disconnected from STOMP"));
             }
         };
     }, []);
+    
     const manualRefresh = () => {
         setRefresh(prev => prev + 1);
     };

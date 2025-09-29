@@ -98,8 +98,6 @@ const DataTableWithFilters = ({
     columns,
     rows,
     filterableKeys = [],
-    iconMap = {},
-    colorMap = {},
     enableSelection = true,
     selected,
     setSelected
@@ -706,7 +704,6 @@ const physicianRows = [
     }
 ];
 
-
 // Columns
 const pharmacyColumns = [
     { key: "name", label: "Name" },
@@ -732,7 +729,6 @@ const pharmacyRows = [
         address: "456 Oak St, Chicago, IL"
     }
 ];
-
 
 const referralColumns = [
     { key: "name", label: "Referral Name" },
@@ -763,8 +759,6 @@ const referralRows = [
         status: "Inactive"
     }
 ];
-
-
 
 const billingColumns = [
     { key: "code", label: "Code" },
@@ -1105,31 +1099,20 @@ const Libraries = () => {
                                     </div>
                                     <div className="flex flex-row gap-2 items-center">
                                         {activeTab === "Users" &&
-                                            userRolesAndPermissions?.manageUsers && (
-                                                <button
-                                                    onClick={() => setShowRoleModal(true)}
-                                                    className="retro-btn">
-                                                    Roles
-                                                </button>
-                                            )}
+                                            <button
+                                                onClick={() => setShowRoleModal(true)}
+                                                className="retro-btn">
+                                                Roles
+                                            </button>
+                                        }
                                         <button
                                             onClick={handleCreateNew}
-                                            className={`${
-                                                activeTab === "Users" &&
-                                                !userRolesAndPermissions?.manageUsers &&
-                                                "hidden"
-                                            } 
-                                            retro-btn`}>
+                                            className={`retro-btn`}>
                                             New
                                         </button>
                                         <button
                                             onClick={handleEdit}
-                                            className={`${
-                                                activeTab === "Users" &&
-                                                !userRolesAndPermissions?.manageUsers &&
-                                                "hidden"
-                                            } 
-                                            retro-btn`}>
+                                            className={`retro-btn`}>
                                             Edit
                                         </button>
                                         <button className="retro-btn">

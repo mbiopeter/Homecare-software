@@ -50,7 +50,6 @@ import CareNotes from "./pages/clients/clientsDetails/CareNotes";
 import ClientNoteLogs from "./pages/clients/clientsDetails/ClientNoteLogs";
 import CareGiverNoteLogs from "./pages/careGiver/careGiverDetails/CareGiverNoteLogs";
 import CareGiverSchedule from "./pages/careGiver/careGiverDetails/CareGiverSchedule";
-// import CareGiverCalendar from "./pages/careGiver/careGiverDetails/CareGiverCalendar";
 
 import CareGiver from "./pages/careGiver/CareGiver";
 import CareGiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
@@ -76,40 +75,39 @@ import { userRolesAndPermissions } from "./Roles";
 import Communication from "./pages/dashboard/Communication";
 import ClientAlertPage from "./pages/clients/Alerts";
 import { ItemsContext } from "./api/FetchContextApi";
-import { color } from 'framer-motion';
 import CircularProgress from '@mui/material/CircularProgress';
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
 import TestingComponents from "./pages/TestingComponents/TestingComponents";
 import MapBoxApi from "./pages/TestingComponents/MapBox";
-
+import { useUserRoles } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
+
+const ProtectedElement = ({ hasAccess, element }) => {
+    return hasAccess ? element : <NotFound />;
+};
+
 const NotFound = () => {
     return (
         <div className="w-full h-[80vh] flex items-center justify-center p-5">
-            <img src={notFound} alt="Coming Soon" className="max-w-full h-auto" />
+            <img src={notFound} alt="Page Not Found" className="max-w-full h-auto" />
         </div>
     );
 }
 
-// Create a new component to conditionally render based on category
+// Router components (Unchanged)
 const ProfileRouter = () => {
   const { category } = useParams();
-  
   return category === "caregiver" ? <CareGiverProfile /> : <ClientProfile />;
 }
 
-// Create a new component to conditionally render NoteLogs based on category
 const NoteLogsRouter = () => {
   const { category } = useParams();
-  
   return category === "caregiver" ? <CareGiverNoteLogs /> : <ClientNoteLogs />;
 }
 
-// Create a new component to conditionally render Schedule based on category
 const ScheduleRouter = () => {
   const { category } = useParams();
-  
   return category === "caregiver" ? <CareGiverSchedule /> : <ClientSchedule />;
 }
 
@@ -120,7 +118,6 @@ const MainLayout = ({user}) => (
   </div>
 );
 
-
 const ClientdLayout = () => (
   <div>
     <ClientCaregiverDetailsUpBar />
@@ -128,99 +125,129 @@ const ClientdLayout = () => (
   </div>
 );
 
+
 function App() {
   const {loading } = useContext(ItemsContext);
   const [user,setUser] = useState();
+  const { hasRole } = useUserRoles(); 
+
+  // --- Main Navigation Roles (Existing) ---
+  const homeRoles =  hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']);
+  const ClientsRoles =  hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist']);
+  const CaregiverRoles =  hasRole(['Admin','Billing Specialist']); // Used for the main /caregivers page
+  const ShedulingRoles =  hasRole(['Admin']);
+  const CallsRoles =  hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']);
+  const AlertsRoles =  hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']);
+  const BillingRoles =  hasRole(['Admin','Billing Specialist']); // Used for the main /payroll and /billing pages
+
+  // --- Client/Caregiver Detail Tab Roles (NEW) ---
+  const clientCalendarRoles = hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist']);
+  const clientScheduleRoles = hasRole(['Admin', 'Case Manager']);
+  const clientCareNotesRoles = hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist']);
+  const clientAlertsRoles = hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support']);
+  const clientResponsivePartiesRoles = hasRole(['Admin', 'Case Manager']);
+  const clientBillingFinanceRoles = hasRole(['Admin', 'Billing Specialist']);
+  const clientDocumentsRoles = hasRole(['Admin', 'Case Manager', 'IT Support']);
+  const clientHealthcareRoles = hasRole(['Admin', 'Physician', 'Nurse', 'Therapist']);
+  const clientIncidentsRoles = hasRole(['Admin', 'Case Manager']);
+  const clientAdlRoles = hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist']);
+  const clientServicesRoles = hasRole(['Admin', 'Case Manager']);
+  const clientNoteLogsRoles = hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist']);
+  
+  const caregiverCalendarRoles = hasRole(['Admin', 'Case Manager']);
+  const caregiverCertificationsRoles = hasRole(['Admin', 'Case Manager']);
+  const caregiverAvailabilityRoles = hasRole(['Admin', 'Case Manager']);
+  const caregiverPayDetailsRoles = hasRole(['Admin', 'Billing Specialist']);
+  const caregiverDocumentsRoles = hasRole(['Admin', 'Case Manager', 'IT Support']);
+  const caregiverFormRoles = hasRole(['Admin', 'Case Manager']);
+  const caregiverReportRoles = hasRole(['Admin', 'Case Manager', 'Billing Specialist']);
+
+
   return (
     <PrivacyOverlayProvider>
       <PrimeReactProvider>
         <Router>
           <AppInitializer setUser={setUser} />
           <Routes>
-            {/* Login Route (No UpBar) */}
+            {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/mapbox" element={<MapBoxApi />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
-
-            {/* Wrap all routes requiring UpBar inside MainLayout */}
+            
             <Route element={<MainLayout user={user !== undefined && user} />}>
-              <Route path="/" element={<Home />} />
-
-              {/* Clients related routes */}
-              <Route path="/clients" element={<AllClients />} />
-              <Route path="/" element={<ClientdLayout />}>
-                {/* Updated route with conditional rendering */}
+              <Route path="/" element={<ProtectedElement hasAccess={homeRoles} element={<Home />} />} />
+              <Route path="/clients" element={<ProtectedElement hasAccess={ClientsRoles} element={<AllClients />} />} />
+              
+              {/* === Client/Caregiver Details Routes === */}
+              <Route element={<ProtectedElement hasAccess={ClientsRoles || CaregiverRoles} element={<ClientdLayout />} />}>
                 <Route path="/:category/profile/:clientName/:clientId" element={<ProfileRouter />} />
-                <Route path="/:category/calendar/:clientName/:clientId" element={<ClientCalendar />} />            
                 
-                {/* Updated route with conditional rendering for Schedule */}
-                <Route path="/:category/shedule/:clientName/:clientId" element={<ScheduleRouter />} />
-                <Route path="/:category/notes/:clientName/:clientId" element={<ClientCareNote />} /> 
-                <Route path="/:category/visitcharts/:clientName/:clientId" element={<VisistCharts />} />
-                <Route path="/:category/invoice/:clientName/:clientId" element={<Invoice />} />
-                <Route path="/:category/transactions/:clientName/:clientId" element={<Transactions />} />
-                <Route path="/:category/documents/:clientName/:clientId" element={<Documents />} />
-                <Route path="/:category/tasks/:clientName/:clientId" element={<Task />} />
-                <Route path="/:category/adl/:clientName/:clientId" element={<Adl />} />
-                <Route path="/:category/alerts/:clientName/:clientId" element={<ClientAlertPage />} />
-                <Route path="/:category/attachments/:clientName/:clientId" element={<Attachments />} />
-                <Route path="/:category/customeFields/:clientName/:clientId" element={<CustomField />} />
-                <Route path="/:category/reports/:clientName/:clientId" element={<Reports />} />
-                <Route path="/:category/emr-chart/:clientName/:clientId" element={<EMRChart />} />
-                <Route path="/:category/reports/monthly/:clientName/:clientId" element={<Reports />} />
-                <Route path="/:category/reports/payroll/:clientName/:clientId" element={<Reports />} />
-                <Route path="/:category/reports/missed/:clientName/:clientId" element={<Reports />} />
-                <Route path="/:category/reports/patient/:clientName/:clientId" element={<Reports />} />
-                <Route path="/:category/wallet/:clientName/:clientId" element={<Wallet />} />
-                <Route path="/:category/healthcare/:clientName/:clientId" element={<Healthcare />} />
-                <Route path="/:category/incidents/:clientName/:clientId" element={<Incidents />} />
-                <Route path="/:category/attributes/:clientName/:clientId" element={<Attributes />} />
-                <Route path="/:category/notes-list/:clientName/:clientId" element={<NotesList />} />
-                <Route path="/:category/calendar/past-events" element={<ClientDeletedEventsCalendar />} />   
-                <Route path="/:category/billing/:clientName/:clientId" element={<ClientBillingSection />} />
-                <Route path="/:category/responsive-parties/:clientName/:clientId" element={<ResponsibleParties />} />
-                <Route path="/:category/care-notes/:clientName/:clientId" element={<CareNotes />} />
-                <Route path="/:category/certifications/:clientName/:clientId" element={<CaregiverCertifications />} />
-                <Route path="/:category/payDetails/:clientName/:clientId" element={<CaregiverPayDetails />} />
-                <Route path="/:category/availability/:clientName/:clientId" element={<CaregiverAvailability />} />
-                <Route path="/:category/form/:clientName/:clientId" element={<CaregiverForm />} />
-                <Route path="/:category/service/:clientName/:clientId" element={<ClientServicesPage />} />
-              {/*   <Route path="/:category/my-axis/:clientName" element={<MyAxis />} /> */}
+                {/* Client-Specific Tabs (most of these routes are client-centric and use generic Client/Caregiver placeholders) */}
+                <Route path="/:category/calendar/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCalendarRoles || caregiverCalendarRoles} element={<ClientCalendar/>} />} />
+                <Route path="/:category/shedule/:clientName/:clientId" element={<ProtectedElement hasAccess={clientScheduleRoles || caregiverCalendarRoles}  element={<ScheduleRouter />} />} />
+                <Route path="/:category/care-notes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<CareNotes />} />} />
+                <Route path="/:category/alerts/:clientName/:clientId" element={<ProtectedElement hasAccess={clientAlertsRoles} element={<ClientAlertPage />} />} />
+                <Route path="/:category/responsive-parties/:clientName/:clientId" element={<ProtectedElement hasAccess={clientResponsivePartiesRoles} element={<ResponsibleParties />} />} />
+                <Route path="/:category/billing/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<ClientBillingSection/>} />} />
+                <Route path="/:category/wallet/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Wallet/>} />} />
+                <Route path="/:category/transactions/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Transactions/>} />} />
+                <Route path="/:category/documents/:clientName/:clientId" element={<ProtectedElement hasAccess={clientDocumentsRoles || caregiverDocumentsRoles} element={<Documents />} />} />
+                <Route path="/:category/healthcare/:clientName/:clientId" element={<ProtectedElement hasAccess={clientHealthcareRoles} element={<Healthcare />} />} />
+                <Route path="/:category/incidents/:clientName/:clientId" element={<ProtectedElement hasAccess={clientIncidentsRoles} element={<Incidents />} />} />
+                <Route path="/:category/adl/:clientName/:clientId" element={<ProtectedElement hasAccess={clientAdlRoles} element={<Adl />} />} />
+                <Route path="/:category/service/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<ClientServicesPage />} />} />
+                <Route path="/:category/notesLog/:clientName/:clientId" element={<ProtectedElement hasAccess={clientNoteLogsRoles} element={<NoteLogsRouter />} />} />
+                
+                {/* Caregiver-Specific Tabs (These routes must use the caregiver-specific roles) */}
+                <Route path="/:category/certifications/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverCertificationsRoles} element={<CaregiverCertifications />} />} />
+                <Route path="/:category/payDetails/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverPayDetailsRoles} element={<CaregiverPayDetails />} />} />
+                <Route path="/:category/availability/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverAvailabilityRoles} element={<CaregiverAvailability />} />} />
+                <Route path="/:category/form/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverFormRoles} element={<CaregiverForm />} />} />
+                
+                {/* Reports and other miscellaneous routes (Use the most common roles) */}
+                <Route path="/:category/reports/monthly/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
+                <Route path="/:category/reports/payroll/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
+                <Route path="/:category/reports/missed/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
+                <Route path="/:category/reports/patient/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
 
-                {/* Updated route with conditional rendering for NoteLogs */}
-                <Route path="/:category/notesLog/:clientName/:clientId" element={<NoteLogsRouter />} />
-
+                {/* Unnecessary/Unused or less common routes in the main nav structure */}
+                <Route path="/:category/notes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<ClientCareNote />} />} /> 
+                <Route path="/:category/visitcharts/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<VisistCharts />} />} />
+                <Route path="/:category/invoice/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Invoice/>} />} /> 
+                <Route path="/:category/tasks/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<Task />} />} />
+                <Route path="/:category/attachments/:clientName/:clientId" element={<ProtectedElement hasAccess={clientDocumentsRoles} element={<Attachments />} />} />
+                <Route path="/:category/customeFields/:clientName/:clientId" element={<ProtectedElement hasAccess={clientDocumentsRoles} element={<CustomField />} />} />
+                <Route path="/:category/emr-chart/:clientName/:clientId" element={<ProtectedElement hasAccess={clientHealthcareRoles} element={<EMRChart />} />} />
+                <Route path="/:category/reports/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
+                <Route path="/:category/attributes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<Attributes />} />} />
+                <Route path="/:category/notes-list/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<NotesList />} />} />
+                <Route path="/:category/calendar/past-events" element={<ProtectedElement hasAccess={clientCalendarRoles} element={<ClientDeletedEventsCalendar />} />} />   
                 <Route path="/:category/*" element={<NotFound />} />
               </Route>
 
-              {/* CareGiver related routes */}
-              <Route path="/caregivers" element={<CareGiver page='caregivers'/>} />
-
-
-              {/* Other routes */}
-              {userRolesAndPermissions?.clientsSchedule && <Route path="/scheduling" element={<ShedulingCalender />} />}
-              <Route path="/scheduling/tasks" element={<TaskCalendar />} />
-              <Route path="/scheduling/visits" element={<VisitCalendar />} />
-              
-              <Route path="/scheduling/calendar" element={<ClientCalendar />} />  
-              <Route path="/alerts" element={<Alerts page='alerts'/>} /> 
-              <Route path="/calls" element={<Calls page='calls'/>} />  
-              <Route path="/payroll" element={<PayrollPage />} />  
-              <Route path="/billing" element={<PayRoll />} />  
-              <Route path="/PayrollBilling" element={<PayrollBilling />} />
-              <Route path="/billing/:id" element={<BillingPage />} />  
-              <Route path="/massaging" element={<Message />} /> 
-              <Route path="/marketing" element={<Marketing />} /> 
-              <Route path="/reports" element={<Reports />} />  
-              <Route path="/telephony" element={<Telephony />} />
-              <Route path="/help" element={<Help />} />
-              <Route path="/claims" element={<Claims />} />
-              <Route path="/Communication" element={<Communication />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/settings" element={<Libraries />} />
-              <Route path="/testing" element={<TestingComponents />} />
-
+              {/* === Main App Routes (Existing) === */}
+              <Route path="/caregivers" element={<ProtectedElement hasAccess={CaregiverRoles} element={<CareGiver page='caregivers'/>} />} />
+              <Route path="/scheduling" element={<ProtectedElement hasAccess={ShedulingRoles} element={<ShedulingCalender />} />} />
+              <Route path="/scheduling/tasks" element={<ProtectedElement hasAccess={ShedulingRoles} element={<TaskCalendar />} />} />
+              <Route path="/scheduling/visits" element={<ProtectedElement hasAccess={ShedulingRoles} element={<VisitCalendar />} />} />
+              <Route path="/scheduling/calendar" element={<ProtectedElement hasAccess={ShedulingRoles} element={<ClientCalendar />} />} />  
+              <Route path="/alerts" element={<ProtectedElement hasAccess={AlertsRoles} element={<Alerts page='alerts'/>} />} /> 
+              <Route path="/calls" element={<ProtectedElement hasAccess={CallsRoles} element={<Calls page='calls'/>} />} />  
+              <Route path="/telephony" element={<ProtectedElement hasAccess={CallsRoles} element={<Telephony />} />} />
+              <Route path="/payroll" element={<ProtectedElement hasAccess={BillingRoles} element={<PayrollPage />} />} />  
+              <Route path="/billing" element={<ProtectedElement hasAccess={BillingRoles} element={<PayRoll />} />} />  
+              <Route path="/PayrollBilling" element={<ProtectedElement hasAccess={BillingRoles} element={<PayrollBilling />} />} />
+              <Route path="/billing/:id" element={<ProtectedElement hasAccess={BillingRoles} element={<BillingPage />} />} />  
+              <Route path="/massaging" element={<ProtectedElement hasAccess={homeRoles} element={<Message />} />} /> 
+              <Route path="/marketing" element={<ProtectedElement hasAccess={homeRoles} element={<Marketing />} />} /> 
+              <Route path="/reports" element={<ProtectedElement hasAccess={homeRoles} element={<Reports />} />} />  
+              <Route path="/help" element={<ProtectedElement hasAccess={homeRoles} element={<Help />} />} />
+              <Route path="/claims" element={<ProtectedElement hasAccess={BillingRoles} element={<Claims />} />} />
+              <Route path="/Communication" element={<ProtectedElement hasAccess={homeRoles} element={<Communication />} />} />
+              <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
+              <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
+              <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

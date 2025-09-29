@@ -8,161 +8,119 @@ import { ToastModal } from '../../components/ToastModal';
 import { RetroModal } from '../../components/RetroModal';
 import { suggestAddress, detectUserCountry } from "../../utils/mapBox";
 
+import { useUserRoles } from '../../api/FetchContextApi'; 
 
-export const permissionSchema = {
-    Executives: [
-        { key: 'manageUsers', label: 'Manage Users & Roles' },
-        { key: 'dashboard', label: 'Access Dashboard' },
-        { key: 'manageLibraries', label: 'Manage Libraries' },
-        { key: 'alerts', label: 'View System Alerts' },
-        { key: 'clients', label: 'View All Clients' },
-        { key: 'caregivers', label: 'View All Caregivers' },
-        { key: 'applications', label: 'Manage Applications' },
-        { key: 'payrollBilling', label: 'Access Payroll & Billing' }
-    ],
-    OfficeManagers: [
-        { key: 'clientsSchedule', label: 'Manage Client Schedules' },
-        { key: 'clientsDocuments', label: 'Access Client Documents' },
-        { key: 'clientsPOC', label: 'Access Plan of Care (POC)' },
-        { key: 'clientsNotes', label: 'Manage Client Notes' },
-        { key: 'responsivePatients', label: 'Manage Responsive Patients' },
-        { key: 'incidents', label: 'Oversee Incident Reports' }
-    ],
-    SalesMarketing: [
-        { key: 'marketing', label: 'Manage Marketing Activities' },
-        { key: 'applicationsAccess', label: 'Access Applications' },
-        { key: 'birthdaysView', label: 'View Client Birthdays' }
-    ],
-    Schedulers: [
-        { key: 'scheduling', label: 'Manage Visit Scheduling' },
-        { key: 'scheduleHours', label: 'Configure Schedule Hours' },
-        { key: 'scheduleTemplates', label: 'Use Scheduling Templates' },
-        { key: 'scheduleReminders', label: 'Set Visit Reminders' },
-        { key: 'scheduleLocation', label: 'Assign Visit Locations' },
-        { key: 'scheduleSync', label: 'Enable Calendar Sync' },
-        { key: 'visitTypes', label: 'Define Visit Types' }
-    ],
-    Billing: [
-        { key: 'clientBilling', label: 'Manage Client Billing' },
-        { key: 'walletAccess', label: 'Access Client Wallet' },
-        { key: 'transactionsView', label: 'View Transaction History' }
-    ],
-    Caregivers: [
-        { key: 'caregiverCalendar', label: 'View Personal Calendar' },
-        { key: 'certificationsManage', label: 'Manage Certifications' },
-        { key: 'availabilitySet', label: 'Set Work Availability' },
-        { key: 'payDetailsView', label: 'View Pay Details' },
-        { key: 'caregiverDocuments', label: 'View Required Documents' },
-        { key: 'caregiverForms', label: 'Submit Assigned Forms' },
-        { key: 'caregiverReports', label: 'Access Caregiver Reports' }
-    ],
-    ClientsFamilies: [
-        { key: 'medicationsView', label: 'View Medications' },
-        { key: 'healthHistory', label: 'Access Health History' },
-        { key: 'clientCalendar', label: 'View Care Calendar' },
-        { key: 'carePlan', label: 'Access Care Plan' },
-        { key: 'billingInfo', label: 'Review Billing Info' },
-        { key: 'adls', label: 'Review ADLs' },
-        { key: 'attributesFormView', label: 'View Attributes Form' },
-        { key: 'customFields', label: 'View Custom Fields' },
-        { key: 'noteList', label: 'Access Note List' }
-    ]
-};
 
+export const roles = [
+    "Nurse",
+    "Therapist",
+    "Physician",
+    "Admin",
+    "Case Manager",
+    "IT Support",
+    "Billing Specialist",
+];
 
 const LOCAL_STORAGE_KEY = 'userRolesPermissions';
 
-export const RolesModal = ({ showModal, setShowModal, users }) => {
+// For this example, I'll add currentUserId to the props.
+export const RolesModal = ({ showModal, setShowModal, users, currentUserId }) => {
     const [userRoles, setUserRoles] = useState([]);
+
+    const { updateRoles } = useUserRoles();
 
     useEffect(() => {
         if (!users || users.length === 0) {
             setUserRoles([]);
             return;
         }
-    
+
         const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
         let parsedStored = stored ? JSON.parse(stored) : [];
 
         const updatedUserRoles = users.map((user) => {
             const existing = parsedStored.find((u) => u.id === user.id);
             if (existing) return existing;
-    
+
             const newUser = {
                 id: user.id,
                 name: `${user.firstName} ${user.lastName}`,
-                role: user.role,
-                permissions: Object.fromEntries(
-                    (permissionSchema[user.role] || []).map((perm) => [perm.key, true])
-                )
+                roles: [] 
             };
             parsedStored.push(newUser);
             return newUser;
         });
-        
+
         setUserRoles(updatedUserRoles);
-        const allUsersRoles = [...parsedStored, ...userRoles]
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allUsersRoles));
+        // Save initial structure to localStorage
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedUserRoles));
     }, [users]);
 
-    const togglePermission = (userId, key) => {
-        const updated = userRoles.map((user) =>
-        user.id === userId
-            ? {
-                ...user,
-                permissions: {
-                ...user.permissions,
-                [key]: !user.permissions[key]
-                }
-            }
-            : user
-        );
+    const toggleRole = (userId, role) => {
+        let newUserRoles;
+
+        // 1. Update the local state of ALL users' roles
+        const updated = userRoles.map((user) => {
+            if (user.id !== userId) return user;
+            
+            const isAssigned = user.roles.includes(role);
+            newUserRoles = isAssigned 
+                ? user.roles.filter((r) => r !== role) // revoke
+                : [...user.roles, role]; // assign
+                
+            return { ...user, roles: newUserRoles };
+        });
+
+        // 2. Persist all users' roles to local storage
         setUserRoles(updated);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+
+        // 3. Conditional: If the edited user is the current logged-in user, 
+        //    update the global reactive context to refresh the UI immediately.
+        if (userId === currentUserId) {
+            updateRoles(newUserRoles);
+        }
     };
 
     return (
         <RetroModal
             open={showModal}
             onClose={() => setShowModal(false)}
-            title="User Roles">
+            title="User Roles"
+        >
             <div className="p-4 grid gap-4">
                 {userRoles.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center text-blackmt-10 text-center">
+                    <div className="flex flex-col items-center justify-center text-black mt-10 text-center">
                         <InfoIcon fontSize="large" className="text-gray-400 mb-2" />
-                        <p className="text-sm">Please Select a user to continue.</p>
+                        <p className="text-sm">Please select a user to continue.</p>
                     </div>
                 ) : (
                     userRoles.map((user) => (
-                    <div
-                        key={user.id}
-                        className="border p-4  hover:shadow-md transition-shadow space-y-3 text-sm text-black">
-                        <div className="flex items-center gap-2 font-semibold text-[#272727]">
-                            <PersonIcon className="text-blue-600" />
-                            {user.name}
-                            <span className="text-xs text-blackml-2">({user.role})</span>
-                        </div>
+                        <div
+                            key={user.id}
+                            className="border p-4 hover:shadow-md transition-shadow space-y-3 text-sm text-black"
+                        >
+                            <div className="flex items-center gap-2 font-semibold text-[#272727]">
+                                <PersonIcon className="text-blue-600" />
+                                {user.name}
+                            </div>
 
-                        {Object.keys(permissionSchema).map((category) => (
-                            <div key={category}>
-                                <div className="mt-2 mb-2 font-semibold text-blue-700 text-xs flex items-center gap-1">
-                                    <ShieldIcon fontSize="small" className="text-blue-500" />
-                                    {category}
-                                </div>
-                                {permissionSchema[category].map((permission) => (
-                                <div
-                                    key={permission.key}
-                                    className="flex items-center justify-between border-b border-gray-200 py-1">
-                                    <span>{permission.label}</span>
-                                    <Switch
-                                    checked={!!user.permissions[permission.key]}
-                                    onChange={() => togglePermission(user.id, permission.key)}
-                                    size="small"/>
-                                </div>
+                            <div className="mt-3 space-y-2">
+                                {roles.map((role) => (
+                                    <div
+                                        key={role}
+                                        className="flex items-center justify-between border-b border-gray-200 py-1"
+                                    >
+                                        <span>{role}</span>
+                                        <Switch
+                                            checked={user?.roles?.includes(role)}
+                                            onChange={() => toggleRole(user.id, role)}
+                                            size="small"
+                                        />
+                                    </div>
                                 ))}
                             </div>
-                        ))}
-                    </div>
+                        </div>
                     ))
                 )}
             </div>

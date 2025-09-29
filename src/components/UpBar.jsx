@@ -6,7 +6,6 @@ import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import Main from './charts/Main';
 import AdminProfileDropdown from './AdminProfileDropdown';
-import { userRolesAndPermissions } from '../Roles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { MessageCircleMore } from 'lucide-react';
@@ -14,40 +13,74 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { useUserRoles } from '../api/FetchContextApi'; 
 
-// === NAV LINKS (unchanged logic) ===
-const navLinks = [
-    {
-        name: "Dashboard", link: "/", dropdown: [
-            { name: "Home", link: "/" },
-            { name: "Communication", link: "/communication" },
-        ]
-    },
-    { name: "Scheduling", link: "/scheduling" },
-    {
-        name: "Clients", link: "/clients", dropdown: [
-            { name: "All Clients", link: "/clients" },
-            { name: "Referrals", link: "/clients/referrals" }
-        ]
-    },
-    { name: "Caregivers", link: "/caregivers" },
-    { name: "Calls", link: "/calls" },
-    { name: "Alerts", link: "/alerts" },
-    { name: "Payroll/Billing", link: "/PayrollBilling" },
-    { name: "Help", link: "/help" },
-    { name: "Settings", link: "/settings" },
-].filter(Boolean);
 
-// dummy notifications
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
     { id: 2, title: 'system alert', message: 'scheduled maintenance tonight', read: false },
     { id: 3, title: 'update', message: 'your profile has been updated successfully', read: true },
 ];
 
-// === COMPONENT START ===
+const baseNavLinks = [
+    {
+        name: "Dashboard",
+        link: "/",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'],
+        dropdown: [
+            { name: "Home", link: "/" },
+            { name: "Communication", link: "/Communication" },
+        ]
+    },
+    {
+        name: "Scheduling",
+        link: "/scheduling",
+        roles: ['Admin']
+    },
+    {
+        name: "Clients",
+        link: "/clients",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist'],
+        dropdown: [
+            { name: "All Clients", link: "/clients" },
+            { name: "Referrals", link: "/clients/referrals" }
+        ]
+    },
+    {
+        name: "Caregivers",
+        link: "/caregivers",
+        roles: ['Admin','Billing Specialist']
+    },
+    {
+        name: "Calls",
+        link: "/calls",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
+    },
+    {
+        name: "Alerts",
+        link: "/alerts",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
+    },
+    {
+        name: "Payroll/Billing",
+        link: "/PayrollBilling",
+        roles: ['Admin','Billing Specialist']
+    },
+    {
+        name: "Help",
+        link: "/help",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
+    },
+    {
+        name: "Settings",
+        link: "/settings",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
+    },
+].filter(Boolean);
+
 const UpBar = ({ user }) => {
+    const { hasRole } = useUserRoles();
+
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');
@@ -62,6 +95,11 @@ const UpBar = ({ user }) => {
     const [expandedId, setExpandedId] = useState(null);
 
     const navigate = useNavigate();
+
+    // 👇 Calculate the final, filtered list of nav links based on user roles
+    const navLinks = baseNavLinks.filter(item => hasRole(item.roles));
+
+    // ... (rest of the component logic remains the same)
 
     const handleNavClick = (item) => {
         if (item.dropdown) {
@@ -130,7 +168,7 @@ const UpBar = ({ user }) => {
                         </button>
                     </div>
 
-                    {/* mobile menu */}
+                    {/* mobile menu - NOW USING FILTERED navLinks */}
                     <div
                         ref={menuRef}
                         className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-white ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
@@ -142,6 +180,7 @@ const UpBar = ({ user }) => {
                         </div>
 
                         <nav className="flex flex-col p-3 space-y-2">
+                            {/* Render only visible links */}
                             {navLinks.map((item, index) => (
                                 <div key={index} className="relative">
                                     <Link
@@ -183,8 +222,9 @@ const UpBar = ({ user }) => {
                         </nav>
                     </div>
 
-                    {/* desktop menu */}
+                    {/* desktop menu - NOW USING FILTERED navLinks */}
                     <div className="hidden md:flex flex-row gap-3">
+                        {/* Render only visible links */}
                         {navLinks.map((item, index) => (
                             <div key={index} className="relative">
                                 <div className="cursor-pointer group" onClick={() => handleNavClick(item)}>
@@ -221,7 +261,7 @@ const UpBar = ({ user }) => {
                         ))}
                     </div>
 
-                    {/* right controls */}
+                    {/* (right controls section remains the same) */}
                     <div className="flex flex-row items-center gap-4 relative">
                         <div className="hidden md:flex items-center gap-2 px-3 py-[2px] bg-[#1f1f1f] text-[#ccc] border border-[#444]">
                             <SearchOutlinedIcon className="text-[#888] text-[14px]" />
@@ -256,7 +296,7 @@ const UpBar = ({ user }) => {
                                 </div>
                             )}
                             {showNotifications && (
-                                <div className="absolute right-0 mt-2 w-80 bg-white text-black shadow-lg  border max-h-64 overflow-y-auto z-50">
+                                <div className="absolute right-0 mt-2 w-80 bg-white text-black shadow-lg border max-h-64 overflow-y-auto z-50">
                                     <div className='p-2 border-b-2 gap-2 back-color flex items-center'>
                                         <CampaignOutlinedIcon className='text-white' />
                                         <span className='font-bold text-sm text-white capitalize '>Notifications</span>

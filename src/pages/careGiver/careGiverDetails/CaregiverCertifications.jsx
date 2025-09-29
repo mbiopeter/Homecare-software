@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import DownloadIcon from '@mui/icons-material/Download';
-import DeleteIcon from '@mui/icons-material/Delete';
+import React, { useState, useEffect, useCallback } from 'react';
 import UploadIcon from '@mui/icons-material/Upload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
+
+import { Download as DownloadIcon, Trash as DeleteIcon, FileText } from "lucide-react";
+import { RetroModal } from '../../../components/RetroModal';
 
 // --- Main Component ---
 const CaregiverCertifications = () => {
@@ -50,9 +51,6 @@ const CaregiverCertifications = () => {
 
 export default CaregiverCertifications;
 
-// --- Helper Functions and Components ---
-
-// A set of reusable functions for managing array state (certifications, evaluations)
 const useListManagement = (initialValue = [{ type: '', date: '', frequency: '7 Days', note: '' }]) => {
     const [list, setList] = useState(initialValue);
 
@@ -74,32 +72,266 @@ const useListManagement = (initialValue = [{ type: '', date: '', frequency: '7 D
     return { list, setList, handleChange, addField, removeField };
 };
 
-// --- New/Updated Components ---
-
-/**
- * Component for the Certifications Tab
- * Contains both the document upload section and the certification form.
- */
-const CertificationsManagement = ({ Mapcertifications }) => {
+const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [uploadedDocuments, setUploadedDocuments] = useState([]);
-    const { 
-        list: certifications, 
-        setList: setCertifications, 
-        handleChange, 
-        addField, 
-        removeField 
-    } = useListManagement([
-        { type: 'CPR Certification', date: '2025-01-15', frequency: '30 Days', note: 'Renew soon' }
-    ]);
+    const [showUploadModal, setShowUploadModal] = useState(false);
 
-    // Initial dummy data for documents
     useEffect(() => {
         const dummyData = [
-            { id: '1', name: 'Nursing_Certificate.pdf', icon: <PictureAsPdfIcon fontSize="large" className="text-red-500" />, fileUrl: '/path/to/Nursing_Certificate.pdf' },
-            { id: '2', name: 'CPR_Training.docx', icon: <DescriptionIcon fontSize="large" className="text-blue-500" />, fileUrl: '/path/to/CPR_Training.docx' }
+            { id: '1', type: 'Nursing Certificate', date: '2026-05-20', frequency: '30 Days', note: 'Essential', name: 'Nursing_Certificate.pdf', icon: <PictureAsPdfIcon fontSize="large" className="text-red-500" />, fileUrl: '/path/to/Nursing_Certificate.pdf' },
+            { id: '2', type: 'CPR Certification', date: '2025-12-01', frequency: '14 Days', note: 'Upcoming expiry', name: 'CPR_Training.docx', icon: <DescriptionIcon fontSize="large" className="text-blue-500" />, fileUrl: '/path/to/CPR_Training.docx' }
         ];
         setUploadedDocuments(dummyData);
     }, []);
+
+    const handleNewCertSave = useCallback((newCert) => {
+        setUploadedDocuments(prev => [...prev, newCert]);
+        setShowUploadModal(false);
+    }, []);
+
+    const handleDelete = (id) => {
+        setUploadedDocuments(prev => {
+            const certToDelete = prev.find(cert => cert.id === id);
+            if (certToDelete && certToDelete.fileUrl && certToDelete.fileUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(certToDelete.fileUrl); // Clean up the temporary URL
+            }
+            return prev.filter(cert => cert.id !== id);
+        });
+    };
+
+    const handleDownload = (cert) => {
+        const url = cert.file ? URL.createObjectURL(cert.file) : cert.fileUrl;
+        
+        if (url) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', cert.name);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            if (cert.file) {
+                URL.revokeObjectURL(url); 
+            }
+        }
+    };
+
+    const collectData = () => {
+        // Logic to submit all uploaded and detailed certifications
+        const payload = {
+            uploadedDocuments: uploadedDocuments.map(doc => ({
+                id: doc.id,
+                type: doc.type,
+                date: doc.date,
+                frequency: doc.frequency,
+                note: doc.note,
+                name: doc.name,
+                filePath: doc.fileUrl || '/api/files/' + doc.id 
+            })),
+        };
+        console.log('Certifications Data to Submit:', payload);
+    };
+
+    return (
+        <div className="w-full mx-auto space-y-6">
+            {/* --- Certification Management Section --- */}
+            <section className='border  space-y-4'>
+                <div className='border-b mb-4 background-color p-2 flex justify-between items-center'>
+                    <h2 className="text-[16px] font-semibold text-black">Uploaded Certifications</h2>
+                    <button
+                        onClick={() => setShowUploadModal(true)}
+                        className="retro-btn bg-[#2d21ce] text-white flex items-center gap-1">
+                        <UploadIcon fontSize="small" /> Upload New Certificate
+                    </button>
+                </div>
+
+                {/* Certification Cards Grid */}
+                <div className="grid grid-cols-1 p-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 text-center">
+                    {uploadedDocuments.map(cert => (
+                        <CertificationCard
+                            key={cert.id}
+                            cert={cert}
+                            onDownload={handleDownload}
+                            onDelete={handleDelete}
+                        />
+                    ))}
+                    {uploadedDocuments.length === 0 && (
+                        <p className="col-span-full text-gray-500 italic">No certifications uploaded yet.</p>
+                    )}
+                </div>
+            </section>
+
+            <UploadCertificationModal
+                Mapcertifications={Mapcertifications}
+                onSave={handleNewCertSave}
+                showUploadModal={showUploadModal}
+                setShowUploadModal={setShowUploadModal}
+            />
+        </div>
+    );
+};
+
+const EvaluateCertifications = () => {
+    const [isEvalModalOpen, setIsEvalModalOpen] = useState(false);
+    const { 
+        list: evaluations, 
+        setList: setEvaluations, 
+    } = useListManagement([
+        { id: 1, type: 'Quarterly Review', date: '2025-03-01', frequency: '30 Days', note: 'Next review in 3 months' },
+        { id: 2, type: 'Annual Evaluation', date: '2025-06-15', frequency: '60 Days', note: 'Full annual review scheduled' },
+    ]);
+    
+    const evaluationTypes = [
+        { name: 'Quarterly Review' }, 
+        { name: 'Annual Evaluation' }, 
+        { name: 'Ad-Hoc Review' }
+    ];
+
+    const saveEvaluation = (newEntry) => {
+        setEvaluations(prev => [...prev, { ...newEntry, id: Date.now() }]);
+    };
+
+    const removeEvaluation = (id) => {
+        setEvaluations(prev => prev.filter(item => item.id !== id));
+    };
+
+    const [isCAModalOpen, setIsCAModalOpen] = useState(false);
+    const [careAcademy, setCareAcademy] = useState({
+        status: 'In Progress', location: 'Online', enrolledDate: '2024-12-01', lastActivity: '2025-06-10'
+    });
+
+    const saveCareAcademy = (updatedData) => {
+        setCareAcademy(updatedData);
+    };
+
+    const collectData = () => {
+        const payload = {
+            evaluations,
+            careAcademy,
+        };
+        console.log('Evaluation Data to Submit:', payload);
+    };
+
+    return (
+        <div className="w-full mx-auto space-y-6">
+            <EvaluationModal 
+                onSave={saveEvaluation}
+                isOpen={isEvalModalOpen}
+                onClose={() => setIsEvalModalOpen(false)}
+                evaluationTypes={evaluationTypes}
+            />
+            <CareAcademyStatusModal
+                data={careAcademy}
+                onSave={saveCareAcademy}
+                isOpen={isCAModalOpen}
+                onClose={() => setIsCAModalOpen(false)}
+            />
+
+            {/* Caregiver Evaluations Section */}
+            <section className='border'>
+                <div className='flex p-2 justify-between items-center background-color border-b'>
+                    <h2 className="text-[16px] font-semibold text-black">Caregiver Evaluations</h2>
+                    <button
+                        onClick={() => setIsEvalModalOpen(true)}
+                        className="bg-[#2d21ce] text-white retro-btn text-sm py-1 px-3">
+                        + Add Evaluation
+                    </button>
+                </div>
+                
+                {evaluations.length === 0 ? (
+                    <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
+                        No evaluations recorded.
+                    </div>
+                ) : (
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="table-background-color">
+                            <tr>
+                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Type</th>
+                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Date</th>
+                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Reminder</th>
+                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Note</th>
+                                <th className="px-3 py-2 text-center text-xs font-medium text-black uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color divide-y divide-gray-200">
+                            {evaluations.map((item) => (
+                                <tr key={item.id}>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.type}</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.date}</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.frequency}</td>
+                                    <td className="px-3 py-2 text-sm text-gray-900 max-w-xs truncate">{item.note}</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-center text-sm font-medium">
+                                        <DeleteIcon
+                                            onClick={() => removeEvaluation(item.id)}
+                                            className="text-red-500 cursor-pointer hover:text-red-700 inline-block h-5 w-5"
+                                        />
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </section>
+            
+            {/* Care Plan Signatures (Unchanged) */}
+            <section className='border'>
+                <div className='border-b background-color p-2'>
+                    <h2 className="text-[16px] font-semibold text-black">Care Plan Signatures</h2>
+                </div>
+                <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
+                    No signatures stored (or no care plans found)
+                </div>
+            </section>
+
+            {/* CareAcademy Section (Display Table) */}
+            <section className='border background-color'>
+                <div className='flex justify-between items-center border-b p-2'>
+                    <h2 className="text-[16px] font-semibold text-black">CareAcademy Status</h2>
+                    <button
+                        onClick={() => setIsCAModalOpen(true)}
+                        className="bg-[#2d21ce] text-white retro-btn text-sm py-1 px-3">
+                        Edit Details
+                    </button>
+                </div>
+                
+                {/* Display as a small table/key-value list */}
+                <table className="min-w-full divide-y divide-gray-200 text-sm">
+                    <tbody className='background-color'>
+                        <tr className="bg-white">
+                            <td className="px-3 py-2 font-medium text-gray-500 w-1/3">Status:</td>
+                            <td className="px-3 py-2 text-gray-900 w-2/3">{careAcademy.status}</td>
+                        </tr>
+                        <tr className="bg-gray-50">
+                            <td className="px-3 py-2 font-medium text-gray-500">Location:</td>
+                            <td className="px-3 py-2 text-gray-900">{careAcademy.location}</td>
+                        </tr>
+                        <tr className="bg-white">
+                            <td className="px-3 py-2 font-medium text-gray-500">Enrolled Date:</td>
+                            <td className="px-3 py-2 text-gray-900">{careAcademy.enrolledDate}</td>
+                        </tr>
+                        <tr className="bg-gray-50">
+                            <td className="px-3 py-2 font-medium text-gray-500">Last Activity:</td>
+                            <td className="px-3 py-2 text-gray-900">{careAcademy.lastActivity}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    );
+};
+
+const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, setShowUploadModal }) => {
+    const initialCertState = {
+        type: '',
+        date: '',
+        frequency: '30 Days',
+        note: '',
+        file: null,
+        name: '',
+        icon: null,
+    };
+    const [certDetails, setCertDetails] = useState(initialCertState);
+    const [selectedFile, setSelectedFile] = useState(null);
 
     const getFileIcon = (fileName) => {
         const ext = fileName.split('.').pop().toLowerCase();
@@ -114,337 +346,328 @@ const CertificationsManagement = ({ Mapcertifications }) => {
         }
     };
 
-    const handleUpload = (event) => {
-        const files = Array.from(event.target.files);
-        const documentFiles = files.filter(file => file.type.includes('application'));
-        
-        const newCerts = documentFiles.map(file => ({
-            id: URL.createObjectURL(file),
-            file,
-            name: file.name,
-            icon: getFileIcon(file.name)
-        }));
-
-        setUploadedDocuments(prev => [...prev, ...newCerts]);
-    };
-
-    const handleDelete = (id) => {
-        setUploadedDocuments(prev => prev.filter(cert => cert.id !== id));
-    };
-
-    const handleDownload = (cert) => {
-        // ... (Download logic remains the same)
-        if (cert.file) {
-            const url = URL.createObjectURL(cert.file);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', cert.name);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        } else if (cert.fileUrl) {
-            const link = document.createElement('a');
-            link.href = cert.fileUrl;
-            link.setAttribute('download', cert.name);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+    const handleFileChange = (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            setCertDetails(prev => ({
+                ...prev,
+                file: file,
+                name: file.name,
+                icon: getFileIcon(file.name),
+            }));
+        } else {
+            setSelectedFile(null);
+            setCertDetails(prev => ({
+                ...prev,
+                file: null,
+                name: '',
+                icon: null,
+            }));
         }
     };
 
-    const collectData = () => {
-        // Logic to submit certifications form data
-        const payload = {
-            certifications,
-            uploadedDocuments,
-        };
-        console.log('Certifications Data to Submit:', payload);
-        // Add actual API call here
+    const handleChange = (field, value) => {
+        setCertDetails(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleSave = () => {
+        if (certDetails.type && certDetails.date && certDetails.file) {
+            const newCert = {
+                ...certDetails,
+                id: Date.now().toString(),
+                fileUrl: URL.createObjectURL(certDetails.file),
+            };
+            onSave(newCert);
+            setCertDetails(initialCertState);
+            setSelectedFile(null);
+        } else {
+            alert("Please fill in all required fields (Certification Type, Expiry Date) and upload a file.");
+        }
     };
 
     return (
-        <div className="w-full mx-auto space-y-6">
-            <div className='flex flex-row justify-end items-center'>
+        <RetroModal open={showUploadModal} onSave={handleSave} onClose={() => setShowUploadModal(false)} title="Upload New Certification">
+            <div className="space-y-4">
+                {/* File Upload */}
+                <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
+                    <UploadIcon className="text-black" fontSize="large" />
+                    <div>
+                        <p className="font-semibold text-gray-800">{selectedFile ? selectedFile.name : 'Select Here To Upload (PDF, DOCX, etc.)'}</p>
+                        <p className="text-sm text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
+                    </div>
+                    <input
+                        type="file"
+                        accept="application/*"
+                        className="hidden"
+                        onChange={handleFileChange}
+                        key={selectedFile ? selectedFile.name : 'no-file'} // key trick to reset file input
+                    />
+                </label>
+
+                {/* Certification Type */}
                 <div>
-                    <button
-                        onClick={collectData}
-                        className="retro-btn">
-                        Submit
-                    </button>
+                    <label className='block text-[14px] text-black mb-1'>Certification Name</label>
+                    <select
+                        value={certDetails.type}
+                        onChange={(e) => handleChange('type', e.target.value)}
+                        className="retro-input w-full p-2 border">
+                        <option value="">Select a Certification...</option>
+                        {Mapcertifications.map((cert, certIndex) => (
+                            <option key={certIndex} value={cert.name}>{cert.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Expiry Date */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Expiry Date</label>
+                    <input
+                        className='retro-input w-full p-2 border'
+                        type="date"
+                        value={certDetails.date}
+                        onChange={(e) => handleChange('date', e.target.value)}/>
+                </div>
+
+                {/* Reminder Frequency */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Reminder</label>
+                    <select
+                        className='retro-input w-full p-2 border'
+                        value={certDetails.frequency}
+                        onChange={(e) => handleChange('frequency', e.target.value)}>
+                        <option>7 Days</option>
+                        <option>14 Days</option>
+                        <option>30 Days</option>
+                    </select>
+                </div>
+
+                {/* Note */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Note</label>
+                    <input
+                        type="text"
+                        value={certDetails.note}
+                        placeholder="Optional Note"
+                        onChange={(e) => handleChange('note', e.target.value)}
+                        className="retro-input w-full p-2 border"
+                    />
                 </div>
             </div>
-
-            {/* Document Upload Section */}
-            <section className='border background-color p-4 space-y-4'>
-                <div className='border-b mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-black">Certification Documents</h2>
-                </div>
-                
-                <div className="flex w-full justify-center">
-                    <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
-                        <UploadIcon className="text-black" fontSize="large" />
-                        <div>
-                            <p className="font-semibold text-gray-800">Upload Certification Document</p>
-                            <p className="text-sm text-black">Select Here To Upload (PDF, DOCX, etc.)</p>
-                        </div>
-                        <input
-                            type="file"
-                            accept="application/*"
-                            multiple
-                            className="hidden"
-                            onChange={handleUpload}/>
-                    </label>
-                </div>
-
-                <div className="flex flex-row flex-wrap gap-6 text-center">
-                    {uploadedDocuments.map(cert => (
-                        <div key={cert.id} className="flex flex-col items-center background-color p-4 border w-36">
-                            <div className="mb-2">{cert.icon}</div>
-                            <p className="text-sm font-medium truncate w-full">{cert.name}</p>
-                            <div className="flex gap-2 mt-3">
-                                <button
-                                    onClick={() => handleDownload(cert)}
-                                    className="text-blue-600 hover:text-blue-800">
-                                    <DownloadIcon fontSize="small" />
-                                </button>
-                                <button
-                                    onClick={() => handleDelete(cert.id)}
-                                    className="text-red-600 hover:text-red-800">
-                                    <DeleteIcon fontSize="small" />
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </section>
-            
-            {/* Certification Management Form Section (Moved from EvaluateCertifications) */}
-            <section className='border background-color p-4'>
-                <div className='border-b mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-black">Manage Certifications Details</h2>
-                </div>
-                
-                {certifications.map((item, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative py-2">
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>NAME</label>
-                            <select
-                                value={item.type}
-                                onChange={(e) => handleChange(index, 'type', e.target.value)}
-                                className="retro-input">
-                                <option value="">Select a Certification...</option>
-                                {Mapcertifications.map((cert, certIndex) => (
-                                    <option key={certIndex} value={cert.name}>{cert.name}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>EXP. DATE</label>
-                            <input
-                                className='retro-input'
-                                type="date"
-                                value={item.date}
-                                onChange={(e) => handleChange(index, 'date', e.target.value)}/>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>REMINDER</label>
-                            <select
-                                className='retro-input'
-                                value={item.frequency}
-                                onChange={(e) => handleChange(index, 'frequency', e.target.value)}>
-                                <option>7 Days</option>
-                                <option>14 Days</option>
-                                <option>30 Days</option>
-                            </select>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>NOTE</label>
-                            <input
-                                type="text"
-                                value={item.note}
-                                placeholder="Note"
-                                onChange={(e) => handleChange(index, 'note', e.target.value)}
-                                className="retro-input"/>
-                        </div>
-                        {index > 0 && (
-                            <DeleteIcon
-                                onClick={() => removeField(index)}
-                                className="text-red-500 cursor-pointer hover:text-red-700"/>
-                        )}
-                    </div>
-                ))}
-                <button
-                    onClick={addField}
-                    className="bg-[#2d21ce] text-white retro-btn">
-                    + Add another certification
-                </button>
-            </section>
-        </div>
+        </RetroModal>
     );
 };
 
 
-/**
- * Component for the Evaluation Tab
- * Now only contains Evaluations, Care Plan Signatures, and CareAcademy.
- */
-const EvaluateCertifications = () => {
-    // Certifications list and logic are removed
-    const { 
-        list: evaluations, 
-        setList: setEvaluations, 
-        handleChange, 
-        addField, 
-        removeField 
-    } = useListManagement([
-        { type: 'Quarterly Review', date: '2025-03-01', frequency: '30 Days', note: 'Next review in 3 months' },
-    ]);
+const CertificationCard = ({ cert, onDownload, onDelete }) => {
+    return (
+        <div className="flex flex-col background-color  shadow-md border  transition hover:shadow-lg">
+            {/* Header */}
+            <div className="flex flex-col items-center p-2 mb-4">
+                <div className="w-12 h-12 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-2">
+                    {cert.icon || <FileText size={24} />}
+                </div>
+                <h3 className="text-lg font-semibold text-gray-800 text-center truncate w-full">
+                    {cert.type || cert.name}
+                </h3>
+            </div>
 
-    const [careAcademy, setCareAcademy] = useState({
-        status: 'In Progress', location: 'Online', enrolledDate: '2024-12-01', lastActivity: '2025-06-10'
-    });
+            {/* Details */}
+            <div className="text-sm text-gray-700 p-2 space-y-2">
+                <p>
+                    <span className="font-medium text-gray-600">File:</span>{" "}
+                    <span className="truncate block text-gray-800">{cert.name}</span>
+                </p>
+                <p>
+                    <span className="font-medium text-gray-600">Expires:</span>{" "}
+                    <span className="text-gray-800">{cert.date}</span>
+                </p>
+                <p>
+                    <span className="font-medium text-gray-600">Reminder:</span>{" "}
+                    <span className="text-gray-800">{cert.frequency}</span>
+                </p>
+                {cert.note && (
+                    <p>
+                        <span className="font-medium text-gray-600">Note:</span>{" "}
+                        <span className="text-gray-800">{cert.note}</span>
+                    </p>
+                )}
+            </div>
 
-    const collectData = () => {
-        const payload = {
-            evaluations,
-            careAcademy,
-        };
-        console.log('Evaluation Data to Submit:', payload);
-        // Add actual API call here
+            {/* Actions */}
+            <div className="flex justify-between p-2 border-t pt-3">
+                <button
+                    onClick={() => onDownload(cert)}
+                    className="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium transition">
+                    <DownloadIcon size={16} /> Download
+                </button>
+                <button
+                    onClick={() => onDelete(cert.id)}
+                    className="flex items-center gap-1 text-red-600 hover:text-red-800 text-sm font-medium transition">
+                    <DeleteIcon size={16} /> Delete
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const EvaluationModal = ({ onSave, isOpen, onClose, evaluationTypes }) => {
+    const initialEvalState = {
+        type: '',
+        date: '',
+        frequency: '30 Days',
+        note: '',
+    };
+    const [evalDetails, setEvalDetails] = useState(initialEvalState);
+
+    // Reset state when modal opens/closes
+    useEffect(() => {
+        if (isOpen) {
+            setEvalDetails(initialEvalState);
+        }
+    }, [isOpen]);
+
+    const handleChange = (field, value) => {
+        setEvalDetails(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleSave = () => {
+        if (evalDetails.type && evalDetails.date) {
+            // Pass the data up to the parent component
+            onSave(evalDetails); 
+            onClose(); // Close the modal
+        } else {
+            alert("Please fill in both Evaluation Type and Expiration/Due Date.");
+        }
+    };
+
+    // Assuming RetroModal has Save/Close buttons built-in
+    return (
+        <RetroModal open={isOpen} onSave={handleSave} onClose={onClose} title="Add New Caregiver Evaluation">
+            <div className="space-y-4">
+                {/* Evaluation Type */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Evaluation Name</label>
+                    <select
+                        value={evalDetails.type}
+                        onChange={(e) => handleChange('type', e.target.value)}
+                        className="retro-input w-full p-2 border">
+                        <option value="">Select an Evaluation...</option>
+                        {(evaluationTypes || []).map((evalType, index) => (
+                            <option key={index} value={evalType.name || evalType}>
+                                {evalType.name || evalType}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Expiry Date */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Expiration/Due Date</label>
+                    <input
+                        className='retro-input w-full p-2 border'
+                        type="date"
+                        value={evalDetails.date}
+                        onChange={(e) => handleChange('date', e.target.value)}/>
+                </div>
+
+                {/* Reminder Frequency */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Reminder</label>
+                    <select
+                        className='retro-input w-full p-2 border'
+                        value={evalDetails.frequency}
+                        onChange={(e) => handleChange('frequency', e.target.value)}>
+                        <option>7 Days</option>
+                        <option>14 Days</option>
+                        <option>30 Days</option>
+                        <option>60 Days</option>
+                    </select>
+                </div>
+
+                {/* Note */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>Note</label>
+                    <input
+                        type="text"
+                        value={evalDetails.note}
+                        placeholder="Optional Note"
+                        onChange={(e) => handleChange('note', e.target.value)}
+                        className="retro-input w-full p-2 border"
+                    />
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+const CareAcademyStatusModal = ({ data, onSave, isOpen, onClose }) => {
+    // Use an internal state initialized with the prop data for local editing
+    const [caDetails, setCaDetails] = useState(data);
+
+    // Update internal state whenever the parent data prop changes (e.g., when modal is opened)
+    useEffect(() => {
+        setCaDetails(data);
+    }, [data, isOpen]);
+
+    const handleChange = (field, value) => {
+        setCaDetails(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleSave = () => {
+        // Pass the locally edited data back to the parent component
+        onSave(caDetails);
+        onClose();
     };
 
     return (
-        <div className="w-full mx-auto space-y-6">
-            <div className='flex flex-row justify-end items-center'>
+        <RetroModal open={isOpen} onSave={handleSave} onClose={onClose} title="Edit CareAcademy Status">
+            <div className="space-y-4">
+                {/* Status */}
                 <div>
-                    <button
-                        onClick={collectData}
-                        className="retro-btn">
-                        Submit
-                    </button>
+                    <label className='block text-[14px] text-black mb-1'>STATUS</label>
+                    <select
+                        value={caDetails.status || ''}
+                        onChange={(e) => handleChange('status', e.target.value)}
+                        className="retro-input w-full p-2 border">
+                        <option value="">Select status</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Not Started">Not Started</option>
+                    </select>
+                </div>
+
+                {/* Location */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>LOCATION</label>
+                    <input
+                        type="text"
+                        value={caDetails.location || ''}
+                        onChange={(e) => handleChange('location', e.target.value)}
+                        placeholder="e.g. Online"
+                        className="retro-input w-full p-2 border"/>
+                </div>
+
+                {/* Enrolled Date */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>ENROLLED</label>
+                    <input
+                        type="date"
+                        value={caDetails.enrolledDate || ''}
+                        onChange={(e) => handleChange('enrolledDate', e.target.value)}
+                        className="retro-input w-full p-2 border"/>
+                </div>
+
+                {/* Last Activity Date */}
+                <div>
+                    <label className='block text-[14px] text-black mb-1'>LAST ACTIVITY</label>
+                    <input
+                        type="date"
+                        value={caDetails.lastActivity || ''}
+                        onChange={(e) => handleChange('lastActivity', e.target.value)}
+                        className="retro-input w-full p-2 border"/>
                 </div>
             </div>
-
-            {/* Evaluations Section (Unchanged, but now the first section) */}
-            <section className='border background-color p-4'>
-                <div className='border-b mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-black">Caregiver Evaluations</h2>
-                </div>
-                {evaluations.map((item, index) => (
-                    <div key={index} className="flex flex-wrap items-center gap-5 mb-2 relative py-2">
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>NAME</label>
-                            <select
-                                value={item.type}
-                                onChange={(e) => handleChange(index, 'type', e.target.value)}
-                                className="retro-input ">
-                                <option value="">Select an Evaluation...</option>
-                                <option value="Quarterly Review">Quarterly Review</option>
-                                <option value="Annual Evaluation">Annual Evaluation</option>
-                            </select>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>EXP. DATE</label>
-                            <input
-                                type="date"
-                                value={item.date}
-                                onChange={(e) => handleChange(index, 'date', e.target.value)}
-                                className="retro-input"/>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>REMINDER</label>
-                            <select
-                                value={item.frequency}
-                                onChange={(e) => handleChange(index, 'frequency', e.target.value)}
-                                className="retro-input">
-                                <option>7 Days</option>
-                                <option>14 Days</option>
-                                <option>30 Days</option>
-                            </select>
-                        </div>
-                        <div className='flex flex-row gap-2 items-center'>
-                            <label className='text-[14px] text-black'>NOTE</label>
-                            <input
-                                type="text"
-                                value={item.note}
-                                placeholder="Note"
-                                onChange={(e) => handleChange(index, 'note', e.target.value)}
-                                className="retro-input"/>
-                        </div>
-                        {index > 0 && (
-                            <DeleteIcon
-                                onClick={() => removeField(index)}
-                                className="text-red-500 cursor-pointer hover:text-red-700"/>
-                        )}
-                    </div>
-                ))}
-                <button
-                    onClick={addField}
-                    className="bg-[#2d21ce]  text-white retro-btn">
-                    + Add another evaluation
-                </button>
-            </section>
-
-            {/* Care Plan Signatures (Unchanged) */}
-            <section className='border background-color p-4'>
-                <div className='border-b mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-black">Care Plan Signatures</h2>
-                </div>
-                <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
-                    No signatures stored (or no care plans found)
-                </div>
-            </section>
-
-            {/* CareAcademy Section (Unchanged) */}
-            <section className='border background-color p-4'>
-                <div className='border-b mb-2'>
-                    <h2 className="text-[16px] font-semibold mb-2 text-black">CareAcademy</h2>
-                </div>
-
-                <div className="flex flex-wrap gap-x-12 gap-y-4 py-4 px-2">
-                    <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-black w-28'>STATUS</label>
-                        <select
-                            value={careAcademy.status}
-                            onChange={(e) => setCareAcademy({ ...careAcademy, status: e.target.value })}
-                            className="retro-input">
-                            <option value="">Select status</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Completed">Completed</option>
-                            <option value="Not Started">Not Started</option>
-                        </select>
-                    </div>
-
-                    <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-black w-28'>LOCATION</label>
-                        <input
-                            type="text"
-                            value={careAcademy.location}
-                            onChange={(e) => setCareAcademy({ ...careAcademy, location: e.target.value })}
-                            placeholder="e.g. Online"
-                            className="retro-input"/>
-                    </div>
-
-                    <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-black w-28'>ENROLLED</label>
-                        <input
-                            type="date"
-                            value={careAcademy.enrolledDate}
-                            onChange={(e) => setCareAcademy({ ...careAcademy, enrolledDate: e.target.value })}
-                            className="retro-input"/>
-                    </div>
-
-                    <div className='flex flex-row gap-2 items-center w-[45%]'>
-                        <label className='text-[14px] text-black w-28'>LAST ACTIVITY</label>
-                        <input
-                            type="date"
-                            value={careAcademy.lastActivity}
-                            onChange={(e) => setCareAcademy({ ...careAcademy, lastActivity: e.target.value })}
-                            className="retro-input"/>
-                    </div>
-                </div>
-            </section>
-        </div>
+        </RetroModal>
     );
 };
