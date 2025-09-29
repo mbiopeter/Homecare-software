@@ -174,7 +174,7 @@ function App() {
               roles: ['Admin']
           }
       ];
-
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultUser));
       localStorage.setItem('fastLoadRole', false);
       setFastLoad(false);
@@ -183,7 +183,7 @@ function App() {
 
   useEffect(() => {
     if(fastLoad){
-          handleSetAdminAsDefault();
+        handleSetAdminAsDefault();
     }
   },[])
 
