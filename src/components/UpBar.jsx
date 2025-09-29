@@ -74,7 +74,7 @@ const baseNavLinks = [
     {
         name: "Settings",
         link: "/settings",
-        /* roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] */
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
     },
 ].filter(Boolean);
 

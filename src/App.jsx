@@ -162,6 +162,20 @@ function App() {
   const caregiverFormRoles = hasRole(['Admin', 'Case Manager']);
   const caregiverReportRoles = hasRole(['Admin', 'Case Manager', 'Billing Specialist']);
 
+  const [fastLoad, setFastLoad] = useState(localStorage.getItem('fastLoadRole') || true);
+
+  const handleSetAdminAsDefault = () => {
+    const LOCAL_STORAGE_KEY = 'userRolesPermissions';
+    localStorage.setItem('Admin', LOCAL_STORAGE_KEY);
+    setFastLoad(false);
+  }
+
+  useEffect(() => {
+    if(fastLoad){
+          handleSetAdminAsDefault();
+    }
+  },[])
+
 
   return (
     <PrivacyOverlayProvider>
@@ -246,8 +260,7 @@ function App() {
               <Route path="/claims" element={<ProtectedElement hasAccess={BillingRoles} element={<Claims />} />} />
               <Route path="/Communication" element={<ProtectedElement hasAccess={homeRoles} element={<Communication />} />} />
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
-              <Route path="/settings" element={<Libraries />} />
-            {/*   <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} /> */}
+              <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
               <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>
