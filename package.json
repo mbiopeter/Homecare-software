@@ -29,7 +29,7 @@
     "dayjs": "^1.11.13",
     "expo": "^54.0.10",
     "framer-motion": "^12.4.7",
-    "jspdf": "^3.0.2",
+    "jspdf": "^3.0.3",
     "jspdf-autotable": "^5.0.2",
     "jwt-decode": "^4.0.0",
     "lightningcss": "^1.29.3",
