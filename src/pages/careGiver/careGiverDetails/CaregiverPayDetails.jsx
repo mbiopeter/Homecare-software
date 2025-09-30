@@ -28,7 +28,7 @@ const PayRateModal = ({ initialData, onSave, showModal, setShowModal }) => {
     };
 
     return (
-        <RetroModal open={showModal} onSave={handleSave} onClose={() => setShowModal(false)} title={rateDetails.id ? "Edit Pay Rate" : "Add New Pay Rate"}>
+        <RetroModal open={showModal} onSave={handleSave} onClose={() => setShowModal(false) } title={rateDetails.id ? "Edit Pay Rate" : "Add New Pay Rate"}>
             <div className="space-y-4">
                 <div className="flex gap-4">
                     <div className="w-1/2">
@@ -84,44 +84,43 @@ const PayRateModal = ({ initialData, onSave, showModal, setShowModal }) => {
 };
 
 
-
 const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal }) => {
     let title, fields;
-    
+
     switch (policyType) {
-        case 'overtime':
+        case "overtime":
             title = "Edit Overtime Policy";
-            fields = ['isEnabled', 'multiplier', 'appliesAfterHours'];
+            fields = ["isEnabled", "multiplier", "appliesAfterHours"];
             break;
-        case 'holiday':
+        case "holiday":
             title = "Edit Holiday Pay Policy";
-            fields = ['enabled', 'type', 'flatAmount', 'holidays', 'note'];
+            fields = ["enabled", "type", "flatAmount", "holidays", "note"];
             break;
-        case 'mileage':
+        case "mileage":
             title = "Edit Mileage Reimbursement";
-            fields = ['enabled', 'type', 'amount', 'dailyCap', 'note'];
+            fields = ["enabled", "type", "amount", "dailyCap", "note"];
             break;
         default:
             title = "Edit Policy";
             fields = [];
     }
 
-    const [policyDetails, setPolicyDetails] = useState(initialData);
+    const [policyDetails, setPolicyDetails] = useState(initialData || {});
 
     useEffect(() => {
-        setPolicyDetails(initialData);
+        setPolicyDetails(initialData || {});
     }, [initialData, showModal]);
 
     const handleChange = (field, value) => {
-        setPolicyDetails(prev => ({ ...prev, [field]: value }));
+        setPolicyDetails((prev) => ({ ...prev, [field]: value }));
     };
 
     const handleCheckboxChange = (field, checked) => {
-        setPolicyDetails(prev => ({ ...prev, [field]: checked }));
+        setPolicyDetails((prev) => ({ ...prev, [field]: checked }));
     };
 
     const handleHolidayChange = (day) => {
-        const holidays = policyDetails.holidays || [];
+        const holidays = policyDetails?.holidays || [];
         setPolicyDetails({
             ...policyDetails,
             holidays: holidays.includes(day)
@@ -132,42 +131,64 @@ const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal 
 
     const renderField = (field) => {
         const labelMap = {
-            isEnabled: 'Enable Overtime',
-            multiplier: 'OT Multiplier',
-            appliesAfterHours: 'OT After (Hours/Week)',
-            enabled: `Enable ${policyType === 'holiday' ? 'Holiday Pay' : 'Reimbursement'}`,
-            type: 'Rate Type',
-            flatAmount: 'Flat Bonus Amount ($)',
-            amount: 'Amount ($)',
-            dailyCap: 'Daily Cap ($)',
-            note: 'Note',
+            isEnabled: "Enable Overtime",
+            multiplier: "OT Multiplier",
+            appliesAfterHours: "OT After (Hours/Week)",
+            enabled: `Enable ${policyType === "holiday" ? "Holiday Pay" : "Reimbursement"}`,
+            type: "Rate Type",
+            flatAmount: "Flat Bonus Amount ($)",
+            amount: "Amount ($)",
+            dailyCap: "Daily Cap ($)",
+            note: "Note",
         };
 
         const currentLabel = labelMap[field] || field;
 
-        if (field === 'isEnabled' || field === 'enabled') {
+        // Boolean toggles
+        if (field === "isEnabled" || field === "enabled") {
             return (
                 <div key={field} className="flex items-center gap-4">
-                    <label className='text-[14px] text-black'>{currentLabel}</label>
-                    <input type="checkbox" checked={policyDetails[field]}
+                    <label className="text-[14px] text-black">{currentLabel}</label>
+                    <input
+                        type="checkbox"
+                        checked={policyDetails?.[field] || false}
                         onChange={(e) => handleCheckboxChange(field, e.target.checked)}
                     />
                 </div>
             );
         }
 
-        if ((policyType === 'overtime' && !policyDetails.isEnabled) || 
-            ((policyType === 'holiday' || policyType === 'mileage') && !policyDetails.enabled)) {
-            if (['multiplier', 'appliesAfterHours', 'type', 'flatAmount', 'amount', 'dailyCap', 'holidays', 'note'].includes(field)) {
+        // Skip fields if policy is disabled
+        if (
+            (policyType === "overtime" && !policyDetails?.isEnabled) ||
+            ((policyType === "holiday" || policyType === "mileage") && !policyDetails?.enabled)
+        ) {
+            if (
+                [
+                    "multiplier",
+                    "appliesAfterHours",
+                    "type",
+                    "flatAmount",
+                    "amount",
+                    "dailyCap",
+                    "holidays",
+                    "note",
+                ].includes(field)
+            ) {
                 return null;
             }
         }
-        
-        if (field === 'multiplier') {
+
+        // Overtime multiplier
+        if (field === "multiplier") {
             return (
                 <div key={field}>
-                    <label className='block text-[14px] text-black mb-1'>{currentLabel}</label>
-                    <select value={policyDetails[field]} onChange={(e) => handleChange(field, e.target.value)} className="retro-input w-full">
+                    <label className="block text-[14px] text-black mb-1">{currentLabel}</label>
+                    <select
+                        value={policyDetails?.[field] || "1.5"}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="retro-input w-full"
+                    >
                         <option value="1.5">1.5x</option>
                         <option value="2">2x</option>
                     </select>
@@ -175,11 +196,16 @@ const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal 
             );
         }
 
-        if (field === 'type' && policyType === 'holiday') {
+        // Holiday type
+        if (field === "type" && policyType === "holiday") {
             return (
                 <div key={field}>
-                    <label className='block text-[14px] text-black mb-1'>{currentLabel}</label>
-                    <select value={policyDetails[field]} onChange={(e) => handleChange(field, e.target.value)} className="retro-input w-full">
+                    <label className="block text-[14px] text-black mb-1">{currentLabel}</label>
+                    <select
+                        value={policyDetails?.[field] || "1.5x"}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="retro-input w-full"
+                    >
                         <option value="1.5x">1.5x Rate</option>
                         <option value="2x">2x Rate</option>
                         <option value="flat">Flat Bonus</option>
@@ -187,12 +213,17 @@ const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal 
                 </div>
             );
         }
-        
-        if (field === 'type' && policyType === 'mileage') {
+
+        // Mileage type
+        if (field === "type" && policyType === "mileage") {
             return (
                 <div key={field}>
-                    <label className='block text-[14px] text-black mb-1'>{currentLabel}</label>
-                    <select value={policyDetails[field]} onChange={(e) => handleChange(field, e.target.value)} className="retro-input w-full">
+                    <label className="block text-[14px] text-black mb-1">{currentLabel}</label>
+                    <select
+                        value={policyDetails?.[field] || "perMile"}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="retro-input w-full"
+                    >
                         <option value="perMile">$ per mile</option>
                         <option value="flatPerVisit">Flat per visit</option>
                     </select>
@@ -200,15 +231,27 @@ const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal 
             );
         }
 
-        if (field === 'holidays' && policyType === 'holiday' && policyDetails.enabled) {
-            const staticHolidays = ['New Year\'s Day', 'Memorial Day', 'Independence Day', 'Labor Day', 'Thanksgiving', 'Christmas Day'];
+        // Holidays selection
+        if (field === "holidays" && policyType === "holiday" && policyDetails?.enabled) {
+            const staticHolidays = [
+                "New Year's Day",
+                "Memorial Day",
+                "Independence Day",
+                "Labor Day",
+                "Thanksgiving",
+                "Christmas Day",
+            ];
             return (
                 <div key={field}>
                     <label className="text-sm text-black block mb-2">Select Holidays</label>
                     <div className="grid grid-cols-2 gap-2">
                         {staticHolidays.map((day) => (
                             <label key={day} className="flex items-center gap-2 text-sm text-black">
-                                <input type="checkbox" checked={policyDetails.holidays?.includes(day)} onChange={() => handleHolidayChange(day)} />
+                                <input
+                                    type="checkbox"
+                                    checked={policyDetails?.holidays?.includes(day) || false}
+                                    onChange={() => handleHolidayChange(day)}
+                                />
                                 {day}
                             </label>
                         ))}
@@ -217,31 +260,49 @@ const PolicyModal = ({ initialData, policyType, onSave, showModal, setShowModal 
             );
         }
 
-        if (field === 'note') {
+        // Notes
+        if (field === "note") {
             return (
                 <div key={field}>
-                    <label className='block text-[14px] text-black mb-1'>{currentLabel}</label>
-                    <input type="text" value={policyDetails[field] || ''} onChange={(e) => handleChange(field, e.target.value)}
-                        className="retro-input w-full" placeholder="Optional note"/>
+                    <label className="block text-[14px] text-black mb-1">{currentLabel}</label>
+                    <input
+                        type="text"
+                        value={policyDetails?.[field] || ""}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="retro-input w-full"
+                        placeholder="Optional note"
+                    />
                 </div>
             );
         }
 
-        if (['appliesAfterHours', 'flatAmount', 'amount', 'dailyCap'].includes(field)) {
+        // Numeric fields
+        if (["appliesAfterHours", "flatAmount", "amount", "dailyCap"].includes(field)) {
             return (
                 <div key={field}>
-                    <label className='block text-[14px] text-black mb-1'>{currentLabel}</label>
-                    <input type="number" value={policyDetails[field] || ''} onChange={(e) => handleChange(field, e.target.value)}
-                        className="retro-input w-full"/>
+                    <label className="block text-[14px] text-black mb-1">{currentLabel}</label>
+                    <input
+                        type="number"
+                        value={policyDetails?.[field] || ""}
+                        onChange={(e) => handleChange(field, e.target.value)}
+                        className="retro-input w-full"
+                    />
                 </div>
             );
         }
-        
+
         return null;
     };
 
     return (
-        <RetroModal open={showModal} onSave={() => { onSave(policyDetails); setShowModal(false); }} onClose={() => setShowModal(false)} title={title}>
+        <RetroModal
+            open={showModal}
+            onSave={() => {
+                onSave(policyDetails);
+                setShowModal(false);
+            }}
+            onClose={() => setShowModal(false)}
+            title={title}>
             <div className="space-y-4">
                 {fields.map(renderField)}
             </div>
@@ -323,15 +384,13 @@ const CaregiverPayDetails = () => {
                 initialData={editingRate}
                 onSave={savePayRate}
                 showModal={isRateModalOpen}
-                setIsRateModalOpen={setIsRateModalOpen}
-            />
+                setShowModal={setIsRateModalOpen}/>
             <PolicyModal
                 initialData={policyData}
                 policyType={policyType}
                 onSave={savePolicy}
                 showModal={isPolicyModalOpen}
-                setShowModal={setIsPolicyModalOpen}
-            />
+                setShowModal={setIsPolicyModalOpen}/>
 
             {/* Service Pay Rates Section (Table Display) */}
             <section className="border">
@@ -385,8 +444,8 @@ const CaregiverPayDetails = () => {
             {/* Pay Policy Sections (Card Display) */}
             
             {/* Overtime Policy */}
-            <section className="border background-color p-4">
-                <div className='flex justify-between items-center border-b pb-2 mb-4'>
+            <section className="border ">
+                <div className='flex background-color justify-between items-center border-b p-2'>
                     <h2 className="text-[16px] font-semibold text-black">Overtime Policy</h2>
                     <button
                         onClick={() => openPolicyModal('overtime')}
@@ -394,7 +453,7 @@ const CaregiverPayDetails = () => {
                         Edit Policy
                     </button>
                 </div>
-                <div className="border border-gray-300 p-4 rounded-lg shadow-sm bg-white">
+                <div className=" p-2">
                     <div className="text-sm">
                         <div className="font-semibold text-gray-700">Status: 
                             <span className={`ml-2 font-bold ${overtimePolicy.isEnabled ? 'text-green-600' : 'text-red-600'}`}>
@@ -412,8 +471,8 @@ const CaregiverPayDetails = () => {
             </section>
 
             {/* Holiday Pay */}
-            <section className="border background-color p-4">
-                <div className='flex justify-between items-center border-b pb-2 mb-4'>
+            <section className="border">
+                <div className='flex justify-between background-color items-center border-b p-2'>
                     <h2 className="text-[16px] font-semibold text-black">Holiday Pay</h2>
                     <button
                         onClick={() => openPolicyModal('holiday')}
@@ -421,7 +480,7 @@ const CaregiverPayDetails = () => {
                         Edit Policy
                     </button>
                 </div>
-                <div className="border border-gray-300 p-4 rounded-lg shadow-sm bg-white">
+                <div className=" p-2">
                     <div className="text-sm">
                         <div className="font-semibold text-gray-700">Status: 
                             <span className={`ml-2 font-bold ${holidayPay.enabled ? 'text-green-600' : 'text-red-600'}`}>
@@ -444,8 +503,8 @@ const CaregiverPayDetails = () => {
             </section>
 
             {/* Mileage Reimbursement */}
-            <section className="border background-color p-4">
-                <div className='flex justify-between items-center border-b pb-2 mb-4'>
+            <section className="border">
+                <div className='flex justify-between items-center border-b p-2 background-color'>
                     <h2 className="text-[16px] font-semibold text-black">Mileage Reimbursement</h2>
                     <button
                         onClick={() => openPolicyModal('mileage')}
@@ -453,7 +512,7 @@ const CaregiverPayDetails = () => {
                         Edit Policy
                     </button>
                 </div>
-                <div className="border border-gray-300 p-4 rounded-lg shadow-sm bg-white">
+                <div className="p-2">
                     <div className="text-sm">
                         <div className="font-semibold text-gray-700">Status: 
                             <span className={`ml-2 font-bold ${mileageReimbursement.enabled ? 'text-green-600' : 'text-red-600'}`}>
