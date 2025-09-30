@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Edit3, Save } from "lucide-react";
 import { FaMapMarkerAlt } from "react-icons/fa";
-import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox";
+// NOTE: Assuming these utils exist in the correct path
+import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox"; 
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+
+// ===================================
+// 1. UPDATED MAPPING OBJECTS
+// ===================================
+
 const sectionLabels = {
     bio: "Biographical Information",
     address: "Address Information",
     insurance: "Insurance Details",
+    medical: "Medical Information", // <--- NEW Section
     admin: "Administrative Details",
 };
 
@@ -35,6 +42,10 @@ const labelMap = {
     billingCity: "Billing City",
     billingState: "Billing State",
     billingZip: "Billing ZIP",
+    // NEW Medical Fields
+    fallRisk: "Fall Risk", 
+    code: "Code", 
+    dx: "Diagnosis (Dx)", 
     admin: "Admin",
     status: "Status",
     exeStatus: "Execution Status",
@@ -53,12 +64,17 @@ const placeholderMap = {
     billingCity: "City",
     billingState: "State",
     billingZip: "ZIP",
+    // NEW Medical Placeholders
+    fallRisk: "High", 
+    code: "Full",
+    dx: "Dementia • HTN",
 };
 
 const COUNTRY_NAMES = { KE: "Kenya", US: "United States", AU: "Australia" };
 const fullCountryName = (iso) => COUNTRY_NAMES[iso] || iso || "";
 
 export default function ProfileSubPage({ selectedClient }) {
+
     const initializeProfileData = () => ({
         bio: {
             firstName: selectedClient?.user?.firstName || "N/A",
@@ -92,6 +108,12 @@ export default function ProfileSubPage({ selectedClient }) {
             billingZip: selectedClient?.billingZip || "",
             country: selectedClient?.billingCountry || "KE",
         },
+        // NEW Medical Info section with default data
+        medical: {
+            fallRisk: selectedClient?.medical?.fallRisk || "High",
+            code: selectedClient?.medical?.code || "Full",
+            dx: selectedClient?.medical?.dx || "Dementia • HTN",
+        },
         admin: {
             admin: selectedClient?.admin || "N/A",
             status: selectedClient?.status || "N/A",
@@ -106,8 +128,9 @@ export default function ProfileSubPage({ selectedClient }) {
     const [activeSection, setActiveSection] = useState("bio");
     const [suggestions, setSuggestions] = useState([]);
     const [activeStreetKey, setActiveStreetKey] = useState("");
-    const [streetErrors, setStreetErrors] = useState({}); 
+    const [streetErrors, setStreetErrors] = useState({});
     const [selectedFeatureByField, setSelectedFeatureByField] = useState({});
+    const [baseStreet, setBaseStreet] = useState(""); 
 
     const [userCountry, setUserCountry] = useState("US");
 
@@ -121,7 +144,13 @@ export default function ProfileSubPage({ selectedClient }) {
         });
     }, []);
 
+
     const fieldKey = (section, field) => `${section}-${field}`;
+    
+    const isStreetFieldCheck = (section, field) => {
+        return (section === "address" && field === "street") || (section === "insurance" && field === "billingStreet");
+    };
+
     const handleStreetChange = async (section, field, value) => {
         const key = fieldKey(section, field);
         setProfileData((prev) => ({
@@ -149,31 +178,25 @@ export default function ProfileSubPage({ selectedClient }) {
             setSuggestions([]);
         }
     };
+
     const extractPlaceParts = (feature) => {
         let city = "";
         let state = "";
         let zip = "";
         const types = feature.place_type || [];
-        if (Array.isArray(types)) {
-            if (types.includes("place") || types.includes("locality") || types.includes("localadmin")) {
-                city = feature.text || "";
-            }
-            if (types.includes("region")) {
-                state = feature.text || "";
-            }
-        } else if (typeof types === "string") {
-            if (types === "place" || types === "locality") city = feature.text || "";
-            if (types === "region") state = feature.text || "";
-        }
+        
         (feature.context || []).forEach((c) => {
             if (!city && c.id && c.id.startsWith("place")) city = c.text || city;
             if (!state && c.id && c.id.startsWith("region")) state = c.text || state;
             if (!zip && c.id && c.id.startsWith("postcode")) zip = c.text || zip;
         });
 
+        if (!city && feature.text && (types.includes("place") || types.includes("locality"))) city = feature.text;
+        if (!state && feature.text && types.includes("region")) state = feature.text;
+
+
         return { city, state, zip };
     };
-
 
 
     const handleStreetBlur = (section, field) => {
@@ -201,10 +224,6 @@ export default function ProfileSubPage({ selectedClient }) {
             [section]: { ...prev[section], [field]: value },
         }));
     };
-
-
-const [baseStreet, setBaseStreet] = useState("");
-
 
     const handleStreetSelect = (feature, section, field) => {
         const key = fieldKey(section, field);
@@ -240,7 +259,6 @@ const [baseStreet, setBaseStreet] = useState("");
 
         const parts = baseStreet.split(",");
         if (parts.length < 2) return;
-
         const city = parts[0].trim();
         const rest = parts.slice(1).map((p) => p.trim());
 
@@ -260,7 +278,6 @@ const [baseStreet, setBaseStreet] = useState("");
     }, [profileData.address.apt, baseStreet]);
 
 
-
     const currentSectionData = profileData[activeSection];
     const hasErrors = Object.keys(streetErrors).some((k) => streetErrors[k]);
 
@@ -269,6 +286,7 @@ const [baseStreet, setBaseStreet] = useState("");
             {/* Sidebar Navigation */}
             <aside className="w-full md:w-64 border-b md:border-r md:border-l md:ml-1 bg-white sticky top-0 left-0 h-[60vh] md:h-auto">
                 <nav className="flex md:flex-col overflow-x-auto md:overflow-y-auto max-h-screen">
+                    {/* Maps over all sections including the new 'medical' one */}
                     {Object.keys(sectionLabels).map((section) => (
                         <button
                             key={section}
@@ -289,18 +307,17 @@ const [baseStreet, setBaseStreet] = useState("");
             <main className="flex-1 p-2 relative">
                 <div className="background-color p-2 border flex items-center justify-between">
                     <h2 className="text-[20px] font-semibold text-gray-700">{sectionLabels[activeSection]}</h2>
-                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{userCountry}</span>
+                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
                 </div>
                 
 
                 <div className="grid grid-cols-1">
-                    {Object.entries(currentSectionData)
+                    {/* FIX APPLIED HERE: Ensure currentSectionData is not null/undefined */}
+                    {currentSectionData && Object.entries(currentSectionData)
                         .filter(([field]) => field !== "country")
                         .map(([field, value]) => {
-                            // Determine if this field is one of the street inputs that should get suggestions
-                            const isAddressStreet = activeSection === "address" && field === "street";
-                            const isBillingStreet = activeSection === "insurance" && field === "billingStreet";
-                            const isStreetField = isAddressStreet || isBillingStreet;
+                            
+                            const isStreetField = isStreetFieldCheck(activeSection, field);
                             const key = `${activeSection}-${field}`;
                             const showSuggestions = isStreetField && activeStreetKey === key && suggestions.length > 0;
                             const errorShown = !!streetErrors[key];
@@ -323,7 +340,8 @@ const [baseStreet, setBaseStreet] = useState("");
                                                     }
                                                     onFocus={() => isStreetField && setActiveStreetKey(key)}
                                                     onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
-                                                    className={`retro-input border px-3 py-2 ${errorShown ? "border-red-500" : "border-blue-500"}`}
+                                                    // Only apply red border for street errors
+                                                    className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
                                                 />
 
                                                 {/* error shown below input (not overlapping) */}
@@ -337,7 +355,7 @@ const [baseStreet, setBaseStreet] = useState("");
                                             <span className="text-gray-700">{value}</span>
                                         )}
 
-                                        {/* Suggestions dropdown — rendered inside the same column so it lines up under the input */}
+                                        {/* Suggestions dropdown */}
                                         {showSuggestions && (
                                             <ul className="mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
                                                 {suggestions.map((s) => (

@@ -8,6 +8,7 @@ import ListItemText from '@mui/material/ListItemText';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import { useParams } from 'react-router-dom';
 import { ItemsContext } from '../../../api/FetchContextApi';
+import MobileLogin from '../../clients/MobileLogin';
 
 const CareGiverProfile = () => {
   const [active,setActive] = useState('Personal');
@@ -28,6 +29,7 @@ const CareGiverProfile = () => {
     return(
       active === 'Personal' ? <PersonalInformation selectedCaregiver={selectedCaregiver} />:
       active === 'ClockInCare' ? <ClockInCareInformation selectedCaregiver={selectedCaregiver} />:
+      active === 'Account' ? <MobileLogin selectedCaregiver={selectedCaregiver} />:
       null
     )
   }
@@ -40,6 +42,9 @@ const CareGiverProfile = () => {
         </div>
         <div className='relative' onClick={() => setActive('ClockInCare')}>
             <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
+        </div>
+        <div className='relative' onClick={() => setActive('Account')}>
+            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Account Information</span>
         </div>
       </div>
 
@@ -159,12 +164,6 @@ const PersonalInformation = ({selectedCaregiver}) => {
       </div>
 
       <div className="flex gap-6">
-        {/* Profile Image */}
-{/*         <div className="flex flex-col">
-          <img src={profileImage || 'https://via.placeholder.com/100'}className="w-45 h-45 rounded-md border border-gray-200  shadow-md object-cover"/>
-          {editing && (
-            <input type="file" accept="image/*" onChange={handleImageUpload} className="mt-4 text-[14px] text-center"/>)}
-        </div> */}
 
         <div className="flex-1 space-y-4 text-sm text-gray-800">
 

@@ -6,18 +6,11 @@ import LoginPage from "./auth/LoginPage";
 
 import UpBar from "./components/UpBar";
 import Home from "./pages/dashboard/Home";
-import CareVision from "./pages/dashboard/careVision";
-import NavBar from "./components/dashboard/NavBar";
-import Footer from "./components/dashboard/Footer";
-import Schedule from "./pages/dashboard/Schedule";
 import Calls from "./pages/dashboard/Calls";
 import Alerts from "./pages/dashboard/Alerts";
-import Birthdays from "./pages/dashboard/Birthdays";
-import Apply from "./pages/dashboard/Apply";
 import TaskCalendar from "./pages/task/TaskCalendar";
 import VisitCalendar from "./pages/visits/VisitCalendar";
 
-import AxisCareSchedule from "./pages/scheduling/scheduling";
 import AllClients from "./pages/clients/AllClients";
 
 import ClientCalendar from "./pages/clients/clientsDetails/ClientCalender";
@@ -71,11 +64,9 @@ import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 import PayrollBilling from "./pages/payroll/PayrollBilling";
 import ShedulingCalender from "./pages/scheduling/scheduling";
 import Libraries from "./pages/libraries/Libraries";
-import { userRolesAndPermissions } from "./Roles";
 import Communication from "./pages/dashboard/Communication";
 import ClientAlertPage from "./pages/clients/Alerts";
 import { ItemsContext } from "./api/FetchContextApi";
-import CircularProgress from '@mui/material/CircularProgress';
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
 import TestingComponents from "./pages/TestingComponents/TestingComponents";

@@ -29,8 +29,7 @@ const Help = () => {
     const { name, value, files } = e.target;
     
     if (name === 'attachments') {
-      // Handle file attachments
-      const fileList = Array.from(files).slice(0, 3); // Limit to 3 files
+      const fileList = Array.from(files).slice(0, 3);
       setFormData(prev => ({
         ...prev,
         [name]: fileList
@@ -46,14 +45,12 @@ const Help = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmissionStatus(null);
 
-    // Here you would typically send the form data to your backend
     try {
-      // Simulating form submission
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       setSubmissionStatus('success');
-      // Reset form after successful submission
       setFormData({
         name: '',
         email: '',
@@ -80,101 +77,115 @@ const Help = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-      <div className="bg-white shadow-2xl rounded-2xl w-full max-w-4xl grid md:grid-cols-2">
-        {/* Support Information Section */}
-        <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white p-8 rounded-l-2xl hidden md:block">
+    <div className="flex items-center justify-center min-h-screen bg-slate-50 p-6 font-sans">
+      <div className="w-full max-w-5xl border-2 border-black background-color shadow-xl grid md:grid-cols-3">
+        
+        {/* Support Information Section - Retro Style Banner */}
+        <div className="back-color text-white p-6 md:p-8 border-b-2 md:border-b-0 md:border-r-2 border-black col-span-1">
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold flex items-center">
-              <HelpCircle className="mr-3" size={36} />
-              Help & Support
+            <h2 className="text-2xl font-bold flex items-center border-b-2 border-white/50 pb-3">
+              <HelpCircle className="mr-3" size={28} />
+              SUPPORT CONSOLE
             </h2>
-            <p className="text-base opacity-80">
-              We're here to help you! Submit your inquiry and our support team will get back to you as soon as possible.
+            <p className="text-sm opacity-90">
+              Submit your inquiry using the form. Our dedicated support team will triage your request based on the priority you select.
             </p>
             
-            <div className="space-y-4">
-              <div className="flex items-center text-sm">
-                <Mail className="mr-3" />
+            <div className="space-y-3 pt-4">
+              <div className="flex items-center text-sm font-semibold">
+                <Mail className="mr-3" size={18} />
                 <span>support@company.com</span>
               </div>
-              <div className="flex items-center text-sm">
-                <Phone className="mr-3" />
+              <div className="flex items-center text-sm font-semibold">
+                <Phone className="mr-3" size={18} />
                 <span>+1 (555) 123-4567</span>
               </div>
             </div>
             
-            <div className="bg-white/10 p-4 rounded-xl">
-              <h3 className="font-semibold mb-2 text-base">Support Hours</h3>
-              <p className="text-sm">Monday - Friday: 9 AM - 6 PM EST</p>
-              <p className="text-sm">Saturday: 10 AM - 4 PM EST</p>
-              <p className="text-sm">Sunday: Closed</p>
+            <div className="border-2 border-white/50 p-4 mt-6">
+              <h3 className="font-bold mb-2 text-base">OPERATING HOURS</h3>
+              <p className="text-sm">Mon - Fri: 9 AM - 6 PM EST</p>
+              <p className="text-sm">Sat: 10 AM - 4 PM EST</p>
             </div>
           </div>
         </div>
 
         {/* Contact Form Section */}
-        <div className="p-8">
+        <div className="p-6 md:p-8 col-span-2">
+          
+          <h2 className="text-xl font-bold dark-blue-text mb-6 border-b border-gray-300 pb-2">
+            Submit New Ticket
+          </h2>
+
           <form onSubmit={handleSubmit} className="space-y-4">
+            
+            {/* Status Messages */}
+            {submissionStatus === 'success' && (
+              <div className="mb-4 p-3 border-2 border-green-700 bg-green-300 dark-blue-text font-semibold text-sm">
+                SUCCESS: Your support request has been submitted successfully!
+              </div>
+            )}
+            {submissionStatus === 'error' && (
+              <div className="mb-4 p-3 border-2 border-red-700 bg-red-300 dark-blue-text font-semibold text-sm">
+                ERROR: There was an error submitting your request. Please try again.
+              </div>
+            )}
+
             <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block mb-2 flex items-center text-sm">
-                  <User className="mr-2" size={18} />
-                  Full Name
-                </label>
+              {/* Full Name */}
+              <div className="relative">
+                <label className="block text-xs font-medium dark-blue-text mb-1">Full Name</label>
+                <User size={18} className="absolute left-2 top-7 text-gray-500" />
                 <input
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                  className="retro-input pl-8 w-full h-9 text-sm"
                   placeholder="Your full name"
                 />
               </div>
-              <div>
-                <label className="block mb-2 flex items-center text-sm">
-                  <Mail className="mr-2" size={18} />
-                  Email Address
-                </label>
+              {/* Email Address */}
+              <div className="relative">
+                <label className="block text-xs font-medium dark-blue-text mb-1">Email Address</label>
+                <Mail size={18} className="absolute left-2 top-7 text-gray-500" />
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                  className="retro-input pl-8 w-full h-9 text-sm"
                   placeholder="you@example.com"
                 />
               </div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block mb-2 flex items-center text-sm">
-                  <Phone className="mr-2" size={18} />
-                  Phone Number
-                </label>
+              {/* Phone Number */}
+              <div className="relative">
+                <label className="block text-xs font-medium dark-blue-text mb-1">Phone Number</label>
+                <Phone size={18} className="absolute left-2 top-7 text-gray-500" />
                 <input
                   type="tel"
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                  className="retro-input pl-8 w-full h-9 text-sm"
                   placeholder="Optional"
                 />
               </div>
-              <div>
-                <label className="block mb-2 flex items-center text-sm">
-                  <AlertCircle className="mr-2" size={18} />
-                  Priority
-                </label>
+              {/* Priority */}
+              <div className="relative">
+                <label className="block text-xs font-medium dark-blue-text mb-1">Priority</label>
+                <AlertCircle size={18} className="absolute left-2 top-7 text-gray-500 pointer-events-none" />
                 <select
                   name="priority"
                   value={formData.priority}
                   onChange={handleChange}
                   required
-                  className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                  className="retro-input pl-8 w-full h-9 text-sm appearance-none"
                 >
                   <option value="">Select Priority</option>
                   <option value="low">Low</option>
@@ -185,17 +196,16 @@ const Help = () => {
               </div>
             </div>
 
-            <div>
-              <label className="block mb-2 flex items-center text-sm">
-                <MessageCircle className="mr-2" size={18} />
-                Support Category
-              </label>
+            {/* Support Category */}
+            <div className="relative">
+              <label className="block text-xs font-medium dark-blue-text mb-1">Support Category</label>
+              <MessageCircle size={18} className="absolute left-2 top-7 text-gray-500 pointer-events-none" />
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
                 required
-                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                className="retro-input pl-8 w-full h-9 text-sm appearance-none"
               >
                 <option value="">Select Category</option>
                 {supportCategories.map(category => (
@@ -205,11 +215,25 @@ const Help = () => {
                 ))}
               </select>
             </div>
-
+            
+            {/* Your Message */}
             <div>
-              <label className="block mb-2 flex items-center text-sm">
-                <FileText className="mr-2" size={18} />
-                Attachments (Optional)
+              <label className="block text-xs font-medium dark-blue-text mb-1">Your Message</label>
+              <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
+                rows={4}
+                className="retro-input w-full p-2 text-sm resize-none"
+                placeholder="Describe your issue or inquiry in detail..."
+              />
+            </div>
+
+            {/* Attachments */}
+            <div>
+              <label className="block text-xs font-medium dark-blue-text mb-1 flex items-center">
+                <FileText size={16} className="mr-1" /> Attachments (Max 3)
               </label>
               <input
                 type="file"
@@ -217,52 +241,27 @@ const Help = () => {
                 multiple
                 onChange={handleChange}
                 accept=".pdf,.doc,.docx,.jpg,.png"
-                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
+                className="retro-input w-full p-1 text-sm file:mr-4 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-200 file:text-gray-700 hover:file:bg-gray-300"
               />
               {formData.attachments.length > 0 && (
-                <div className="mt-2 text-xs text-gray-600">
+                <div className="mt-2 text-xs text-gray-600 space-y-1 dark-blue-text">
                   {formData.attachments.map((file, index) => (
-                    <div key={index}>{file.name}</div>
+                    <div key={index} className="flex items-center">
+                      <FileText size={12} className="mr-1 inline" />
+                      {file.name}
+                    </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div>
-              <label className="block mb-2 flex items-center text-sm">
-                <MessageCircle className="mr-2" size={18} />
-                Your Message
-              </label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-                rows={4}
-                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition text-sm"
-                placeholder="Describe your issue or inquiry in detail..."
-              />
-            </div>
-
-            {submissionStatus === 'success' && (
-              <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative text-sm" role="alert">
-                Your support request has been submitted successfully!
-              </div>
-            )}
-
-            {submissionStatus === 'error' && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative text-sm" role="alert">
-                There was an error submitting your request. Please try again.
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white p-3 rounded-lg hover:opacity-90 transition flex items-center justify-center text-sm"
+              className="w-full retro-btn bg-[#2d21ce] text-white p-3 text-sm font-bold flex items-center justify-center mt-6"
             >
               <Send className="mr-2" size={18} />
-              {isSubmitting ? 'Submitting...' : 'Submit Support Request'}
+              {isSubmitting ? 'TRANSMITTING...' : 'SUBMIT SUPPORT REQUEST'}
             </button>
           </form>
         </div>
@@ -272,4 +271,3 @@ const Help = () => {
 };
 
 export default Help;
-

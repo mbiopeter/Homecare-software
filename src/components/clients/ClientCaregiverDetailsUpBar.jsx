@@ -50,7 +50,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
         { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },
         { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
-        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },
+        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },,
         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',
