@@ -1,20 +1,44 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import PhoneIphone from '@mui/icons-material/PhoneIphone';
 import EmailOutlined from '@mui/icons-material/EmailOutlined';
+import CircularProgress from '@mui/material/CircularProgress';
+import axios from 'axios';
 
 const MobileLoginSetup = () => {
+    const {clientId} = useParams();
+
     const [usernameOrEmail, setUsernameOrEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [success, setSuccess] = useState('');
     const [error, setError] = useState('');
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
 
-    const handleCreateLogin = (e) => {
+    const handleFetchCurrentUserId = async() => {
+        setLoading(true);
+        try{
+        const response = await axios.get(`https://api.clockincare.com/SYS/sys?caregiverId=${clientId}&desc=getCagegiverUserDetails&token=ojMrk%2FX1lNvDBFMbWnXqdAkf0AG6HYss5vUuOT6V%2FerbgewDmmEJoVZhkFT0YEz1ZdTvif1ZD%2Bow89Mwjuwb6wz17m%2FPzT8IFjTxA5iZK7VRgScL0vEBDhZ5U4Vvw4S9g4BgNRfZrThtcXydF4%2BxwoUi%2F3G0D%2BQ3FOVwIxOVmV%2BnDfQIQSZta%2By6dzNt1TYjyU1q3%2F88aw%3D%3D`,{
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        return(response?.data[0]?.user?.userId || false)
+        }catch(error){
+            console.log(error);
+            alert(error);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    const handleCreateLogin = async (e) => {
         e.preventDefault();
+        setLoading(true);
+        const userId = await handleFetchCurrentUserId();
         setError('');
         setSuccess('');
 
@@ -27,12 +51,31 @@ const MobileLoginSetup = () => {
             setError('UNAUTHORIZED: Passwords do not match. Please re-enter.');
             return;
         }
-        console.log("Mobile App Login Created for:", usernameOrEmail);
 
-        setSuccess(`SUCCESS: Mobile app login successfully created for ${usernameOrEmail}.`);
-        setUsernameOrEmail('');
-        setPassword('');
-        setConfirmPassword('');
+        try {
+            const mobileUser =     {
+            userName: usernameOrEmail,
+            password:password
+        }
+            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`,mobileUser, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if (!response) {
+                throw new Error('Failed to create login. Please try again.');
+            }
+            console.log(response);
+            console.log("Mobile App Login Created for:", usernameOrEmail);
+            setSuccess(`SUCCESS: Mobile app login successfully created for ${usernameOrEmail}.`);
+            setUsernameOrEmail('');
+            setPassword('');
+            setConfirmPassword('');
+        } catch (err) {
+            setError(err.message || 'An error occurred. Please try again.');
+        } finally{
+            setLoading(false);
+        }
     };
 
     return (
@@ -107,7 +150,7 @@ const MobileLoginSetup = () => {
                     <button
                         type="submit"
                         className="w-full retro-btn bg-[#2d21ce] text-white py-3 mt-6 text-base font-bold">
-                        Save Mobile Login
+                        {loading ? <CircularProgress size={18} /> : 'Save Mobile Login'}
                     </button>
                 </form>
             </div>
