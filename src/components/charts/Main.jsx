@@ -1,47 +1,536 @@
-import React, { useState } from 'react';
+// PopupMenu.jsx
+import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import dayjs from 'dayjs';
 import CloseIcon from '@mui/icons-material/Close';
 import MessageIcon from '@mui/icons-material/Message';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import Diversity1Icon from '@mui/icons-material/Diversity1';
 import GroupsIcon from '@mui/icons-material/Groups';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import PushPinIcon from '@mui/icons-material/PushPin';
+import VolumeOffIcon from '@mui/icons-material/VolumeOff';
+import SendIcon from '@mui/icons-material/Send';
 
-const PopupMenu = ({ isOpen, onClose }) => {
-    const [activeTab, setActiveTab] = useState('Conversations');
-    const [showChatList, setShowChatList] = useState(false);
+const WHATSAPP_GREEN = '#075E54';
+const SENT_BUBBLE = '#D9FDD3';
+const RECEIVED_BUBBLE = '#FFFFFF';
+
+const initialChats = [
+    {
+        name: 'You',
+        lastMessage: 'Profile photo updated',
+        time: 'Yesterday',
+        profileUri: 'https://i.pravatar.cc/150?img=60',
+        lastMessageStatus: 'read',
+        isPinned: true,
+        type: 'all'
+    },
+    {
+        name: 'Sarah Johnson',
+        lastMessage: 'Could we reschedule the meeting for tomorrow?',
+        time: '11:30 AM',
+        profileUri: 'https://i.pravatar.cc/150?img=58',
+        lastMessageStatus: 'delivered',
+        unreadCount: 0,
+        type: 'all'
+    },
+    {
+        name: 'Raul Martinez',
+        lastMessage: '👍 Sounds good to me.',
+        time: '10:17 AM',
+        profileUri: 'https://i.pravatar.cc/150?img=59',
+        type: 'all'
+    },
+    {
+        name: 'Daniel Kim',
+        lastMessage: 'I’ve reviewed the document, looks solid.',
+        time: '09:38 AM',
+        profileUri: 'https://i.pravatar.cc/150?img=57',
+        type: 'all'
+    },
+    {
+        name: 'Emily Roberts',
+        lastMessage: 'Please collect the stamped copies from the registrar.',
+        time: '09:15 AM',
+        profileUri: 'https://i.pravatar.cc/150?img=56',
+        type: 'all'
+    },
+    {
+        name: 'Michael Brown',
+        lastMessage: 'Reminder: Project deadline is tomorrow!',
+        time: '10:00 AM',
+        profileUri: 'https://i.pravatar.cc/150?img=55',
+        unreadCount: 3,
+        type: 'all'
+    },
+    {
+        name: 'Roberts Family',
+        lastMessage: 'Holiday itinerary confirmed and shared.',
+        time: 'Yesterday',
+        profileUri: 'https://i.pravatar.cc/150?img=54',
+        type: 'group'
+    },
+    {
+        name: 'Product Team',
+        lastMessage: 'Next sprint planning starts Monday.',
+        time: 'Mon',
+        profileUri: 'https://i.pravatar.cc/150?img=53',
+        isMuted: true,
+        type: 'group'
+    },
+    {
+        name: 'Design Team',
+        lastMessage: 'UI concepts ready for review.',
+        time: 'Tue',
+        profileUri: 'https://i.pravatar.cc/150?img=51',
+        type: 'team'
+    },
+    {
+        name: 'Engineering Team',
+        lastMessage: 'Backend API deployment scheduled.',
+        time: 'Fri',
+        profileUri: 'https://i.pravatar.cc/150?img=50',
+        type: 'team'
+    }
+];
+
+const initialMessages = [
+    {
+        id: 1,
+        text: 'Hey there! 👋',
+        time: '09:15',
+        date: '2025-09-24',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'other',
+    },
+    {
+        id: 2,
+        text: 'Hi! How are you?',
+        time: '09:17',
+        date: '2025-09-24',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'me',
+        replyTo: {
+            id: 1,
+            text: 'Hey there! 👋',
+            time: '09:15',
+            date: '2025-09-24',
+            delivered: true,
+            seen: true,
+            read: true,
+            sender: 'other',
+        },
+    },
+    {
+        id: 3,
+        text: 'Did you see the latest update?',
+        time: '10:05',
+        date: '2025-09-25',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'other',
+    },
+    {
+        id: 4,
+        text: 'Yes, it looks great!',
+        time: '10:07',
+        date: '2025-09-25',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'me',
+        replyTo: {
+            id: 3,
+            text: 'Did you see the latest update?',
+            time: '10:05',
+            date: '2025-09-25',
+            delivered: true,
+            seen: true,
+            read: true,
+            sender: 'other',
+        },
+    },
+    {
+        id: 5,
+        text: 'Here’s an image for you.',
+        time: '14:30',
+        date: '2025-09-26',
+        delivered: true,
+        seen: true,
+        read: false,
+        sender: 'other',
+        attachment: {
+            uri: 'https://picsum.photos/300/300',
+            type: 'image/jpeg',
+            name: 'image.jpg',
+        },
+    },
+    {
+        id: 6,
+        text: 'Got it, thanks!',
+        time: '14:32',
+        date: '2025-09-26',
+        delivered: true,
+        seen: false,
+        read: false,
+        sender: 'me',
+        replyTo: {
+            id: 5,
+            text: 'Here’s an image for you.',
+            time: '14:30',
+            date: '2025-09-26',
+            delivered: true,
+            seen: true,
+            read: false,
+            sender: 'other',
+            attachment: {
+                uri: 'https://picsum.photos/300/300',
+                type: 'image/jpeg',
+                name: 'image.jpg',
+            },
+        },
+    },
+    {
+        id: 7,
+        text: 'Here is the document you requested.',
+        time: '16:45',
+        date: '2025-09-27',
+        delivered: true,
+        seen: true,
+        read: false,
+        sender: 'other',
+        attachment: {
+            uri: 'file:///path/to/document.pdf',
+            type: 'application/pdf',
+            name: 'proposal.pdf',
+        },
+    },
+    {
+        id: 8,
+        text: 'Thank you! I will review it.',
+        time: '16:50',
+        date: '2025-09-27',
+        delivered: true,
+        seen: false,
+        read: false,
+        sender: 'me',
+        replyTo: {
+            id: 7,
+            text: 'Here is the document you requested.',
+            time: '16:45',
+            date: '2025-09-27',
+            delivered: true,
+            seen: true,
+            read: false,
+            sender: 'other',
+            attachment: {
+                uri: 'file:///path/to/document.pdf',
+                type: 'application/pdf',
+                name: 'proposal.pdf',
+            },
+        },
+    },
+    {
+        id: 9,
+        text: 'Good morning!',
+        time: '08:00',
+        date: '2025-09-28',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'other',
+    },
+    {
+        id: 10,
+        text: 'Morning! How’s everything?',
+        time: '08:05',
+        date: '2025-09-28',
+        delivered: true,
+        seen: true,
+        read: true,
+        sender: 'me',
+        replyTo: {
+            id: 9,
+            text: 'Good morning!',
+            time: '08:00',
+            date: '2025-09-28',
+            delivered: true,
+            seen: true,
+            read: true,
+            sender: 'other',
+        },
+    },
+    {
+        id: 11,
+        text: 'Let’s catch up later today.',
+        time: '11:20',
+        date: '2025-09-29',
+        delivered: true,
+        seen: true,
+        read: false,
+        sender: 'other',
+    },
+    {
+        id: 12,
+        text: 'Sure, sounds good.',
+        time: '11:25',
+        date: '2025-09-29',
+        delivered: true,
+        seen: false,
+        read: false,
+        sender: 'me',
+        replyTo: {
+            id: 11,
+            text: 'Let’s catch up later today.',
+            time: '11:20',
+            date: '2025-09-29',
+            delivered: true,
+            seen: true,
+            read: false,
+            sender: 'other',
+        },
+    },
+    {
+        id: 13,
+        text: 'Did you finish the report?',
+        time: '15:40',
+        date: '2025-09-30',
+        delivered: true,
+        seen: true,
+        read: false,
+        sender: 'other',
+    },
+    {
+        id: 14,
+        text: 'Almost done, sending soon.',
+        time: '15:45',
+        date: '2025-09-30',
+        delivered: true,
+        seen: false,
+        read: false,
+        sender: 'me',
+        replyTo: {
+            id: 13,
+            text: 'Did you finish the report?',
+            time: '15:40',
+            date: '2025-09-30',
+            delivered: true,
+            seen: true,
+            read: false,
+            sender: 'other',
+        },
+    },
+];
+
+export default function PopupMenu({ isOpen, onClose }) {
+    const [activeTab, setActiveTab] = useState('All');
     const [showConversation, setShowConversation] = useState(false);
-    const [selectedUser, setSelectedUser] = useState('');
+    const [selectedChat, setSelectedChat] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [messages, setMessages] = useState([
-        { text: "I'm sure he'll be so glad. Thanks for the way you take care of him!", sentByUser: true, time: "Nov 12 2:16 PM" },
-        { text: "No problem. He's not just my client, he's my friend.", sentByUser: false, time: "Nov 12 2:16 PM" },
-        { text: "Did you finish your ADLs today?", sentByUser: true, time: "Nov 17 4:27 PM" },
-        { text: "Yes. Wasn't easy, but got it done. Thanks.", sentByUser: false, time: "Nov 18 5:13 PM" }
-    ]);
-    const [newMessage, setNewMessage] = useState('');
+    const [chats] = useState(initialChats);
 
-    const tabs = [
-        { name: 'Conversations', icon: <MessageIcon className='text-blue-800' /> },
-        { name: 'Bots', icon: <SmartToyIcon className='text-gray-500' /> },
-        { name: 'Teams', icon: <Diversity1Icon className='text-gray-500' /> },
-        { name: 'Groups', icon: <GroupsIcon className='text-gray-500' /> },
-    ];
+    // per-chat message store
+    const [messagesMap, setMessagesMap] = useState({});
+    const [inputText, setInputText] = useState('');
+    const [pendingAttachment, setPendingAttachment] = useState(null);
+    const [viewerAttachment, setViewerAttachment] = useState(null);
+    const [replyTo, setReplyTo] = useState(null);
+    const fileInputRef = useRef(null);
 
-    const users = [
-        'Burt Reynolds - CAREGIVER', 'conference - USER', 'Johnny Marketing Rep - USER', 'Kely Braswell - USER',
-        'Kely Braswell - CAREGIVER', 'Mr. Director - USER', 'Mrs. Executive Director - USER', 'Randy Scheduler - USER'
-    ];
+    const tabs = useMemo(() => [
+        { name: 'All', icon: <MessageIcon className='text-blue-800' /> },
+        { name: 'Unread', icon: <SmartToyIcon className='text-gray-500' /> },
+        { name: 'Groups', icon: <Diversity1Icon className='text-gray-500' /> },
+        { name: 'Teams', icon: <GroupsIcon className='text-gray-500' /> }
+    ], []);
 
-    const filteredUsers = users.filter((user) =>
-        user.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredChats = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const base = chats.filter(c => {
+            if (activeTab === 'All') return true;
+            if (activeTab === 'Unread') return !!(c.unreadCount && c.unreadCount > 0);
+            if (activeTab === 'Groups') return c.type === 'group';
+            if (activeTab === 'Teams') return c.type === 'team';
+            return true;
+        });
+        if (!q) return base;
+        return base.filter(c => c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
+    }, [chats, activeTab, searchQuery]);
 
-    const handleSendMessage = () => {
-        if (newMessage.trim()) {
-            setMessages([...messages, { text: newMessage, sentByUser: true, time: "Just now" }]);
-            setNewMessage('');
+    const startConversation = (chat) => {
+        setSelectedChat(chat);
+        setMessagesMap(prev => {
+            if (prev && prev[chat.name]) return prev;
+            return {
+                ...prev,
+                [chat.name]: [...initialMessages]
+            };
+        });
+        setShowConversation(true);
+        setReplyTo(null);
+        setPendingAttachment(null);
+        setInputText('');
+    };
+
+    const getCurrentMessages = () => {
+        if (!selectedChat) return [];
+        return messagesMap[selectedChat.name] || [];
+    };
+
+    const formatDateLabel = (dateString) => {
+        const now = dayjs().startOf('day');
+        const msgDate = dayjs(dateString).startOf('day');
+        const diffDays = now.diff(msgDate, 'day');
+
+        if (diffDays === 0) return 'TODAY';
+        if (diffDays === 1) return 'YESTERDAY';
+        if (diffDays < 7) return msgDate.format('dddd').toUpperCase();
+        return msgDate.format('D/M/YYYY');
+    };
+
+    const groupedMessages = (msgs) => {
+        // expects msgs with .date and .time fields (strings)
+        const sorted = [...msgs].sort((a, b) => {
+            const aUnix = dayjs(`${a.date} ${a.time}`, 'YYYY-MM-DD HH:mm').unix ? dayjs(`${a.date} ${a.time}`).unix() : 0;
+            const bUnix = dayjs(`${b.date} ${b.time}`).unix ? dayjs(`${b.date} ${b.time}`).unix() : 0;
+            return aUnix - bUnix;
+        });
+
+        return sorted.reduce((acc, msg) => {
+            const key = formatDateLabel(msg.date);
+            if (!acc[key]) acc[key] = [];
+            acc[key].push(msg);
+            return acc;
+        }, {});
+    };
+
+    const handleFilePick = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        setPendingAttachment({
+            uri: url,
+            name: f.name,
+            type: f.type || null,
+            file: f
+        });
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const sendMessage = () => {
+        if (!selectedChat) return;
+        if (!inputText.trim() && !pendingAttachment) return;
+
+        const newMsg = {
+            id: Date.now(),
+            text: inputText.trim() || undefined,
+            time: dayjs().format('HH:mm'),
+            date: dayjs().format('YYYY-MM-DD'),
+            delivered: true,
+            seen: false,
+            read: false,
+            sender: 'me',
+            attachment: pendingAttachment || undefined,
+            replyTo: replyTo ? { id: replyTo.id, text: replyTo.text, time: replyTo.time, date: replyTo.date, sender: replyTo.sender, attachment: replyTo.attachment } : undefined
+        };
+
+        setMessagesMap(prev => {
+            const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
+            chatMsgs.push(newMsg);
+            return {
+                ...prev,
+                [selectedChat.name]: chatMsgs
+            };
+        });
+
+        setInputText('');
+        setPendingAttachment(null);
+        setReplyTo(null);
+    };
+
+    const handleOpenAttachment = (att) => {
+        setViewerAttachment(att);
+    };
+
+    const handleDownloadAttachment = (att) => {
+        if (!att) return;
+        if (att.file instanceof File) {
+            const link = document.createElement('a');
+            link.href = att.uri;
+            link.download = att.name || 'file';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            return;
         }
+        window.open(att.uri, '_blank');
+    };
+
+    const handleMessageClick = (msg) => {
+        setReplyTo(msg);
+        const input = document.getElementById('popup-message-input');
+        if (input) input.focus();
+    };
+
+    const renderMessageBubble = (msg) => {
+        const isSent = msg.sender === 'me';
+        return (
+            <div
+                key={msg.id}
+                className={`mb-4 max-w-[75%] p-3 rounded-lg shadow-sm cursor-pointer ${isSent ? 'ml-auto' : 'mr-auto'}`}
+                style={{ backgroundColor: isSent ? SENT_BUBBLE : RECEIVED_BUBBLE }}
+                onClick={() => handleMessageClick(msg)}
+                title="Click to reply"
+            >
+                {/* Reply preview inside bubble (shows who replied and short text) */}
+                {msg.replyTo && (
+                    <div className='border-l-4 border-green-500 pl-2 mb-2 bg-[rgba(0,0,0,0.03)] rounded-sm'>
+                        <div className='text-[11px] font-semibold text-gray-700'>
+                            {msg.replyTo.sender === 'me' ? 'You' : 'Other'}
+                        </div>
+                        <div className='text-[12px] text-gray-600 truncate'>
+                            {msg.replyTo.text || (msg.replyTo.attachment ? (msg.replyTo.attachment.type && msg.replyTo.attachment.type.startsWith('image') ? 'Photo' : 'Attachment') : '')}
+                        </div>
+                    </div>
+                )}
+
+                {/* Attachment image */}
+                {msg.attachment && msg.attachment.type && msg.attachment.type.startsWith('image') && (
+                    <div className='mb-2'>
+                        <img
+                            src={msg.attachment.uri}
+                            alt={msg.attachment.name || 'image'}
+                            className='rounded-md w-full max-h-[300px] object-cover cursor-pointer'
+                            onClick={(e) => { e.stopPropagation(); handleOpenAttachment(msg.attachment); }}
+                        />
+                    </div>
+                )}
+
+                {/* Non-image attachment */}
+                {msg.attachment && (!msg.attachment.type || !msg.attachment.type.startsWith('image')) && (
+                    <div
+                        className='flex items-center gap-2 mb-2 cursor-pointer'
+                        onClick={(e) => { e.stopPropagation(); handleOpenAttachment(msg.attachment); }}
+                    >
+                        <InsertDriveFileIcon />
+                        <div className='text-sm truncate'>{msg.attachment.name || 'Attachment'}</div>
+                    </div>
+                )}
+
+                {/* Text */}
+                {msg.text && <div className='text-sm leading-snug'>{msg.text}</div>}
+
+                {/* Time */}
+                <div className='text-[11px] text-right text-gray-500 mt-2'>{msg.time}</div>
+            </div>
+        );
     };
 
     return (
@@ -49,102 +538,231 @@ const PopupMenu = ({ isOpen, onClose }) => {
             {isOpen && (
                 <div className='fixed inset-0 flex justify-end items-start mt-10 mr-5 z-50'>
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.2 }}
-                        className='bg-white shadow-lg rounded-md w-120 p-4'>
-                        {!showChatList && !showConversation ? (
-                            <>
-                                <div className='flex relative justify-center items-center border-b border-[#ddd] pb-2'>
-                                    <div className='flex justify-center items-center space-x-8'>
-                                        {tabs.map((tab, index) => (
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ duration: 0.18 }}
+                        className='bg-white shadow-2xl rounded-lg w-[520px] overflow-hidden'
+                    >
+                        {/* Header (tabs + search) - only in chat list */}
+                        {!showConversation && (
+                            <div className='px-4 py-3 border-b border-gray-200'>
+                                <div className='flex justify-between'>
+                                    <div className='flex gap-4'>
+                                        {tabs.map(tab => (
                                             <div
-                                                key={index}
-                                                className={`flex flex-col items-center cursor-pointer ${activeTab === tab.name ? 'text-blue-800' : 'text-gray-500'}`}
-                                                onClick={() => setActiveTab(tab.name)}>
+                                                key={tab.name}
+                                                className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full ${activeTab === tab.name ? 'bg-green-50 text-green-700' : 'text-gray-500'}`}
+                                                onClick={() => setActiveTab(tab.name)}
+                                            >
                                                 {tab.icon}
-                                                <span className='text-xs font-semibold'>{tab.name}</span>
+                                                <span className='text-xs font-medium mt-1'>{tab.name}</span>
                                             </div>
                                         ))}
                                     </div>
-                                    <CloseIcon className='text-gray-500 cursor-pointer absolute top-2 right-2' onClick={onClose} />
-                                </div>
-                                <div className='text-center mt-4'>
-                                    <button 
-                                        className='bg-blue-600 text-white py-1 px-4 rounded-md' 
-                                        onClick={() => setShowChatList(true)}>
-                                        New Conversation
-                                    </button>
-                                    <p className='text-gray-500 text-sm mt-2'>No recent conversations</p>
-                                    <button className='mt-2 text-blue-600 text-sm'>Load older conversations</button>
-                                </div>
-                            </>
-                        ) : showChatList && !showConversation ? (
-                            <div>
-                                <input 
-                                    type='text' 
-                                    placeholder='Type to search...' 
-                                    className='w-full p-2 border-b border-[#ddd] outline-none text-gray-700'
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                />
-                                <div className='p-2 bg-gray-100 text-xs text-gray-600'>
-                                    Caregivers only receive messages if they have installed the AxisCare mobile app and enabled push notifications.
-                                </div>
-                                <div className='mt-2'>
-                                    {filteredUsers.length > 0 ? (
-                                        filteredUsers.map((item, index) => (
-                                            <div 
-                                                key={index} 
-                                                className='p-2 border-b flex items-center cursor-pointer hover:bg-gray-100'
-                                                onClick={() => { setShowConversation(true); setSelectedUser(item.split(' - ')[0]); }}>
-                                                <div className='w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-gray-700 text-sm font-bold mr-3'>
-                                                    {item.split(' ')[0][0]}
-                                                </div>
-                                                <div className='text-sm text-gray-700'>{item}</div>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <p className='text-center text-gray-500 mt-2'>No results found</p>
-                                    )}
-                                </div>
-                            </div>
-                        ) : (
-                            <div className=''>
-                                <div className='border-b border-[#ddd] pb-2 flex justify-between items-center'>
-                                    <ArrowBackIcon className='text-gray-500 cursor-pointer' onClick={() => {
-                                        setShowChatList(true);
-                                        setShowConversation(false); 
-                                    }} />
-                                    <h2 className='text-lg font-semibold'>{selectedUser}</h2>
                                     <CloseIcon className='text-gray-500 cursor-pointer' onClick={onClose} />
                                 </div>
-                                <div className='mt-2 h-[60vh] overflow-y-auto'>
-                                    {messages.map((msg, index) => (
-                                        <div key={index} className={`p-2 rounded-lg w-fit mb-2 text-[13px] ${msg.sentByUser ? 'bg-blue-500 text-white self-end' : 'bg-gray-200 text-black'}`}>
-                                            {msg.text}
-                                            <div className='text-xs mt-1'>{msg.time}</div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className='border-t border-[#ddd] pt-2 flex items-center'>
-                                    <input 
-                                        type='text' 
-                                        className='flex-1 p-2 border rounded-sm outline-none border-[#ddd] text-[13px]' 
-                                        placeholder='Type a message...' 
-                                        value={newMessage}
-                                        onChange={(e) => setNewMessage(e.target.value)}
+                                <div className='mt-3'>
+                                    <input
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder='Search...'
+                                        className='w-full rounded-full border border-gray-200 px-4 py-2 outline-none text-sm'
                                     />
-                                    <button className='ml-2 bg-blue-600 text-white px-4 py-2 rounded-sm' onClick={handleSendMessage}>Send</button>
                                 </div>
                             </div>
                         )}
+
+                        {/* Body */}
+                        <div className='flex'>
+                            {!showConversation && (
+                                <div className='w-full max-h-[72vh] overflow-y-auto'>
+                                    {filteredChats.length === 0 ? (
+                                        <div className='p-6 text-center text-gray-500'>No chats</div>
+                                    ) : (
+                                        filteredChats.map((c, idx) => (
+                                            <div
+                                                key={idx}
+                                                className='flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer'
+                                                onClick={() => startConversation(c)}
+                                            >
+                                                <div className='w-12 h-12 rounded-full overflow-hidden'>
+                                                    {c.profileUri ? (
+                                                        <img src={c.profileUri} alt={c.name} className='w-full h-full object-cover' />
+                                                    ) : (
+                                                        <div className='w-full h-full bg-gray-300 flex items-center justify-center text-white font-bold'>
+                                                            {c.name[0]}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className='flex-1'>
+                                                    <div className='flex items-center justify-between'>
+                                                        <div className='flex items-center gap-2'>
+                                                            <div className='text-sm font-semibold text-gray-800'>{c.name}</div>
+                                                            {c.isPinned && <PushPinIcon className='text-gray-400 text-xs' />}
+                                                        </div>
+                                                        <div className='text-xs text-gray-400'>{c.time}</div>
+                                                    </div>
+                                                    <div className='flex items-center justify-between mt-1'>
+                                                        <div className='text-[13px] text-gray-500 truncate'>{c.lastMessage}</div>
+                                                        <div className='flex items-center gap-2'>
+                                                            {c.isMuted && <VolumeOffIcon className='text-gray-400 text-sm' />}
+                                                            {c.unreadCount > 0 && (
+                                                                <div className='bg-green-500 text-white text-[11px] px-2 py-0.5 rounded-full'>
+                                                                    {c.unreadCount}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+
+                            {showConversation && selectedChat && (
+                                <div className='w-full flex flex-col h-[72vh]'>
+                                    {/* Conversation header */}
+                                    <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white'>
+                                        <div className='flex items-center gap-3'>
+                                            <ArrowBackIcon className='cursor-pointer text-gray-600' onClick={() => setShowConversation(false)} />
+                                            <div className='flex items-center gap-3'>
+                                                <div className='w-10 h-10 rounded-full overflow-hidden'>
+                                                    {selectedChat.profileUri ? (
+                                                        <img src={selectedChat.profileUri} alt={selectedChat.name} className='w-full h-full object-cover' />
+                                                    ) : (
+                                                        <div className='w-full h-full bg-gray-300 flex items-center justify-center text-white font-bold'>
+                                                            {selectedChat.name[0]}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <div className='text-sm font-semibold'>{selectedChat.name}</div>
+                                                    <div className='text-xs text-gray-500'>online</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <CloseIcon className='cursor-pointer text-gray-500' onClick={onClose} />
+                                    </div>
+
+                                    {/* Messages area grouped by date */}
+                                    <div className='flex-1 p-4 overflow-y-auto '>
+                                        {(() => {
+                                            const msgs = getCurrentMessages();
+                                            const groups = groupedMessages(msgs);
+                                            return Object.entries(groups).map(([dateLabel, mlist]) => (
+                                                <div key={dateLabel}>
+                                                    <div className='flex items-center justify-center my-3'>
+                                                        <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
+                                                    </div>
+                                                    {mlist.map(renderMessageBubble)}
+                                                </div>
+                                            ));
+                                        })()}
+                                    </div>
+
+                                    {/* Reply + Attachment preview */}
+                                    {(replyTo || pendingAttachment) && (
+                                        <div className='px-4 py-2 bg-white border-t border-gray-200'>
+                                            {replyTo && (
+                                                <div className='flex items-center justify-between mb-2'>
+                                                    <div className='flex items-center gap-3'>
+                                                        <div className='w-1 h-8 bg-green-500' />
+                                                        <div className='text-sm text-gray-700 truncate'>
+                                                            Replying to: {replyTo.text ? (replyTo.text.length > 80 ? replyTo.text.slice(0, 80) + '…' : replyTo.text) : 'attachment'}
+                                                        </div>
+                                                    </div>
+                                                    <div className='cursor-pointer text-gray-400' onClick={() => setReplyTo(null)}>
+                                                        <CloseIcon />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {pendingAttachment && (
+                                                <div className='flex items-center justify-between'>
+                                                    <div className='flex items-center gap-3'>
+                                                        {pendingAttachment.type && pendingAttachment.type.startsWith('image') ? (
+                                                            <img src={pendingAttachment.uri} alt={pendingAttachment.name} className='w-12 h-12 object-cover rounded-md' />
+                                                        ) : (
+                                                            <InsertDriveFileIcon />
+                                                        )}
+                                                        <div className='text-sm text-gray-700'>{pendingAttachment.name}</div>
+                                                    </div>
+                                                    <div className='cursor-pointer text-gray-400' onClick={() => setPendingAttachment(null)}>
+                                                        <CloseIcon />
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Input bar */}
+                                    <div className='px-4 py-3 border-t border-gray-200 flex items-center gap-3'>
+                                        <input
+                                            ref={fileInputRef}
+                                            type='file'
+                                            style={{ display: 'none' }}
+                                            onChange={handleFilePick}
+                                        />
+                                        <button
+                                            className='text-gray-500 hover:text-gray-700'
+                                            onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                                        >
+                                            <InsertDriveFileIcon />
+                                        </button>
+                                        <input
+                                            id='popup-message-input'
+                                            type='text'
+                                            className='flex-1 px-3 py-2 rounded-full border border-gray-200 outline-none text-sm'
+                                            placeholder='Type a message...'
+                                            value={inputText}
+                                            onChange={(e) => setInputText(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+                                        />
+                                        <button
+                                            className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-green-600 text-white' : 'bg-gray-300 text-white'}`}
+                                            onClick={sendMessage}
+                                        >
+                                            <SendIcon fontSize='small' />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Viewer modal */}
+                        <AnimatePresence>
+                            {viewerAttachment && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.12 }}
+                                    className='fixed inset-0 z-60 flex items-center justify-center bg-black/70'
+                                    onClick={() => setViewerAttachment(null)}
+                                >
+                                    <div onClick={(e) => e.stopPropagation()} className='max-w-[90%] max-h-[90%]'>
+                                        {viewerAttachment.type && viewerAttachment.type.startsWith('image') ? (
+                                            <img src={viewerAttachment.uri} alt={viewerAttachment.name} className='max-w-full max-h-[80vh] rounded-md' />
+                                        ) : (
+                                            <div className='bg-white p-6 rounded-md flex flex-col gap-4 items-center'>
+                                                <InsertDriveFileIcon style={{ fontSize: 72 }} />
+                                                <div className='text-lg font-semibold'>{viewerAttachment.name}</div>
+                                                <div className='text-sm text-gray-500'>{viewerAttachment.type || 'Unknown'}</div>
+                                                <div className='flex gap-2 mt-3'>
+                                                    <button className='px-4 py-2 bg-green-600 text-white rounded' onClick={() => handleDownloadAttachment(viewerAttachment)}>Download</button>
+                                                    <button className='px-4 py-2 border rounded' onClick={() => setViewerAttachment(null)}>Close</button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </motion.div>
                 </div>
             )}
         </AnimatePresence>
     );
-};
-
-export default PopupMenu;
+}
