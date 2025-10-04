@@ -134,21 +134,16 @@ const MobileLoginSetup = () => {
                 return;
             }
             const user = {
-                email: email,
+                //email: email,
                 password: password.trim(),
-                cpassword: confirmPassword.trim(),
+                //cpassword: confirmPassword.trim(),
             };
-            const params = new URLSearchParams(user);
+            //const params = new URLSearchParams(user);
             
+            const userId = await handleFetchCurrentUserId();
 
-            console.log('reset full url', `https://api.clockincare.com/users/password_change?${params.toString()}`);
-
-            const response = await axios.post(
-                `https://api.clockincare.com/users/password_change`,
-                params,
-                {
+            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`,user,{
                     headers: { 
-                        "Content-Type": "application/x-www-form-urlencoded",
                         Authorization: `Bearer ${localStorage.getItem('token')}` 
                     },
                 }

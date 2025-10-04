@@ -20,6 +20,7 @@ import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformati
 import ServicesPage from '../service/ServicesPage';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { ArrowDownTrayIcon, ArrowPathIcon, PlusIcon } from '@heroicons/react/24/outline';
+import Permisions from './Permisions';
 
 const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
 
@@ -911,7 +912,8 @@ const librariesData = [
     { name: 'Physicians', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
     { name: 'Pharmacy', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
     { name: 'Referral Source', icon: <ShareIcon fontSize='small' className='text-teal-500' /> },
-    { name: 'Billing Code', icon: <ReceiptIcon fontSize='small' className='text-yellow-500' /> }
+    { name: 'Billing Code', icon: <ReceiptIcon fontSize='small' className='text-yellow-500' /> },
+    { name: 'Permisions', icon: <ReceiptIcon fontSize='small' className='text-green-500' /> }
 ];
 
 const Libraries = () => {
@@ -1081,7 +1083,9 @@ const Libraries = () => {
                     <main className="flex-1 p-4">
                         {activeTab === "services" ? (
                             <ServicesPage />
-                        ) : (
+                        ) : activeTab === "Permisions" ? (
+                            <Permisions />
+                        ):(
                             <>
                                 <DataTableWithFilters
                                     columns={columns}

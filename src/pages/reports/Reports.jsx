@@ -317,7 +317,7 @@ const ReportsList = ({ navigate }) => {
 
 
     return (
-        <div className="p-2 font-sans">
+        <div className="p-2 font-sans max-h-[70vh] overflow-y-auto">
             <div className="mx-auto border">
                 
                 {/* Header and Search Bar (Top Bar) */}
@@ -525,7 +525,7 @@ const ReportPage = ({ reportKey, navigate }) => {
         return (
             <>
                 {message && <ToastModal message={message} onClose={() => setMessage('')} />}
-                <div className="p-2 font-sans ">
+                <div className="p-2 font-sans">
                     
                     <div className='background-color border flex items-center p-2 '>
                         <button
