@@ -209,381 +209,6 @@ const DataTableWithFilters = ({
     );
 };
 
-const userColumns = [
-    { key: "role", label: "Role" },
-    { key: "firstName", label: "First Name" },
-    { key: "lastName", label: "Last Name" },
-    { key: "userId", label: "User ID" },
-    { key: "department", label: "Department" },
-    { key: "location", label: "Location" },
-    { key: "status", label: "Status" },
-    { key: "lastLogin", label: "Last Login" },
-    { key: "accessLevel", label: "Access Level" },
-];
-
-const userRows = [
-    {
-      id: 1,
-      role: "Nurse",
-      firstName: "Michelle",
-      lastName: "Anderson",
-      userId: "usr1001",
-      department: "Nursing",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-28 09:12 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 2,
-      role: "Therapist",
-      firstName: "Eric",
-      lastName: "Johnson",
-      userId: "usr1002",
-      department: "Rehabilitation",
-      location: "South Suburban",
-      status: "Active",
-      lastLogin: "2025-06-27 04:45 PM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 3,
-      role: "Physician",
-      firstName: "Olivia",
-      lastName: "Martinez",
-      userId: "usr1003",
-      department: "Medicine",
-      location: "Downtown",
-      status: "Inactive",
-      lastLogin: "2025-05-19 10:30 AM",
-      accessLevel: "Administrative",
-    },
-    {
-      id: 4,
-      role: "Admin",
-      firstName: "Liam",
-      lastName: "Brown",
-      userId: "usr1004",
-      department: "HR",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-25 02:15 PM",
-      accessLevel: "Full",
-    },
-    {
-      id: 5,
-      role: "Therapist",
-      firstName: "Emily",
-      lastName: "Wilson",
-      userId: "usr1005",
-      department: "Rehabilitation",
-      location: "West Campus",
-      status: "Active",
-      lastLogin: "2025-06-26 08:50 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 6,
-      role: "Case Manager",
-      firstName: "Noah",
-      lastName: "Davis",
-      userId: "usr1006",
-      department: "Case Management",
-      location: "South Suburban",
-      status: "Pending",
-      lastLogin: "2025-06-21 11:00 AM",
-      accessLevel: "Restricted",
-    },
-    {
-      id: 7,
-      role: "Nurse",
-      firstName: "Ava",
-      lastName: "Garcia",
-      userId: "usr1007",
-      department: "Nursing",
-      location: "Downtown",
-      status: "Active",
-      lastLogin: "2025-06-28 06:30 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 8,
-      role: "IT Support",
-      firstName: "William",
-      lastName: "Martins",
-      userId: "usr1008",
-      department: "IT",
-      location: "HQ",
-      status: "Active",
-      lastLogin: "2025-06-27 01:10 PM",
-      accessLevel: "Technical",
-    },
-    {
-      id: 9,
-      role: "Billing Specialist",
-      firstName: "Sophia",
-      lastName: "Lee",
-      userId: "usr1009",
-      department: "Finance",
-      location: "West Campus",
-      status: "Inactive",
-      lastLogin: "2025-06-10 03:45 PM",
-      accessLevel: "Billing",
-    },
-    {
-      id: 10,
-      role: "Admin",
-      firstName: "James",
-      lastName: "White",
-      userId: "usr1010",
-      department: "Administration",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-29 09:00 AM",
-      accessLevel: "Full",
-    },
-    {
-      id: 11,
-      role: "Therapist",
-      firstName: "Charlotte",
-      lastName: "Moore",
-      userId: "usr1011",
-      department: "Therapy",
-      location: "South Suburban",
-      status: "Active",
-      lastLogin: "2025-06-27 08:25 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 12,
-      role: "Physician",
-      firstName: "Benjamin",
-      lastName: "Taylor",
-      userId: "usr1012",
-      department: "Medicine",
-      location: "Downtown",
-      status: "Active",
-      lastLogin: "2025-06-28 12:05 PM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 13,
-      role: "Nurse",
-      firstName: "Amelia",
-      lastName: "Jackson",
-      userId: "usr1013",
-      department: "Nursing",
-      location: "Northwest Center",
-      status: "Pending",
-      lastLogin: "2025-06-24 07:40 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 14,
-      role: "Admin",
-      firstName: "Lucas",
-      lastName: "Martin",
-      userId: "usr1014",
-      department: "HR",
-      location: "Downtown",
-      status: "Active",
-      lastLogin: "2025-06-22 03:20 PM",
-      accessLevel: "Full",
-    },
-    {
-      id: 15,
-      role: "Case Manager",
-      firstName: "Mia",
-      lastName: "Thompson",
-      userId: "usr1015",
-      department: "Case Management",
-      location: "HQ",
-      status: "Active",
-      lastLogin: "2025-06-27 02:00 PM",
-      accessLevel: "Restricted",
-    },
-    {
-      id: 16,
-      role: "Nurse",
-      firstName: "Ethan",
-      lastName: "Andrews",
-      userId: "usr1016",
-      department: "Nursing",
-      location: "South Suburban",
-      status: "Active",
-      lastLogin: "2025-06-29 08:00 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 17,
-      role: "Therapist",
-      firstName: "Grace",
-      lastName: "Lopez",
-      userId: "usr1017",
-      department: "Rehabilitation",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-28 10:00 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 18,
-      role: "Billing Specialist",
-      firstName: "Logan",
-      lastName: "Harris",
-      userId: "usr1018",
-      department: "Finance",
-      location: "Downtown",
-      status: "Inactive",
-      lastLogin: "2025-06-01 09:30 AM",
-      accessLevel: "Billing",
-    },
-    {
-      id: 19,
-      role: "Case Manager",
-      firstName: "Isabella",
-      lastName: "Clark",
-      userId: "usr1019",
-      department: "Case Management",
-      location: "West Campus",
-      status: "Pending",
-      lastLogin: "2025-06-20 10:10 AM",
-      accessLevel: "Restricted",
-    },
-    {
-      id: 20,
-      role: "Admin",
-      firstName: "Henry",
-      lastName: "Lewis",
-      userId: "usr1020",
-      department: "Administration",
-      location: "HQ",
-      status: "Active",
-      lastLogin: "2025-06-28 04:15 PM",
-      accessLevel: "Full",
-    },
-    {
-      id: 21,
-      role: "Physician",
-      firstName: "Ella",
-      lastName: "Walker",
-      userId: "usr1021",
-      department: "Medicine",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-26 11:30 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 22,
-      role: "IT Support",
-      firstName: "Daniel",
-      lastName: "Young",
-      userId: "usr1022",
-      department: "IT",
-      location: "HQ",
-      status: "Active",
-      lastLogin: "2025-06-29 09:10 AM",
-      accessLevel: "Technical",
-    },
-    {
-      id: 23,
-      role: "Billing Specialist",
-      firstName: "Aria",
-      lastName: "Allen",
-      userId: "usr1023",
-      department: "Finance",
-      location: "South Suburban",
-      status: "Active",
-      lastLogin: "2025-06-28 02:50 PM",
-      accessLevel: "Billing",
-    },
-    {
-      id: 24,
-      role: "Therapist",
-      firstName: "Sebastian",
-      lastName: "Scott",
-      userId: "usr1024",
-      department: "Therapy",
-      location: "Downtown",
-      status: "Inactive",
-      lastLogin: "2025-05-18 12:00 PM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 25,
-      role: "Case Manager",
-      firstName: "Scarlett",
-      lastName: "King",
-      userId: "usr1025",
-      department: "Case Management",
-      location: "West Campus",
-      status: "Active",
-      lastLogin: "2025-06-28 01:45 PM",
-      accessLevel: "Restricted",
-    },
-    {
-      id: 26,
-      role: "Admin",
-      firstName: "Jack",
-      lastName: "Wright",
-      userId: "usr1026",
-      department: "HR",
-      location: "Downtown",
-      status: "Active",
-      lastLogin: "2025-06-29 10:25 AM",
-      accessLevel: "Full",
-    },
-    {
-      id: 27,
-      role: "Nurse",
-      firstName: "Luna",
-      lastName: "Hill",
-      userId: "usr1027",
-      department: "Nursing",
-      location: "South Suburban",
-      status: "Active",
-      lastLogin: "2025-06-28 07:15 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 28,
-      role: "Physician",
-      firstName: "Owen",
-      lastName: "Baker",
-      userId: "usr1028",
-      department: "Medicine",
-      location: "Chicago North",
-      status: "Active",
-      lastLogin: "2025-06-29 08:30 AM",
-      accessLevel: "Clinical",
-    },
-    {
-      id: 29,
-      role: "IT Support",
-      firstName: "Chloe",
-      lastName: "Green",
-      userId: "usr1029",
-      department: "IT",
-      location: "HQ",
-      status: "Active",
-      lastLogin: "2025-06-29 10:50 AM",
-      accessLevel: "Technical",
-    },
-    {
-      id: 30,
-      role: "Billing Specialist",
-      firstName: "Matthew",
-      lastName: "Adams",
-      userId: "usr1030",
-      department: "Finance",
-      location: "West Campus",
-      status: "Inactive",
-      lastLogin: "2025-06-15 03:05 PM",
-      accessLevel: "Billing",
-    }
-];
-
 
 const insuranceColumns = [
     { key: "name", label: "Payer Name" },
@@ -789,23 +414,6 @@ const billingRows = [
 ];
 
 const libraryMap = {
-    "Users": {
-        columns: userColumns,
-        rows: userRows,
-        filterableKeys: ["role", "department", "status", "accessLevel"],
-        iconMap: {
-            role: <WorkOutlineIcon />,
-            department: <ApartmentIcon />,
-            status: <BadgeIcon />,
-            accessLevel: <AdminPanelSettingsIcon />
-        },
-        colorMap: {
-            role: "text-green-600",
-            department: "text-indigo-500",
-            status: "text-red-500",
-            accessLevel: "text-amber-600"
-        }
-    },
     "Payer/Insurance": {
         columns: insuranceColumns,
         rows: insuranceRows,
@@ -913,7 +521,6 @@ const librariesData = [
     { name: 'Pharmacy', icon: <LocalHospitalIcon fontSize='small' className='text-red-500' /> },
     { name: 'Referral Source', icon: <ShareIcon fontSize='small' className='text-teal-500' /> },
     { name: 'Billing Code', icon: <ReceiptIcon fontSize='small' className='text-yellow-500' /> },
-    { name: 'Permisions', icon: <ReceiptIcon fontSize='small' className='text-green-500' /> }
 ];
 
 const Libraries = () => {
@@ -921,15 +528,16 @@ const Libraries = () => {
     const [activeTab, setActiveTab] = useState(
         localStorage.getItem("settingsTab") || "Users"
     );
-    const [rows, setRows] = useState(userRows);
-    const [columns, setColumns] = useState(userColumns);
+    const [rows, setRows] = useState(pharmacyRows);
+    const [columns, setColumns] = useState(pharmacyColumns);
+
     const [filterableKeys, setFilterableKeys] = useState([
         "role",
         "department",
         "status",
     ]);
-    const [iconMap, setIconMap] = useState(libraryMap["Users"].iconMap);
-    const [colorMap, setColorMap] = useState(libraryMap["Users"].colorMap);
+    const [iconMap, setIconMap] = useState(libraryMap["Pharmacy"].iconMap);
+    const [colorMap, setColorMap] = useState(libraryMap["Pharmacy"].colorMap);
 
     const [showRoleModal, setShowRoleModal] = useState(false);
     const [showNewUseModal, setShowNewUserModal] = useState(false);
@@ -946,18 +554,6 @@ const Libraries = () => {
     const [showNewReferralModal, setShowNewReferralModal] = useState(false);
     const [showEditReferralModal, setShowEditReferralModal] = useState(false);
 
-    const [activeUserCategory, setActiveUserCategory] = useState("Nurse");
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-    const userCategories = [
-        "Nurse",
-        "Therapist",
-        "Physician",
-        "Admin",
-        "Case Manager",
-        "IT Support",
-        "Billing Specialist",
-    ];
 
     const handleCreateNew = () => {
         switch (activeTab) {
@@ -1026,10 +622,6 @@ const Libraries = () => {
         setColorMap(library.colorMap || {});
     };
 
-    const filteredRows =
-        activeTab === "Users"
-            ? userRows.filter((user) => user.role === activeUserCategory)
-            : rows;
 
     return (
         <div className="w-full flex">
@@ -1057,39 +649,17 @@ const Libraries = () => {
 
                 {/* Content below navbar */}
                 <div className="flex w-full pt-12">
-                    {/* Sidebar */}
-                    {activeTab === "Users" && (
-                        <aside className="hidden md:block w-56 border-r border-l ml-1 bg-white py-4 px-2">
-                            <ul className="space-y-2">
-                                {userCategories.map((category) => (
-                                    <li key={category}>
-                                        <button
-                                            onClick={() => setActiveUserCategory(category)}
-                                            className={`w-full  flex items-center justify-between text-left px-3 py-2 text-sm font-medium transition-colors ${
-                                                activeUserCategory === category
-                                                    ? " border background-color"
-                                                    : "text-gray-700 hover:bg-gray-100"
-                                            }`}>
-                                            {category}
-                                            <PlayArrowIcon className={`${activeUserCategory === category ? 'text-black' : 'text-gray-700'}`}/>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </aside>
-                    )}
-
                     {/* Main Display */}
                     <main className="flex-1 p-4">
                         {activeTab === "services" ? (
                             <ServicesPage />
-                        ) : activeTab === "Permisions" ? (
+                        ) : activeTab === "Users" ? (
                             <Permisions />
                         ):(
                             <>
                                 <DataTableWithFilters
                                     columns={columns}
-                                    rows={filteredRows}
+                                    rows={rows}
                                     filterableKeys={filterableKeys}
                                     iconMap={iconMap}
                                     colorMap={colorMap}
