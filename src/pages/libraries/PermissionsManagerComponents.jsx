@@ -148,7 +148,7 @@ export const TopNav = ({ onExport, onImportClick, onSeed }) => {
     return (
         <header className="sticky top-0 background-color border">
             <div className="mx-auto px-2 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="hidden md:flex items-center gap-3">
                     <div className="h-8 w-8  bg-slate-900 text-white grid place-items-center text-sm font-bold">AD</div>
                     <div>
                         <h1 className="text-lg font-semibold leading-tight">Directory & Access Manager</h1>
@@ -169,7 +169,7 @@ export const TopNav = ({ onExport, onImportClick, onSeed }) => {
 
 export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, onNewApp }) => {
     return (
-        <aside className="card h-max lg:sticky max-h-[70vh] min-h-[70vh] border">
+        <aside className="card h-max lg:sticky lg:max-h-[70vh] min-h-[70vh] border">
             <nav className="space-y-1 text-sm" id="leftNav">
                 <button
                     data-tab="users"
@@ -235,7 +235,7 @@ export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, o
     );
 };
 
-export const UsersTable = ({ users, onEdit, onDelete, openUserGroupsModal }) => {
+export const UsersTable = ({ users, onEdit, onDelete, openUserGroupsModal, openUserRolesModal, openUserAppsModal }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
             <table className="w-full border text-sm">
@@ -266,9 +266,8 @@ export const UsersTable = ({ users, onEdit, onDelete, openUserGroupsModal }) => 
                                 <div className="inline-flex gap-1">
                                     <button className="retro-btn text-white" onClick={() => onEdit(u)}>Edit</button>
                                     <button className="retro-btn text-white" onClick={() => {openUserGroupsModal(u)}}>Groups</button>
-                                    <button className="retro-btn text-white">Roles</button>
-                                    <button className="retro-btn text-white">Apps</button>
-                                    <button className="retro-btn text-white">Security</button>
+                                    <button className="retro-btn text-white" onClick={() => openUserRolesModal(u)}>Roles</button>
+                                    <button className="retro-btn text-white" onClick={() => openUserAppsModal(u)}>Apps</button>
                                     <button className="retro-btn text-white bg-rose-700" onClick={() => onDelete(u)}>Delete</button>
                                 </div>
                             </td>
@@ -280,7 +279,7 @@ export const UsersTable = ({ users, onEdit, onDelete, openUserGroupsModal }) => 
     );
 };
 
-export const GroupsTable = ({ groups, onEdit, onDelete }) => {
+export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
             <table className="w-full text-sm border">
@@ -302,7 +301,7 @@ export const GroupsTable = ({ groups, onEdit, onDelete }) => {
                             <td className="p-2 text-right">
                                 <div className="inline-flex gap-1">
                                     <button className="retro-btn text-white" onClick={() => onEdit(g)}>Edit</button>
-                                    <button className="retro-btn text-white" >Apps</button>
+                                    <button className="retro-btn text-white" onClick={() => openGroupAppsModal(g)}>Apps</button>
                                     <button className="retro-btn bg-rose-700" onClick={() => onDelete(g)}>Delete</button>
                                 </div>
                             </td>
@@ -314,7 +313,7 @@ export const GroupsTable = ({ groups, onEdit, onDelete }) => {
     );
 };
 
-export const AppsTable = ({ apps, onEdit, onDelete }) => {
+export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
             <table className="w-full text-sm border">
@@ -338,8 +337,7 @@ export const AppsTable = ({ apps, onEdit, onDelete }) => {
                             <td className="p-2 text-right">
                                 <div className="inline-flex gap-1">
                                     <button className="retro-btn text-white" onClick={() => onEdit(a)}>Edit</button>
-                                    <button className="retro-btn text-white" >Role</button>
-                                    <button className="retro-btn text-white" >Asign</button>
+                                    <button className="retro-btn text-white" onClick={() => openAppRolesModal(a)}>Role</button>
                                     <button className="retro-btn text-white bg-rose-700" onClick={() => onDelete(a)}>Delete</button>
                                 </div>
                             </td>
@@ -491,11 +489,10 @@ export const RoleModal = ({ show, title, roleData, onChange, onSave, onClose }) 
     );
 };
 
-
 export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) => {
     return (
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
-            <div className="p-6">
+            <div>
                 <div className="grid sm:grid-cols-2 gap-5">
                     
                     {/* Full Name */}
@@ -554,11 +551,10 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
     );
 };
 
-
 export const GroupModal = ({ show, title, groupData, onChange, onSave, onClose, allApps }) => {
     return (
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
-            <div className="p-6">
+            <div>
                 <div className="flex flex-col gap-3">
                     {/* Group Name */}
                     <label className="flex flex-col text-sm font-medium text-gray-700">
@@ -591,11 +587,10 @@ export const GroupModal = ({ show, title, groupData, onChange, onSave, onClose, 
     );
 };
 
-
 export const AppModal = ({ show, title, appData, onChange, onSave, onClose }) => {
     return (
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
-            <div className="p-6">
+            <div>
                 <div className="text-black flex flex-col gap-3">
                     {/* App Name */}
                     <label className="flex flex-col">
@@ -729,7 +724,7 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
 
     return (
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
-            <div className="p-2">
+            <div>
                 {/* Groups list */}
                 <div className="overflow-auto scroll-slim grid gap-3 text-sm">
                     {allGroups && allGroups.length > 0 ? (
@@ -766,6 +761,232 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
         </RetroModal>
     );
 };
+
+export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSave, onClose }) => {
+    const assignedRoles = userData.roles || [];
+
+    // Toggle a role assignment
+    const handleToggleRole = (roleId, checked) => {
+        const nextRoles = checked
+            ? Array.from(new Set([...assignedRoles, roleId]))
+            : assignedRoles.filter((id) => id !== roleId);
+        onChange({ ...userData, roles: nextRoles });
+    };
+
+    return (
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+            <div>
+                {/* Roles list */}
+                <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
+                    {allRoles && allRoles.length > 0 ? (
+                        allRoles.map((role) => (
+                            <label
+                                key={role.id}
+                                className={`flex items-center gap-3 p-3  border transition ${
+                                    assignedRoles.includes(role.id)
+                                        ? 'bg-blue-50'
+                                        : 'background-color'
+                                }`}>
+                                <input
+                                    type="checkbox"
+                                    checked={assignedRoles.includes(role.id)}
+                                    onChange={(e) => handleToggleRole(role.id, e.target.checked)}
+                                    className="h-4 w-4"
+                                />
+                                <div>
+                                    <div className="font-semibold text-gray-800">{role.name}</div>
+                                    {role.description && (
+                                        <div className="text-xs text-gray-500">{role.description}</div>
+                                    )}
+                                </div>
+                            </label>
+                        ))
+                    ) : (
+                        <div className="text-sm text-slate-400 col-span-2">
+                            No roles available. Please create roles first.
+                        </div>
+                    )}
+                </div>
+
+                {/* Summary */}
+                <div className="mt-5 text-xs text-gray-600">
+                    Total assigned: <b>{assignedRoles.length}</b> role
+                    {assignedRoles.length !== 1 && 's'}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave, onClose }) => {
+    const assignedApps = userData.apps || [];
+
+    // Toggle an app assignment
+    const handleToggleApp = (appId, checked) => {
+        const nextApps = checked
+            ? Array.from(new Set([...assignedApps, appId]))
+            : assignedApps.filter((id) => id !== appId);
+        onChange({ ...userData, apps: nextApps });
+    };
+
+    return (
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+            <div>
+                {/* Apps list */}
+                <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
+                    {allApps && allApps.length > 0 ? (
+                        allApps.map((app) => (
+                            <label
+                                key={app.id}
+                                className={`flex items-center gap-3 p-2 border transition ${
+                                    assignedApps.includes(app.id)
+                                        ? 'bg-blue-50'
+                                        : 'background-color'
+                                }`}>
+                                <input
+                                    type="checkbox"
+                                    checked={assignedApps.includes(app.id)}
+                                    onChange={(e) => handleToggleApp(app.id, e.target.checked)}
+                                    className="h-4 w-4"
+                                />
+                                <div>
+                                    <div className="font-semibold text-gray-800">{app.name}</div>
+                                    {app.description && (
+                                        <div className="text-xs text-gray-500">{app.description}</div>
+                                    )}
+                                </div>
+                            </label>
+                        ))
+                    ) : (
+                        <div className="text-sm text-slate-400 col-span-2">
+                            No applications available. Please add apps first.
+                        </div>
+                    )}
+                </div>
+
+                {/* Summary */}
+                <div className="mt-5 text-xs text-gray-600">
+                    Total assigned: <b>{assignedApps.length}</b> app
+                    {assignedApps.length !== 1 && 's'}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const GroupAppsModal = ({ show, title, groupData, allApps, onChange, onSave, onClose }) => {
+    const assignedApps = groupData.apps || [];
+
+    // Toggle an app assignment for the group
+    const handleToggleApp = (appId, checked) => {
+        const nextApps = checked
+            ? Array.from(new Set([...assignedApps, appId]))
+            : assignedApps.filter((id) => id !== appId);
+        onChange({ ...groupData, apps: nextApps });
+    };
+
+    return (
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+            <div>
+                {/* App list */}
+                <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
+                    {allApps && allApps.length > 0 ? (
+                        allApps.map((app) => (
+                            <label
+                                key={app.id}
+                                className={`flex items-center gap-3 p-3  border transition ${
+                                    assignedApps.includes(app.id)
+                                        ? 'bg-blue-50'
+                                        : 'background-color'
+                                }`}>
+                                <input
+                                    type="checkbox"
+                                    checked={assignedApps.includes(app.id)}
+                                    onChange={(e) => handleToggleApp(app.id, e.target.checked)}
+                                    className="h-4 w-4"
+                                />
+                                <div>
+                                    <div className="font-semibold text-gray-800">{app.name}</div>
+                                    {app.description && (
+                                        <div className="text-xs text-gray-500">{app.description}</div>
+                                    )}
+                                </div>
+                            </label>
+                        ))
+                    ) : (
+                        <div className="text-sm text-slate-400 col-span-2">
+                            No applications available. Please add apps first.
+                        </div>
+                    )}
+                </div>
+
+                {/* Summary */}
+                <div className="mt-5 text-xs text-gray-600">
+                    Total assigned: <b>{assignedApps.length}</b> app
+                    {assignedApps.length !== 1 && 's'}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave, onClose }) => {
+    const assignedRoles = appData.roles || [];
+
+    // Toggle assignment for a role
+    const handleToggleRole = (roleId, checked) => {
+        const nextRoles = checked
+            ? Array.from(new Set([...assignedRoles, roleId]))
+            : assignedRoles.filter((id) => id !== roleId);
+        onChange({ ...appData, roles: nextRoles });
+    };
+
+    return (
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+            <div>
+                {/* Role list */}
+                <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
+                    {allRoles && allRoles.length > 0 ? (
+                        allRoles.map((role) => (
+                            <label
+                                key={role.id}
+                                className={`flex items-center gap-3 p-2 border transition ${
+                                    assignedRoles.includes(role.id)
+                                        ? 'bg-blue-50'
+                                        : 'background-color'
+                                }`}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={assignedRoles.includes(role.id)}
+                                    onChange={(e) => handleToggleRole(role.id, e.target.checked)}
+                                    className="h-4 w-4"
+                                />
+                                <div>
+                                    <div className="font-semibold text-gray-800">{role.name}</div>
+                                    {role.description && (
+                                        <div className="text-xs text-gray-500">{role.description}</div>
+                                    )}
+                                </div>
+                            </label>
+                        ))
+                    ) : (
+                        <div className="text-sm text-slate-400 col-span-2">
+                            No roles defined. Please create roles first.
+                        </div>
+                    )}
+                </div>
+
+                {/* Summary */}
+                <div className="mt-5 text-xs text-gray-600">
+                    Total assigned: <b>{assignedRoles.length}</b> role
+                    {assignedRoles.length !== 1 && 's'}
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
 
 
 

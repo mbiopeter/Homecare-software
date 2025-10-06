@@ -1,6 +1,6 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AllAppPermissions } from './PermissionsManagerComponents';
+import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 const {
     TopNav,
@@ -82,9 +82,18 @@ const PermissionsManager = () => {
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
 
-    //user group
+    //user group/role/Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
+    const [userRolesModalOpen, setUserRolesModalOpen] = useState(false);
+    const [userAppsModalOpen, setUserAppsModalOpen] = useState(false);
+
+    const [groupAppsModalOpen, setGroupAppsModalOpen] = useState(false);
+    const [selectedGroup, setSelectedGroup] = useState(null);
+
+    const [appRolesModalOpen, setAppRolesModalOpen] = useState(false);
+    const [selectedApp, setSelectedApp] = useState(null);
+
 
     // UI
     const [activeTab, setActiveTab] = useState('roles');
@@ -224,6 +233,26 @@ const PermissionsManager = () => {
     const openUserGroupsModal = (user) => {
         setSelectedUser({ ...user });
         setUserGroupsModalOpen(true);
+    };
+
+    const openUserRolesModal = (user) => {
+        setSelectedUser({ ...user });
+        setUserRolesModalOpen(true);
+    };
+
+    const openUserAppsModal = (user) => {
+        setSelectedUser({ ...user });
+        setUserAppsModalOpen(true);
+    };
+
+    const openGroupAppsModal = (group) => {
+        setSelectedGroup({ ...group });
+        setGroupAppsModalOpen(true);
+    };
+
+    const openAppRolesModal = (app) => {
+        setSelectedApp({ ...app }); 
+        setAppRolesModalOpen(true);
     };
 
     // ---------------------
@@ -421,9 +450,9 @@ const PermissionsManager = () => {
                 onExport={exportJSON}
                 onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/>
 
-            <main className="mx-auto flex w-full pt-2 gap-6">
+            <main className="flex flex-col md:flex-row w-full pt-2 gap-6">
                 {/* Sidebar */}
-                <div className='w-[20%]'>
+                <div className='w-full md:w-[20%]'>
                     <Sidebar
                         activeTab={activeTab}
                         setTab={setActiveTab}
@@ -434,10 +463,10 @@ const PermissionsManager = () => {
                     />
                 </div>  
                 {/* Content */}
-                <section className="w-[80%] max-h-[70vh] min-h-[70vh] overflow-y-auto">
+                <section className="w-full md:w-[80%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
                     {/* USERS TAB */}
                     <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
-                        <div className="flex items-center background-color p-2 border justify-between gap-3 flex-wrap">
+                        <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                             <div>
                                 <h2 className="text-base font-semibold">Users</h2>
                                 <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
@@ -455,12 +484,12 @@ const PermissionsManager = () => {
                                 </select>
                             </div>
                         </div>
-                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal}/>
+                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal}/>
                     </div>
 
                     {/* GROUPS TAB */}
                     <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} border`}>
-                        <div className="flex items-center background-color p-2 border justify-between gap-3 flex-wrap">
+                        <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                             <div>
                                 <h2 className="text-base font-semibold">Groups</h2>
                                 <p className="text-xs text-black">Organize users for collective permissioning and app assignment.</p>
@@ -470,12 +499,12 @@ const PermissionsManager = () => {
                                 <Search className="absolute left-2 top-1.5 text-black" />
                             </div>
                         </div>
-                        <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} />
+                        <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} />
                     </div>
 
                     {/* APPS TAB */}
                     <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} border`}>
-                        <div className="flex items-center background-color p-2 border justify-between gap-3 flex-wrap">
+                        <div className="flex flex-col md:flex-row  md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                             <div>
                                 <h2 className="text-base font-semibold">Apps & Access</h2>
                                 <p className="text-xs text-slate-500">Register software, define app roles, and assign access to users/groups.</p>
@@ -485,12 +514,12 @@ const PermissionsManager = () => {
                                 <Search className="absolute left-2 top-1.5 text-black" />
                             </div>
                         </div>
-                        <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} />
+                        <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal}/>
                     </div>
 
                     {/* ROLES TAB */}
                     <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} border`}>
-                        <div className="flex items-center background-color p-2 border justify-between ">
+                        <div className="flex flex-col md:flex-row items-center background-color p-2 border md:justify-between ">
                             <div>
                                 <h2 className="text-base font-semibold">Directory Roles & Permissions</h2>
                                 <p className="text-xs text-slate-500">Define roles as collections of permissions and assign to users/groups.</p>
@@ -534,7 +563,7 @@ const PermissionsManager = () => {
 
                     {/* POLICIES TAB */}
                     <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} border`}>
-                        <div className='flex justify-between background-color p-2 border'>
+                        <div className='flex flex-col md:flex-row md:justify-between background-color p-2 border'>
                             <div>
                                 <h2 className="text-base font-semibold">Auth & Password Policies</h2>
                                 <p className="text-xs text-slate-500">Configure password strength, lockouts, and session behavior.</p>
@@ -585,7 +614,7 @@ const PermissionsManager = () => {
 
                     {/* LOGIN TAB */}
                     <div id="tab-login" className={`card p-2 ${activeTab !== 'login' ? 'hidden' : ''} border`}>
-                        <div className="flex items-center justify-between border p-2 background-color">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between border p-2 md:background-color">
                             <div>
                                 <h2 className="text-base font-semibold">Login Simulator (Demo)</h2>
                                 <p className="text-xs text-slate-500">Test sign-in flows, lockouts, MFA flags, and session creation.</p>
@@ -659,7 +688,7 @@ const PermissionsManager = () => {
 
                     {/* AUDIT TAB */}
                     <div id="tab-audit" className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
-                        <div className="flex items-center background-color border p-2 justify-between">
+                        <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between">
                             <div>
                                 <h2 className="text-base font-semibold">Audit Log</h2>
                                 <p className="text-xs text-slate-500">Immutable-style log of administrative & login actions.</p>
@@ -737,6 +766,78 @@ const PermissionsManager = () => {
                     setUserGroupsModalOpen(false);
                 }}
                 onClose={() => setUserGroupsModalOpen(false)}
+            />
+
+            <UserRolesModal
+                show={userRolesModalOpen}
+                title={`Manage Roles — ${selectedUser?.name || ''}`}
+                userData={selectedUser || {}}
+                allRoles={store.roles}
+                onChange={(nextUser) => setSelectedUser(nextUser)}
+                onSave={() => {
+                    setStore((prev) => ({
+                        ...prev,
+                        users: prev.users.map((u) =>
+                            u.id === selectedUser.id ? { ...u, roles: selectedUser.roles } : u
+                        ),
+                    }));
+                    setUserRolesModalOpen(false);
+                }}
+                onClose={() => setUserRolesModalOpen(false)}
+            />
+
+            <UserAppsModal
+                show={userAppsModalOpen}
+                title={`Manage Apps — ${selectedUser?.name || ''}`}
+                userData={selectedUser || {}}
+                allApps={store.apps}
+                onChange={(nextUser) => setSelectedUser(nextUser)}
+                onSave={() => {
+                    setStore((prev) => ({
+                        ...prev,
+                        users: prev.users.map((u) =>
+                            u.id === selectedUser.id ? { ...u, apps: selectedUser.apps } : u
+                        ),
+                    }));
+                    setUserAppsModalOpen(false);
+                }}
+                onClose={() => setUserAppsModalOpen(false)}
+            />
+
+            <GroupAppsModal
+                show={groupAppsModalOpen}
+                title={`Manage Apps — ${selectedGroup?.name || ''}`}
+                groupData={selectedGroup || {}}
+                allApps={store.apps}
+                onChange={(nextGroup) => setSelectedGroup(nextGroup)}
+                onSave={() => {
+                    setStore((prev) => ({
+                        ...prev,
+                        groups: prev.groups.map((g) =>
+                            g.id === selectedGroup.id ? { ...g, apps: selectedGroup.apps } : g
+                        ),
+                    }));
+                    setGroupAppsModalOpen(false);
+                }}
+                onClose={() => setGroupAppsModalOpen(false)}
+            />
+
+            <AppRolesModal
+                show={appRolesModalOpen}
+                title={`Manage Roles — ${selectedApp?.name || ''}`}
+                appData={selectedApp || {}}
+                allRoles={store.roles}
+                onChange={(nextApp) => setSelectedApp(nextApp)}
+                onSave={() => {
+                    setStore((prev) => ({
+                        ...prev,
+                        apps: prev.apps.map((a) =>
+                            a.id === selectedApp.id ? { ...a, roles: selectedApp.roles } : a
+                        ),
+                    }));
+                    setAppRolesModalOpen(false);
+                }}
+                onClose={() => setAppRolesModalOpen(false)}
             />
 
             {/* Simple Toast */}

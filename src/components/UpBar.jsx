@@ -299,7 +299,7 @@ const UpBar = ({ user }) => {
                                 <div className="absolute right-0 mt-2 w-80 bg-white text-black shadow-lg border max-h-64 overflow-y-auto z-50">
                                     <div className='p-2 border-b-2 gap-2 back-color flex items-center'>
                                         <CampaignOutlinedIcon className='text-white' />
-                                        <span className='font-bold text-sm text-white capitalize '>Notifications</span>
+                                        <span className='font-bold text-sm text-white capitalize'>Notifications</span>
                                     </div>
                                     {notifications.map(n => (
                                         <div

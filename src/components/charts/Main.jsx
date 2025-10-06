@@ -14,8 +14,8 @@ import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import SendIcon from '@mui/icons-material/Send';
 
 const WHATSAPP_GREEN = '#075E54';
-const SENT_BUBBLE = '#D9FDD3';
-const RECEIVED_BUBBLE = '#FFFFFF';
+const SENT_BUBBLE = '#C6D1C4FF';
+const RECEIVED_BUBBLE = '#B4B4B4FF';
 
 const initialChats = [
     {
@@ -484,11 +484,10 @@ export default function PopupMenu({ isOpen, onClose }) {
         return (
             <div
                 key={msg.id}
-                className={`mb-4 max-w-[75%] p-3 rounded-lg shadow-sm cursor-pointer ${isSent ? 'ml-auto' : 'mr-auto'}`}
+                className={`mb-4 max-w-[75%] p-3 border shadow-sm cursor-pointer ${isSent ? 'ml-auto' : 'mr-auto'}`}
                 style={{ backgroundColor: isSent ? SENT_BUBBLE : RECEIVED_BUBBLE }}
                 onClick={() => handleMessageClick(msg)}
-                title="Click to reply"
-            >
+                title="Click to reply">
                 {/* Reply preview inside bubble (shows who replied and short text) */}
                 {msg.replyTo && (
                     <div className='border-l-4 border-green-500 pl-2 mb-2 bg-[rgba(0,0,0,0.03)] rounded-sm'>
@@ -567,7 +566,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         placeholder='Search...'
-                                        className='w-full rounded-full border border-gray-200 px-4 py-2 outline-none text-sm'
+                                        className='w-full rounded-full border px-4 py-2 outline-none text-sm'
                                     />
                                 </div>
                             </div>
@@ -583,14 +582,13 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         filteredChats.map((c, idx) => (
                                             <div
                                                 key={idx}
-                                                className='flex items-center gap-3 p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer'
-                                                onClick={() => startConversation(c)}
-                                            >
+                                                className='flex items-center gap-3 p-4 border-b  hover:bg-gray-50 cursor-pointer'
+                                                onClick={() => startConversation(c)}>
                                                 <div className='w-12 h-12 rounded-full overflow-hidden'>
                                                     {c.profileUri ? (
                                                         <img src={c.profileUri} alt={c.name} className='w-full h-full object-cover' />
                                                     ) : (
-                                                        <div className='w-full h-full bg-gray-300 flex items-center justify-center text-white font-bold'>
+                                                        <div className='w-full h-full  flex items-center justify-center text-white font-bold'>
                                                             {c.name[0]}
                                                         </div>
                                                     )}
@@ -624,7 +622,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                             {showConversation && selectedChat && (
                                 <div className='w-full flex flex-col h-[72vh]'>
                                     {/* Conversation header */}
-                                    <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white'>
+                                    <div className='flex items-center justify-between px-4 py-3 border-b '>
                                         <div className='flex items-center gap-3'>
                                             <ArrowBackIcon className='cursor-pointer text-gray-600' onClick={() => setShowConversation(false)} />
                                             <div className='flex items-center gap-3'>
@@ -632,7 +630,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                     {selectedChat.profileUri ? (
                                                         <img src={selectedChat.profileUri} alt={selectedChat.name} className='w-full h-full object-cover' />
                                                     ) : (
-                                                        <div className='w-full h-full bg-gray-300 flex items-center justify-center text-white font-bold'>
+                                                        <div className='w-full h-full flex items-center justify-center text-white font-bold'>
                                                             {selectedChat.name[0]}
                                                         </div>
                                                     )}
@@ -664,7 +662,7 @@ export default function PopupMenu({ isOpen, onClose }) {
 
                                     {/* Reply + Attachment preview */}
                                     {(replyTo || pendingAttachment) && (
-                                        <div className='px-4 py-2 bg-white border-t border-gray-200'>
+                                        <div className='px-4 py-2 border-t '>
                                             {replyTo && (
                                                 <div className='flex items-center justify-between mb-2'>
                                                     <div className='flex items-center gap-3'>
@@ -702,7 +700,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         <input
                                             ref={fileInputRef}
                                             type='file'
-                                            style={{ display: 'none' }}
+                                            style={{ display: 'none', border:'black' } }
                                             onChange={handleFilePick}
                                         />
                                         <button
