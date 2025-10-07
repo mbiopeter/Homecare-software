@@ -1,6 +1,6 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 const {
     TopNav,
@@ -14,7 +14,8 @@ const {
     GroupModal,
     AppModal,
     PermissionCatalog,
-    UserGroupsModal
+    UserGroupsModal,
+    UserSecurityModal
 } = Components;
 
 
@@ -93,6 +94,8 @@ const PermissionsManager = () => {
 
     const [appRolesModalOpen, setAppRolesModalOpen] = useState(false);
     const [selectedApp, setSelectedApp] = useState(null);
+
+    const [userSecurityModalOpen, setUserSecurityModalOpen] = useState(false);
 
 
     // UI
@@ -255,6 +258,11 @@ const PermissionsManager = () => {
         setAppRolesModalOpen(true);
     };
 
+    const handleOpenUserSecurity = (user) => {
+        setSelectedUser(user); 
+        setUserSecurityModalOpen(true);
+    };
+
     // ---------------------
     // Group CRUD (with app access propagation option)
     // ---------------------
@@ -347,50 +355,6 @@ const PermissionsManager = () => {
         //toast('Deleted');
     };
 
-    // ---------------------
-    // Login simulator & sessions
-    // ---------------------
-    const doLogin = async ({ userId, appId, password }) => {
-        const user = store.users.find(u => u.id === userId);
-        if (!user) { pushAudit({ action: 'login.fail', entity: userId }); return { ok: false, msg: 'User not found' }; }
-        if (user.status !== 'Active') { pushAudit({ action: 'login.block', entity: userId, details: user.status }); return { ok: false, msg: 'Account not active' }; }
-        // naive password check: 'Passw0rd!' or seeded hash 'seeded'
-        const good = user.auth?.passwordHash === 'seeded' || password === 'Passw0rd!';
-        if (!good) {
-            user.auth.failed = (user.auth.failed || 0) + 1;
-            setStore(prev => ({ ...prev, users: prev.users.map(u => u.id === user.id ? user : u) }));
-            pushAudit({ action: 'login.fail', entity: user.id });
-            return { ok: false, msg: 'Invalid credentials' };
-        }
-        user.auth.failed = 0;
-        user.auth.lastLogin = Date.now();
-        setStore(prev => ({ ...prev, users: prev.users.map(u => u.id === user.id ? user : u) }));
-        // check app access
-        const access = (user.appAccess || []).find(a => a.appId === appId && a.status === 'Active');
-        if (!access) {
-            pushAudit({ action: 'login.no_access', entity: user.id, details: appId });
-            return { ok: false, msg: 'No access to selected app.' };
-        }
-        const s = { id: uid('sess'), userId: user.id, appId, createdAt: Date.now(), lastActive: Date.now() };
-        setSessions(prev => [...prev, s]);
-        pushAudit({ action: 'login.success', entity: user.id, details: `app=${appId}` });
-        //toast('Login successful');
-        return { ok: true, s };
-    };
-    const revokeSession = (sid) => {
-        setSessions(prev => prev.filter(s => s.id !== sid));
-        pushAudit({ action: 'session.revoke', entity: sid });
-        //toast('Session revoked');
-    };
-    const clearExpiredSessions = () => {
-        const timeoutMin = store.policies?.sessTimeout || 60;
-        const now = Date.now();
-        const rest = sessions.filter(s => (now - s.lastActive) <= timeoutMin * 60 * 1000);
-        const removed = sessions.length - rest.length;
-        setSessions(rest);
-        if (removed) pushAudit({ action: 'session.cleanup', details: `removed=${removed}` });
-        //toast(removed ? `Removed ${removed} expired` : 'No expired sessions');
-    };
 
     // ---------------------
     // Export / Import / Reset
@@ -484,7 +448,7 @@ const PermissionsManager = () => {
                                 </select>
                             </div>
                         </div>
-                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal}/>
+                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity}/>
                     </div>
 
                     {/* GROUPS TAB */}
@@ -613,78 +577,7 @@ const PermissionsManager = () => {
                     </div>
 
                     {/* LOGIN TAB */}
-                    <div id="tab-login" className={`card p-2 ${activeTab !== 'login' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row md:items-center justify-between border p-2 md:background-color">
-                            <div>
-                                <h2 className="text-base font-semibold">Login Simulator (Demo)</h2>
-                                <p className="text-xs text-slate-500">Test sign-in flows, lockouts, MFA flags, and session creation.</p>
-                            </div>
-                            <div className="text-xs text-slate-500">Tip: <span className="kbd">Passw0rd!</span> is the seeded password.</div>
-                        </div>
-
-                        <div className="mt-4 grid md:grid-cols-2 gap-4">
-                            <div className="card border">
-                                <h3 className="font-semibold mb-2 p-2 background-color border-b">Sign In</h3>
-                                <div className="grid gap-3 text-sm p-2">
-                                    <label>User
-                                        <select id="login_user" className="mt-1 w-full retro-input">
-                                            {store.users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.username})</option>)}
-                                        </select>
-                                    </label>
-                                    <label>App
-                                        <select id="login_app" className="mt-1 w-full retro-input">
-                                            {store.apps.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                                        </select>
-                                    </label>
-                                    <label>Password
-                                        <input id="login_pass" type="password" className="mt-1 w-full retro-input"/>
-                                    </label>
-                                    <button className="mt-1 retro-btn bg-indigo-600 text-white" onClick={async () => {
-                                        const uid = document.getElementById('login_user').value;
-                                        const aid = document.getElementById('login_app').value;
-                                        const pw = document.getElementById('login_pass').value;
-                                        const res = await doLogin({ userId: uid, appId: aid, password: pw });
-                                        if (!res.ok) alert('Login failed: ' + res.msg);
-                                    }}>Sign In</button>
-                                    <div id="login_result" className="text-sm"></div>
-                                </div>
-                            </div>
-
-                            <div className="card border">
-                                <div className="flex items-center p-2 border-b background-color justify-between">
-                                    <h3 className="font-semibold">Active Sessions</h3>
-                                    <button onClick={() => clearExpiredSessions()} className="retro-input">Clear expired</button>
-                                </div>
-                                <div className="mt-3 overflow-auto max-h-[18rem] scroll-slim">
-                                    <table className="w-full text-sm">
-                                        <thead className='table-backround-color '>
-                                            <tr className="text-left text-slate-500 border-b">
-                                                <th className="p-2">User</th>
-                                                <th className="p-2">App</th>
-                                                <th className="p-2">Last Active</th>
-                                                <th className="p-2 text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className='background-color'>
-                                            {sessions.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-slate-500">No active sessions.</td></tr>}
-                                            {sessions.map(s => {
-                                                const u = store.users.find(x => x.id === s.userId);
-                                                const a = store.apps.find(x => x.id === s.appId);
-                                                return (
-                                                    <tr key={s.id} className="border-b last:border-0">
-                                                        <td className="py-2 pr-2">{u ? u.username : '?'}</td>
-                                                        <td className="py-2 pr-2">{a ? a.name : '?'}</td>
-                                                        <td className="py-2 pr-2">{s.lastActive ? new Date(s.lastActive).toLocaleString() : '—'}</td>
-                                                        <td className="py-2 pr-2 text-right"><button className="px-2 py-1 rounded border border-slate-300" onClick={() => revokeSession(s.id)}>Revoke</button></td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    {activeTab === 'login' && <LoginSimulator />}
 
                     {/* AUDIT TAB */}
                     <div id="tab-audit" className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
@@ -706,6 +599,7 @@ const PermissionsManager = () => {
                         </div>
                         <AuditTable audit={audit} />
                     </div>
+
                 </section>
             </main>
 
@@ -838,6 +732,23 @@ const PermissionsManager = () => {
                     setAppRolesModalOpen(false);
                 }}
                 onClose={() => setAppRolesModalOpen(false)}
+            />
+
+            <UserSecurityModal
+                show={userSecurityModalOpen}
+                title={`User Security — ${selectedUser?.name || ''}`}
+                userData={selectedUser || {}}
+                onChange={(next) => setSelectedUser(next)}
+                onSave={() => {
+                    setStore((prev) => ({
+                        ...prev,
+                        users: prev.users.map((u) =>
+                            u.id === selectedUser.id ? { ...u, ...selectedUser } : u
+                        ),
+                    }));
+                    setUserSecurityModalOpen(false);
+                }}
+                onClose={() => setUserSecurityModalOpen(false)}
             />
 
             {/* Simple Toast */}

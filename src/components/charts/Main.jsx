@@ -12,6 +12,7 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import SendIcon from '@mui/icons-material/Send';
+import axios from 'axios';
 
 const WHATSAPP_GREEN = '#075E54';
 const SENT_BUBBLE = '#C6D1C4FF';
@@ -424,35 +425,113 @@ export default function PopupMenu({ isOpen, onClose }) {
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
-    const sendMessage = () => {
-        if (!selectedChat) return;
-        if (!inputText.trim() && !pendingAttachment) return;
-
-        const newMsg = {
-            id: Date.now(),
-            text: inputText.trim() || undefined,
-            time: dayjs().format('HH:mm'),
-            date: dayjs().format('YYYY-MM-DD'),
-            delivered: true,
-            seen: false,
-            read: false,
-            sender: 'me',
-            attachment: pendingAttachment || undefined,
-            replyTo: replyTo ? { id: replyTo.id, text: replyTo.text, time: replyTo.time, date: replyTo.date, sender: replyTo.sender, attachment: replyTo.attachment } : undefined
-        };
-
-        setMessagesMap(prev => {
-            const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
-            chatMsgs.push(newMsg);
-            return {
-                ...prev,
-                [selectedChat.name]: chatMsgs
+    // Helper: Convert File or Blob to Base64
+    const fileToBase64 = (file) =>
+        new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+                // Remove the "data:*/*;base64," prefix
+                const base64String = reader.result.split(',')[1];
+                resolve(base64String);
             };
-        });
+            reader.onerror = (error) => reject(error);
+    });
 
-        setInputText('');
-        setPendingAttachment(null);
-        setReplyTo(null);
+    const sendMessage = async () => {
+        try {
+            if (!selectedChat) return;
+            if (!inputText.trim() && !pendingAttachment) return;
+
+            let base64Data = '';
+            let fileInfo = {};
+
+            // ✅ Convert attachment to Base64 if available
+            if (pendingAttachment && pendingAttachment.file) {
+                const file = pendingAttachment.file;
+                base64Data = await fileToBase64(file);
+
+                fileInfo = {
+                    fileName: file.name,
+                    fileExtension: file.name.split('.').pop() || '',
+                    fileData: base64Data,
+                    fileUrl: URL.createObjectURL(file),
+                    fileType: file.type,
+                    fileSizeInBytes: file.size.toString(),
+                    tag: ''
+                };
+            }
+
+            // ✅ Create message object for local UI
+            const newMsg = {
+                id: Date.now(),
+                text: inputText.trim() || undefined,
+                time: dayjs().format('HH:mm'),
+                date: dayjs().format('YYYY-MM-DD'),
+                delivered: true,
+                seen: false,
+                read: false,
+                sender: 'me',
+                attachment: pendingAttachment || undefined,
+                replyTo: replyTo
+                    ? {
+                        id: replyTo.id,
+                        text: replyTo.text,
+                        time: replyTo.time,
+                        date: replyTo.date,
+                        sender: replyTo.sender,
+                        attachment: replyTo.attachment
+                    }
+                    : undefined
+            };
+
+            // ✅ Update messages in UI immediately (optimistic update)
+            setMessagesMap((prev) => {
+                const chatMsgs = prev[selectedChat.name]
+                    ? [...prev[selectedChat.name]]
+                    : [];
+                chatMsgs.push(newMsg);
+                return {
+                    ...prev,
+                    [selectedChat.name]: chatMsgs
+                };
+            });
+
+            setInputText('');
+            setPendingAttachment(null);
+            setReplyTo(null);
+
+            // ✅ Prepare request payload
+            const body = {
+                chatType: 'PRIVATE',
+                chatName: selectedChat.name || 'New Chat',
+                membersUserNames: selectedChat.members || ['jemima@gmail.com'],
+                chatPurpose: '',
+                isPinned: false,
+                comChatAttachments: base64Data ? [fileInfo] : []
+            };
+
+            console.log('📤 Sending chat:', JSON.stringify(body, null, 4));
+
+            // ✅ Optional auth token
+            const token = localStorage.getItem('token');
+
+            // ✅ Send POST request
+            const response = await axios.post(
+                'https://api.clockincare.com/chat/newchat',
+                body,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    }
+                }
+            );
+
+            console.log('✅ Chat created successfully:', response.data);
+        } catch (error) {
+            console.error('❌ Error sending message:', error);
+        }
     };
 
     const handleOpenAttachment = (att) => {
@@ -541,19 +620,18 @@ export default function PopupMenu({ isOpen, onClose }) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.18 }}
-                        className='bg-white shadow-2xl rounded-lg w-[520px] overflow-hidden'
+                        className='bg-white shadow-2xl border w-[520px] overflow-hidden'
                     >
                         {/* Header (tabs + search) - only in chat list */}
                         {!showConversation && (
                             <div className='px-4 py-3 border-b border-gray-200'>
                                 <div className='flex justify-between'>
-                                    <div className='flex gap-4'>
+                                    <div className='flex justify-center w-full gap-4'>
                                         {tabs.map(tab => (
                                             <div
                                                 key={tab.name}
                                                 className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full ${activeTab === tab.name ? 'bg-green-50 text-green-700' : 'text-gray-500'}`}
-                                                onClick={() => setActiveTab(tab.name)}
-                                            >
+                                                onClick={() => setActiveTab(tab.name)}>
                                                 {tab.icon}
                                                 <span className='text-xs font-medium mt-1'>{tab.name}</span>
                                             </div>
