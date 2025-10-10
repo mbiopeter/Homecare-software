@@ -43,6 +43,6 @@ export const SpecificChatsApi = async (chartId) => {
 
 
     } catch (error) {
-        console.error('Failed to fetch Client:', error);
+        console.error(`Failed to fetch charts with id: ${chartId}`, error);
     }
 };
