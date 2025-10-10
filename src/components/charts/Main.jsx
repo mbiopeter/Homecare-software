@@ -1,5 +1,5 @@
 // PopupMenu.jsx
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import dayjs from 'dayjs';
 import CloseIcon from '@mui/icons-material/Close';
@@ -15,10 +15,8 @@ import SendIcon from '@mui/icons-material/Send';
 import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
 import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-react";
-
-const WHATSAPP_GREEN = '#075E54';
-const SENT_BUBBLE = '#C6D1C4FF';
-const RECEIVED_BUBBLE = '#B4B4B4FF';
+import { ItemsContext } from '../../api/FetchContextApi';
+import { connect, sendWebsocketMessage } from '../../api/useWebSocket';
 
 const initialChats = [
     {
@@ -331,23 +329,93 @@ const initialMessages = [
         },
     },
 ];
+
 const allUsers = [
-    { id: 1, name: 'Alice' },
-    { id: 2, name: 'Bob' },
-    { id: 3, name: 'Charlie' },
-    { id: 4, name: 'Diana' },
-];
+    {
+        id:1,
+        email: "michaelbrown@masyopnet.com",
+        name: "michaelbrown@masyopnet.com"
+    },
+    {
+        id:2,
+        email: "usertwo002@gmail.com",
+        name: "usertwo002@gmail.com"
+    },
+    {
+        id:3,
+        email: "usertest@gmail.com",
+        name: "usertest@gmail.com"
+    },
+    {
+        id:4,
+        email: "susanjane@masyopnet.com",
+        name: "susanjane@masyopnet.com"
+    },
+    {
+        id:5,   
+        email: "jemima@gmail.com",
+        name: "clockincare_demo"
+    },
+    {
+        id:6,
+        email: "jamesanderson@gmail.com",
+        name: "jamesanderson@gmail.com"
+    },
+    {
+        id:7,
+        email: "jamesandersonrock@gmail.com",
+        name: "jamesandersonrock@gmail.com"
+    },
+    {
+        id:8,
+        email: "mmpeter9@masyopnet.com",
+        name: "mmpeter9@masyopnet.com"
+    },
+    {
+        id:9,
+        email: "jamesdoe@gmail.com",
+        name: "mbiopeter"
+    },
+    {
+        id:10,
+        email: "userone001@gmail.com",
+        name: "userone001@gmail.com"
+    }
+]
 export default function PopupMenu({ isOpen, onClose }) {
+    const { allMyChats } = useContext(ItemsContext);
+
+    useEffect(() => {
+        connect(() => console.log("STOMP connected"),(err) => console.error("STOMP connection error:", err)
+        );
+    }, []);
+
     const [activeTab, setActiveTab] = useState('All');
     const [showConversation, setShowConversation] = useState(false);
     const [selectedChat, setSelectedChat] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [chats] = useState(initialChats);
+    const [chats, setChats] = useState([]);
     const [newChart, setNewChart] = useState(false);
     const [chatNameInput, setChatNameInput] = useState('');
 
     const [chatType, setChatType] = useState('normal');
     const [selectedUsers, setSelectedUsers] = useState([]);
+
+    useEffect(() => {
+        if (!allMyChats || allMyChats.length === 0) return;
+        const formattedChats = allMyChats.map((chat) => ({
+            chatId:chat.chatId,
+            name: chat.chatName || chat.userName2 || "Unknown User",
+            lastMessage: chat.lastMessage || "No messages yet",
+            time: chat.time || "",
+            profileUri: chat.profileUrl || "https://i.pravatar.cc/150?img=1",
+            lastMessageStatus: chat.lastMessageStatus || "unread",
+            isPinned: chat.isPinned || false,
+            type: chat.chatType === 'GROUP' ? "group" : chat.chatType === 'TEAM' ? "team" : "all"
+        }));
+
+        setChats(formattedChats);
+    }, [allMyChats]);
 
 
     const toggleUser = (id) => {
@@ -416,6 +484,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                 name: chatName,
                 type: chatType,
                 members: selectedUsers,
+                profileUri: 'https://i.pravatar.cc/154?img=67',
                 lastMessage: 'New conversation created',
                 time: 'Just now',
                 unreadCount: 0,
@@ -461,7 +530,8 @@ export default function PopupMenu({ isOpen, onClose }) {
         return base.filter(c => c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
     }, [chats, activeTab, searchQuery]);
 
-    const startConversation = (chat) => {
+    const startConversation = async(chat) => {
+        //await SpecificChatsApi(chat.chatId);
         setSelectedChat(chat);
         setMessagesMap(prev => {
             if (prev && prev[chat.name]) return prev;
@@ -470,6 +540,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                 [chat.name]: [...initialMessages]
             };
         });
+        //console.log('specificUserChats:', specificUserChats);
         setShowConversation(true);
         setReplyTo(null);
         setPendingAttachment(null);
@@ -542,7 +613,6 @@ export default function PopupMenu({ isOpen, onClose }) {
             let base64Data = '';
             let fileInfo = {};
 
-            // ✅ Convert attachment to Base64 if available
             if (pendingAttachment && pendingAttachment.file) {
                 const file = pendingAttachment.file;
                 base64Data = await fileToBase64(file);
@@ -558,7 +628,6 @@ export default function PopupMenu({ isOpen, onClose }) {
                 };
             }
 
-            // ✅ Create message object for local UI
             const newMsg = {
                 id: Date.now(),
                 text: inputText.trim() || undefined,
@@ -581,7 +650,6 @@ export default function PopupMenu({ isOpen, onClose }) {
                     : undefined
             };
 
-            // ✅ Update messages in UI immediately (optimistic update)
             setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name]
                     ? [...prev[selectedChat.name]]
@@ -593,37 +661,29 @@ export default function PopupMenu({ isOpen, onClose }) {
                 };
             });
 
+
             setInputText('');
             setPendingAttachment(null);
             setReplyTo(null);
 
-            // Prepare request payload (NEW FORMAT)
-            const body = {
-                chatId: selectedChat.id || selectedChat.chatId || 'unknown_chat',
+            // Prepare message payload for WebSocket
+            const messagePayload = {
+                chatId: selectedChat.chatId || '',
                 replyToMessageId: replyTo?.id || '',
                 content: inputText.trim(),
                 timestamp: new Date().toISOString(),
                 comMessageAttachments: base64Data ? [fileInfo] : []
             };
 
-            console.log('📤 Sending message:', JSON.stringify(body, null, 4));
 
-            const token = localStorage.getItem('token');
+            sendWebsocketMessage("/app/chat/sendmessage", messagePayload);
 
-            // Send POST request
-            const response = await axios.post('https://api.clockincare.com/app/chat/sendmessage',body,{
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { Authorization: `Bearer ${token}` } : {})
-                    }
-                }
-            );
-
-            console.log('Message sent successfully:', response.data);
         } catch (error) {
-            console.error('Error sending message:', error);
+            console.error('Error sending message via WebSocket:', error);
         }
     };
+
+
 
 
     const handleOpenAttachment = (att) => {
@@ -651,57 +711,61 @@ export default function PopupMenu({ isOpen, onClose }) {
     };
 
     const renderMessageBubble = (msg) => {
-        const isSent = msg.sender === 'me';
+        const isSent = msg.sender === "me";
+
         return (
-            <div
-                key={msg.id}
-                className={`mb-4 max-w-[75%] p-3 border shadow-sm cursor-pointer ${isSent ? 'ml-auto' : 'mr-auto'}`}
-                style={{ backgroundColor: isSent ? SENT_BUBBLE : RECEIVED_BUBBLE }}
-                onClick={() => handleMessageClick(msg)}
-                title="Click to reply">
-                {/* Reply preview inside bubble (shows who replied and short text) */}
-                {msg.replyTo && (
-                    <div className='border-l-4 border-blue-500 pl-2 mb-2 bg-[rgba(0,0,0,0.03)] rounded-sm'>
-                        <div className='text-[11px] font-semibold text-gray-700'>
-                            {msg.replyTo.sender === 'me' ? 'You' : 'Other'}
+            <div key={msg.id} className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
+                <div className="text-[11px] text-gray-400 mb-1">
+                    {msg.time}
+                </div>
+
+                <div className={`relative px-3 py-2 rounded-2xl shadow-sm cursor-pointer max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
+                    onClick={() => handleMessageClick(msg)} title="Click to reply">
+                    {/* Reply preview */}
+                    {msg.replyTo && (
+                        <div
+                            className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30" : "border-blue-500 bg-gray-200"}`}>
+                            <div className="text-[11px] font-semibold">
+                                {msg.replyTo.sender === "me" ? "You" : "Other"}
+                            </div>
+                            <div className="text-[12px] truncate">
+                                {msg.replyTo.text ||
+                                    (msg.replyTo.attachment ? msg.replyTo.attachment.type?.startsWith("image") ? "Photo" : "Attachment": "")}
+                            </div>
                         </div>
-                        <div className='text-[12px] text-gray-600 truncate'>
-                            {msg.replyTo.text || (msg.replyTo.attachment ? (msg.replyTo.attachment.type && msg.replyTo.attachment.type.startsWith('image') ? 'Photo' : 'Attachment') : '')}
+                    )}
+
+                    {/* Image attachments */}
+                    {msg.attachment?.type?.startsWith("image") && (
+                        <div className="mb-2">
+                            <img
+                                src={msg.attachment.uri}
+                                alt={msg.attachment.name || "image"}
+                                className="rounded-md w-full max-h-[300px] object-cover cursor-pointer"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenAttachment(msg.attachment);
+                                }}
+                            />
                         </div>
-                    </div>
-                )}
+                    )}
 
-                {/* Attachment image */}
-                {msg.attachment && msg.attachment.type && msg.attachment.type.startsWith('image') && (
-                    <div className='mb-2'>
-                        <img
-                            src={msg.attachment.uri}
-                            alt={msg.attachment.name || 'image'}
-                            className='rounded-md w-full max-h-[300px] object-cover cursor-pointer'
-                            onClick={(e) => { e.stopPropagation(); handleOpenAttachment(msg.attachment); }}
-                        />
-                    </div>
-                )}
+                    {/* File attachments */}
+                    {msg.attachment && !msg.attachment.type?.startsWith("image") && (
+                        <div
+                            className="flex items-center gap-2 mb-2 cursor-pointer" onClick={(e) => {e.stopPropagation(); handleOpenAttachment(msg.attachment);}}>
+                            <InsertDriveFileIcon className={isSent ? "text-white" : "text-gray-700"} />
+                            <div className="text-sm truncate">{msg.attachment.name || "Attachment"}</div>
+                        </div>
+                    )}
 
-                {/* Non-image attachment */}
-                {msg.attachment && (!msg.attachment.type || !msg.attachment.type.startsWith('image')) && (
-                    <div
-                        className='flex items-center gap-2 mb-2 cursor-pointer'
-                        onClick={(e) => { e.stopPropagation(); handleOpenAttachment(msg.attachment); }}
-                    >
-                        <InsertDriveFileIcon />
-                        <div className='text-sm truncate'>{msg.attachment.name || 'Attachment'}</div>
-                    </div>
-                )}
-
-                {/* Text */}
-                {msg.text && <div className='text-sm leading-snug'>{msg.text}</div>}
-
-                {/* Time */}
-                <div className='text-[11px] text-right text-gray-500 mt-2'>{msg.time}</div>
+                    {/* Text */}
+                    {msg.text && <div className="text-[14px] leading-snug">{msg.text}</div>}
+                </div>
             </div>
         );
     };
+
 
     return (
         <AnimatePresence>
@@ -840,7 +904,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             )}
 
                                             {/* Participants */}
-                                            <div className="border  shadow-inner mb-4 max-h-88 overflow-y-auto p-3 bg-white">
+                                            <div className="border  shadow-inner mb-4 max-h-70 overflow-y-auto p-3 bg-white">
                                                 <div className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide flex items-center gap-2">
                                                     <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                                                     Select Participant{chatType !== "normal" ? "s" : ""}
@@ -911,7 +975,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                     {/* Conversation header */}
                                     <div className='flex items-center justify-between px-4 py-3 border-b '>
                                         <div className='flex items-center gap-3'>
-                                            <ArrowBackIcon className='cursor-pointer text-gray-600' onClick={() => setShowConversation(false)} />
+                                            <ArrowBackIcon className='cursor-pointer text-black' onClick={() => setShowConversation(false)} />
                                             <div className='flex items-center gap-3'>
                                                 <div className='w-10 h-10 rounded-full overflow-hidden'>
                                                     {selectedChat.profileUri ? (
@@ -988,12 +1052,10 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             ref={fileInputRef}
                                             type='file'
                                             style={{ display: 'none', border:'black' } }
-                                            onChange={handleFilePick}
-                                        />
+                                            onChange={handleFilePick}/>
                                         <button
                                             className='text-gray-500 hover:text-gray-700'
-                                            onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                                        >
+                                            onClick={() => fileInputRef.current && fileInputRef.current.click()}>
                                             <InsertDriveFileIcon />
                                         </button>
                                         <input

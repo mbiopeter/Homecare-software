@@ -13,7 +13,6 @@ export const AllClientsApi = async () => {
                 ? response.data.data
                 : [];
 
-        //console.log('All clients', JSON.stringify(rawData, null, 4))
         return rawData;
 
 

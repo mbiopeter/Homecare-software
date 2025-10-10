@@ -96,7 +96,6 @@ export const ItemsContext = createContext();
 export const FetchItemsProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [refresh, setRefresh] = useState(0);
-    const [chartId, setChartId] = useState(null);
 
     const [allCaregivers, setAllCaregivers] = useState([]);
     const [allClients, setAllClients] = useState([]);
@@ -106,7 +105,6 @@ export const FetchItemsProvider = ({ children }) => {
     const [allClientDetails, setAllClientDetails] = useState([]);
     const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
     const [allMyChats, setAllMyChats] = useState([]);
-    const [specificChatsApi, setSpecificChatsApi] = useState([]);
 
     const stompClientRef = useRef(null);
 
@@ -121,8 +119,7 @@ export const FetchItemsProvider = ({ children }) => {
                 visitType,
                 allClientDetails,
                 allCaregiverDetails,
-                myChats,
-                specificChats
+                myChats
             ] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
@@ -132,7 +129,7 @@ export const FetchItemsProvider = ({ children }) => {
                 AllClientDetailsApi(),
                 AllCaregiverDetailsApi(),
                 MyChatsApi(),
-                SpecificChatsApi(chartId)
+
             ]);
 
             setAllCaregivers(caregivers);
@@ -143,7 +140,6 @@ export const FetchItemsProvider = ({ children }) => {
             setAllClientDetails(allClientDetails);
             setAllCaregiverDetails(allCaregiverDetails);
             setAllMyChats(myChats);
-            setSpecificChatsApi(specificChats);
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
@@ -237,7 +233,8 @@ export const FetchItemsProvider = ({ children }) => {
             shiftTemplates, setShiftTemplates,
             visitTypes, setVisitTypes,
             manualRefresh,
-            allClientDetails, allCaregiverDetails
+            allClientDetails, allCaregiverDetails,
+            allMyChats
         }}>
             {children}
         </ItemsContext.Provider>

@@ -13,7 +13,6 @@ export const MyChatsApi = async () => {
                 ? response.data.data
                 : [];
 
-        console.log('All my chat', JSON.stringify(rawData, null, 4))
         return rawData;
 
 
