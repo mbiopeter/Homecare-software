@@ -16,6 +16,7 @@ export function connect(onConnected, onError) {
 export function sendWebsocketMessage(endpoint, message) {
     if (message && stompClient && stompClient.connected) {
         stompClient.send(endpoint, {}, JSON.stringify(message));
+        console.log("WebSocket message sent:");
     } else {
         console.warn("STOMP not connected or message empty", message);
     }

@@ -17,6 +17,7 @@ import axios from 'axios';
 import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-react";
 import { ItemsContext } from '../../api/FetchContextApi';
 import { connect, sendWebsocketMessage } from '../../api/useWebSocket';
+import { SpecificChatsApi } from '../../api/Chat';
 
 const initialChats = [
     {
@@ -531,7 +532,7 @@ export default function PopupMenu({ isOpen, onClose }) {
     }, [chats, activeTab, searchQuery]);
 
     const startConversation = async(chat) => {
-        //await SpecificChatsApi(chat.chatId);
+        await SpecificChatsApi(chat.chatId);
         setSelectedChat(chat);
         setMessagesMap(prev => {
             if (prev && prev[chat.name]) return prev;
