@@ -12,7 +12,9 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import SendIcon from '@mui/icons-material/Send';
+import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
+import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-react";
 
 const WHATSAPP_GREEN = '#075E54';
 const SENT_BUBBLE = '#C6D1C4FF';
@@ -329,13 +331,107 @@ const initialMessages = [
         },
     },
 ];
-
+const allUsers = [
+    { id: 1, name: 'Alice' },
+    { id: 2, name: 'Bob' },
+    { id: 3, name: 'Charlie' },
+    { id: 4, name: 'Diana' },
+];
 export default function PopupMenu({ isOpen, onClose }) {
     const [activeTab, setActiveTab] = useState('All');
     const [showConversation, setShowConversation] = useState(false);
     const [selectedChat, setSelectedChat] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [chats] = useState(initialChats);
+    const [newChart, setNewChart] = useState(false);
+    const [chatNameInput, setChatNameInput] = useState('');
+
+    const [chatType, setChatType] = useState('normal');
+    const [selectedUsers, setSelectedUsers] = useState([]);
+
+
+    const toggleUser = (id) => {
+        setSelectedUsers((prev) =>
+            prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id]
+        );
+    };
+
+    // Handle chat creation
+    const handleCreateChat = async () => {
+        try {
+            if (!chatType) {
+                alert('Please select a chat type.');
+                return;
+            }
+
+            if (chatType === 'normal') {
+                if (selectedUsers.length !== 1) {
+                    alert('Please select exactly one user for a private chat.');
+                    return;
+                }
+            } else {
+                if (selectedUsers.length === 0) {
+                    alert('Please select at least one participant.');
+                    return;
+                }
+            }
+
+            const apiChatType = chatType === 'normal' ? 'PRIVATE' : chatType.toUpperCase(); 
+
+            const chatName =
+                chatType === 'normal'
+                    ? allUsers.find((u) => u.id === selectedUsers[0])?.name || 'New Chat': chatType === 'group' ? chatNameInput || 'New Group' :chatNameInput || 'New Team';
+            const membersUserNames = selectedUsers.map((id) => {
+                const user = allUsers.find((u) => u.id === id);
+                return user?.username || user?.email || user?.name;
+            });
+
+            const body = {
+                chatType: apiChatType,
+                chatName: chatName,
+                membersUserNames,
+                chatPurpose: '',
+                isPinned: false,
+                comChatAttachments: [],
+            };
+
+            console.log('chat creation payload:', JSON.stringify(body, null, 4));
+            const token = localStorage.getItem('token');
+            const response = await axios.post('https://api.clockincare.com/chat/newchat',body, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+            });
+
+            if (!response) {
+                console.error('Chat creation failed:', response);
+                return;
+            }
+
+            console.log('Chat created successfully:', response.data);
+            const data = response.data;
+            const newChat = {
+                id: data.id || Date.now(),
+                name: chatName,
+                type: chatType,
+                members: selectedUsers,
+                lastMessage: 'New conversation created',
+                time: 'Just now',
+                unreadCount: 0,
+            };
+
+            setChats((prev) => [newChat, ...prev]);
+            setSelectedUsers([]);
+            setChatNameInput('');
+            alert(`${chatType === 'group' ? 'Group' : chatType === 'team' ? 'Team' : 'Private chat'} created successfully!`);
+        } catch (error) {
+            console.error('Error creating chat:', error);
+            alert('An unexpected error occurred while creating the chat.');
+        }
+    };
+
+
 
     // per-chat message store
     const [messagesMap, setMessagesMap] = useState({});
@@ -501,26 +597,21 @@ export default function PopupMenu({ isOpen, onClose }) {
             setPendingAttachment(null);
             setReplyTo(null);
 
-            // ✅ Prepare request payload
+            // Prepare request payload (NEW FORMAT)
             const body = {
-                chatType: 'PRIVATE',
-                chatName: selectedChat.name || 'New Chat',
-                membersUserNames: selectedChat.members || ['jemima@gmail.com'],
-                chatPurpose: '',
-                isPinned: false,
-                comChatAttachments: base64Data ? [fileInfo] : []
+                chatId: selectedChat.id || selectedChat.chatId || 'unknown_chat',
+                replyToMessageId: replyTo?.id || '',
+                content: inputText.trim(),
+                timestamp: new Date().toISOString(),
+                comMessageAttachments: base64Data ? [fileInfo] : []
             };
 
-            console.log('📤 Sending chat:', JSON.stringify(body, null, 4));
+            console.log('📤 Sending message:', JSON.stringify(body, null, 4));
 
-            // ✅ Optional auth token
             const token = localStorage.getItem('token');
 
-            // ✅ Send POST request
-            const response = await axios.post(
-                'https://api.clockincare.com/chat/newchat',
-                body,
-                {
+            // Send POST request
+            const response = await axios.post('https://api.clockincare.com/app/chat/sendmessage',body,{
                     headers: {
                         'Content-Type': 'application/json',
                         ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -528,11 +619,12 @@ export default function PopupMenu({ isOpen, onClose }) {
                 }
             );
 
-            console.log('✅ Chat created successfully:', response.data);
+            console.log('Message sent successfully:', response.data);
         } catch (error) {
-            console.error('❌ Error sending message:', error);
+            console.error('Error sending message:', error);
         }
     };
+
 
     const handleOpenAttachment = (att) => {
         setViewerAttachment(att);
@@ -569,7 +661,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                 title="Click to reply">
                 {/* Reply preview inside bubble (shows who replied and short text) */}
                 {msg.replyTo && (
-                    <div className='border-l-4 border-green-500 pl-2 mb-2 bg-[rgba(0,0,0,0.03)] rounded-sm'>
+                    <div className='border-l-4 border-blue-500 pl-2 mb-2 bg-[rgba(0,0,0,0.03)] rounded-sm'>
                         <div className='text-[11px] font-semibold text-gray-700'>
                             {msg.replyTo.sender === 'me' ? 'You' : 'Other'}
                         </div>
@@ -620,8 +712,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.18 }}
-                        className='bg-white shadow-2xl border w-[520px] overflow-hidden'
-                    >
+                        className='bg-white shadow-2xl border w-[520px] overflow-hidden'>
                         {/* Header (tabs + search) - only in chat list */}
                         {!showConversation && (
                             <div className='px-4 py-3 border-b border-gray-200'>
@@ -630,12 +721,21 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         {tabs.map(tab => (
                                             <div
                                                 key={tab.name}
-                                                className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full ${activeTab === tab.name ? 'bg-green-50 text-green-700' : 'text-gray-500'}`}
-                                                onClick={() => setActiveTab(tab.name)}>
+                                                className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full ${activeTab === tab.name ? 'bg-blue-50 text-blue-700' : 'text-gray-500'}`}
+                                                onClick={() => {
+                                                    setNewChart(false);
+                                                    setActiveTab(tab.name)
+                                                }}>
                                                 {tab.icon}
                                                 <span className='text-xs font-medium mt-1'>{tab.name}</span>
                                             </div>
                                         ))}
+                                        <div
+                                            onClick={() => setNewChart(true)}
+                                            className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full`} >
+                                            <AddIcon className='text-gray-500' />
+                                            <span className='text-xs font-medium mt-1 text-gray-600'>New Chart</span>
+                                        </div>                                        
                                     </div>
                                     <CloseIcon className='text-gray-500 cursor-pointer' onClick={onClose} />
                                 </div>
@@ -652,7 +752,7 @@ export default function PopupMenu({ isOpen, onClose }) {
 
                         {/* Body */}
                         <div className='flex'>
-                            {!showConversation && (
+                            {!showConversation && !newChart && (
                                 <div className='w-full max-h-[72vh] overflow-y-auto'>
                                     {filteredChats.length === 0 ? (
                                         <div className='p-6 text-center text-gray-500'>No chats</div>
@@ -684,7 +784,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                         <div className='flex items-center gap-2'>
                                                             {c.isMuted && <VolumeOffIcon className='text-gray-400 text-sm' />}
                                                             {c.unreadCount > 0 && (
-                                                                <div className='bg-green-500 text-white text-[11px] px-2 py-0.5 rounded-full'>
+                                                                <div className='bg-blue-500 text-white text-[11px] px-2 py-0.5 rounded-full'>
                                                                     {c.unreadCount}
                                                                 </div>
                                                             )}
@@ -697,7 +797,116 @@ export default function PopupMenu({ isOpen, onClose }) {
                                 </div>
                             )}
 
-                            {showConversation && selectedChat && (
+                            {/*Create Chat Interface */}
+                            {!showConversation && newChart && (
+                                <div className="p-5 border-b bg-gradient-to-r from-gray-50 to-white shadow-sm w-full">
+                                    {/* Header */}
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                                            <MessageSquare className="w-4 h-4 text-blue-600" />
+                                            Start a New Chat
+                                        </h3>
+                                        <span className="text-xs text-gray-400">Quick setup</span>
+                                    </div>
+
+                                    {/* Select chat type */}
+                                    <div className="flex items-center justify-between mb-4">
+                                        <label className="text-sm font-medium text-gray-700">Chat Type</label>
+                                        <select
+                                            value={chatType}
+                                            onChange={(e) => setChatType(e.target.value)}
+                                            className="retro-input w-1/2">
+                                            <option value="normal">Normal Chat</option>
+                                            <option value="group">Group Chat</option>
+                                            <option value="team">Team Chat</option>
+                                        </select>
+                                    </div>
+
+                                    {/* Show user list */}
+                                    {(chatType === "group" || chatType === "team" || chatType === "normal") && (
+                                        <>
+                                            {/* Group/Team Name input */}
+                                            {(chatType === "group" || chatType === "team") && (
+                                                <div className="flex flex-row items-center justify-between mb-4">
+                                                    <label className="text-sm font-semibold">Chat Name</label>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Enter chat name..."
+                                                        className="w-1/2 retro-input py-1"
+                                                        value={chatNameInput}
+                                                        onChange={(e) => setChatNameInput(e.target.value)}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {/* Participants */}
+                                            <div className="border  shadow-inner mb-4 max-h-88 overflow-y-auto p-3 bg-white">
+                                                <div className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide flex items-center gap-2">
+                                                    <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                                                    Select Participant{chatType !== "normal" ? "s" : ""}
+                                                </div>
+
+                                                {allUsers.map((user) => (
+                                                    <label
+                                                        key={user.id}
+                                                        className="flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-gray-100 transition-colors cursor-pointer">
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-semibold text-xs">
+                                                                <User className="w-4 h-4" />
+                                                            </div>
+                                                            <span className="text-sm text-gray-700">{user.name}</span>
+                                                        </div>
+
+                                                        {chatType === "normal" ? (
+                                                            <input
+                                                                type="radio"
+                                                                name="selectedUser"
+                                                                checked={selectedUsers.includes(user.id)}
+                                                                onChange={() => setSelectedUsers([user.id])}
+                                                                className="accent-blue-500 cursor-pointer"
+                                                            />
+                                                        ) : (
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedUsers.includes(user.id)}
+                                                                onChange={() => toggleUser(user.id)}
+                                                                className="accent-blue-500 cursor-pointer"
+                                                            />
+                                                        )}
+                                                    </label>
+                                                ))}
+
+                                                {allUsers.length === 0 && (
+                                                    <p className="text-center text-gray-400 text-sm py-3">
+                                                        No users available
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </>
+                                    )}
+
+                                    {/* Action button */}
+                                    <button
+                                        onClick={handleCreateChat}
+                                        className="w-full retro-btn py-2 back-color flex flex-row gap-2 items-center justify-center text-white">
+                                        {chatType === "group" ? (
+                                            <>
+                                                <Users className="w-4 h-4" /> Create Group Chat
+                                            </>
+                                        ) : chatType === "team" ? (
+                                            <>
+                                                <Building2 className="w-4 h-4" /> Create Team Chat
+                                            </>
+                                        ) : (
+                                            <>
+                                                <User className="w-4 h-4" /> Start Private Chat
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            )}
+
+                            {showConversation && selectedChat && !newChart && (
                                 <div className='w-full flex flex-col h-[72vh]'>
                                     {/* Conversation header */}
                                     <div className='flex items-center justify-between px-4 py-3 border-b '>
@@ -744,7 +953,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             {replyTo && (
                                                 <div className='flex items-center justify-between mb-2'>
                                                     <div className='flex items-center gap-3'>
-                                                        <div className='w-1 h-8 bg-green-500' />
+                                                        <div className='w-1 h-8 bg-blue-500' />
                                                         <div className='text-sm text-gray-700 truncate'>
                                                             Replying to: {replyTo.text ? (replyTo.text.length > 80 ? replyTo.text.slice(0, 80) + '…' : replyTo.text) : 'attachment'}
                                                         </div>
@@ -797,7 +1006,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                                         />
                                         <button
-                                            className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-green-600 text-white' : 'bg-gray-300 text-white'}`}
+                                            className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-blue-600 text-white' : 'bg-gray-300 text-white'}`}
                                             onClick={sendMessage}
                                         >
                                             <SendIcon fontSize='small' />
@@ -827,7 +1036,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <div className='text-lg font-semibold'>{viewerAttachment.name}</div>
                                                 <div className='text-sm text-gray-500'>{viewerAttachment.type || 'Unknown'}</div>
                                                 <div className='flex gap-2 mt-3'>
-                                                    <button className='px-4 py-2 bg-green-600 text-white rounded' onClick={() => handleDownloadAttachment(viewerAttachment)}>Download</button>
+                                                    <button className='px-4 py-2 bg-blue-600 text-white rounded' onClick={() => handleDownloadAttachment(viewerAttachment)}>Download</button>
                                                     <button className='px-4 py-2 border rounded' onClick={() => setViewerAttachment(null)}>Close</button>
                                                 </div>
                                             </div>

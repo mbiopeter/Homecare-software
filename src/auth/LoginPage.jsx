@@ -23,7 +23,7 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const user = {email:username.trim(),password:password.trim()};
+      const user = {emailOrUsername:username.trim(),password:password.trim()};
       const response = await axios.post('https://api.clockincare.com/auth/authenticate', user, { withCredentials: true });
       if (response) {
           localStorage.setItem('token', response.data.token);
@@ -112,7 +112,7 @@ const LoginPage = () => {
             <div>
               <div className='flex flex-col gap-1 '>
                 <p className='text-sm'>Username: <span className='font-bold'>jemima@gmail.com</span> </p>
-                <p className='text-sm'>Password: <span className='font-bold'>jemima@gmail.com</span> </p>
+                <p className='text-sm'>Password: <span className='font-bold'>SecureClock1!</span> </p>
               </div>
               <button
                 type="submit"

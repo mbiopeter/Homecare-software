@@ -6,6 +6,7 @@ import { AllCaregiverDetailsApi, AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
+import { MyChatsApi, SpecificChatsApi } from './Chat';
 
 
 const LOCAL_STORAGE_KEY = 'userRolesPermissions';
@@ -95,6 +96,7 @@ export const ItemsContext = createContext();
 export const FetchItemsProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [refresh, setRefresh] = useState(0);
+    const [chartId, setChartId] = useState(null);
 
     const [allCaregivers, setAllCaregivers] = useState([]);
     const [allClients, setAllClients] = useState([]);
@@ -103,6 +105,8 @@ export const FetchItemsProvider = ({ children }) => {
     const [visitTypes, setVisitTypes] = useState([]);
     const [allClientDetails, setAllClientDetails] = useState([]);
     const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
+    const [allMyChats, setAllMyChats] = useState([]);
+    const [specificChatsApi, setSpecificChatsApi] = useState([]);
 
     const stompClientRef = useRef(null);
 
@@ -116,7 +120,9 @@ export const FetchItemsProvider = ({ children }) => {
                 shifts,
                 visitType,
                 allClientDetails,
-                allCaregiverDetails
+                allCaregiverDetails,
+                myChats,
+                specificChats
             ] = await Promise.all([
                 AllCaregiversApi(),
                 AllClientsApi(),
@@ -125,6 +131,8 @@ export const FetchItemsProvider = ({ children }) => {
                 AllVisitTypesApi(),
                 AllClientDetailsApi(),
                 AllCaregiverDetailsApi(),
+                MyChatsApi(),
+                SpecificChatsApi(chartId)
             ]);
 
             setAllCaregivers(caregivers);
@@ -134,6 +142,8 @@ export const FetchItemsProvider = ({ children }) => {
             setVisitTypes(visitType);
             setAllClientDetails(allClientDetails);
             setAllCaregiverDetails(allCaregiverDetails);
+            setAllMyChats(myChats);
+            setSpecificChatsApi(specificChats);
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
