@@ -5,7 +5,7 @@ let stompClient = null;
 
 
 export function connect(onConnected, onError) {
-    const socket = new SockJS("https://api.clockincare.com/wss/app/chat/sendmessage", null, { withCredentials: true });
+    const socket = new SockJS("https://api.clockincare.com/wss", null, { withCredentials: true });
     stompClient = Stomp.over(socket);
 
     stompClient.debug = console.log;
