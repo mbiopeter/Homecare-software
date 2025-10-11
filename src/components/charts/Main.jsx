@@ -18,8 +18,7 @@ import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-re
 import { ItemsContext } from '../../api/FetchContextApi';
 import { connect,subscribeToChat, sendWebsocketMessage, unsubscribeFromChat } from '../../api/useWebSocket';
 import { SpecificChatsApi } from '../../api/Chat';
-import { allUsers, formatChatTime, mapApiMessages } from './ChartComponents';
-
+import { allUsers, formatChatTime, mapApiMessages, MessageStatusIcon } from './ChartComponents';
 
 
 export default function PopupMenu({ isOpen, onClose }) {
@@ -456,6 +455,12 @@ export default function PopupMenu({ isOpen, onClose }) {
 
                     {/* Text */}
                     {msg.text && <div className="text-[14px] leading-snug">{msg.text}</div>}
+                    
+                    {msg.sender === "me" && 
+                        <div className='w-full flex justify-end mt-1'>
+                            <MessageStatusIcon message={msg} />
+                        </div>
+                    }
                 </div>
             </div>
         );
