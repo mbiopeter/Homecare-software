@@ -157,38 +157,42 @@ export default function PopupMenu({ isOpen, onClose }) {
     useEffect(() => {
         if (selectedChat && selectedChat.chatId) {
             const newSub = subscribeToChat(selectedChat.chatId, (incomingMessage) => {
+
+                const msgData = incomingMessage.data; 
+
+                if (!msgData) return;
+
                 let formattedTime = "";
                 let formattedDate = "";
-                console.log("Incoming message:", JSON.stringify(incomingMessage, null, 4));
-                if (incomingMessage.timestamp) {
-                    const dateObj = new Date(incomingMessage.timestamp);
 
-                    if (!isNaN(dateObj.getTime())) { // check if valid date
+                if (msgData.timestamp) {
+                    const dateObj = new Date(msgData.timestamp);
+
+                    if (!isNaN(dateObj.getTime())) {
                         const hours = String(dateObj.getHours()).padStart(2, '0');
                         const minutes = String(dateObj.getMinutes()).padStart(2, '0');
                         formattedTime = `${hours}:${minutes}`;
                         formattedDate = dateObj.toISOString().split('T')[0];
                     } else {
-                        console.warn("Invalid timestamp:", incomingMessage.timestamp);
+                        console.warn("Invalid timestamp:", msgData.timestamp);
                     }
                 }
 
                 const formattedMessage = {
                     id: initialMessages.length + 1,
-                    text: incomingMessage.content || "",
+                    text: msgData.content || "",
                     time: formattedTime,
                     date: formattedDate,
-                    delivered: incomingMessage.messageSent || false,
-                    seen: incomingMessage.messageRead || false,
-                    read: incomingMessage.messageRead || false,
-                    sender: incomingMessage.sender === 'ME' ? 'me' : 'other',
+                    delivered: msgData.messageSent || false,
+                    seen: msgData.messageRead || false,
+                    read: msgData.messageRead || false,
+                    sender: msgData.senderName === 'clockincare_demo' ? 'me' : 'other',
                 };
 
                 setInitialMessages(prev => [...prev, formattedMessage]);
             });
             setSubscription(newSub);
         }
-        // Cleanup on unmount or chat change
         return () => {
             if (subscription) {
                 unsubscribeFromChat(subscription);
