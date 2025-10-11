@@ -157,16 +157,25 @@ export default function PopupMenu({ isOpen, onClose }) {
     useEffect(() => {
         if (selectedChat && selectedChat.chatId) {
             const newSub = subscribeToChat(selectedChat.chatId, (incomingMessage) => {
-                // Map the incoming message to your format
-                const dateObj = new Date(incomingMessage.timestamp);
-                const hours = String(dateObj.getHours()).padStart(2, '0');
-                const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-                const formattedTime = `${hours}:${minutes}`;
-                const formattedDate = dateObj.toISOString().split('T')[0];
+                let formattedTime = "";
+                let formattedDate = "";
+                console.log("Incoming message:", JSON.stringify(incomingMessage, null, 4));
+                if (incomingMessage.timestamp) {
+                    const dateObj = new Date(incomingMessage.timestamp);
+
+                    if (!isNaN(dateObj.getTime())) { // check if valid date
+                        const hours = String(dateObj.getHours()).padStart(2, '0');
+                        const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+                        formattedTime = `${hours}:${minutes}`;
+                        formattedDate = dateObj.toISOString().split('T')[0];
+                    } else {
+                        console.warn("Invalid timestamp:", incomingMessage.timestamp);
+                    }
+                }
 
                 const formattedMessage = {
                     id: initialMessages.length + 1,
-                    text: incomingMessage.content,
+                    text: incomingMessage.content || "",
                     time: formattedTime,
                     date: formattedDate,
                     delivered: incomingMessage.messageSent || false,
@@ -174,7 +183,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                     read: incomingMessage.messageRead || false,
                     sender: incomingMessage.sender === 'ME' ? 'me' : 'other',
                 };
-                console.log("Received WebSocket message:", formattedMessage);
+
                 setInitialMessages(prev => [...prev, formattedMessage]);
             });
             setSubscription(newSub);
