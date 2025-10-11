@@ -18,120 +18,10 @@ import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-re
 import { ItemsContext } from '../../api/FetchContextApi';
 import { connect,subscribeToChat, sendWebsocketMessage, unsubscribeFromChat } from '../../api/useWebSocket';
 import { SpecificChatsApi } from '../../api/Chat';
+import { allUsers, formatChatTime, mapApiMessages } from './ChartComponents';
 
 
-//* Function to map API data to your desired format
-const mapApiMessages = (apiData) => {
-    return apiData.map((msg, index) => {
-        const dateObj = new Date(msg.timestamp);
-        const hours = String(dateObj.getHours()).padStart(2, '0');
-        const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-        const formattedTime = `${hours}:${minutes}`;
-        const formattedDate = dateObj.toISOString().split('T')[0]; 
 
-        return {
-            id: index + 1,
-            text: msg.content,
-            time: formattedTime,
-            date: formattedDate,
-            delivered: msg.messageSent || false,
-            seen: msg.messageRead || false,
-            read: msg.messageRead || false,
-            sender: msg.sender === 'ME' ? 'me' : 'other',
-        };
-    });
-};
-
-//* format chat time display
-const formatChatTime = (timestamp) => {
-    if (!timestamp) return "";
-
-    const dateObj = new Date(timestamp);
-    const now = new Date();
-
-    const diffTime = now - dateObj;
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    // Format time as hh:mm AM/PM
-    const hours = dateObj.getHours();
-    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
-    const formattedTime = `${formattedHours}:${minutes} ${ampm}`;
-
-    if (diffDays === 0) return formattedTime; // Today
-    if (diffDays === 1) return `Yesterday ${formattedTime}`; // Yesterday
-
-    // Format as "Thursday 22nd May"
-    const day = dateObj.getDate();
-    const daySuffix = (d) => {
-        if (d > 3 && d < 21) return 'th';
-        switch (d % 10) {
-            case 1: return 'st';
-            case 2: return 'nd';
-            case 3: return 'rd';
-            default: return 'th';
-        }
-    };
-
-    const options = { weekday: 'long', month: 'long' };
-    const formattedDate = dateObj.toLocaleDateString('en-US', options);
-
-    return `${formattedDate} ${day}${daySuffix(day)}`;
-};
-
-const allUsers = [
-    {
-        id:1,
-        email: "michaelbrown@masyopnet.com",
-        name: "michaelbrown@masyopnet.com"
-    },
-    {
-        id:2,
-        email: "usertwo002@gmail.com",
-        name: "usertwo002@gmail.com"
-    },
-    {
-        id:3,
-        email: "usertest@gmail.com",
-        name: "usertest@gmail.com"
-    },
-    {
-        id:4,
-        email: "susanjane@masyopnet.com",
-        name: "susanjane@masyopnet.com"
-    },
-    {
-        id:5,   
-        email: "jemima@gmail.com",
-        name: "clockincare_demo"
-    },
-    {
-        id:6,
-        email: "jamesanderson@gmail.com",
-        name: "jamesanderson@gmail.com"
-    },
-    {
-        id:7,
-        email: "jamesandersonrock@gmail.com",
-        name: "jamesandersonrock@gmail.com"
-    },
-    {
-        id:8,
-        email: "mmpeter9@masyopnet.com",
-        name: "mmpeter9@masyopnet.com"
-    },
-    {
-        id:9,
-        email: "jamesdoe@gmail.com",
-        name: "mbiopeter"
-    },
-    {
-        id:10,
-        email: "userone001@gmail.com",
-        name: "userone001@gmail.com"
-    }
-]
 export default function PopupMenu({ isOpen, onClose }) {
     const { allMyChats } = useContext(ItemsContext);
 
@@ -432,7 +322,7 @@ export default function PopupMenu({ isOpen, onClose }) {
             }
 
             const newMsg = {
-                id: Date.now(),
+                id: replyTo.id,
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
@@ -452,6 +342,8 @@ export default function PopupMenu({ isOpen, onClose }) {
                     }
                     : undefined
             };
+            console.log('replyTo message:', replyTo);
+            console.log('Reply message:', JSON.stringify(newMsg, null, 4));
 
             setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name]

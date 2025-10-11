@@ -1,0 +1,137 @@
+import dayjs from "dayjs";
+
+//* Function to map API data to your desired format
+export const mapApiMessages = (apiData) => {
+    return apiData.map((msg, index, allMsgs) => {
+        const dateObj = new Date(msg.timestamp);
+        const hours = String(dateObj.getHours()).padStart(2, '0');
+        const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+        const formattedTime = `${hours}:${minutes}`;
+        const formattedDate = dateObj.toISOString().split('T')[0];
+
+        // If message is a reply, find the original message
+        let replyTo = undefined;
+        if (msg.replyToMessageId) {
+            const originalMsg = allMsgs.find(m => m.messageId === msg.replyToMessageId);
+            if (originalMsg) {
+                const replyDate = new Date(originalMsg.timestamp);
+                const replyTime = `${String(replyDate.getHours()).padStart(2, '0')}:${String(replyDate.getMinutes()).padStart(2, '0')}`;
+                const replyFormattedDate = replyDate.toISOString().split('T')[0];
+
+                replyTo = {
+                    id: originalMsg.messageId,
+                    text: originalMsg.content || "",
+                    time: replyTime,
+                    date: replyFormattedDate,
+                    sender: originalMsg.sender === 'ME' ? 'me' : 'other',
+                    attachment: originalMsg.comMessageAttachments || undefined
+                };
+            }
+        }
+
+        return {
+            id: msg.messageId || index + 1,
+            text: msg.content,
+            time: formattedTime,
+            date: formattedDate,
+            delivered: msg.messageSent || false,
+            seen: msg.messageRead || false,
+            read: msg.messageRead || false,
+            sender: msg.sender === 'ME' ? 'me' : 'other',
+            attachment: msg.comMessageAttachments || undefined,
+            replyTo: replyTo
+        };
+    });
+};
+
+
+//* format chat time display
+export const formatChatTime = (timestamp) => {
+    if (!timestamp) return "";
+
+    const dateObj = new Date(timestamp);
+    const now = new Date();
+
+    const diffTime = now - dateObj;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    // Format time as hh:mm AM/PM
+    const hours = dateObj.getHours();
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
+    const formattedTime = `${formattedHours}:${minutes} ${ampm}`;
+
+    if (diffDays === 0) return formattedTime; // Today
+    if (diffDays === 1) return `Yesterday ${formattedTime}`; // Yesterday
+
+    // Format as "Thursday 22nd May"
+    const day = dateObj.getDate();
+    const daySuffix = (d) => {
+        if (d > 3 && d < 21) return 'th';
+        switch (d % 10) {
+            case 1: return 'st';
+            case 2: return 'nd';
+            case 3: return 'rd';
+            default: return 'th';
+        }
+    };
+
+    const options = { weekday: 'long', month: 'long' };
+    const formattedDate = dateObj.toLocaleDateString('en-US', options);
+
+    return `${formattedDate} ${day}${daySuffix(day)}`;
+};
+
+export const allUsers = [
+    {
+        id:1,
+        email: "michaelbrown@masyopnet.com",
+        name: "michaelbrown@masyopnet.com"
+    },
+    {
+        id:2,
+        email: "usertwo002@gmail.com",
+        name: "usertwo002@gmail.com"
+    },
+    {
+        id:3,
+        email: "usertest@gmail.com",
+        name: "usertest@gmail.com"
+    },
+    {
+        id:4,
+        email: "susanjane@masyopnet.com",
+        name: "susanjane@masyopnet.com"
+    },
+    {
+        id:5,   
+        email: "jemima@gmail.com",
+        name: "clockincare_demo"
+    },
+    {
+        id:6,
+        email: "jamesanderson@gmail.com",
+        name: "jamesanderson@gmail.com"
+    },
+    {
+        id:7,
+        email: "jamesandersonrock@gmail.com",
+        name: "jamesandersonrock@gmail.com"
+    },
+    {
+        id:8,
+        email: "mmpeter9@masyopnet.com",
+        name: "mmpeter9@masyopnet.com"
+    },
+    {
+        id:9,
+        email: "jamesdoe@gmail.com",
+        name: "mbiopeter"
+    },
+    {
+        id:10,
+        email: "userone001@gmail.com",
+        name: "userone001@gmail.com"
+    }
+]
