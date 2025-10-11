@@ -16,7 +16,7 @@ import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
 import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-react";
 import { ItemsContext } from '../../api/FetchContextApi';
-import { connect,subscribeToChat, sendWebsocketMessage } from '../../api/useWebSocket';
+import { connect,subscribeToChat, sendWebsocketMessage, unsubscribeFromChat } from '../../api/useWebSocket';
 import { SpecificChatsApi } from '../../api/Chat';
 
 
@@ -136,9 +136,9 @@ export default function PopupMenu({ isOpen, onClose }) {
     const { allMyChats } = useContext(ItemsContext);
 
     useEffect(() => {
-        connect(() => console.log("STOMP connected"),(err) => console.error("STOMP connection error:", err)
-        );
+        connect(() => console.log("STOMP connected"),(err) => console.error("STOMP connection error:", err));
     }, []);
+
     const [initialMessages, setInitialMessages] = useState([]);
     const [activeTab, setActiveTab] = useState('All');
     const [showConversation, setShowConversation] = useState(false);
@@ -150,6 +150,43 @@ export default function PopupMenu({ isOpen, onClose }) {
 
     const [chatType, setChatType] = useState('normal');
     const [selectedUsers, setSelectedUsers] = useState([]);
+
+    const [subscription, setSubscription] = useState(null);
+
+    //* Subscribe to selected chat
+    useEffect(() => {
+        if (selectedChat && selectedChat.chatId) {
+            const newSub = subscribeToChat(selectedChat.chatId, (incomingMessage) => {
+                // Map the incoming message to your format
+                const dateObj = new Date(incomingMessage.timestamp);
+                const hours = String(dateObj.getHours()).padStart(2, '0');
+                const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+                const formattedTime = `${hours}:${minutes}`;
+                const formattedDate = dateObj.toISOString().split('T')[0];
+
+                const formattedMessage = {
+                    id: initialMessages.length + 1,
+                    text: incomingMessage.content,
+                    time: formattedTime,
+                    date: formattedDate,
+                    delivered: incomingMessage.messageSent || false,
+                    seen: incomingMessage.messageRead || false,
+                    read: incomingMessage.messageRead || false,
+                    sender: incomingMessage.sender === 'ME' ? 'me' : 'other',
+                };
+                console.log("Received WebSocket message:", formattedMessage);
+                setInitialMessages(prev => [...prev, formattedMessage]);
+            });
+            setSubscription(newSub);
+        }
+        // Cleanup on unmount or chat change
+        return () => {
+            if (subscription) {
+                unsubscribeFromChat(subscription);
+            }
+        };
+    }, [selectedChat]);
+
 
     useEffect(() => {
         if (!allMyChats || allMyChats.length === 0) return;
