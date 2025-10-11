@@ -138,9 +138,10 @@ export const allUsers = [
 ]
 
 export const getMessageStatus = (msg) => {
-    if (!msg.delivered && !msg.read) return "pending";
-    if (msg.delivered && !msg.read) return "delivered";
-    if (msg.read) return "read";
+    if (!msg.delivered && !msg.read) return "pending";  
+    if (msg.delivered && !msg.read) return "sent";  
+    if (msg.delivered && msg.seen && !msg.read) return "delivered"; 
+    if (msg.read) return "read";             
     return "sent";
 };
 
