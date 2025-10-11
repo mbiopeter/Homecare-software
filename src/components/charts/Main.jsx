@@ -10,20 +10,19 @@ import PushPinIcon from '@mui/icons-material/PushPin';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
-import {MessageSquare,Users,Building2,User,UserCheck} from "lucide-react";
+import { MessageSquare, Users, Building2, User, UserCheck } from "lucide-react";
 import { ItemsContext } from '../../api/FetchContextApi';
-import { connect,subscribeToChat, unsubscribeFromChat } from '../../api/useWebSocket';
+import { connect, subscribeToChat, unsubscribeFromChat } from '../../api/useWebSocket';
 import { SpecificChatsApi } from '../../api/Chat';
 import { allUsers, formatChatTime, mapApiMessages } from './ChartComponents';
-import GroupChart from './groupChart';
+import GroupChart from './GroupChart';
 import PrivateChart from './PrivateChart';
-
 
 export default function PopupMenu({ isOpen, onClose }) {
     const { allMyChats } = useContext(ItemsContext);
 
     useEffect(() => {
-        connect(() => console.log("STOMP connected"),(err) => console.error("STOMP connection error:", err));
+        connect(() => console.log("STOMP connected"), (err) => console.error("STOMP connection error:", err));
     }, []);
 
     const [initialMessages, setInitialMessages] = useState([]);
@@ -48,7 +47,7 @@ export default function PopupMenu({ isOpen, onClose }) {
         if (selectedChat && selectedChat.chatId) {
             const newSub = subscribeToChat(selectedChat.chatId, (incomingMessage) => {
 
-                const msgData = incomingMessage.data; 
+                const msgData = incomingMessage.data;
 
                 if (!msgData) return;
 
@@ -94,7 +93,7 @@ export default function PopupMenu({ isOpen, onClose }) {
     useEffect(() => {
         if (!allMyChats || allMyChats.length === 0) return;
         const formattedChats = allMyChats.map((chat) => ({
-            chatId:chat.chatId,
+            chatId: chat.chatId,
             name: chat.chatName || chat.userName2 || "Unknown User",
             lastMessage: chat.lastMessage || "No messages yet",
             time: formatChatTime(chat.time),
@@ -134,11 +133,11 @@ export default function PopupMenu({ isOpen, onClose }) {
                 }
             }
 
-            const apiChatType = chatType === 'normal' ? 'PRIVATE' : chatType.toUpperCase(); 
+            const apiChatType = chatType === 'normal' ? 'PRIVATE' : chatType.toUpperCase();
 
             const chatName =
                 chatType === 'normal'
-                    ? allUsers.find((u) => u.id === selectedUsers[0])?.name || 'New Chat': chatType === 'group' ? chatNameInput || 'New Group' :chatNameInput || 'New Team';
+                    ? allUsers.find((u) => u.id === selectedUsers[0])?.name || 'New Chat' : chatType === 'group' ? chatNameInput || 'New Group' : chatNameInput || 'New Team';
             const membersUserNames = selectedUsers.map((id) => {
                 const user = allUsers.find((u) => u.id === id);
                 return user?.username || user?.email || user?.name;
@@ -155,7 +154,7 @@ export default function PopupMenu({ isOpen, onClose }) {
 
             console.log('chat creation payload:', JSON.stringify(body, null, 4));
             const token = localStorage.getItem('token');
-            const response = await axios.post('https://api.clockincare.com/chat/newchat',body, {
+            const response = await axios.post('https://api.clockincare.com/chat/newchat', body, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`,
@@ -262,7 +261,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             className={`flex flex-col items-center cursor-pointer px-2 py-1 rounded-full`} >
                                             <AddIcon className='text-gray-500' />
                                             <span className='text-xs font-medium mt-1 text-gray-600'>New Chart</span>
-                                        </div>                                        
+                                        </div>
                                     </div>
                                     <CloseIcon className='text-gray-500 cursor-pointer' onClick={onClose} />
                                 </div>
@@ -271,13 +270,13 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         placeholder='Search...'
-                                        className='w-full rounded-full border px-4 py-2 outline-none text-sm'/>
+                                        className='w-full rounded-full border px-4 py-2 outline-none text-sm' />
                                 </div>
                             </div>
                         )}
 
                         {/* Body */}
-                        
+
                         <div className='flex'>
                             {!showConversation && !newChart && (
                                 <div className='w-full max-h-[72vh] overflow-y-auto'>
@@ -437,16 +436,16 @@ export default function PopupMenu({ isOpen, onClose }) {
                                 <PrivateChart
                                     selectedChat={selectedChat}
                                     onClose={onClose}
-                                    messagesMap={messagesMap} 
+                                    messagesMap={messagesMap}
                                     setMessagesMap={setMessagesMap}
                                     setShowConversation={setShowConversation}
-                                    startConversation={startConversation}/>
+                                    startConversation={startConversation} />
                             )}
                             {showConversation && selectedChat && !newChart && (conversationType === 'group' || conversationType === 'team') && (
                                 <GroupChart
                                     setShowConversation={setShowConversation}
                                     onClose={onClose}
-                                    selectedChat={selectedChat}/>
+                                    selectedChat={selectedChat} />
                             )}
                         </div>
                     </motion.div>
