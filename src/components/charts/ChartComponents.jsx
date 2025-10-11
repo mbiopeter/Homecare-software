@@ -135,3 +135,65 @@ export const allUsers = [
         name: "userone001@gmail.com"
     }
 ]
+
+const handleMessageClick = (msg) => {
+    setReplyTo(msg);
+    const input = document.getElementById('popup-message-input');
+    if (input) input.focus();
+};
+
+export const renderMessageBubble = (msg) => {
+    const isSent = msg.sender === "me";
+
+    return (
+        <div key={msg.id} className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
+            <div className="text-[11px] text-gray-400 mb-1">
+                {msg.time}
+            </div>
+
+            <div className={`relative px-3 py-2 rounded-2xl shadow-sm cursor-pointer max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
+                onClick={() => handleMessageClick(msg)} title="Click to reply">
+                {/* Reply preview */}
+                {msg.replyTo && (
+                    <div
+                        className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30" : "border-blue-500 bg-gray-200"}`}>
+                        <div className="text-[11px] font-semibold">
+                            {msg.replyTo.sender === "me" ? "You" : "Other"}
+                        </div>
+                        <div className="text-[12px] truncate">
+                            {msg.replyTo.text ||
+                                (msg.replyTo.attachment ? msg.replyTo.attachment.type?.startsWith("image") ? "Photo" : "Attachment": "")}
+                        </div>
+                    </div>
+                )}
+
+                {/* Image attachments */}
+                {msg.attachment?.type?.startsWith("image") && (
+                    <div className="mb-2">
+                        <img
+                            src={msg.attachment.uri}
+                            alt={msg.attachment.name || "image"}
+                            className="rounded-md w-full max-h-[300px] object-cover cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenAttachment(msg.attachment);
+                            }}
+                        />
+                    </div>
+                )}
+
+                {/* File attachments */}
+                {msg.attachment && !msg.attachment.type?.startsWith("image") && (
+                    <div
+                        className="flex items-center gap-2 mb-2 cursor-pointer" onClick={(e) => {e.stopPropagation(); handleOpenAttachment(msg.attachment);}}>
+                        <InsertDriveFileIcon className={isSent ? "text-white" : "text-gray-700"} />
+                        <div className="text-sm truncate">{msg.attachment.name || "Attachment"}</div>
+                    </div>
+                )}
+
+                {/* Text */}
+                {msg.text && <div className="text-[14px] leading-snug">{msg.text}</div>}
+            </div>
+        </div>
+    );
+};

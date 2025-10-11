@@ -322,7 +322,6 @@ export default function PopupMenu({ isOpen, onClose }) {
             }
 
             const newMsg = {
-                id: replyTo.id,
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
@@ -333,7 +332,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                 attachment: pendingAttachment || undefined,
                 replyTo: replyTo
                     ? {
-                        id: replyTo.id,
+                        id: replyTo?.id,
                         text: replyTo.text,
                         time: replyTo.time,
                         date: replyTo.date,
@@ -401,6 +400,7 @@ export default function PopupMenu({ isOpen, onClose }) {
 
     const handleMessageClick = (msg) => {
         setReplyTo(msg);
+        console.log('Replying to message:', JSON.stringify(msg, null, 4));
         const input = document.getElementById('popup-message-input');
         if (input) input.focus();
     };
