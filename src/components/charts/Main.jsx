@@ -16,320 +16,69 @@ import AddIcon from '@mui/icons-material/Add';
 import axios from 'axios';
 import {MessageSquare,Users,Building2,User,UserCheck,PlusCircle} from "lucide-react";
 import { ItemsContext } from '../../api/FetchContextApi';
-import { connect, sendWebsocketMessage } from '../../api/useWebSocket';
+import { connect,subscribeToChat, sendWebsocketMessage } from '../../api/useWebSocket';
 import { SpecificChatsApi } from '../../api/Chat';
 
-const initialChats = [
-    {
-        name: 'You',
-        lastMessage: 'Profile photo updated',
-        time: 'Yesterday',
-        profileUri: 'https://i.pravatar.cc/150?img=60',
-        lastMessageStatus: 'read',
-        isPinned: true,
-        type: 'all'
-    },
-    {
-        name: 'Sarah Johnson',
-        lastMessage: 'Could we reschedule the meeting for tomorrow?',
-        time: '11:30 AM',
-        profileUri: 'https://i.pravatar.cc/150?img=58',
-        lastMessageStatus: 'delivered',
-        unreadCount: 0,
-        type: 'all'
-    },
-    {
-        name: 'Raul Martinez',
-        lastMessage: '👍 Sounds good to me.',
-        time: '10:17 AM',
-        profileUri: 'https://i.pravatar.cc/150?img=59',
-        type: 'all'
-    },
-    {
-        name: 'Daniel Kim',
-        lastMessage: 'I’ve reviewed the document, looks solid.',
-        time: '09:38 AM',
-        profileUri: 'https://i.pravatar.cc/150?img=57',
-        type: 'all'
-    },
-    {
-        name: 'Emily Roberts',
-        lastMessage: 'Please collect the stamped copies from the registrar.',
-        time: '09:15 AM',
-        profileUri: 'https://i.pravatar.cc/150?img=56',
-        type: 'all'
-    },
-    {
-        name: 'Michael Brown',
-        lastMessage: 'Reminder: Project deadline is tomorrow!',
-        time: '10:00 AM',
-        profileUri: 'https://i.pravatar.cc/150?img=55',
-        unreadCount: 3,
-        type: 'all'
-    },
-    {
-        name: 'Roberts Family',
-        lastMessage: 'Holiday itinerary confirmed and shared.',
-        time: 'Yesterday',
-        profileUri: 'https://i.pravatar.cc/150?img=54',
-        type: 'group'
-    },
-    {
-        name: 'Product Team',
-        lastMessage: 'Next sprint planning starts Monday.',
-        time: 'Mon',
-        profileUri: 'https://i.pravatar.cc/150?img=53',
-        isMuted: true,
-        type: 'group'
-    },
-    {
-        name: 'Design Team',
-        lastMessage: 'UI concepts ready for review.',
-        time: 'Tue',
-        profileUri: 'https://i.pravatar.cc/150?img=51',
-        type: 'team'
-    },
-    {
-        name: 'Engineering Team',
-        lastMessage: 'Backend API deployment scheduled.',
-        time: 'Fri',
-        profileUri: 'https://i.pravatar.cc/150?img=50',
-        type: 'team'
-    }
-];
 
-const initialMessages = [
-    {
-        id: 1,
-        text: 'Hey there! 👋',
-        time: '09:15',
-        date: '2025-09-24',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'other',
-    },
-    {
-        id: 2,
-        text: 'Hi! How are you?',
-        time: '09:17',
-        date: '2025-09-24',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'me',
-        replyTo: {
-            id: 1,
-            text: 'Hey there! 👋',
-            time: '09:15',
-            date: '2025-09-24',
-            delivered: true,
-            seen: true,
-            read: true,
-            sender: 'other',
-        },
-    },
-    {
-        id: 3,
-        text: 'Did you see the latest update?',
-        time: '10:05',
-        date: '2025-09-25',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'other',
-    },
-    {
-        id: 4,
-        text: 'Yes, it looks great!',
-        time: '10:07',
-        date: '2025-09-25',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'me',
-        replyTo: {
-            id: 3,
-            text: 'Did you see the latest update?',
-            time: '10:05',
-            date: '2025-09-25',
-            delivered: true,
-            seen: true,
-            read: true,
-            sender: 'other',
-        },
-    },
-    {
-        id: 5,
-        text: 'Here’s an image for you.',
-        time: '14:30',
-        date: '2025-09-26',
-        delivered: true,
-        seen: true,
-        read: false,
-        sender: 'other',
-        attachment: {
-            uri: 'https://picsum.photos/300/300',
-            type: 'image/jpeg',
-            name: 'image.jpg',
-        },
-    },
-    {
-        id: 6,
-        text: 'Got it, thanks!',
-        time: '14:32',
-        date: '2025-09-26',
-        delivered: true,
-        seen: false,
-        read: false,
-        sender: 'me',
-        replyTo: {
-            id: 5,
-            text: 'Here’s an image for you.',
-            time: '14:30',
-            date: '2025-09-26',
-            delivered: true,
-            seen: true,
-            read: false,
-            sender: 'other',
-            attachment: {
-                uri: 'https://picsum.photos/300/300',
-                type: 'image/jpeg',
-                name: 'image.jpg',
-            },
-        },
-    },
-    {
-        id: 7,
-        text: 'Here is the document you requested.',
-        time: '16:45',
-        date: '2025-09-27',
-        delivered: true,
-        seen: true,
-        read: false,
-        sender: 'other',
-        attachment: {
-            uri: 'file:///path/to/document.pdf',
-            type: 'application/pdf',
-            name: 'proposal.pdf',
-        },
-    },
-    {
-        id: 8,
-        text: 'Thank you! I will review it.',
-        time: '16:50',
-        date: '2025-09-27',
-        delivered: true,
-        seen: false,
-        read: false,
-        sender: 'me',
-        replyTo: {
-            id: 7,
-            text: 'Here is the document you requested.',
-            time: '16:45',
-            date: '2025-09-27',
-            delivered: true,
-            seen: true,
-            read: false,
-            sender: 'other',
-            attachment: {
-                uri: 'file:///path/to/document.pdf',
-                type: 'application/pdf',
-                name: 'proposal.pdf',
-            },
-        },
-    },
-    {
-        id: 9,
-        text: 'Good morning!',
-        time: '08:00',
-        date: '2025-09-28',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'other',
-    },
-    {
-        id: 10,
-        text: 'Morning! How’s everything?',
-        time: '08:05',
-        date: '2025-09-28',
-        delivered: true,
-        seen: true,
-        read: true,
-        sender: 'me',
-        replyTo: {
-            id: 9,
-            text: 'Good morning!',
-            time: '08:00',
-            date: '2025-09-28',
-            delivered: true,
-            seen: true,
-            read: true,
-            sender: 'other',
-        },
-    },
-    {
-        id: 11,
-        text: 'Let’s catch up later today.',
-        time: '11:20',
-        date: '2025-09-29',
-        delivered: true,
-        seen: true,
-        read: false,
-        sender: 'other',
-    },
-    {
-        id: 12,
-        text: 'Sure, sounds good.',
-        time: '11:25',
-        date: '2025-09-29',
-        delivered: true,
-        seen: false,
-        read: false,
-        sender: 'me',
-        replyTo: {
-            id: 11,
-            text: 'Let’s catch up later today.',
-            time: '11:20',
-            date: '2025-09-29',
-            delivered: true,
-            seen: true,
-            read: false,
-            sender: 'other',
-        },
-    },
-    {
-        id: 13,
-        text: 'Did you finish the report?',
-        time: '15:40',
-        date: '2025-09-30',
-        delivered: true,
-        seen: true,
-        read: false,
-        sender: 'other',
-    },
-    {
-        id: 14,
-        text: 'Almost done, sending soon.',
-        time: '15:45',
-        date: '2025-09-30',
-        delivered: true,
-        seen: false,
-        read: false,
-        sender: 'me',
-        replyTo: {
-            id: 13,
-            text: 'Did you finish the report?',
-            time: '15:40',
-            date: '2025-09-30',
-            delivered: true,
-            seen: true,
-            read: false,
-            sender: 'other',
-        },
-    },
-];
+//* Function to map API data to your desired format
+const mapApiMessages = (apiData) => {
+    return apiData.map((msg, index) => {
+        const dateObj = new Date(msg.timestamp);
+        const hours = String(dateObj.getHours()).padStart(2, '0');
+        const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+        const formattedTime = `${hours}:${minutes}`;
+        const formattedDate = dateObj.toISOString().split('T')[0]; 
+
+        return {
+            id: index + 1,
+            text: msg.content,
+            time: formattedTime,
+            date: formattedDate,
+            delivered: msg.messageSent || false,
+            seen: msg.messageRead || false,
+            read: msg.messageRead || false,
+            sender: msg.sender === 'ME' ? 'me' : 'other',
+        };
+    });
+};
+
+//* format chat time display
+const formatChatTime = (timestamp) => {
+    if (!timestamp) return "";
+
+    const dateObj = new Date(timestamp);
+    const now = new Date();
+
+    const diffTime = now - dateObj;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+    // Format time as hh:mm AM/PM
+    const hours = dateObj.getHours();
+    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
+    const formattedTime = `${formattedHours}:${minutes} ${ampm}`;
+
+    if (diffDays === 0) return formattedTime; // Today
+    if (diffDays === 1) return `Yesterday ${formattedTime}`; // Yesterday
+
+    // Format as "Thursday 22nd May"
+    const day = dateObj.getDate();
+    const daySuffix = (d) => {
+        if (d > 3 && d < 21) return 'th';
+        switch (d % 10) {
+            case 1: return 'st';
+            case 2: return 'nd';
+            case 3: return 'rd';
+            default: return 'th';
+        }
+    };
+
+    const options = { weekday: 'long', month: 'long' };
+    const formattedDate = dateObj.toLocaleDateString('en-US', options);
+
+    return `${formattedDate} ${day}${daySuffix(day)}`;
+};
 
 const allUsers = [
     {
@@ -390,7 +139,7 @@ export default function PopupMenu({ isOpen, onClose }) {
         connect(() => console.log("STOMP connected"),(err) => console.error("STOMP connection error:", err)
         );
     }, []);
-
+    const [initialMessages, setInitialMessages] = useState([]);
     const [activeTab, setActiveTab] = useState('All');
     const [showConversation, setShowConversation] = useState(false);
     const [selectedChat, setSelectedChat] = useState(null);
@@ -408,7 +157,7 @@ export default function PopupMenu({ isOpen, onClose }) {
             chatId:chat.chatId,
             name: chat.chatName || chat.userName2 || "Unknown User",
             lastMessage: chat.lastMessage || "No messages yet",
-            time: chat.time || "",
+            time: formatChatTime(chat.time),
             profileUri: chat.profileUrl || "https://i.pravatar.cc/150?img=1",
             lastMessageStatus: chat.lastMessageStatus || "unread",
             isPinned: chat.isPinned || false,
@@ -502,7 +251,6 @@ export default function PopupMenu({ isOpen, onClose }) {
     };
 
 
-
     // per-chat message store
     const [messagesMap, setMessagesMap] = useState({});
     const [inputText, setInputText] = useState('');
@@ -531,17 +279,21 @@ export default function PopupMenu({ isOpen, onClose }) {
         return base.filter(c => c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
     }, [chats, activeTab, searchQuery]);
 
-    const startConversation = async(chat) => {
-        await SpecificChatsApi(chat.chatId);
+    const startConversation = async (chat) => {
+        const apiData = await SpecificChatsApi(chat.chatId);
+        const formattedMessages = mapApiMessages(apiData);
+
+        setInitialMessages(formattedMessages);
+
         setSelectedChat(chat);
-        setMessagesMap(prev => {
+        setMessagesMap((prev) => {
             if (prev && prev[chat.name]) return prev;
             return {
                 ...prev,
-                [chat.name]: [...initialMessages]
+                [chat.name]: [...formattedMessages],
             };
         });
-        //console.log('specificUserChats:', specificUserChats);
+
         setShowConversation(true);
         setReplyTo(null);
         setPendingAttachment(null);

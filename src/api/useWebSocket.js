@@ -21,3 +21,34 @@ export function sendWebsocketMessage(endpoint, message) {
         console.warn("STOMP not connected or message empty", message);
     }
 }
+
+
+//* Subscribe to a chat topic to listen for incoming messages
+export function subscribeToChat(chatId, onMessageReceived) {
+    if (stompClient && stompClient.connected) {
+        const endpoint = `/topic/chat/${chatId}`;
+        const subscription = stompClient.subscribe(endpoint, (message) => {
+            if (message.body) {
+                try {
+                    const parsedMessage = JSON.parse(message.body);
+                    onMessageReceived(parsedMessage);
+                } catch (error) {
+                    console.error("Error parsing message:", error);
+                }
+            }
+        });
+        console.log(`Subscribed to chat ${chatId}`);
+        return subscription;
+    } else {
+        console.warn("STOMP client not connected");
+        return null;
+    }
+}
+
+//* Unsubscribe from a chat
+export function unsubscribeFromChat(subscription) {
+    if (subscription) {
+        subscription.unsubscribe();
+        console.log("Unsubscribed from chat");
+    }
+}
