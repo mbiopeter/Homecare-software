@@ -1,5 +1,6 @@
 import React,{useRef, useState} from 'react';
 import SendIcon from '@mui/icons-material/Send';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import dayjs from 'dayjs';
@@ -246,7 +247,7 @@ const PrivateChart = ({
     return (
         <div className='w-full flex flex-col h-[72vh]'>
             {/* Conversation header */}
-            <div className='flex items-center justify-between px-4 py-3 border-b '>
+            <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 shadow'>
                 <div className='flex items-center gap-3'>
                     <ArrowBackIcon className='cursor-pointer text-black' onClick={() => setShowConversation(false)} />
                     <div className='flex items-center gap-3'>

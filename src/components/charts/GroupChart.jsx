@@ -11,12 +11,15 @@ import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
+import { FireReaction, LaughReaction, LikeReaction, LoveReaction, PartyReaction } from "./ReactionIcons";
 
 export default function GroupChart({
     setShowConversation,
     onClose,
     selectedChat
 }) {
+    const replyRefs = useRef({});
+    //console.log('selected Id',selectedChat);
     const CURRENT_USER_ID = localStorage.getItem('token');
     const REACTIONS = ["👍", "❤️", "🎉", "🔥", "😂",];
     const REPLY_REACTIONS = ["👍", "❤️", "🎉"];
@@ -35,61 +38,234 @@ export default function GroupChart({
 
     // Demo initial post 
     useEffect(() => {
-        const demoPost = {
-            id: "p_42",
-            author: { id: "u_ava", name: "Ava Nguyen", avatar: "https://i.pravatar.cc/64?img=5", role: "Admin", online: true },
-            createdAt: "2025-10-10T09:05:00-07:00",
-            text: "Launch plan for #v2.6 is ready. Please review the checklist below and drop feedback. Also tagging @Design and @QA for sign-off.",
-            checklist: [
-                "Finalize hero animation & empty states",
-                "Data migration window: Sat 22:00-23:00",
-                "Draft status page copy",
-            ],
-            attachments: [
-                { id: "att_img_1", name: "mockup.png", url: "https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=800&auto=format&fit=crop", type: "image" },
-                { id: "att_file_1", name: "spec.pdf", url: "#", type: "file", sizeLabel: "1.2 MB • PDF" },
-            ],
-            reactions: [
-                { emoji: "👍", count: 3, me: false },
-                { emoji: "❤️", count: 1, me: false },
-                { emoji: "🎉", count: 0, me: false },
-                { emoji: "🔥", count: 0, me: false },
-                { emoji: "😂", count: 0, me: false },
-            ],
-            replies: [
-                {
-                    id: "r_1",
-                    author: { id: "u_leo", name: "Leo Park", avatar: "https://i.pravatar.cc/64?img=15" },
-                    createdAt: "2025-10-10T09:12:00-07:00",
-                    text: "Looks good. I can take the status page copy. Also @QA please confirm migration tests.",
-                    attachments: [],
-                    reactions: [
-                        { emoji: "👍", count: 2, me: false },
-                        { emoji: "❤️", count: 0, me: false },
-                        { emoji: "🎉", count: 0, me: false },
-                    ],
-                    replies: [],
+        const demoPosts = [
+            {
+                id: "p_42",
+                author: {
+                    id: "u_ava",
+                    name: "Ava Nguyen",
+                    avatar: "https://i.pravatar.cc/64?img=5",
+                    role: "Admin",
+                    online: true,
                 },
-                {
-                    id: "r_2",
-                    author: { id: "u_maya", name: "Maya Singh", avatar: "https://i.pravatar.cc/64?img=8" },
-                    createdAt: "2025-10-10T09:16:00-07:00",
-                    text: "Shared the empty states draft👇",
-                    attachments: [
-                        { id: "att_img_2", name: "empties.png", url: "https://i.pravatar.cc/64?img=8", type: "image" },
-                    ],
-                    reactions: [
-                        { emoji: "👍", count: 0, me: false },
-                        { emoji: "❤️", count: 0, me: false },
-                        { emoji: "🎉", count: 0, me: false },
-                    ],
-                    replies: [],
+                createdAt: "2025-10-10T09:05:00-07:00",
+                text: "Launch plan for #v2.6 is ready. Please review the checklist below and drop feedback. Also tagging @Design and @QA for sign-off.",
+                checklist: [
+                    "Finalize hero animation & empty states",
+                    "Data migration window: Sat 22:00–23:00",
+                    "Draft status page copy",
+                ],
+                attachments: [
+                    {
+                        id: "att_img_1",
+                        name: "mockup.png",
+                        url: "https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=800&auto=format&fit=crop",
+                        type: "image",
+                    },
+                    {
+                        id: "att_file_1",
+                        name: "spec.pdf",
+                        url: "#",
+                        type: "file",
+                        sizeLabel: "1.2 MB • PDF",
+                    },
+                ],
+                reactions: [
+                    { emoji: "👍", count: 3, me: false },
+                    { emoji: "❤️", count: 1, me: false },
+                    { emoji: "🎉", count: 0, me: false },
+                    { emoji: "🔥", count: 0, me: false },
+                    { emoji: "😂", count: 0, me: false },
+                ],
+                replies: [
+                    {
+                        id: "r_1",
+                        author: {
+                            id: "u_leo",
+                            name: "Leo Park",
+                            avatar: "https://i.pravatar.cc/64?img=15",
+                        },
+                        createdAt: "2025-10-10T09:12:00-07:00",
+                        text: "Looks good. I can take the status page copy. Also @QA please confirm migration tests.",
+                        attachments: [],
+                        reactions: [
+                            { emoji: "👍", count: 2, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                    {
+                        id: "r_2",
+                        author: {
+                            id: "u_maya",
+                            name: "Maya Singh",
+                            avatar: "https://i.pravatar.cc/64?img=8",
+                        },
+                        createdAt: "2025-10-10T09:16:00-07:00",
+                        text: "Shared the empty states draft👇",
+                        attachments: [
+                            {
+                                id: "att_img_2",
+                                name: "empties.png",
+                                url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=800",
+                                type: "image",
+                            },
+                        ],
+                        reactions: [
+                            { emoji: "👍", count: 3, me: false },
+                            { emoji: "❤️", count: 1, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                ],
+            },
+            {
+                id: "p_43",
+                author: {
+                    id: "u_james",
+                    name: "James Carter",
+                    avatar: "https://i.pravatar.cc/64?img=12",
+                    role: "Engineer",
+                    online: true,
                 },
-            ],
-        };
-        setPosts([demoPost]);
-        setThreadOpen({ [demoPost.id]: false });
+                createdAt: "2025-10-11T14:22:00-07:00",
+                text: "Performance benchmarks are in — backend latency improved by ~18%. 🎉",
+                attachments: [],
+                reactions: [
+                    { emoji: "👍", count: 3, me: false },
+                    { emoji: "❤️", count: 1, me: false },
+                    { emoji: "🎉", count: 0, me: false },
+                    { emoji: "🔥", count: 0, me: false },
+                    { emoji: "😂", count: 0, me: false },
+                ],
+                replies: [
+                    {
+                        id: "r_3",
+                        author: {
+                            id: "u_lara",
+                            name: "Lara O’Connor",
+                            avatar: "https://i.pravatar.cc/64?img=20",
+                        },
+                        createdAt: "2025-10-11T14:30:00-07:00",
+                        text: "Awesome work! Any regressions in memory usage?",
+                        attachments: [],
+                        reactions: [
+                            { emoji: "👍", count: 0, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                    {
+                        id: "r_4",
+                        author: {
+                            id: "u_ken",
+                            name: "Ken Ito",
+                            avatar: "https://i.pravatar.cc/64?img=10",
+                        },
+                        createdAt: "2025-10-11T14:33:00-07:00",
+                        text: "Checked metrics — memory stable, no spikes observed.",
+                        attachments: [],
+                        reactions: [
+                            { emoji: "👍", count: 0, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                ],
+            },
+            {
+                id: "p_44",
+                author: {
+                    id: "u_sara",
+                    name: "Sara Lopez",
+                    avatar: "https://i.pravatar.cc/64?img=18",
+                    role: "Designer",
+                    online: false,
+                },
+                createdAt: "2025-10-12T08:40:00-07:00",
+                text: "Exploring a new gradient palette for the landing page — thoughts on these tones?",
+                attachments: [
+                    {
+                        id: "att_img_3",
+                        name: "palette.png",
+                        url: "https://images.unsplash.com/photo-1587613756383-1037910ec4a9?w=800",
+                        type: "image",
+                    },
+                ],
+                reactions: [
+                    { emoji: "👍", count: 3, me: false },
+                    { emoji: "❤️", count: 1, me: false },
+                    { emoji: "🎉", count: 0, me: false },
+                    { emoji: "🔥", count: 0, me: false },
+                    { emoji: "😂", count: 0, me: false },
+                ],
+                replies: [
+                    {
+                        id: "r_5",
+                        author: {
+                            id: "u_dan",
+                            name: "Danielle Brooks",
+                            avatar: "https://i.pravatar.cc/64?img=31",
+                        },
+                        createdAt: "2025-10-12T08:55:00-07:00",
+                        text: "Love the 2nd palette — feels modern and accessible!",
+                        attachments: [],
+                        reactions: [
+                            { emoji: "👍", count: 0, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                    {
+                        id: "r_6",
+                        author: {
+                            id: "u_ryan",
+                            name: "Ryan Kim",
+                            avatar: "https://i.pravatar.cc/64?img=27",
+                        },
+                        createdAt: "2025-10-12T09:05:00-07:00",
+                        text: "Agree with Danielle — the warm tones stand out nicely on dark backgrounds.",
+                        attachments: [],
+                        reactions: [
+                            { emoji: "👍", count: 0, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                        ],
+                        replies: [],
+                    },
+                ],
+            },
+        ];
+
+        setPosts(demoPosts);
+        setThreadOpen(
+            demoPosts.reduce((acc, post) => {
+                acc[post.id] = false;
+                return acc;
+            }, {})
+        );
     }, []);
+
+    //reply
+
+    const registerReplyRef = (id, ref) => {
+        if (ref && ref.current) replyRefs.current[id] = ref;
+    };
+
+    const scrollToReply = (replyId) => {
+        const ref = replyRefs.current[replyId];
+        if (ref && ref.current) {
+            ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
+            ref.current.classList.add("ring-2", "ring-sky-100", "rounded-sm", "py-[2px]", "bg-gray-200");
+            setTimeout(() => ref.current.classList.remove("ring-2", "ring-sky-100", "rounded-sm", "py-[2px]", "bg-gray-200"), 1500);
+        }
+    };
+
 
     // helpers to format time
     const fmtTime = (iso) => {
@@ -127,27 +303,10 @@ export default function GroupChart({
     const fileToBase64 = (file) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onerror = () => reject(new Error("Failed to read file"));
-            reader.onload = () => resolve(reader.result.split(",")[1]); // return only base64 data
+            reader.onload = () => resolve(reader.result.split(",")[1]); // remove data: prefix
+            reader.onerror = (err) => reject(err);
             reader.readAsDataURL(file);
         });
-    };
-
-    // Prepare request body for send (and console.log it)
-    const prepareRequestBody = async ({ chatId = "", replyToMessageId = "", inputText = "", filePreview = null }) => {
-        let fileInfo = null;
-        if (filePreview && filePreview.rawFile) {
-            fileInfo = await buildFileInfo(filePreview);
-        }
-        const reqBody = {
-            chatId: chatId || '',
-            replyToMessageId: replyToMessageId || '',
-            content: (inputText || "").trim(),
-            timestamp: new Date().toISOString(),
-            comMessageAttachments: fileInfo ? [fileInfo] : []
-        };
-        console.log("Request Body:", reqBody);
-        return reqBody;
     };
 
     // toggle thread (view thread)
@@ -284,20 +443,20 @@ export default function GroupChart({
             createdAt: new Date().toISOString(),
             text,
             attachments: preview ? [preview] : [],
-            reactions: REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
+            reactions: REPLY_REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
             replies: [],
         };
 
         // Build and log request body (reply)
         const fileInfo = preview ? await buildFileInfo(preview) : null;
         const reqBody = {
-            chatId: '', // placeholder, can be set from selected chat
+            chatId: selectedChat.chatId || '',
             replyToMessageId: parentReplyId ? parentReplyId : '',
             content: text.trim(),
             timestamp: new Date().toISOString(),
             comMessageAttachments: fileInfo ? [fileInfo] : []
         };
-        console.log("Reply Request Body:", reqBody);
+        console.log("Reply Request Body:", JSON.stringify(reqBody, null, 4));
 
         setPosts((prev) => prev.map((p) => {
             if (p.id !== postId) return p;
@@ -318,29 +477,38 @@ export default function GroupChart({
         if (!composerText.trim() && !composerFile) return;
 
         let preview = null;
-        let fileInfo = null;
         let base64Data = null;
+        let fileInfo = null;
 
-        if (composerFile) {
-            // verify valid file before preview
-            if (composerFile instanceof Blob) {
-                preview = previewFile(composerFile);
+        if (composerFile && composerFile instanceof Blob) {
+            try {
+                // 👇 Create a local object URL for preview
+                const objectUrl = URL.createObjectURL(composerFile);
 
-                // buildFileInfo expects a real file (not preview)
-                const base64DataResult = await fileToBase64(composerFile);
-                base64Data = base64DataResult;
+                preview = {
+                    id: "local_" + Math.random().toString(36).slice(2),
+                    name: composerFile.name || "attachment",
+                    url: objectUrl,
+                    type: composerFile.type?.startsWith("image") ? "image" : "file",
+                    size: composerFile.size || 0,
+                    sizeLabel: composerFile.size ? `${(composerFile.size / 1024).toFixed(1)} KB` : "",
+                    rawFile: composerFile,
+                };
+
+                // 👇 Base64 for API body
+                base64Data = await fileToBase64(composerFile);
 
                 fileInfo = {
                     fileName: composerFile.name,
-                    fileExtension: composerFile.name.split('.').pop() || '',
+                    fileExtension: composerFile.name?.split(".").pop() || "",
                     fileData: base64Data,
-                    fileUrl: preview?.url || '',
+                    fileUrl: objectUrl, // optional preview link
                     fileType: composerFile.type,
-                    fileSizeInBytes: composerFile.size.toString(),
-                    tag: ''
+                    fileSizeInBytes: composerFile.size?.toString() || "0",
+                    tag: "",
                 };
-            } else {
-                console.warn("composerFile is not a Blob/File:", composerFile);
+            } catch (err) {
+                console.error("File preview/base64 error:", err);
             }
         }
 
@@ -351,34 +519,39 @@ export default function GroupChart({
                 name: "You",
                 avatar: "https://i.pravatar.cc/64?img=12",
                 role: "Member",
-                online: true
+                online: true,
             },
             createdAt: new Date().toISOString(),
             text: composerText,
-            checklist: [],
             attachments: preview ? [preview] : [],
+            checklist: [],
             reactions: REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
             replies: [],
         };
 
-        // build request body
         const reqBody = {
-            chatId: '',
-            replyToMessageId: '',
+            chatId: selectedChat?.chatId || "",
+            replyToMessageId: "",
             content: composerText.trim(),
             timestamp: new Date().toISOString(),
-            comMessageAttachments: fileInfo ? [fileInfo] : []
+            comMessageAttachments: fileInfo ? [fileInfo] : [],
         };
 
-        console.log("Create Post Request Body:", reqBody);
+        console.log("✅ Create Post Request Body:", JSON.stringify(reqBody, null, 4));
 
-        // update UI
+        // Update UI immediately
         setPosts((prev) => [postObj, ...prev]);
         setThreadOpen((prev) => ({ ...prev, [postObj.id]: false }));
-        setComposerText("");
-        setComposerFile(null);
-        if (composerFileRef.current) composerFileRef.current.value = "";
+
+        // Reset composer after short delay
+        setTimeout(() => {
+            setComposerText("");
+            setComposerFile(null);
+            if (composerFileRef.current) composerFileRef.current.value = "";
+        }, 100);
     };
+
+
     // build fileInfo helper for request body (reused)
     const buildFileInfo = async (previewObj) => {
         if (!previewObj || !previewObj.rawFile) {
@@ -520,22 +693,34 @@ export default function GroupChart({
                 </section>
 
                 <footer className="mt-4">
-                    <div className="flex items-center  gap-1">
-                        {post.reactions.map((r) => (
-                            <button
-                                key={r.emoji}
-                                onClick={() => toggleReaction({ type: "post", postId: post.id }, r.emoji)}
-                                className={`flex items-center gap-1 p-1 rounded-md border text-sm ${r.me ? "bg-sky-100 border-sky-300" : "border-gray-200"}`}>
-                                <span>{r.emoji}</span>
-                                <span className="text-xs">{r.count}</span>
-                            </button>
-                        ))}
-                        {/*<button className="p-1 rounded-md hover:bg-gray-100" onClick={(e) => openReactionPicker(e, { type: "post", postId: post.id })} title="Add reaction">
-                            <Smile size={16} />
-                            eter
-                        </button> */}
+                    <div className="flex items-center justify-between gap-1">
+                        <div className="flex flex-row items-center gap-1">
+                            {post.reactions.map((r) => (
+                                <button
+                                    key={r.emoji}
+                                    onClick={() => toggleReaction({ type: "post", postId: post.id }, r.emoji)}
+                                    className={`flex items-center gap-1 p-1 rounded-md border text-sm transition-all duration-300 ${
+                                        r.me ? "bg-sky-100 border-sky-300" : "border-gray-300 hover:bg-gray-100"
+                                    }`}>
+                                    {r.emoji === "❤️" ? (
+                                        <LoveReaction active={r.me} />
+                                    ) : r.emoji === "👍" ? (
+                                        <LikeReaction active={r.me} />
+                                    ) : r.emoji === "🎉" ? (
+                                        <PartyReaction active={r.me} />
+                                    ) : r.emoji === "🔥" ? (
+                                        <FireReaction active={r.me} />
+                                    ) : r.emoji === "😂" ? (
+                                        <LaughReaction active={r.me} />
+                                    ) : (
+                                        <span>{r.emoji}</span>
+                                    )}
+                                    <span className="text-xs">{r.count}</span>
+                                </button>
+                            ))}
+                        </div>
 
-                        <button className="px-2 py-1 rounded-md border border-gray-200 text-sm" onClick={() => { setThreadOpen((prev) => ({ ...prev, [post.id]: true })); }}>
+                        <button className="px-2 py-1 rounded-md border border-gray-300 text-sm" onClick={() => { setThreadOpen((prev) => ({ ...prev, [post.id]: true })); }}>
                             Reply
                         </button>
                     </div>
@@ -560,7 +745,9 @@ export default function GroupChart({
                                     onToggleReaction={(emoji) => toggleReaction({ type: "reply", postId: post.id, replyId: r.id }, emoji)}
                                     onAddNested={(text, filePreview) => addReplyTo(post.id, r.id, text, filePreview)}
                                     openMenuFor={openMenuFor}
-                                    setOpenMenuFor={setOpenMenuFor}/>
+                                    setOpenMenuFor={setOpenMenuFor}
+                                    registerReplyRef={registerReplyRef}
+                                    scrollToReply={scrollToReply}/>
                             ))}
 
                             {/* reply composer for this post */}
@@ -614,38 +801,127 @@ export default function GroupChart({
     };
 
     // ReplyCard component supports nested replies (one-level)
-    const ReplyCard = ({ reply, postId, onDelete, onEdit, onToggleReaction, onAddNested, openMenuFor, setOpenMenuFor }) => {
+    const ReplyCard = ({
+        reply,
+        postId,
+        onDelete,
+        parentId = null,
+        onEdit,
+        onToggleReaction,
+        onAddNested,
+        openMenuFor,
+        setOpenMenuFor,
+        registerReplyRef,
+        scrollToReply,
+    }) => {
         const [showReplyBox, setShowReplyBox] = useState(false);
         const [nestedText, setNestedText] = useState("");
         const [nestedFile, setNestedFile] = useState(null);
         const nestedFileRef = useRef(null);
+        const replyRef = useRef(null);
+
+        // Register this reply element for mention scrolling
+        useEffect(() => {
+            if (registerReplyRef) registerReplyRef(reply.id, replyRef);
+        }, [registerReplyRef, reply.id]);
+
+        // Mention parsing - link mentions to reply IDs
+        const mentionizeText = (text) => {
+            if (!text) return "";
+            // Replace @username#replyId (internal) → visible @username clickable
+            return text.replace(/@(\w+?)#([\w-]+)/g, (match, username, rid) => {
+                return `<span class="mention text-blue-600 hover:underline cursor-pointer" data-replyid="${rid}">@${username}</span>`;
+            });
+        };
+
+        // Handle click on mentions
+        useEffect(() => {
+            const handler = (e) => {
+                const el = e.target.closest(".mention");
+                if (el) {
+                    const rid = el.dataset.replyid;
+                    if (rid && scrollToReply) scrollToReply(rid);
+                }
+            };
+            document.addEventListener("click", handler);
+            return () => document.removeEventListener("click", handler);
+        }, [scrollToReply]);
+
+        const handleSendReply = async () => {
+            if (!nestedText.trim()) return;
+            const preview = nestedFile ? previewFile(nestedFile) : null;
+
+            // Mention format includes replyId for unique target
+            const mention = `@${reply.author.name}#${reply.id}`;
+            const composedText = `${mention} ${nestedText.trim()}`;
+
+            await onAddNested(composedText, preview, reply.id);
+            setNestedText("");
+            setNestedFile(null);
+            if (nestedFileRef.current) nestedFileRef.current.value = "";
+            setShowReplyBox(false);
+        };
 
         return (
-            <div className="pl-4 border-l border-gray-100">
+            <div ref={replyRef} data-replyid={reply.id} className="pl-4 border-l border-gray-100 scroll-mt-20">
                 <div className="flex items-start gap-3">
-                    <img src={reply.author.avatar} alt={reply.author.name} className="h-8 w-8 rounded-full" />
+                    <img
+                        src={reply.author.avatar}
+                        alt={reply.author.name}
+                        className="h-8 w-8 rounded-full"
+                    />
                     <div className="flex-1">
                         <div className="flex items-center justify-between">
                             <div>
-                                <div className="text-sm font-medium text-gray-900">{reply.author.name}</div>
-                                <div className="text-xs text-gray-400">{fmtTime(reply.createdAt)}</div>
+                                <div className="text-sm font-medium text-gray-900">
+                                    {reply.author.name}
+                                </div>
+                                <div className="text-xs text-gray-400">
+                                    {fmtTime(reply.createdAt)}
+                                </div>
                             </div>
+
+                            {/* More Menu */}
                             <div className="relative" data-more>
-                                <button onClick={() => setOpenMenuFor((prev) => (prev === reply.id ? null : reply.id))} className="p-1 rounded hover:bg-gray-100">
+                                <button
+                                    onClick={() =>
+                                        setOpenMenuFor((prev) =>
+                                            prev === reply.id ? null : reply.id
+                                        )
+                                    }
+                                    className="p-1 rounded hover:bg-gray-100">
                                     <MoreVertical size={14} />
                                 </button>
                                 {openMenuFor === reply.id && (
                                     <div className="absolute right-0 mt-2 w-36 bg-white border border-gray-200 rounded-md shadow z-20">
-                                        <button className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 ${reply.author.id !== CURRENT_USER_ID ? "text-gray-300" : ""}`}
-                                            onClick={() => { if (reply.author.id !== CURRENT_USER_ID) return; onEdit(reply.id); }}
-                                            disabled={reply.author.id !== CURRENT_USER_ID}
-                                        >
+                                        <button
+                                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 ${
+                                                reply.author.id !== CURRENT_USER_ID
+                                                    ? "text-gray-300"
+                                                    : ""
+                                            }`}
+                                            onClick={() => {
+                                                if (reply.author.id !== CURRENT_USER_ID) return;
+                                                onEdit(reply.id);
+                                            }}
+                                            disabled={reply.author.id !== CURRENT_USER_ID}>
                                             <Edit2 size={14} /> Edit
                                         </button>
-                                        <button className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 ${reply.author.id !== CURRENT_USER_ID ? "text-gray-300" : "text-red-600"}`}
-                                            onClick={() => { if (reply.author.id !== CURRENT_USER_ID) return; onDelete(reply.id); }}
-                                            disabled={reply.author.id !== CURRENT_USER_ID}
-                                        >
+                                        <button
+                                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 ${
+                                                reply.author.id !== CURRENT_USER_ID
+                                                    ? "text-gray-300"
+                                                    : "text-red-600"
+                                            }`}
+                                            onClick={() => {
+                                                if (reply.author.id !== CURRENT_USER_ID) return;
+                                                if (parentId) {
+                                                    onDelete("nested", postId, parentId, reply.id);
+                                                } else {
+                                                    onDelete("reply", postId, reply.id);
+                                                }
+                                            }}
+                                            disabled={reply.author.id !== CURRENT_USER_ID}>
                                             <Trash2 size={14} /> Delete
                                         </button>
                                     </div>
@@ -653,72 +929,127 @@ export default function GroupChart({
                             </div>
                         </div>
 
+                        {/* Text */}
                         {reply.editing ? (
-                            <InlineEditor initial={reply.text} onCancel={() => handleEdit("reply", postId, reply.id)} onSave={(val) => handleEdit("reply", postId, reply.id, null, val)} />
+                            <InlineEditor
+                                initial={reply.text}
+                                onCancel={() => handleEdit("reply", postId, reply.id)}
+                                onSave={(val) =>
+                                    handleEdit("reply", postId, reply.id, null, val)
+                                }
+                            />
                         ) : (
                             <>
-                                <p className="mt-1 text-sm text-gray-800" dangerouslySetInnerHTML={{ __html: mentionizeText(reply.text) }} />
-                                {reply.attachments && reply.attachments.length > 0 && (
+                                <p
+                                    className="mt-1 text-sm text-gray-800"
+                                    dangerouslySetInnerHTML={{
+                                        __html: mentionizeText(reply.text),
+                                    }}
+                                />
+                                {reply.attachments?.length > 0 && (
                                     <div className="mt-2">
-                                        {reply.attachments.map((a) => (
+                                        {reply.attachments.map((a) =>
                                             a.type === "image" ? (
-                                                <img key={a.id} src={a.url} alt={a.name} className="w-full max-w-xs rounded-lg border border-gray-200" />
+                                                <img
+                                                    key={a.id}
+                                                    src={a.url}
+                                                    alt={a.name}
+                                                    className="w-full max-w-xs rounded-lg border border-gray-200"
+                                                />
                                             ) : (
-                                                <div key={a.id} className="text-sm">{a.name}</div>
+                                                <div key={a.id} className="text-sm">
+                                                    {a.name}
+                                                </div>
                                             )
-                                        ))}
+                                        )}
                                     </div>
                                 )}
                             </>
                         )}
 
+                        {/* Reactions */}
                         <div className="mt-2 flex items-center gap-2">
                             {reply.reactions.map((r) => (
-                                <button key={r.emoji} onClick={() => onToggleReaction(r.emoji)} className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs ${r.me ? "bg-sky-100 border-sky-300" : "border-gray-200"}`}>
-                                    <span>{r.emoji}</span>
+                                <button
+                                    key={r.emoji}
+                                    onClick={() => onToggleReaction(r.emoji, reply.id)}
+                                    className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs transition-all duration-300 ${
+                                        r.me
+                                            ? "bg-sky-100 border-sky-300"
+                                            : "border-gray-200 hover:bg-gray-50"
+                                    }`}>
+                                    {r.emoji === "❤️" ? (
+                                        <LoveReaction active={r.me} />
+                                    ) : r.emoji === "👍" ? (
+                                        <LikeReaction active={r.me} />
+                                    ) : r.emoji === "🎉" ? (
+                                        <PartyReaction active={r.me} />
+                                    ) : r.emoji === "🔥" ? (
+                                        <FireReaction active={r.me} />
+                                    ) : r.emoji === "😂" ? (
+                                        <LaughReaction active={r.me} />
+                                    ) : (
+                                        <span>{r.emoji}</span>
+                                    )}
                                     <span>{r.count}</span>
                                 </button>
                             ))}
 
-                            <button onClick={(e) => openReactionPicker(e, { type: "reply", postId, replyId: reply.id })} className="p-1 rounded-md hover:bg-gray-100" title="Add reaction">
+                            <button
+                                onClick={(e) =>
+                                    openReactionPicker(e, {
+                                        type: "reply",
+                                        postId,
+                                        replyId: reply.id,
+                                    })
+                                }
+                                className="p-1 rounded-md hover:bg-gray-100"
+                                title="Add reaction">
                                 <Smile size={14} />
                             </button>
 
-                            <button onClick={() => setShowReplyBox((s) => !s)} className="text-xs text-blue-600 hover:underline">Reply</button>
+                            <button
+                                onClick={() => setShowReplyBox((s) => !s)}
+                                className="text-xs text-blue-600 hover:underline">
+                                Reply
+                            </button>
                         </div>
 
-                        {/* nested replies */}
-                        {reply.replies && reply.replies.length > 0 && (
+                        {/* Recursive Nested Replies */}
+                        {reply.replies?.length > 0 && (
                             <div className="mt-3 ml-4 space-y-3">
                                 {reply.replies.map((nr) => (
-                                    <div key={nr.id}>
-                                        <div className="text-sm font-medium">{nr.author.name}</div>
-                                        <p className="text-sm" dangerouslySetInnerHTML={{ __html: mentionizeText(nr.text) }} />
-                                        <div className="text-xs text-gray-400">{fmtTime(nr.createdAt)}</div>
-                                        <div className="mt-2 flex items-center gap-2">
-                                            {nr.reactions?.map((rx) => (
-                                                <button key={rx.emoji} className="text-xs px-2 py-0.5 border rounded">{rx.emoji} {rx.count}</button>
-                                            ))}
-                                        </div>
-                                    </div>
+                                    <ReplyCard
+                                        key={nr.id}
+                                        reply={nr}
+                                        postId={postId}
+                                        parentId={reply.id}
+                                        onDelete={onDelete}
+                                        onEdit={onEdit}
+                                        onToggleReaction={onToggleReaction}
+                                        onAddNested={onAddNested}
+                                        openMenuFor={openMenuFor}
+                                        setOpenMenuFor={setOpenMenuFor}
+                                        registerReplyRef={registerReplyRef}
+                                        scrollToReply={scrollToReply}
+                                    />
                                 ))}
                             </div>
                         )}
 
+                        {/* Nested Reply Input */}
                         {showReplyBox && (
                             <div className="mt-3">
-                                <textarea rows={2} className="w-full rounded-md border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"
+                                <textarea
+                                    rows={2}
+                                    className="w-full rounded-md border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"
                                     placeholder={`Reply to ${reply.author.name}…`}
-                                    value={nestedText} onChange={(e) => setNestedText(e.target.value)}
+                                    value={nestedText}
+                                    onChange={(e) => setNestedText(e.target.value)}
                                     onKeyDown={(e) => {
                                         if (e.key === "Enter" && !e.shiftKey) {
                                             e.preventDefault();
-                                            const preview = nestedFile ? previewFile(nestedFile) : null;
-                                            onAddNested(nestedText, preview);
-                                            setNestedText("");
-                                            setNestedFile(null);
-                                            if (nestedFileRef.current) nestedFileRef.current.value = "";
-                                            setShowReplyBox(false);
+                                            handleSendReply();
                                         }
                                     }}
                                 />
@@ -726,18 +1057,26 @@ export default function GroupChart({
                                     <div className="flex items-center gap-2">
                                         <label className="inline-flex items-center gap-2 cursor-pointer text-gray-500 hover:text-gray-700">
                                             <Paperclip size={14} />
-                                            <input ref={nestedFileRef} type="file" className="hidden" onChange={(e) => setNestedFile(e.target.files?.[0] ?? null)} />
+                                            <input
+                                                ref={nestedFileRef}
+                                                type="file"
+                                                className="hidden"
+                                                onChange={(e) =>
+                                                    setNestedFile(e.target.files?.[0] ?? null)
+                                                }
+                                            />
                                         </label>
-                                        {nestedFile && <span className="text-xs text-gray-600">{nestedFile.name}</span>}
+                                        {nestedFile && (
+                                            <span className="text-xs text-gray-600">
+                                                {nestedFile.name}
+                                            </span>
+                                        )}
                                     </div>
-                                    <button className="px-3 py-1 rounded-md bg-sky-600 text-white text-sm hover:bg-sky-500" onClick={async () => {
-                                        const preview = nestedFile ? previewFile(nestedFile) : null;
-                                        await onAddNested(nestedText, preview);
-                                        setNestedText("");
-                                        setNestedFile(null);
-                                        if (nestedFileRef.current) nestedFileRef.current.value = "";
-                                        setShowReplyBox(false);
-                                    }}>Send</button>
+                                    <button
+                                        className="px-3 py-1 rounded-md bg-sky-600 text-white text-sm hover:bg-sky-500"
+                                        onClick={handleSendReply}>
+                                        Send
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -757,12 +1096,21 @@ export default function GroupChart({
 
     // UI-level composer file handling
     const handleComposerFileChange = (e) => {
-        const f = e.target.files?.[0] ?? null;
-        if (!f) { setComposerFile(null); return; }
-        const p = previewFile(f);
-        p.rawFile = f;
-        setComposerFile(p);
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+            setComposerFile(null);
+            return;
+        }
+
+        if (!(file instanceof Blob)) {
+            console.warn("Invalid file type selected:", file);
+            return;
+        }
+
+        // Store actual File for later use
+        setComposerFile(file);
     };
+
 
     // Render
     return (
@@ -783,7 +1131,7 @@ export default function GroupChart({
                         </div>
                         <div>
                             <div className='text-sm font-semibold'>{selectedChat.name}</div>
-                            <div className='text-xs text-gray-500'>online</div>
+                            <div className='text-xs text-gray-500'>4 Members</div>
                         </div>
                     </div>
                 </div>
