@@ -18,7 +18,7 @@ import {
 } from "../../api/useWebSocket";
 import { SpecificChatsApi } from "../../api/Chat";
 import { allUsers, formatChatTime, mapApiMessages } from "./ChartComponents";
-import GroupChart from "./groupChart";
+import GroupChart from "./GroupChart";
 import PrivateChart from "./PrivateChart";
 
 export default function PopupMenu({ isOpen, onClose }) {
