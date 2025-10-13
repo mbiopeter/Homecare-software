@@ -12,6 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import { FireReaction, LaughReaction, LikeReaction, LoveReaction, PartyReaction } from "./ReactionIcons";
+import { MessageSquare, Megaphone, ChevronDown } from "lucide-react"
 
 export default function GroupChart({
     setShowConversation,
@@ -19,6 +20,21 @@ export default function GroupChart({
     selectedChat
 }) {
     const replyRefs = useRef({});
+
+    console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
+
+    selectedChat.members = [
+        { id: 1, name: "Peter" },
+        { id: 2, name: "John" },
+        { id: 3, name: "James" },
+        { id: 4, name: "Mary" },
+        { id: 5, name: "Andrew" },
+        { id: 2, name: "John" },
+        { id: 3, name: "James" },
+        { id: 4, name: "Mary" },
+        { id: 5, name: "Andrew" }
+    ];
+
     //console.log('selected Id',selectedChat);
     const CURRENT_USER_ID = localStorage.getItem('token');
     const REACTIONS = ["👍", "❤️", "🎉", "🔥", "😂",];
@@ -33,6 +49,7 @@ export default function GroupChart({
     const [composerText, setComposerText] = useState("");
     const [composerFile, setComposerFile] = useState(null);
     const composerFileRef = useRef(null);
+    const [composerPostType, setComposerPostType] = useState("normal");
     // helper refs for scroll
     const feedRef = useRef(null);
 
@@ -322,71 +339,64 @@ export default function GroupChart({
 
     // toggle reaction for given target object
     const toggleReaction = (target, emoji) => {
-        setPosts((prev) => prev.map((p) => {
-            if (p.id !== target.postId) return p;
+        const feed = feedRef.current;
+        const scrollY = feed ? feed.scrollTop : 0;
 
-            if (target.type === "post") {
-                const reactions = p.reactions ? [...p.reactions] : [];
-                const idx = reactions.findIndex((r) => r.emoji === emoji);
-                if (idx >= 0) {
-                    const rx = { ...reactions[idx] };
-                    if (rx.me) { rx.count = Math.max(0, rx.count - 1); rx.me = false; }
-                    else { rx.count = rx.count + 1; rx.me = true; }
-                    reactions[idx] = rx;
-                } else {
-                    reactions.push({ emoji, count: 1, me: true });
+        setPosts((prevPosts) => {
+            // your same optimized post update logic
+            return prevPosts.map((post) => {
+                if (post.id !== target.postId) return post;
+                const updatedPost = { ...post };
+
+                if (target.type === "post") {
+                    updatedPost.reactions = toggleEmojiReaction(post.reactions, emoji);
+                } else if (target.type === "reply") {
+                    updatedPost.replies = post.replies.map((r) =>
+                        r.id === target.replyId
+                            ? { ...r, reactions: toggleEmojiReaction(r.reactions, emoji) }
+                            : r
+                    );
+                } else if (target.type === "nested") {
+                    updatedPost.replies = post.replies.map((r) =>
+                        r.id === target.replyId
+                            ? {
+                                ...r,
+                                replies: r.replies.map((nr) =>
+                                    nr.id === target.nestedId
+                                        ? {
+                                                ...nr,
+                                                reactions: toggleEmojiReaction(nr.reactions, emoji),
+                                            }
+                                        : nr
+                                ),
+                            }
+                            : r
+                    );
                 }
-                return { ...p, reactions };
-            }
+                return updatedPost;
+            });
+        });
 
-            if (target.type === "reply") {
-                return {
-                    ...p,
-                    replies: p.replies.map((r) => {
-                        if (r.id !== target.replyId) return r;
-                        const reactions = r.reactions ? [...r.reactions] : [];
-                        const idx = reactions.findIndex((x) => x.emoji === emoji);
-                        if (idx >= 0) {
-                            const rx = { ...reactions[idx] };
-                            if (rx.me) { rx.count = Math.max(0, rx.count - 1); rx.me = false; }
-                            else { rx.count = rx.count + 1; rx.me = true; }
-                            reactions[idx] = rx;
-                        } else {
-                            reactions.push({ emoji, count: 1, me: true });
-                        }
-                        return { ...r, reactions };
-                    })
-                };
-            }
+        // Restore scroll after state update
+        requestAnimationFrame(() => {
+            if (feed) feed.scrollTop = scrollY;
+        });
 
-            if (target.type === "nested") {
-                return {
-                    ...p,
-                    replies: p.replies.map((r) => {
-                        if (r.id !== target.replyId) return r;
-                        return {
-                            ...r,
-                            replies: r.replies.map((nr) => {
-                                if (nr.id !== target.nestedId) return nr;
-                                const reactions = nr.reactions ? [...nr.reactions] : [];
-                                const idx = reactions.findIndex((x) => x.emoji === emoji);
-                                if (idx >= 0) {
-                                    const rx = { ...reactions[idx] };
-                                    if (rx.me) { rx.count = Math.max(0, rx.count - 1); rx.me = false; }
-                                    else { rx.count = rx.count + 1; rx.me = true; }
-                                    reactions[idx] = rx;
-                                } else {
-                                    reactions.push({ emoji, count: 1, me: true });
-                                }
-                                return { ...nr, reactions };
-                            })
-                        };
-                    })
-                };
-            }
-            return p;
-        }));
         setReactionPicker({ visible: false, anchorRect: null, target: null });
+    };
+
+    //Emoji helper
+    const toggleEmojiReaction = (reactions = [], emoji) => {
+        const idx = reactions.findIndex((r) => r.emoji === emoji);
+        if (idx >= 0) {
+            const newRx = [...reactions];
+            const rx = { ...newRx[idx] };
+            rx.me = !rx.me;
+            rx.count = rx.me ? rx.count + 1 : Math.max(0, rx.count - 1);
+            newRx[idx] = rx;
+            return newRx;
+        }
+        return [...reactions, { emoji, count: 1, me: true }];
     };
 
     // delete post/reply/nested 
@@ -412,24 +422,56 @@ export default function GroupChart({
 
     // toggle edit mode or commit edits
     const handleEdit = (type, postId, replyId = null, nestedId = null, newText = null) => {
-        if (newText === null) {
-            setPosts((prev) => prev.map((p) => {
-                if (p.id !== postId) return p;
-                if (type === "post") return { ...p, editing: !p.editing };
-                if (type === "reply") return { ...p, replies: p.replies.map((r) => r.id === replyId ? { ...r, editing: !r.editing } : r) };
-                if (type === "nested") return { ...p, replies: p.replies.map((r) => r.id === replyId ? { ...r, replies: r.replies.map((nr) => nr.id === nestedId ? { ...nr, editing: !nr.editing } : nr) } : r) };
-                return p;
-            }));
-        } else {
-            // commit edit value
-            setPosts((prev) => prev.map((p) => {
-                if (p.id !== postId) return p;
-                if (type === "post") return { ...p, text: newText, editing: false };
-                if (type === "reply") return { ...p, replies: p.replies.map((r) => r.id === replyId ? { ...r, text: newText, editing: false } : r) };
-                if (type === "nested") return { ...p, replies: p.replies.map((r) => r.id === replyId ? { ...r, replies: r.replies.map((nr) => nr.id === nestedId ? { ...nr, text: newText, editing: false } : nr) } : r) };
-                return p;
-            }));
-        }
+        setPosts((prev) =>
+            prev.map((post) => {
+                if (post.id !== postId) return post;
+
+                // Edit a post
+                if (type === "post") {
+                    if (newText !== null) {
+                        return { ...post, text: newText, editing: false };
+                    }
+                    return { ...post, editing: !post.editing };
+                }
+
+                // Edit a reply
+                if (type === "reply") {
+                    return {
+                        ...post,
+                        replies: post.replies.map((r) => {
+                            if (r.id !== replyId) return r;
+                            if (newText !== null) {
+                                return { ...r, text: newText, editing: false };
+                            }
+                            return { ...r, editing: !r.editing };
+                        }),
+                    };
+                }
+
+                // Edit a nested reply
+                if (type === "nested") {
+                    return {
+                        ...post,
+                        replies: post.replies.map((r) => {
+                            if (r.id !== replyId) return r;
+                            return {
+                                ...r,
+                                replies: r.replies.map((nr) => {
+                                    if (nr.id !== nestedId) return nr;
+                                    if (newText !== null) {
+                                        return { ...nr, text: newText, editing: false };
+                                    }
+                                    return { ...nr, editing: !nr.editing };
+                                }),
+                            };
+                        }),
+                    };
+                }
+
+                return post;
+            })
+        );
+
         setOpenMenuFor(null);
     };
 
@@ -451,7 +493,7 @@ export default function GroupChart({
         const fileInfo = preview ? await buildFileInfo(preview) : null;
         const reqBody = {
             chatId: selectedChat.chatId || '',
-            replyToMessageId: parentReplyId ? parentReplyId : '',
+            replyToMessageId: parentReplyId ? parentReplyId : postId,
             content: text.trim(),
             timestamp: new Date().toISOString(),
             comMessageAttachments: fileInfo ? [fileInfo] : []
@@ -525,6 +567,7 @@ export default function GroupChart({
             text: composerText,
             attachments: preview ? [preview] : [],
             checklist: [],
+            type: composerPostType,
             reactions: REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
             replies: [],
         };
@@ -547,10 +590,10 @@ export default function GroupChart({
         setTimeout(() => {
             setComposerText("");
             setComposerFile(null);
+            setComposerPostType("normal");
             if (composerFileRef.current) composerFileRef.current.value = "";
         }, 100);
     };
-
 
     // build fileInfo helper for request body (reused)
     const buildFileInfo = async (previewObj) => {
@@ -614,7 +657,7 @@ export default function GroupChart({
     };
 
     // PostCard component (shows full post and replies toggle)
-    const PostCard = ({ post }) => {
+    const PostCard = React.memo(({ post }) => {
         const [replyText, setReplyText] = useState("");
         const [replyFile, setReplyFile] = useState(null);
         const replyFileRef = useRef(null);
@@ -630,15 +673,24 @@ export default function GroupChart({
                                 <span className="text-xs text-gray-500">{post.author.role}</span>
                                 <time className="text-xs text-gray-400">{fmtTime(post.createdAt)}</time>
                             </div>
-                            <div className="flex flex-row items-center gap-1">
-                                <span className="h-2 w-2 rounded-full bg-[#26ad53]"></span>
-                                <span className="text-xs">Online</span>
+                            <div className="flex flex-row items-center gap-4">
+                                <div className="flex flex-row items-center gap-1">
+                                    <span className="h-2 w-2 rounded-full bg-[#26ad53]"></span>
+                                    <span className="text-xs">Online</span>
+                                </div>     
+                                {post.type === "announcement" && (
+                                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shadow-sm">
+                                        <Megaphone className="w-3.5 h-3.5 text-amber-700" />
+                                        <span className="text-xs font-medium">Announcement</span>
+                                    </div>
+                                )}
                             </div>
+
                         </div>
                     </div>
 
                     <div className="relative" data-more>
-                        <button onClick={() => setOpenMenuFor((prev) => (prev === post.id ? null : post.id))} className="p-2 rounded-full hover:bg-gray-100" aria-label="More">
+                        <button onClick={(e) => { e.stopPropagation(); setOpenMenuFor((prev) => (prev === post.id ? null : post.id))}} className="p-2 rounded-full hover:bg-gray-100" aria-label="More">
                             <MoreVertical size={16} />
                         </button>
                         {openMenuFor === post.id && (
@@ -692,13 +744,17 @@ export default function GroupChart({
                     )}
                 </section>
 
-                <footer className="mt-4">
+                <footer className="mt-4 ">
                     <div className="flex items-center justify-between gap-1">
                         <div className="flex flex-row items-center gap-1">
                             {post.reactions.map((r) => (
                                 <button
                                     key={r.emoji}
-                                    onClick={() => toggleReaction({ type: "post", postId: post.id }, r.emoji)}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        toggleReaction({type: "post", postId: post.id }, r.emoji)}
+                                    }
                                     className={`flex items-center gap-1 p-1 rounded-md border text-sm transition-all duration-300 ${
                                         r.me ? "bg-sky-100 border-sky-300" : "border-gray-300 hover:bg-gray-100"
                                     }`}>
@@ -740,9 +796,12 @@ export default function GroupChart({
                                     key={r.id}
                                     reply={r}
                                     postId={post.id}
-                                    onDelete={(replyId) => handleDelete("reply", post.id, replyId)}
-                                    onEdit={(replyId) => handleEdit("reply", post.id, replyId)}
-                                    onToggleReaction={(emoji) => toggleReaction({ type: "reply", postId: post.id, replyId: r.id }, emoji)}
+                                    parentId={null}
+                                    onDelete={(type, postId, parentId, replyId) => handleDelete(type, postId, parentId, replyId)}
+                                    onEdit={(type, postId, replyId, nestedId) => handleEdit(type, postId, replyId, nestedId)}
+                                    onToggleReaction={(emoji) => {
+                                        toggleReaction({type: "reply", postId: post.id, replyId: r.id }, emoji)}
+                                    }
                                     onAddNested={(text, filePreview) => addReplyTo(post.id, r.id, text, filePreview)}
                                     openMenuFor={openMenuFor}
                                     setOpenMenuFor={setOpenMenuFor}
@@ -798,10 +857,10 @@ export default function GroupChart({
                 </footer>
             </article>
         );
-    };
+    });
 
     // ReplyCard component supports nested replies (one-level)
-    const ReplyCard = ({
+    const ReplyCard = React.memo(({
         reply,
         postId,
         onDelete,
@@ -902,7 +961,12 @@ export default function GroupChart({
                                             }`}
                                             onClick={() => {
                                                 if (reply.author.id !== CURRENT_USER_ID) return;
-                                                onEdit(reply.id);
+                                                onEdit(
+                                                    parentId ? "nested" : "reply",
+                                                    postId,
+                                                    parentId || reply.id, 
+                                                    parentId ? reply.id : null 
+                                                )
                                             }}
                                             disabled={reply.author.id !== CURRENT_USER_ID}>
                                             <Edit2 size={14} /> Edit
@@ -933,10 +997,20 @@ export default function GroupChart({
                         {reply.editing ? (
                             <InlineEditor
                                 initial={reply.text}
-                                onCancel={() => handleEdit("reply", postId, reply.id)}
-                                onSave={(val) =>
-                                    handleEdit("reply", postId, reply.id, null, val)
-                                }
+                                onCancel={() => {
+                                    if (parentId) {
+                                        handleEdit("nested", postId, parentId, reply.id);
+                                    } else {
+                                        handleEdit("reply", postId, reply.id);
+                                    }
+                                }}
+                                onSave={(val) => {
+                                    if (parentId) {
+                                        handleEdit("nested", postId, parentId, reply.id, val);
+                                    } else {
+                                        handleEdit("reply", postId, reply.id, null, val);
+                                    }
+                                }}
                             />
                         ) : (
                             <>
@@ -972,7 +1046,7 @@ export default function GroupChart({
                             {reply.reactions.map((r) => (
                                 <button
                                     key={r.emoji}
-                                    onClick={() => onToggleReaction(r.emoji, reply.id)}
+                                    onClick={() => onToggleReaction(r.emoji)}
                                     className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs transition-all duration-300 ${
                                         r.me
                                             ? "bg-sky-100 border-sky-300"
@@ -998,9 +1072,10 @@ export default function GroupChart({
                             <button
                                 onClick={(e) =>
                                     openReactionPicker(e, {
-                                        type: "reply",
+                                        type: parentId ? "nested" : "reply",
                                         postId,
-                                        replyId: reply.id,
+                                        replyId: parentId || reply.id,
+                                        nestedId: parentId ? reply.id : null,
                                     })
                                 }
                                 className="p-1 rounded-md hover:bg-gray-100"
@@ -1026,7 +1101,12 @@ export default function GroupChart({
                                         parentId={reply.id}
                                         onDelete={onDelete}
                                         onEdit={onEdit}
-                                        onToggleReaction={onToggleReaction}
+                                        onToggleReaction={(emoji) =>{
+                                        toggleReaction(
+                                                { type: "nested", postId, replyId: reply.id, nestedId: nr.id },
+                                                emoji
+                                            )
+                                        }}
                                         onAddNested={onAddNested}
                                         openMenuFor={openMenuFor}
                                         setOpenMenuFor={setOpenMenuFor}
@@ -1084,7 +1164,7 @@ export default function GroupChart({
                 </div>
             </div>
         );
-    };
+    });
 
     // mentionize tags & mentions for display
     const mentionizeText = (text) => {
@@ -1131,7 +1211,14 @@ export default function GroupChart({
                         </div>
                         <div>
                             <div className='text-sm font-semibold'>{selectedChat.name}</div>
-                            <div className='text-xs text-gray-500'>4 Members</div>
+                            <div className='text-xs text-gray-500 truncate max-w-[200px]'>
+                                {selectedChat.members
+                                    ?.map((m) => m.name)
+                                    .join(", ") || "No members"}
+                            </div>
+                        </div>
+                        <div className={` capitalize border border-green-200 inline-block px-3 py-1 text-xs font-semibold rounded-full bg-sky-100 text-sky-800`}>
+                            {selectedChat.type}
                         </div>
                     </div>
                 </div>
@@ -1165,8 +1252,39 @@ export default function GroupChart({
                                 </label>
                                 {composerFile && <div className="text-sm text-gray-600">{composerFile.name}</div>}
                             </div>
-                            <div className="flex items-center gap-2">
-                                <button className="px-3 py-1 rounded-md bg-sky-600 text-white text-sm hover:bg-sky-500" onClick={createPost}>Post</button>
+                            <div className="flex items-center justify-end gap-3 mt-2">
+                                <div className="relative">
+                                    <select
+                                        value={composerPostType}
+                                        onChange={(e) => setComposerPostType(e.target.value)}
+                                        className="appearance-none border outline-none border-gray-300 text-gray-700 rounded-lg text-sm pl-9 pr-8 py-2 bg-white shadow-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all duration-150">
+                                        <option value="normal">Normal</option>
+                                        <option value="announcement">Announcement</option>
+                                    </select>
+
+                                    {/* Icon inside the select (dynamic based on type) */}
+                                    <div className="absolute left-2.5 top-2.5 text-gray-500 pointer-events-none">
+                                        {composerPostType === "announcement" ? (
+                                            <Megaphone size={16} strokeWidth={1.75} />
+                                        ) : (
+                                            <MessageSquare size={16} strokeWidth={1.75} />
+                                        )}
+                                    </div>
+
+                                    {/* Chevron icon */}
+                                    <ChevronDown
+                                        size={16}
+                                        strokeWidth={1.75}
+                                        className="absolute right-2 top-2.5 text-gray-400 pointer-events-none"
+                                    />
+                                </div>
+
+                                <button
+                                    onClick={createPost}
+                                    className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium shadow hover:bg-sky-500 active:scale-[0.98] transition-transform duration-150 flex items-center gap-2">
+                                    <MessageSquare size={16} strokeWidth={1.75} />
+                                    Post
+                                </button>
                             </div>
                         </div>
                     </div>
