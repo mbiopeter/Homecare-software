@@ -14,7 +14,7 @@ import { ItemsContext } from "../../api/FetchContextApi";
 import {
     connect,
     subscribeToChat,
-    unsubscribe,
+    unsubscribeFromChat,
 } from "../../api/useWebSocket";
 import { allUsers, formatChatTime, mapApiMessages } from "./ChartComponents";
 import GroupChart from "./GroupChart";
@@ -96,7 +96,7 @@ export default function PopupMenu({ isOpen, onClose }) {
             });
             setSubscription(newSub);
         }
-        return () => subscription && unsubscribe(subscription);
+        return () => subscription && unsubscribeFromChat(subscription);
     }, [selectedChat]);
 
     const toggleUser = (id) => {

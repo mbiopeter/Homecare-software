@@ -13,11 +13,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import { useUserRoles } from '../api/FetchContextApi';
+import { useUserRoles } from '../api/FetchContextApi'; 
 
-// ✅ WebSocket imports added here
-/* import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
- */
+
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
     { id: 2, title: 'system alert', message: 'scheduled maintenance tonight', read: false },
@@ -28,7 +26,7 @@ const baseNavLinks = [
     {
         name: "Dashboard",
         link: "/",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support'],
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'],
         dropdown: [
             { name: "Home", link: "/" },
             { name: "Communication", link: "/Communication" },
@@ -42,7 +40,7 @@ const baseNavLinks = [
     {
         name: "Clients",
         link: "/clients",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist'],
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist'],
         dropdown: [
             { name: "All Clients", link: "/clients" },
             { name: "Referrals", link: "/clients/referrals" }
@@ -51,37 +49,38 @@ const baseNavLinks = [
     {
         name: "Caregivers",
         link: "/caregivers",
-        roles: ['Admin', 'Billing Specialist']
+        roles: ['Admin','Billing Specialist']
     },
     {
         name: "Calls",
         link: "/calls",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
     },
     {
         name: "Alerts",
         link: "/alerts",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
     },
     {
         name: "Payroll/Billing",
         link: "/PayrollBilling",
-        roles: ['Admin', 'Billing Specialist']
+        roles: ['Admin','Billing Specialist']
     },
     {
         name: "Help",
         link: "/help",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
     },
     {
         name: "Settings",
         link: "/settings",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']
     },
 ].filter(Boolean);
 
 const UpBar = ({ user }) => {
     const { hasRole } = useUserRoles();
+
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');
@@ -97,8 +96,10 @@ const UpBar = ({ user }) => {
 
     const navigate = useNavigate();
 
-    // 👇 Calculate filtered nav links based on user roles
+    // 👇 Calculate the final, filtered list of nav links based on user roles
     const navLinks = baseNavLinks.filter(item => hasRole(item.roles));
+
+    // ... (rest of the component logic remains the same)
 
     const handleNavClick = (item) => {
         if (item.dropdown) {
@@ -144,30 +145,6 @@ const UpBar = ({ user }) => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // ✅ WebSocket Notification integration
-/*     useEffect(() => {
-        if (!user?.id) return;
-        let notifSub = null;
-
-        connect(
-            () => {
-                console.log("WebSocket connected for notifications");
-                notifSub = subscribeToNotification(user.id, (newNotif) => {
-                    console.log("New notification received:", newNotif);
-                    setNotifications(prev => [
-                        { id: Date.now(), ...newNotif, read: false },
-                        ...prev,
-                    ]);
-                });
-            },
-            (error) => console.error("WebSocket connection error:", error)
-        );
-
-        return () => {
-            if (notifSub) unsubscribe(notifSub);
-        };
-    }, [user?.id]); */
-
     const toggleExpand = (id) => {
         setExpandedId(prev => (prev === id ? null : id));
         setNotifications(prev =>
@@ -176,6 +153,7 @@ const UpBar = ({ user }) => {
     };
 
     const unreadCount = notifications.filter(n => !n.read).length;
+
     const darkBorder = 'border border-[#444] hover:border-[#888]';
 
     return (
@@ -190,7 +168,7 @@ const UpBar = ({ user }) => {
                         </button>
                     </div>
 
-                    {/* mobile menu */}
+                    {/* mobile menu - NOW USING FILTERED navLinks */}
                     <div
                         ref={menuRef}
                         className={`fixed top-0 left-0 w-64 h-full bg-[#1a1a1a] text-white ${darkBorder} z-50 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
@@ -202,6 +180,7 @@ const UpBar = ({ user }) => {
                         </div>
 
                         <nav className="flex flex-col p-3 space-y-2">
+                            {/* Render only visible links */}
                             {navLinks.map((item, index) => (
                                 <div key={index} className="relative">
                                     <Link
@@ -243,8 +222,9 @@ const UpBar = ({ user }) => {
                         </nav>
                     </div>
 
-                    {/* desktop nav menu */}
+                    {/* desktop menu - NOW USING FILTERED navLinks */}
                     <div className="hidden md:flex flex-row gap-3">
+                        {/* Render only visible links */}
                         {navLinks.map((item, index) => (
                             <div key={index} className="relative">
                                 <div className="cursor-pointer group" onClick={() => handleNavClick(item)}>
@@ -281,7 +261,7 @@ const UpBar = ({ user }) => {
                         ))}
                     </div>
 
-                    {/* right controls */}
+                    {/* (right controls section remains the same) */}
                     <div className="flex flex-row items-center gap-4 relative">
                         <div className="hidden md:flex items-center gap-2 px-3 py-[2px] bg-[#1f1f1f] text-[#ccc] border border-[#444]">
                             <SearchOutlinedIcon className="text-[#888] text-[14px]" />
@@ -298,9 +278,13 @@ const UpBar = ({ user }) => {
                             <Eye className="text-[#ccc] cursor-pointer hover:text-white" />
                         </div>
 
+                        <div className="md:hidden">
+                            <SearchOutlinedIcon className="text-[#ccc] cursor-pointer" />
+                        </div>
+
                         <MessageCircleMore className="text-[#ccc] cursor-pointer hover:text-white" onClick={() => setShowCharts(!showCharts)} />
 
-                        {/* notifications */}
+                        {/* notifications dropdown */}
                         <div className="relative" ref={notifRef}>
                             <NotificationsIcon
                                 className="text-[#ccc] cursor-pointer hover:text-white"
