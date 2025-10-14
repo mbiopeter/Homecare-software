@@ -1,160 +1,438 @@
 import React, { useState } from 'react';
 
-// A simple reusable component for a section title
-const SectionTitle = ({ title }) => (
-  <h3 style={{ borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>
-    {title}
-  </h3>
-);
-
-const ResponsiblePartiesForm = () => {
-  // 1. STATE MANAGEMENT (Simplified for a single POA and Billing Contact)
-  const [familyContact, setFamilyContact] = useState({
-    firstName: '',
-    lastName: '',
-    relationship: '',
-    phone: '',
-    email: '',
-  });
-
-  const [poaDetails, setPoaDetails] = useState({
-    sameAsClient: false,
-    name: '',
-    relationship: '',
-    phone: '',
-    email: '',
-    expiryDate: '',
-    type: '',
-  });
-
-  const [billingContact, setBillingContact] = useState({
-    fullName: '',
-    relationship: '',
-    email: '',
-    phone: '',
-    address: '',
-  });
-  
-  const [emergencyContact, setEmergencyContact] = useState({
-    fullName: '',
-    relationship: '',
-    phoneNumber: '',
-    alternatePhone: '',
-  });
-
-  const handleChange = (setState) => (e) => {
-    const { name, value, type, checked } = e.target;
-    setState(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-  };
-
-  const handlePoaChange = handleChange(setPoaDetails);
-  
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Form Data Submitted:', { familyContact, poaDetails, billingContact, emergencyContact });
-    // In a real app, you'd send this data to an API
-  };
-
-  return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '800px', margin: '0 auto', padding: '20px', border: '1px solid #eee' }}>
-      <h2>Responsible Parties & Contacts</h2>
-
-      {/* ---------------------------------------------------------------------- */}
-      <SectionTitle title="Family Members & Guardians" />
-      {/* Note: This section should ideally be an array of objects to handle + Add */}
-      
-      <div className="form-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-        <label>First Name* <input type="text" name="firstName" value={familyContact.firstName} onChange={handleChange(setFamilyContact)} required /></label>
-        <label>Last Name* <input type="text" name="lastName" value={familyContact.lastName} onChange={handleChange(setFamilyContact)} required /></label>
-        <label>Relationship* <input type="text" name="relationship" value={familyContact.relationship} onChange={handleChange(setFamilyContact)} required /></label>
-        <label>Phone* <input type="tel" name="phone" value={familyContact.phone} onChange={handleChange(setFamilyContact)} required /></label>
-        <label>Email* <input type="email" name="email" value={familyContact.email} onChange={handleChange(setFamilyContact)} required /></label>
-      </div>
-      {/* ---------------------------------------------------------------------- */}
-      
-      <SectionTitle title="Power of Attorney (POA) Details" />
-      <div style={{ marginBottom: '15px' }}>
-        <label>
-          <input 
-            type="checkbox" 
-            name="sameAsClient" 
-            checked={poaDetails.sameAsClient} 
-            onChange={handlePoaChange} 
-          />
-          Same as client
-        </label>
-      </div>
-
-      {!poaDetails.sameAsClient && (
-        <div className="form-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-          <label>POA Name* <input type="text" name="name" value={poaDetails.name} onChange={handlePoaChange} required={!poaDetails.sameAsClient} /></label>
-          <label>Relationship* <input type="text" name="relationship" value={poaDetails.relationship} onChange={handlePoaChange} required={!poaDetails.sameAsClient} /></label>
-          <label>Phone* <input type="tel" name="phone" value={poaDetails.phone} onChange={handlePoaChange} required={!poaDetails.sameAsClient} /></label>
-          <label>Email* <input type="email" name="email" value={poaDetails.email} onChange={handlePoaChange} required={!poaDetails.sameAsClient} /></label>
-          <label>Document Expiry Date <input type="date" name="expiryDate" value={poaDetails.expiryDate} onChange={handlePoaChange} /></label>
-          <label>POA Type* <input type="text" name="type" value={poaDetails.type} onChange={handlePoaChange} required /></label>
+const ResponsibleParties = () => {
+    const TextInput = ({ label, name, value, onChange, type = 'text' }) => (
+        <div className="flex flex-col space-y-1">
+            <label className="text-sm font-semibold">{label}</label>
+            <input
+                type={type}
+                name={name}
+                value={value || ''}
+                onChange={onChange}
+                className="w-full border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:border-black"
+            />
         </div>
-      )}
-      
-      {/* ---------------------------------------------------------------------- */}
+    );
 
-      <SectionTitle title="Billing Contact" />
-      <div className="form-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-        <label>Full Name* <input type="text" name="fullName" value={billingContact.fullName} onChange={handleChange(setBillingContact)} required /></label>
-        <label>Relationship* <input type="text" name="relationship" value={billingContact.relationship} onChange={handleChange(setBillingContact)} required /></label>
-        <label>Email* <input type="email" name="email" value={billingContact.email} onChange={handleChange(setBillingContact)} required /></label>
-        <label>Phone* <input type="tel" name="phone" value={billingContact.phone} onChange={handleChange(setBillingContact)} required /></label>
-      </div>
-      <div style={{ marginTop: '10px' }}>
-        <label>Billing Address* <textarea name="address" value={billingContact.address} onChange={handleChange(setBillingContact)} required style={{ width: '100%', minHeight: '80px' }} />
-        </label>
-      </div>
-      
-      {/* ---------------------------------------------------------------------- */}
-
-      <SectionTitle title="Communication Preferences" />
-      <div style={{ marginBottom: '10px' }}>
-        <label>Preferred Communication Mode*</label>
-        <div>
-          <label><input type="radio" name="commMode" value="Email" required /> Email</label>
-          <label style={{ marginLeft: '15px' }}><input type="radio" name="commMode" value="Phone" /> Phone</label>
-          <label style={{ marginLeft: '15px' }}><input type="radio" name="commMode" value="Text" /> Text</label>
+    const SelectInput = ({ label, name, value, onChange, options }) => (
+        <div className="flex flex-col space-y-1">
+            <label className="text-sm font-semibold">{label}</label>
+            <select
+                name={name}
+                value={value || ''}
+                onChange={onChange}
+                className="w-full border border-gray-400 px-2 py-[7px] text-sm focus:outline-none focus:border-black"
+            >
+                <option value="">Select...</option>
+                {options.map((opt) => (
+                    <option key={opt} value={opt}>
+                        {opt}
+                    </option>
+                ))}
+            </select>
         </div>
-        <label style={{ display: 'block', marginTop: '10px' }}>Best Time to Contact</label>
-        <select name="bestTime">
-          <option value="">Select Time</option>
-          <option value="morning">Morning (9am-12pm)</option>
-          <option value="afternoon">Afternoon (12pm-5pm)</option>
-        </select>
-        <label style={{ display: 'block', marginTop: '10px' }}>Special Instructions
-          <textarea name="instructions" style={{ width: '100%', minHeight: '50px' }} />
-        </label>
-      </div>
+    );
 
-      {/* ---------------------------------------------------------------------- */}
+    // 🔹 Select Options
+    const familyRelationships = ['Daughter', 'Son', 'Spouse', 'Parent', 'Sibling', 'Friend'];
+    const poaTypes = ['Medical POA', 'Financial POA', 'General POA', 'Limited POA'];
+    const contactMethods = ['Phone Call', 'Text Message', 'Email', 'Client Portal'];
+    const bestTimes = ['Morning', 'Afternoon', 'Evening', 'Anytime'];
+    const frequencies = ['Daily', 'Weekly', 'Monthly', 'As Needed'];
 
-      <SectionTitle title="Emergency Contact Information" />
-      <p style={{ color: 'red' }}>Please provide at least one emergency contact.</p>
-      
-      <h4>Primary Emergency Contact</h4>
-      <div className="form-group" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-        <label>Full Name* <input type="text" name="fullName" value={emergencyContact.fullName} onChange={handleChange(setEmergencyContact)} required /></label>
-        <label>Relationship* <input type="text" name="relationship" value={emergencyContact.relationship} onChange={handleChange(setEmergencyContact)} required /></label>
-        <label>Phone Number* <input type="tel" name="phoneNumber" value={emergencyContact.phoneNumber} onChange={handleChange(setEmergencyContact)} required /></label>
-        <label>Alternate Phone <input type="tel" name="alternatePhone" value={emergencyContact.alternatePhone} onChange={handleChange(setEmergencyContact)} /></label>
-      </div>
-      <button type="button" style={{ marginTop: '10px' }}>+ Add Secondary Contact</button>
+    // 🔹 State Variables
+    const [familyMembers, setFamilyMembers] = useState([]);
+    const [newFamilyMember, setNewFamilyMember] = useState({
+        firstName: '',
+        lastName: '',
+        relationship: '',
+        phone: '',
+        email: '',
+    });
 
-      {/* ---------------------------------------------------------------------- */}
+    const [poaDetails, setPoaDetails] = useState({
+        name: '',
+        relationship: '',
+        phone: '',
+        email: '',
+        expiry: '',
+        type: '',
+    });
 
-      <button type="submit" style={{ display: 'block', width: '100%', padding: '10px', marginTop: '30px', backgroundColor: 'teal', color: 'white', border: 'none', cursor: 'pointer' }}>
-        Save Responsible Parties
-      </button>
-    </form>
-  );
+    const [billingDetails, setBillingDetails] = useState({
+        fullName: '',
+        relationship: '',
+        email: '',
+        phone: '',
+        address: '',
+    });
+
+    const [communicationPrefs, setCommunicationPrefs] = useState({
+        method: '',
+        time: '',
+        frequency: '',
+        instructions: '',
+    });
+
+    const [emergencyContacts, setEmergencyContacts] = useState([
+        { fullName: '', relationship: '', phone: '', alternatePhone: '' },
+    ]);
+
+    // 🔹 Handlers
+    const handleFamilyChange = (e) => {
+        const { name, value } = e.target;
+        setNewFamilyMember((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleAddFamilyMember = () => {
+        if (newFamilyMember.firstName && newFamilyMember.relationship) {
+            setFamilyMembers((prev) => [...prev, { ...newFamilyMember }]);
+            setNewFamilyMember({
+                firstName: '',
+                lastName: '',
+                relationship: '',
+                phone: '',
+                email: '',
+            });
+        }
+    };
+
+    const handleRemoveFamilyMember = (index) => {
+        setFamilyMembers((prev) => prev.filter((_, i) => i !== index));
+    };
+
+    const handleAddEmergencyContact = () => {
+        setEmergencyContacts((prev) => [
+            ...prev,
+            { fullName: '', relationship: '', phone: '', alternatePhone: '' },
+        ]);
+    };
+
+    const handleEmergencyChange = (index, field, value) => {
+        setEmergencyContacts((prev) =>
+            prev.map((c, i) => (i === index ? { ...c, [field]: value } : c))
+        );
+    };
+
+    const handleRemoveEmergencyContact = (index) => {
+        setEmergencyContacts((prev) => prev.filter((_, i) => i !== index));
+    };
+
+    // 🔹 UI Render
+    return (
+        <div className="space-y-10 text-gray-800 font-serif">
+            {/* FAMILY MEMBERS */}
+            <section className="space-y-4">
+                <h2 className="text-xl font-semibold border-b border-gray-400 pb-1">
+                    Family Members & Guardians
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <TextInput
+                        label="First Name"
+                        name="firstName"
+                        value={newFamilyMember.firstName}
+                        onChange={handleFamilyChange}
+                    />
+                    <TextInput
+                        label="Last Name"
+                        name="lastName"
+                        value={newFamilyMember.lastName}
+                        onChange={handleFamilyChange}
+                    />
+                    <SelectInput
+                        label="Relationship"
+                        name="relationship"
+                        value={newFamilyMember.relationship}
+                        onChange={handleFamilyChange}
+                        options={familyRelationships}
+                    />
+                    <TextInput
+                        label="Phone"
+                        name="phone"
+                        type="tel"
+                        value={newFamilyMember.phone}
+                        onChange={handleFamilyChange}
+                    />
+                    <TextInput
+                        label="Email"
+                        name="email"
+                        type="email"
+                        value={newFamilyMember.email}
+                        onChange={handleFamilyChange}
+                    />
+                </div>
+
+                <button
+                    onClick={handleAddFamilyMember}
+                    className="bg-black text-white px-3 py-1 text-sm">
+                    + Add Family Member
+                </button>
+
+                {familyMembers.map((member, i) => (
+                    <div
+                        key={i}
+                        className="flex justify-between items-center border border-gray-500 p-2 bg-gray-50">
+                        <div>
+                            <p className="font-semibold">
+                                {member.firstName} {member.lastName} — {member.relationship}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                                {member.phone && <>📞 {member.phone} </>}
+                                {member.email && <>✉️ {member.email}</>}
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => handleRemoveFamilyMember(i)}
+                            className="text-red-600 hover:underline text-sm"
+                        >
+                            Remove
+                        </button>
+                    </div>
+                ))}
+            </section>
+
+            {/* POWER OF ATTORNEY */}
+            <section className="space-y-4">
+                <h2 className="text-xl font-semibold border-b border-gray-400 pb-1">
+                    Power of Attorney (POA)
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <TextInput
+                        label="POA Name"
+                        name="name"
+                        value={poaDetails.name}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, name: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Relationship"
+                        name="relationship"
+                        value={poaDetails.relationship}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, relationship: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Phone"
+                        name="phone"
+                        type="tel"
+                        value={poaDetails.phone}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, phone: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Email"
+                        name="email"
+                        type="email"
+                        value={poaDetails.email}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, email: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Expiry Date"
+                        name="expiry"
+                        type="date"
+                        value={poaDetails.expiry}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, expiry: e.target.value }))
+                        }
+                    />
+                    <SelectInput
+                        label="POA Type"
+                        name="type"
+                        value={poaDetails.type}
+                        onChange={(e) =>
+                            setPoaDetails((p) => ({ ...p, type: e.target.value }))
+                        }
+                        options={poaTypes}
+                    />
+                </div>
+            </section>
+
+            {/* BILLING + COMMUNICATION */}
+            <section className="space-y-4">
+                <h2 className="text-xl font-semibold border-b border-gray-400 pb-1">
+                    Billing & Communication
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <TextInput
+                        label="Full Name"
+                        name="fullName"
+                        value={billingDetails.fullName}
+                        onChange={(e) =>
+                            setBillingDetails((p) => ({ ...p, fullName: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Relationship"
+                        name="relationship"
+                        value={billingDetails.relationship}
+                        onChange={(e) =>
+                            setBillingDetails((p) => ({ ...p, relationship: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Email"
+                        name="email"
+                        type="email"
+                        value={billingDetails.email}
+                        onChange={(e) =>
+                            setBillingDetails((p) => ({ ...p, email: e.target.value }))
+                        }
+                    />
+                    <TextInput
+                        label="Phone"
+                        name="phone"
+                        type="tel"
+                        value={billingDetails.phone}
+                        onChange={(e) =>
+                            setBillingDetails((p) => ({ ...p, phone: e.target.value }))
+                        }
+                    />
+                    <div className="col-span-2">
+                        <label className="text-sm font-semibold">Billing Address</label>
+                        <textarea
+                            value={billingDetails.address}
+                            onChange={(e) =>
+                                setBillingDetails((p) => ({ ...p, address: e.target.value }))
+                            }
+                            className="w-full border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:border-black"
+                        />
+                    </div>
+                </div>
+
+                <div className="border-t border-gray-400 pt-4 mt-6">
+                    <h3 className="text-lg font-semibold mb-2">Communication Preferences</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <SelectInput
+                            label="Preferred Contact Method"
+                            name="method"
+                            value={communicationPrefs.method}
+                            onChange={(e) =>
+                                setCommunicationPrefs((p) => ({
+                                    ...p,
+                                    method: e.target.value,
+                                }))
+                            }
+                            options={contactMethods}
+                        />
+                        <SelectInput
+                            label="Best Time to Contact"
+                            name="time"
+                            value={communicationPrefs.time}
+                            onChange={(e) =>
+                                setCommunicationPrefs((p) => ({
+                                    ...p,
+                                    time: e.target.value,
+                                }))
+                            }
+                            options={bestTimes}
+                        />
+                        <SelectInput
+                            label="Communication Frequency"
+                            name="frequency"
+                            value={communicationPrefs.frequency}
+                            onChange={(e) =>
+                                setCommunicationPrefs((p) => ({
+                                    ...p,
+                                    frequency: e.target.value,
+                                }))
+                            }
+                            options={frequencies}
+                        />
+                        <div>
+                            <label className="text-sm font-semibold">Special Instructions</label>
+                            <textarea
+                                value={communicationPrefs.instructions}
+                                onChange={(e) =>
+                                    setCommunicationPrefs((p) => ({
+                                        ...p,
+                                        instructions: e.target.value,
+                                    }))
+                                }
+                                className="w-full border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:border-black"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* EMERGENCY CONTACTS */}
+            <section className="space-y-4">
+                <h2 className="text-xl font-semibold border-b border-gray-400 pb-1">
+                    Emergency Contacts
+                </h2>
+
+                {emergencyContacts.map((contact, index) => (
+                    <div key={index} className="p-3 border border-gray-500">
+                        <div className="flex justify-between items-center mb-2">
+                            <h3 className="font-semibold">
+                                {index === 0
+                                    ? 'Primary Contact'
+                                    : `Secondary Contact ${index}`}
+                            </h3>
+                            {index > 0 && (
+                                <button
+                                    onClick={() => handleRemoveEmergencyContact(index)}
+                                    className="text-red-600 hover:underline text-sm"
+                                >
+                                    Remove
+                                </button>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <TextInput
+                                label="Full Name"
+                                value={contact.fullName}
+                                onChange={(e) =>
+                                    handleEmergencyChange(index, 'fullName', e.target.value)
+                                }
+                            />
+                            <TextInput
+                                label="Relationship"
+                                value={contact.relationship}
+                                onChange={(e) =>
+                                    handleEmergencyChange(index, 'relationship', e.target.value)
+                                }
+                            />
+                            <TextInput
+                                label="Phone"
+                                type="tel"
+                                value={contact.phone}
+                                onChange={(e) =>
+                                    handleEmergencyChange(index, 'phone', e.target.value)
+                                }
+                            />
+                            <TextInput
+                                label="Alternate Phone"
+                                type="tel"
+                                value={contact.alternatePhone}
+                                onChange={(e) =>
+                                    handleEmergencyChange(
+                                        index,
+                                        'alternatePhone',
+                                        e.target.value
+                                    )
+                                }
+                            />
+                        </div>
+                    </div>
+                ))}
+
+                <button
+                    onClick={handleAddEmergencyContact}
+                    className="bg-black text-white px-3 py-1 text-sm"
+                >
+                    + Add Emergency Contact
+                </button>
+            </section>
+        </div>
+    );
 };
 
-export default ResponsiblePartiesForm;
+export default ResponsibleParties;

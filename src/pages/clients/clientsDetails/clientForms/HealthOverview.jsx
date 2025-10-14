@@ -3,14 +3,13 @@ import { Delete, AddCircleOutline } from "@mui/icons-material"; // Using AddCirc
 
 // --- Tailwind Styling Constants (Kept from original for consistency) ---
 const baseInputClasses =
-    "w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out shadow-sm text-sm";
+    "retro-input w-full";
 const labelClasses = "block text-sm font-medium text-gray-700 mb-1";
 const deleteButtonClasses =
-    "absolute top-1 right-1 p-1 text-red-500 hover:text-red-700 transition duration-150 ease-in-out rounded-full";
+    "absolute top-1 right-1 p-1 text-red-500 hover:text-red-700 transition duration-150 ease-in-out -full";
 const addButtonClasses =
-    "mt-3 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-150 ease-in-out text-sm";
+    "bg-black text-white px-3 py-1 text-sm mt-2";
 const errorClasses = "text-red-500 text-xs mt-1";
-// -------------------------------------------------------------------
 
 // --- Reusable Form Field Components ---
 
@@ -102,7 +101,7 @@ const StandardCheckbox = ({ label, name, checked, onChange, disabled = false }) 
             type="checkbox"
             checked={checked}
             onChange={onChange}
-            className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+            className="h-4 w-4 text-indigo-600 border-gray-300  focus:ring-indigo-500"
             disabled={disabled}
         />
         <label htmlFor={name} className="ml-2 text-sm text-gray-700 font-medium">
@@ -119,8 +118,8 @@ const CheckboxGroup = ({
     commentValue,
     onCommentChange,
 }) => (
-    <div className="border border-gray-200 p-4 rounded-lg bg-white mt-4">
-        <h4 className="text-md font-semibold text-gray-800 mb-3">{title}</h4>
+    <div className="border  p-4 bg-white mt-4">
+        <h4 className="text-md font-semibold  mb-3">{title}</h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2">
             {options.map((option) => (
                 <StandardCheckbox
@@ -387,16 +386,12 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
         reasonForSeekingHomeCare: data.reasonForSeekingHomeCare || "",
         presentingHealthStatus: data.presentingHealthStatus || "",
         chronicIllnesses: data.chronicIllnesses || [], // array of selected strings
-        
         // Allergies
         allergies: data.allergies || [],
-        
         // Past Medical History (Replaced clientMedicalHistorys)
         medicalHistory: data.medicalHistory || [],
-        
         // Childhood Illnesses (Selected from a list)
         childhoodIllnesses: data.childhoodIllnesses || [], // array of selected strings
-
         // Major Health History (Separate from the repeatable medicalHistory)
         majorHealthHistory: {
             nameAndType: data.majorHealthHistory?.nameAndType || "",
@@ -407,10 +402,8 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
         accidentsOrInjuries: data.accidentsOrInjuries || [],
         hospitalizations: data.hospitalizations || [],
         surgeries: data.surgeries || [],
-
         // Immunizations
         immunisations: data.immunisations || [],
-
         // Last Examinations
         lastExaminations: {
             lastPhysicalDate: data.lastExaminations?.lastPhysicalDate || "",
@@ -421,14 +414,12 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             lastDentalOutcome: data.lastExaminations?.lastDentalOutcome || "",
             otherDescription: data.lastExaminations?.otherDescription || "",
         },
-
         // Women Only
         womenOnly: {
             lastMenstrualPeriod: data.womenOnly?.lastMenstrualPeriod || "",
             lastPregnancyDate: data.womenOnly?.lastPregnancyDate || "",
             lastPapSmearDate: data.womenOnly?.lastPapSmearDate || "",
         },
-
         // Family History
         familyHistory: {
             ...FAMILY_PERSONAS.reduce((acc, p) => {
@@ -451,13 +442,11 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
                 { type: "Brother 3", age: "", currentHealth: "", chronicProblem: "" },
             ],
         },
-
         // Personal and Psychological History
         personalPsychological: {
             familySocialRelationships: data.personalPsychological?.familySocialRelationships || "",
             functionalAbility: data.personalPsychological?.functionalAbility || FUNCTIONAL_ABILITIES.reduce((acc, key) => ({ ...acc, [key]: "I" }), {}), // I: Independent, A: Assisted, D: Dependent
         },
-
         // Personal Habits (Renamed from lifestyleHabits and expanded)
         personalHabits: {
             tobaccoMarijuanaUse: data.personalHabits?.tobaccoMarijuanaUse || "No", // Yes/No
@@ -469,18 +458,15 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             recreationalDrugDescription: data.personalHabits?.recreationalDrugDescription || "",
             deniesAll: data.personalHabits?.deniesAll || false,
         },
-
         // Health Promotion
         healthPromotion: {
-            exercise: data.healthPromotion?.exercise || "", // type/frequency
-            selfExamination: data.healthPromotion?.selfExamination || "", // type/frequency
-            oralHygienepractice: data.healthPromotion?.oralHygienepractice || "", // frequency
-            lastScreeningDate: data.healthPromotion?.lastScreeningDate || "", // blood pressure, prostrate, breast, glucose
+            exercise: data.healthPromotion?.exercise || "",
+            selfExamination: data.healthPromotion?.selfExamination || "",
+            oralHygienepractice: data.healthPromotion?.oralHygienepractice || "",
+            lastScreeningDate: data.healthPromotion?.lastScreeningDate || "", 
         },
-
         // Environment
-        environment: data.environment || "", // include living and work environment
-
+        environment: data.environment || "",
         // Review of Systems (ROS) - Map all systems to their state
         reviewOfSystems: ROS_FIELDS.reduce((acc, ros) => {
             acc[ros.key] = data.reviewOfSystems?.[ros.key] || {
@@ -489,7 +475,6 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             };
             return acc;
         }, {}),
-
         // Sexual Activity (Separate structure)
         sexualActivity: {
             inRelationship: data.sexualActivity?.inRelationship || "No", // Yes/No
@@ -509,7 +494,6 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
                 ...data.sexualActivity?.problems
             },
         },
-
         // Female ROS specific
         femaleROS: {
             painDuringMenses: data.femaleROS?.painDuringMenses || false,
@@ -518,16 +502,6 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             comment: data.femaleROS?.comment || "",
         }
     }));
-
-    // Re-run onUpdate only when overview changes (if onUpdate is provided)
-    /* useEffect(() => {
-        if (onUpdate) {
-            onUpdate(overview);
-        }
-    }, [overview, onUpdate]); */
-
-
-    // --- Generic Utility Handlers ---
 
     // Helper to update top-level fields
     const updateField = useCallback((field, value) => {
@@ -609,8 +583,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
         }));
     }, []);
 
-
-    // --- Default Structures for Repeatable Fields ---
+    //Default Structures for Repeatable Fields
     const defaultAllergy = { allergicTo: "", typeOfReaction: "" };
     const defaultMedicalHistory = { date: "", title: "", treatmentName: "", treatedBy: "", description: "" };
     const defaultAccident = { nameAndType: "", dateOrYear: "", residualProblems: "" };
@@ -618,25 +591,22 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
     const defaultSurgery = { nameAndType: "", dateOrYear: "", residualProblems: "" };
     const defaultImmunisation = { immunization: "", dates: "", outcome: "" };
 
-
-    // --- JSX Rendering Functions for Sections ---
-
+    //JSX Rendering Functions for Sections
     const renderRepeatableSection = (
         key,
         title,
         defaultItem,
         fieldsConfig
     ) => (
-        <div className="mt-8">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+        <div className="mt-2">
+            <h3 className="text-xl font-semibold  mb-4 border-t pt-4">
                 {title}
             </h3>
-            <div className="space-y-4">
+            <div className="space-y-2">
                 {overview[key].map((item, i) => (
                     <fieldset
                         key={i}
-                        className="border p-4 rounded-xl relative bg-gray-50/50"
-                    >
+                        className="border p-2  relative ">
                         <legend className="text-sm font-semibold px-2">
                             Record {i + 1}
                         </legend>
@@ -658,8 +628,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
                             type="button"
                             onClick={() => handleRemoveItem(key, i)}
                             className={deleteButtonClasses}
-                            title={`Remove ${title.slice(0, -1)} Record`}
-                        >
+                            title={`Remove ${title.slice(0, -1)} Record`}>
                             <Delete fontSize="small" />
                         </button>
                     </fieldset>
@@ -669,8 +638,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             <button
                 type="button"
                 className={addButtonClasses}
-                onClick={() => handleAddItem(key, defaultItem)}
-            >
+                onClick={() => handleAddItem(key, defaultItem)}>
                 <AddCircleOutline className="mr-1 h-5 w-5" /> + Add {title.slice(0, -1)}
             </button>
         </div>
@@ -682,7 +650,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
         const isUmk = persona.currentHealth === "UmK";
 
         return (
-            <div className="grid grid-cols-6 gap-4 border-b border-gray-100 py-3 items-center">
+            <div className="grid grid-cols-6 p-2 gap-4 border-b  py-3 items-center">
                 <span className="text-sm font-medium text-gray-700">{label}</span>
                 <StandardInput
                     label="Age"
@@ -756,7 +724,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
     const renderFunctionalAbilitySection = () => (
         <div className="mt-8">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+            <h3 className="text-xl font-semibold mb-4 border-t pt-4">
                 Functional Ability
             </h3>
             <p className="text-sm text-gray-600 mb-4">
@@ -783,7 +751,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
     const renderReviewOfSystems = () => (
         <div className="mt-8">
-            <h2 className="text-2xl font-bold mb-4 text-indigo-700 border-t pt-4">
+            <h2 className="text-xl font-bold mb-4 border-t pt-4">
                 Review of Systems (ROS)
             </h2>
             <p className="text-sm text-gray-600 mb-4">
@@ -791,8 +759,8 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             </p>
             {ROS_FIELDS.map(ros => (
                 <div key={ros.key} className="mb-6">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-2">{ros.title}</h4>
-                    <div className="border border-gray-200 p-4 rounded-lg bg-white/70">
+                    <h4 className="text-lg font-semibold mb-2">{ros.title}</h4>
+                    <div className="border  p-4 -lg bg-white/70">
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                             {ros.fields.map(field => (
                                 <StandardCheckbox
@@ -839,7 +807,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
                             </div>
                         )}
                         {ros.key === 'respiratorySystem' && (
-                             <StandardInput
+                            <StandardInput
                                 label="Sputum Production (Color, Consistency, Amount)"
                                 name="sputumProduction"
                                 type="textarea"
@@ -889,14 +857,10 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
 
     return (
-        <section className="p-6 bg-white rounded-xl shadow-lg border border-gray-100 space-y-8">
-            <h1 className="text-3xl font-extrabold mb-6 text-indigo-800 border-b pb-4">
-                Client Comprehensive Health History Assessment
-            </h1>
-
+        <section className=" space-y-8">
             {/* General Health Info */}
             <div>
-                <h2 className="text-2xl font-bold mb-4 text-indigo-700">General Overview</h2>
+                <h2 className="text-xl font-bold mb-4">General Overview</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <StandardInput
                         label="Reason for Seeking Home Care"
@@ -960,7 +924,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Major Health History */}
             <div className="mt-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+                <h3 className="text-xl font-semibold  mb-4 border-t pt-4">
                     Major Health History / Previous Medical Condition
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1039,7 +1003,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Last Examination Dates */}
             <div className="mt-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+                <h3 className="text-xl font-semibold mb-4 border-t pt-4">
                     Last Examinations
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -1096,8 +1060,8 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             </div>
 
             {/* Women Only */}
-            <div className="mt-8 p-4 border border-pink-300 rounded-lg bg-pink-50/50">
-                <h3 className="text-xl font-semibold mb-4 text-pink-700">Women Only</h3>
+            <div className="mt-8 p-4 border  ">
+                <h3 className="text-xl font-semibold mb-4 ">Women Only</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <StandardInput
                         label="Last Menstrual Period (LMP)"
@@ -1125,14 +1089,14 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Family History */}
             <div className="mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-indigo-700 border-t pt-4">
+                <h2 className="text-xl font-bold mb-4 border-t pt-4">
                     Family History
                 </h2>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm mb-4">
                     Indicate age and current health. If deceased, indicate age and cause of death. (A&W = alive and well, UmK = Unknown)
                 </p>
-                <div className="border border-gray-200 p-4 rounded-lg bg-gray-50/50">
-                    <div className="grid grid-cols-6 gap-4 font-bold text-sm text-indigo-600 border-b pb-2 mb-2">
+                <div className="border ">
+                    <div className="grid grid-cols-6 p-4 gap-4 font-bold text-sm border-b pb-2 mb-2">
                         <span>Person</span>
                         <span>Age</span>
                         <span>Current Health</span>
@@ -1145,7 +1109,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Personal and Psychological History */}
             <div className="mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-indigo-700 border-t pt-4">
+                <h2 className="text-xl font-bold mb-4 border-t pt-4">
                     Personal and Psychological History
                 </h2>
                 <StandardInput
@@ -1161,7 +1125,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Personal Habits */}
             <div className="mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-indigo-700 border-t pt-4">
+                <h2 className="text-xl font-bold mb-4 border-t pt-4">
                     Personal Habits
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -1242,7 +1206,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Health Promotion */}
             <div className="mt-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+                <h3 className="text-xl font-semibold mb-4 border-t pt-4">
                     Health Promotion
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1280,7 +1244,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Environment */}
             <div className="mt-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 border-t pt-4">
+                <h3 className="text-xl font-semibold mb-4 border-t pt-4">
                     Environment
                 </h3>
                 <StandardInput
@@ -1296,9 +1260,9 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             {/* Review of Systems (ROS) */}
             {renderReviewOfSystems()}
 
-            {/* Females ROS specific (following Reproductive System) */}
-            <div className="mt-8 p-4 border border-pink-300 rounded-lg bg-pink-50/50">
-                <h3 className="text-xl font-semibold mb-4 text-pink-700">Females (ROS Specific)</h3>
+            {/* Females ROS specific*/}
+            <div className="mt-8 p-4 border">
+                <h3 className="text-xl font-semibold mb-4">Females (ROS Specific)</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <StandardCheckbox
                         label="Pain during menses"
@@ -1334,7 +1298,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
 
             {/* Sexual Activity */}
             <div className="mt-8">
-                <h2 className="text-2xl font-bold mb-4 text-indigo-700 border-t pt-4">
+                <h2 className="text-xl font-bold mb-4 border-t pt-4">
                     Sexual Activity
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1398,7 +1362,7 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
                 </div>
 
                 <div className="mt-4">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-2">Problems with Sexual Activity (Check all that apply)</h4>
+                    <h4 className="text-lg font-semibold  mb-2">Problems with Sexual Activity (Check all that apply)</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <StandardCheckbox
                             label="Painful intercourse"

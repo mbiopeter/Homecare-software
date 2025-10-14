@@ -73,6 +73,7 @@ import TestingComponents from "./pages/TestingComponents/TestingComponents";
 import MapBoxApi from "./pages/TestingComponents/MapBox";
 import { useUserRoles } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
+import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -187,6 +188,7 @@ function App() {
           <Routes>
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/public/form/:token" element={<ClientForm />} />
             <Route path="/mapbox" element={<MapBoxApi />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
@@ -219,7 +221,8 @@ function App() {
                 <Route path="/:category/certifications/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverCertificationsRoles} element={<CaregiverCertifications />} />} />
                 <Route path="/:category/payDetails/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverPayDetailsRoles} element={<CaregiverPayDetails />} />} />
                 <Route path="/:category/availability/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverAvailabilityRoles} element={<CaregiverAvailability />} />} />
-                <Route path="/:category/form/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverFormRoles} element={<CaregiverForm />} />} />
+{/*                 <Route path="/:category/form/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverFormRoles} element={<ClientForm />} />} /> */}
+                <Route path="/:category/form/:clientName/:clientId" element={<ClientForm />}/>
                 
                 {/* Reports and other miscellaneous routes (Use the most common roles) */}
                 <Route path="/:category/reports/monthly/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />

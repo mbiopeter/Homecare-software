@@ -1,166 +1,295 @@
-import React, { useState } from 'react';
-import PersonalInfo from './PersonalInfo';
+import React, { useState, useEffect } from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import CryptoJS from 'crypto-js';
+import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import AddressInfo from './AddressInfo';
 import HealthOverview from './HealthOverview';
-// Import other section components as you create them
+import ResponsibleParties from './ResponsibleParties';
+import ClientVitals from './ClientVitals';
+import Documents from './Documents';
+
+const SECRET_KEY = 'my-secure-static-key'; // ideally stored in backend or env
+const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
 
 const initialFormData = {
-  // Client Profile Fields
-  firstName: '',
-  middleName: '',
-  lastName: '',
-  email: '',
-  userName: '',
-  phone: '',
-  timeZone: '',
-  dateOfBirth: '',
-  gender: '',
-  password: '',
-  chatName: '',
-
-  // Location Fields (Simplified for this example)
-  location: {
-    name: '',
-    description: '',
-    latitude: '',
-    longitude: '',
-    region: '',
-    city: '',
-    state: '',
-    countryName: '',
-  },
-
-  // Address Fields
-  address: {
-    street: '',
-    apartment: '',
-    city: '',
-    state: '',
-    country: '',
-    postalCode: '',
-    addressLine1: '',
-    addressLine2: ''
-  },
-  
-  // Client Responsible Party (Empty/Simplified for initial state)
-  clientResponsibleParty: {
-    clientFamilyMembers: [],
-    powerOfAntony: {},
-    billingDetails: {},
-    communicationPrefs: [{ method: '', time: '', frequency: '', instructions: '' }],
-    emergencyContacts: [],
-  },
-
-  // Health History Overview (Simplified for initial state)
-  clientHealthHistory: {
-    reasonForSeekingHomeCare: '',
-    presentingHealthStatus: '',
-    tobaccoUse: 'No',
-    packsPerDay: 0,
-    yearsSmoked: 0,
-    alcoholIntake: 'No',
-    drinksPerDay: 0,
-    drugUse: 'No',
-    recreationalDrugDescription: '',
-    deniesAll: true,
-    clientMedicalHistorys: [],
-    chronicIllnesses: [],
-    allergys: [],
-    childhoodIllnesses: [],
-    clientPreviousMedicalCondition: {},
-    // ... many other nested health fields
-  },
-  
-  // Medications, Vitals, Attachments (Simplified)
-  clientMedications: [],
-  clientVitals: [{}],
-  clientAttachments: [],
+    firstName: '',
+    middleName: '',
+    lastName: '',
+    email: '',
+    userName: '',
+    phone: '',
+    timeZone: '',
+    dateOfBirth: '',
+    gender: '',
+    password: '',
+    chatName: '',
+    location: {
+        name: '',
+        description: '',
+        latitude: '',
+        longitude: '',
+        region: '',
+        city: '',
+        state: '',
+        countryName: '',
+    },
+    address: {
+        street: '',
+        apartment: '',
+        city: '',
+        state: '',
+        country: '',
+        postalCode: '',
+        addressLine1: '',
+        addressLine2: '',
+    },
+    clientResponsibleParty: {
+        clientFamilyMembers: [],
+        powerOfAntony: {},
+        billingDetails: {},
+        communicationPrefs: [
+            { method: '', time: '', frequency: '', instructions: '' },
+        ],
+        emergencyContacts: [],
+    },
+    clientHealthHistory: {
+        reasonForSeekingHomeCare: '',
+        presentingHealthStatus: '',
+        tobaccoUse: 'No',
+        packsPerDay: 0,
+        yearsSmoked: 0,
+        alcoholIntake: 'No',
+        drinksPerDay: 0,
+        drugUse: 'No',
+        recreationalDrugDescription: '',
+        deniesAll: true,
+        clientMedicalHistorys: [],
+        chronicIllnesses: [],
+        allergys: [],
+        childhoodIllnesses: [],
+        clientPreviousMedicalCondition: {},
+    },
+    clientMedications: [],
+    clientVitals: [{}],
+    clientAttachments: [],
 };
 
-const ClientForm = ({ clientData }) => {
-  // Initialize state using data from prop if available, otherwise use initialFormData
-  const [formData, setFormData] = useState(() => {
-    // This is a simplified merge, a real app would need a deep-merge function
-    const initial = { ...initialFormData };
-    if (clientData?.profile) {
-      initial.firstName = clientData.profile.firstName ?? '';
-      initial.email = clientData.profile.email ?? '';
-      // ... map all other top-level fields from clientData
+// Helper: base64 safe encoding/decoding
+const encodeBase64UrlSafe = (str) =>
+    btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const decodeBase64UrlSafe = (str) =>
+    atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+
+const ClientForm = () => {
+    const [formData, setFormData] = useState(initialFormData);
+    const [shareableLink, setShareableLink] = useState('');
+    const { token } = useParams();
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const isPublicAccess = location.pathname.startsWith('/public/form');
+
+    // 🔒 Validate secure link on public access
+    useEffect(() => {
+        if (isPublicAccess && token) {
+            try {
+                const decoded = decodeBase64UrlSafe(token);
+                const [uuidPart, timestampStr, signature] = decoded.split('|');
+
+                if (!uuidPart || !timestampStr || !signature) {
+                    throw new Error('Malformed token');
+                }
+
+                const timestamp = parseInt(timestampStr, 10);
+                const diff = Date.now() - timestamp;
+
+                if (diff > EXPIRATION_TIME) {
+                    alert('This link has expired. Please request a new one.');
+                    navigate('/');
+                    return;
+                }
+
+                const expectedSignature = CryptoJS.HmacSHA256(
+                    `${uuidPart}|${timestamp}`,
+                    SECRET_KEY
+                ).toString();
+
+                if (expectedSignature !== signature) {
+                    alert('Invalid or tampered link.');
+                    navigate('/');
+                    return;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Invalid or tampered link.');
+                navigate('/');
+            }
+        }
+    }, [isPublicAccess, token, navigate]);
+
+    // 🔧 Handle field changes
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleNestedChange = (section, field, value) => {
+        setFormData((prev) => ({
+            ...prev,
+            [section]: {
+                ...prev[section],
+                [field]: value,
+            },
+        }));
+    };
+
+    // 🔗 Generate secure time-limited link
+    const generateDynamicLink = () => {
+        const uuidPart = uuidv4();
+        const timestamp = Date.now();
+        const signature = CryptoJS.HmacSHA256(
+            `${uuidPart}|${timestamp}`,
+            SECRET_KEY
+        ).toString();
+        const tokenString = `${uuidPart}|${timestamp}|${signature}`;
+        const encodedToken = encodeBase64UrlSafe(tokenString);
+        const link = `${window.location.origin}/public/form/${encodedToken}`;
+        setShareableLink(link);
+        return link;
+    };
+
+    // 📋 Copy to clipboard
+    const handleCopyLink = async () => {
+        if (!shareableLink) {
+            alert('Please generate a link first.');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(shareableLink);
+            alert('Link copied to clipboard!');
+        } catch {
+            alert('Failed to copy. Please copy manually.');
+        }
+    };
+
+    // 📨 Submit form
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log('Form submitted:', formData);
+        alert('Form submitted successfully! (Check console)');
+    };
+
+    // 🧑‍💼 Authenticated users see only link generator
+    if (!isPublicAccess) {
+        return (
+            <div className="mx-auto p-2 m-4 font-serif text-gray-800 overflow-auto">
+                <div className='w-full flex items-center mb-4 border p-2 justify-between'>
+                    <h1 className="text-xl font-bold text-amber-900 text-center">
+                        Client Form Link Generator
+                    </h1>
+                    <div className='flex flex-row gap-2'>
+                        {shareableLink &&<button
+                            type="button"
+                            onClick={handleCopyLink}
+                            className="bg-blue-700 text-white px-3 py-1 text-sm">
+                            Copy Link
+                        </button>}
+                        <button
+                            type="button"
+                            onClick={generateDynamicLink}
+                            className="bg-amber-800 text-white px-3 py-1 text-sm">
+                            Generate Link
+                        </button>
+                    </div>
+                </div>
+
+                <div className="mb-8 w-full p-6  border">
+
+                    {shareableLink ? (
+                        <div className="text-sm text-gray-700 break-all">
+                            <strong>Generated Link:</strong>{' '}
+                            <a href={shareableLink} target='_blank' className="text-blue-600 underline">
+                                {shareableLink}
+                            </a>
+                            <p className="italic mt-1">
+                                Note: This link is unique and will expire in 24 hours.
+                            </p>
+                        </div>
+                    ):(
+                        <div className='w-[90vw] h-full items-center justify-center'>
+                            <p className="italic">
+                                Generated Link will appear here
+                            </p>                            
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
     }
-    // A function to accurately construct the final requestBody structure from clientData
-    // would be necessary for full data pre-population.
-    return initial;
-  });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevData => ({
-      ...prevData,
-      [name]: value,
-    }));
-  };
+    // 📋 Public access: show the full client form
+    return (
+        <div className="mx-auto p-6 font-serif text-gray-800 max-w-4xl min-h-screen bg-gray-50">
+            <h1 className="text-4xl font-bold text-amber-900 mb-10 border-b-4 pb-4 text-center">
+                Secure Client Form Access
+            </h1>
 
-  const handleNestedChange = (section, field, value) => {
-    setFormData(prevData => ({
-      ...prevData,
-      [section]: {
-        ...prevData[section],
-        [field]: value,
-      },
-    }));
-  };
+            <form onSubmit={handleSubmit} className="space-y-4 w-full">
+                <section className="p-6 shadow-inner border">
+                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                        Address Information
+                    </h2>
+                    <AddressInfo
+                        formData={formData.address}
+                        handleNestedChange={(field, value) =>
+                            handleNestedChange('address', field, value)
+                        }
+                    />
+                </section>
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Submitting data:', formData);
-    // Here you would construct the final requestBody object
-    // using formData and then send it to your API.
-    alert('Form data logged to console. Check the structure.');
-  };
+                <section className="p-6 shadow-inner border">
+                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                        Responsible Parties
+                    </h2>
+                    <ResponsibleParties />
+                </section>
 
-  return (
-    <div className="max-w-4xl mx-auto p-6 bg-gray-50 shadow-xl rounded-lg">
-      <h1 className="text-3xl font-bold text-indigo-700 mb-8 border-b pb-2">Client Full Profile Enrollment</h1>
-      <form onSubmit={handleSubmit} className="space-y-10">
+                <section className="p-6 shadow-inner border">
+                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                        Health Overview & Habits
+                    </h2>
+                    <HealthOverview
+                        formData={formData.clientHealthHistory}
+                        handleNestedChange={(field, value) =>
+                            handleNestedChange('clientHealthHistory', field, value)
+                        }
+                    />
+                </section>
 
-        {/* Section 1: Personal Information */}
-        <PersonalInfo 
-          formData={formData} 
-          handleChange={handleChange} 
-        />
-        
-        {/* Section 2: Address Information */}
-        <AddressInfo 
-          formData={formData.address} 
-          handleNestedChange={(field, value) => handleNestedChange('address', field, value)} 
-        />
+                <section className="p-6 shadow-inner border">
+                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                        Vitals
+                    </h2>
+                    <ClientVitals />
+                </section>
 
-        {/* Section 3: Health Overview & Habits */}
-        <HealthOverview
-          formData={formData.clientHealthHistory}
-          handleNestedChange={(field, value) => handleNestedChange('clientHealthHistory', field, value)}
-        />
-        
-        {/*
-        ... Add components for other sections:
-        - Responsible Party
-        - Medical History Details (Chronic Illnesses, Allergies, etc.)
-        - Medications
-        - Vitals
-        - Attachments
-        */}
+                <section className="p-6 shadow-inner border">
+                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                        Documents
+                    </h2>
+                    <Documents />
+                </section>
 
-        <div className="flex justify-end pt-6 border-t mt-8">
-          <button 
-            type="submit"
-            className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition duration-150 ease-in-out"
-          >
-            Save Client Profile
-          </button>
+                <div className="flex justify-end pt-8 border-t-2 mt-12">
+                    <button
+                        type="submit"
+                        className="bg-amber-800 text-white px-3 py-1 text-sm">
+                        Submit Client Form
+                    </button>
+                </div>
+            </form>
         </div>
-      </form>
-    </div>
-  );
+    );
 };
 
 export default ClientForm;
