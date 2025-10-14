@@ -20,9 +20,10 @@ import { SpecificChatsApi } from "../../api/Chat";
 import { allUsers, formatChatTime, mapApiMessages } from "./ChartComponents";
 import GroupChart from "./GroupChart";
 import PrivateChart from "./PrivateChart";
-
+import CircularProgress from '@mui/material/CircularProgress';
 export default function PopupMenu({ isOpen, onClose }) {
     const { allMyChats } = useContext(ItemsContext);
+    const [loading, setLoading] = useState(false);
 
     const [initialMessages, setInitialMessages] = useState([]);
     const [activeTab, setActiveTab] = useState("Messages");
@@ -30,10 +31,12 @@ export default function PopupMenu({ isOpen, onClose }) {
     const [selectedChat, setSelectedChat] = useState(null);
     const [searchVisible, setSearchVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
+    const [createSearchQuery, setCreateSearchQuery] = useState("");
     const [chats, setChats] = useState([]);
     const [showCreatePopup, setShowCreatePopup] = useState(false);
     const [chatNameInput, setChatNameInput] = useState("");
     const [selectedUsers, setSelectedUsers] = useState([]);
+    const [viewUsersPopup, setViewUsersPopup] = useState(false);
     const [subscription, setSubscription] = useState(null);
     const [messagesMap, setMessagesMap] = useState({});
 
@@ -109,6 +112,7 @@ export default function PopupMenu({ isOpen, onClose }) {
     };
 
     const handleCreateChat = async () => {
+        setLoading(true);
         try {
             if (chatType === "normal" && selectedUsers.length !== 1)
                 return alert("Select exactly one user for private chat.");
@@ -117,7 +121,6 @@ export default function PopupMenu({ isOpen, onClose }) {
 
             const apiChatType = chatType === "normal" ? "PRIVATE" : chatType.toUpperCase();
 
-            // Enforce Team naming rule
             const finalChatName =
                 chatType === "team"
                     ? chatNameInput.startsWith("Team -")
@@ -173,7 +176,6 @@ export default function PopupMenu({ isOpen, onClose }) {
             setChatNameInput("");
             setShowCreatePopup(false);
 
-            // Open PrivateChart if private chat was created
             if (chatType === "normal") {
                 await startConversation({ ...newChat, type: "private" });
             } else {
@@ -181,6 +183,8 @@ export default function PopupMenu({ isOpen, onClose }) {
             }
         } catch (error) {
             console.error("Error creating chat:", error);
+        } finally{
+            setLoading(false);
         }
     };
 
@@ -190,30 +194,42 @@ export default function PopupMenu({ isOpen, onClose }) {
         { name: "Teams", icon: <Building2 className="w-4 h-4" /> },
     ];
 
-    // Search logic switches between users and chats
+    const unreadCounts = useMemo(() => {
+        const counts = { Messages: 0, Groups: 0, Teams: 0 };
+        chats.forEach((c) => {
+            if (c.unreadCount > 0) {
+                if (c.type === "private") counts.Messages += c.unreadCount;
+                if (c.type === "group") counts.Groups += c.unreadCount;
+                if (c.type === "team") counts.Teams += c.unreadCount;
+            }
+        });
+        return counts;
+    }, [chats]);
+
     const filteredChatsOrUsers = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
-        if (showCreatePopup) {
-            return allUsers.filter(
-                (u) =>
-                    u.name.toLowerCase().includes(q) ||
-                    (u.email && u.email.toLowerCase().includes(q))
-            );
-        } else {
-            const base = chats.filter((c) => {
-                if (activeTab === "Messages") return c.type === "private";
-                if (activeTab === "Groups") return c.type === "group";
-                if (activeTab === "Teams") return c.type === "team";
-                return true;
-            });
-            if (!q) return base;
-            return base.filter(
-                (c) =>
-                    c.name.toLowerCase().includes(q) ||
-                    c.lastMessage.toLowerCase().includes(q)
-            );
-        }
-    }, [searchQuery, chats, showCreatePopup, activeTab]);
+        const base = chats.filter((c) => {
+            if (activeTab === "Messages") return c.type === "private";
+            if (activeTab === "Groups") return c.type === "group";
+            if (activeTab === "Teams") return c.type === "team";
+            return true;
+        });
+        if (!q) return base;
+        return base.filter(
+            (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.lastMessage.toLowerCase().includes(q)
+        );
+    }, [searchQuery, chats, activeTab]);
+
+    const filteredUsersForCreate = useMemo(() => {
+        const q = createSearchQuery.trim().toLowerCase();
+        return allUsers.filter(
+            (u) =>
+                u.name.toLowerCase().includes(q) ||
+                (u.email && u.email.toLowerCase().includes(q))
+        );
+    }, [createSearchQuery]);
 
     const startConversation = async (chat) => {
         try {
@@ -236,7 +252,6 @@ export default function PopupMenu({ isOpen, onClose }) {
     };
 
     useEffect(() => {
-        // Automatically show search when create popup is open
         setSearchVisible(showCreatePopup);
     }, [showCreatePopup]);
 
@@ -250,6 +265,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
                         className="bg-white shadow-xl border border-gray-200 rounded-lg w-[520px] overflow-hidden">
+
                         {/* Header */}
                         {!showConversation && (
                             <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10">
@@ -260,13 +276,25 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 key={tab.name}
                                                 whileHover={{ scale: 1.05 }}
                                                 onClick={() => setActiveTab(tab.name)}
-                                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md border cursor-pointer transition-all ${
+                                                className={`relative flex items-center gap-2 px-3 py-1.5 rounded-md border cursor-pointer transition-all ${
                                                     activeTab === tab.name
                                                         ? "bg-blue-50 border-blue-500 text-blue-600"
                                                         : "border-gray-200 text-gray-600 hover:text-blue-600"
                                                 }`}>
                                                 {tab.icon}
                                                 <span className="text-sm font-medium">{tab.name}</span>
+                                                {unreadCounts[tab.name] > 0 && (
+                                                    <motion.span
+                                                        animate={{
+                                                            scale: [1, 1.5, 1],
+                                                        }}
+                                                        transition={{
+                                                            duration: 0.8,
+                                                            repeat: Infinity,
+                                                        }}
+                                                        className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"
+                                                    />
+                                                )}
                                             </motion.div>
                                         ))}
                                     </div>
@@ -295,7 +323,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             <input
                                                 value={searchQuery}
                                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                                placeholder={`Search ${showCreatePopup ? "users" : "chats"}...`}
+                                                placeholder={`Search chats...`}
                                                 className="w-full mt-2 px-4 py-2 rounded-full border border-gray-300 shadow-sm outline-none text-sm"/>
                                         </motion.div>
                                     )}
@@ -332,13 +360,12 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
-                                                    className="flex items-center gap-3 p-4 mb-2 bg-white border border-gray-100 rounded-md shadow-sm  cursor-pointer">
+                                                    className="flex items-center gap-3 p-4 mb-2 bg-white border border-gray-100 rounded-md shadow-sm cursor-pointer">
                                                     <img
                                                         src={c.profileUri}
                                                         alt={c.name}
                                                         className="w-12 h-12 rounded-full object-cover shadow-sm"
                                                     />
-                                                    
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex justify-between items-center">
                                                             <span className="font-semibold text-gray-800 truncate">
@@ -386,7 +413,8 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 0.25 }}
-                                        className="absolute z-10 border border-gray-200 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
+                                        className="absolute -top-20 z-10 border border-gray-200 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
+
                                         <div className="flex justify-between items-center mb-5">
                                             <h3 className="text-lg font-semibold text-gray-700">
                                                 {chatType === "normal"
@@ -398,10 +426,10 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             <button
                                                 onClick={() => {
                                                     setShowCreatePopup(false);
-                                                    setSearchQuery("");
+                                                    setCreateSearchQuery("");
+                                                    setSelectedUsers([]);
                                                 }}
-                                                className="text-gray-400 hover:text-gray-600"
-                                            >
+                                                className="text-gray-400 hover:text-gray-600">
                                                 <X className="w-5 h-5" />
                                             </button>
                                         </div>
@@ -414,16 +442,35 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <input
                                                     value={chatNameInput}
                                                     onChange={(e) => setChatNameInput(e.target.value)}
-                                                    placeholder={`Enter ${
-                                                        chatType === "team" ? "team" : "group"
-                                                    } name`}
+                                                    placeholder={`Enter ${chatType === "team" ? "team" : "group"} name`}
                                                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-200 outline-none"
                                                 />
                                             </div>
                                         )}
 
+                                        {/* Selected Users Counter & View Button */}
+                                        {(chatType === "group" || chatType === "team") && (
+                                            <div className="flex justify-between items-center mb-2">
+                                                <span className="text-sm font-medium text-gray-700">
+                                                    Selected Users: {selectedUsers.length}
+                                                </span>
+                                                {selectedUsers.length > 0 && (
+                                                    <button
+                                                        onClick={() => setViewUsersPopup(true)}
+                                                        className="px-2 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300">
+                                                        View Users
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
+
                                         <div className="flex-1 overflow-y-auto border border-gray-100 rounded-md p-2 bg-gray-50">
-                                            {filteredChatsOrUsers.map((user) => {
+                                            <input
+                                                value={createSearchQuery}
+                                                onChange={(e) => setCreateSearchQuery(e.target.value)}
+                                                placeholder="Search users..."
+                                                className="w-full mb-2 px-3 py-2 rounded-full border border-gray-300 shadow-sm outline-none text-sm"/>
+                                            {filteredUsersForCreate.map((user) => {
                                                 const selected = selectedUsers.includes(user.id);
                                                 return (
                                                     <div
@@ -451,12 +498,46 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         <button
                                             onClick={handleCreateChat}
                                             className="mt-4 w-full bg-blue-600 text-white py-2 rounded-sm hover:bg-blue-700 transition text-sm font-medium">
-                                            {chatType === "normal"
-                                                ? "Start Chat"
-                                                : chatType === "group"
-                                                ? "Create Group"
-                                                : "Create Team"}
+                                            {loading ? <CircularProgress sx={{ color: '#ffffff' }} size={18}/> : chatType === "normal" ? "Start Chat" : chatType === "group" ? "Create Group" : "Create Team"}
                                         </button>
+
+                                        {/* View Users Modal */}
+                                        <AnimatePresence>
+                                            {viewUsersPopup && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, scale: 0.95 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.95 }}
+                                                    transition={{ duration: 0.25 }}
+                                                    className="absolute inset-0 z-20 bg-white border border-gray-200 rounded-lg p-4 shadow-2xl flex flex-col">
+                                                    <div className="flex justify-between items-center mb-4">
+                                                        <h4 className="text-md font-semibold">Selected Users</h4>
+                                                        <button
+                                                            onClick={() => setViewUsersPopup(false)}
+                                                            className="text-gray-400 hover:text-gray-600">
+                                                            <X className="w-5 h-5"/>
+                                                        </button>
+                                                    </div>
+                                                    <div className="flex-1 overflow-y-auto">
+                                                        {allUsers
+                                                            .filter((u) => selectedUsers.includes(u.id))
+                                                            .map((user) => (
+                                                                <div key={user.id} className="flex items-center gap-3 p-2 border-b border-gray-100">
+                                                                    <img
+                                                                        src={user.avatar || "https://i.pravatar.cc/40"}
+                                                                        alt={user.name}
+                                                                        className="w-8 h-8 rounded-full object-cover"
+                                                                    />
+                                                                    <div className="flex flex-col">
+                                                                        <span className="text-sm font-medium">{user.name}</span>
+                                                                        <span className="text-xs text-gray-500">{user.email}</span>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </motion.div>
                                 )}
                             </AnimatePresence>

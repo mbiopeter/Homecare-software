@@ -13,6 +13,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import { FireReaction, LaughReaction, LikeReaction, LoveReaction, PartyReaction } from "./ReactionIcons";
 import { MessageSquare, Megaphone, ChevronDown } from "lucide-react"
+import { sendWebsocketMessage } from "../../api/useWebSocket";
 
 export default function GroupChart({
     setShowConversation,
@@ -21,7 +22,7 @@ export default function GroupChart({
 }) {
     const replyRefs = useRef({});
 
-    console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
+    //console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
 
     selectedChat.members = [
         { id: 1, name: "Peter" },
@@ -575,12 +576,14 @@ export default function GroupChart({
         const reqBody = {
             chatId: selectedChat?.chatId || "",
             replyToMessageId: "",
+            type:composerPostType,
             content: composerText.trim(),
             timestamp: new Date().toISOString(),
             comMessageAttachments: fileInfo ? [fileInfo] : [],
         };
 
         console.log("✅ Create Post Request Body:", JSON.stringify(reqBody, null, 4));
+        sendWebsocketMessage("/app/chat/sendmessage", reqBody);
 
         // Update UI immediately
         setPosts((prev) => [postObj, ...prev]);
