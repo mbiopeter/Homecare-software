@@ -45,10 +45,35 @@ export function subscribeToChat(chatId, onMessageReceived) {
     }
 }
 
-//* Unsubscribe from a chat
-export function unsubscribeFromChat(subscription) {
+//* Subscribe to notifications for a specific user
+export function subscribeToNotification(userId, onNotificationReceived) {
+    if (stompClient && stompClient.connected) {
+        // Private queue (user-specific)
+        const endpoint = `/queue/notification`;
+
+        const subscription = stompClient.subscribe(endpoint, (message) => {
+            if (message.body) {
+                try {
+                    const parsedNotification = JSON.parse(message.body);
+                    onNotificationReceived(parsedNotification);
+                } catch (error) {
+                    console.error("Error parsing notification:", error);
+                }
+            }
+        });
+
+        console.log(`Subscribed to notifications for user ${userId}`);
+        return subscription;
+    } else {
+        console.warn("STOMP client not connected");
+        return null;
+    }
+}
+
+//* Unsubscribe from any subscription
+export function unsubscribe(subscription) {
     if (subscription) {
         subscription.unsubscribe();
-        console.log("Unsubscribed from chat");
+        console.log("Unsubscribed");
     }
 }

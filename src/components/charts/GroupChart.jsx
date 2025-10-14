@@ -20,9 +20,33 @@ export default function GroupChart({
     onClose,
     selectedChat
 }) {
+
+    function buildNestedPosts(flatPosts) {
+        const postsMap = {};
+        const rootPosts = [];
+
+        flatPosts.forEach((item) => {
+            postsMap[item.id] = { ...item, replies: [] };
+        });
+
+        flatPosts.forEach((item) => {
+            const parentId = item.replyToMessageId;
+            if (!parentId) {
+                rootPosts.push(postsMap[item.id]);
+            } else if (postsMap[parentId]) {
+                postsMap[parentId].replies.push(postsMap[item.id]);
+            } else {
+                rootPosts.push(postsMap[item.id]);
+            }
+        });
+
+        return rootPosts;
+    }
+
+
     const replyRefs = useRef({});
 
-    //console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
+    console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
 
     selectedChat.members = [
         { id: 1, name: "Peter" },
