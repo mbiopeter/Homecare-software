@@ -1088,14 +1088,14 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             </div>
 
             {/* Family History */}
-            <div className="mt-8">
+            <div className="mt-8 overflow-auto">
                 <h2 className="text-xl font-bold mb-4 border-t pt-4">
                     Family History
                 </h2>
                 <p className="text-sm mb-4">
                     Indicate age and current health. If deceased, indicate age and cause of death. (A&W = alive and well, UmK = Unknown)
                 </p>
-                <div className="border ">
+                <div className="border overflow-auto">
                     <div className="grid grid-cols-6 p-4 gap-4 font-bold text-sm border-b pb-2 mb-2">
                         <span>Person</span>
                         <span>Age</span>

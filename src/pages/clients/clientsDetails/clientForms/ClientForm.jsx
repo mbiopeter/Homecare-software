@@ -8,8 +8,8 @@ import ResponsibleParties from './ResponsibleParties';
 import ClientVitals from './ClientVitals';
 import Documents from './Documents';
 
-const SECRET_KEY = 'my-secure-static-key'; // ideally stored in backend or env
-const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
+const SECRET_KEY = localStorage.getItem('token')
+const EXPIRATION_TIME = 24 * 60 * 60 * 1000; 
 
 const initialFormData = {
     firstName: '',
@@ -83,20 +83,21 @@ const decodeBase64UrlSafe = (str) =>
 const ClientForm = () => {
     const [formData, setFormData] = useState(initialFormData);
     const [shareableLink, setShareableLink] = useState('');
+    const [userId, setUserId] = useState(null);
     const { token } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
 
     const isPublicAccess = location.pathname.startsWith('/public/form');
 
-    // 🔒 Validate secure link on public access
+    //  Validate secure link on public access
     useEffect(() => {
         if (isPublicAccess && token) {
             try {
                 const decoded = decodeBase64UrlSafe(token);
-                const [uuidPart, timestampStr, signature] = decoded.split('|');
+                const [uuidPart, timestampStr, userIdFromToken, signature] = decoded.split('|');
 
-                if (!uuidPart || !timestampStr || !signature) {
+                if (!uuidPart || !timestampStr || !signature || !userIdFromToken) {
                     throw new Error('Malformed token');
                 }
 
@@ -110,7 +111,7 @@ const ClientForm = () => {
                 }
 
                 const expectedSignature = CryptoJS.HmacSHA256(
-                    `${uuidPart}|${timestamp}`,
+                    `${uuidPart}|${timestamp}|${userIdFromToken}`,
                     SECRET_KEY
                 ).toString();
 
@@ -119,6 +120,10 @@ const ClientForm = () => {
                     navigate('/');
                     return;
                 }
+
+                // tore userId for submission use
+                setUserId(userIdFromToken);
+
             } catch (err) {
                 console.error(err);
                 alert('Invalid or tampered link.');
@@ -127,7 +132,7 @@ const ClientForm = () => {
         }
     }, [isPublicAccess, token, navigate]);
 
-    // 🔧 Handle field changes
+    // Handle field changes
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
@@ -143,22 +148,28 @@ const ClientForm = () => {
         }));
     };
 
-    // 🔗 Generate secure time-limited link
+    // Generate secure time-limited link (with userId)
     const generateDynamicLink = () => {
+        // Extract userId from current URL format
+        const pathParts = window.location.pathname.split('/');
+        const extractedUserId = pathParts[pathParts.length - 1]; 
+
         const uuidPart = uuidv4();
         const timestamp = Date.now();
         const signature = CryptoJS.HmacSHA256(
-            `${uuidPart}|${timestamp}`,
+            `${uuidPart}|${timestamp}|${extractedUserId}`,
             SECRET_KEY
         ).toString();
-        const tokenString = `${uuidPart}|${timestamp}|${signature}`;
+
+        const tokenString = `${uuidPart}|${timestamp}|${extractedUserId}|${signature}`;
         const encodedToken = encodeBase64UrlSafe(tokenString);
         const link = `${window.location.origin}/public/form/${encodedToken}`;
+
         setShareableLink(link);
         return link;
     };
 
-    // 📋 Copy to clipboard
+    // Copy to clipboard
     const handleCopyLink = async () => {
         if (!shareableLink) {
             alert('Please generate a link first.');
@@ -172,10 +183,13 @@ const ClientForm = () => {
         }
     };
 
-    // 📨 Submit form
+    // Submit form
     const handleSubmit = (e) => {
         e.preventDefault();
         console.log('Form submitted:', formData);
+        if (userId) {
+            console.log('User ID from token:', userId); 
+        }
         alert('Form submitted successfully! (Check console)');
     };
 
@@ -183,43 +197,44 @@ const ClientForm = () => {
     if (!isPublicAccess) {
         return (
             <div className="mx-auto p-2 m-4 font-serif text-gray-800 overflow-auto">
-                <div className='w-full flex items-center mb-4 border p-2 justify-between'>
-                    <h1 className="text-xl font-bold text-amber-900 text-center">
+                <div className="w-full flex items-center mb-4 border p-2 justify-between">
+                    <h1 className="text-xl font-bold text-center">
                         Client Form Link Generator
                     </h1>
-                    <div className='flex flex-row gap-2'>
-                        {shareableLink &&<button
-                            type="button"
-                            onClick={handleCopyLink}
-                            className="bg-blue-700 text-white px-3 py-1 text-sm">
-                            Copy Link
-                        </button>}
+                    <div className="flex flex-row gap-2">
+                        {shareableLink && (
+                            <button
+                                type="button"
+                                onClick={handleCopyLink}
+                                className="bg-blue-700 text-white px-3 py-1 text-sm">
+                                Copy Link
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={generateDynamicLink}
-                            className="bg-amber-800 text-white px-3 py-1 text-sm">
+                            className="back-color text-white px-3 py-1 text-sm">
                             Generate Link
                         </button>
                     </div>
                 </div>
 
-                <div className="mb-8 w-full p-6  border">
-
+                <div className="mb-8 w-full p-6 border">
                     {shareableLink ? (
                         <div className="text-sm text-gray-700 break-all">
                             <strong>Generated Link:</strong>{' '}
-                            <a href={shareableLink} target='_blank' className="text-blue-600 underline">
+                            <a href={shareableLink} target="_blank" rel="noreferrer" className="text-blue-600 underline">
                                 {shareableLink}
                             </a>
                             <p className="italic mt-1">
                                 Note: This link is unique and will expire in 24 hours.
                             </p>
                         </div>
-                    ):(
-                        <div className='w-[90vw] h-full items-center justify-center'>
+                    ) : (
+                        <div className="w-[90vw] h-full items-center justify-center">
                             <p className="italic">
                                 Generated Link will appear here
-                            </p>                            
+                            </p>
                         </div>
                     )}
                 </div>
@@ -229,7 +244,7 @@ const ClientForm = () => {
 
     // 📋 Public access: show the full client form
     return (
-        <div className="mx-auto p-6 font-serif text-gray-800 max-w-4xl min-h-screen bg-gray-50">
+        <div className="mx-auto p-6 font-serif text-gray-800 max-w-6xl  bg-gray-50">
             <h1 className="text-4xl font-bold text-amber-900 mb-10 border-b-4 pb-4 text-center">
                 Secure Client Form Access
             </h1>

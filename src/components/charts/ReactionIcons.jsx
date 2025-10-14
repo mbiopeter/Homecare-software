@@ -124,13 +124,15 @@ export const PartyReaction = ({ active }) => (
         `}</style>
         <div className={`party-wrapper ${active ? "liked" : ""}`}>
             <div className="burst"></div>
-            <PartyPopper
-                className={`icon transition-all duration-300 ${
-                    active ? "fill-yellow-400 text-yellow-500" : "text-gray-400"
-                }`}
-                size={18}
-                strokeWidth={1.5}
-            />
+            {active ? (
+                <span className="emoji text-sm transition-all duration-300">🎉</span>
+            ) : (
+                <PartyPopper
+                    className="icon text-gray-400 transition-all duration-300"
+                    size={18}
+                    strokeWidth={1.5}
+                />
+            )}
         </div>
     </>
 );
@@ -210,13 +212,14 @@ export const LaughReaction = ({ active }) => (
         `}</style>
         <div className={`laugh-wrapper ${active ? "liked" : ""}`}>
             <div className="halo"></div>
-            <Laugh
-                className={`icon transition-all duration-300 ${
-                    active ? "fill-yellow-400 text-yellow-400" : "text-gray-400"
-                }`}
-                size={18}
-                strokeWidth={1.5}
-            />
+            {active ? (
+                <span className="emoji text-sm transition-all duration-300">😂</span>
+            ) : (
+                <Laugh
+                    className="icon text-gray-400 transition-all duration-300"
+                    size={18}
+                    strokeWidth={1.5}/>
+            )}
         </div>
     </>
 );

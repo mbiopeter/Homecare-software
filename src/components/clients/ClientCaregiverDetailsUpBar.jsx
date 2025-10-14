@@ -41,6 +41,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents', roles: ['Admin', 'Case Manager'] },
         { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service', roles: ['Admin', 'Case Manager'] },
+        { name: 'FORMS', link: `/${category}/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },
     ];
 
     const baseCaregiverNavLinks = [
@@ -50,7 +51,6 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
         { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },
         { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
-        { name: 'FORMS', link: `/caregiver/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },,
         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',

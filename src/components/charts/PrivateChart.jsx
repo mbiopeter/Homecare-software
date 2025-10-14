@@ -332,19 +332,22 @@ const PrivateChart = ({
                     onClick={() => fileInputRef.current && fileInputRef.current.click()}>
                     <InsertDriveFileIcon />
                 </button>
-                <input
+                <textarea
                     id='popup-message-input'
                     type='text'
-                    className='flex-1 px-3 py-2 rounded-full border border-gray-200 outline-none text-sm'
+                    className='flex-1 px-3 py-2 rounded-full border border-gray-200 outline-none resize-none text-sm'
                     placeholder='Type a message...'
                     value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-                />
+                    rows={1}
+                    onChange={(e) => {
+                        setInputText(e.target.value);
+                        e.target.style.height = 'auto';
+                        e.target.style.height = `${Math.min(e.target.scrollHeight, 5 * 24)}px`;
+                    }}
+                    onKeyDown={(e) => e.key === 'Enter' && sendMessage()}></textarea>
                 <button
                     className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-blue-600 text-white' : 'bg-gray-300 text-white'}`}
-                    onClick={sendMessage}
-                >
+                    onClick={sendMessage}>
                     <SendIcon fontSize='small' />
                 </button>
             </div>
