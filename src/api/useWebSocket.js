@@ -46,7 +46,7 @@ export function subscribeToChat(chatId, onMessageReceived) {
 }
 
 //* Subscribe to notifications for a specific user
-export function subscribeToNotification(userId, onNotificationReceived) {
+/* export function subscribeToNotification(userId, onNotificationReceived) {
     if (stompClient && stompClient.connected) {
         // Private queue (user-specific)
         const endpoint = `/queue/notification`;
@@ -68,7 +68,7 @@ export function subscribeToNotification(userId, onNotificationReceived) {
         console.warn("STOMP client not connected");
         return null;
     }
-}
+} */
 
 //* Unsubscribe from any subscription
 export function unsubscribe(subscription) {

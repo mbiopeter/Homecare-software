@@ -16,8 +16,8 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import { useUserRoles } from '../api/FetchContextApi';
 
 // ✅ WebSocket imports added here
-import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
-
+/* import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
+ */
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
     { id: 2, title: 'system alert', message: 'scheduled maintenance tonight', read: false },
@@ -145,7 +145,7 @@ const UpBar = ({ user }) => {
     }, []);
 
     // ✅ WebSocket Notification integration
-    useEffect(() => {
+/*     useEffect(() => {
         if (!user?.id) return;
         let notifSub = null;
 
@@ -166,7 +166,7 @@ const UpBar = ({ user }) => {
         return () => {
             if (notifSub) unsubscribe(notifSub);
         };
-    }, [user?.id]);
+    }, [user?.id]); */
 
     const toggleExpand = (id) => {
         setExpandedId(prev => (prev === id ? null : id));
