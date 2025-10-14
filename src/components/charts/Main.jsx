@@ -14,13 +14,13 @@ import { ItemsContext } from "../../api/FetchContextApi";
 import {
     connect,
     subscribeToChat,
-    unsubscribeFromChat,
+    unsubscribe,
 } from "../../api/useWebSocket";
-import { SpecificChatsApi } from "../../api/Chat";
 import { allUsers, formatChatTime, mapApiMessages } from "./ChartComponents";
 import GroupChart from "./GroupChart";
 import PrivateChart from "./PrivateChart";
 import CircularProgress from '@mui/material/CircularProgress';
+import { SpecificChatsApi } from "../../api/Chat";
 export default function PopupMenu({ isOpen, onClose }) {
     const { allMyChats } = useContext(ItemsContext);
     const [loading, setLoading] = useState(false);
@@ -96,7 +96,7 @@ export default function PopupMenu({ isOpen, onClose }) {
             });
             setSubscription(newSub);
         }
-        return () => subscription && unsubscribeFromChat(subscription);
+        return () => subscription && unsubscribe(subscription);
     }, [selectedChat]);
 
     const toggleUser = (id) => {
