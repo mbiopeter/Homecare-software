@@ -13,7 +13,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import { FireReaction, LaughReaction, LikeReaction, LoveReaction, PartyReaction } from "./ReactionIcons";
 import { MessageSquare, Megaphone, } from "lucide-react"
-import { sendWebsocketMessage } from "../../api/useWebSocket";
+import { sendWebsocketMessage, subscribeToChat } from "../../api/useWebSocket";
 import Picker from 'emoji-picker-react';
 import ReactionModal from "./GroupComp";
 import { SpecificChatMembersApi, SpecificChatsApi } from "../../api/Chat";
@@ -298,6 +298,68 @@ export default function GroupChart({
 
         setOpenMenuFor(null);
     };
+
+    //handle incoming message
+    const handleIncomingMessage = (messageData) => {
+        if (!messageData || !messageData.data) return;
+
+        const msg = messageData.data;
+
+        // Transform server message → local post format
+        const newPost = {
+            id: msg.messageId,
+            author: {
+                id: msg.senderId || "system",
+                name: msg.senderName || "Unknown",
+                avatar: "https://i.pravatar.cc/64?img=3",
+                role: "Member",
+                online: true,
+            },
+            createdAt: msg.timestamp,
+            text: msg.content,
+            attachments:
+                msg.comMessageAttachments?.map((a) => ({
+                    id: a.id || Math.random().toString(36).slice(2),
+                    name: a.fileName,
+                    url: a.fileUrl,
+                    type: a.fileType?.startsWith("image") ? "image" : "file",
+                    sizeLabel: a.fileSizeInBytes
+                        ? `${(parseInt(a.fileSizeInBytes, 10) / 1024).toFixed(1)} KB`
+                        : "",
+                })) || [],
+            reactions: msg.comMessageReactions || [],
+            replies: [],
+            type: msg.type || "normal",
+        };
+
+        setPosts((prevPosts) => {
+            const exists = prevPosts.some((p) => p.id === newPost.id);
+            if (exists) {
+                // Update existing post
+                return prevPosts.map((p) =>
+                    p.id === newPost.id ? { ...p, ...newPost } : p
+                );
+            } else {
+                // Add new post
+                return [newPost, ...prevPosts];
+            }
+        });
+    };
+
+    useEffect(() => {
+        if (!selectedChat?.chatId) return;
+
+        // Subscribe and pass handleIncomingMessage as callback
+        const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
+            if (parsedMessage.subject === "new-message") {
+                handleIncomingMessage(parsedMessage);
+            }
+        });
+
+        return () => {
+            if (subscription) subscription.unsubscribe();
+        };
+    }, [selectedChat?.chatId]);
 
     // add reply (post-level) or nested (one-level)
     const addReplyTo = async (postId, parentReplyId = null, text = "", filePreview = null) => {

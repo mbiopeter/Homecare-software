@@ -45,7 +45,6 @@ const PrivateChart = ({
 
     useEffect(() => {
         handleFetchConversation();
-        console.log('messagesMap', JSON.stringify(messagesMap, null, 4));
     },[])
 
     const handleEmojiClick = (emoji) => {
