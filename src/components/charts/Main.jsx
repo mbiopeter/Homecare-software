@@ -231,21 +231,11 @@ export default function PopupMenu({ isOpen, onClose }) {
         );
     }, [createSearchQuery]);
 
-    const startConversation = async (chat) => {
+    const startConversation = (chat) => {
         try {
-            const apiData = await SpecificChatsApi(chat.chatId);
-            const formattedMessages =
-                apiData && Array.isArray(apiData) ? mapApiMessages(apiData) : [];
-            setInitialMessages(formattedMessages);
             setSelectedChat(chat);
-            setMessagesMap((prev) => ({
-                ...prev,
-                [chat.name]: [...formattedMessages],
-            }));
             setShowConversation(true);
         } catch (error) {
-            console.error("Error starting conversation:", error);
-            setInitialMessages([]);
             setSelectedChat(chat);
             setShowConversation(true);
         }
@@ -258,7 +248,7 @@ export default function PopupMenu({ isOpen, onClose }) {
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 flex justify-end items-start mt-10 mr-5 z-50">
+                <div className="fixed inset-0 flex justify-end items-start mt-10 mr-0 z-50">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -389,10 +379,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             <PrivateChart
                                                 selectedChat={selectedChat}
                                                 onClose={onClose}
-                                                messagesMap={messagesMap}
-                                                setMessagesMap={setMessagesMap}
                                                 setShowConversation={setShowConversation}
-                                                startConversation={startConversation}
                                             />
                                         ) : (
                                             <GroupChart

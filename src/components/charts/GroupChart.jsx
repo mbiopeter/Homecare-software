@@ -12,8 +12,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import { FireReaction, LaughReaction, LikeReaction, LoveReaction, PartyReaction } from "./ReactionIcons";
-import { MessageSquare, Megaphone, ChevronDown } from "lucide-react"
+import { MessageSquare, Megaphone, } from "lucide-react"
 import { sendWebsocketMessage } from "../../api/useWebSocket";
+import Picker from 'emoji-picker-react';
+import ReactionModal from "./GroupComp";
+import { SpecificChatMembersApi, SpecificChatsApi } from "../../api/Chat";
+import CircularProgress from '@mui/material/CircularProgress';
+import { mapApiMessagesToPosts } from "./ChartComponents";
+
 
 export default function GroupChart({
     setShowConversation,
@@ -21,50 +27,12 @@ export default function GroupChart({
     selectedChat
 }) {
 
-    function buildNestedPosts(flatPosts) {
-        const postsMap = {};
-        const rootPosts = [];
-
-        flatPosts.forEach((item) => {
-            postsMap[item.id] = { ...item, replies: [] };
-        });
-
-        flatPosts.forEach((item) => {
-            const parentId = item.replyToMessageId;
-            if (!parentId) {
-                rootPosts.push(postsMap[item.id]);
-            } else if (postsMap[parentId]) {
-                postsMap[parentId].replies.push(postsMap[item.id]);
-            } else {
-                rootPosts.push(postsMap[item.id]);
-            }
-        });
-
-        return rootPosts;
-    }
-
-
     const replyRefs = useRef({});
-
-    console.log('selectedChat', JSON.stringify(selectedChat, null, 4));
-
-    selectedChat.members = [
-        { id: 1, name: "Peter" },
-        { id: 2, name: "John" },
-        { id: 3, name: "James" },
-        { id: 4, name: "Mary" },
-        { id: 5, name: "Andrew" },
-        { id: 2, name: "John" },
-        { id: 3, name: "James" },
-        { id: 4, name: "Mary" },
-        { id: 5, name: "Andrew" }
-    ];
-
     //console.log('selected Id',selectedChat);
     const CURRENT_USER_ID = localStorage.getItem('token');
     const REACTIONS = ["👍", "❤️", "🎉", "🔥", "😂",];
     const REPLY_REACTIONS = ["👍", "❤️", "🎉"];
-
+    const [loading,setLoading] = useState(false);
     const [posts, setPosts] = useState([]);
     const [reactionPicker, setReactionPicker] = useState({ visible: false, anchorRect: null, target: null });
     const reactionPickerRef = useRef(null);
@@ -74,224 +42,43 @@ export default function GroupChart({
     const [composerText, setComposerText] = useState("");
     const [composerFile, setComposerFile] = useState(null);
     const composerFileRef = useRef(null);
-    const [composerPostType, setComposerPostType] = useState("normal");
     // helper refs for scroll
-    const feedRef = useRef(null);
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [showReactionModal, setShowReactionModal] = useState(false);
 
-    // Demo initial post 
+
+    const handleFetchChartMembers = async () => {
+        setLoading(true);
+        try {
+            const chartMembers = await SpecificChatMembersApi(selectedChat.chatId);
+            const apiData = await SpecificChatsApi(selectedChat.chatId);
+
+            const mappedMembers = chartMembers.map((item, index) => ({
+                id: index + 1,
+                name: item.member?.userName || "Unknown User",
+            }));
+            selectedChat.members = mappedMembers;
+
+            const formattedPosts = mapApiMessagesToPosts(apiData, CURRENT_USER_ID);
+
+            setPosts(formattedPosts);
+            console.log('formattedPosts', JSON.stringify(formattedPosts, null, 4));
+        } catch (err) {
+            console.error("Error fetching chat members:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const demoPosts = [
-            {
-                id: "p_42",
-                author: {
-                    id: "u_ava",
-                    name: "Ava Nguyen",
-                    avatar: "https://i.pravatar.cc/64?img=5",
-                    role: "Admin",
-                    online: true,
-                },
-                createdAt: "2025-10-10T09:05:00-07:00",
-                text: "Launch plan for #v2.6 is ready. Please review the checklist below and drop feedback. Also tagging @Design and @QA for sign-off.",
-                checklist: [
-                    "Finalize hero animation & empty states",
-                    "Data migration window: Sat 22:00–23:00",
-                    "Draft status page copy",
-                ],
-                attachments: [
-                    {
-                        id: "att_img_1",
-                        name: "mockup.png",
-                        url: "https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=800&auto=format&fit=crop",
-                        type: "image",
-                    },
-                    {
-                        id: "att_file_1",
-                        name: "spec.pdf",
-                        url: "#",
-                        type: "file",
-                        sizeLabel: "1.2 MB • PDF",
-                    },
-                ],
-                reactions: [
-                    { emoji: "👍", count: 3, me: false },
-                    { emoji: "❤️", count: 1, me: false },
-                    { emoji: "🎉", count: 0, me: false },
-                    { emoji: "🔥", count: 0, me: false },
-                    { emoji: "😂", count: 0, me: false },
-                ],
-                replies: [
-                    {
-                        id: "r_1",
-                        author: {
-                            id: "u_leo",
-                            name: "Leo Park",
-                            avatar: "https://i.pravatar.cc/64?img=15",
-                        },
-                        createdAt: "2025-10-10T09:12:00-07:00",
-                        text: "Looks good. I can take the status page copy. Also @QA please confirm migration tests.",
-                        attachments: [],
-                        reactions: [
-                            { emoji: "👍", count: 2, me: false },
-                            { emoji: "❤️", count: 0, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                    {
-                        id: "r_2",
-                        author: {
-                            id: "u_maya",
-                            name: "Maya Singh",
-                            avatar: "https://i.pravatar.cc/64?img=8",
-                        },
-                        createdAt: "2025-10-10T09:16:00-07:00",
-                        text: "Shared the empty states draft👇",
-                        attachments: [
-                            {
-                                id: "att_img_2",
-                                name: "empties.png",
-                                url: "https://images.unsplash.com/photo-1503602642458-232111445657?w=800",
-                                type: "image",
-                            },
-                        ],
-                        reactions: [
-                            { emoji: "👍", count: 3, me: false },
-                            { emoji: "❤️", count: 1, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                ],
-            },
-            {
-                id: "p_43",
-                author: {
-                    id: "u_james",
-                    name: "James Carter",
-                    avatar: "https://i.pravatar.cc/64?img=12",
-                    role: "Engineer",
-                    online: true,
-                },
-                createdAt: "2025-10-11T14:22:00-07:00",
-                text: "Performance benchmarks are in — backend latency improved by ~18%. 🎉",
-                attachments: [],
-                reactions: [
-                    { emoji: "👍", count: 3, me: false },
-                    { emoji: "❤️", count: 1, me: false },
-                    { emoji: "🎉", count: 0, me: false },
-                    { emoji: "🔥", count: 0, me: false },
-                    { emoji: "😂", count: 0, me: false },
-                ],
-                replies: [
-                    {
-                        id: "r_3",
-                        author: {
-                            id: "u_lara",
-                            name: "Lara O’Connor",
-                            avatar: "https://i.pravatar.cc/64?img=20",
-                        },
-                        createdAt: "2025-10-11T14:30:00-07:00",
-                        text: "Awesome work! Any regressions in memory usage?",
-                        attachments: [],
-                        reactions: [
-                            { emoji: "👍", count: 0, me: false },
-                            { emoji: "❤️", count: 0, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                    {
-                        id: "r_4",
-                        author: {
-                            id: "u_ken",
-                            name: "Ken Ito",
-                            avatar: "https://i.pravatar.cc/64?img=10",
-                        },
-                        createdAt: "2025-10-11T14:33:00-07:00",
-                        text: "Checked metrics — memory stable, no spikes observed.",
-                        attachments: [],
-                        reactions: [
-                            { emoji: "👍", count: 0, me: false },
-                            { emoji: "❤️", count: 0, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                ],
-            },
-            {
-                id: "p_44",
-                author: {
-                    id: "u_sara",
-                    name: "Sara Lopez",
-                    avatar: "https://i.pravatar.cc/64?img=18",
-                    role: "Designer",
-                    online: false,
-                },
-                createdAt: "2025-10-12T08:40:00-07:00",
-                text: "Exploring a new gradient palette for the landing page — thoughts on these tones?",
-                attachments: [
-                    {
-                        id: "att_img_3",
-                        name: "palette.png",
-                        url: "https://images.unsplash.com/photo-1587613756383-1037910ec4a9?w=800",
-                        type: "image",
-                    },
-                ],
-                reactions: [
-                    { emoji: "👍", count: 3, me: false },
-                    { emoji: "❤️", count: 1, me: false },
-                    { emoji: "🎉", count: 0, me: false },
-                    { emoji: "🔥", count: 0, me: false },
-                    { emoji: "😂", count: 0, me: false },
-                ],
-                replies: [
-                    {
-                        id: "r_5",
-                        author: {
-                            id: "u_dan",
-                            name: "Danielle Brooks",
-                            avatar: "https://i.pravatar.cc/64?img=31",
-                        },
-                        createdAt: "2025-10-12T08:55:00-07:00",
-                        text: "Love the 2nd palette — feels modern and accessible!",
-                        attachments: [],
-                        reactions: [
-                            { emoji: "👍", count: 0, me: false },
-                            { emoji: "❤️", count: 0, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                    {
-                        id: "r_6",
-                        author: {
-                            id: "u_ryan",
-                            name: "Ryan Kim",
-                            avatar: "https://i.pravatar.cc/64?img=27",
-                        },
-                        createdAt: "2025-10-12T09:05:00-07:00",
-                        text: "Agree with Danielle — the warm tones stand out nicely on dark backgrounds.",
-                        attachments: [],
-                        reactions: [
-                            { emoji: "👍", count: 0, me: false },
-                            { emoji: "❤️", count: 0, me: false },
-                            { emoji: "🎉", count: 0, me: false },
-                        ],
-                        replies: [],
-                    },
-                ],
-            },
-        ];
-
-        setPosts(demoPosts);
-        setThreadOpen(
-            demoPosts.reduce((acc, post) => {
-                acc[post.id] = false;
-                return acc;
-            }, {})
-        );
+        handleFetchChartMembers();
     }, []);
+
+    const handleEmojiClick = (emoji) => {
+        setComposerText((prev) => prev + emoji.emoji);
+        setShowEmojiPicker(false);
+    };
+    const feedRef = useRef(null);
 
     //reply
 
@@ -540,7 +327,7 @@ export default function GroupChart({
     };
 
     // create post from composer (bottom); logs request body
-    const createPost = async () => {
+    const createPost = async (type) => {
         if (!composerText.trim() && !composerFile) return;
 
         let preview = null;
@@ -592,7 +379,7 @@ export default function GroupChart({
             text: composerText,
             attachments: preview ? [preview] : [],
             checklist: [],
-            type: composerPostType,
+            type: type,
             reactions: REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
             replies: [],
         };
@@ -600,7 +387,7 @@ export default function GroupChart({
         const reqBody = {
             chatId: selectedChat?.chatId || "",
             replyToMessageId: "",
-            type:composerPostType,
+            type:type,
             content: composerText.trim(),
             timestamp: new Date().toISOString(),
             comMessageAttachments: fileInfo ? [fileInfo] : [],
@@ -617,7 +404,6 @@ export default function GroupChart({
         setTimeout(() => {
             setComposerText("");
             setComposerFile(null);
-            setComposerPostType("normal");
             if (composerFileRef.current) composerFileRef.current.value = "";
         }, 100);
     };
@@ -689,6 +475,8 @@ export default function GroupChart({
         const [replyFile, setReplyFile] = useState(null);
         const replyFileRef = useRef(null);
 
+        const totalReactions = post.reactions.reduce((acc, r) => acc + r.count, 0);
+        const userReacted = post.reactions.some((r) => r.me);
         return (
             <article className="card p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
                 <header className="flex items-start justify-between">
@@ -770,7 +558,15 @@ export default function GroupChart({
                         </>
                     )}
                 </section>
-
+                <div className="mt-2">
+                    <button
+                        onClick={() => setShowReactionModal(true)}
+                        className="text-xs text-gray-600 hover:text-blue-600 hover:underline">
+                        {userReacted
+                        ? `You ${totalReactions > 1 ? `+ ${totalReactions - 1} others` : ""}`
+                        : `${totalReactions} ${totalReactions === 1 ? "reaction" : "reactions"}`}
+                    </button>
+                </div>
                 <footer className="mt-4 ">
                     <div className="flex items-center justify-between gap-1">
                         <div className="flex flex-row items-center gap-1">
@@ -948,6 +744,9 @@ export default function GroupChart({
             setShowReplyBox(false);
         };
 
+        const totalReactions = reply.reactions.reduce((acc, r) => acc + r.count, 0);
+        const userReacted = reply.reactions.some((r) => r.me);
+
         return (
             <div ref={replyRef} data-replyid={reply.id} className="pl-4 border-l border-gray-100 scroll-mt-20">
                 <div className="flex items-start gap-3">
@@ -1067,7 +866,15 @@ export default function GroupChart({
                                 )}
                             </>
                         )}
-
+                        <div className="mt-2">
+                            <button
+                                onClick={() => setShowReactionModal(true)}
+                                className="text-xs text-gray-600 hover:text-blue-600 hover:underline">
+                                {userReacted
+                                ? `You ${totalReactions > 1 ? `+ ${totalReactions - 1} others` : ""}`
+                                : `${totalReactions} ${totalReactions === 1 ? "reaction" : "reactions"}`}
+                            </button>
+                        </div>
                         {/* Reactions */}
                         <div className="mt-2 flex items-center gap-2">
                             {reply.reactions.map((r) => (
@@ -1189,6 +996,7 @@ export default function GroupChart({
                         )}
                     </div>
                 </div>
+                
             </div>
         );
     });
@@ -1221,6 +1029,10 @@ export default function GroupChart({
 
     // Render
     return (
+        loading ?(
+        <div className='h-[70vh] w-full flex justify-center items-center'>
+            <CircularProgress sx={{ color: '#000080' }} size={40} />
+        </div>):(
         <div className="mx-auto p-4 bg-white text-gray-900 rounded-xl max-h-[100vh] border border-gray-100 shadow-sm">
             {/* Conversation header */}
             <div className='flex items-center justify-between py-1 border-b border-gray-200 mb-2'>
@@ -1258,66 +1070,58 @@ export default function GroupChart({
                 {posts.map((p) => <PostCard key={p.id} post={p} />)}
             </main>
 
-            {/* Composer at bottom */}
-            <div className="mt-4 card p-4 rounded-lg border border-gray-200 bg-gray-50">
-                <div className="flex items-start gap-3">
-                    <img src="https://i.pravatar.cc/64?img=12" alt="you" className="h-10 w-10 rounded-full" />
-                    <div className="flex-1">
-                        <textarea rows={3} className="w-full rounded-md border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"
-                            placeholder="Write a new message… Use / for commands"
-                            value={composerText} onChange={(e) => setComposerText(e.target.value)}
-                            onKeyDown={(e) => {
-                                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                                    createPost();
-                                }
-                            }}/>
-                        <div className="mt-3 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <label className="inline-flex items-center gap-2 cursor-pointer text-gray-500 hover:text-gray-700">
-                                    <Paperclip size={16} />
-                                    <input ref={composerFileRef} type="file" className="hidden" onChange={handleComposerFileChange} />
-                                </label>
-                                {composerFile && <div className="text-sm text-gray-600">{composerFile.name}</div>}
-                            </div>
-                            <div className="flex items-center justify-end gap-3 mt-2">
-                                <div className="relative">
-                                    <select
-                                        value={composerPostType}
-                                        onChange={(e) => setComposerPostType(e.target.value)}
-                                        className="appearance-none border outline-none border-gray-300 text-gray-700 rounded-lg text-sm pl-9 pr-8 py-2 bg-white shadow-sm focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all duration-150">
-                                        <option value="normal">Normal</option>
-                                        <option value="announcement">Announcement</option>
-                                    </select>
-
-                                    {/* Icon inside the select (dynamic based on type) */}
-                                    <div className="absolute left-2.5 top-2.5 text-gray-500 pointer-events-none">
-                                        {composerPostType === "announcement" ? (
-                                            <Megaphone size={16} strokeWidth={1.75} />
-                                        ) : (
-                                            <MessageSquare size={16} strokeWidth={1.75} />
-                                        )}
+            <div className="relative">
+                {showEmojiPicker && (
+                    <div className="absolute w-full bottom-full mb-1 z-50">
+                        <Picker onEmojiClick={handleEmojiClick} />
+                    </div>
+                )}
+                {/* Composer at bottom */}
+                <div className="mt-4 card p-4 rounded-lg border border-gray-200 bg-gray-50">
+                    <div className="flex items-start gap-3">
+                        <img src="https://i.pravatar.cc/64?img=12" alt="you" className="h-10 w-10 rounded-full" />
+                        <div className="flex-1">
+                            <textarea rows={3} className="w-full rounded-md border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"
+                                placeholder="Write a new message… Use / for commands"
+                                value={composerText} onChange={(e) => setComposerText(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                                        createPost();
+                                    }
+                                }}/>
+                            <div className="mt-3 flex items-center justify-between">
+                                <div className="flex flex-row gap-2 items-center">
+                                    <button type="button" onClick={() => setShowEmojiPicker((prev) => !prev)} className="p-2 rounded-md hover:bg-gray-100">
+                                        <Smile  size={16}/>
+                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <label className="inline-flex items-center gap-2 cursor-pointer text-gray-500 hover:text-gray-700">
+                                            <Paperclip size={16} />
+                                            <input ref={composerFileRef} type="file" className="hidden" onChange={handleComposerFileChange} />
+                                        </label>
+                                        {composerFile && <div className="text-sm text-gray-600">{composerFile.name}</div>}
                                     </div>
-
-                                    {/* Chevron icon */}
-                                    <ChevronDown
-                                        size={16}
-                                        strokeWidth={1.75}
-                                        className="absolute right-2 top-2.5 text-gray-400 pointer-events-none"
-                                    />
                                 </div>
-
-                                <button
-                                    onClick={createPost}
-                                    className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium shadow hover:bg-sky-500 active:scale-[0.98] transition-transform duration-150 flex items-center gap-2">
-                                    <MessageSquare size={16} strokeWidth={1.75} />
-                                    Post
-                                </button>
+                                <div className="flex items-center justify-end gap-3 mt-2">
+                                    <button
+                                        onClick={() => createPost('announcement')}
+                                        className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium shadow hover:bg-sky-500 active:scale-[0.98] transition-transform duration-150 flex items-center gap-2">
+                                        <Megaphone size={16} strokeWidth={1.75} />
+                                        Announce
+                                    </button>
+                                    <button
+                                        onClick={() => createPost('normal')}
+                                        className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium shadow hover:bg-sky-500 active:scale-[0.98] transition-transform duration-150 flex items-center gap-2">
+                                        <MessageSquare size={16} strokeWidth={1.75} />
+                                        Post
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <ReactionModal open={showReactionModal} onClose={() => setShowReactionModal(false)} />
             {/* Reaction picker popover */}
             {reactionPicker.visible && reactionPicker.anchorRect && (
                 <div ref={reactionPickerRef} className="fixed z-50 rounded-xl border border-gray-200 bg-white p-2 shadow"
@@ -1331,6 +1135,6 @@ export default function GroupChart({
                     </div>
                 </div>
             )}
-        </div>
+        </div>)
     );
 }

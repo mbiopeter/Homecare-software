@@ -170,4 +170,78 @@ export const MessageStatusIcon = ({ message }) => {
     }
 };
 
+function buildNestedPosts(flatPosts) {
+    const postsMap = {};
+    const rootPosts = [];
+
+    flatPosts.forEach((item) => {
+        postsMap[item.id] = { ...item, replies: [] };
+    });
+
+    flatPosts.forEach((item) => {
+        const parentId = item.replyToMessageId;
+        if (!parentId) {
+            rootPosts.push(postsMap[item.id]);
+        } else if (postsMap[parentId]) {
+            postsMap[parentId].replies.push(postsMap[item.id]);
+        } else {
+            rootPosts.push(postsMap[item.id]);
+        }
+    });
+
+    return rootPosts;
+}
+
+export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me") => {
+    // Basic emoji template for reactions
+    const defaultReactions = [
+        { emoji: "👍", count: 0, me: false },
+        { emoji: "❤️", count: 0, me: false },
+        { emoji: "🎉", count: 0, me: false },
+        { emoji: "🔥", count: 0, me: false },
+        { emoji: "😂", count: 0, me: false },
+    ];
+
+    // Map flat API data to flat post objects in your format
+    const flatPosts = apiMessages.map((msg) => {
+        const attachments =
+            msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+                ? msg.comMessageAttachments.map((a, i) => ({
+                        id: a.fileId || `att_${i}_${msg.messageId}`,
+                        name: a.fileName || "attachment",
+                        url: a.fileUrl || "#",
+                        type: a.fileType?.startsWith("image") ? "image" : "file",
+                        sizeLabel: a.fileSizeInBytes
+                            ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                            : "",
+                    }))
+                : [];
+
+        return {
+            id: msg.messageId,
+            author: {
+                id: msg.sender === "ME" ? currentUserId : msg.senderId || "u_unknown",
+                name: msg.senderName || "Unknown",
+                avatar:
+                    msg.sender === "ME"
+                        ? "https://i.pravatar.cc/64?img=12"
+                        : "https://i.pravatar.cc/64?img=5",
+                role: msg.sender === "ME" ? "Member" : "User",
+                online: true,
+            },
+            createdAt: msg.timestamp,
+            text: msg.content,
+            attachments,
+            checklist: [],
+            type: msg.type || "text",
+            reactions: [...defaultReactions],
+            replyToMessageId: msg.replyToMessageId || "",
+            replies: [],
+        };
+    });
+
+    // Convert flat list to nested thread structure
+    return buildNestedPosts(flatPosts);
+}
+
 

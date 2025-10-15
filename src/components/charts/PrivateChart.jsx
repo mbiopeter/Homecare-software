@@ -1,27 +1,57 @@
-import React,{useRef, useState} from 'react';
+import React,{useEffect, useRef, useState} from 'react';
 import SendIcon from '@mui/icons-material/Send';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import dayjs from 'dayjs';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageStatusIcon } from './ChartComponents';
+import { mapApiMessages, MessageStatusIcon } from './ChartComponents';
 import { sendWebsocketMessage } from '../../api/useWebSocket';
-
+import {Smile} from "lucide-react";
+import Picker from 'emoji-picker-react';
+import { SpecificChatsApi } from '../../api/Chat';
+import CircularProgress from '@mui/material/CircularProgress';
 const PrivateChart = ({
     selectedChat,
     onClose,
-    messagesMap, 
-    setMessagesMap,
     setShowConversation,
-    startConversation
 }) => {
     // per-chat message store
     const [inputText, setInputText] = useState('');
     const [pendingAttachment, setPendingAttachment] = useState(null);
     const [viewerAttachment, setViewerAttachment] = useState(null);
     const [replyTo, setReplyTo] = useState(null);
+    const [loading, setLoading] = useState(false);
     const fileInputRef = useRef(null);
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [messagesMap, setMessagesMap] = useState({});
+
+
+    const handleFetchConversation = async () => {
+        setLoading(true);
+        try{
+            const apiData = await SpecificChatsApi(selectedChat.chatId);
+            const formattedMessages = apiData && Array.isArray(apiData) ? mapApiMessages(apiData) : [];
+            setMessagesMap((prev) => ({
+                ...prev,
+                [selectedChat.name]: [...formattedMessages],
+            }));
+        }catch(error){
+
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        handleFetchConversation();
+        console.log('messagesMap', JSON.stringify(messagesMap, null, 4));
+    },[])
+
+    const handleEmojiClick = (emoji) => {
+        setInputText((prev) => prev + emoji.emoji);
+        setShowEmojiPicker(false);
+    };
     const getCurrentMessages = () => {
         if (!selectedChat) return [];
         return messagesMap[selectedChat.name] || [];
@@ -245,7 +275,11 @@ const PrivateChart = ({
     };
 
     return (
-        <div className='w-full flex flex-col h-[72vh]'>
+        loading ?(
+        <div className='h-[70vh] w-full flex justify-center items-center'>
+            <CircularProgress sx={{ color: '#000080' }} size={40} />
+        </div>):
+        (<div className='w-full flex flex-col h-[72vh]'>
             {/* Conversation header */}
             <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 shadow'>
                 <div className='flex items-center gap-3'>
@@ -319,37 +353,45 @@ const PrivateChart = ({
                     )}
                 </div>
             )}
-
             {/* Input bar */}
-            <div className='px-4 py-3 border-t border-gray-200 flex items-center gap-3'>
-                <input
-                    ref={fileInputRef}
-                    type='file'
-                    style={{ display: 'none', border:'black' } }
-                    onChange={handleFilePick}/>
-                <button
-                    className='text-gray-500 hover:text-gray-700'
-                    onClick={() => fileInputRef.current && fileInputRef.current.click()}>
-                    <InsertDriveFileIcon />
-                </button>
-                <textarea
-                    id='popup-message-input'
-                    type='text'
-                    className='flex-1 px-3 py-2 rounded-full border border-gray-200 outline-none resize-none text-sm'
-                    placeholder='Type a message...'
-                    value={inputText}
-                    rows={1}
-                    onChange={(e) => {
-                        setInputText(e.target.value);
-                        e.target.style.height = 'auto';
-                        e.target.style.height = `${Math.min(e.target.scrollHeight, 5 * 24)}px`;
-                    }}
-                    onKeyDown={(e) => e.key === 'Enter' && sendMessage()}></textarea>
-                <button
-                    className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-blue-600 text-white' : 'bg-gray-300 text-white'}`}
-                    onClick={sendMessage}>
-                    <SendIcon fontSize='small' />
-                </button>
+            <div className='relative'>
+                {/* Emoji Picker */}
+                {showEmojiPicker && (
+                    <div className="absolute w-full bottom-full mb-1 z-50">
+                        <Picker onEmojiClick={handleEmojiClick} />
+                    </div>
+                )}
+                <div className='px-4 py-3 border-t border-gray-200 flex items-center gap-3'>
+                    <input
+                        ref={fileInputRef}
+                        type='file'
+                        style={{ display: 'none', border:'black' } }
+                        onChange={handleFilePick}/>
+                    <Smile size={20} onClick={() => setShowEmojiPicker((prev) => !prev)} />
+
+                    <button
+                        className='text-gray-500 hover:text-gray-700'
+                        onClick={() => fileInputRef.current && fileInputRef.current.click()}>
+                        <InsertDriveFileIcon />
+                    </button>
+                    <textarea
+                        id='popup-message-input'
+                        type='text'
+                        className='flex-1 px-3 py-2 rounded-md border border-gray-200 outline-none resize-none text-sm'
+                        placeholder='Type a message...'
+                        value={inputText}
+                        rows={1}
+                        onChange={(e) => {
+                            setInputText(e.target.value);
+                            e.target.style.height = 'auto';
+                            e.target.style.height = `${Math.min(e.target.scrollHeight, 20 * 24)}px`;
+                        }}></textarea>
+                    <button
+                        className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-blue-600 text-white' : 'bg-gray-300 text-white'}`}
+                        onClick={sendMessage}>
+                        <SendIcon fontSize='small' />
+                    </button>
+                </div>
             </div>
 
             {/* Viewer modal */}
@@ -381,7 +423,7 @@ const PrivateChart = ({
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>
+        </div>)
     )
 }
 

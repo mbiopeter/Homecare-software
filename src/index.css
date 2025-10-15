@@ -64,4 +64,12 @@
 .dark-blue-text {
     @apply text-[#0909af];
 }
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 }
