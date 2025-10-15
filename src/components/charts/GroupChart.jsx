@@ -308,20 +308,20 @@ export default function GroupChart({
         const replyToId = msg.replyToMessageId || null;
 
         setPosts((prevPosts) => {
-            // Clone the posts deeply to avoid mutating state
+            // Deep clone to avoid mutating state directly
             const updatedPosts = JSON.parse(JSON.stringify(prevPosts));
 
-            // Helper function to find a post or reply by ID (recursive)
+            // --- 🔍 Helper: Find a node by ID recursively ---
             const findItemById = (list, id) => {
                 for (let item of list) {
                     if (item.id === id) return item;
-                    const foundInReplies = findItemById(item.replies || [], id);
-                    if (foundInReplies) return foundInReplies;
+                    const found = findItemById(item.replies || [], id);
+                    if (found) return found;
                 }
                 return null;
             };
 
-            // Helper to create a mapped post from incoming message
+            // --- 🧱 Helper: Create a mapped post/reply object ---
             const createMappedPost = () => {
                 const attachments =
                     msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
@@ -362,7 +362,21 @@ export default function GroupChart({
                 };
             };
 
-            // If message already exists — update it
+            // --- 🧩 Recursive function to insert the new message ---
+            const insertReplyRecursively = (list, parentId, newReply) => {
+                for (let item of list) {
+                    if (item.id === parentId) {
+                        item.replies = [...(item.replies || []), newReply];
+                        return true; // stop once inserted
+                    }
+                    if (insertReplyRecursively(item.replies || [], parentId, newReply)) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+
+            // --- 🧠 If message already exists, update it ---
             const existingItem = findItemById(updatedPosts, messageId);
             if (existingItem) {
                 existingItem.text = msg.content;
@@ -373,23 +387,22 @@ export default function GroupChart({
 
             const newPost = createMappedPost();
 
-            // If it's a reply (has replyToMessageId)
+            // --- 🪄 Handle reply / nested reply / top-level post ---
             if (replyToId) {
-                const parentItem = findItemById(updatedPosts, replyToId);
-                if (parentItem) {
-                    // Add as nested reply
-                    parentItem.replies = [...(parentItem.replies || []), newPost];
-                    return [...updatedPosts];
-                } else {
-                    // Parent not found, fallback: treat as top-level post
+                // Try to insert recursively
+                const inserted = insertReplyRecursively(updatedPosts, replyToId, newPost);
+                if (!inserted) {
+                    // Parent not found — fallback: treat as top-level
                     return [newPost, ...updatedPosts];
                 }
+                return [...updatedPosts];
             }
 
-            // Otherwise, it's a top-level post
+            // Otherwise, it’s a top-level post
             return [newPost, ...updatedPosts];
         });
     };
+
 
     //Receive the broadcasted message
     useEffect(() => {
