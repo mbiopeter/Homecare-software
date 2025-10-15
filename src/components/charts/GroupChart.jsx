@@ -300,52 +300,98 @@ export default function GroupChart({
     };
 
     //handle incoming message
-    const handleIncomingMessage = (messageData) => {
-        if (!messageData || !messageData.data) return;
+    const handleIncomingMessage = (incoming) => {
+        if (!incoming || incoming.subject !== "new-message") return;
 
-        const msg = messageData.data;
-
-        // Transform server message → local post format
-        const newPost = {
-            id: msg.messageId,
-            author: {
-                id: msg.senderId || "system",
-                name: msg.senderName || "Unknown",
-                avatar: "https://i.pravatar.cc/64?img=3",
-                role: "Member",
-                online: true,
-            },
-            createdAt: msg.timestamp,
-            text: msg.content,
-            attachments:
-                msg.comMessageAttachments?.map((a) => ({
-                    id: a.id || Math.random().toString(36).slice(2),
-                    name: a.fileName,
-                    url: a.fileUrl,
-                    type: a.fileType?.startsWith("image") ? "image" : "file",
-                    sizeLabel: a.fileSizeInBytes
-                        ? `${(parseInt(a.fileSizeInBytes, 10) / 1024).toFixed(1)} KB`
-                        : "",
-                })) || [],
-            reactions: msg.comMessageReactions || [],
-            replies: [],
-            type: msg.type || "normal",
-        };
+        const msg = incoming.data;
+        const messageId = msg.messageId;
+        const replyToId = msg.replyToMessageId || null;
 
         setPosts((prevPosts) => {
-            const exists = prevPosts.some((p) => p.id === newPost.id);
-            if (exists) {
-                // Update existing post
-                return prevPosts.map((p) =>
-                    p.id === newPost.id ? { ...p, ...newPost } : p
-                );
-            } else {
-                // Add new post
-                return [newPost, ...prevPosts];
+            // Clone the posts deeply to avoid mutating state
+            const updatedPosts = JSON.parse(JSON.stringify(prevPosts));
+
+            // Helper function to find a post or reply by ID (recursive)
+            const findItemById = (list, id) => {
+                for (let item of list) {
+                    if (item.id === id) return item;
+                    const foundInReplies = findItemById(item.replies || [], id);
+                    if (foundInReplies) return foundInReplies;
+                }
+                return null;
+            };
+
+            // Helper to create a mapped post from incoming message
+            const createMappedPost = () => {
+                const attachments =
+                    msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+                        ? msg.comMessageAttachments.map((a, i) => ({
+                                id: a.fileId || `att_${i}_${msg.messageId}`,
+                                name: a.fileName || "attachment",
+                                url: a.fileUrl || "#",
+                                type: a.fileType?.startsWith("image") ? "image" : "file",
+                                sizeLabel: a.fileSizeInBytes
+                                    ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                                    : "",
+                            }))
+                        : [];
+
+                return {
+                    id: messageId,
+                    author: {
+                        id: msg.senderId || "u_unknown",
+                        name: msg.senderName || "Unknown",
+                        avatar: "https://i.pravatar.cc/64?img=12",
+                        role: "Member",
+                        online: true,
+                    },
+                    createdAt: msg.timestamp,
+                    text: msg.content,
+                    attachments,
+                    checklist: [],
+                    type: msg.type || "text",
+                    reactions: [
+                        { emoji: "👍", count: 0, me: false },
+                        { emoji: "❤️", count: 0, me: false },
+                        { emoji: "🎉", count: 0, me: false },
+                        { emoji: "🔥", count: 0, me: false },
+                        { emoji: "😂", count: 0, me: false },
+                    ],
+                    replyToMessageId: replyToId,
+                    replies: [],
+                };
+            };
+
+            // If message already exists — update it
+            const existingItem = findItemById(updatedPosts, messageId);
+            if (existingItem) {
+                existingItem.text = msg.content;
+                existingItem.createdAt = msg.timestamp;
+                existingItem.attachments = msg.comMessageAttachments || [];
+                return updatedPosts;
             }
+
+            const newPost = createMappedPost();
+
+            // If it's a reply (has replyToMessageId)
+            if (replyToId) {
+                const parentItem = findItemById(updatedPosts, replyToId);
+                if (parentItem) {
+                    // Add as nested reply
+                    parentItem.replies = [...(parentItem.replies || []), newPost];
+                    return [...updatedPosts];
+                } else {
+                    // Parent not found, fallback: treat as top-level post
+                    return [newPost, ...updatedPosts];
+                }
+            }
+
+            // Otherwise, it's a top-level post
+            return [newPost, ...updatedPosts];
         });
     };
 
+    //Receive the broadcasted message
     useEffect(() => {
         if (!selectedChat?.chatId) return;
 
@@ -361,7 +407,7 @@ export default function GroupChart({
         };
     }, [selectedChat?.chatId]);
 
-    // add reply (post-level) or nested (one-level)
+    //add reply (post-level) or nested (one-level)
     const addReplyTo = async (postId, parentReplyId = null, text = "", filePreview = null) => {
         if (!text.trim() && !filePreview) return;
         const preview = filePreview ? filePreview : null;
