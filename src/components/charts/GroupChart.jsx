@@ -154,8 +154,8 @@ export default function GroupChart({
         const feed = feedRef.current;
         const scrollY = feed ? feed.scrollTop : 0;
 
+
         setPosts((prevPosts) => {
-            // your same optimized post update logic
             return prevPosts.map((post) => {
                 if (post.id !== target.postId) return post;
                 const updatedPost = { ...post };
@@ -189,13 +189,25 @@ export default function GroupChart({
             });
         });
 
-        // Restore scroll after state update
+        // Restore scroll after update
         requestAnimationFrame(() => {
             if (feed) feed.scrollTop = scrollY;
         });
 
+        // Close reaction picker
         setReactionPicker({ visible: false, anchorRect: null, target: null });
+
+        // Prepare request body for websocket
+        const reqBody = {
+            messageId: target.postId ,
+            chatId: selectedChat.chatId,
+            reaction: emoji,
+        };
+
+        // Send reaction event to server
+        sendWebsocketMessage("/chat/messagereaction", {reqBody});
     };
+
 
     //Emoji helper
     const toggleEmojiReaction = (reactions = [], emoji) => {
@@ -883,11 +895,7 @@ export default function GroupChart({
                                 <button
                                     key={r.emoji}
                                     onClick={() => onToggleReaction(r.emoji)}
-                                    className={`flex items-center gap-1 px-[1px] py-0.5 rounded-md border text-xs transition-all duration-300 ${
-                                        r.me
-                                            ? "bg-sky-100 border-sky-300"
-                                            : "border-gray-200 hover:bg-gray-50"
-                                    }`}>
+                                    className={`flex items-center gap-1 px-[1px] py-0.5 rounded-md border text-xs transition-all duration-300 ${r.me ? "bg-sky-100 border-sky-300" : "border-gray-200 hover:bg-gray-50"}`}>
                                     {r.emoji === "❤️" ? (
                                         <LoveReaction active={r.me} />
                                     ) : r.emoji === "👍" ? (
