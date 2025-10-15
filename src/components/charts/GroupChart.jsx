@@ -308,10 +308,10 @@ export default function GroupChart({
         const replyToId = msg.replyToMessageId || null;
 
         setPosts((prevPosts) => {
-            // Deep clone to avoid mutating state directly
+            // Deep clone state
             const updatedPosts = JSON.parse(JSON.stringify(prevPosts));
 
-            // --- 🔍 Helper: Find a node by ID recursively ---
+            // --- 🔍 Recursive finder (for posts, replies, nested replies) ---
             const findItemById = (list, id) => {
                 for (let item of list) {
                     if (item.id === id) return item;
@@ -321,7 +321,7 @@ export default function GroupChart({
                 return null;
             };
 
-            // --- 🧱 Helper: Create a mapped post/reply object ---
+            // --- 🧱 Helper: build mapped post/reply object ---
             const createMappedPost = () => {
                 const attachments =
                     msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
@@ -359,15 +359,16 @@ export default function GroupChart({
                     ],
                     replyToMessageId: replyToId,
                     replies: [],
+                    temp: false,
                 };
             };
 
-            // --- 🧩 Recursive function to insert the new message ---
+            // --- 🧩 Recursive insertion (handles nested replies of any depth) ---
             const insertReplyRecursively = (list, parentId, newReply) => {
                 for (let item of list) {
                     if (item.id === parentId) {
                         item.replies = [...(item.replies || []), newReply];
-                        return true; // stop once inserted
+                        return true;
                     }
                     if (insertReplyRecursively(item.replies || [], parentId, newReply)) {
                         return true;
@@ -376,7 +377,48 @@ export default function GroupChart({
                 return false;
             };
 
-            // --- 🧠 If message already exists, update it ---
+            // --- 🧠 Step 1: handle temp message reconciliation (sender’s own message) ---
+            const sameLocal = updatedPosts.find(
+                (p) =>
+                    p.temp &&
+                    p.text === msg.content &&
+                    Math.abs(new Date(p.createdAt) - new Date(msg.timestamp)) < 5000
+            );
+
+            if (sameLocal) {
+                // Replace temporary message with the server version
+                sameLocal.id = msg.messageId;
+                sameLocal.temp = false;
+                sameLocal.createdAt = msg.timestamp;
+                sameLocal.reactions = [
+                    { emoji: "👍", count: 0, me: false },
+                    { emoji: "❤️", count: 0, me: false },
+                    { emoji: "🎉", count: 0, me: false },
+                    { emoji: "🔥", count: 0, me: false },
+                    { emoji: "😂", count: 0, me: false },
+                ];
+                sameLocal.replyToMessageId = msg.replyToMessageId || "";
+                sameLocal.attachments =
+                    msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+                        ? msg.comMessageAttachments.map((a, i) => ({
+                                id: a.fileId || `att_${i}_${msg.messageId}`,
+                                name: a.fileName || "attachment",
+                                url: a.fileUrl || "#",
+                                type: a.fileType?.startsWith("image") ? "image" : "file",
+                                sizeLabel: a.fileSizeInBytes
+                                    ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                                    : "",
+                            }))
+                        : [];
+                sameLocal.author = {
+                    id: msg.senderId || "u_unknown",
+                    name: msg.senderName || "Unknown",
+                    avatar: "https://i.pravatar.cc/64?img=12",
+                };
+                return updatedPosts;
+            }
+
+            // --- 🧠 Step 2: if message already exists (rebroadcast/update), just update ---
             const existingItem = findItemById(updatedPosts, messageId);
             if (existingItem) {
                 existingItem.text = msg.content;
@@ -385,23 +427,23 @@ export default function GroupChart({
                 return updatedPosts;
             }
 
+            // --- 🧱 Step 3: create and insert new message ---
             const newPost = createMappedPost();
 
-            // --- 🪄 Handle reply / nested reply / top-level post ---
             if (replyToId) {
-                // Try to insert recursively
                 const inserted = insertReplyRecursively(updatedPosts, replyToId, newPost);
                 if (!inserted) {
-                    // Parent not found — fallback: treat as top-level
+                    // Parent not found yet — fallback to top-level
                     return [newPost, ...updatedPosts];
                 }
                 return [...updatedPosts];
             }
 
-            // Otherwise, it’s a top-level post
+            // Otherwise, it's a top-level post
             return [newPost, ...updatedPosts];
         });
     };
+
 
 
     //Receive the broadcasted message
@@ -447,7 +489,7 @@ export default function GroupChart({
         console.log("✅ Create Post Request Body:", JSON.stringify(reqBody, null, 4));
         sendWebsocketMessage("/app/chat/sendmessage", reqBody);
 
-        setPosts((prev) => prev.map((p) => {
+/*         setPosts((prev) => prev.map((p) => {
             if (p.id !== postId) return p;
             if (!parentReplyId) {
                 return { ...p, replies: [...p.replies, newReply] };
@@ -457,7 +499,7 @@ export default function GroupChart({
                     replies: p.replies.map((r) => r.id === parentReplyId ? { ...r, replies: [...r.replies, newReply] } : r)
                 };
             }
-        }));
+        })); */
         setOpenMenuFor(null);
     };
 
@@ -532,7 +574,7 @@ export default function GroupChart({
         sendWebsocketMessage("/app/chat/sendmessage", reqBody);
 
         // Update UI immediately
-        setPosts((prev) => [postObj, ...prev]);
+        //setPosts((prev) => [postObj, ...prev]);
         setThreadOpen((prev) => ({ ...prev, [postObj.id]: false }));
 
         // Reset composer after short delay
