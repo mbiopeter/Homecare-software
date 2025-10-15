@@ -883,7 +883,7 @@ export default function GroupChart({
                                 <button
                                     key={r.emoji}
                                     onClick={() => onToggleReaction(r.emoji)}
-                                    className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs transition-all duration-300 ${
+                                    className={`flex items-center gap-1 px-[1px] py-0.5 rounded-md border text-xs transition-all duration-300 ${
                                         r.me
                                             ? "bg-sky-100 border-sky-300"
                                             : "border-gray-200 hover:bg-gray-50"
@@ -928,7 +928,7 @@ export default function GroupChart({
 
                         {/* Recursive Nested Replies */}
                         {reply.replies?.length > 0 && (
-                            <div className="mt-3 ml-4 space-y-3">
+                            <div className="mt-3 space-y-3">
                                 {reply.replies.map((nr) => (
                                     <ReplyCard
                                         key={nr.id}
