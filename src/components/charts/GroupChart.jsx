@@ -62,7 +62,7 @@ export default function GroupChart({
             const formattedPosts = mapApiMessagesToPosts(apiData, CURRENT_USER_ID);
 
             setPosts(formattedPosts);
-            console.log('formattedPosts', JSON.stringify(formattedPosts, null, 4));
+            //console.log('formattedPosts', JSON.stringify(formattedPosts, null, 4));
         } catch (err) {
             console.error("Error fetching chat members:", err);
         } finally {
