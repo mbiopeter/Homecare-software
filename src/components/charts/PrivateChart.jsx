@@ -6,7 +6,7 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import dayjs from 'dayjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mapApiMessages, MessageStatusIcon } from './ChartComponents';
-import { sendWebsocketMessage } from '../../api/useWebSocket';
+import { sendWebsocketMessage, subscribeToChat } from '../../api/useWebSocket';
 import {Smile} from "lucide-react";
 import Picker from 'emoji-picker-react';
 import { SpecificChatsApi } from '../../api/Chat';
@@ -133,7 +133,7 @@ const PrivateChart = ({
                 };
             }
 
-            const newMsg = {
+/*             const newMsg = {
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
@@ -152,16 +152,16 @@ const PrivateChart = ({
                         attachment: replyTo.attachment
                     }
                     : undefined
-            };
+            }; */
 
-            setMessagesMap((prev) => {
+/*             setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                 chatMsgs.push(newMsg);
                 return {
                     ...prev,
                     [selectedChat.name]: chatMsgs
                 };
-            });
+            }); */
 
 
             setInputText('');
@@ -184,6 +184,32 @@ const PrivateChart = ({
             console.error('Error sending message via WebSocket:', error);
         }
     };
+
+    useEffect(() => {
+        if (!selectedChat) return;
+        const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
+            if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
+                const incomingMsg = parsedMessage.data;
+
+                const [mappedMsg] = mapApiMessages([incomingMsg]);
+
+                setMessagesMap((prev) => {
+                    const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
+                    chatMsgs.push(mappedMsg);
+                    return {
+                        ...prev,
+                        [selectedChat.name]: chatMsgs
+                    };
+                });
+            }
+        });
+
+        // Cleanup subscription on unmount or chat change
+        return () => {
+            if (subscription) subscription.unsubscribe();
+        };
+    }, [selectedChat]);
+
 
     const handleOpenAttachment = (att) => {
         setViewerAttachment(att);

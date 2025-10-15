@@ -10,10 +10,14 @@ const AdminProfileDropdown = ({ onClose }) => {
     };
 
     const handleLogout = () => {
-        // Implement logout logic
-        localStorage.removeItem('token'); // Remove authentication token
-        sessionStorage.clear(); // Clear any session data
-        navigate('/login'); // Redirect to login page
+        if (stompClient && stompClient.connected) {
+            stompClient.disconnect(() => {
+            console.log("WebSocket disconnected before switching user");
+        });
+}
+        localStorage.removeItem('token');
+        sessionStorage.clear();
+        navigate('/login');
     };
 
     return (
