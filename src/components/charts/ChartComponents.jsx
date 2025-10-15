@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { Check,CheckCheck, Clock } from "lucide-react";
 
 //* Function to map API data to your desired format
-export const mapApiMessages = (apiData) => {
+export const mapApiMessages = (apiData, currentUserName) => {
     return apiData.map((msg, index, allMsgs) => {
         const dateObj = new Date(msg.timestamp);
         const hours = String(dateObj.getHours()).padStart(2, '0');
@@ -10,7 +10,7 @@ export const mapApiMessages = (apiData) => {
         const formattedTime = `${hours}:${minutes}`;
         const formattedDate = dateObj.toISOString().split('T')[0];
 
-        // If message is a reply, find the original message
+        // Handle replies
         let replyTo = undefined;
         if (msg.replyToMessageId) {
             const originalMsg = allMsgs.find(m => m.messageId === msg.replyToMessageId);
@@ -24,8 +24,8 @@ export const mapApiMessages = (apiData) => {
                     text: originalMsg.content || "",
                     time: replyTime,
                     date: replyFormattedDate,
-                    sender: originalMsg.sender === 'ME' ? 'me' : 'other',
-                    attachment: originalMsg.comMessageAttachments || undefined
+                    sender: originalMsg.senderName === currentUserName ? 'me' : 'other',
+                    attachment: originalMsg.comMessageAttachments?.length > 0 ? originalMsg.comMessageAttachments : undefined
                 };
             }
         }
@@ -38,12 +38,13 @@ export const mapApiMessages = (apiData) => {
             delivered: msg.messageSent || false,
             seen: msg.messageRead || false,
             read: msg.messageRead || false,
-            sender: msg.sender === 'ME' ? 'me' : 'other',
-            attachment: msg.comMessageAttachments || undefined,
+            sender: msg.senderName === currentUserName ? 'me' : 'other',
+            attachment: msg.comMessageAttachments?.length > 0 ? msg.comMessageAttachments : undefined,
             replyTo: replyTo
         };
     });
 };
+
 
 
 //* format chat time display

@@ -25,13 +25,14 @@ const PrivateChart = ({
     const fileInputRef = useRef(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [messagesMap, setMessagesMap] = useState({});
+    const currentUserName = 'clockincare_demo';
 
 
     const handleFetchConversation = async () => {
         setLoading(true);
         try{
             const apiData = await SpecificChatsApi(selectedChat.chatId);
-            const formattedMessages = apiData && Array.isArray(apiData) ? mapApiMessages(apiData) : [];
+            const formattedMessages = apiData && Array.isArray(apiData) ? mapApiMessages(apiData, currentUserName) : [];
             setMessagesMap((prev) => ({
                 ...prev,
                 [selectedChat.name]: [...formattedMessages],
@@ -186,13 +187,16 @@ const PrivateChart = ({
     };
 
     useEffect(() => {
-        if (!selectedChat) return;
+        if (!selectedChat || !currentUserName) return;
+
         const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
             if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
                 const incomingMsg = parsedMessage.data;
 
-                const [mappedMsg] = mapApiMessages([incomingMsg]);
+                // Map the message correctly
+                const [mappedMsg] = mapApiMessages([incomingMsg], currentUserName);
 
+                // Immediately update the message state
                 setMessagesMap((prev) => {
                     const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                     chatMsgs.push(mappedMsg);
@@ -204,11 +208,11 @@ const PrivateChart = ({
             }
         });
 
-        // Cleanup subscription on unmount or chat change
         return () => {
             if (subscription) subscription.unsubscribe();
         };
-    }, [selectedChat]);
+    }, [selectedChat, currentUserName]);
+
 
 
     const handleOpenAttachment = (att) => {
