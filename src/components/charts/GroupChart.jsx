@@ -307,10 +307,12 @@ export default function GroupChart({
             chatId: selectedChat.chatId || '',
             replyToMessageId: parentReplyId ? parentReplyId : postId,
             content: text.trim(),
+            type:'normal',
             timestamp: new Date().toISOString(),
             comMessageAttachments: fileInfo ? [fileInfo] : []
         };
-        console.log("Reply Request Body:", JSON.stringify(reqBody, null, 4));
+        console.log("✅ Create Post Request Body:", JSON.stringify(reqBody, null, 4));
+        sendWebsocketMessage("/app/chat/sendmessage", reqBody);
 
         setPosts((prev) => prev.map((p) => {
             if (p.id !== postId) return p;
@@ -336,7 +338,7 @@ export default function GroupChart({
 
         if (composerFile && composerFile instanceof Blob) {
             try {
-                // 👇 Create a local object URL for preview
+                // Create a local object URL for preview
                 const objectUrl = URL.createObjectURL(composerFile);
 
                 preview = {
@@ -349,7 +351,7 @@ export default function GroupChart({
                     rawFile: composerFile,
                 };
 
-                // 👇 Base64 for API body
+                // Base64 for API body
                 base64Data = await fileToBase64(composerFile);
 
                 fileInfo = {
