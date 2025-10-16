@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Heart, ThumbsUp, PartyPopper, Flame, Laugh } from "lucide-react";
+import ThumbUpIcon from '@mui/icons-material/ThumbUp';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import CelebrationIcon from '@mui/icons-material/Celebration';
+import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
+import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 
 const REACTIONS = [
-    { key: "👍", label: "Like", icon: ThumbsUp },
-    { key: "❤️", label: "Love", icon: Heart },
-    { key: "🎉", label: "Celebrate", icon: PartyPopper },
-    { key: "🔥", label: "Fire", icon: Flame },
-    { key: "😂", label: "Funny", icon: Laugh },
+    { key: "👍", label: "Like", icon: ThumbUpIcon },
+    { key: "❤️", label: "Love", icon: FavoriteIcon },
+    { key: "🎉", label: "Celebrate", icon: CelebrationIcon },
+    { key: "🔥", label: "Fire", icon: LocalFireDepartmentIcon },
+    { key: "😂", label: "Funny", icon: EmojiEmotionsIcon },
 ];
 
 const ReactionModal = ({ open = false, onClose, containerRef }) => {
@@ -55,8 +59,8 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
             {/* Drawer */}
             <div
                 ref={modalRef}
-                className={`absolute bottom-0 right-0 rounded-t-3xl bg-white shadow-2xl overflow-hidden flex flex-col transform transition-all duration-700 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"}`}
-                style={{right: containerLeft, width: "520px",maxHeight: "70vh",}}>
+                className={`absolute bottom-25 right-0 rounded-xl bg-white shadow-2xl overflow-hidden flex flex-col transform transition-all duration-700 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"}`}
+                style={{right: '30px', width: "460px",height: "60vh",}}>
                 {/* Handle bar */}
                 <div className="flex justify-center mt-2 mb-1">
                     <div className="w-10 h-1.5 bg-gray-300 rounded-full"></div>
@@ -90,7 +94,13 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
                                 key={key}
                                 onClick={() => setActiveTab(key)}
                                 className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-colors duration-200 ${activeTab === key ? "bg-blue-100 text-blue-700 font-medium": "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
-                                <Icon className="w-4 h-4" />
+                                    <Icon className={`w-3 h-3 ${
+                                        key === '👍' ? 'text-amber-500': 
+                                        key === '❤️' ? 'text-red-600': 
+                                        key === '🎉' ? 'text-amber-500': 
+                                        key === '🔥' ? 'text-red-500': 
+                                        key === '😂' ? 'text-amber-600': 
+                                        'text-gray-500'}`} />
                                 <span>{label}</span>
                                 {count > 0 && (
                                     <span className="ml-1 text-xs text-gray-500">{count}</span>
@@ -104,8 +114,7 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
                 <div className="flex-1 overflow-y-auto px-4 pb-5">
                     {filteredReactions.length > 0 ? (
                         filteredReactions.map((r) => {
-                            const Icon =
-                                REACTIONS.find((item) => item.key === r.type)?.icon || ThumbsUp;
+                            const Icon = REACTIONS.find((item) => item.key === r.type)?.icon || ThumbUpIcon;
                             return (
                                 <div
                                     key={r.id}
@@ -124,7 +133,13 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
                                             )}
                                         </div>
                                     </div>
-                                    <Icon className="w-5 h-5 text-gray-600" />
+                                    <Icon className={`w-5 h-5 ${
+                                        r.type === '👍' ? 'text-amber-500': 
+                                        r.type === '❤️' ? 'text-red-600': 
+                                        r.type === '🎉' ? 'text-amber-500': 
+                                        r.type === '🔥' ? 'text-red-500': 
+                                        r.type === '😂' ? 'text-amber-600': 
+                                        'text-gray-500'}`} />
                                 </div>
                             );
                         })

@@ -1202,15 +1202,15 @@ export default function GroupChart({
 
     // Render
     return (
-        loading ?(
-        <div className='h-[70vh] w-full flex justify-center items-center'>
-            <CircularProgress sx={{ color: '#000080' }} size={40} />
-        </div>):(
-        <div className="mx-auto p-4 bg-white text-gray-900 rounded-xl max-h-[100vh] border border-gray-100 shadow-sm">
+        <div className="mx-auto p-4 bg-white text-gray-900 rounded-xl max-h-[95vh] w-full border border-gray-100 shadow-sm">
             {/* Conversation header */}
             <div className='flex items-center justify-between py-1 border-b border-gray-200 mb-2'>
                 <div className='flex items-center gap-3'>
-                    <ArrowBackIcon className='cursor-pointer text-black' onClick={() => setShowConversation(false)} />
+                    <button className="bg-blue-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm py-1 px-2" onClick={() => setShowConversation(false)}>
+                        <ArrowBackIcon className='text-sm text-white'  style={{fontSize:'16px'}}/>
+                        <span className="text-[12px] text-white font-bold">Back</span>
+                    </button>
+                    
                     <div className='flex items-center gap-3'>
                         <div className='w-10 h-10 rounded-full overflow-hidden'>
                             {selectedChat.profileUri ? (
@@ -1234,14 +1234,19 @@ export default function GroupChart({
                         </div>
                     </div>
                 </div>
-                <CloseIcon className='cursor-pointer text-gray-500' onClick={onClose} />
+                <button className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1" onClick={onClose}>
+                    <CloseIcon className='text-white' style={{fontSize:'16px'}}/>
+                    <span className="text-[12px] text-white font-bold">Back</span>
+                </button>
             </div>
-
-            {/* Feed - scrollable */}
-            <main ref={feedRef} className="space-y-4 max-h-[58vh] overflow-y-auto pr-2">
-                {posts.length === 0 && <div className="text-center text-gray-500">No posts yet — be the first to post!</div>}
-                {posts.map((p) => <PostCard key={p.id} post={p} />)}
-            </main>
+            {loading ?(
+            <div className='h-[58vh] w-full flex justify-center items-center'>
+                <CircularProgress sx={{ color: '#000080' }} size={40} />
+            </div>):
+                (<main ref={feedRef} className="space-y-4 max-h-[58vh] w-full overflow-y-auto pr-2">
+                    {posts.length === 0 && <div className="text-center w-full flex items-center justify-center h-[58vh] text-gray-500">No posts yet, be the first to post!</div>}
+                    {posts.map((p) => <PostCard key={p.id} post={p} />)}
+                </main>)}
 
             <div className="relative">
                 {showEmojiPicker && (
@@ -1294,6 +1299,7 @@ export default function GroupChart({
                     </div>
                 </div>
             </div>
+
             <ReactionModal open={showReactionModal} onClose={() => setShowReactionModal(false)} />
             {/* Reaction picker popover */}
             {reactionPicker.visible && reactionPicker.anchorRect && (
@@ -1308,6 +1314,6 @@ export default function GroupChart({
                     </div>
                 </div>
             )}
-        </div>)
+        </div>
     );
 }

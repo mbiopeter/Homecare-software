@@ -74,6 +74,7 @@ import MapBoxApi from "./pages/TestingComponents/MapBox";
 import { useUserRoles } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
+import Settings from "./pages/settings/Settings";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -265,7 +266,7 @@ function App() {
               <Route path="/claims" element={<ProtectedElement hasAccess={BillingRoles} element={<Claims />} />} />
               <Route path="/Communication" element={<ProtectedElement hasAccess={homeRoles} element={<Communication />} />} />
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
-              <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
+              <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Settings />} />} />
               <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>

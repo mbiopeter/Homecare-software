@@ -513,7 +513,6 @@ const libraryMap = {
 
 const librariesData = [
     { name: 'services', icon: <MedicalInformationOutlinedIcon fontSize='small' className='text-yellow-500' /> },
-    { name: 'Users', icon: <AccountCircleIcon fontSize='small' className='text-green-500' /> },
     { name: 'Payer/Insurance', icon: <LocalAtmIcon fontSize='small' className='text-green-500' /> },
     { name: 'Cosigners', icon: <GroupIcon fontSize='small' className='text-purple-500' /> },
     { name: 'Case Managers Info', icon: <SupportAgentIcon fontSize='small' className='text-orange-500' /> },
@@ -526,7 +525,7 @@ const librariesData = [
 const Libraries = () => {
     const [selected, setSelected] = useState([]);
     const [activeTab, setActiveTab] = useState(
-        localStorage.getItem("settingsTab") || "Users"
+        localStorage.getItem("settingsTab") || "services"
     );
     const [rows, setRows] = useState(pharmacyRows);
     const [columns, setColumns] = useState(pharmacyColumns);
@@ -628,7 +627,7 @@ const Libraries = () => {
 
             <div className="flex-1 flex-col">
                 {/* Navbar at the top */}
-                <nav className="w-full border-b border-gray-200 bg-white fixed top-10.5 z-30">
+                <nav className="w-full border-b border-gray-200 bg-white fixed top-20 z-30">
                     <ul className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row">
                         {librariesData.map((item, index) => (
                             <li key={index}>
@@ -653,9 +652,7 @@ const Libraries = () => {
                     <main className="flex-1 p-4">
                         {activeTab === "services" ? (
                             <ServicesPage />
-                        ) : activeTab === "Users" ? (
-                            <Permisions />
-                        ):(
+                        ) : (
                             <>
                                 <DataTableWithFilters
                                     columns={columns}

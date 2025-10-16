@@ -254,7 +254,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="bg-white shadow-xl border border-gray-200 rounded-lg w-[520px] overflow-hidden">
+                        className="bg-white shadow-xl border border-gray-200 rounded-lg w-[520px] h-[95vh] overflow-hidden">
 
                         {/* Header */}
                         {!showConversation && (
@@ -331,8 +331,8 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
                                         transition={{ duration: 0.25 }}
-                                        className="w-full max-h-[72vh] overflow-y-auto">
-                                        <div className="sticky top-0 bg-gray-50 z-10 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                                        className="w-full max-h-[80vh] overflow-y-auto">
+                                        <div className="sticky top-0 mb-2 bg-gray-50 z-10 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
                                             <h3 className="text-sm font-semibold text-gray-700">{activeTab}</h3>
                                             <button
                                                 onClick={() => setShowCreatePopup(true)}
@@ -350,12 +350,11 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
-                                                    className="flex items-center gap-3 p-4 mb-2 bg-white border border-gray-100 rounded-md shadow-sm cursor-pointer">
+                                                    className="flex  mx-2  items-center gap-3 p-4 mb-2 bg-white border border-gray-200 shadow-sm cursor-pointer">
                                                     <img
                                                         src={c.profileUri}
                                                         alt={c.name}
-                                                        className="w-12 h-12 rounded-full object-cover shadow-sm"
-                                                    />
+                                                        className="w-12 h-12 rounded-full object-cover shadow-sm"/>
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex justify-between items-center">
                                                             <span className="font-semibold text-gray-800 truncate">

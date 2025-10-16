@@ -52,6 +52,7 @@ const PrivateChart = ({
         setInputText((prev) => prev + emoji.emoji);
         setShowEmojiPicker(false);
     };
+
     const getCurrentMessages = () => {
         if (!selectedChat) return [];
         return messagesMap[selectedChat.name] || [];
@@ -304,15 +305,14 @@ const PrivateChart = ({
     };
 
     return (
-        loading ?(
-        <div className='h-[70vh] w-full flex justify-center items-center'>
-            <CircularProgress sx={{ color: '#000080' }} size={40} />
-        </div>):
-        (<div className='w-full flex flex-col h-[72vh]'>
+        <div className='w-full flex flex-col h-[95vh]'>
             {/* Conversation header */}
             <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 shadow'>
                 <div className='flex items-center gap-3'>
-                    <ArrowBackIcon className='cursor-pointer text-black' onClick={() => setShowConversation(false)} />
+                    <button className="bg-blue-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm py-1 px-2" onClick={() => setShowConversation(false)}>
+                        <ArrowBackIcon className='text-sm text-white'  style={{fontSize:'16px'}}/>
+                        <span className="text-[12px] text-white font-bold">Back</span>
+                    </button>
                     <div className='flex items-center gap-3'>
                         <div className='w-10 h-10 rounded-full overflow-hidden'>
                             {selectedChat.profileUri ? (
@@ -329,24 +329,30 @@ const PrivateChart = ({
                         </div>
                     </div>
                 </div>
-                <CloseIcon className='cursor-pointer text-gray-500' onClick={onClose} />
+                <button className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1" onClick={onClose}>
+                    <CloseIcon className='text-white' style={{fontSize:'16px'}}/>
+                    <span className="text-[12px] text-white font-bold">Back</span>
+                </button>
             </div>
 
-            {/* Messages area grouped by date */}
-            <div className='flex-1 p-4 overflow-y-auto '>
-                {(() => {
-                    const msgs = getCurrentMessages();
-                    const groups = groupedMessages(msgs);
-                    return Object.entries(groups).map(([dateLabel, mlist]) => (
-                        <div key={dateLabel}>
-                            <div className='flex items-center justify-center my-3'>
-                                <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
+            {loading ?(
+            <div className='h-[90vh] w-full flex justify-center items-center'>
+                <CircularProgress sx={{ color: '#000080' }} size={40} />
+            </div>):
+                (<div className='flex-1 p-4 overflow-y-auto '>
+                    {(() => {
+                        const msgs = getCurrentMessages();
+                        const groups = groupedMessages(msgs);
+                        return Object.entries(groups).map(([dateLabel, mlist]) => (
+                            <div key={dateLabel}>
+                                <div className='flex items-center justify-center my-3'>
+                                    <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
+                                </div>
+                                {mlist.map(renderMessageBubble)}
                             </div>
-                            {mlist.map(renderMessageBubble)}
-                        </div>
-                    ));
-                })()}
-            </div>
+                        ));
+                    })()}
+                </div>)}
 
             {/* Reply + Attachment preview */}
             {(replyTo || pendingAttachment) && (
@@ -452,7 +458,7 @@ const PrivateChart = ({
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>)
+        </div>
     )
 }
 
