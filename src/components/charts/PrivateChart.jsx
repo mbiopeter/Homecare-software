@@ -27,6 +27,8 @@ const PrivateChart = ({
     const [messagesMap, setMessagesMap] = useState({});
     const currentUserName = 'clockincare_demo';
 
+    const emojiPickerRef = useRef(null);
+
 
     const handleFetchConversation = async () => {
         setLoading(true);
@@ -215,6 +217,21 @@ const PrivateChart = ({
     }, [selectedChat, currentUserName]);
 
 
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+            setShowEmojiPicker(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+
 
     const handleOpenAttachment = (att) => {
         setViewerAttachment(att);
@@ -331,7 +348,7 @@ const PrivateChart = ({
                 </div>
                 <button className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1" onClick={onClose}>
                     <CloseIcon className='text-white' style={{fontSize:'16px'}}/>
-                    <span className="text-[12px] text-white font-bold">Back</span>
+                    <span className="text-[12px] text-white font-bold">Close</span>
                 </button>
             </div>
 
@@ -339,20 +356,20 @@ const PrivateChart = ({
             <div className='h-[90vh] w-full flex justify-center items-center'>
                 <CircularProgress sx={{ color: '#000080' }} size={40} />
             </div>):
-                (<div className='flex-1 p-4 overflow-y-auto '>
-                    {(() => {
-                        const msgs = getCurrentMessages();
-                        const groups = groupedMessages(msgs);
-                        return Object.entries(groups).map(([dateLabel, mlist]) => (
-                            <div key={dateLabel}>
-                                <div className='flex items-center justify-center my-3'>
-                                    <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
-                                </div>
-                                {mlist.map(renderMessageBubble)}
+            (<div className='flex-1 p-4 overflow-y-auto '>
+                {(() => {
+                    const msgs = getCurrentMessages();
+                    const groups = groupedMessages(msgs);
+                    return Object.entries(groups).map(([dateLabel, mlist]) => (
+                        <div key={dateLabel}>
+                            <div className='flex items-center justify-center my-3'>
+                                <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
                             </div>
-                        ));
-                    })()}
-                </div>)}
+                            {mlist.map(renderMessageBubble)}
+                        </div>
+                    ));
+                })()}
+            </div>)}
 
             {/* Reply + Attachment preview */}
             {(replyTo || pendingAttachment) && (
@@ -392,7 +409,7 @@ const PrivateChart = ({
             <div className='relative'>
                 {/* Emoji Picker */}
                 {showEmojiPicker && (
-                    <div className="absolute w-full bottom-full mb-1 z-50">
+                    <div ref={emojiPickerRef} className="absolute bottom-full mb-1 z-50">
                         <Picker onEmojiClick={handleEmojiClick} />
                     </div>
                 )}
@@ -402,7 +419,10 @@ const PrivateChart = ({
                         type='file'
                         style={{ display: 'none', border:'black' } }
                         onChange={handleFilePick}/>
-                    <Smile size={20} onClick={() => setShowEmojiPicker((prev) => !prev)} />
+                    <Smile size={20} onClick={(e) => {
+                        e.stopPropagation();
+                        setShowEmojiPicker((prev) => !prev)}
+                    } />
 
                     <button
                         className='text-gray-500 hover:text-gray-700'
@@ -412,7 +432,7 @@ const PrivateChart = ({
                     <textarea
                         id='popup-message-input'
                         type='text'
-                        className='flex-1 px-3 py-2 rounded-md border border-gray-200 outline-none resize-none text-sm'
+                        className='flex-1 px-3 py-2 rounded-md border border-gray-300 outline-none resize-none text-sm focus:outline-none focus:ring-2 focus:ring-sky-300'
                         placeholder='Type a message...'
                         value={inputText}
                         rows={1}

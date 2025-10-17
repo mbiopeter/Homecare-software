@@ -296,8 +296,10 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         </button>
                                         <button
                                             onClick={onClose}
-                                            className="text-gray-400 hover:text-gray-600">
-                                            <X className="w-5 h-5" />
+                                            className="text-white font-bold flex flex-row items-center gap-1 py-1 px-2 rounded-sm bg-red-700 ">
+                                            <X className="w-3 h-3" />
+                                            <span className="text-[12px]">Close</span>
+
                                         </button>
                                     </div>
                                 </div>
@@ -350,7 +352,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
-                                                    className="flex  mx-2  items-center gap-3 p-4 mb-2 bg-white border border-gray-200 shadow-sm cursor-pointer">
+                                                    className="flex  mx-2  items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-gray-200">
                                                     <img
                                                         src={c.profileUri}
                                                         alt={c.name}
@@ -399,7 +401,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 0.25 }}
-                                        className="absolute -top-20 z-10 border border-gray-200 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
+                                        className="absolute -top-20 z-10 border border-gray-300 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
 
                                         <div className="flex justify-between items-center mb-5">
                                             <h3 className="text-lg font-semibold text-gray-700">
@@ -415,8 +417,9 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                     setCreateSearchQuery("");
                                                     setSelectedUsers([]);
                                                 }}
-                                                className="text-gray-400 hover:text-gray-600">
-                                                <X className="w-5 h-5" />
+                                                className="text-white flex flex-row items-center gap-1 py-1 px-2 rounded-sm bg-red-700 ">
+                                                <X className="w-3 h-3" />
+                                                <span className="text-[12px] font-bold">Close</span>
                                             </button>
                                         </div>
 
@@ -443,8 +446,8 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 {selectedUsers.length > 0 && (
                                                     <button
                                                         onClick={() => setViewUsersPopup(true)}
-                                                        className="px-2 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300">
-                                                        View Users
+                                                        className="px-2 py-1 text-xs bg-gray-300 rounded-md hover:bg-gray-300">
+                                                        View Selected Users
                                                     </button>
                                                 )}
                                             </div>
@@ -462,7 +465,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                     <div
                                                         key={user.id}
                                                         onClick={() => toggleUser(user.id)}
-                                                        className={`flex items-center gap-3 p-3 rounded-md cursor-pointer mb-1 transition ${ selected ? "bg-blue-50 border border-blue-200" : "bg-white hover:bg-gray-100 border border-transparent" }`}>
+                                                        className={`flex items-center gap-3 p-3 rounded-md cursor-pointer mb-1 transition ${ selected ? "bg-blue-200 border border-blue-300" : "bg-white hover:bg-gray-100 border border-transparent" }`}>
                                                         <img
                                                             src={user.avatar || "https://i.pravatar.cc/40"}
                                                             alt={user.name}

@@ -3,7 +3,6 @@ import Libraries from '../libraries/Libraries';
 import PermissionsManager from '../libraries/Permisions';
 const tabs = [
     { name: 'Directory & Access Manager' },
-    { name: 'Libraries' },
 ];
 const Settings = () => {
     const [activeTab, setAtiveTab] = useState(

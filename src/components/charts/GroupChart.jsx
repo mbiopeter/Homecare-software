@@ -28,6 +28,7 @@ export default function GroupChart({
 }) {
 
     const replyRefs = useRef({});
+    const emojiPickerRef = useRef(null);
     //console.log('selected Id',selectedChat);
     const CURRENT_USER_ID = localStorage.getItem('token');
     const REACTIONS = ["👍", "❤️", "🎉", "🔥", "😂",];
@@ -45,6 +46,8 @@ export default function GroupChart({
     // helper refs for scroll
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [showReactionModal, setShowReactionModal] = useState(false);
+    const [openedReactionModal,setOpenReactionModal] = useState();
+
 
 
     const handleFetchChartMembers = async () => {
@@ -646,14 +649,35 @@ export default function GroupChart({
         );
     };
 
+    //Reaction summary
+    const getReactionSummary = (reactions) => {
+        let total = 0;
+        let meCounted = false;
+
+        reactions.forEach(r => {
+            if (r.me) {
+                if (!meCounted) {
+                    total += 1; // count current user once
+                    meCounted = true;
+                }
+            }
+            total += r.count - (r.me ? 1 : 0); // add all others
+        });
+
+        if (meCounted) {
+            return `You${total > 1 ? ` + ${total - 1} other${total - 1 > 1 ? "s" : ""}` : ""} reacted`;
+        } else {
+            return `${total} ${total === 1 ? "reaction" : "reactions"}`;
+        }
+    };
+
     // PostCard component (shows full post and replies toggle)
     const PostCard = React.memo(({ post }) => {
         const [replyText, setReplyText] = useState("");
         const [replyFile, setReplyFile] = useState(null);
         const replyFileRef = useRef(null);
-
+        const userReacted = post.reactions.some(r => r.me);
         const totalReactions = post.reactions.reduce((acc, r) => acc + r.count, 0);
-        const userReacted = post.reactions.some((r) => r.me);
         return (
             <article className="card p-4 rounded-xl border border-gray-200 bg-white shadow-sm">
                 <header className="flex items-start justify-between">
@@ -737,11 +761,12 @@ export default function GroupChart({
                 </section>
                 <div className="mt-2">
                     <button
-                        onClick={() => setShowReactionModal(true)}
+                        onClick={() => {
+                            setShowReactionModal(true);
+                            setOpenReactionModal(post);
+                        }}
                         className="text-xs text-gray-600 hover:text-blue-600 hover:underline">
-                        {userReacted
-                        ? `You ${totalReactions > 1 ? `+ ${totalReactions - 1} others` : ""}`
-                        : `${totalReactions} ${totalReactions === 1 ? "reaction" : "reactions"}`}
+                        {getReactionSummary(post.reactions)}
                     </button>
                 </div>
                 <footer className="mt-4 ">
@@ -1045,11 +1070,12 @@ export default function GroupChart({
                         )}
                         <div className="mt-2">
                             <button
-                                onClick={() => setShowReactionModal(true)}
+                                onClick={() => {
+                                    setShowReactionModal(true);
+                                    setOpenReactionModal(reply);
+                                }}
                                 className="text-xs text-gray-600 hover:text-blue-600 hover:underline">
-                                {userReacted
-                                ? `You ${totalReactions > 1 ? `+ ${totalReactions - 1} others` : ""}`
-                                : `${totalReactions} ${totalReactions === 1 ? "reaction" : "reactions"}`}
+                                {getReactionSummary(reply.reactions)}
                             </button>
                         </div>
                         {/* Reactions */}
@@ -1199,6 +1225,20 @@ export default function GroupChart({
         setComposerFile(file);
     };
 
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+            setShowEmojiPicker(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
 
     // Render
     return (
@@ -1236,7 +1276,7 @@ export default function GroupChart({
                 </div>
                 <button className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1" onClick={onClose}>
                     <CloseIcon className='text-white' style={{fontSize:'16px'}}/>
-                    <span className="text-[12px] text-white font-bold">Back</span>
+                    <span className="text-[12px] text-white font-bold">Close</span>
                 </button>
             </div>
             {loading ?(
@@ -1250,7 +1290,7 @@ export default function GroupChart({
 
             <div className="relative">
                 {showEmojiPicker && (
-                    <div className="absolute w-full bottom-full mb-1 z-50">
+                    <div ref={emojiPickerRef} className="absolute bottom-full mb-1 z-50">
                         <Picker onEmojiClick={handleEmojiClick} />
                     </div>
                 )}
@@ -1269,7 +1309,10 @@ export default function GroupChart({
                                 }}/>
                             <div className="mt-3 flex items-center justify-between">
                                 <div className="flex flex-row gap-2 items-center">
-                                    <button type="button" onClick={() => setShowEmojiPicker((prev) => !prev)} className="p-2 rounded-md hover:bg-gray-100">
+                                    <button type="button" onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowEmojiPicker((prev) => !prev);
+                                    }} className="p-2 rounded-md hover:bg-gray-100">
                                         <Smile  size={16}/>
                                     </button>
                                     <div className="flex items-center gap-2">
@@ -1287,6 +1330,7 @@ export default function GroupChart({
                                         <Megaphone size={16} strokeWidth={1.75} />
                                         Announce
                                     </button>
+                                    <span>OR</span>
                                     <button
                                         onClick={() => createPost('normal')}
                                         className="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-medium shadow hover:bg-sky-500 active:scale-[0.98] transition-transform duration-150 flex items-center gap-2">
@@ -1300,7 +1344,7 @@ export default function GroupChart({
                 </div>
             </div>
 
-            <ReactionModal open={showReactionModal} onClose={() => setShowReactionModal(false)} />
+            <ReactionModal open={showReactionModal} onClose={() => setShowReactionModal(false)} openedReactionModal={openedReactionModal}/>
             {/* Reaction picker popover */}
             {reactionPicker.visible && reactionPicker.anchorRect && (
                 <div ref={reactionPickerRef} className="fixed z-50 rounded-xl border border-gray-200 bg-white p-2 shadow"

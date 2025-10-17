@@ -192,12 +192,11 @@ function App() {
             <Route path="/public/form/:token" element={<ClientForm />} />
             <Route path="/mapbox" element={<MapBoxApi />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
-            <Route path="/admin/profile" element={<AdminProfile />} />
             
             <Route element={<MainLayout user={user !== undefined && user} />}>
               <Route path="/" element={<ProtectedElement hasAccess={homeRoles} element={<Home />} />} />
               <Route path="/clients" element={<ProtectedElement hasAccess={ClientsRoles} element={<AllClients />} />} />
-              
+              <Route path="/admin/profile" element={<AdminProfile user={user} />} />
               {/* === Client/Caregiver Details Routes === */}
               <Route element={<ProtectedElement hasAccess={ClientsRoles || CaregiverRoles} element={<ClientdLayout />} />}>
                 <Route path="/:category/profile/:clientName/:clientId" element={<ProfileRouter />} />
@@ -267,6 +266,7 @@ function App() {
               <Route path="/Communication" element={<ProtectedElement hasAccess={homeRoles} element={<Communication />} />} />
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
               <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Settings />} />} />
+              <Route path="/Libraries" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
               <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>

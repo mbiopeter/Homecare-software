@@ -16,6 +16,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import { useUserRoles } from '../api/FetchContextApi';
 // ✅ WebSocket imports added here
 import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
+import NotificationModal from './NotificationModal';
 
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
@@ -73,6 +74,11 @@ const baseNavLinks = [
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
     },
     {
+        name: "Libraries",
+        link: "/libraries",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+    },
+    {
         name: "Settings",
         link: "/settings",
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
@@ -88,7 +94,7 @@ const UpBar = ({ user }) => {
     const [showCharts, setShowCharts] = useState(false);
     const [showAdminDropdown, setShowAdminDropdown] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
-    const [userInnitials, setUserInnitials] = useState('');
+    const [userInnitials, setUserInnitials] = useState('MB');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
     const [notifications, setNotifications] = useState(dummyNotifications);
@@ -311,27 +317,7 @@ const UpBar = ({ user }) => {
                                 </div>
                             )}
                             {showNotifications && (
-                                <div className="absolute right-0 mt-2 w-80 bg-white text-black shadow-lg border max-h-64 overflow-y-auto z-50">
-                                    <div className='p-2 border-b-2 gap-2 back-color flex items-center'>
-                                        <CampaignOutlinedIcon className='text-white' />
-                                        <span className='font-bold text-sm text-white capitalize'>Notifications</span>
-                                    </div>
-                                    {notifications.map(n => (
-                                        <div
-                                            key={n.id}
-                                            className={`px-4 py-2 text-sm cursor-pointer border-b hover:bg-gray-100 ${expandedId === n.id ? 'bg-gray-50' : ''}`}
-                                            onClick={() => toggleExpand(n.id)}
-                                        >
-                                            <div className="flex justify-between items-center">
-                                                <span className="font-[500] lowercase">{n.title}</span>
-                                                {!n.read && <span className="w-2 h-2 rounded-full bg-red-500"></span>}
-                                            </div>
-                                            {expandedId === n.id && (
-                                                <p className="mt-1 text-xs text-gray-600 lowercase">{n.message}</p>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
+                                <NotificationModal onClose={() => setShowNotifications(false)} />
                             )}
                         </div>
 
@@ -340,13 +326,12 @@ const UpBar = ({ user }) => {
                         <div
                             className="w-8 h-8 bg-[#1f1f1f] border border-[#444] text-[#ccc] flex items-center justify-center font-bold cursor-pointer hover:border-[#888] hover:text-white"
                             onClick={toggleAdminDropdown}
-                            aria-label="Open profile menu"
-                        >
+                            aria-label="Open profile menu">
                             {userInnitials}
                         </div>
 
                         {showAdminDropdown && (
-                            <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} />
+                            <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} user={user} />
                         )}
                     </div>
                 </div>

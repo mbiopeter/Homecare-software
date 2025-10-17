@@ -12,6 +12,7 @@ import {
 } from 'chart.js';
 import PayrollPage from './PayrollPage';
 import PayRoll from './PayRoll';
+import ServicesPage from '../service/ServicesPage';
 // Register the necessary components for Chart.js
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
 
@@ -23,13 +24,13 @@ const PayrollBilling = () => {
             active === 'Dashboard' ? <Dashboard />:
             active === 'PayRoll' ? <PayrollPage />:
             active === 'Billing' ? <PayRoll />:
+            active === 'Services' ? <ServicesPage />:
             null
         )
     }
     return (
         <div>
-
-            <div className='w-full sticky top-10 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
+            <div className='w-full sticky top-10 z-3 flex mb-1 overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div className='relative cursor-pointer' onClick={() => setActive('Dashboard')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
                 </div>
@@ -38,6 +39,9 @@ const PayrollBilling = () => {
                 </div>
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
+                </div>
+                <div className='relative cursor-pointer' onClick={() => setActive('Services')}>
+                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Services' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Services</span>
                 </div>
             </div>
 

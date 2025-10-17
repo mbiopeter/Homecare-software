@@ -8,8 +8,7 @@ import ResponsibleParties from './ResponsibleParties';
 import ClientVitals from './ClientVitals';
 import Documents from './Documents';
 
-const SECRET_KEY = localStorage.getItem('token')
-const EXPIRATION_TIME = 24 * 60 * 60 * 1000; 
+const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
 
 const initialFormData = {
     firstName: '',
@@ -84,20 +83,22 @@ const ClientForm = () => {
     const [formData, setFormData] = useState(initialFormData);
     const [shareableLink, setShareableLink] = useState('');
     const [userId, setUserId] = useState(null);
+    const [timeLeft, setTimeLeft] = useState(null);
     const { token } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
 
     const isPublicAccess = location.pathname.startsWith('/public/form');
 
-    //  Validate secure link on public access
+    // Validate secure link on public access
     useEffect(() => {
         if (isPublicAccess && token) {
             try {
                 const decoded = decodeBase64UrlSafe(token);
-                const [uuidPart, timestampStr, userIdFromToken, signature] = decoded.split('|');
+                // token format: uuid|timestamp|userId|signature|publicKey
+                const [uuidPart, timestampStr, userIdFromToken, signature, publicKey] = decoded.split('|');
 
-                if (!uuidPart || !timestampStr || !signature || !userIdFromToken) {
+                if (!uuidPart || !timestampStr || !signature || !userIdFromToken || !publicKey) {
                     throw new Error('Malformed token');
                 }
 
@@ -112,7 +113,7 @@ const ClientForm = () => {
 
                 const expectedSignature = CryptoJS.HmacSHA256(
                     `${uuidPart}|${timestamp}|${userIdFromToken}`,
-                    SECRET_KEY
+                    publicKey
                 ).toString();
 
                 if (expectedSignature !== signature) {
@@ -121,9 +122,8 @@ const ClientForm = () => {
                     return;
                 }
 
-                // tore userId for submission use
                 setUserId(userIdFromToken);
-
+                setTimeLeft(EXPIRATION_TIME - diff);
             } catch (err) {
                 console.error(err);
                 alert('Invalid or tampered link.');
@@ -131,6 +131,36 @@ const ClientForm = () => {
             }
         }
     }, [isPublicAccess, token, navigate]);
+
+    // Countdown timer
+    useEffect(() => {
+        if (!isPublicAccess || timeLeft === null) return;
+
+        const interval = setInterval(() => {
+            setTimeLeft((prev) => {
+                if (prev <= 1000) {
+                    clearInterval(interval);
+                    alert('This form link has expired.');
+                    navigate('/');
+                    return 0;
+                }
+                return prev - 1000;
+            });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [isPublicAccess, timeLeft, navigate]);
+
+    const formatTime = (ms) => {
+        if (ms <= 0) return 'Expired';
+        const totalSeconds = Math.floor(ms / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        return `${hours.toString().padStart(2, '0')}:${minutes
+            .toString()
+            .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    };
 
     // Handle field changes
     const handleChange = (e) => {
@@ -148,20 +178,21 @@ const ClientForm = () => {
         }));
     };
 
-    // Generate secure time-limited link (with userId)
+    // Generate secure time-limited link (with embedded key)
     const generateDynamicLink = () => {
-        // Extract userId from current URL format
         const pathParts = window.location.pathname.split('/');
-        const extractedUserId = pathParts[pathParts.length - 1]; 
+        const extractedUserId = pathParts[pathParts.length - 1];
+        const privateKey = localStorage.getItem('token') || uuidv4(); // fallback key
 
         const uuidPart = uuidv4();
         const timestamp = Date.now();
         const signature = CryptoJS.HmacSHA256(
             `${uuidPart}|${timestamp}|${extractedUserId}`,
-            SECRET_KEY
+            privateKey
         ).toString();
 
-        const tokenString = `${uuidPart}|${timestamp}|${extractedUserId}|${signature}`;
+        // include key in token for consistent verification
+        const tokenString = `${uuidPart}|${timestamp}|${extractedUserId}|${signature}|${privateKey}`;
         const encodedToken = encodeBase64UrlSafe(tokenString);
         const link = `${window.location.origin}/public/form/${encodedToken}`;
 
@@ -188,12 +219,12 @@ const ClientForm = () => {
         e.preventDefault();
         console.log('Form submitted:', formData);
         if (userId) {
-            console.log('User ID from token:', userId); 
+            console.log('User ID from token:', userId);
         }
         alert('Form submitted successfully! (Check console)');
     };
 
-    // 🧑‍💼 Authenticated users see only link generator
+    // Authenticated users see only link generator
     if (!isPublicAccess) {
         return (
             <div className="mx-auto p-2 m-4 font-serif text-gray-800 overflow-auto">
@@ -232,9 +263,7 @@ const ClientForm = () => {
                         </div>
                     ) : (
                         <div className="w-[90vw] h-full items-center justify-center">
-                            <p className="italic">
-                                Generated Link will appear here
-                            </p>
+                            <p className="italic">Generated Link will appear here</p>
                         </div>
                     )}
                 </div>
@@ -242,12 +271,18 @@ const ClientForm = () => {
         );
     }
 
-    // 📋 Public access: show the full client form
+    // Public access: show the full client form
     return (
-        <div className="mx-auto p-6 font-serif text-gray-800 max-w-6xl  bg-gray-50">
-            <h1 className="text-4xl font-bold text-amber-900 mb-10 border-b-4 pb-4 text-center">
+        <div className="mx-auto p-6 font-serif text-gray-800 max-w-6xl bg-gray-50">
+            <h1 className="text-4xl font-bold text-amber-900 mb-6 border-b-4 pb-4 text-center">
                 Secure Client Form Access
             </h1>
+
+            {timeLeft !== null && (
+                <div className="text-center text-lg font-semibold text-red-600 mb-6">
+                    Time remaining before expiration: {formatTime(timeLeft)}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4 w-full">
                 <section className="p-6 shadow-inner border">

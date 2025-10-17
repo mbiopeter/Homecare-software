@@ -1,26 +1,19 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-    AccountCircle as AccountCircleIcon,
     LocalAtm as LocalAtmIcon,
     Group as GroupIcon,
     SupportAgent as SupportAgentIcon,
     LocalHospital as LocalHospitalIcon,
     Share as ShareIcon,
     Receipt as ReceiptIcon,
-    Search as SearchIcon,
     WorkOutline as WorkOutlineIcon,
     Apartment as ApartmentIcon,
     Badge as BadgeIcon,
-    AdminPanelSettings as AdminPanelSettingsIcon,
 } from '@mui/icons-material';
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
 import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal,CreatePharmacyModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
-import { handleFetchSpecificUser, userRolesAndPermissions } from '../../Roles';
 import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformationOutlined';
-import ServicesPage from '../service/ServicesPage';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import { ArrowDownTrayIcon, ArrowPathIcon, PlusIcon } from '@heroicons/react/24/outline';
-import Permisions from './Permisions';
+import { ArrowDownTrayIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 
 const DataTable = ({ columns, rows, enableSelection = false, selected, setSelected }) => {
 
@@ -512,7 +505,6 @@ const libraryMap = {
 };
 
 const librariesData = [
-    { name: 'services', icon: <MedicalInformationOutlinedIcon fontSize='small' className='text-yellow-500' /> },
     { name: 'Payer/Insurance', icon: <LocalAtmIcon fontSize='small' className='text-green-500' /> },
     { name: 'Cosigners', icon: <GroupIcon fontSize='small' className='text-purple-500' /> },
     { name: 'Case Managers Info', icon: <SupportAgentIcon fontSize='small' className='text-orange-500' /> },
@@ -552,7 +544,6 @@ const Libraries = () => {
     const [showNewPharmacyModal, setShowNewPharmacyModal] = useState(false);
     const [showNewReferralModal, setShowNewReferralModal] = useState(false);
     const [showEditReferralModal, setShowEditReferralModal] = useState(false);
-
 
     const handleCreateNew = () => {
         switch (activeTab) {
@@ -627,7 +618,7 @@ const Libraries = () => {
 
             <div className="flex-1 flex-col">
                 {/* Navbar at the top */}
-                <nav className="w-full border-b border-gray-200 bg-white fixed top-20 z-30">
+                <nav className="w-full border-b border-gray-200 bg-white fixed top-10 z-30">
                     <ul className="w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row">
                         {librariesData.map((item, index) => (
                             <li key={index}>
@@ -645,54 +636,44 @@ const Libraries = () => {
                         ))}
                     </ul>
                 </nav>
-
                 {/* Content below navbar */}
-                <div className="flex w-full pt-12">
+                <div className="flex flex-col w-full pt-12">
+                    <div className="flex mx-6 my-2 p-2 background-color border items-center justify-between">
+                        <div className="flex flex-row items-center gap-2">
+                            <LegendToggleIcon className="text-black" />
+                            <span className="font-bold">{activeTab}</span>
+                        </div>
+                        <div className="flex flex-row gap-2 items-center">
+                            {activeTab === "Users" &&
+                                <button
+                                    onClick={() => setShowRoleModal(true)}
+                                    className="retro-btn">
+                                    Roles
+                                </button>
+                            }
+                            <button
+                                onClick={handleCreateNew}
+                                className={`retro-btn`}>
+                                New
+                            </button>
+                            <button
+                                onClick={handleEdit}
+                                className={`retro-btn`}>
+                                Edit
+                            </button>
+                        </div>
+                    </div>
                     {/* Main Display */}
                     <main className="flex-1 p-4">
-                        {activeTab === "services" ? (
-                            <ServicesPage />
-                        ) : (
-                            <>
-                                <DataTableWithFilters
-                                    columns={columns}
-                                    rows={rows}
-                                    filterableKeys={filterableKeys}
-                                    iconMap={iconMap}
-                                    colorMap={colorMap}
-                                    selected={selected}
-                                    setSelected={setSelected}/>
+                        <DataTableWithFilters
+                            columns={columns}
+                            rows={rows}
+                            filterableKeys={filterableKeys}
+                            iconMap={iconMap}
+                            colorMap={colorMap}
+                            selected={selected}
+                            setSelected={setSelected}/>
 
-                                <div className="flex items-center justify-between mt-4">
-                                    <div className="flex flex-row items-center gap-2">
-                                        <LegendToggleIcon className="text-red-600" />
-                                        <span className="text-blue-700 font-bold">Legend</span>
-                                    </div>
-                                    <div className="flex flex-row gap-2 items-center">
-                                        {activeTab === "Users" &&
-                                            <button
-                                                onClick={() => setShowRoleModal(true)}
-                                                className="retro-btn">
-                                                Roles
-                                            </button>
-                                        }
-                                        <button
-                                            onClick={handleCreateNew}
-                                            className={`retro-btn`}>
-                                            New
-                                        </button>
-                                        <button
-                                            onClick={handleEdit}
-                                            className={`retro-btn`}>
-                                            Edit
-                                        </button>
-                                        <button className="retro-btn">
-                                            Close
-                                        </button>
-                                    </div>
-                                </div>
-                            </>
-                        )}
                     </main>
                 </div>
             </div>

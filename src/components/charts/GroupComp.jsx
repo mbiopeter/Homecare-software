@@ -4,6 +4,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
+import CloseIcon from '@mui/icons-material/Close';
 
 const REACTIONS = [
     { key: "👍", label: "Like", icon: ThumbUpIcon },
@@ -13,10 +14,12 @@ const REACTIONS = [
     { key: "😂", label: "Funny", icon: EmojiEmotionsIcon },
 ];
 
-const ReactionModal = ({ open = false, onClose, containerRef }) => {
+const ReactionModal = ({ open = false, onClose, containerRef, openedReactionModal }) => {
     const [activeTab, setActiveTab] = useState("all");
     const [visible, setVisible] = useState(open);
     const modalRef = useRef(null);
+
+    console.log('openedReactionModal', JSON.stringify(openedReactionModal, null, 4));
 
     // Demo reaction data
     const reactions = [
@@ -68,11 +71,17 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
 
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-                    <h2 className="font-semibold text-gray-900 text-lg">Reactions</h2>
+                    <h2 className="font-semibold text-gray-900 text-[16px] truncate max-w-[80%]">
+                        Reactions{" "}
+                        <span className="text-blue-700 truncate text-[12px]" title={`@${openedReactionModal.author.name}#${openedReactionModal.text}`}>
+                            @{openedReactionModal.author.name}#{openedReactionModal.text}
+                        </span>
+                    </h2>
                     <button
-                        onClick={onClose}
-                        className="text-gray-500 hover:text-gray-700 text-2xl leading-none">
-                        &times;
+                        className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1"
+                        onClick={onClose}>
+                        <CloseIcon className="text-white" style={{ fontSize: "16px" }} />
+                        <span className="text-[12px] text-white font-bold">Close</span>
                     </button>
                 </div>
 
@@ -80,7 +89,7 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
                 <div className="flex pt-2 overflow-x-auto gap-2 px-4 pb-3 text-sm no-scrollbar">
                     <button
                         onClick={() => setActiveTab("all")}
-                        className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-colors duration-200 ${activeTab === "all" ? "bg-blue-100 text-blue-700 font-medium": "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
+                        className={`flex items-center gap-[2px] text-[12px] p-1 rounded-md transition-colors duration-200 ${activeTab === "all" ? "bg-blue-100 text-blue-700 font-medium": "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                         <span>All</span>
                         <span className="ml-1 text-xs text-gray-500">
                             {reactions.length}
@@ -93,17 +102,17 @@ const ReactionModal = ({ open = false, onClose, containerRef }) => {
                             <button
                                 key={key}
                                 onClick={() => setActiveTab(key)}
-                                className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-colors duration-200 ${activeTab === key ? "bg-blue-100 text-blue-700 font-medium": "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
+                                className={`flex items-center justify-center gap-[2px] p-1 text-[12px] rounded-md transition-colors duration-200 ${activeTab === key ? "bg-blue-100 text-blue-700 font-medium": "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                                     <Icon className={`w-3 h-3 ${
                                         key === '👍' ? 'text-amber-500': 
                                         key === '❤️' ? 'text-red-600': 
                                         key === '🎉' ? 'text-amber-500': 
                                         key === '🔥' ? 'text-red-500': 
                                         key === '😂' ? 'text-amber-600': 
-                                        'text-gray-500'}`} />
+                                        'text-gray-500'}`}  style={{fontSize:'14px'}}/>
                                 <span>{label}</span>
                                 {count > 0 && (
-                                    <span className="ml-1 text-xs text-gray-500">{count}</span>
+                                    <span className="ml-1 text-[12px] text-gray-500">{count}</span>
                                 )}
                             </button>
                         );
