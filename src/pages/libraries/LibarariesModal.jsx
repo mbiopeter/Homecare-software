@@ -1340,6 +1340,248 @@ export const CreatePharmacyModal = ({ showModal, setShowModal }) => {
     );
 };
 
+export const EditPharmacyModal = ({ showModal, setShowModal, pharmacies }) => {
+    const [formDataList, setFormDataList] = useState([]);
+    const [userCountry, setUserCountry] = useState(null);
+
+    // address state arrays to track per pharmacy
+    const [addressSuggestions, setAddressSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState([]);
+    const [addressSelected, setAddressSelected] = useState([]);
+    const [addressError, setAddressError] = useState([]);
+
+    const suggestionBoxRefs = useRef([]);
+
+    // Detect user country once when modal opens
+    useEffect(() => {
+        if (showModal) {
+            detectUserCountry().then((country) => {
+                setUserCountry(country || "US");
+            });
+        }
+    }, [showModal]);
+
+    // Initialize form data when pharmacies prop changes
+    useEffect(() => {
+        if (Array.isArray(pharmacies) && pharmacies.length > 0) {
+            const mapped = pharmacies.map((p) => ({
+                id: p.id,
+                name: p.name || "",
+                ncpdp: p.ncpdp || "",
+                phone: p.phone || "",
+                address: p.address || "",
+            }));
+            setFormDataList(mapped);
+
+            // initialize per-item address tracking arrays
+            setAddressSuggestions(pharmacies.map(() => []));
+            setShowSuggestions(pharmacies.map(() => false));
+            setAddressSelected(pharmacies.map(() => true)); // assume valid if editing
+            setAddressError(pharmacies.map(() => false));
+        } else {
+            setFormDataList([]);
+        }
+    }, [pharmacies]);
+
+    // Handle clicking outside suggestion box
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            suggestionBoxRefs.current.forEach((ref, i) => {
+                if (ref && !ref.contains(e.target)) {
+                    setShowSuggestions((prev) => {
+                        const updated = [...prev];
+                        updated[i] = false;
+                        return updated;
+                    });
+                    if (!addressSelected[i] && formDataList[i]?.address) {
+                        setAddressError((prev) => {
+                            const updated = [...prev];
+                            updated[i] = true;
+                            return updated;
+                        });
+                    }
+                }
+            });
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [formDataList, addressSelected]);
+
+    // Handle field change
+    const handleChange = async (index, key, value) => {
+        setFormDataList((prev) =>
+            prev.map((item, i) => (i === index ? { ...item, [key]: value } : item))
+        );
+
+        if (key === "address") {
+            setAddressSelected((prev) => {
+                const updated = [...prev];
+                updated[index] = false;
+                return updated;
+            });
+            setAddressError((prev) => {
+                const updated = [...prev];
+                updated[index] = false;
+                return updated;
+            });
+
+            if (value.length >= 3 && userCountry) {
+                const suggestions = await suggestAddress(value, userCountry);
+                setAddressSuggestions((prev) => {
+                    const updated = [...prev];
+                    updated[index] = suggestions;
+                    return updated;
+                });
+                setShowSuggestions((prev) => {
+                    const updated = [...prev];
+                    updated[index] = true;
+                    return updated;
+                });
+            } else {
+                setAddressSuggestions((prev) => {
+                    const updated = [...prev];
+                    updated[index] = [];
+                    return updated;
+                });
+                setShowSuggestions((prev) => {
+                    const updated = [...prev];
+                    updated[index] = false;
+                    return updated;
+                });
+            }
+        }
+    };
+
+    // Select address suggestion
+    const handleSelectAddress = (index, suggestion) => {
+        setFormDataList((prev) =>
+            prev.map((item, i) =>
+                i === index ? { ...item, address: suggestion.place_name } : item
+            )
+        );
+        setAddressSelected((prev) => {
+            const updated = [...prev];
+            updated[index] = true;
+            return updated;
+        });
+        setAddressError((prev) => {
+            const updated = [...prev];
+            updated[index] = false;
+            return updated;
+        });
+        setShowSuggestions((prev) => {
+            const updated = [...prev];
+            updated[index] = false;
+            return updated;
+        });
+    };
+
+    // Save all changes
+    const handleUpdate = () => {
+        const invalid = formDataList.some(
+            (f, i) => !f.name || !f.ncpdp || !f.phone || !f.address || !addressSelected[i]
+        );
+        if (invalid) {
+            setAddressError((prev) =>
+                prev.map((err, i) =>
+                    !addressSelected[i] && formDataList[i].address ? true : err
+                )
+            );
+            return;
+        }
+
+        console.log("Updated Pharmacies:", formDataList);
+        setShowModal(false);
+    };
+
+    const allValid =
+        formDataList.length > 0 &&
+        formDataList.every(
+            (f, i) =>
+                f.name && f.ncpdp && f.phone && f.address && addressSelected[i]
+        );
+
+    return (
+        <RetroModal
+            open={showModal}
+            onSave={handleUpdate}
+            onClose={() => setShowModal(false)}
+            title={`Edit Pharmacy${formDataList.length > 1 ? "ies" : ""}`}>
+            <div className="grid gap-6 text-sm text-black">
+                {formDataList.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center text-black mt-10 text-center">
+                        <InfoIcon fontSize="large" className="text-black mb-2" />
+                        <p className="text-sm">Please pass at least one pharmacy.</p>
+                    </div>
+                ) : (
+                    <>
+                        {formDataList.map((formData, index) => (
+                            <div key={formData.id} className=" p-2 space-y-3 rounded-lg">
+                                <div className="text-xs font-bold text-black">
+                                    Pharmacy ID: {formData.id}
+                                </div>
+
+                                {["name", "ncpdp", "phone"].map((field) => (
+                                    <div key={field}>
+                                        <label className="block mb-1 font-semibold capitalize">{field}</label>
+                                        <input
+                                            type="text"
+                                            value={formData[field]}
+                                            onChange={(e) =>
+                                                handleChange(index, field, e.target.value)
+                                            }
+                                            className="retro-input w-full"
+                                        />
+                                    </div>
+                                ))}
+
+                                {/* Address with suggestions */}
+                                <div
+                                    ref={(el) => (suggestionBoxRefs.current[index] = el)}
+                                    className="relative"
+                                >
+                                    <label className="block mb-1 font-semibold">Address</label>
+                                    <input
+                                        type="text"
+                                        value={formData.address}
+                                        onChange={(e) =>
+                                            handleChange(index, "address", e.target.value)
+                                        }
+                                        className={`retro-input w-full ${
+                                            addressError[index] ? "border-red-500" : ""
+                                        }`}
+                                    />
+                                    {showSuggestions[index] &&
+                                        addressSuggestions[index]?.length > 0 && (
+                                            <ul className="absolute bg-white border rounded shadow-md mt-1 max-h-40 overflow-y-auto w-full z-50">
+                                                {addressSuggestions[index].map((sug) => (
+                                                    <li
+                                                        key={sug.id}
+                                                        onClick={() =>
+                                                            handleSelectAddress(index, sug)
+                                                        }
+                                                        className="p-2 hover:bg-gray-100 cursor-pointer"
+                                                    >
+                                                        {sug.place_name}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    {addressError[index] && (
+                                        <p className="text-red-600 text-xs mt-1">
+                                            Please select an address from the list.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
+        </RetroModal>
+    );
+};
+
 export const CreateReferralSourceModal = ({ showModal, setShowModal }) => {
     const [formData, setFormData] = useState({
         name: "",
@@ -1492,6 +1734,309 @@ export const EditReferralSourceModal = ({ showModal, setShowModal, referrals }) 
                     ))
                     )}
                 </div>
+        </RetroModal>
+    );
+};
+
+export const CreateBillingModal = ({ showModal, setShowModal }) => {
+    const [formData, setFormData] = useState({
+        code: "",
+        description: "",
+        category: "",
+        rate: "",
+        status: "Active"
+    });
+
+    const categories = ["Consultation", "Medication", "Procedure", "Lab Test"];
+    const statuses = ["Active", "Inactive"];
+
+    const handleChange = (key, value) => {
+        setFormData((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleCreate = () => {
+        const isValid =
+            formData.code &&
+            formData.description &&
+            formData.category &&
+            formData.rate &&
+            !isNaN(formData.rate);
+
+        if (!isValid) return;
+
+        const newBilling = {
+            ...formData,
+            id: Date.now()
+        };
+
+        console.log("New Billing Created:", newBilling);
+
+        // Reset form
+        setFormData({
+            code: "",
+            description: "",
+            category: "",
+            rate: "",
+            status: "Active"
+        });
+
+        setShowModal(false);
+    };
+
+    const isValid =
+        formData.code &&
+        formData.description &&
+        formData.category &&
+        formData.rate &&
+        !isNaN(formData.rate);
+
+    return (
+        <RetroModal
+            open={showModal}
+            onSave={handleCreate}
+            onClose={() => setShowModal(false)}
+            title="New Billing Item"
+        >
+            <div className="p-4 grid gap-4 text-sm text-black">
+                {/* Code */}
+                <div>
+                    <label className="block mb-1 font-semibold">Code</label>
+                    <input
+                        type="text"
+                        value={formData.code}
+                        onChange={(e) => handleChange("code", e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Description */}
+                <div>
+                    <label className="block mb-1 font-semibold">Description</label>
+                    <input
+                        type="text"
+                        value={formData.description}
+                        onChange={(e) => handleChange("description", e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Category */}
+                <div>
+                    <label className="block mb-1 font-semibold">Category</label>
+                    <select
+                        value={formData.category}
+                        onChange={(e) => handleChange("category", e.target.value)}
+                        className="retro-input w-full"
+                    >
+                        <option value="">Select Category</option>
+                        {categories.map((cat) => (
+                            <option key={cat} value={cat}>
+                                {cat}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Rate */}
+                <div>
+                    <label className="block mb-1 font-semibold">Rate ($)</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        value={formData.rate}
+                        onChange={(e) => handleChange("rate", e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                {/* Status */}
+                <div>
+                    <label className="block mb-1 font-semibold">Status</label>
+                    <select
+                        value={formData.status}
+                        onChange={(e) => handleChange("status", e.target.value)}
+                        className="retro-input w-full"
+                    >
+                        {statuses.map((s) => (
+                            <option key={s} value={s}>
+                                {s}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+        </RetroModal>
+    );
+};
+
+export const EditBillingModal = ({ showModal, setShowModal, billingItems }) => {
+    const [formDataList, setFormDataList] = useState([]);
+
+    const categories = ["General", "Consultation", "Procedure", "Medication", "Lab Test"];
+    const statuses = ["Active", "Inactive"];
+    console.log('Selected Billing Item', JSON.stringify(billingItems, null, 4))
+    // Initialize when billingItems change
+    useEffect(() => {
+        if (Array.isArray(billingItems) && billingItems.length > 0) {
+            const mapped = billingItems.map((item) => ({
+                id: item.id,
+                code: item.code || "",
+                description: item.description || "",
+                category: item.category || "",
+                rate: item.rate || "",
+                status: item.status || "Active",
+            }));
+            setFormDataList(mapped);
+        } else {
+            setFormDataList([]);
+        }
+    }, [billingItems]);
+
+    // Handle field change
+    const handleChange = (index, key, value) => {
+        setFormDataList((prev) =>
+            prev.map((item, i) =>
+                i === index
+                    ? { ...item, [key]: key === "rate" ? Number(value) : value }
+                    : item
+            )
+        );
+    };
+
+    // Save all updates
+    const handleUpdate = () => {
+        const invalid = formDataList.some(
+            (f) =>
+                !f.code ||
+                !f.description ||
+                !f.category ||
+                f.rate === "" ||
+                isNaN(f.rate) ||
+                !f.status
+        );
+
+        if (invalid) {
+            alert("Please fill all fields correctly before saving.");
+            return;
+        }
+
+        console.log("Updated Billing Items:", formDataList);
+        setShowModal(false);
+    };
+
+    const allValid =
+        formDataList.length > 0 &&
+        formDataList.every(
+            (f) =>
+                f.code &&
+                f.description &&
+                f.category &&
+                f.rate !== "" &&
+                !isNaN(f.rate) &&
+                f.status
+        );
+
+    return (
+        <RetroModal
+            open={showModal}
+            onSave={handleUpdate}
+            onClose={() => setShowModal(false)}
+            title={`Edit Billing Item${formDataList.length > 1 ? "s" : ""}`}>
+            <div className="grid gap-6 text-sm text-black">
+                {formDataList.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center text-black mt-10 text-center">
+                        <InfoIcon fontSize="large" className="text-black mb-2" />
+                        <p className="text-sm">Please pass at least one billing item.</p>
+                    </div>
+                ) : (
+                    <>
+                        {formDataList.map((formData, index) => (
+                            <div
+                                key={formData.id}
+                                className="p-2 space-y-3 rounded-lg border-gray-200">
+                                <div className="text-xs font-bold text-black">
+                                    Billing ID: {formData.id}
+                                </div>
+
+                                {/* Code */}
+                                <div>
+                                    <label className="block mb-1 font-semibold">Code</label>
+                                    <input
+                                        type="text"
+                                        value={formData.code}
+                                        onChange={(e) =>
+                                            handleChange(index, "code", e.target.value)
+                                        }
+                                        className="retro-input w-full"
+                                    />
+                                </div>
+
+                                {/* Description */}
+                                <div>
+                                    <label className="block mb-1 font-semibold">Description</label>
+                                    <input
+                                        type="text"
+                                        value={formData.description}
+                                        onChange={(e) =>
+                                            handleChange(index, "description", e.target.value)
+                                        }
+                                        className="retro-input w-full"
+                                    />
+                                </div>
+
+                                {/* Category */}
+                                <div>
+                                    <label className="block mb-1 font-semibold">Category</label>
+                                    <select
+                                        value={formData.category}
+                                        onChange={(e) =>
+                                            handleChange(index, "category", e.target.value)
+                                        }
+                                        className="retro-input w-full">
+                                        <option value="">Select Category</option>
+                                        {categories.map((cat) => (
+                                            <option key={cat} value={cat}>
+                                                {cat}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {/* Rate */}
+                                <div>
+                                    <label className="block mb-1 font-semibold">Rate ($)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        value={formData.rate}
+                                        onChange={(e) =>
+                                            handleChange(index, "rate", e.target.value)
+                                        }
+                                        className="retro-input w-full"
+                                    />
+                                </div>
+
+                                {/* Status */}
+                                <div>
+                                    <label className="block mb-1 font-semibold">Status</label>
+                                    <select
+                                        value={formData.status}
+                                        onChange={(e) =>
+                                            handleChange(index, "status", e.target.value)
+                                        }
+                                        className="retro-input w-full">
+                                        {statuses.map((s) => (
+                                            <option key={s} value={s}>
+                                                {s}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
         </RetroModal>
     );
 };

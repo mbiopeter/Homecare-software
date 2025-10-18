@@ -11,7 +11,7 @@ import {
     Badge as BadgeIcon,
 } from '@mui/icons-material';
 import LegendToggleIcon from '@mui/icons-material/LegendToggle';
-import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal,CreatePharmacyModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal } from './LibarariesModal';
+import { CreateCaseManagerModal, CreateCosignerModal, CreatePhysicianModal, CreateReferralSourceModal, EditCaseManagerModal, EditCosignerModal, EditPayerModal, EditPhysicianModal,CreatePharmacyModal, EditReferralSourceModal, EditUserModal, NewPayerModal, NewUserModal, RolesModal, EditPharmacyModal, EditBillingModal, CreateBillingModal } from './LibarariesModal';
 import MedicalInformationOutlinedIcon from '@mui/icons-material/MedicalInformationOutlined';
 import { ArrowDownTrayIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 
@@ -542,21 +542,21 @@ const Libraries = () => {
     const [showNewPhysicianModal, setShowNewPhysicianModal] = useState(false);
     const [showEditPhysicianModal, setShowEditPhysicianModal] = useState(false);
     const [showNewPharmacyModal, setShowNewPharmacyModal] = useState(false);
+    const [showEditPharmacyModal, setShowEditPharmacyModal] = useState(false);
     const [showNewReferralModal, setShowNewReferralModal] = useState(false);
     const [showEditReferralModal, setShowEditReferralModal] = useState(false);
+    const [showNewBillingModal, setShowNewBillingModal] = useState(false);
+    const [showEditBillingModal, setShowEditBillingModal] = useState(false);
 
     const handleCreateNew = () => {
         switch (activeTab) {
-            case "Users":
-                setShowNewUserModal(true);
-                break;
-            case "Payers":
+            case "Payer/Insurance":
                 setShowNewPayerModal(true);
                 break;
             case "Cosigners":
                 setShowNewCosignerModal(true);
                 break;
-            case "Case Managers":
+            case "Case Managers Info":
                 setShowNewCaseManagerModal(true);
                 break;
             case "Physicians":
@@ -565,8 +565,11 @@ const Libraries = () => {
             case "Pharmacy":
                 setShowNewPharmacyModal(true);
                 break;
-            case "Referral Sources":
+            case "Referral Source":
                 setShowNewReferralModal(true);
+                break;
+            case "Billing Code":
+                setShowNewReBillingModal(true);
                 break;
             default:
                 console.warn(`No "New" modal defined for ${activeTab}`);
@@ -575,23 +578,26 @@ const Libraries = () => {
 
     const handleEdit = () => {
         switch (activeTab) {
-            case "Users":
-                setShowEditUserModal(true);
-                break;
-            case "Payers":
+            case "Payer/Insurance":
                 setShowEditPayerModal(true);
                 break;
             case "Cosigners":
                 setShowEditCosignerModal(true);
                 break;
-            case "Case Managers":
+            case "Case Managers Info":
                 setShowEditCaseManagerModal(true);
                 break;
             case "Physicians":
                 setShowEditPhysicianModal(true);
                 break;
-            case "Referral Sources":
+            case "Pharmacy":
+                setShowEditPharmacyModal(true);
+                break;
+            case "Referral Source":
                 setShowEditReferralModal(true);
+                break;
+            case "Billing Code":
+                setShowEditBillingModal(true);
                 break;
             default:
                 console.warn(`No "Edit" modal defined for ${activeTab}`);
@@ -615,7 +621,6 @@ const Libraries = () => {
 
     return (
         <div className="w-full flex">
-
             <div className="flex-1 flex-col">
                 {/* Navbar at the top */}
                 <nav className="w-full border-b border-gray-200 bg-white fixed top-10 z-30">
@@ -733,7 +738,11 @@ const Libraries = () => {
             <CreatePharmacyModal
                 showModal={showNewPharmacyModal}
                 setShowModal={setShowNewPharmacyModal}
-                physicians={selected}
+            />
+            <EditPharmacyModal
+                showModal={showEditPharmacyModal}
+                setShowModal={setShowEditPharmacyModal}
+                pharmacies={selected}
             />
             <CreateReferralSourceModal
                 showModal={showNewReferralModal}
@@ -743,6 +752,16 @@ const Libraries = () => {
                 showModal={showEditReferralModal}
                 setShowModal={setShowEditReferralModal}
                 referrals={selected}
+            />
+            <CreateBillingModal
+                showModal={showNewBillingModal}
+                setShowModal={setShowNewBillingModal}
+            />
+
+            <EditBillingModal
+                showModal={showEditBillingModal}
+                setShowModal={setShowEditBillingModal}
+                billingItems={selected}
             />
         </div>
     );
