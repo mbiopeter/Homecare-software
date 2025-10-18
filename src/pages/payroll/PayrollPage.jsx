@@ -409,25 +409,24 @@ const PayrollPage = () => {
                                             {idx === 0 && (
                                                 <td
                                                     rowSpan={group.visits.length}
-                                                    className="border-r bg-blue-50 text-center align-middle font-semibold"
-                                                >
+                                                    className="border-r bg-blue-50 text-center align-middle font-semibold">
                                                     <div>{group.caregiver}</div>
                                                     <div className="text-xs text-gray-500">Class {group.class}</div>
                                                 </td>
                                             )}
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{`${visit.date} ${visit.time}`}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
-                                            <td className={`px-2 border py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{`${visit.date} ${visit.time}`}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
+                                            <td className={`px-2 border border-black py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
                                                 {visit.overtime > 0 ? visit.overtime.toFixed(2) : ''}
                                             </td>
-                                            <td className={`px-2 border py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
-                                            <td className={`px-2 border py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
-                                            <td className={`px-2 border py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
-                                            <td className={`px-2 border py-1 text-right font-semibold ${visit.paid ? 'text-green-600' : 'text-gray-500'}`}>
+                                            <td className={`px-2 border border-black py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
+                                            <td className={`px-2 border border-black py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
+                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
+                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${visit.paid ? 'text-green-600' : 'text-gray-500'}`}>
                                                 {visit.paid ? `$${total.toFixed(2)}` : `$${total.toFixed(2)} (Not Paid)`}
                                             </td>
                                         </tr>
