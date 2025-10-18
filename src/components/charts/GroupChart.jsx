@@ -208,7 +208,7 @@ export default function GroupChart({
         };
 
         // Send reaction event to server
-        sendWebsocketMessage("/chat/messagereaction", {reqBody});
+        sendWebsocketMessage("app/chat/messagereaction", {reqBody});
     };
 
 
@@ -446,8 +446,6 @@ export default function GroupChart({
             return [newPost, ...updatedPosts];
         });
     };
-
-
 
     //Receive the broadcasted message
     useEffect(() => {
