@@ -67,7 +67,7 @@ const mapToForm = (row) => {
 const ThinProgress = ({ percent, phase, status }) => {
     const displayed = Math.min(Math.max(Math.round(percent), 0), 100);
     const showText = `${phase} • ${displayed}%`;
-    const textColor = status === 'error' ? '#492323FF' : displayed > 50 ? '#fff' : '#0f172a';
+    const textColor = status === 'error' ? '#492323FF' : displayed > 50 ? '#0f172a' : '#0f172a';
     const gradientStyle = status === 'error'
         ? { background: 'linear-gradient(90deg,#ef4444,#f97316)' }
         : { background: 'linear-gradient(90deg,#3b82f6,#10b981,#14b8a6)' };
@@ -98,7 +98,7 @@ const ThinProgress = ({ percent, phase, status }) => {
                     />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-                    <div className="text-[10px] font-medium" style={{ color: textColor }}>
+                    <div className="text-[10px]  font-medium" style={{ color: textColor }}>
                         {status === 'error'
                             ? `Upload failed: unsupported file (${displayed}%)`
                             : status === 'success'
@@ -399,6 +399,7 @@ export default function NewClientCardPop({ onClose }) {
                                                         <textarea
                                                             className="w-full resize-none text-xs font-mono p-1 outline-none"
                                                             rows={Math.min(Object.keys(r).length + 2,)}
+                                                            readOnly
                                                             value={JSON.stringify(r, null, 4)}
                                                             onChange={e => handlePreviewEdit(i, e.target.value)}
                                                         />
