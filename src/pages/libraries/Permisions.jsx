@@ -94,6 +94,7 @@ const PermissionsManager = () => {
 
     const [appRolesModalOpen, setAppRolesModalOpen] = useState(false);
     const [selectedApp, setSelectedApp] = useState(null);
+    const [auditSearch, setAuditSearch] = useState('');
 
     const [userSecurityModalOpen, setUserSecurityModalOpen] = useState(false);
 
@@ -580,25 +581,68 @@ const PermissionsManager = () => {
                     {activeTab === 'login' && <LoginSimulator />}
 
                     {/* AUDIT TAB */}
-                    <div id="tab-audit" className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between">
+                    <div
+                        id="tab-audit"
+                        className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
+                        <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
                             <div>
                                 <h2 className="text-base font-semibold">Audit Log</h2>
-                                <p className="text-xs text-slate-500">Immutable-style log of administrative & login actions.</p>
+                                <p className="text-xs text-slate-500">
+                                    Immutable-style log of administrative & login actions.
+                                </p>
                             </div>
-                            <div className="flex items-center gap-2 text-sm">
-                                <button onClick={() => {
-                                    const data = JSON.stringify(audit, null, 2);
-                                    const blob = new Blob([data], { type: 'application/json' });
-                                    const url = URL.createObjectURL(blob);
-                                    const a = document.createElement('a'); a.href = url; a.download = 'directory-access-audit.json'; a.click();
-                                    URL.revokeObjectURL(url);
-                                }} className="retro-btn">Download</button>
-                                <button onClick={() => { if (!window.confirm('Clear audit log?')) return; setAudit([]); }} className="bg-rose-700 retro-btn">Clear</button>
+
+                            <div className='flex flex-row items-center gap-2'>
+                                <div className="relative">
+                                    <input
+                                        id="auditSearch"
+                                        type="text"
+                                        placeholder="Search audit log…"
+                                        value={auditSearch}
+                                        onChange={(e) => setAuditSearch(e.target.value)}
+                                        className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex items-center gap-2 text-sm">
+                                    <button
+                                        onClick={() => {
+                                            const data = JSON.stringify(audit, null, 2);
+                                            const blob = new Blob([data], { type: 'application/json' });
+                                            const url = URL.createObjectURL(blob);
+                                            const a = document.createElement('a');
+                                            a.href = url;
+                                            a.download = 'directory-access-audit.json';
+                                            a.click();
+                                            URL.revokeObjectURL(url);
+                                        }}
+                                        className="retro-btn">
+                                        Download
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            if (!window.confirm('Clear audit log?')) return;
+                                            setAudit([]);
+                                        }}
+                                        className="bg-rose-700 retro-btn">
+                                        Clear
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <AuditTable audit={audit} />
+
+                        {/* Filtered Audit Table */}
+                        <AuditTable
+                            audit={audit.filter((entry) =>
+                                Object.values(entry)
+                                    .join(' ')
+                                    .toLowerCase()
+                                    .includes(auditSearch.toLowerCase())
+                            )}
+                        />
                     </div>
+
 
                 </section>
             </main>

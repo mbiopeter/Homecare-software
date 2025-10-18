@@ -6,7 +6,6 @@ const AdminProfile = ({user}) => {
     const [isEditing, setIsEditing] = useState(false);
     const [userInnitials, setUserInnitials] = useState('MB');
     const [adminInfo, setAdminInfo] = useState({
-        name: 'Michael Benson',
         email: 'michael.benson@axiscare.com',
         phone: '+1 (555) 123-4567',
         role: 'System Administrator',
@@ -43,9 +42,8 @@ const AdminProfile = ({user}) => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100 p-4">
-            <div className="w-full max-w-5xl bg-white shadow-xl border overflow-hidden">
-                
+        <div className="flex items-center justify-center bg-gray-100 p-4">
+            <div className="w-full bg-white shadow-xl border overflow-hidden">
                 {/* Header */}
                 <div className="bg-gray-200 px-6 py-3 flex flex-col md:flex-row justify-between items-center border-b">
                     <div className="flex items-center mb-4 md:mb-0">
@@ -59,7 +57,7 @@ const AdminProfile = ({user}) => {
                             {userInnitials}
                         </div>
                         <div>
-                            <h1 className="text-xl font-semibold text-gray-800">{adminInfo.name}</h1>
+                            <h1 className="text-xl font-semibold text-gray-800">{user?.fullName}</h1>
                             <p className="text-gray-500 text-[16px]">{adminInfo.role}</p>
                             <p className="text-gray-400 text-[13px]">{adminInfo.department}</p>
                         </div>
@@ -74,7 +72,7 @@ const AdminProfile = ({user}) => {
                         ) : (
                             <button 
                                 onClick={handleSave} 
-                                className="px-4 py-2 bg-green-600 retro-btn flex flex-row items-center gap-2 text-white">
+                                className="retro-btn flex flex-row items-center gap-2 text-white bg-green-700">
                                 <Save className="w-4 h-4 mr-2" /> Save Changes
                             </button>
                         )}

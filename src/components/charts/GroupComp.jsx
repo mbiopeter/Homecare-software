@@ -72,9 +72,9 @@ const ReactionModal = ({ open = false, onClose, containerRef, openedReactionModa
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
                     <h2 className="font-semibold text-gray-900 text-[16px] truncate max-w-[80%]">
-                        Reactions{" "}
+                        Reactions To:{" "}
                         <span className="text-blue-700 truncate text-[12px]" title={`@${openedReactionModal.author.name}#${openedReactionModal.text}`}>
-                            @{openedReactionModal.author.name}#{openedReactionModal.text}
+                            {openedReactionModal.author.name}#{openedReactionModal.text}
                         </span>
                     </h2>
                     <button

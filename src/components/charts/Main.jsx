@@ -254,8 +254,11 @@ export default function PopupMenu({ isOpen, onClose }) {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="bg-white shadow-xl border border-gray-200 rounded-lg w-[520px] h-[95vh] overflow-hidden">
-
+                        className="relative bg-white shadow-xl border-r-4 border-l border-l-gray-300  w-[520px] h-[95vh] overflow-hidden ">
+                        <div className="absolute top-0 z-51 left-0 w-full h-[6px] animate-[gradientMove_3s_linear_infinite]"
+                            style={{background: "linear-gradient(90deg, #3b82f6, #9333ea, #ec4899, #3b82f6)",
+                            backgroundSize: "200% 100%",}}>
+                        </div>
                         {/* Header */}
                         {!showConversation && (
                             <div className="p-4 border-b border-gray-200 bg-white sticky top-0 z-10">
@@ -282,8 +285,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                             duration: 0.8,
                                                             repeat: Infinity,
                                                         }}
-                                                        className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"
-                                                    />
+                                                        className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"/>
                                                 )}
                                             </motion.div>
                                         ))}
@@ -316,7 +318,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 value={searchQuery}
                                                 onChange={(e) => setSearchQuery(e.target.value)}
                                                 placeholder={`Search chats...`}
-                                                className="w-full mt-2 px-4 py-2 rounded-full border border-gray-300 shadow-sm outline-none text-sm"/>
+                                                className="w-[98%] mt-2 px-4 py-2 m-1 rounded-full border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-300 text-sm"/>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -339,7 +341,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                             <button
                                                 onClick={() => setShowCreatePopup(true)}
                                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-sm text-sm hover:bg-blue-700 transition">
-                                                <Plus className="w-4 h-4" />New
+                                                <Plus className="w-4 h-4" />{activeTab === 'Messages' ? 'New Conversation': activeTab === 'Groups' ? 'Create a Group':'Create a Team'}
                                             </button>
                                         </div>
 
@@ -352,7 +354,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
-                                                    className="flex  mx-2  items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-gray-200">
+                                                    className="flex  mx-2  items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-slate-300">
                                                     <img
                                                         src={c.profileUri}
                                                         alt={c.name}
@@ -458,7 +460,7 @@ export default function PopupMenu({ isOpen, onClose }) {
                                                 value={createSearchQuery}
                                                 onChange={(e) => setCreateSearchQuery(e.target.value)}
                                                 placeholder="Search users..."
-                                                className="w-full mb-2 px-3 py-2 rounded-full border border-gray-300 shadow-sm outline-none text-sm"/>
+                                                className="w-full mb-2 px-3 py-2 rounded-full border border-gray-300 shadow-sm outline-none text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"/>
                                             {filteredUsersForCreate.map((user) => {
                                                 const selected = selectedUsers.includes(user.id);
                                                 return (

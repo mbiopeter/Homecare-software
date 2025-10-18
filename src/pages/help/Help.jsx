@@ -77,8 +77,8 @@ const Help = () => {
   ];
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-50 p-6 font-sans">
-      <div className="w-full max-w-5xl border-2 border-black background-color shadow-xl grid md:grid-cols-3">
+    <div className="flex items-center justify-center  bg-slate-50 p-2 font-sans">
+      <div className="w-full  border-2 border-black background-color shadow-xl grid md:grid-cols-3">
         
         {/* Support Information Section - Retro Style Banner */}
         <div className="back-color text-white p-6 md:p-8 border-b-2 md:border-b-0 md:border-r-2 border-black col-span-1">

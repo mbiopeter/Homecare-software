@@ -69,11 +69,6 @@ const baseNavLinks = [
         roles: ['Admin', 'Billing Specialist']
     },
     {
-        name: "Help",
-        link: "/help",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
-    },
-    {
         name: "Libraries",
         link: "/libraries",
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
@@ -81,6 +76,11 @@ const baseNavLinks = [
     {
         name: "Settings",
         link: "/settings",
+        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
+    },
+    {
+        name: "Help",
+        link: "/help",
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
     },
 ].filter(Boolean);
@@ -186,7 +186,7 @@ const UpBar = ({ user }) => {
     return (
         <>
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} />
-
+            <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
             <div className="sticky top-0 z-50">
                 <div className="flex justify-between items-center px-3 h-10 bg-[#121212] text-white border-b border-[#444] uppercase">
                     <div className="md:hidden">
@@ -316,9 +316,7 @@ const UpBar = ({ user }) => {
                                     {unreadCount}
                                 </div>
                             )}
-                            {showNotifications && (
-                                <NotificationModal onClose={() => setShowNotifications(false)} />
-                            )}
+                            <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
                         </div>
 
                         <HelpOutlineOutlinedIcon className="text-[#ccc] cursor-pointer hover:text-white" onClick={handleHelpClick} />
