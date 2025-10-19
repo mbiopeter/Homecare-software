@@ -95,6 +95,7 @@ const PermissionsManager = () => {
     const [appRolesModalOpen, setAppRolesModalOpen] = useState(false);
     const [selectedApp, setSelectedApp] = useState(null);
     const [auditSearch, setAuditSearch] = useState('');
+    const [auditDate, setAuditDate] = useState('');
 
     const [userSecurityModalOpen, setUserSecurityModalOpen] = useState(false);
 
@@ -603,7 +604,12 @@ const PermissionsManager = () => {
                                         className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
                                     <Search className="absolute left-2 top-1.5 text-black" />
                                 </div>
-
+                                <input
+                                    id="auditDate"
+                                    type="Date"
+                                    value={auditDate}
+                                    onChange={(e) => setAuditDate(e.target.value)}
+                                    className="retro-input w-64"/>
                                 {/* Action Buttons */}
                                 <div className="flex items-center gap-2 text-sm">
                                     <button
@@ -634,13 +640,32 @@ const PermissionsManager = () => {
 
                         {/* Filtered Audit Table */}
                         <AuditTable
-                            audit={audit.filter((entry) =>
-                                Object.values(entry)
-                                    .join(' ')
-                                    .toLowerCase()
-                                    .includes(auditSearch.toLowerCase())
-                            )}
+                            audit={(audit || []).filter((entry) => {
+                                const matchesSearch = Object.values(entry || {})
+                                .join(' ')
+                                .toLowerCase()
+                                .includes((auditSearch || '').toLowerCase());
+
+                                let matchesDate = true;
+
+                                if (auditDate) {
+                                const rawDate = entry.ts; 
+                                if (rawDate) {
+                                    const parsed = new Date(rawDate);
+                                    if (!isNaN(parsed)) {
+                                    matchesDate = parsed.toISOString().slice(0, 10) === auditDate;
+                                    } else {
+                                    matchesDate = false;
+                                    }
+                                } else {
+                                    matchesDate = false;
+                                }
+                                }
+
+                                return matchesSearch && matchesDate;
+                            })}
                         />
+
                     </div>
 
 

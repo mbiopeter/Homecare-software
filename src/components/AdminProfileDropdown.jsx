@@ -21,11 +21,6 @@ const AdminProfileDropdown = ({ onClose, user }) => {
     }, [user]);
 
     const handleLogout = () => {
-        if (stompClient && stompClient.connected) {
-            stompClient.disconnect(() => {
-                console.log("WebSocket disconnected before switching user");
-            });
-        }
         localStorage.removeItem('token');
         sessionStorage.clear();
         navigate('/login');

@@ -152,11 +152,11 @@ export const MessageStatusIcon = ({ message }) => {
     switch (status) {
         case "pending":
             // light grayish white — subtle but visible
-            return <Clock size={14} className="text-gray-100" />;
+            return <Clock size={14} className="text-gray-400" />;
 
         case "sent":
             // slightly brighter white for contrast
-            return <Check size={14} className="text-blue-100" />;
+            return <Check size={14} className="text-gray-400" />;
 
         case "delivered":
             // warm amber — stands out on blue

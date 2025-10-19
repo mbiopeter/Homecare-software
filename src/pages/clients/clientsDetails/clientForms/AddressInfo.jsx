@@ -1,62 +1,183 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
+import { FaMapMarkerAlt } from "react-icons/fa";
+import { suggestAddress, detectUserCountry } from "../../../../utils/mapBox"; 
 
-const InputField = ({ label, name, value, onChange, type = 'text' }) => (
-    <div className="flex flex-col space-y-1">
+const InputField = ({
+    label,
+    name,
+    value,
+    onChange,
+    placeholder = "",
+    onFocus,
+    onBlur,
+    error,
+}) => (
+    <div className="flex flex-col space-y-1 relative">
         <label htmlFor={name} className="text-sm font-semibold text-gray-800">
             {label}
         </label>
         <input
-            type={type}
+            type="text"
             id={name}
             name={name}
-            value={value || ''}
+            value={value || ""}
+            placeholder={placeholder}
             onChange={(e) => onChange(name, e.target.value)}
-            className="w-full border border-gray-400 px-2 py-1 text-sm focus:outline-none focus:border-black"
+            onFocus={onFocus}
+            onBlur={onBlur}
+            className={`w-full border px-2 py-1 text-sm focus:outline-none ${
+                error ? "border-red-500" : "border-gray-400 focus:border-black"
+            }`}
         />
+        {error && (
+            <span className="text-xs text-red-500 mt-1">
+                Please select an address from suggestions.
+            </span>
+        )}
     </div>
 );
 
 const AddressInfo = ({ formData, handleNestedChange }) => {
+    const [suggestions, setSuggestions] = useState([]);
+    const [activeField, setActiveField] = useState("");
+    const [streetError, setStreetError] = useState(false);
+    const [selectedFeature, setSelectedFeature] = useState(null);
+    const [userCountry, setUserCountry] = useState("US");
+
+    // Detect user’s country once on mount
+    useEffect(() => {
+        detectUserCountry().then((iso) => {
+            if (iso) setUserCountry(iso);
+        });
+    }, []);
+
+    // Trigger Mapbox suggestion search
+    const handleStreetChange = async (name, value) => {
+        handleNestedChange(name, value);
+        setStreetError(false);
+        setSelectedFeature(null);
+        setActiveField(name);
+
+        if (!value || value.length < 3) {
+            setSuggestions([]);
+            return;
+        }
+
+        try {
+            const res = await suggestAddress(value, userCountry);
+            setSuggestions(res || []);
+        } catch (err) {
+            console.error("Address suggestion failed:", err);
+            setSuggestions([]);
+        }
+    };
+
+    // When a suggestion is selected, autofill city/state/zip
+    const handleStreetSelect = (feature) => {
+        const { place_name, text, context = [], place_type = [] } = feature;
+        const city = extractField(context, "place") || extractField(context, "locality");
+        const state = extractField(context, "region");
+        const postalCode = extractField(context, "postcode");
+
+        handleNestedChange("street", place_name || text);
+        if (city) handleNestedChange("city", city);
+        if (state) handleNestedChange("state", state);
+        if (postalCode) handleNestedChange("postalCode", postalCode);
+
+        setSelectedFeature(feature);
+        setStreetError(false);
+        setSuggestions([]);
+        setActiveField("");
+    };
+
+    // Extract place info like city/state/zip from Mapbox feature
+    const extractField = (context, typePrefix) => {
+        const item = context.find((c) => c.id.startsWith(typePrefix));
+        return item ? item.text : "";
+    };
+
+    const handleStreetBlur = () => {
+        if (!selectedFeature && formData.street?.length > 3) {
+            setStreetError(true);
+        }
+        setTimeout(() => setSuggestions([]), 150);
+    };
+
     return (
-        <section className="space-y-4">
-            <h2 className="text-xl font-semibold border-b border-gray-400 pb-1">
+        <section className="space-y-4 relative">
+            <h2 className="text-xl font-semibold border-b border-gray-400 pb-1 flex items-center justify-between">
                 Address Information
+                <span className="text-sm font-normal text-gray-500">
+                    Country: {userCountry}
+                </span>
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <InputField
-                    label="Street Address"
-                    name="street"
-                    value={formData.street}
-                    onChange={handleNestedChange}
-                />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
+                {/* Street input with autofill */}
+                <div className="relative">
+                    <InputField
+                        label="Street Address"
+                        name="street"
+                        value={formData.street}
+                        placeholder="123 Main St"
+                        onChange={handleStreetChange}
+                        onFocus={() => setActiveField("street")}
+                        onBlur={handleStreetBlur}
+                        error={streetError}
+                    />
+
+                    {activeField === "street" && suggestions.length > 0 && (
+                        <ul className="absolute z-50 w-full mt-1 bg-white border border-gray-300 max-h-48 overflow-y-auto">
+                            {suggestions.map((s) => (
+                                <li
+                                    key={s.id}
+                                    className="flex items-center p-2 hover:bg-blue-100 cursor-pointer"
+                                    onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        handleStreetSelect(s);
+                                    }}
+                                >
+                                    <FaMapMarkerAlt className="mr-2 text-blue-500" />
+                                    <span>{s.place_name}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
                 <InputField
                     label="Apartment / Suite"
                     name="apartment"
                     value={formData.apartment}
+                    placeholder="Apt 4B"
                     onChange={handleNestedChange}
                 />
                 <InputField
                     label="City"
                     name="city"
                     value={formData.city}
+                    placeholder="City"
                     onChange={handleNestedChange}
                 />
                 <InputField
                     label="State / Province"
                     name="state"
                     value={formData.state}
+                    placeholder="State"
                     onChange={handleNestedChange}
                 />
                 <InputField
                     label="Postal Code / Zip"
                     name="postalCode"
                     value={formData.postalCode}
+                    placeholder="ZIP"
                     onChange={handleNestedChange}
                 />
                 <InputField
                     label="Country"
                     name="country"
-                    value={formData.country}
+                    value={formData.country || userCountry}
+                    placeholder="Country"
                     onChange={handleNestedChange}
                 />
             </div>

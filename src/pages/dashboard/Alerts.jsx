@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchIcon from "@mui/icons-material/Search";
 
@@ -63,10 +63,23 @@ const typeColors = {
 
 const Alerts = () => {
     const [searchTerm, setSearchTerm] = useState("");
-    const [selectedDate, setSelectedDate] = useState("");
     const [selectedType, setSelectedType] = useState("All");
+    const [currentDate, setCurrentDate] = useState(() => {
+        const dates = notifications.map((n) => new Date(n.date));
+        return new Date(Math.max(...dates));
+    });
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
+    const [direction, setDirection] = useState(0); // -1 for left, +1 for right
 
-    // Extract available alert types dynamically
+    // Live clock
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date().toLocaleTimeString());
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    // Extract all alert types dynamically
     const allTypes = useMemo(() => {
         const types = new Set();
         notifications.forEach((group) => {
@@ -80,34 +93,40 @@ const Alerts = () => {
         return ["All", ...Array.from(types)];
     }, []);
 
-    // Filtering logic
+    // Filter notifications for current date
     const filteredNotifications = useMemo(() => {
-        return notifications
-            .filter(
-                (group) =>
-                    !selectedDate ||
-                    group.date === selectedDate ||
-                    new Date(group.date).toISOString().split("T")[0] === selectedDate
-            )
-            .map((group) => ({
-                ...group,
-                items: group.items.filter((item) => {
-                    const lower = searchTerm.toLowerCase();
-                    const matchesSearch =
-                        !searchTerm ||
-                        item.title.toLowerCase().includes(lower) ||
-                        item.details.toLowerCase().includes(lower) ||
-                        item.time.toLowerCase().includes(lower);
+        const targetDateStr = currentDate.toISOString().split("T")[0];
+        const matchedGroup = notifications.find((n) => n.date === targetDateStr);
 
-                    const matchesType =
-                        selectedType === "All" ||
-                        item.title.toLowerCase().includes(selectedType.toLowerCase());
+        if (!matchedGroup) return [];
 
-                    return matchesSearch && matchesType;
-                }),
-            }))
-            .filter((group) => group.items.length > 0);
-    }, [searchTerm, selectedDate, selectedType]);
+        const filteredItems = matchedGroup.items.filter((item) => {
+            const lower = searchTerm.toLowerCase();
+            const matchesSearch =
+                !searchTerm ||
+                item.title.toLowerCase().includes(lower) ||
+                item.details.toLowerCase().includes(lower) ||
+                item.time.toLowerCase().includes(lower);
+
+            const matchesType =
+                selectedType === "All" ||
+                item.title.toLowerCase().includes(selectedType.toLowerCase());
+
+            return matchesSearch && matchesType;
+        });
+
+        return filteredItems.length > 0 ? [{ ...matchedGroup, items: filteredItems }] : [];
+    }, [currentDate, searchTerm, selectedType]);
+
+    // Change date and set animation direction
+    const changeDate = (unit, delta) => {
+        const newDate = new Date(currentDate);
+        if (unit === "day") newDate.setDate(newDate.getDate() + delta);
+        if (unit === "month") newDate.setMonth(newDate.getMonth() + delta);
+        if (unit === "year") newDate.setFullYear(newDate.getFullYear() + delta);
+        setDirection(delta); // +1 => slide from right, -1 => slide from left
+        setCurrentDate(newDate);
+    };
 
     const formatDateLabel = (dateStr) => {
         const date = new Date(dateStr);
@@ -125,16 +144,36 @@ const Alerts = () => {
         return match ? match[0] : "General";
     };
 
+    // Variants for directional slide animation
+    const variants = {
+        enter: (direction) => ({
+            x: direction > 0 ? 100 : -100,
+            opacity: 0,
+        }),
+        center: {
+            x: 0,
+            opacity: 1,
+        },
+        exit: (direction) => ({
+            x: direction > 0 ? -100 : 100,
+            opacity: 0,
+        }),
+    };
+
     return (
         <div className="w-full bg-gray-50 flex flex-col">
-            {/* Sticky Header */}
+            {/* Header */}
             <header className="w-full shadow-sm border-b sticky top-10 z-10 background-color">
                 <div className="flex flex-wrap items-center justify-between px-8 py-4">
-                    <h2 className="text-lg font-semibold text-gray-800 tracking-wide uppercase">
-                        Alerts
-                    </h2>
+                    <div className="flex flex-row gap-1 items-center">
+                        <h2 className="text-lg font-semibold text-gray-800 tracking-wide uppercase">
+                            Alerts
+                        </h2>
+                        <span className="text-blue-600 text-sm font-medium">
+                            ({currentTime})
+                        </span>
+                    </div>
 
-                    {/* Filters aligned to right */}
                     <div className="flex flex-wrap items-center gap-3 justify-end">
                         {/* Search Input */}
                         <div className="relative w-64">
@@ -148,13 +187,48 @@ const Alerts = () => {
                             />
                         </div>
 
-                        {/* Date Filter */}
-                        <input
-                            type="date"
-                            value={selectedDate}
-                            onChange={(e) => setSelectedDate(e.target.value)}
-                            className="px-3 py-2 text-sm border border-gray-400 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
+                        {/* Date Navigation */}
+                        <div className="flex items-center gap-3 text-sm">
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => changeDate("day", -1)}
+                                    className="retro-btn px-2">
+                                    ◀
+                                </button>
+                                <span>Day: {currentDate.getDate()}</span>
+                                <button
+                                    onClick={() => changeDate("day", 1)}
+                                    className="retro-btn px-2">
+                                    ▶
+                                </button>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => changeDate("month", -1)}
+                                    className="retro-btn px-2">
+                                    ◀
+                                </button>
+                                <span>Month: {currentDate.getMonth() + 1}</span>
+                                <button
+                                    onClick={() => changeDate("month", 1)}
+                                    className="retro-btn px-2">
+                                    ▶
+                                </button>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => changeDate("year", -1)}
+                                    className="retro-btn px-2">
+                                    ◀
+                                </button>
+                                <span>Year: {currentDate.getFullYear()}</span>
+                                <button
+                                    onClick={() => changeDate("year", 1)}
+                                    className="retro-btn px-2">
+                                    ▶
+                                </button>
+                            </div>
+                        </div>
 
                         {/* Type Filter */}
                         <select
@@ -173,60 +247,66 @@ const Alerts = () => {
             </header>
 
             {/* Main Content */}
-            <main className="flex-grow w-full p-2">
-                <div className="w-full space-y-10">
-                    <AnimatePresence>
-                        {filteredNotifications.map((group) => (
-                            <motion.section
-                                key={group.date}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.3 }}
-                            >
-                                <h3 className="text-gray-700 text-sm font-medium mb-3 border-l-4 border-blue-600 pl-3 uppercase tracking-wide">
-                                    {formatDateLabel(group.date)}
-                                </h3>
+            <main className="flex-grow w-full h-[80vh] p-2 overflow-hidden">
+                <div className="relative w-full h-full">
+                    <AnimatePresence custom={direction} mode="wait">
+                        <motion.div
+                            key={currentDate.toISOString()}
+                            custom={direction}
+                            variants={variants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{ duration: 0.4, ease: "easeInOut" }}
+                            className="absolute w-full space-y-10">
+                            {filteredNotifications.length > 0 ? (
+                                filteredNotifications.map((group) => (
+                                    <section key={group.date}>
+                                        <h3 className="text-gray-700 text-sm font-medium mb-3 border-l-4 border-blue-600 pl-3 uppercase tracking-wide">
+                                            {formatDateLabel(group.date)}
+                                        </h3>
 
-                                <div className="space-y-3">
-                                    {group.items.map((item, index) => {
-                                        const type = extractType(item.title);
-                                        return (
-                                            <div
-                                                key={index}
-                                                className="p-4 bg-white border border-gray-300 hover:shadow-sm transition-all duration-200"
-                                            >
-                                                <div className="flex justify-between items-start">
-                                                    <h4 className="font-semibold text-gray-800 text-[15px] leading-snug">
-                                                        {item.title}
-                                                    </h4>
-                                                    <span className="text-xs text-gray-500">
-                                                        {item.time}
-                                                    </span>
-                                                </div>
-                                                <div className="mt-2 mb-2">
-                                                    <span
-                                                        className={`inline-block text-xs font-medium px-2 py-1 border ${typeColors[type] || "bg-gray-100 text-gray-700 border-gray-300"}`}
-                                                    >
-                                                        {type}
-                                                    </span>
-                                                </div>
-                                                <p className="text-sm text-gray-600 leading-relaxed">
-                                                    {item.details}
-                                                </p>
-                                            </div>
-                                        );
-                                    })}
+                                        <div className="space-y-3">
+                                            {group.items.map((item, index) => {
+                                                const type = extractType(item.title);
+                                                return (
+                                                    <div
+                                                        key={index}
+                                                        className="p-4 bg-white border border-gray-300 transition-all duration-200">
+                                                        <div className="flex justify-between items-start">
+                                                            <h4 className="font-semibold text-gray-800 text-[15px] leading-snug">
+                                                                {item.title}
+                                                            </h4>
+                                                            <span className="text-xs text-blue-600">
+                                                                {item.time}
+                                                            </span>
+                                                        </div>
+                                                        <div className="mt-2 mb-2">
+                                                            <span
+                                                                className={`inline-block text-xs font-medium px-2 py-1 border ${
+                                                                    typeColors[type] ||
+                                                                    "bg-gray-100 text-gray-700 border-gray-300"
+                                                                }`}
+                                                            >
+                                                                {type}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-sm text-gray-600 leading-relaxed">
+                                                            {item.details}
+                                                        </p>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </section>
+                                ))
+                            ) : (
+                                <div className="text-center text-gray-500 mt-20">
+                                    No alerts found for {formatDateLabel(currentDate)}.
                                 </div>
-                            </motion.section>
-                        ))}
+                            )}
+                        </motion.div>
                     </AnimatePresence>
-
-                    {filteredNotifications.length === 0 && (
-                        <div className="text-center text-gray-500 mt-20">
-                            No alerts found.
-                        </div>
-                    )}
                 </div>
             </main>
         </div>

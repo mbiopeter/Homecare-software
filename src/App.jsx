@@ -177,6 +177,7 @@ function App() {
     localStorage.setItem('UserId', 1);
     localStorage.setItem('userRolesPermissions', [{"id":1,"name":"Admin","roles":["Admin"]}]);
   }
+  
   useEffect(() => {
     handleGiveAdminPrevellage();
     if(fastLoad){

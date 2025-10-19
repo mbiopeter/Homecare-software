@@ -60,6 +60,7 @@ const ClientAlertPage = () => {
 
     return (
         <div className="w-full mx-auto p-2">
+            peter
             <div className="flex items-center justify-between mb-6">
                 <h2 className="text-[16px] font-bold text-gray-800">Client Alerts</h2>
                 <button

@@ -1,61 +1,57 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, ArrowLeft, X } from "lucide-react";
-import NotificationsIcon from '@mui/icons-material/Notifications';
+import { ArrowLeft, X } from "lucide-react";
+import NotificationsIcon from "@mui/icons-material/Notifications";
 
-const NotificationModal = ({isOpen, onClose }) => {
+const NotificationModal = ({ isOpen, onClose }) => {
     const [selectedNotification, setSelectedNotification] = useState(null);
+    const [visibleGroups, setVisibleGroups] = useState(1); // show one date group initially
 
+    // Notification data: 12 today, 20 older (10 + 10)
     const notifications = [
         {
-            date: "1 JUN 2024",
-            items: [
-                {
-                    title: "Clock Out Alert – you are late clocking out for your shift ending 3:00 pm",
-                    time: "Sent at 2:58 PM",
-                    details:
-                        "You were late clocking out for your scheduled shift which ended at 3:00 PM. Please ensure to clock out on time to avoid future discrepancies.",
-                },
-                {
-                    title: "Break Alert – you missed your scheduled break at 11:00 am",
-                    time: "Sent at 11:15 AM",
-                    details:
-                        "You missed your scheduled break at 11:00 AM. Regular breaks are important for your health and productivity.",
-                },
-            ],
+            date: "19 OCT 2025", // today
+            items: Array.from({ length: 12 }).map((_, i) => ({
+                title: `Today's Notification #${i + 1}`,
+                time: `Sent at ${8 + Math.floor(i / 2)}:${(i % 2) * 30} AM`,
+                details: `This is the detail for today's notification number ${i + 1}.`,
+            })),
         },
         {
-            date: "2 JUN 2024",
-            items: [
-                {
-                    title: "Shift Reminder – your shift starts at 9:00 am tomorrow",
-                    time: "Sent at 4:30 PM",
-                    details:
-                        "This is a reminder that your next shift begins at 9:00 AM tomorrow. Please ensure you are logged in and ready before your shift starts.",
-                },
-                {
-                    title: "Overtime Alert – you have been working overtime today",
-                    time: "Sent at 5:45 PM",
-                    details:
-                        "You have exceeded your scheduled working hours for today. Please review your time logs to confirm accuracy.",
-                },
-            ],
+            date: "18 OCT 2025",
+            items: Array.from({ length: 10 }).map((_, i) => ({
+                title: `Yesterday's Notification #${i + 1}`,
+                time: `Sent at ${9 + Math.floor(i / 2)}:${(i % 2) * 30} AM`,
+                details: `This is the detail for yesterday's notification number ${i + 1}.`,
+            })),
         },
         {
-            date: "3 JUN 2024",
-            items: [
-                {
-                    title: "Early Clock In Alert – you clocked in 30 minutes early",
-                    time: "Sent at 8:05 AM",
-                    details:
-                        "You clocked in 30 minutes earlier than your scheduled start time. Adjustments may be applied automatically depending on your shift policy.",
-                },
-            ],
+            date: "17 OCT 2025",
+            items: Array.from({ length: 10 }).map((_, i) => ({
+                title: `Older Notification #${i + 1}`,
+                time: `Sent at ${10 + Math.floor(i / 2)}:${(i % 2) * 30} AM`,
+                details: `This is the detail for older notification number ${i + 1}.`,
+            })),
         },
     ];
 
+    // Limit visible date groups
+    const visibleNotifications = notifications.slice(0, visibleGroups);
+
     const handleSelect = (item) => setSelectedNotification(item);
     const handleBack = () => setSelectedNotification(null);
+
+    // Handle load more groups
+    const handleLoadMore = () => {
+        if (visibleGroups < notifications.length) {
+            setVisibleGroups((prev) => prev + 1);
+        }
+    };
+
+    // Determine button label
+    const isShowingAllToday = visibleGroups === 1;
+    const hasMore = visibleGroups < notifications.length;
+    const buttonLabel = isShowingAllToday ? "Load Previous" : hasMore ? "Load Previous" : "";
 
     return (
         <AnimatePresence>
@@ -66,27 +62,38 @@ const NotificationModal = ({isOpen, onClose }) => {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 50 }}
                         transition={{ duration: 0.3 }}
-                        className="relative bg-white shadow-xl border-r-4 border-l border-l-gray-300  w-[520px] h-[95vh] overflow-hidden ">
-                        <div className="absolute top-0 z-51 left-0 w-full h-[6px] animate-[gradientMove_3s_linear_infinite]"
-                            style={{background: "linear-gradient(90deg, #3b82f6, #9333ea, #ec4899, #3b82f6)",
-                            backgroundSize: "200% 100%",}}>
-                        </div>
+                        className="relative bg-white shadow-xl border-r-4 border-l border-l-gray-300 w-[520px] h-[95vh] overflow-hidden">
+                        {/* Gradient Top Border */}
+                        <div
+                            className="absolute top-0 left-0 w-full h-[6px] animate-[gradientMove_3s_linear_infinite]"
+                            style={{
+                                background:
+                                    "linear-gradient(90deg, #3b82f6, #9333ea, #ec4899, #3b82f6)",
+                                backgroundSize: "200% 100%",
+                            }}
+                        ></div>
+
                         {/* Header */}
-                        <div className="flex justify-between items-center px-5 py-4 border-b border-gray-400 background-color">
-                            <h2 className="text-[18px] font-semibold text-gray-800">Alerts</h2>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={onClose}
-                                    className="px-2 py-1 flex flex-row items-center gap-2 rounded-md bg-red-700 cursor-pointer"
-                                    aria-label="Close modal">
-                                    <X className="w-5 h-5 text-white" />
-                                    <span className="text-[12px] font-bold">Close</span>
-                                </button>
+                        <div className="flex justify-between items-center px-5 py-4 border-b border-gray-400">
+                            <div className="flex flex-row gap-2 items-center">
+                                {selectedNotification &&<button
+                                    onClick={handleBack}
+                                    className="px-2 py-1 flex flex-row items-center gap-2 rounded-md bg-red-700 cursor-pointer">
+                                    <ArrowLeft className="w-4 h-4 mr-1" />
+                                    <span className="text-[12px] font-bold text-white">Back</span>
+                                </button>}
+                                <h2 className="text-[18px] font-semibold text-gray-800">Alerts</h2>
                             </div>
+                            <button
+                                onClick={onClose}
+                                className="px-2 py-1 flex flex-row items-center gap-2 rounded-md bg-red-700 cursor-pointer">
+                                <X className="w-5 h-5 text-white" />
+                                <span className="text-[12px] font-bold text-white">Close</span>
+                            </button>
                         </div>
 
                         {/* Body */}
-                        <div className="flex-1 overflow-y-auto no-scrollbar p-4">
+                        <div className="flex-1 overflow-y-auto h-[85vh] p-4">
                             <AnimatePresence mode="wait">
                                 {!selectedNotification ? (
                                     <motion.div
@@ -95,20 +102,32 @@ const NotificationModal = ({isOpen, onClose }) => {
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
                                         transition={{ duration: 0.3 }}
-                                        className="space-y-6">
-                                        {notifications.map((group, idx) => (
-                                            <div key={idx}>
+                                        className="space-y-6"
+                                    >
+                                        {visibleNotifications.map((group, idx) => (
+                                            <motion.div
+                                                key={group.date}
+                                                initial={{ opacity: 0, y: 20 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                exit={{ opacity: 0, y: -10 }}
+                                                transition={{ duration: 0.4 }}
+                                            >
                                                 <h3 className="text-sm font-semibold text-black mb-2">
                                                     {group.date}
                                                 </h3>
                                                 <div className="space-y-3">
                                                     {group.items.map((item, i) => (
-                                                        <div
+                                                        <motion.div
                                                             key={i}
+                                                            initial={{ opacity: 0, y: 10 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            exit={{ opacity: 0, y: -10 }}
+                                                            transition={{ duration: 0.25 }}
                                                             onClick={() => handleSelect(item)}
-                                                            className="p-3 border border-gray-300 rounded-md cursor-pointer transition flex justify-between items-start hover:bg-gray-200">
+                                                            className="p-3 border border-gray-300 rounded-md cursor-pointer transition flex justify-between items-start hover:bg-gray-200"
+                                                        >
                                                             <div className="flex items-start gap-2">
-                                                                <NotificationsIcon className="w-6 h-6 text-gray-700  mt-1" />
+                                                                <NotificationsIcon className="w-6 h-6 text-gray-700 mt-1" />
                                                                 <div>
                                                                     <p className="text-gray-800 text-sm font-medium leading-snug">
                                                                         {item.title}
@@ -118,12 +137,27 @@ const NotificationModal = ({isOpen, onClose }) => {
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            <span className="text-gray-400">{'›'}</span>
-                                                        </div>
+                                                            <span className="text-gray-400">›</span>
+                                                        </motion.div>
                                                     ))}
                                                 </div>
-                                            </div>
+                                            </motion.div>
                                         ))}
+
+                                        {/* Load More Button */}
+                                        {hasMore && (
+                                            <motion.div
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                transition={{ duration: 0.4 }}
+                                                className="flex justify-center mt-6">
+                                                <button
+                                                    onClick={handleLoadMore}
+                                                    className="px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-blue-700 transition">
+                                                    {buttonLabel}
+                                                </button>
+                                            </motion.div>
+                                        )}
                                     </motion.div>
                                 ) : (
                                     <motion.div
@@ -133,13 +167,7 @@ const NotificationModal = ({isOpen, onClose }) => {
                                         exit={{ opacity: 0, x: -20 }}
                                         transition={{ duration: 0.3 }}
                                         className="space-y-4">
-                                        <button
-                                            onClick={handleBack}
-                                            className="flex items-center text-gray-600 hover:text-gray-800 mb-2"
-                                        >
-                                            <ArrowLeft className="w-4 h-4 mr-1" /> Back
-                                        </button>
-                                        <div className="retro-shadow border background-color p-4">
+                                        <div className="border border-black p-4 ">
                                             <h3 className="text-lg font-semibold text-gray-800 mb-2">
                                                 {selectedNotification.title}
                                             </h3>

@@ -1,54 +1,55 @@
-import React,{useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SendIcon from '@mui/icons-material/Send';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import dayjs from 'dayjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mapApiMessages, MessageStatusIcon } from './ChartComponents';
 import { sendWebsocketMessage, subscribeToChat } from '../../api/useWebSocket';
-import {Smile} from "lucide-react";
+import { Smile } from "lucide-react";
 import Picker from 'emoji-picker-react';
 import { SpecificChatsApi } from '../../api/Chat';
 import CircularProgress from '@mui/material/CircularProgress';
-const PrivateChart = ({
-    selectedChat,
-    onClose,
-    setShowConversation,
-}) => {
-    // per-chat message store
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+
+const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
     const [inputText, setInputText] = useState('');
     const [pendingAttachment, setPendingAttachment] = useState(null);
     const [viewerAttachment, setViewerAttachment] = useState(null);
     const [replyTo, setReplyTo] = useState(null);
     const [loading, setLoading] = useState(false);
-    const fileInputRef = useRef(null);
-    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [messagesMap, setMessagesMap] = useState({});
-    const currentUserName = 'clockincare_demo';
-
+    const [editingMessage, setEditingMessage] = useState(null); // message being edited
+    const [activeMenu, setActiveMenu] = useState(null); // id of message whose menu is open
+    const fileInputRef = useRef(null);
     const emojiPickerRef = useRef(null);
-
+    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const currentUserName = 'clockincare_demo';
 
     const handleFetchConversation = async () => {
         setLoading(true);
-        try{
+        try {
             const apiData = await SpecificChatsApi(selectedChat.chatId);
-            const formattedMessages = apiData && Array.isArray(apiData) ? mapApiMessages(apiData, currentUserName) : [];
+            const formattedMessages = apiData && Array.isArray(apiData)
+                ? mapApiMessages(apiData, currentUserName)
+                : [];
             setMessagesMap((prev) => ({
                 ...prev,
                 [selectedChat.name]: [...formattedMessages],
             }));
-        }catch(error){
-
-        }finally{
+        } catch (error) {
+            console.error(error);
+        } finally {
             setLoading(false);
         }
-    }
+    };
 
     useEffect(() => {
         handleFetchConversation();
-    },[])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleEmojiClick = (emoji) => {
         setInputText((prev) => prev + emoji.emoji);
@@ -61,10 +62,9 @@ const PrivateChart = ({
     };
 
     const groupedMessages = (msgs) => {
-        // expects msgs with .date and .time fields (strings)
         const sorted = [...msgs].sort((a, b) => {
-            const aUnix = dayjs(`${a.date} ${a.time}`, 'YYYY-MM-DD HH:mm').unix ? dayjs(`${a.date} ${a.time}`).unix() : 0;
-            const bUnix = dayjs(`${b.date} ${b.time}`).unix ? dayjs(`${b.date} ${b.time}`).unix() : 0;
+            const aUnix = dayjs(`${a.date} ${a.time}`).unix();
+            const bUnix = dayjs(`${b.date} ${b.time}`).unix();
             return aUnix - bUnix;
         });
 
@@ -87,7 +87,6 @@ const PrivateChart = ({
         return msgDate.format('D/M/YYYY');
     };
 
-
     const handleFilePick = (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
@@ -101,23 +100,39 @@ const PrivateChart = ({
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
-    // Helper: Convert File or Blob to Base64
     const fileToBase64 = (file) =>
         new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.readAsDataURL(file);
             reader.onload = () => {
-                // Remove the "data:*/*;base64," prefix
                 const base64String = reader.result.split(',')[1];
                 resolve(base64String);
             };
             reader.onerror = (error) => reject(error);
-    });
+        });
 
     const sendMessage = async () => {
         try {
             if (!selectedChat) return;
             if (!inputText.trim() && !pendingAttachment) return;
+
+            // If editing a message: update locally and stop editing
+            if (editingMessage) {
+                setMessagesMap((prev) => {
+                    const updated = { ...prev };
+                    const msgs = updated[selectedChat.name] || [];
+                    const idx = msgs.findIndex((m) => m.id === editingMessage.id);
+                    if (idx !== -1) {
+                        msgs[idx] = { ...msgs[idx], text: inputText.trim(), edited: true };
+                    }
+                    updated[selectedChat.name] = [...msgs];
+                    return updated;
+                });
+                setEditingMessage(null);
+                setInputText('');
+                return;
+            }
+
 
             let base64Data = '';
             let fileInfo = {};
@@ -125,7 +140,6 @@ const PrivateChart = ({
             if (pendingAttachment && pendingAttachment.file) {
                 const file = pendingAttachment.file;
                 base64Data = await fileToBase64(file);
-
                 fileInfo = {
                     fileName: file.name,
                     fileExtension: file.name.split('.').pop() || '',
@@ -137,13 +151,13 @@ const PrivateChart = ({
                 };
             }
 
-/*             const newMsg = {
+            const newMsg = {
+                id: Date.now().toString(),
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
                 delivered: true,
                 seen: false,
-                read: false,
                 sender: 'me',
                 attachment: pendingAttachment || undefined,
                 replyTo: replyTo
@@ -156,23 +170,18 @@ const PrivateChart = ({
                         attachment: replyTo.attachment
                     }
                     : undefined
-            }; */
+            };
 
-/*             setMessagesMap((prev) => {
+            setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                 chatMsgs.push(newMsg);
-                return {
-                    ...prev,
-                    [selectedChat.name]: chatMsgs
-                };
-            }); */
-
+                return { ...prev, [selectedChat.name]: chatMsgs };
+            });
 
             setInputText('');
             setPendingAttachment(null);
             setReplyTo(null);
 
-            // Prepare message payload for WebSocket
             const messagePayload = {
                 chatId: selectedChat.chatId || '',
                 replyToMessageId: replyTo?.id || '',
@@ -181,9 +190,8 @@ const PrivateChart = ({
                 comMessageAttachments: base64Data ? [fileInfo] : []
             };
 
-
+            // keep existing behavior: still attempt to send via websocket
             sendWebsocketMessage("/app/chat/sendmessage", messagePayload);
-
         } catch (error) {
             console.error('Error sending message via WebSocket:', error);
         }
@@ -195,18 +203,11 @@ const PrivateChart = ({
         const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
             if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
                 const incomingMsg = parsedMessage.data;
-
-                // Map the message correctly
                 const [mappedMsg] = mapApiMessages([incomingMsg], currentUserName);
-
-                // Immediately update the message state
                 setMessagesMap((prev) => {
                     const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                     chatMsgs.push(mappedMsg);
-                    return {
-                        ...prev,
-                        [selectedChat.name]: chatMsgs
-                    };
+                    return { ...prev, [selectedChat.name]: chatMsgs };
                 });
             }
         });
@@ -216,19 +217,15 @@ const PrivateChart = ({
         };
     }, [selectedChat, currentUserName]);
 
-
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+            if (emojiPickerRef.current && emojiPickerRef.current.contains(event.target)) return;
+            if (event.target.closest('.message-menu') || event.target.closest('.menu-trigger')) return;
             setShowEmojiPicker(false);
-            }
+            setActiveMenu(null);
         };
-
         document.addEventListener('mousedown', handleClickOutside);
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
 
@@ -253,33 +250,79 @@ const PrivateChart = ({
 
     const handleMessageClick = (msg) => {
         setReplyTo(msg);
-        console.log('Replying to message:', JSON.stringify(msg, null, 4));
         const input = document.getElementById('popup-message-input');
         if (input) input.focus();
     };
 
+    const handleEdit = (msg) => {
+        setInputText(msg.text || '');
+        setEditingMessage(msg);
+        setActiveMenu(null);
+    };
+
+    const handleDelete = (id) => {
+        setMessagesMap((prev) => {
+            const updated = { ...prev };
+            updated[selectedChat.name] = updated[selectedChat.name].filter((m) => m.id !== id);
+            return updated;
+        });
+        setActiveMenu(null);
+    };
+
     const renderMessageBubble = (msg) => {
         const isSent = msg.sender === "me";
+        const showMenu = activeMenu === msg.id;
 
         return (
-
             <div key={msg.id} className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
-                <div className="text-[11px] text-gray-400 mb-1">
-                    {msg.time}
-                </div>
+                <div
+                    className={`relative p-4 rounded-md shadow-sm cursor-pointer max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
+                    onClick={() => handleMessageClick(msg)}
+                    title="Click to reply">
+                    {/* More (⋮) menu for messages I sent */}
+                    {isSent && (
+                        <div className="absolute -left-5 rounded-full to-red-300 top-2">
+                            <KeyboardArrowDownIcon
+                                fontSize="small"
+                                className="menu-trigger cursor-pointer text-gray-400 hover:text-gray-600"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveMenu(showMenu ? null : msg.id);
+                                }}
+                            />
+                            {showMenu && (
+                                <div className="message-menu absolute right-0 mt-1 bg-white text-gray-700 shadow-md rounded-md text-sm z-50">
 
-                <div className={`relative px-3 py-2 rounded-md shadow-sm cursor-pointer max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
-                    onClick={() => handleMessageClick(msg)} title="Click to reply">
+                                    <div
+                                        className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                        onClick={() => {
+                                            handleEdit(msg)
+                                        }}>
+                                        Edit
+                                    </div>
+                                    <div
+                                        className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                        onClick={() => handleDelete(msg.id)}>
+                                        Delete
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Reply preview */}
                     {msg.replyTo && (
-                        <div
-                            className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30" : "border-blue-500 bg-gray-200"}`}>
+                        <div className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30" : "border-blue-500 bg-gray-200"}`}>
                             <div className="text-[11px] font-semibold">
                                 {msg.replyTo.sender === "me" ? "You" : "Other"}
                             </div>
                             <div className="text-[12px] truncate">
                                 {msg.replyTo.text ||
-                                    (msg.replyTo.attachment ? msg.replyTo.attachment.type?.startsWith("image") ? "Photo" : "Attachment": "")}
+                                    (msg.replyTo.attachment
+                                        ? msg.replyTo.attachment.type?.startsWith("image")
+                                            ? "Photo"
+                                            : "Attachment"
+                                        : "")}
                             </div>
                         </div>
                     )}
@@ -302,7 +345,11 @@ const PrivateChart = ({
                     {/* File attachments */}
                     {msg.attachment && !msg.attachment.type?.startsWith("image") && (
                         <div
-                            className="flex items-center gap-2 mb-2 cursor-pointer" onClick={(e) => {e.stopPropagation(); handleOpenAttachment(msg.attachment);}}>
+                            className="flex items-center gap-2 mb-2 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenAttachment(msg.attachment);
+                            }}>
                             <InsertDriveFileIcon className={isSent ? "text-white" : "text-gray-700"} />
                             <div className="text-sm truncate">{msg.attachment.name || "Attachment"}</div>
                         </div>
@@ -310,12 +357,12 @@ const PrivateChart = ({
 
                     {/* Text */}
                     {msg.text && <div className="text-[14px] leading-snug">{msg.text}</div>}
-                    
-                    {msg.sender === "me" && 
-                        <div className='w-full flex justify-end mt-1'>
-                            <MessageStatusIcon message={msg} />
-                        </div>
-                    }
+                </div>
+
+                {/* Time + tick (status) below bubble */}
+                <div className="flex items-center gap-1 mt-1 text-[11px] text-gray-700">
+                    <span>{msg.time}</span>
+                    {msg.sender === "me" && <MessageStatusIcon message={msg} />}
                 </div>
             </div>
         );
@@ -326,8 +373,10 @@ const PrivateChart = ({
             {/* Conversation header */}
             <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 shadow'>
                 <div className='flex items-center gap-3'>
-                    <button className="bg-blue-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm py-1 px-2" onClick={() => setShowConversation(false)}>
-                        <ArrowBackIcon className='text-sm text-white'  style={{fontSize:'16px'}}/>
+                    <button
+                        className="bg-blue-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm py-1 px-2"
+                        onClick={() => setShowConversation(false)}>
+                        <ArrowBackIcon className='text-sm text-white' style={{ fontSize: '16px' }} />
                         <span className="text-[12px] text-white font-bold">Back</span>
                     </button>
                     <div className='flex items-center gap-3'>
@@ -346,34 +395,39 @@ const PrivateChart = ({
                         </div>
                     </div>
                 </div>
-                <button className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1" onClick={onClose}>
-                    <CloseIcon className='text-white' style={{fontSize:'16px'}}/>
+                <button
+                    className="bg-red-700 flex flex-row items-center gap-1 cursor-pointer rounded-sm px-2 py-1"
+                    onClick={onClose}>
+                    <CloseIcon className='text-white' style={{ fontSize: '16px' }} />
                     <span className="text-[12px] text-white font-bold">Close</span>
                 </button>
             </div>
 
-            {loading ?(
-            <div className='h-[90vh] w-full flex justify-center items-center'>
-                <CircularProgress sx={{ color: '#000080' }} size={40} />
-            </div>):
-            (<div className='flex-1 p-4 overflow-y-auto '>
-                {(() => {
-                    const msgs = getCurrentMessages();
-                    const groups = groupedMessages(msgs);
-                    return Object.entries(groups).map(([dateLabel, mlist]) => (
-                        <div key={dateLabel}>
-                            <div className='flex items-center justify-center my-3'>
-                                <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
+            {/* Messages area */}
+            {loading ? (
+                <div className='h-[90vh] w-full flex justify-center items-center'>
+                    <CircularProgress sx={{ color: '#000080' }} size={40} />
+                </div>
+            ) : (
+                <div className='flex-1 p-4 overflow-y-auto'>
+                    {(() => {
+                        const msgs = getCurrentMessages();
+                        const groups = groupedMessages(msgs);
+                        return Object.entries(groups).map(([dateLabel, mlist]) => (
+                            <div key={dateLabel}>
+                                <div className='flex items-center justify-center my-3'>
+                                    <div className='bg-gray-200 text-xs text-gray-600 px-3 py-1 rounded-full'>{dateLabel}</div>
+                                </div>
+                                {mlist.map(renderMessageBubble)}
                             </div>
-                            {mlist.map(renderMessageBubble)}
-                        </div>
-                    ));
-                })()}
-            </div>)}
+                        ));
+                    })()}
+                </div>
+            )}
 
             {/* Reply + Attachment preview */}
-            {(replyTo || pendingAttachment) && (
-                <div className='px-4 py-2 border-t '>
+            {(replyTo || pendingAttachment) && !editingMessage && (
+                <div className='px-4 py-2 border-t'>
                     {replyTo && (
                         <div className='flex items-center justify-between mb-2'>
                             <div className='flex items-center gap-3'>
@@ -405,6 +459,20 @@ const PrivateChart = ({
                     )}
                 </div>
             )}
+            {editingMessage && (
+                <div className="flex items-center justify-between bg-yellow-50 px-4 py-1 border-t border-b border-yellow-200 text-sm text-gray-700">
+                    <span>Editing message</span>
+                    <button
+                        className="text-blue-600 font-semibold"
+                        onClick={() => {
+                            setEditingMessage(null);
+                            setInputText('');
+                        }}>
+                        Cancel
+                    </button>
+                </div>
+            )}
+
             {/* Input bar */}
             <div className='relative'>
                 {/* Emoji Picker */}
@@ -417,22 +485,28 @@ const PrivateChart = ({
                     <input
                         ref={fileInputRef}
                         type='file'
-                        style={{ display: 'none', border:'black' } }
-                        onChange={handleFilePick}/>
-                    <Smile size={20} onClick={(e) => {
-                        e.stopPropagation();
-                        setShowEmojiPicker((prev) => !prev)}
-                    } />
+                        style={{ display: 'none' }}
+                        onChange={handleFilePick}
+                    />
+                    <Smile
+                        size={20}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setShowEmojiPicker((prev) => !prev);
+                        }}
+                    />
 
                     <button
                         className='text-gray-500 hover:text-gray-700'
-                        onClick={() => fileInputRef.current && fileInputRef.current.click()}>
+                        onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                    >
                         <InsertDriveFileIcon />
                     </button>
+
                     <textarea
                         id='popup-message-input'
                         type='text'
-                        className='flex-1 px-3 py-2 rounded-md border border-gray-300 outline-none resize-none text-sm focus:outline-none focus:ring-2 focus:ring-sky-300'
+                        className='flex-1 px-3 py-2 rounded-md border border-gray-300 outline-none resize-none text-sm'
                         placeholder='Type a message...'
                         value={inputText}
                         rows={1}
@@ -440,7 +514,9 @@ const PrivateChart = ({
                             setInputText(e.target.value);
                             e.target.style.height = 'auto';
                             e.target.style.height = `${Math.min(e.target.scrollHeight, 20 * 24)}px`;
-                        }}></textarea>
+                        }}
+                    ></textarea>
+
                     <button
                         className={`p-2 rounded-full ${inputText.trim() || pendingAttachment ? 'bg-blue-600 text-white' : 'bg-gray-300 text-white'}`}
                         onClick={sendMessage}>
@@ -458,8 +534,7 @@ const PrivateChart = ({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.12 }}
                         className='fixed inset-0 z-60 flex items-center justify-center bg-black/70'
-                        onClick={() => setViewerAttachment(null)}
-                    >
+                        onClick={() => setViewerAttachment(null)}>
                         <div onClick={(e) => e.stopPropagation()} className='max-w-[90%] max-h-[90%]'>
                             {viewerAttachment.type && viewerAttachment.type.startsWith('image') ? (
                                 <img src={viewerAttachment.uri} alt={viewerAttachment.name} className='max-w-full max-h-[80vh] rounded-md' />
@@ -479,7 +554,7 @@ const PrivateChart = ({
                 )}
             </AnimatePresence>
         </div>
-    )
-}
+    );
+};
 
-export default PrivateChart
+export default PrivateChart;
