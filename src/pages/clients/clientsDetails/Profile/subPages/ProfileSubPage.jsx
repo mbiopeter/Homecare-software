@@ -110,9 +110,17 @@ export default function ProfileSubPage({ selectedClient }) {
         },
         // NEW Medical Info section with default data
         medical: {
+            // fallRisk used to be a string; now default to client's value or "High"
             fallRisk: selectedClient?.medical?.fallRisk || "High",
+            // code is now a named option (string)
             code: selectedClient?.medical?.code || "Full",
-            dx: selectedClient?.medical?.dx || "Dementia • HTN",
+            // dx: keep previous behaviour visible but convert to array for multi-select
+            dx: selectedClient?.medical?.dx
+                ? // if original was string like "Dementia • HTN", split into array
+                  (Array.isArray(selectedClient?.medical?.dx)
+                      ? selectedClient?.medical?.dx
+                      : String(selectedClient?.medical?.dx).split("•").map((d) => d.trim()))
+                : [],
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -133,6 +141,18 @@ export default function ProfileSubPage({ selectedClient }) {
     const [baseStreet, setBaseStreet] = useState(""); 
 
     const [userCountry, setUserCountry] = useState("US");
+
+    // Options for "code" and for Dx select list (you can expand these)
+    const codeOptions = ["Full", "Partial", "None", "Other"];
+    const dxOptions = [
+        "Dementia",
+        "Hypertension",
+        "Diabetes",
+        "COPD",
+        "Asthma",
+        "Arthritis",
+        "Depression",
+    ];
 
     useEffect(() => {
         setProfileData(initializeProfileData());
@@ -281,6 +301,32 @@ export default function ProfileSubPage({ selectedClient }) {
     const currentSectionData = profileData[activeSection];
     const hasErrors = Object.keys(streetErrors).some((k) => streetErrors[k]);
 
+    // ---- NEW: handlers for Diagnosis (Dx) multi-add/remove ----
+    const handleDxSelect = (dxValue) => {
+        if (!dxValue) return;
+        setProfileData((prev) => {
+            const existing = prev.medical?.dx || [];
+            if (existing.includes(dxValue)) return prev;
+            return {
+                ...prev,
+                medical: {
+                    ...prev.medical,
+                    dx: [...existing, dxValue],
+                },
+            };
+        });
+    };
+
+    const handleDxRemove = (dxValue) => {
+        setProfileData((prev) => ({
+            ...prev,
+            medical: {
+                ...prev.medical,
+                dx: (prev.medical?.dx || []).filter((d) => d !== dxValue),
+            },
+        }));
+    };
+
     return (
         <div className="flex flex-col md:flex-row w-full min-h-[71vh] relative">
             {/* Sidebar Navigation */}
@@ -307,7 +353,7 @@ export default function ProfileSubPage({ selectedClient }) {
             <main className="flex-1 p-2 relative">
                 <div className="background-color p-2 border flex items-center justify-between">
                     <h2 className="text-[20px] font-semibold text-gray-700">{sectionLabels[activeSection]}</h2>
-                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
+                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
                 </div>
                 
 
@@ -329,20 +375,82 @@ export default function ProfileSubPage({ selectedClient }) {
                                     <div className="flex flex-col w-[70%]">
                                         {edit ? (
                                             <>
-                                                <input
-                                                    type="text"
-                                                    placeholder={placeholderMap[field] || ""}
-                                                    value={value}
-                                                    onChange={(e) =>
-                                                        isStreetField
-                                                            ? handleStreetChange(activeSection, field, e.target.value)
-                                                            : handleChange(activeSection, field, e.target.value)
-                                                    }
-                                                    onFocus={() => isStreetField && setActiveStreetKey(key)}
-                                                    onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
-                                                    // Only apply red border for street errors
-                                                    className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
-                                                />
+                                                {/* ---------- NEW: Medical field custom editors ---------- */}
+                                                {activeSection === "medical" && field === "fallRisk" ? (
+                                                    // Fall Risk is now a select: Low / High
+                                                    <select
+                                                        value={value}
+                                                        onChange={(e) => handleChange("medical", "fallRisk", e.target.value)}
+                                                        className="retro-input border px-3 py-2"
+                                                    >
+                                                        <option value="Low">Low</option>
+                                                        <option value="High">High</option>
+                                                    </select>
+                                                ) : activeSection === "medical" && field === "code" ? (
+                                                    // Code is now a select list
+                                                    <select
+                                                        value={value}
+                                                        onChange={(e) => handleChange("medical", "code", e.target.value)}
+                                                        className="retro-input border px-3 py-2"
+                                                    >
+                                                        {codeOptions.map((opt) => (
+                                                            <option key={opt} value={opt}>
+                                                                {opt}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : activeSection === "medical" && field === "dx" ? (
+                                                    // Dx: select to add to list + show selected list
+                                                    <>
+                                                        <select
+                                                            onChange={(e) => {
+                                                                handleDxSelect(e.target.value);
+                                                                // reset select to placeholder (so same item can be reselected if removed)
+                                                                e.target.selectedIndex = 0;
+                                                            }}
+                                                            className="retro-input border px-3 py-2"
+                                                        >
+                                                            <option value="">Select diagnosis</option>
+                                                            {dxOptions.map((d) => (
+                                                                <option key={d} value={d}>
+                                                                    {d}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+
+                                                        <div className="mt-2 flex flex-wrap gap-2">
+                                                            {(Array.isArray(value) ? value : []).map((dxItem) => (
+                                                                <span key={dxItem} className="px-3 py-1 bg-blue-100 rounded-full text-sm flex items-center gap-2">
+                                                                    <span>{dxItem}</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleDxRemove(dxItem)}
+                                                                        className="text-red-500"
+                                                                        aria-label={`Remove ${dxItem}`}
+                                                                    >
+                                                                        ×
+                                                                    </button>
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    // ---------- ORIGINAL INPUT BEHAVIOR (unchanged) ----------
+                                                    <input
+                                                        type="text"
+                                                        placeholder={placeholderMap[field] || ""}
+                                                        value={value}
+                                                        onChange={(e) =>
+                                                            isStreetField
+                                                                ? handleStreetChange(activeSection, field, e.target.value)
+                                                                : handleChange(activeSection, field, e.target.value)
+                                                        }
+                                                        onFocus={() => isStreetField && setActiveStreetKey(key)}
+                                                        onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
+                                                        // Only apply red border for street errors
+                                                        className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
+                                                    />
+                                                )}
 
                                                 {/* error shown below input (not overlapping) */}
                                                 {errorShown && (
@@ -352,7 +460,7 @@ export default function ProfileSubPage({ selectedClient }) {
                                                 )}
                                             </>
                                         ) : (
-                                            <span className="text-gray-700">{value}</span>
+                                            <span className="text-gray-700">{Array.isArray(value) ? value.join(" • ") : value}</span>
                                         )}
 
                                         {/* Suggestions dropdown */}

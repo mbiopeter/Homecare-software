@@ -754,46 +754,48 @@ const Modal = ({ isOpen, onClose, title }) => {
                     RECOMMEND
                   </button>
                   {showRecommendationModal && (
-                    <div ref={dropdownRef} className="absolute top-full left-0 z-[100] max-h-60 overflow-y-auto w-full mt-1 bg-white border border-gray-300  shadow-lg overflow-hidden">
-                      <div className="p-2 flex flex-col gap-2 max-h-64 overflow-y-auto">
-                        {recommendedCaregivers.length > 0 ? (
-                          recommendedCaregivers.map((caregiver) => (
-                            <div
-                              key={caregiver.caregiverId}
-                              onClick={() => {
-                                setFormState((prev) => ({
-                                  ...prev,
-                                  caregiver: caregiver.caregiverId,
-                                }));
-                                setShowRecommendationModal(false);
-                              }}
-                              className="flex items-center justify-between p-2 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100 transition-colors">
-                              <div className="flex flex-col">
-                                <span className="font-semibold text-sm">{caregiver.name}</span>
-                                <span className="text-xs text-gray-500">
-                                  Mileage: {caregiver.mileageCovered} miles
-                                </span>
-                                <span className="text-xs text-gray-500">
-                                  Hours Attended: {caregiver.hoursAttended} hrs
-                                </span>
+                    <RetroModal open={showRecommendationModal} onClose={() => setShowRecommendationModal(false)} title={'Recommended Caregivers'}>
+                      <div ref={dropdownRef} className=" w-full mt-1 ">
+                        <div className="p-2 flex flex-col gap-2 max-h-64 overflow-y-auto">
+                          {recommendedCaregivers.length > 0 ? (
+                            recommendedCaregivers.map((caregiver) => (
+                              <div
+                                key={caregiver.caregiverId}
+                                onClick={() => {
+                                  setFormState((prev) => ({
+                                    ...prev,
+                                    caregiver: caregiver.caregiverId,
+                                  }));
+                                  setShowRecommendationModal(false);
+                                }}
+                                className="flex items-center justify-between p-2 border cursor-pointer  transition-colors">
+                                <div className="flex flex-col">
+                                  <span className="font-semibold text-sm">{caregiver.name}</span>
+                                  <span className="text-xs text-gray-500">
+                                    Mileage: {caregiver.mileageCovered} miles
+                                  </span>
+                                  <span className="text-xs text-gray-500">
+                                    Hours Attended: {caregiver.hoursAttended} hrs
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                  <a href={`tel:${caregiver.phone}`}>
+                                    <PhoneOutgoing className="w-5 h-5 text-green-500 hover:text-green-600" />
+                                  </a>
+                                  <a href='#'>
+                                    <MessageCircleMore className="w-5 h-5 text-blue-500 hover:text-blue-600" />
+                                  </a>
+                                </div>
                               </div>
-                              <div className="flex items-center gap-4">
-                                <a href={`tel:${caregiver.phone}`}>
-                                  <PhoneOutgoing className="w-5 h-5 text-green-500 hover:text-green-600" />
-                                </a>
-                                <a href='#'>
-                                  <MessageCircleMore className="w-5 h-5 text-blue-500 hover:text-blue-600" />
-                                </a>
-                              </div>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-gray-500 text-center text-sm p-4">
-                            No caregivers available based on the criteria.
-                          </p>
-                        )}
+                            ))
+                          ) : (
+                            <p className="text-gray-500 text-center text-sm p-4">
+                              No caregivers available based on the criteria.
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    </RetroModal>
                   )}
                 </div>
                 {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
@@ -897,7 +899,7 @@ const ClientSchedule = () => {
 
     return (
         <div className="w-full flex flex-col bg-white">
-          peter
+
           <ToastContainer />
             {/* Modal for new schedule */}
             <Modal 
