@@ -34,19 +34,24 @@ const MobileLoginSetup = () => {
 
     const handleFetchCurrentUserId = async () => {
         try {
-            console.log('clientId',clientId);
-            const response = await axios.get(`https://api.clockincare.com/SYS/sys?caregiverId=${clientId}&desc=getCagegiverUserDetails&token=ojMrk%2FX1lNvDBFMbWnXqdAkf0AG6HYss5vUuOT6V%2FerbgewDmmEJoVZhkFT0YEz1ZdTvif1ZD%2Bow89Mwjuwb6wz17m%2FPzT8IFjTxA5iZK7VRgScL0vEBDhZ5U4Vvw4S9g4BgNRfZrThtcXydF4%2BxwoUi%2F3G0D%2BQ3FOVwIxOVmV%2BnDfQIQSZta%2By6dzNt1TYjyU1q3%2F88aw%3D%3D`, {
+            const reqBody = new URLSearchParams();
+            reqBody.append('fql', `Caregiver(caregiverId[FILTER(${clientId})],user(userId))`);
+
+            const response = await axios.post(`https://api.clockincare.com/FQL`, reqBody.toString(), {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    'Content-Type': 'application/x-www-form-urlencoded',
                 }
             });
-            return (response?.data[0]?.user?.userId || false)
+
+            return response?.data[0]?.user?.userId || false;
         } catch (error) {
             console.error('Error fetching user ID:', error);
             setError('Failed to fetch user ID.');
             return false;
         } 
-    }
+    };
+
 
     const validateForm = (mode) => {
         setError('');
