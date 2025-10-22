@@ -20,6 +20,7 @@ const reasonsForModification = [
 export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
+    const [isStandalone, setIsStandalone] = useState(false);
     const today = new Date().toISOString().split('T')[0];
     const [formData, setFormData] = useState({
         reason: '',
@@ -48,17 +49,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 })()
                 : `${formData.date}T${formData.endTime}:00`
             : null,
-        clockInTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
-        clockOutTime: formData.date && formData.endTime
-            ? formData.shift === "NOC"
-                ? (() => {
-                    const nextDay = new Date(formData.date);
-                    nextDay.setDate(nextDay.getDate() + 1);
-                    return `${nextDay.toISOString().split("T")[0]}T${formData.endTime}:00`;
-                })()
-                : `${formData.date}T${formData.endTime}:00`
-            : null,
-        visitStatus: formData.caregiver === '' ? "Unassigned" :"Scheduled",
+        clockInTime:  null,
+        clockOutTime:null,
+        visitStatus: formData.caregiver === '' && !isStandalone ? "Unassigned" : isStandalone ? 'Standalone' : "Scheduled",
         visitType: {
             visitTypeId:formData.visitTypeId
         },
@@ -213,6 +206,19 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 onClose={() => setShowPopup(false)}
             />}
             <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title="Create New Visit">
+                {/* Toggle Standalone */}
+                <div className="flex items-center justify-between w-full border px-3 py-4">
+                    <span className={`text-sm font-medium transition-colors duration-300 ${isStandalone ? "text-slate-900" : "text-slate-500"}`}>
+                        Standalone
+                    </span>
+                    <div
+                        onClick={() => setIsStandalone(!isStandalone)}
+                        className={`relative w-12 h-6 cursor-pointer border border-gray-600 flex items-center rounded-full transition-all duration-300 ${isStandalone ? "bg-slate-700" : "bg-slate-400"}`}>
+                        <div
+                            className={`absolute top-[1px] left-[1px] w-5 h-5 bg-gray-200 rounded-full shadow-sm transform transition-all duration-300 ${isStandalone ? "translate-x-[24px]" : "translate-x-0"}`}></div>
+                    </div>
+                </div>
+                
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
                     <label>
                         <div className="mb-1 font-semibold">Reason for modification</div>
@@ -286,7 +292,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                         </select>
                     </label>}
 
-                    {type !== 'caregivers' &&<label>
+                    {type !== 'caregivers' && !isStandalone &&<label>
                         <div className="mb-1 font-semibold">Caregiver</div>
                         <select
                             name="caregiver"
@@ -296,6 +302,10 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             <option value="">Select a service</option>
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
+                    </label>}
+                    {isStandalone &&<label>
+                        <div className="mb-1 font-semibold">Standalone Description</div>
+                        <textarea className='retro-input w-full'></textarea>
                     </label>}
 
                     <label>
@@ -342,7 +352,9 @@ export const  VisitsModification = ({
     setShowVisitsModification,
     type,
 }) => {
+    console.log('editable data',JSON.stringify(data, null, 4));
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
+    const [isStandalone, setIsStandalone] = useState(false);
     const [formData, setFormData] = useState({
         reason: '',
         visitId:'',
@@ -405,6 +417,7 @@ export const  VisitsModification = ({
             visitTypeId:data?.visitType?.visitTypeId,
             visitShiftId:data?.shiftType?.visitShiftTypeId,
         });
+        setIsStandalone(data?.type === 'Standalone' ? true: false)
     }, [data]);
 
     const [loading, setLoading] = useState(false);
@@ -445,7 +458,7 @@ export const  VisitsModification = ({
         endingTime: `${formData.date}T${formData.endTime}:00`,
         clockInTime: `${formData.date}T${formData.startTime}:00`,
         clockOutTime: `${formData.date}T${formData.endTime}:00`,
-        visitStatus:formData.caregiver ? 'Scheduled': 'Unassigned',
+        visitStatus:formData.caregiver && !isStandalone ? 'Scheduled' : isStandalone ? 'Standalone': 'Unassigned',
         visitType: {
             visitTypeId: formData.visitTypeId
         },
@@ -459,7 +472,7 @@ export const  VisitsModification = ({
         ratePerHour: null,
         travelTimeInMinutes: null,
         carePlan: null,
-        caregiver: formData.caregiver ? {caregiverId: formData.caregiver}: null,
+        caregiver: formData.caregiver && !isStandalone ? {caregiverId: formData.caregiver}: null,
         client: {
             clientId: formData.client
         },
@@ -516,7 +529,18 @@ export const  VisitsModification = ({
                 onClose={() => setShowPopup(false)}
             />}
             <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title="Modify Visit">
-
+                {/* Toggle Standalone */}
+                <div className="flex items-center justify-between w-full border px-3 py-4">
+                    <span className={`text-sm font-medium transition-colors duration-300 ${isStandalone ? "text-slate-900" : "text-slate-500"}`}>
+                        Standalone
+                    </span>
+                    <div
+                        onClick={() => setIsStandalone(!isStandalone)}
+                        className={`relative w-12 h-6 cursor-pointer border border-gray-600 flex items-center rounded-full transition-all duration-300 ${isStandalone ? "bg-slate-700" : "bg-slate-400"}`}>
+                        <div
+                            className={`absolute top-[1px] left-[1px] w-5 h-5 bg-gray-200 rounded-full shadow-sm transform transition-all duration-300 ${isStandalone ? "translate-x-[24px]" : "translate-x-0"}`}></div>
+                    </div>
+                </div>
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
                     {/* FORM INPUTS */}
                     <label>
@@ -580,7 +604,7 @@ export const  VisitsModification = ({
                         </label>
                     </div>
 
-                    {type !== 'caregivers' && <label>
+                    {type !== 'caregivers' && !isStandalone && <label>
                         <div className="mb-1 font-semibold">Caregiver</div>
                         <select
                             name="caregiver"
@@ -592,6 +616,11 @@ export const  VisitsModification = ({
                                 <option value={item.caregiverId} key={index}>{item.name}</option>
                             ))}
                         </select>
+                    </label>}
+
+                    {isStandalone &&<label>
+                        <div className="mb-1 font-semibold">Standalone Description</div>
+                        <textarea className='retro-input w-full'></textarea>
                     </label>}
 
                     {type !== 'clients' && <label>

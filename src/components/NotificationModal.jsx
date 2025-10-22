@@ -67,8 +67,7 @@ const NotificationModal = ({ isOpen, onClose }) => {
                         <div
                             className="absolute top-0 left-0 w-full h-[6px] animate-[gradientMove_3s_linear_infinite]"
                             style={{
-                                background:
-                                    "linear-gradient(90deg, #3b82f6, #9333ea, #ec4899, #3b82f6)",
+                                background:"linear-gradient(90deg, #3b82f6, #9333ea, #ec4899, #3b82f6)",
                                 backgroundSize: "200% 100%",
                             }}
                         ></div>
@@ -78,7 +77,7 @@ const NotificationModal = ({ isOpen, onClose }) => {
                             <div className="flex flex-row gap-2 items-center">
                                 {selectedNotification &&<button
                                     onClick={handleBack}
-                                    className="px-2 py-1 flex flex-row items-center gap-2 rounded-md bg-red-700 cursor-pointer">
+                                    className="px-2 py-1 flex flex-row items-center gap-2 rounded-md bg-blue-700 cursor-pointer">
                                     <ArrowLeft className="w-4 h-4 mr-1" />
                                     <span className="text-[12px] font-bold text-white">Back</span>
                                 </button>}

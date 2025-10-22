@@ -208,7 +208,7 @@ export default function GroupChart({
         };
 
         // Send reaction event to server
-        sendWebsocketMessage("app/chat/messagereaction", {reqBody});
+        sendWebsocketMessage("/app/chat/messagereaction", {reqBody});
     };
 
 

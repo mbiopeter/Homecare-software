@@ -16,6 +16,8 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 import axios from 'axios';
 import { ToastModal } from '../../components/ToastModal';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import { ConfirmationModal } from '../../components/ConfirmationModal';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -128,6 +130,34 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
   };
 
+  const[showConfirmModal, setShowConfirmModal] = useState(false);
+  const handleVerify = async () => {
+    try{
+      const requestBody = {
+        visitStatus:'Verified'
+      }
+      const response = await axios.patch(
+        `https://api.clockincare.com/Custom/Visit/${visit?.visitId}`,
+        requestBody,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        }
+      );
+      if(response){
+        setShowPopup(true);
+        setShowPopupMessage('Visit succesfully Verified!')
+        setShowPopupTiltle('Verification')
+      }
+
+    }catch(error){
+      setShowPopup(true);
+      setShowPopupMessage('Unable to verify the visit at the moment, Please try again latter or contact the admin')
+      setShowPopupTiltle('Verification')
+      console.log('error verify the visit', error);
+    }
+  }
 
 
   return (
@@ -136,6 +166,12 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           title={showPopupTitle}
           message={showPopupMessage}
           onClose={() => setShowPopup(false)}
+      />}
+      {showConfirmModal &&<ConfirmationModal 
+        title='Verify'
+        message='Click Ok to verify the visit!'
+        onClose={() => setShowConfirmModal(false)}
+        onSave={handleVerify}
       />}
       <div
         ref={defaultSettings.enableDrag? dragRef: null}
@@ -171,7 +207,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
               </div>
             )}
 
-            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' &&(
+            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' && visit.type !== 'Standalone' &&(
               <div className="text-[11px] font-medium">
                 {visit.caregiver}
               </div>
@@ -211,15 +247,19 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                 <CloseOutlinedIcon className="p-[6px] text-gray-500" />
               </div>
 
-              <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+              {visit.type !== 'Completed' &&<div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                 <EditIcon className="p-[5px] text-gray-500" />
-              </div>
+              </div>}
 
               <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                 <DownloadIcon className="p-1 text-green-500" />
               </div>
 
-              <div className="relative">
+              {visit.type === 'Completed' &&<div onClick={() => setShowConfirmModal(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                <VerifiedUserIcon className="p-1 text-blue-700" />
+              </div>}
+
+              {visit.type !== 'Completed' &&<div className="relative">
                 <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                   <DeleteIcon className="p-1 text-red-400" />
                 </div>
@@ -243,7 +283,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
             </div>
           )}
       </div>
