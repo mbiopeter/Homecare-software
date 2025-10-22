@@ -175,7 +175,11 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         title='Verify'
         message='Click Ok to verify the visit or cancel to cancel the request'
         onClose={() => setShowConfirmModal(false)}
-        onSave={handleVerify}
+        onSave={ () =>{
+          handleVerify();
+          setShowConfirmModal(false);
+        }}
+        setShowConfirmModal={setShowConfirmModal}
       />}
       <div
         ref={defaultSettings.enableDrag? dragRef: null}
