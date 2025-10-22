@@ -136,8 +136,12 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       const requestBody = {
         visitStatus:'Verified'
       }
+      const visit_Id = visit?.visitCode;
+      if(!visit_Id){
+        console.log('Visit id not found')
+      }
       const response = await axios.patch(
-        `https://api.clockincare.com/Custom/Visit/${visit?.visitId}`,
+        `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
         requestBody,
         {
             headers: {
@@ -169,7 +173,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       />}
       {showConfirmModal &&<ConfirmationModal 
         title='Verify'
-        message='Click Ok to verify the visit!'
+        message='Click Ok to verify the visit or cancel to cancel the request'
         onClose={() => setShowConfirmModal(false)}
         onSave={handleVerify}
       />}
