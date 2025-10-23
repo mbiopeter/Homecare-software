@@ -99,6 +99,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   };
 
   const handleDownloadPDF = () => {
+    //console.log('visit card data', JSON.stringify(visit, null, 4));
     const doc = new jsPDF();
     doc.setFontSize(12);
     doc.text("Visit Details", 10, 10);
@@ -255,7 +256,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                 <CloseOutlinedIcon className="p-[6px] text-gray-500" />
               </div>
 
-              {visit.type !== 'Completed' &&<div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' &&<div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                 <EditIcon className="p-[5px] text-gray-500" />
               </div>}
 
@@ -267,7 +268,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                 <VerifiedUserIcon className="p-1 text-blue-700" />
               </div>}
 
-              {visit.type !== 'Completed' &&<div className="relative">
+              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' &&<div className="relative">
                 <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                   <DeleteIcon className="p-1 text-red-400" />
                 </div>

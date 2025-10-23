@@ -17,6 +17,80 @@ const reasonsForModification = [
     'Caregiver/family feedback',
 ];
 
+const CategorySelector = () => {
+    const [selected, setSelected] = useState("");
+
+    const options = {
+        Family: [
+            "John Doe",
+            "Jane Doe",
+            "Michael Smith",
+            "Emily Johnson",
+            "Sarah Brown",
+        ],
+        Physician: [
+            "Dr. Robert Wilson",
+            "Dr. Lisa Carter",
+            "Dr. David Thompson",
+            "Dr. Karen Lee",
+        ],
+        Nurse: [
+            "Nurse Olivia Davis",
+            "Nurse Ethan Martinez",
+            "Nurse Sophia Taylor",
+            "Nurse Benjamin Clark",
+        ],
+        Others: [
+            "Alex Rivera",
+            "Morgan Price",
+            "Jordan Gray",
+            "Casey Patel",
+        ],
+    };
+
+    return (
+        <div className="flex flex-col gap-4 p-4 border w-full">
+            {/* Radio Buttons */}
+            <div className="flex flex-wrap gap-6">
+                {Object.keys(options).map((category) => (
+                    <label
+                        key={category}
+                        className="flex items-center gap-2 cursor-pointer text-black">
+                        <input
+                            type="radio"
+                            name="category"
+                            value={category}
+                            checked={selected === category}
+                            onChange={(e) => setSelected(e.target.value)}
+                            className="text-blue-600 h-4 w-4 focus:ring-blue-500"
+                        />
+                        {category}
+                    </label>
+                ))}
+            </div>
+
+            {/* Select Dropdown */}
+            {selected && (
+                <div className="transition-all duration-200">
+                    <label className="block text-black mb-1">
+                        Choose a {selected}<span className='text-red-600'>*</span> :
+                    </label>
+                    <select
+                        className="w-full retro-input py-2">
+                        <option value="">-- Select {selected} --</option>
+                        {options[selected].map((name) => (
+                            <option key={name} value={name}>
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+        </div>
+    );
+};
+
+
 export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
@@ -184,8 +258,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                     time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
                 };
 
-                setInitialVisits(prevVisits => [...prevVisits, newVisit]);
+                //setInitialVisits(prevVisits => [...prevVisits, newVisit]);
                 setShowPopup(true);
+                setShowOpenVisits(false);
             }
         } catch (error) {
             console.log(error);
@@ -205,12 +280,14 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 message={`Visit opened on ${formData.date} for ${formData.shift} Shift starting at ${formData.startTime} to ${formData.endTime} `}
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title="Create New Visit">
+            <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title={`Create ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
                 {/* Toggle Standalone */}
                 <div className="flex items-center justify-between w-full border px-3 py-4">
-                    <span className={`text-sm font-medium transition-colors duration-300 ${isStandalone ? "text-slate-900" : "text-slate-500"}`}>
-                        Standalone
-                    </span>
+                    {!isStandalone ?<span className={`text-sm font-medium transition-colors duration-300 text-black`}>
+                        Standalone Visit
+                    </span>:<span className={`text-sm font-medium transition-colors duration-300 text-black`}>
+                        Reguler Visit
+                    </span>}
                     <div
                         onClick={() => setIsStandalone(!isStandalone)}
                         className={`relative w-12 h-6 cursor-pointer border border-gray-600 flex items-center rounded-full transition-all duration-300 ${isStandalone ? "bg-slate-700" : "bg-slate-400"}`}>
@@ -220,7 +297,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 </div>
                 
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
-                    <label>
+                    {!isStandalone &&<label>
                         <div className="mb-1 font-semibold">Reason for modification</div>
                         <select
                             type="text"
@@ -233,10 +310,10 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                                     <option value={item}>{item}</option>
                                 ))}
                         </select>
-                    </label>
+                    </label>}
 
                     <label>
-                        <div className="mb-1 font-semibold">Date</div>
+                        <div className="mb-1 font-semibold">Visit Date<span className='text-red-600'>*</span></div>
                         <input
                             type="date"
                             name="date"
@@ -245,7 +322,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             className="retro-input w-full" />
                     </label>
                     <label>
-                        <div className="mb-1 font-semibold">Shift Type</div>
+                        <div className="mb-1 font-semibold">Shift Type<span className='text-red-600'>*</span></div>
                         <select
                             name="shift"
                             value={formData.shift}
@@ -262,7 +339,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
                     <div className="flex gap-2">
                         <label className="w-1/2">
-                            <div className="mb-1 font-semibold">Start</div>
+                            <div className="mb-1 font-semibold">Shift Start Time<span className='text-red-600'>*</span></div>
                             <input
                                 type="time"
                                 name="startTime"
@@ -271,7 +348,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                                 className="retro-input w-full" />
                         </label>
                         <label className="w-1/2">
-                            <div className="mb-1 font-semibold">End</div>
+                            <div className="mb-1 font-semibold">Shift End Time<span className='text-red-600'>*</span></div>
                             <input
                                 type="time"
                                 name="endTime"
@@ -282,7 +359,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                     </div>
 
                     {type !== 'clients' &&<label>
-                        <div className="mb-1 font-semibold">Client</div>
+                        <div className="mb-1 font-semibold">Client to attend to <span className='text-red-600'>*</span></div>
                         <select
                             name="client"
                             value={formData.client}
@@ -293,7 +370,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                     </label>}
 
                     {type !== 'caregivers' && !isStandalone &&<label>
-                        <div className="mb-1 font-semibold">Caregiver</div>
+                        <div className="mb-1 font-semibold">Caregiver Name<span className='text-red-600'>*</span></div>
                         <select
                             name="caregiver"
                             value={formData.caregiver}
@@ -303,13 +380,14 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
                     </label>}
-                    {isStandalone &&<label>
-                        <div className="mb-1 font-semibold">Standalone Description</div>
-                        <textarea className='retro-input w-full'></textarea>
-                    </label>}
 
+                    {isStandalone &&<label>
+                        <div className="mb-1 font-semibold">Standalone Description<span className='text-red-600'>*</span></div>
+                        <textarea className='retro-input w-full' placeholder='eg: Doctor to attend the client for checkup'></textarea>
+                    </label>}
+                    {isStandalone &&<CategorySelector />}
                     <label>
-                        <div className="mb-1 font-semibold">Service</div>
+                        <div className="mb-1 font-semibold">Service to be offered<span className='text-red-600'>*</span></div>
                         <select
                             name="service"
                             value={formData.service}
@@ -325,7 +403,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                         </select>
                     </label>
                     <label>
-                        <div className="mb-1 font-semibold">Visit Type</div>
+                        <div className="mb-1 font-semibold">Visit Type<span className='text-red-600'>*</span></div>
                         
                         <select
                             name="visitTypeId"
@@ -528,12 +606,14 @@ export const  VisitsModification = ({
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title="Modify Visit">
+            <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
                 {/* Toggle Standalone */}
                 <div className="flex items-center justify-between w-full border px-3 py-4">
-                    <span className={`text-sm font-medium transition-colors duration-300 ${isStandalone ? "text-slate-900" : "text-slate-500"}`}>
-                        Standalone
-                    </span>
+                    {!isStandalone ?<span className={`text-sm font-medium transition-colors duration-300 text-black`}>
+                        Standalone Visit
+                    </span>:<span className={`text-sm font-medium transition-colors duration-300 text-black`}>
+                        Reguler Visit
+                    </span>}
                     <div
                         onClick={() => setIsStandalone(!isStandalone)}
                         className={`relative w-12 h-6 cursor-pointer border border-gray-600 flex items-center rounded-full transition-all duration-300 ${isStandalone ? "bg-slate-700" : "bg-slate-400"}`}>
@@ -543,7 +623,7 @@ export const  VisitsModification = ({
                 </div>
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
                     {/* FORM INPUTS */}
-                    <label>
+                    {!isStandalone && <label>
                         <div className="mb-1 font-semibold">Reason for modification</div>
 
                         <select
@@ -557,10 +637,10 @@ export const  VisitsModification = ({
                                     <option value={item}>{item}</option>
                                 ))}
                             </select>
-                    </label>
+                    </label>}
 
                     <label>
-                        <div className="mb-1 font-semibold">Date</div>
+                        <div className="mb-1 font-semibold">Visit Date<span className='text-red-600'>*</span></div>
                         <input
                             type="date"
                             name="date"
@@ -569,7 +649,7 @@ export const  VisitsModification = ({
                             className="retro-input w-full" />
                     </label>
                     <label>
-                        <div className="mb-1 font-semibold">Shift Type</div>
+                        <div className="mb-1 font-semibold">Shift Type<span className='text-red-600'>*</span></div>
                         <select
                             name="shift"
                             value={formData.shift}
@@ -585,7 +665,7 @@ export const  VisitsModification = ({
                     </label>
                     <div className="flex gap-2">
                         <label className="w-1/2">
-                            <div className="mb-1 font-semibold">Start Time</div>
+                            <div className="mb-1 font-semibold">Shift Start Time<span className='text-red-600'>*</span></div>
                             <input
                                 type="time"
                                 name="startTime"
@@ -594,7 +674,7 @@ export const  VisitsModification = ({
                                 className="retro-input w-full" />
                         </label>
                         <label className="w-1/2">
-                            <div className="mb-1 font-semibold">End Time</div>
+                            <div className="mb-1 font-semibold">Shift End Time<span className='text-red-600'>*</span></div>
                             <input
                                 type="time"
                                 name="endTime"
@@ -619,12 +699,14 @@ export const  VisitsModification = ({
                     </label>}
 
                     {isStandalone &&<label>
-                        <div className="mb-1 font-semibold">Standalone Description</div>
-                        <textarea className='retro-input w-full'></textarea>
+                        <div className="mb-1 font-semibold">Standalone Description<span className='text-red-600'>*</span></div>
+                        <textarea className='retro-input w-full' placeholder='eg: Doctor to attend the client for checkup'></textarea>
                     </label>}
 
+                    {isStandalone &&<CategorySelector />}
+
                     {type !== 'clients' && <label>
-                        <div className="mb-1 font-semibold">Client</div>
+                        <div className="mb-1 font-semibold">Client to attend to<span className='text-red-600'>*</span></div>
                         <select
                             name="client"
                             value={formData.client}
@@ -647,7 +729,7 @@ export const  VisitsModification = ({
                             className="retro-input w-full" />
                     </label>
 
-                    <label>
+                    {!isStandalone && <label>
                         <div className="mb-1 font-semibold">Millage</div>
                         <input
                             type="number"
@@ -656,7 +738,7 @@ export const  VisitsModification = ({
                             value={formData.millage}
                             onChange={handleChange}
                             className="retro-input w-full" />
-                    </label>
+                    </label>}
 
                     <label>
                         <div className="mb-1 font-semibold">Visit Duration</div>
@@ -679,7 +761,7 @@ export const  VisitsModification = ({
                     </label>
 
                     <label>
-                        <div className="mb-1 font-semibold">Visit Type</div>
+                        <div className="mb-1 font-semibold">Visit Type<span className='text-red-600'>*</span></div>
                         <select
                             name="type"
                             value={formData.visitTypeId}

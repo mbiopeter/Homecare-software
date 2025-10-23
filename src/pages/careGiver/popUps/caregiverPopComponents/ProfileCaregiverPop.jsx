@@ -161,7 +161,7 @@ export const ProfileCaregiverPop = ({ setCaregiverData, profileData = {}, errors
                         {suggestions.length > 0 &&
                             activeField === field.name &&
                             field.name === 'street' && (
-                                <ul className="absolute top-full left-0 mt-1 w-full max-h-48 overflow-y-auto  border z-50 ">
+                                <ul className="absolute bg-white top-full left-0 mt-1 w-full max-h-48 overflow-y-auto  border z-50 ">
                                     {suggestions.map((s) => (
                                         <li
                                             key={s.id}
