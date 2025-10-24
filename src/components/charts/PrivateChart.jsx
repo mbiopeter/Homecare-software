@@ -162,7 +162,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
-                delivered: true,
+                delivered: false,
                 seen: false,
                 sender: 'me',
                 attachment: pendingAttachment || undefined,
@@ -217,7 +217,19 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                 });
                 //immediately mark message as delivered
                 markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
-                //update the ui immediatly
+
+                // Immediately update UI for "delivered" status
+                setMessagesMap((prev) => {
+                    const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
+
+                    const updatedMsgs = chatMsgs.map((msg) =>
+                        msg.id === incomingMsg.messageId
+                            ? { ...msg, delivered: true }
+                            : msg
+                    );
+
+                    return { ...prev, [selectedChat.name]: updatedMsgs };
+                });
             }
         });
 
