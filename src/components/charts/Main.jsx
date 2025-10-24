@@ -415,6 +415,7 @@ export default function PopupMenu({ isOpen, onClose,user }) {
                                                 selectedChat={selectedChat}
                                                 onClose={onClose}
                                                 setShowConversation={setShowConversation}
+                                                user={user}
                                             />
                                         ) : (
                                             <GroupChart

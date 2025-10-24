@@ -14,7 +14,7 @@ import { SpecificChatsApi } from '../../api/Chat';
 import CircularProgress from '@mui/material/CircularProgress';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
-const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
+const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
     const [inputText, setInputText] = useState('');
     const [pendingAttachment, setPendingAttachment] = useState(null);
     const [viewerAttachment, setViewerAttachment] = useState(null);
@@ -26,7 +26,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
     const fileInputRef = useRef(null);
     const emojiPickerRef = useRef(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-    const currentUserName = 'clockincare_demo';
+    const currentUserName = user.userName;
 
     const handleFetchConversation = async () => {
         setLoading(true);
