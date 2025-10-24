@@ -216,34 +216,41 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
 
                 setMessagesMap((prev) => {
                     const updated = { ...prev };
-                    const chatMsgs = updated[selectedChat.name] ? [...updated[selectedChat.name]] : [];
+                    const chatName = selectedChat.name;
+                    const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
+                    const idx = chatMsgs.findIndex((m) => {
+                        if (m.sender !== "me" || m.sent) return false;
+                        if (m.id === incomingMsg.tempId || m.tempId === incomingMsg.tempId) return true;
+                        const msgTime = dayjs(m.date + " " + m.time, "YYYY-MM-DD HH:mm");
+                        const incomingTime = dayjs(incomingMsg.timestamp);
+                        const diff = Math.abs(msgTime.diff(incomingTime, "second"));
 
-                    const idx = chatMsgs.findIndex(
-                        (m) =>
-                            m.sender === "me" &&
-                            !m.sent &&
-                            (m.tempId === incomingMsg.tempId || m.id === incomingMsg.tempId)
-                    );
+                        return (
+                            m.text === incomingMsg.content &&
+                            diff < 10
+                        );
+                    });
 
                     if (idx !== -1) {
                         chatMsgs[idx] = {
                             ...chatMsgs[idx],
-                            id: incomingMsg.messageId || chatMsgs[idx].id,
+                            id: incomingMsg.messageId,
                             sent: true,
                             delivered: mappedMsg.delivered ?? false,
                             read: mappedMsg.read ?? false,
+                            text: mappedMsg.text || chatMsgs[idx].text,
+                            time: mappedMsg.time || chatMsgs[idx].time,
                         };
-                        delete chatMsgs[idx].tempId; 
+                        delete chatMsgs[idx].tempId;
                     } else {
                         chatMsgs.push(mappedMsg);
                     }
 
-                    updated[selectedChat.name] = chatMsgs;
+                    updated[chatName] = chatMsgs;
                     return updated;
                 });
-                if(mappedMsg.sender !== currentUserName){
-                    markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
-                }
+
+                markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
             }
         });
 
