@@ -41,7 +41,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
             }));
             formattedMessages.forEach((msg) => {
                 if (msg.sender !== 'me' && !msg.seen) {
-                    markMessageAsRead(msg.id, selectedChat.chatId);
+                    markMessageAsRead(msg.messageId, selectedChat.chatId);
                 }
             });
 
@@ -216,7 +216,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                     return { ...prev, [selectedChat.name]: chatMsgs };
                 });
                 //immediately mark message as delivered
-                markMessageAsDelivered(incomingMsg.id, selectedChat.chatId);
+                markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
             }
         });
 
