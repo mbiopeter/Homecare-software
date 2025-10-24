@@ -13,7 +13,7 @@ export const AllVisitsApi = async () => {
             : Array.isArray(response.data?.data)
                 ? response.data.data
                 : [];
-        //console.log('all AllVisitsApi', response);
+        console.log('all AllVisitsApi', JSON.stringify(response, null, 4));
         return rawData;
 
 

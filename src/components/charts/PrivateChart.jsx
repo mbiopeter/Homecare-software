@@ -7,7 +7,7 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import dayjs from 'dayjs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mapApiMessages, MessageStatusIcon } from './ChartComponents';
-import { sendWebsocketMessage, subscribeToChat } from '../../api/useWebSocket';
+import { markMessageAsDelivered, markMessageAsRead, sendWebsocketMessage, subscribeToChat } from '../../api/useWebSocket';
 import { Smile } from "lucide-react";
 import Picker from 'emoji-picker-react';
 import { SpecificChatsApi } from '../../api/Chat';
@@ -21,8 +21,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
     const [replyTo, setReplyTo] = useState(null);
     const [loading, setLoading] = useState(false);
     const [messagesMap, setMessagesMap] = useState({});
-    const [editingMessage, setEditingMessage] = useState(null); // message being edited
-    const [activeMenu, setActiveMenu] = useState(null); // id of message whose menu is open
+    const [editingMessage, setEditingMessage] = useState(null); 
+    const [activeMenu, setActiveMenu] = useState(null); 
     const fileInputRef = useRef(null);
     const emojiPickerRef = useRef(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -39,6 +39,12 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                 ...prev,
                 [selectedChat.name]: [...formattedMessages],
             }));
+            formattedMessages.forEach((msg) => {
+                if (msg.sender !== 'me' && !msg.seen) {
+                    markMessageAsRead(msg.id, selectedChat.chatId);
+                }
+            });
+
         } catch (error) {
             console.error(error);
         } finally {
@@ -172,12 +178,12 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                     : undefined
             };
 
-            setMessagesMap((prev) => {
+/*             setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                 chatMsgs.push(newMsg);
                 return { ...prev, [selectedChat.name]: chatMsgs };
             });
-
+ */
             setInputText('');
             setPendingAttachment(null);
             setReplyTo(null);
@@ -209,6 +215,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                     chatMsgs.push(mappedMsg);
                     return { ...prev, [selectedChat.name]: chatMsgs };
                 });
+                //immediately mark message as delivered
+                markMessageAsDelivered(incomingMsg.id, selectedChat.chatId);
             }
         });
 
@@ -261,6 +269,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
     };
 
     const handleDelete = (id) => {
+        setEditingMessage(null);
+        setReplyTo(null)
         setMessagesMap((prev) => {
             const updated = { ...prev };
             updated[selectedChat.name] = updated[selectedChat.name].filter((m) => m.id !== id);
@@ -274,92 +284,93 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
         const showMenu = activeMenu === msg.id;
 
         return (
-            <div key={msg.id} className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
+            <div
+                key={msg.id}
+                className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
                 <div
-                    className={`relative p-4 rounded-md shadow-sm cursor-pointer max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
-                    onClick={() => handleMessageClick(msg)}
-                    title="Click to reply">
-                    {/* More (⋮) menu for messages I sent */}
-                    {isSent && (
-                        <div className="absolute -left-5 rounded-full to-red-300 top-2">
-                            <KeyboardArrowDownIcon
-                                fontSize="small"
-                                className="menu-trigger cursor-pointer text-gray-400 hover:text-gray-600"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveMenu(showMenu ? null : msg.id);
-                                }}
-                            />
-                            {showMenu && (
-                                <div className="message-menu absolute right-0 mt-1 bg-white text-gray-700 shadow-md rounded-md text-sm z-50">
+                    className={`relative p-4 rounded-md shadow-sm max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
+                    title="Message options">
+                    {/* Down arrow icon INSIDE bubble (left, vertically centered) */}
+                    <div className="absolute left-1 top-1/2 -translate-y-1/2 flex items-center">
+                        <KeyboardArrowDownIcon
+                            fontSize="small"
+                            className="menu-trigger cursor-pointer text-white/80 hover:text-white"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveMenu(showMenu ? null : msg.id);
+                            }}/>
 
-                                    <div
-                                        className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
-                                        onClick={() => {
-                                            handleEdit(msg)
-                                        }}>
-                                        Edit
-                                    </div>
-                                    <div
-                                        className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
-                                        onClick={() => handleDelete(msg.id)}>
-                                        Delete
-                                    </div>
+                        {/* MENU — now opens to the LEFT */}
+                        {showMenu && (
+                            <div className="message-menu absolute right-7 top-1/2 -translate-y-1/2 bg-white text-gray-700 shadow-md rounded-md border border-gray-300 text-sm z-50">
+                                <div
+                                    className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                    onClick={() => handleEdit(msg)}>
+                                    Edit
                                 </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Reply preview */}
-                    {msg.replyTo && (
-                        <div className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30" : "border-blue-500 bg-gray-200"}`}>
-                            <div className="text-[11px] font-semibold">
-                                {msg.replyTo.sender === "me" ? "You" : "Other"}
+                                <div
+                                    className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                    onClick={() => handleDelete(msg.id)}>
+                                    Delete
+                                </div>
+                                <div
+                                    className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                    onClick={() => handleMessageClick(msg)}>
+                                    Reply
+                                </div>
                             </div>
-                            <div className="text-[12px] truncate">
-                                {msg.replyTo.text ||
-                                    (msg.replyTo.attachment
-                                        ? msg.replyTo.attachment.type?.startsWith("image")
-                                            ? "Photo"
-                                            : "Attachment"
-                                        : "")}
-                            </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
 
-                    {/* Image attachments */}
-                    {msg.attachment?.type?.startsWith("image") && (
-                        <div className="mb-2">
-                            <img
-                                src={msg.attachment.uri}
-                                alt={msg.attachment.name || "image"}
-                                className="rounded-md w-full max-h-[300px] object-cover cursor-pointer"
+                    {/* Message content (with padding to avoid icon overlap) */}
+                    <div className="pl-5">
+                        {/* Reply preview */}
+                        {msg.replyTo && (
+                            <div
+                                className={`border-l-4 pl-2 mb-2 rounded-sm ${isSent ? "border-white/60 bg-blue-400/30": "border-blue-500 bg-gray-200"}`}>
+                                <div className="text-[11px] font-semibold">
+                                    {msg.replyTo.sender === "me" ? "You" : "Other"}
+                                </div>
+                                <div className="text-[12px] truncate">
+                                    {msg.replyTo.text || (msg.replyTo.attachment ? msg.replyTo.attachment.type?.startsWith("image") ? "Photo" : "Attachment": "")}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Image attachments */}
+                        {msg.attachment?.type?.startsWith("image") && (
+                            <div className="mb-2">
+                                <img
+                                    src={msg.attachment.uri}
+                                    alt={msg.attachment.name || "image"}
+                                    className="rounded-md w-full max-h-[300px] object-cover cursor-pointer"
+                                    onClick={(e) => {e.stopPropagation();handleOpenAttachment(msg.attachment);}}/>
+                            </div>
+                        )}
+
+                        {/* File attachments */}
+                        {msg.attachment && !msg.attachment.type?.startsWith("image") && (
+                            <div
+                                className="flex items-center gap-2 mb-2 cursor-pointer"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleOpenAttachment(msg.attachment);
-                                }}
-                            />
-                        </div>
-                    )}
+                                }}>
+                                <InsertDriveFileIcon className={isSent ? "text-white" : "text-gray-700"}/>
+                                <div className="text-sm truncate">
+                                    {msg.attachment.name || "Attachment"}
+                                </div>
+                            </div>
+                        )}
 
-                    {/* File attachments */}
-                    {msg.attachment && !msg.attachment.type?.startsWith("image") && (
-                        <div
-                            className="flex items-center gap-2 mb-2 cursor-pointer"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenAttachment(msg.attachment);
-                            }}>
-                            <InsertDriveFileIcon className={isSent ? "text-white" : "text-gray-700"} />
-                            <div className="text-sm truncate">{msg.attachment.name || "Attachment"}</div>
-                        </div>
-                    )}
-
-                    {/* Text */}
-                    {msg.text && <div className="text-[14px] leading-snug">{msg.text}</div>}
+                        {/* Text */}
+                        {msg.text && (
+                            <div className="text-[14px] leading-snug">{msg.text}</div>
+                        )}
+                    </div>
                 </div>
 
-                {/* Time + tick (status) below bubble */}
+                {/* Time + status below bubble */}
                 <div className="flex items-center gap-1 mt-1 text-[11px] text-gray-700">
                     <span>{msg.time}</span>
                     {msg.sender === "me" && <MessageStatusIcon message={msg} />}
@@ -367,6 +378,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
             </div>
         );
     };
+
+
 
     return (
         <div className='w-full flex flex-col h-[95vh]'>
