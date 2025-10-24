@@ -102,7 +102,7 @@ export function markMessageAsDelivered(messageId, chatId) {
     };
 
     sendWebsocketMessage("/app/chat/messagedelivered", payload);
-    console.log("Marked message as DELIVERED:", payload);
+    //console.log("Marked message as DELIVERED:", payload);
 }
 
 

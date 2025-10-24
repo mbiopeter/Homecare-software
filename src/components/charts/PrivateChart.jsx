@@ -217,19 +217,6 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
                 });
                 //immediately mark message as delivered
                 markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
-
-                // Immediately update UI for "delivered" status
-                setMessagesMap((prev) => {
-                    const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
-
-                    const updatedMsgs = chatMsgs.map((msg) =>
-                        msg.id === incomingMsg.messageId
-                            ? { ...msg, delivered: true }
-                            : msg
-                    );
-
-                    return { ...prev, [selectedChat.name]: updatedMsgs };
-                });
             }
         });
 
