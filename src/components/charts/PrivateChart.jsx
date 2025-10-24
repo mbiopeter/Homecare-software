@@ -218,39 +218,49 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     const updated = { ...prev };
                     const chatName = selectedChat.name;
                     const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
-                    const idx = chatMsgs.findIndex((m) => {
-                        if (m.sender !== "me" || m.sent) return false;
-                        if (m.id === incomingMsg.tempId || m.tempId === incomingMsg.tempId) return true;
-                        const msgTime = dayjs(m.date + " " + m.time, "YYYY-MM-DD HH:mm");
-                        const incomingTime = dayjs(incomingMsg.timestamp);
-                        const diff = Math.abs(msgTime.diff(incomingTime, "second"));
 
-                        return (
-                            m.text === incomingMsg.content &&
-                            diff < 10
+                    // 🧠 Determine if the message is mine or from someone else
+                    const isFromMe = incomingMsg.senderName === currentUserName;
+
+                    if (isFromMe) {
+                        // ✅ If it's my own message being echoed back, update the pending one
+                        const idx = chatMsgs.findIndex(
+                            (m) =>
+                                m.sender === "me" &&
+                                !m.sent &&
+                                m.text === incomingMsg.content
                         );
-                    });
 
-                    if (idx !== -1) {
-                        chatMsgs[idx] = {
-                            ...chatMsgs[idx],
-                            id: incomingMsg.messageId,
-                            sent: true,
-                            delivered: mappedMsg.delivered ?? false,
-                            read: mappedMsg.read ?? false,
-                            text: mappedMsg.text || chatMsgs[idx].text,
-                            time: mappedMsg.time || chatMsgs[idx].time,
-                        };
-                        delete chatMsgs[idx].tempId;
+                        if (idx !== -1) {
+                            chatMsgs[idx] = {
+                                ...chatMsgs[idx],
+                                id: incomingMsg.messageId,
+                                sent: true,
+                                delivered: mappedMsg.delivered ?? false,
+                                read: mappedMsg.read ?? false,
+                            };
+                            delete chatMsgs[idx].tempId;
+                        } else {
+                            // Prevent duplicates
+                            const alreadyExists = chatMsgs.some(
+                                (m) => m.id === incomingMsg.messageId
+                            );
+                            if (!alreadyExists) chatMsgs.push(mappedMsg);
+                        }
                     } else {
-                        chatMsgs.push(mappedMsg);
+                        // 🆕 Message from another user → append if new
+                        const alreadyExists = chatMsgs.some(
+                            (m) => m.id === incomingMsg.messageId
+                        );
+                        if (!alreadyExists) chatMsgs.push(mappedMsg);
+
+                        // 📩 Mark as delivered only on receiver side
+                        markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
                     }
 
                     updated[chatName] = chatMsgs;
                     return updated;
                 });
-
-                markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
             }
         });
 
@@ -258,6 +268,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
             if (subscription) subscription.unsubscribe();
         };
     }, [selectedChat, currentUserName]);
+
 
     useEffect(() => {
         const handleClickOutside = (event) => {
