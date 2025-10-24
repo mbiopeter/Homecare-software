@@ -21,9 +21,11 @@ import GroupChart from "./GroupChart";
 import PrivateChart from "./PrivateChart";
 import CircularProgress from '@mui/material/CircularProgress';
 import { SpecificChatsApi } from "../../api/Chat";
-export default function PopupMenu({ isOpen, onClose }) {
+export default function PopupMenu({ isOpen, onClose,user }) {
     const { allMyChats } = useContext(ItemsContext);
     const [loading, setLoading] = useState(false);
+
+    //console.log('Current User:',JSON.stringify(user, null ,4))
 
     const [initialMessages, setInitialMessages] = useState([]);
     const [activeTab, setActiveTab] = useState("Messages");
@@ -54,25 +56,55 @@ export default function PopupMenu({ isOpen, onClose }) {
         );
     }, []);
 
+
     useEffect(() => {
+        const currentUserName = user?.userName;
+
         if (!allMyChats || allMyChats.length === 0) return;
-        const formattedChats = allMyChats.map((chat) => ({
-            chatId: chat.chatId,
-            name: chat.chatName || chat.userName2 || "Unknown User",
-            lastMessage: chat.lastMessage || "No messages yet",
-            time: formatChatTime(chat.time),
-            profileUri: chat.profileUrl || "https://i.pravatar.cc/150?img=1",
-            lastMessageStatus: chat.lastMessageStatus || "unread",
-            isPinned: chat.isPinned || false,
-            type:
-                chat.chatType === "GROUP"
-                    ? "group"
-                    : chat.chatType === "TEAM"
-                    ? "team"
-                    : "private",
-        }));
+
+        const formattedChats = allMyChats.map((chat) => {
+            let name = chat.chatName || "Unknown User";
+
+            if (chat.chatType === "PRIVATE") {
+                // Ensure exactly 2 members exist
+                const members = Array.isArray(chat.members)
+                    ? chat.members.slice(0, 2)
+                    : [];
+
+                // Find the member that is NOT the current user
+                const otherUser =
+                    members.find((m) => m !== currentUserName) ||
+                    chat.userName2 ||
+                    "Unknown User";
+
+                name = otherUser;
+            }
+
+            return {
+                chatId: chat.chatId,
+                name,
+                lastMessage: chat.lastMessage || "No messages yet",
+                time: formatChatTime(chat.time),
+                profileUri: chat.profileUrl || "https://i.pravatar.cc/150?img=1",
+                lastMessageStatus: chat.lastMessageStatus || "unread",
+                isPinned: chat.isPinned || false,
+                type:
+                    chat.chatType === "GROUP"
+                        ? "group"
+                        : chat.chatType === "TEAM"
+                        ? "team"
+                        : "private",
+                members:
+                    chat.chatType === "PRIVATE" && Array.isArray(chat.members)
+                        ? chat.members.slice(0, 2)
+                        : chat.members || [],
+            };
+        });
+
         setChats(formattedChats);
-    }, [allMyChats]);
+        //console.log("formattedChats:", JSON.stringify(formattedChats, null, 4));
+    }, [allMyChats, user]);
+
 
     useEffect(() => {
         if (selectedChat && selectedChat.chatId) {
