@@ -35,9 +35,9 @@ export const mapApiMessages = (apiData, currentUserName) => {
             text: msg.content,
             time: formattedTime,
             date: formattedDate,
-            delivered: msg.messageSent || false,
-            seen: msg.messageRead || false,
-            read: msg.messageRead || false,
+            sent:msg.messageSent,
+            delivered: msg.messageDelivered,
+            read: msg.messageRead,
             sender: msg.senderName === currentUserName ? 'me' : 'other',
             attachment: msg.comMessageAttachments?.length > 0 ? msg.comMessageAttachments : undefined,
             replyTo: replyTo
@@ -138,34 +138,27 @@ export const allUsers = [
     }
 ]
 
+// Determine message delivery status
 export const getMessageStatus = (msg) => {
-    if (!msg.delivered && !msg.read) return "pending";  
-    if (msg.delivered && !msg.read) return "sent";  
-    if (msg.delivered && msg.seen && !msg.read) return "delivered"; 
-    if (msg.read) return "read";             
-    return "sent";
+    if (msg.read) return "read";
+    if (msg.delivered) return "delivered";
+    if (msg.sent) return "sent";
+    return "pending";
 };
 
+//Visual status indicator (with icons)
 export const MessageStatusIcon = ({ message }) => {
     const status = getMessageStatus(message);
 
     switch (status) {
         case "pending":
-            // light grayish white — subtle but visible
             return <Clock size={14} className="text-gray-400" />;
-
         case "sent":
-            // slightly brighter white for contrast
             return <Check size={14} className="text-gray-400" />;
-
         case "delivered":
-            // warm amber — stands out on blue
-            return <CheckCheck size={14} className="text-amber-300" />;
-
+            return <CheckCheck size={14} className="text-gray-400" />;
         case "read":
-            // mint green — clear visual change, works on blue background
-            return <CheckCheck size={14} className="text-emerald-300" />;
-
+            return <CheckCheck size={14} className="text-blue-700" />;
         default:
             return null;
     }

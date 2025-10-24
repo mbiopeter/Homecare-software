@@ -44,7 +44,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     markMessageAsRead(msg.messageId, selectedChat.chatId);
                 }
             });
-
+            console.log('Chats message:', JSON.stringify(apiData, null, 4));
         } catch (error) {
             console.error(error);
         } finally {
@@ -115,8 +115,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                 resolve(base64String);
             };
             reader.onerror = (error) => reject(error);
-        });
-
+    });
+    const tempId = Date.now().toString();
     const sendMessage = async () => {
         try {
             if (!selectedChat) return;
@@ -158,11 +158,13 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
             }
 
             const newMsg = {
-                id: Date.now().toString(),
+                id: tempId,
+                tempId,
                 text: inputText.trim() || undefined,
                 time: dayjs().format('HH:mm'),
                 date: dayjs().format('YYYY-MM-DD'),
                 delivered: false,
+                sent: false,  
                 seen: false,
                 sender: 'me',
                 attachment: pendingAttachment || undefined,
@@ -178,12 +180,12 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     : undefined
             };
 
-/*             setMessagesMap((prev) => {
+            setMessagesMap((prev) => {
                 const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
                 chatMsgs.push(newMsg);
                 return { ...prev, [selectedChat.name]: chatMsgs };
             });
- */
+
             setInputText('');
             setPendingAttachment(null);
             setReplyTo(null);
@@ -193,11 +195,12 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                 replyToMessageId: replyTo?.id || '',
                 content: inputText.trim(),
                 timestamp: new Date().toISOString(),
-                comMessageAttachments: base64Data ? [fileInfo] : []
+                comMessageAttachments: base64Data ? [fileInfo] : [],
+                tempId
             };
 
-            // keep existing behavior: still attempt to send via websocket
             sendWebsocketMessage("/app/chat/sendmessage", messagePayload);
+        
         } catch (error) {
             console.error('Error sending message via WebSocket:', error);
         }
@@ -210,13 +213,37 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
             if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
                 const incomingMsg = parsedMessage.data;
                 const [mappedMsg] = mapApiMessages([incomingMsg], currentUserName);
+
                 setMessagesMap((prev) => {
-                    const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
-                    chatMsgs.push(mappedMsg);
-                    return { ...prev, [selectedChat.name]: chatMsgs };
+                    const updated = { ...prev };
+                    const chatMsgs = updated[selectedChat.name] ? [...updated[selectedChat.name]] : [];
+
+                    const idx = chatMsgs.findIndex(
+                        (m) =>
+                            m.sender === "me" &&
+                            !m.sent &&
+                            (m.tempId === incomingMsg.tempId || m.id === incomingMsg.tempId)
+                    );
+
+                    if (idx !== -1) {
+                        chatMsgs[idx] = {
+                            ...chatMsgs[idx],
+                            id: incomingMsg.messageId || chatMsgs[idx].id,
+                            sent: true,
+                            delivered: mappedMsg.delivered ?? false,
+                            read: mappedMsg.read ?? false,
+                        };
+                        delete chatMsgs[idx].tempId; 
+                    } else {
+                        chatMsgs.push(mappedMsg);
+                    }
+
+                    updated[selectedChat.name] = chatMsgs;
+                    return updated;
                 });
-                //immediately mark message as delivered
-                markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
+                if(mappedMsg.sender !== currentUserName){
+                    markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
+                }
             }
         });
 
