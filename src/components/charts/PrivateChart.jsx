@@ -207,23 +207,43 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation }) => {
         if (!selectedChat || !currentUserName) return;
 
         const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
-            if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
-                const incomingMsg = parsedMessage.data;
-                const [mappedMsg] = mapApiMessages([incomingMsg], currentUserName);
-                setMessagesMap((prev) => {
-                    const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
-                    chatMsgs.push(mappedMsg);
-                    return { ...prev, [selectedChat.name]: chatMsgs };
-                });
-                //immediately mark message as delivered
-                markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
-            }
+            const messages = parsedMessage?.data;
+            if (!Array.isArray(messages) || messages.length === 0) return;
+
+            messages.forEach((msg) => {
+                // Only process incoming messages not sent by the current user
+                if (msg.sender !== currentUserName) {
+                    const [mappedMsg] = mapApiMessages([msg], currentUserName);
+                    // Add the message to local state
+                    setMessagesMap((prev) => {
+                        const chatMsgs = prev[selectedChat.name] ? [...prev[selectedChat.name]] : [];
+                        chatMsgs.push(mappedMsg);
+                        return { ...prev, [selectedChat.name]: chatMsgs };
+                    });
+                    // Mark delivered and read to backend
+                    markMessageAsDelivered(msg.messageId, msg.chatId);
+                    markMessageAsRead(msg.messageId, msg.chatId);
+                    // Update local state immediately for UI
+                    setMessagesMap((prev) => {
+                        const updated = { ...prev };
+                        const msgs = updated[selectedChat.name] || [];
+                        updated[selectedChat.name] = msgs.map((m) =>
+                            m.id === msg.messageId
+                                ? { ...m, delivered: true, seen: true }
+                                : m
+                        );
+                        return updated;
+                    });
+                }
+            });
         });
 
         return () => {
             if (subscription) subscription.unsubscribe();
         };
     }, [selectedChat, currentUserName]);
+
+
 
     useEffect(() => {
         const handleClickOutside = (event) => {
