@@ -333,7 +333,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
               {/* Edit */}
               {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
-                <Tooltip title="Edit" arrow>
+                <Tooltip title="Edit visit" arrow>
                   <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <EditIcon className="p-[5px] text-gray-500" />
                   </div>
@@ -389,7 +389,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
               {/* Delete */}
               {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
                 <div className="relative">
-                  <Tooltip title="Delete" arrow>
+                  <Tooltip title="Delete visit" arrow>
                     <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                       <DeleteIcon className="p-1 text-red-400" />
                     </div>

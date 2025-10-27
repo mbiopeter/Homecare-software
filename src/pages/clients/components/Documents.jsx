@@ -23,6 +23,7 @@ const Documents = ({
     );
 
     const readFileAsBase64 = (file) => {
+        console.log('file:',file)
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => {

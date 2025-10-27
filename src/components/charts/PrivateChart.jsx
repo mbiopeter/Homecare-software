@@ -30,6 +30,21 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
     const emojiPickerRef = useRef(null);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const currentUserName = user.userName;
+    const chatRef = useRef(null);
+
+    const scrollToBottom = (ref, smooth = true) => {
+        if (!ref || !ref.current) return;
+
+        const el = ref.current;
+        el.scrollTo({
+            top: el.scrollHeight,
+            behavior: smooth ? "smooth" : "auto",
+        });
+    }
+
+    useEffect(() => {
+        scrollToBottom(chatRef);
+    }, [messagesMap]);
 
     const handleFetchConversation = async () => {
         setLoading(true);
@@ -370,6 +385,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
         return (
             <div
                 key={msg.id}
+                
                 className={`flex flex-col ${isSent ? "items-end" : "items-start"} mb-3`}>
                 <div
                     className={`relative p-4 rounded-md shadow-sm max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
@@ -503,7 +519,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
 
 
     return (
-        <div className='w-full flex flex-col h-[95vh]'>
+        <div  className='w-full flex flex-col h-[95vh]'>
             {/* Conversation header */}
             <div className='flex items-center justify-between px-4 py-3 border-b border-gray-200 shadow'>
                 <div className='flex items-center gap-3'>
@@ -543,7 +559,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     <CircularProgress sx={{ color: '#000080' }} size={40} />
                 </div>
             ) : (
-                <div className='flex-1 p-4 overflow-y-auto'>
+                <div ref={chatRef} className='flex-1 p-4 overflow-y-auto'>
                     {(() => {
                         const msgs = getCurrentMessages();
                         const groups = groupedMessages(msgs);
