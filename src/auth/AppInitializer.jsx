@@ -52,7 +52,6 @@ const AppInitializer = ({ setUser }) => {
                     };
                     setUser(mergedUser);
                 } else {
-                    // fallback to just decoded data
                     setUser(decoded);
                 }
             } catch (e) {

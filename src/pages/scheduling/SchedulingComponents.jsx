@@ -1,5 +1,8 @@
 
 import React, { useEffect, useRef } from 'react';
+import Tooltip from "@mui/material/Tooltip";
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
+import TimerOffOutlinedIcon from '@mui/icons-material/TimerOffOutlined';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import DownloadIcon from '@mui/icons-material/Download'
@@ -132,6 +135,9 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   };
 
   const[showConfirmModal, setShowConfirmModal] = useState(false);
+  const[confirmationHeader, setConfirmationHeader] = useState('');
+  const[confirmationMessage, setConfirmationMessage] = useState('');
+  const[confirmationType, setConfirmationType] = useState('')
   const handleVerify = async () => {
     try{
       const requestBody = {
@@ -164,6 +170,70 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
     }
   }
 
+  const handleClockOut = async () => {
+    try{
+      const visit_Id = visit?.visitCode;
+      const requestBody = {
+        visitId:visit_Id
+      }
+      if(!visit_Id){
+        console.log('Visit id not found')
+      }
+      const response = await axios.post(
+        `https://api.clockincare.com/Custom/Visit/clockOut`,
+        requestBody,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        }
+      );
+      if(response){
+        setShowPopup(true);
+        setShowPopupMessage('Visit clocked out succesfully!')
+        setShowPopupTiltle('clock out')
+      }
+
+    }catch(error){
+      setShowPopup(true);
+      setShowPopupMessage('Unable to clocked out the visit at the moment, Please try again latter or contact the admin')
+      setShowPopupTiltle('clock out')
+      console.log('error verify the visit', error);
+    }
+  }
+
+  const handleClockIn = async () => {
+    try{
+      const visit_Id = visit?.visitCode;
+      const requestBody = {
+        visitId:visit_Id
+      }
+      if(!visit_Id){
+        console.log('Visit id not found')
+      }
+      const response = await axios.post(
+        `https://api.clockincare.com/Custom/Visit/clockIn`,
+        requestBody,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        }
+      );
+      if(response){
+        setShowPopup(true);
+        setShowPopupMessage('Visit clocked in succesfully!')
+        setShowPopupTiltle('clock In')
+      }
+
+    }catch(error){
+      setShowPopup(true);
+      setShowPopupMessage('Unable to clocked in the visit at the moment, Please try again latter or contact the admin')
+      setShowPopupTiltle('clock In')
+      console.log('error verify the visit', error);
+    }
+  }
+
 
   return (
     <>
@@ -173,11 +243,11 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           onClose={() => setShowPopup(false)}
       />}
       {showConfirmModal &&<ConfirmationModal 
-        title='Verify'
-        message='Click Ok to verify the visit or cancel to cancel the request'
+        title={confirmationHeader}
+        message={confirmationMessage}
         onClose={() => setShowConfirmModal(false)}
         onSave={ () =>{
-          handleVerify();
+          confirmationType === 'verify' ? handleVerify(): confirmationType === 'clock_out' ? handleClockOut(): confirmationType === 'clock_in' ? handleClockIn() :'';
           setShowConfirmModal(false);
         }}
         setShowConfirmModal={setShowConfirmModal}
@@ -250,49 +320,102 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           )}
 
           {/* Hover Actions */}
+
           {hovered && (
             <div className="absolute z-1 left-0 -bottom-8 px-2 py-1 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow cursor-default">
-              <div onClick={() => setHovered(false)} className="cursor-pointer">
-                <CloseOutlinedIcon className="p-[6px] text-gray-500" />
-              </div>
-
-              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' &&<div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-                <EditIcon className="p-[5px] text-gray-500" />
-              </div>}
-
-              <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-                <DownloadIcon className="p-1 text-green-500" />
-              </div>
-
-              {visit.type === 'Completed' &&<div onClick={() => setShowConfirmModal(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-                <VerifiedUserIcon className="p-1 text-blue-700" />
-              </div>}
-
-              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' &&<div className="relative">
-                <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
-                  <DeleteIcon className="p-1 text-red-400" />
+              
+              {/* Close */}
+              <Tooltip title="Close" arrow>
+                <div onClick={() => setHovered(false)} className="cursor-pointer">
+                  <CloseOutlinedIcon className="p-[6px] text-gray-500" />
                 </div>
+              </Tooltip>
 
-                {/* Confirmation */}
-                {confirm && (
-                  <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
-                    <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
-                    <div className="flex justify-between">
-                      <button
-                        onClick={accept}
-                        className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
-                        {loading ? 'Deleting...': 'Confirm'}
-                      </button>
-                      <button
-                        onClick={reject}
-                        className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+              {/* Edit */}
+              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
+                <Tooltip title="Edit" arrow>
+                  <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <EditIcon className="p-[5px] text-gray-500" />
                   </div>
-                )}
-              </div>}
+                </Tooltip>
+              )}
+
+              {/* Download */}
+              <Tooltip title="Download PDF" arrow>
+                <div onClick={handleDownloadPDF} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                  <DownloadIcon className="p-1 text-green-500" />
+                </div>
+              </Tooltip>
+
+              {/* Verify */}
+              {visit.type === 'Completed' && (
+                <Tooltip title="Verify Visit" arrow>
+                  <div onClick={() => {
+                    setShowConfirmModal(true);
+                    setConfirmationHeader('Verify');
+                    setConfirmationMessage('Click Ok to verify the visit or cancel to cancel the request');
+                    setConfirmationType('verify')
+                    }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <VerifiedUserIcon className="p-1 text-blue-700" />
+                  </div>
+                </Tooltip>
+              )}
+              {visit.type === 'Inprogress' && (
+                <Tooltip title="Clock Out" arrow>
+                  <div onClick={() => {
+                      setShowConfirmModal(true);
+                      setConfirmationHeader('Clock Out');
+                      setConfirmationMessage('Click Ok to clock out of the visit or cancel to cancel the request');
+                      setConfirmationType('clock_out');
+                    }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <TimerOffOutlinedIcon className="p-1 text-blue-700" />
+                  </div>
+                </Tooltip>
+              )}
+
+              {visit.type === 'Scheduled' && (
+                <Tooltip title="Clock In" arrow>
+                  <div onClick={() => {
+                      setShowConfirmModal(true);
+                      setConfirmationHeader('Clock In');
+                      setConfirmationMessage('Click Ok to clock in of the visit or cancel to cancel the request');
+                      setConfirmationType('clock_in');
+                    }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <AccessTimeOutlinedIcon className="p-1 text-blue-700" />
+                  </div>
+                </Tooltip>
+              )}
+
+              {/* Delete */}
+              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
+                <div className="relative">
+                  <Tooltip title="Delete" arrow>
+                    <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                      <DeleteIcon className="p-1 text-red-400" />
+                    </div>
+                  </Tooltip>
+
+                  {/* Confirmation */}
+                  {confirm && (
+                    <div className="absolute z-20 -bottom-19 right-0 bg-white border border-gray-300 rounded shadow-md p-2 w-48">
+                      <p className="text-sm mb-2 text-gray-700">Delete this visit?</p>
+                      <div className="flex justify-between">
+                        <button
+                          onClick={accept}
+                          className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
+                          {loading ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button
+                          onClick={reject}
+                          className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
       </div>

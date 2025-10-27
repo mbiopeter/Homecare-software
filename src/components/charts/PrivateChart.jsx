@@ -117,6 +117,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
             reader.onerror = (error) => reject(error);
     });
     const tempId = Date.now().toString();
+
     const sendMessage = async () => {
         try {
             if (!selectedChat) return;
@@ -189,7 +190,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
             setInputText('');
             setPendingAttachment(null);
             setReplyTo(null);
-
+            //console.log('newMsg:', JSON.stringify(newMsg, null, 4));
             const messagePayload = {
                 chatId: selectedChat.chatId || '',
                 replyToMessageId: replyTo?.id || '',
@@ -254,8 +255,8 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                         );
                         if (!alreadyExists) chatMsgs.push(mappedMsg);
 
-                        // 📩 Mark as delivered only on receiver side
-                        markMessageAsDelivered(incomingMsg.messageId, selectedChat.chatId);
+                        // Mark as delivered only on receiver side
+                        markMessageAsRead(incomingMsg.messageId, selectedChat.chatId);
                     }
 
                     updated[chatName] = chatMsgs;
