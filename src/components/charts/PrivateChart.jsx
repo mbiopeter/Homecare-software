@@ -207,68 +207,103 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
         }
     };
 
-    useEffect(() => {
-        if (!selectedChat || !currentUserName) return;
+useEffect(() => {
+    if (!selectedChat || !currentUserName) return;
 
-        const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
-            if (parsedMessage?.subject === "new-message" && parsedMessage?.data) {
-                const incomingMsg = parsedMessage.data;
-                const [mappedMsg] = mapApiMessages([incomingMsg], currentUserName);
+    const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
+        if (parsedMessage?.subject !== "new-message" || !parsedMessage?.data) return;
 
-                setMessagesMap((prev) => {
-                    const updated = { ...prev };
-                    const chatName = selectedChat.name;
-                    const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
+        const incomingMsg = parsedMessage.data;
 
-                    // 🧠 Determine if the message is mine or from someone else
-                    const isFromMe = incomingMsg.senderName === currentUserName;
+        setMessagesMap((prev) => {
+            const updated = { ...prev };
+            const chatName = selectedChat.name;
+            const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
 
-                    if (isFromMe) {
-                        // ✅ If it's my own message being echoed back, update the pending one
-                        const idx = chatMsgs.findIndex(
-                            (m) =>
-                                m.sender === "me" &&
-                                !m.sent &&
-                                m.text === incomingMsg.content
-                        );
-
-                        if (idx !== -1) {
-                            chatMsgs[idx] = {
-                                ...chatMsgs[idx],
-                                id: incomingMsg.messageId,
-                                sent: true,
-                                delivered: mappedMsg.delivered ?? false,
-                                read: mappedMsg.read ?? false,
-                            };
-                            delete chatMsgs[idx].tempId;
-                        } else {
-                            // Prevent duplicates
-                            const alreadyExists = chatMsgs.some(
-                                (m) => m.id === incomingMsg.messageId
-                            );
-                            if (!alreadyExists) chatMsgs.push(mappedMsg);
-                        }
-                    } else {
-                        // 🆕 Message from another user → append if new
-                        const alreadyExists = chatMsgs.some(
-                            (m) => m.id === incomingMsg.messageId
-                        );
-                        if (!alreadyExists) chatMsgs.push(mappedMsg);
-
-                        // Mark as delivered only on receiver side
-                        markMessageAsRead(incomingMsg.messageId, selectedChat.chatId);
-                    }
-
-                    updated[chatName] = chatMsgs;
-                    return updated;
-                });
+            // 🔍 STEP 1: Find the message this one replies to (if any)
+            let replyToMessage;
+            if (incomingMsg.replyToMessageId) {
+                replyToMessage = chatMsgs.find(
+                    (m) => m.id === incomingMsg.replyToMessageId
+                );
             }
-        });
 
-        return () => {
-            if (subscription) subscription.unsubscribe();
-        };
-    }, [selectedChat, currentUserName]);
+            // 🕓 STEP 2: Format date/time
+            const dateObj = new Date(incomingMsg.timestamp);
+            const hours = String(dateObj.getHours()).padStart(2, "0");
+            const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+            const formattedTime = `${hours}:${minutes}`;
+            const formattedDate = dateObj.toISOString().split("T")[0];
+
+            // 🧱 STEP 3: Build message object (includes reply if found)
+            const mappedMsg = {
+                id: incomingMsg.messageId || Date.now(),
+                text: incomingMsg.content || "",
+                time: formattedTime,
+                date: formattedDate,
+                sent: incomingMsg.messageSent ?? (incomingMsg.senderName === currentUserName),
+                delivered: incomingMsg.messageDelivered ?? false,
+                read: incomingMsg.messageRead ?? false,
+                sender: incomingMsg.senderName === currentUserName ? "me" : "other",
+                attachment:
+                    incomingMsg.comMessageAttachments?.length > 0
+                        ? incomingMsg.comMessageAttachments
+                        : undefined,
+                replyTo: replyToMessage
+                    ? {
+                          id: replyToMessage.id,
+                          text: replyToMessage.text,
+                          time: replyToMessage.time,
+                          date: replyToMessage.date,
+                          sender: replyToMessage.sender,
+                          attachment: replyToMessage.attachment,
+                      }
+                    : undefined,
+            };
+
+            // 🧠 STEP 4: Handle ownership & deduplication
+            const isFromMe = incomingMsg.senderName === currentUserName;
+
+            if (isFromMe) {
+                // Handle echoed back messages (sent by me)
+                const idx = chatMsgs.findIndex(
+                    (m) => m.sender === "me" && !m.sent && m.text === incomingMsg.content
+                );
+
+                if (idx !== -1) {
+                    chatMsgs[idx] = {
+                        ...chatMsgs[idx],
+                        id: mappedMsg.id,
+                        sent: true,
+                        delivered: mappedMsg.delivered,
+                        read: mappedMsg.read,
+                    };
+                    delete chatMsgs[idx].tempId;
+                } else {
+                    const alreadyExists = chatMsgs.some(
+                        (m) => m.id === mappedMsg.id
+                    );
+                    if (!alreadyExists) chatMsgs.push(mappedMsg);
+                }
+            } else {
+                // Handle incoming message from others
+                const alreadyExists = chatMsgs.some(
+                    (m) => m.id === mappedMsg.id
+                );
+                if (!alreadyExists) chatMsgs.push(mappedMsg);
+
+                // Mark message as read
+                markMessageAsRead(incomingMsg.messageId, selectedChat.chatId);
+            }
+
+            updated[chatName] = chatMsgs;
+            return updated;
+        });
+    });
+
+    return () => subscription?.unsubscribe?.();
+}, [selectedChat, currentUserName]);
+
 
 
     useEffect(() => {
