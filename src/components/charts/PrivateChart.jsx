@@ -337,10 +337,10 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     className={`relative p-4 rounded-md shadow-sm max-w-[75%] break-words ${isSent ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-800"}`}
                     title="Message options">
                     {/* Down arrow icon INSIDE bubble (left, vertically centered) */}
-                    <div className="absolute left-1 top-1/2 -translate-y-1/2 flex items-center">
+                    <div className={`absolute ${isSent ? 'left-1':'right-1'} top-1/2 -translate-y-1/2 flex items-center`}>
                         <KeyboardArrowDownIcon
                             fontSize="small"
-                            className="menu-trigger cursor-pointer text-white/80 hover:text-white"
+                            className={`menu-trigger cursor-pointer  ${isSent ? 'text-white/80 hover:text-white':'text-gray-700 hover:text-gray-900'}`}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setActiveMenu(showMenu ? null : msg.id);
@@ -348,17 +348,17 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
 
                         {/* MENU — now opens to the LEFT */}
                         {showMenu && (
-                            <div className="message-menu absolute right-7 top-1/2 -translate-y-1/2 bg-white text-gray-700 shadow-md rounded-md border border-gray-300 text-sm z-50">
-                                <div
+                            <div className={`message-menu absolute ${isSent ? ' right-7' :' left-7'} top-1/2 -translate-y-1/2 bg-white text-gray-700 shadow-md rounded-md border border-gray-300 text-sm z-50`}>
+                                {isSent &&<div
                                     className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
                                     onClick={() => handleEdit(msg)}>
                                     Edit
-                                </div>
-                                <div
+                                </div>}
+                                {isSent &&<div
                                     className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
                                     onClick={() => handleDelete(msg.id)}>
                                     Delete
-                                </div>
+                                </div>}
                                 <div
                                     className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
                                     onClick={() => handleMessageClick(msg)}>
@@ -369,7 +369,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                     </div>
 
                     {/* Message content (with padding to avoid icon overlap) */}
-                    <div className="pl-5">
+                    <div className={` ${isSent ? 'pl-5':'pr-5'}`}>
                         {/* Reply preview */}
                         {msg.replyTo && (
                             <div
