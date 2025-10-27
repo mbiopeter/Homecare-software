@@ -3,6 +3,8 @@ import { Check,CheckCheck, Clock } from "lucide-react";
 
 //* Function to map API data to your desired format
 export const mapApiMessages = (apiData, currentUserName) => {
+    if (!Array.isArray(apiData)) return [];
+
     return apiData.map((msg, index, allMsgs) => {
         const dateObj = new Date(msg.timestamp);
         const hours = String(dateObj.getHours()).padStart(2, '0');
@@ -25,27 +27,108 @@ export const mapApiMessages = (apiData, currentUserName) => {
                     time: replyTime,
                     date: replyFormattedDate,
                     sender: originalMsg.senderName === currentUserName ? 'me' : 'other',
-                    attachment: originalMsg.comMessageAttachments?.length > 0 ? originalMsg.comMessageAttachments : undefined
+                    attachment: originalMsg.comMessageAttachments?.length > 0
+                        ? formatAttachments(originalMsg.comMessageAttachments)
+                        : undefined,
                 };
             }
         }
 
         return {
             id: msg.messageId || index + 1,
-            text: msg.content,
+            text: msg.content || "",
             time: formattedTime,
             date: formattedDate,
-            sent:msg.messageSent,
-            delivered: msg.messageDelivered,
-            read: msg.messageRead,
+            sent: msg.messageSent ?? false,
+            delivered: msg.messageDelivered ?? false,
+            read: msg.messageRead ?? false,
             sender: msg.senderName === currentUserName ? 'me' : 'other',
-            attachment: msg.comMessageAttachments?.length > 0 ? msg.comMessageAttachments : undefined,
-            replyTo: replyTo
+            attachment: msg.comMessageAttachments?.length > 0
+                ? formatAttachments(msg.comMessageAttachments)
+                : undefined,
+            replyTo,
         };
     });
 };
 
 
+//* format file for display
+
+export const formatAttachments = (attachments = []) => {
+    if (!attachments?.length) return undefined;
+
+    const formatted = attachments.map((file) => {
+        const {
+            fileName,
+            fileExtension,
+            fileData,
+            fileUrl,
+            fileType,
+            fileSizeInBytes,
+            tag,
+        } = file || {};
+
+        // Normalize MIME type
+        const cleanType =
+            fileType ||
+            (fileExtension ? `image/${fileExtension}` : "application/octet-stream");
+
+        // Classify attachment type
+        const category = cleanType.startsWith("image/")
+            ? "image"
+            : cleanType.startsWith("video/")
+            ? "video"
+            : cleanType.startsWith("audio/")
+            ? "audio"
+            : "file";
+
+        let uri = "";
+
+        // ✅ 1. Use fileUrl directly if it looks valid
+        if (fileUrl && (fileUrl.startsWith("http") || fileUrl.startsWith("blob:"))) {
+            uri = fileUrl;
+        }
+        // ✅ 2. Create Blob URL if we have base64 fileData
+        else if (fileData && typeof fileData === "string" && fileData.length > 50) {
+            try {
+                // Some APIs send base64 with prefix like "data:image/png;base64,..."
+                const base64Content = fileData.includes(",")
+                    ? fileData.split(",")[1]
+                    : fileData;
+
+                const byteCharacters = atob(base64Content);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: cleanType });
+                uri = URL.createObjectURL(blob); // ✅ This gives blob:https://... usable in <img src>
+            } catch (error) {
+                console.error("Error creating Blob URL:", error);
+                uri = `data:${cleanType};base64,${fileData}`; // fallback
+            }
+        }
+
+        // ✅ 3. Fallback: show nothing (prevents showing fileName)
+        if (!uri) {
+            console.warn("⚠️ Missing valid file URL for:", fileName);
+        }
+
+        return {
+            name: fileName || "Unnamed file",
+            uri,
+            type: cleanType,
+            extension: fileExtension || "",
+            size: Number(fileSizeInBytes) || 0,
+            tag: tag || "",
+            category,
+        };
+    });
+
+    // Return a single attachment if only one
+    return formatted.length === 1 ? formatted[0] : formatted;
+};
 
 //* format chat time display
 export const formatChatTime = (timestamp) => {

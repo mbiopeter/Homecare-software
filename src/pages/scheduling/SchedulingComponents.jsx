@@ -373,7 +373,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                 </Tooltip>
               )}
 
-              {visit.type === 'Scheduled' && (
+              {visit.type === 'Scheduled'&& new Date() >= new Date(`${visit.date}T${visit.shiftType.start}`) && (
                 <Tooltip title="Clock In" arrow>
                   <div onClick={() => {
                       setShowConfirmModal(true);

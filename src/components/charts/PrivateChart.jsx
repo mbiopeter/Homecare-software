@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ImageIcon from '@mui/icons-material/Image';
+import DownloadIcon from '@mui/icons-material/Download';
+import { IconButton } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloseIcon from '@mui/icons-material/Close';
@@ -207,102 +210,102 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
         }
     };
 
-useEffect(() => {
-    if (!selectedChat || !currentUserName) return;
+    useEffect(() => {
+        if (!selectedChat || !currentUserName) return;
 
-    const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
-        if (parsedMessage?.subject !== "new-message" || !parsedMessage?.data) return;
+        const subscription = subscribeToChat(selectedChat.chatId, (parsedMessage) => {
+            if (parsedMessage?.subject !== "new-message" || !parsedMessage?.data) return;
 
-        const incomingMsg = parsedMessage.data;
+            const incomingMsg = parsedMessage.data;
 
-        setMessagesMap((prev) => {
-            const updated = { ...prev };
-            const chatName = selectedChat.name;
-            const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
+            setMessagesMap((prev) => {
+                const updated = { ...prev };
+                const chatName = selectedChat.name;
+                const chatMsgs = updated[chatName] ? [...updated[chatName]] : [];
 
-            // 🔍 STEP 1: Find the message this one replies to (if any)
-            let replyToMessage;
-            if (incomingMsg.replyToMessageId) {
-                replyToMessage = chatMsgs.find(
-                    (m) => m.id === incomingMsg.replyToMessageId
-                );
-            }
+                // 🔍 STEP 1: Find the message this one replies to (if any)
+                let replyToMessage;
+                if (incomingMsg.replyToMessageId) {
+                    replyToMessage = chatMsgs.find(
+                        (m) => m.id === incomingMsg.replyToMessageId
+                    );
+                }
 
-            // 🕓 STEP 2: Format date/time
-            const dateObj = new Date(incomingMsg.timestamp);
-            const hours = String(dateObj.getHours()).padStart(2, "0");
-            const minutes = String(dateObj.getMinutes()).padStart(2, "0");
-            const formattedTime = `${hours}:${minutes}`;
-            const formattedDate = dateObj.toISOString().split("T")[0];
+                // 🕓 STEP 2: Format date/time
+                const dateObj = new Date(incomingMsg.timestamp);
+                const hours = String(dateObj.getHours()).padStart(2, "0");
+                const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+                const formattedTime = `${hours}:${minutes}`;
+                const formattedDate = dateObj.toISOString().split("T")[0];
 
-            // 🧱 STEP 3: Build message object (includes reply if found)
-            const mappedMsg = {
-                id: incomingMsg.messageId || Date.now(),
-                text: incomingMsg.content || "",
-                time: formattedTime,
-                date: formattedDate,
-                sent: incomingMsg.messageSent ?? (incomingMsg.senderName === currentUserName),
-                delivered: incomingMsg.messageDelivered ?? false,
-                read: incomingMsg.messageRead ?? false,
-                sender: incomingMsg.senderName === currentUserName ? "me" : "other",
-                attachment:
-                    incomingMsg.comMessageAttachments?.length > 0
-                        ? incomingMsg.comMessageAttachments
+                // 🧱 STEP 3: Build message object (includes reply if found)
+                const mappedMsg = {
+                    id: incomingMsg.messageId || Date.now(),
+                    text: incomingMsg.content || "",
+                    time: formattedTime,
+                    date: formattedDate,
+                    sent: incomingMsg.messageSent ?? (incomingMsg.senderName === currentUserName),
+                    delivered: incomingMsg.messageDelivered ?? false,
+                    read: incomingMsg.messageRead ?? false,
+                    sender: incomingMsg.senderName === currentUserName ? "me" : "other",
+                    attachment:
+                        incomingMsg.comMessageAttachments?.length > 0
+                            ? incomingMsg.comMessageAttachments
+                            : undefined,
+                    replyTo: replyToMessage
+                        ? {
+                            id: replyToMessage.id,
+                            text: replyToMessage.text,
+                            time: replyToMessage.time,
+                            date: replyToMessage.date,
+                            sender: replyToMessage.sender,
+                            attachment: replyToMessage.attachment,
+                        }
                         : undefined,
-                replyTo: replyToMessage
-                    ? {
-                          id: replyToMessage.id,
-                          text: replyToMessage.text,
-                          time: replyToMessage.time,
-                          date: replyToMessage.date,
-                          sender: replyToMessage.sender,
-                          attachment: replyToMessage.attachment,
-                      }
-                    : undefined,
-            };
+                };
 
-            // 🧠 STEP 4: Handle ownership & deduplication
-            const isFromMe = incomingMsg.senderName === currentUserName;
+                // 🧠 STEP 4: Handle ownership & deduplication
+                const isFromMe = incomingMsg.senderName === currentUserName;
 
-            if (isFromMe) {
-                // Handle echoed back messages (sent by me)
-                const idx = chatMsgs.findIndex(
-                    (m) => m.sender === "me" && !m.sent && m.text === incomingMsg.content
-                );
+                if (isFromMe) {
+                    // Handle echoed back messages (sent by me)
+                    const idx = chatMsgs.findIndex(
+                        (m) => m.sender === "me" && !m.sent && m.text === incomingMsg.content
+                    );
 
-                if (idx !== -1) {
-                    chatMsgs[idx] = {
-                        ...chatMsgs[idx],
-                        id: mappedMsg.id,
-                        sent: true,
-                        delivered: mappedMsg.delivered,
-                        read: mappedMsg.read,
-                    };
-                    delete chatMsgs[idx].tempId;
+                    if (idx !== -1) {
+                        chatMsgs[idx] = {
+                            ...chatMsgs[idx],
+                            id: mappedMsg.id,
+                            sent: true,
+                            delivered: mappedMsg.delivered,
+                            read: mappedMsg.read,
+                        };
+                        delete chatMsgs[idx].tempId;
+                    } else {
+                        const alreadyExists = chatMsgs.some(
+                            (m) => m.id === mappedMsg.id
+                        );
+                        if (!alreadyExists) chatMsgs.push(mappedMsg);
+                    }
                 } else {
+                    // Handle incoming message from others
                     const alreadyExists = chatMsgs.some(
                         (m) => m.id === mappedMsg.id
                     );
                     if (!alreadyExists) chatMsgs.push(mappedMsg);
+
+                    // Mark message as read
+                    markMessageAsRead(incomingMsg.messageId, selectedChat.chatId);
                 }
-            } else {
-                // Handle incoming message from others
-                const alreadyExists = chatMsgs.some(
-                    (m) => m.id === mappedMsg.id
-                );
-                if (!alreadyExists) chatMsgs.push(mappedMsg);
 
-                // Mark message as read
-                markMessageAsRead(incomingMsg.messageId, selectedChat.chatId);
-            }
-
-            updated[chatName] = chatMsgs;
-            return updated;
+                updated[chatName] = chatMsgs;
+                return updated;
+            });
         });
-    });
 
-    return () => subscription?.unsubscribe?.();
-}, [selectedChat, currentUserName]);
+        return () => subscription?.unsubscribe?.();
+    }, [selectedChat, currentUserName]);
 
 
 
@@ -425,9 +428,46 @@ useEffect(() => {
                                     src={msg.attachment.uri}
                                     alt={msg.attachment.name || "image"}
                                     className="rounded-md w-full max-h-[300px] object-cover cursor-pointer"
-                                    onClick={(e) => {e.stopPropagation();handleOpenAttachment(msg.attachment);}}/>
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleOpenAttachment(msg.attachment);
+                                    }}
+                                />
                             </div>
                         )}
+{/*                         {msg.attachment?.type?.startsWith("image") && (
+                            <div
+                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg shadow-sm mb-2"
+                                onClick={(e) => e.stopPropagation()}>
+
+                                <div className="flex items-center gap-3">
+                                    <ImageIcon sx={{ color: '#3b82f6', fontSize: 32 }} />
+                                    <div className="flex flex-col">
+                                        <span className="text-sm font-medium text-gray-800">
+                                            {msg.attachment.name || 'Image File'}
+                                        </span>
+                                        <span className="text-xs text-gray-500">
+                                            {msg.attachment.size
+                                                ? `${(msg.attachment.size / 1024).toFixed(1)} KB`
+                                                : ''}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <a
+                                    href={msg.attachment.uri}
+                                    download={msg.attachment.name || true}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <IconButton color="primary">
+                                        <DownloadIcon />
+                                    </IconButton>
+                                </a>
+                            </div>
+                        )} */}
+
 
                         {/* File attachments */}
                         {msg.attachment && !msg.attachment.type?.startsWith("image") && (
