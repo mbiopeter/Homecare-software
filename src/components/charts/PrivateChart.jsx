@@ -440,7 +440,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                         {/* Image attachments */}
                         {msg.attachment?.type?.startsWith("image") && (
                             <div className="mb-2">
-                                <a href={msg.attachment.uri}>{msg.attachment.uri}</a>
+                                <a href={msg.attachment.uri} target="_blank">URI</a>
                                 <img
                                     src={msg.attachment.uri}
                                     alt={msg.attachment.name || "image"}
@@ -454,7 +454,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                         )}
 
                         {/* File attachments */}
-                        {msg.attachment && !msg.attachment.type?.startsWith("image") && (
+                        {msg.attachment && !msg.attachment.type?.startsWith("file") && (
                             <div
                                 className="flex items-center gap-2 mb-2 cursor-pointer"
                                 onClick={(e) => {

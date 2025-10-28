@@ -1,0 +1,138 @@
+import { useState } from "react";
+import { RetroModal } from "../../components/RetroModal";
+
+
+const initialContactData = {
+    email: "jordan.mboya@tekobliss.com",
+    phone: "+1 (415) 555-0137",
+    address: "600 Market St",
+    city: "San Francisco, CA 94104",
+    country: "USA",
+};
+
+const ContactInfoPair = ({ label, value }) => (
+    <div className="flex py-2">
+        <span className="w-1/3 text-gray-700 font-medium">{label}</span>
+        <span className="w-2/3 text-gray-800 font-semibold">{value}</span>
+    </div>
+);
+const EditContactModalContent = ({ formData, handleChange }) => {
+    const FormField = ({ label, name, value, type = "text" }) => (
+        <div className="flex flex-col mb-4">
+            <label htmlFor={name} className="text-sm font-medium text-gray-700 mb-1">
+                {label}
+            </label>
+            <input
+                type={type}
+                id={name}
+                name={name}
+                value={value}
+                onChange={handleChange}
+                className="p-2 border border-gray-400 bg-white shadow-inner focus:outline-none focus:border-blue-500 transition duration-150"/>
+        </div>
+    );
+
+    return (
+        <div className="p-2">
+            <FormField 
+                label="Email" 
+                name="email" 
+                value={formData.email} 
+                handleChange={handleChange} 
+                type="email" />
+            <FormField 
+                label="Phone" 
+                name="phone" 
+                value={formData.phone} 
+                handleChange={handleChange} />
+            <FormField 
+                label="Address" 
+                name="address" 
+                value={formData.address} 
+                handleChange={handleChange} />
+            <FormField 
+                label="City" 
+                name="city" 
+                value={formData.city} 
+                handleChange={handleChange}/>
+            <FormField 
+                label="Country" 
+                name="country" 
+                value={formData.country} 
+                handleChange={handleChange} />
+        </div>
+    );
+};
+
+export const Contact = () => {
+    const [contactData, setContactData] = useState(initialContactData);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [tempData, setTempData] = useState(initialContactData);
+    const [isEditing, setIsEditing] = useState(false); 
+
+    const openModal = () => {
+        setTempData(contactData);
+        setIsEditing(true);
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setIsEditing(false);
+    };
+
+    const handleTempChange = (e) => {
+        const { name, value } = e.target;
+        setTempData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSave = () => {
+        setContactData(tempData);
+        setIsEditing(false);
+        closeModal(); 
+    };
+
+    const handleClear = () => {
+        setTempData(initialContactData);
+    }
+    
+    const handleEdit = () => {
+        setIsEditing(prev => !prev); 
+    }
+
+    return (
+        <>
+            <div className="background-color border shadow-md">
+                <div className="flex justify-between border-b items-center mb-4">
+                    <h2 className="text-[14px] p-2 font-bold text-gray-800">Contact Info</h2>
+                    <button 
+                        onClick={openModal}
+                        className="retro-btn py-1 px-3 m-2">
+                        Edit
+                    </button>
+                </div>
+
+                <div className="space-y-1 p-6">
+                    <ContactInfoPair label="Email" value={contactData.email} />
+                    <ContactInfoPair label="Phone" value={contactData.phone} />
+                    <ContactInfoPair label="Address" value={contactData.address} />
+                    <ContactInfoPair label="City" value={contactData.city} />
+                    <ContactInfoPair label="Country" value={contactData.country} />
+                </div>
+            </div>
+
+            <RetroModal
+                open={isModalOpen}
+                onClose={closeModal}
+                title="Edit Contact Information"
+                onSave={handleSave}
+                onCliear={handleClear}
+                isEditing={isEditing}>
+                <EditContactModalContent
+                    formData={tempData}
+                    handleChange={handleTempChange}
+                />
+            </RetroModal>
+        </>
+    );
+};

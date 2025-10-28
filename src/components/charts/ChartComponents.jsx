@@ -1,7 +1,86 @@
 import dayjs from "dayjs";
 import { Check,CheckCheck, Clock } from "lucide-react";
 
-//* Function to map API data to your desired format
+//* Convert Base64 string to Blob and create a browser-accessible URL
+const base64ToBlobUrl = (base64, contentType = 'application/octet-stream') => {
+    if (!base64) return null;
+
+    const base64Content = base64.includes(',') ? base64.split(',')[1] : base64;
+
+    try {
+        const byteCharacters = atob(base64Content);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: contentType });
+        return URL.createObjectURL(blob);
+    } catch (err) {
+        console.warn('Failed to convert Base64 to Blob:', err);
+        return null;
+    }
+};
+
+//* Format attachments for display
+export const formatAttachments = (attachments = []) => {
+    if (!attachments?.length) return undefined;
+
+    return attachments.map((file) => {
+        const {
+            fileName,
+            fileExtension,
+            fileData,
+            fileUrl,
+            fileType,
+            fileSizeInBytes,
+            tag,
+        } = file || {};
+
+        const cleanType =
+            fileType || (fileExtension ? `image/${fileExtension}` : 'application/octet-stream');
+
+        const category = cleanType.startsWith('image/')
+            ? 'image'
+            : cleanType.startsWith('video/')
+            ? 'video'
+            : cleanType.startsWith('audio/')
+            ? 'audio'
+            : 'file';
+
+        let uri = null;
+
+        // Prefer Base64 → Blob URL
+        if (fileData && typeof fileData === 'string') {
+            uri = base64ToBlobUrl(fileData, cleanType);
+        }
+
+        // Fallback to fileUrl only if it's HTTP(S) or valid in Expo
+        else if (
+            fileUrl &&
+            typeof fileUrl === 'string' &&
+            (fileUrl.startsWith('http://') || fileUrl.startsWith('https://') || fileUrl.startsWith('file://'))
+        ) {
+            uri = fileUrl;
+        }
+
+        if (!uri) {
+            console.warn('⚠️ No valid attachment URL or base64 data for:', fileName || 'Unnamed file');
+        }
+
+        return {
+            name: fileName || 'Unnamed file',
+            uri,
+            type: cleanType,
+            extension: fileExtension || '',
+            size: Number(fileSizeInBytes) || 0,
+            tag: tag || '',
+            category,
+        };
+    });
+};
+
+//* Map API messages to front-end structure
 export const mapApiMessages = (apiData, currentUserName) => {
     if (!Array.isArray(apiData)) return [];
 
@@ -15,142 +94,46 @@ export const mapApiMessages = (apiData, currentUserName) => {
         // Handle replies
         let replyTo = undefined;
         if (msg.replyToMessageId) {
-            const originalMsg = allMsgs.find(m => m.messageId === msg.replyToMessageId);
+            const originalMsg = allMsgs.find((m) => m.messageId === msg.replyToMessageId);
             if (originalMsg) {
                 const replyDate = new Date(originalMsg.timestamp);
-                const replyTime = `${String(replyDate.getHours()).padStart(2, '0')}:${String(replyDate.getMinutes()).padStart(2, '0')}`;
+                const replyTime = `${String(replyDate.getHours()).padStart(2, '0')}:${String(
+                    replyDate.getMinutes()
+                ).padStart(2, '0')}`;
                 const replyFormattedDate = replyDate.toISOString().split('T')[0];
 
                 replyTo = {
                     id: originalMsg.messageId,
-                    text: originalMsg.content || "",
+                    text: originalMsg.content || '',
                     time: replyTime,
                     date: replyFormattedDate,
                     sender: originalMsg.senderName === currentUserName ? 'me' : 'other',
-                    attachment: originalMsg.comMessageAttachments?.length > 0
-                        ? formatAttachments(originalMsg.comMessageAttachments)
-                        : undefined,
+                    attachment:
+                        originalMsg.comMessageAttachments?.length > 0
+                            ? formatAttachments(originalMsg.comMessageAttachments)
+                            : undefined,
                 };
             }
         }
 
         return {
             id: msg.messageId || index + 1,
-            text: msg.content || "",
+            text: msg.content || '',
             time: formattedTime,
             date: formattedDate,
             sent: msg.messageSent ?? false,
             delivered: msg.messageDelivered ?? false,
             read: msg.messageRead ?? false,
             sender: msg.senderName === currentUserName ? 'me' : 'other',
-            attachment: msg.comMessageAttachments?.length > 0
-                ? formatAttachments(msg.comMessageAttachments)
-                : undefined,
+            attachment:
+                msg.comMessageAttachments?.length > 0
+                    ? formatAttachments(msg.comMessageAttachments)
+                    : undefined,
             replyTo,
         };
     });
 };
 
-
-//* format file for display
-
-export const formatAttachments = (attachments = []) => {
-    if (!attachments?.length) return undefined;
-
-    // ✅ Check if URL is usable in the browser
-    const isValidUrl = (url) => {
-        try {
-            const parsed = new URL(url);
-            return ['http:', 'https:', 'blob:', 'data:'].includes(parsed.protocol);
-        } catch {
-            return false;
-        }
-    };
-
-    // ✅ Convert base64 → Blob → object URL
-    const base64ToObjectUrl = (base64, contentType = 'application/octet-stream') => {
-        try {
-            const base64Content = base64.includes(',') ? base64.split(',')[1] : base64;
-            const byteCharacters = atob(base64Content);
-            const byteNumbers = new Array(byteCharacters.length);
-            for (let i = 0; i < byteCharacters.length; i++) {
-                byteNumbers[i] = byteCharacters.charCodeAt(i);
-            }
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: contentType });
-            return URL.createObjectURL(blob); // ✅ Creates blob:https://... usable in <img src>
-        } catch (error) {
-            console.error('❌ Failed to create object URL from base64:', error);
-            return null;
-        }
-    };
-
-    const formatted = attachments.map((file) => {
-        const {
-            fileName,
-            fileExtension,
-            fileData,
-            fileUrl,
-            fileType,
-            fileSizeInBytes,
-            tag,
-        } = file || {};
-
-        // ✅ Determine MIME type
-        const cleanType =
-            fileType ||
-            (fileExtension ? `image/${fileExtension}` : 'application/octet-stream');
-
-        // ✅ Detect category
-        const category = cleanType.startsWith('image/')
-            ? 'image'
-            : cleanType.startsWith('video/')
-            ? 'video'
-            : cleanType.startsWith('audio/')
-            ? 'audio'
-            : 'file';
-
-        let uri = '';
-
-        // ✅ 1. Use existing fileUrl if valid
-        if (fileUrl && isValidUrl(fileUrl)) {
-            uri = fileUrl;
-        }
-
-        // ✅ 2. If base64 data exists, convert it to object URL
-        else if (fileData && typeof fileData === 'string' && fileData.length > 50) {
-            const objectUrl = base64ToObjectUrl(fileData, cleanType);
-            if (objectUrl) {
-                uri = objectUrl;
-            } else {
-                // Fallback: data URL
-                uri = `data:${cleanType};base64,${fileData.includes(',') ? fileData.split(',')[1] : fileData}`;
-            }
-        }
-
-        // ✅ 3. Skip invalid file:// (not accessible in browsers)
-        else if (fileUrl?.startsWith('file://')) {
-            console.warn('⚠️ Skipping local file path (not accessible in browser):', fileUrl);
-        }
-
-        // ✅ 4. Warn if no usable URL found
-        if (!uri) {
-            console.warn('⚠️ No valid file URL or base64 data for:', fileName);
-        }
-
-        return {
-            name: fileName || 'Unnamed file',
-            uri,
-            type: cleanType,
-            extension: fileExtension || '',
-            size: Number(fileSizeInBytes) || 0,
-            tag: tag || '',
-            category,
-        };
-    });
-
-    return formatted.length === 1 ? formatted[0] : formatted;
-};
 
 //* format chat time display
 export const formatChatTime = (timestamp) => {
