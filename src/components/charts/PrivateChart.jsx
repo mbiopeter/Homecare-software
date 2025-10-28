@@ -440,6 +440,7 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                         {/* Image attachments */}
                         {msg.attachment?.type?.startsWith("image") && (
                             <div className="mb-2">
+                                <a href={msg.attachment.uri}>{msg.attachment.uri}</a>
                                 <img
                                     src={msg.attachment.uri}
                                     alt={msg.attachment.name || "image"}
@@ -451,39 +452,6 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
                                 />
                             </div>
                         )}
-{/*                         {msg.attachment?.type?.startsWith("image") && (
-                            <div
-                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg shadow-sm mb-2"
-                                onClick={(e) => e.stopPropagation()}>
-
-                                <div className="flex items-center gap-3">
-                                    <ImageIcon sx={{ color: '#3b82f6', fontSize: 32 }} />
-                                    <div className="flex flex-col">
-                                        <span className="text-sm font-medium text-gray-800">
-                                            {msg.attachment.name || 'Image File'}
-                                        </span>
-                                        <span className="text-xs text-gray-500">
-                                            {msg.attachment.size
-                                                ? `${(msg.attachment.size / 1024).toFixed(1)} KB`
-                                                : ''}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <a
-                                    href={msg.attachment.uri}
-                                    download={msg.attachment.name || true}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <IconButton color="primary">
-                                        <DownloadIcon />
-                                    </IconButton>
-                                </a>
-                            </div>
-                        )} */}
-
 
                         {/* File attachments */}
                         {msg.attachment && !msg.attachment.type?.startsWith("image") && (

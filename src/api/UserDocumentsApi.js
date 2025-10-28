@@ -41,8 +41,9 @@ export const UserDocumentsApi = async (userType, userId) => {
                 url: base64ToObjectUrl(base64Data, rest.type),
             }))
         );
-
+        console.log('Documents', JSON.stringify(documents, null, 4));
         return documents;
+
     } catch (error) {
         console.error("Failed to fetch Documents:", error);
         return [];

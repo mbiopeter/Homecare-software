@@ -57,6 +57,34 @@ export const mapApiMessages = (apiData, currentUserName) => {
 export const formatAttachments = (attachments = []) => {
     if (!attachments?.length) return undefined;
 
+    // ✅ Check if URL is usable in the browser
+    const isValidUrl = (url) => {
+        try {
+            const parsed = new URL(url);
+            return ['http:', 'https:', 'blob:', 'data:'].includes(parsed.protocol);
+        } catch {
+            return false;
+        }
+    };
+
+    // ✅ Convert base64 → Blob → object URL
+    const base64ToObjectUrl = (base64, contentType = 'application/octet-stream') => {
+        try {
+            const base64Content = base64.includes(',') ? base64.split(',')[1] : base64;
+            const byteCharacters = atob(base64Content);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: contentType });
+            return URL.createObjectURL(blob); // ✅ Creates blob:https://... usable in <img src>
+        } catch (error) {
+            console.error('❌ Failed to create object URL from base64:', error);
+            return null;
+        }
+    };
+
     const formatted = attachments.map((file) => {
         const {
             fileName,
@@ -68,65 +96,59 @@ export const formatAttachments = (attachments = []) => {
             tag,
         } = file || {};
 
-        // Normalize MIME type
+        // ✅ Determine MIME type
         const cleanType =
             fileType ||
-            (fileExtension ? `image/${fileExtension}` : "application/octet-stream");
+            (fileExtension ? `image/${fileExtension}` : 'application/octet-stream');
 
-        // Classify attachment type
-        const category = cleanType.startsWith("image/")
-            ? "image"
-            : cleanType.startsWith("video/")
-            ? "video"
-            : cleanType.startsWith("audio/")
-            ? "audio"
-            : "file";
+        // ✅ Detect category
+        const category = cleanType.startsWith('image/')
+            ? 'image'
+            : cleanType.startsWith('video/')
+            ? 'video'
+            : cleanType.startsWith('audio/')
+            ? 'audio'
+            : 'file';
 
-        let uri = "";
+        let uri = '';
 
-        // ✅ 1. Use fileUrl directly if it looks valid
-        if (fileUrl && (fileUrl.startsWith("http") || fileUrl.startsWith("blob:"))) {
+        // ✅ 1. Use existing fileUrl if valid
+        if (fileUrl && isValidUrl(fileUrl)) {
             uri = fileUrl;
         }
-        // ✅ 2. Create Blob URL if we have base64 fileData
-        else if (fileData && typeof fileData === "string" && fileData.length > 50) {
-            try {
-                // Some APIs send base64 with prefix like "data:image/png;base64,..."
-                const base64Content = fileData.includes(",")
-                    ? fileData.split(",")[1]
-                    : fileData;
 
-                const byteCharacters = atob(base64Content);
-                const byteNumbers = new Array(byteCharacters.length);
-                for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
-                }
-                const byteArray = new Uint8Array(byteNumbers);
-                const blob = new Blob([byteArray], { type: cleanType });
-                uri = URL.createObjectURL(blob); // ✅ This gives blob:https://... usable in <img src>
-            } catch (error) {
-                console.error("Error creating Blob URL:", error);
-                uri = `data:${cleanType};base64,${fileData}`; // fallback
+        // ✅ 2. If base64 data exists, convert it to object URL
+        else if (fileData && typeof fileData === 'string' && fileData.length > 50) {
+            const objectUrl = base64ToObjectUrl(fileData, cleanType);
+            if (objectUrl) {
+                uri = objectUrl;
+            } else {
+                // Fallback: data URL
+                uri = `data:${cleanType};base64,${fileData.includes(',') ? fileData.split(',')[1] : fileData}`;
             }
         }
 
-        // ✅ 3. Fallback: show nothing (prevents showing fileName)
+        // ✅ 3. Skip invalid file:// (not accessible in browsers)
+        else if (fileUrl?.startsWith('file://')) {
+            console.warn('⚠️ Skipping local file path (not accessible in browser):', fileUrl);
+        }
+
+        // ✅ 4. Warn if no usable URL found
         if (!uri) {
-            console.warn("⚠️ Missing valid file URL for:", fileName);
+            console.warn('⚠️ No valid file URL or base64 data for:', fileName);
         }
 
         return {
-            name: fileName || "Unnamed file",
+            name: fileName || 'Unnamed file',
             uri,
             type: cleanType,
-            extension: fileExtension || "",
+            extension: fileExtension || '',
             size: Number(fileSizeInBytes) || 0,
-            tag: tag || "",
+            tag: tag || '',
             category,
         };
     });
 
-    // Return a single attachment if only one
     return formatted.length === 1 ? formatted[0] : formatted;
 };
 
