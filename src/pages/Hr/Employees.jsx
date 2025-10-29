@@ -69,8 +69,9 @@ const Employees = () => {
 
     return (
         <div className="background-color border text-gray-700">
-            <div className="flex justify-between p-2 items-center mb-6">
-                <div className="flex gap-4 items-center w-2/3">
+            <div className="flex justify-between table-background-color border-b  p-2 items-center mb-6">
+                <h6 className='text-[18px]'>Employees</h6>
+                <div className="flex gap-4 items-center">
                     <input
                         type="text"
                         placeholder="Search name, email, dept..."
@@ -92,7 +93,7 @@ const Employees = () => {
             {/* Employee Table */}
             <div>
                 {/* Table Header */}
-                <div className="grid grid-cols-7 pb-2 px-2 border-b-2 text-sm font-semibold text-gray-500">
+                <div className="grid grid-cols-7 pb-2 px-2 border-b text-sm font-semibold text-gray-500">
                     <div className="col-span-2">Employee</div>
                     <div>Department</div>
                     <div>Title</div>

@@ -30,8 +30,8 @@ const SettingsPage = () => {
 
     return (
         <div className="background-color border text-gray-700">
-            <div className='flex p-2 border-b flex-row items-center justify-between'>
-                <h2 className="text-[18px] font-bold text-gray-800 mb-6">Settings</h2>
+            <div className='flex p-2 border-b flex-row items-center table-background-color justify-between'>
+                <h2 className="text-[18px] font-bold text-gray-800">Settings</h2>
                 <button
                     onClick={handleSave}
                     className="retro-btn">
@@ -68,8 +68,7 @@ const SettingsPage = () => {
                             name="payrollSchedule"
                             value={settings.payrollSchedule}
                             onChange={handleChange}
-                            className="retro-input w-full"
-                        >
+                            className="retro-input w-full">
                             <option value="Biweekly">Biweekly</option>
                             <option value="Weekly">Weekly</option>
                             <option value="Monthly">Monthly</option>
@@ -90,7 +89,7 @@ const SettingsPage = () => {
                             name="requireMFA"
                             checked={settings.requireMFA}
                             onChange={handleChange}
-                            className="retro-input w-full"
+                            className=""
                         />
                         <label htmlFor="requireMFA" className="ml-3 text-sm font-medium text-gray-700">
                             Require MFA for all employees

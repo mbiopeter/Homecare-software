@@ -262,6 +262,7 @@ function App() {
               <Route path="/payroll" element={<ProtectedElement hasAccess={BillingRoles} element={<PayrollPage />} />} />  
               <Route path="/billing" element={<ProtectedElement hasAccess={BillingRoles} element={<PayRoll />} />} />  
               <Route path="/PayrollBilling" element={<ProtectedElement hasAccess={BillingRoles} element={<PayrollBilling />} />} />
+              <Route path="/hr" element={<ProtectedElement hasAccess={BillingRoles} element={<HrMain />} />} />
               <Route path="/billing/:id" element={<ProtectedElement hasAccess={BillingRoles} element={<BillingPage />} />} />  
               <Route path="/massaging" element={<ProtectedElement hasAccess={homeRoles} element={<Message />} />} /> 
               <Route path="/marketing" element={<ProtectedElement hasAccess={homeRoles} element={<Marketing />} />} /> 
@@ -272,7 +273,6 @@ function App() {
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
               <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Settings />} />} />
               <Route path="/Libraries" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
-              <Route path="/hr" element={<ProtectedElement hasAccess={homeRoles} element={<HrMain />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

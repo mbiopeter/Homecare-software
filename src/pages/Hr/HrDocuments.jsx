@@ -116,7 +116,7 @@ const HrDocuments = () => {
         <>
             <div className="background-color shadow-md border text-black">
                 
-                <div className="flex justify-between border-b items-center p-2">
+                <div className="flex table-background-color justify-between border-b items-center p-2">
                     <h2 className="text-[18px] font-bold text-gray-800">My Documents</h2>
                     <button 
                         onClick={handleUploadClick}

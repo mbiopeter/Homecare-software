@@ -22,7 +22,7 @@ const PayrollBilling = () => {
     const renderComponent = () => {
         return(
             active === 'Dashboard' ? <Dashboard />:
-            active === 'PayRoll' ? <PayrollPage />:
+            /* active === 'PayRoll' ? <PayrollPage />: */
             active === 'Billing' ? <PayRoll />:
             active === 'Services' ? <ServicesPage />:
             null
@@ -34,9 +34,9 @@ const PayrollBilling = () => {
                 <div className='relative cursor-pointer' onClick={() => setActive('Dashboard')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
                 </div>
-                <div className='relative cursor-pointer' onClick={() => setActive('PayRoll')}>
+{/*                 <div className='relative cursor-pointer' onClick={() => setActive('PayRoll')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'PayRoll' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>PayRoll</span>
-                </div>
+                </div> */}
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
                 </div>

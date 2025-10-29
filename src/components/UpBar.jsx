@@ -64,8 +64,13 @@ const baseNavLinks = [
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
     },
     {
-        name: "Payroll/Billing",
+        name: "Billing",
         link: "/PayrollBilling",
+        roles: ['Admin', 'Billing Specialist']
+    },
+    {
+        name: "Hr",
+        link: "/hr",
         roles: ['Admin', 'Billing Specialist']
     },
     {

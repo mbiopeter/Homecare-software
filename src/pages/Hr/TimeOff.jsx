@@ -103,7 +103,7 @@ const TimeOff = () => {
         <div className="background-color border text-black">
             
             {/* Header: Title, Filter, and Bulk Action */}
-            <div className="flex justify-between items-center mb-6 p-2">
+            <div className="flex justify-between border-b table-background-color items-center mb-6 p-2">
                 <h2 className="text-[18px] font-bold text-gray-800">Time Off Requests</h2>
                 
                 <div className="flex gap-3 items-center">

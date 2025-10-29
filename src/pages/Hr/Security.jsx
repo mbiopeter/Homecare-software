@@ -1,6 +1,5 @@
 import React from 'react';
 
-// --- Data Structure ---
 const securityData = {
     mfaCoverage: "2/2 enabled",
     activeSessions: "3 active devices",
@@ -8,7 +7,6 @@ const securityData = {
     ipAllowlist: "73.162.**.**, 10.0.0.0/24"
 };
 
-// --- Reusable Info Pair Component ---
 const SecurityInfoPair = ({ label, value }) => (
     <div className="flex p-2">
         <span className="w-1/3 text-balck text-sm font-medium">{label}</span>
@@ -16,10 +14,7 @@ const SecurityInfoPair = ({ label, value }) => (
     </div>
 );
 
-// --- Main Security Component (HR/Admin View) ---
 const Security = () => {
-    
-    // Placeholder for an action button handler, if one were present (e.g., Manage Devices)
     const handleManageDevices = () => {
         alert("Opening device management interface.");
     };
@@ -27,11 +22,10 @@ const Security = () => {
     return (
         <div className="background-color border text-gray-700">
             
-            <div className="flex justify-between p-2 items-center mb-4">
+            <div className="flex justify-between border-b table-background-color p-2 items-center mb-4">
                 <h2 className="text-[18px] font-bold text-gray-800">Security</h2>
             </div>
 
-            {/* Security Details List */}
             <div className="space-y-1">
                 <SecurityInfoPair 
                     label="MFA Coverage" 

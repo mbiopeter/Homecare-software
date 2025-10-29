@@ -9,6 +9,7 @@ import HrDocuments from './HrDocuments'
 import Security from './Security'
 import Audit from './Audit'
 import SettingsPage from './SettingsPage'
+import PayrollPage from '../payroll/PayrollPage'
 
 const HrMain = () => {
     const [menuOpen, setMenuOpen] = useState(false)
@@ -31,7 +32,7 @@ const HrMain = () => {
             case 'Dashboard': return <Dashboard />
             case 'Employees': return <Employees />
             case 'Time Off': return <TimeOff />
-            case 'Payroll': return <Payroll />
+            case 'Payroll': return <PayrollPage />
             case 'Benefits': return <Benefits />
             case 'Documents': return <HrDocuments />
             case 'Security': return <Security />
@@ -90,7 +91,7 @@ const HrMain = () => {
                 </div>
 
                 {/* Content */}
-                <main className="flex-1 p-4 md:p-6">
+                <main className="flex-1 overflow-auto p-4 md:p-6">
                     {renderPage()}
                 </main>
             </div>

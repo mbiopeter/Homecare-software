@@ -331,7 +331,7 @@ const PayrollPage = () => {
         .filter(Boolean);
 
     return (
-        <div className="p-2 space-y-6">
+        <div className="p-2">
             <div className="p-2 border">
                 {/* Header */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
