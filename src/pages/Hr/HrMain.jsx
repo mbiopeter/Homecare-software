@@ -1,103 +1,120 @@
-import React, { useState } from 'react'
-import {Home,User,CalendarDays,DollarSign,Gift,FileText,Shield,ClipboardList,Settings, Menu,X} from 'lucide-react'
-import { Dashboard } from './Dashboard'
-import Employees from './Employees'
-import TimeOff from './TimeOff'
-import Payroll from './Payroll'
-import Benefits from './Benefits'
-import HrDocuments from './HrDocuments'
-import Security from './Security'
-import Audit from './Audit'
-import SettingsPage from './SettingsPage'
-import PayrollPage from '../payroll/PayrollPage'
+import React, { useState } from 'react';
+import {
+    Home,
+    User,
+    CalendarDays,
+    DollarSign,
+    Gift,
+    FileText,
+    Shield,
+    ClipboardList,
+    Settings,
+    Menu,
+    X
+} from 'lucide-react';
+import { Dashboard } from './Dashboard';
+import Employees from './Employees';
+import TimeOff from './TimeOff';
+import PayrollPage from '../payroll/PayrollPage';
+import Benefits from './Benefits';
+import HrDocuments from './HrDocuments';
+import Security from './Security';
+import Audit from './Audit';
+import SettingsPage from './SettingsPage';
 
 const HrMain = () => {
-    const [menuOpen, setMenuOpen] = useState(false)
-    const [activePage, setActivePage] = useState('Dashboard')
+    const [activePage, setActivePage] = useState('Dashboard');
+    const [menuOpen, setMenuOpen] = useState(false);
 
     const menuItems = [
-        { icon: <Home size={18} />, name: 'Dashboard' },
-        { icon: <User size={18} />, name: 'Employees' },
-        { icon: <CalendarDays size={18} />, name: 'Time Off' },
-        { icon: <DollarSign size={18} />, name: 'Payroll' },
-        { icon: <Gift size={18} />, name: 'Benefits' },
-        { icon: <FileText size={18} />, name: 'Documents' },
-        { icon: <Shield size={18} />, name: 'Security' },
-        { icon: <ClipboardList size={18} />, name: 'Audit' },
-        { icon: <Settings size={18} />, name: 'Settings' },
-    ]
+        { icon: <Home size={16} />, name: 'Dashboard' },
+        { icon: <User size={16} />, name: 'Employees' },
+        { icon: <CalendarDays size={16} />, name: 'Time Off' },
+        { icon: <DollarSign size={16} />, name: 'Payroll' },
+        { icon: <Gift size={16} />, name: 'Benefits' },
+        { icon: <FileText size={16} />, name: 'Documents' },
+        { icon: <Shield size={16} />, name: 'Security' },
+        { icon: <ClipboardList size={16} />, name: 'Audit' },
+        { icon: <Settings size={16} />, name: 'Settings' },
+    ];
 
     const renderPage = () => {
         switch (activePage) {
-            case 'Dashboard': return <Dashboard />
-            case 'Employees': return <Employees />
-            case 'Time Off': return <TimeOff />
-            case 'Payroll': return <PayrollPage />
-            case 'Benefits': return <Benefits />
-            case 'Documents': return <HrDocuments />
-            case 'Security': return <Security />
-            case 'Audit': return <Audit />
-            case 'Settings': return <SettingsPage />
-            default: return <Dashboard />
+            case 'Dashboard': return <Dashboard />;
+            case 'Employees': return <Employees />;
+            case 'Time Off': return <TimeOff />;
+            case 'Payroll': return <PayrollPage />;
+            case 'Benefits': return <Benefits />;
+            case 'Documents': return <HrDocuments />;
+            case 'Security': return <Security />;
+            case 'Audit': return <Audit />;
+            case 'Settings': return <SettingsPage />;
+            default: return <Dashboard />;
         }
-    }
+    };
 
     return (
-        <div className="min-h-screen flex bg-gray-50 text-gray-800 h-[70vh]">
-
-            {/* Sidebar */}
-            <aside className={`fixed md:static top-0 left-0 h-full w-64 bg-white border-r shadow-sm flex flex-col justify-start gap-5 transition-transform duration-300 z-20 ${menuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-                <div>
-                    <h2 className="text-xs font-semibold text-gray-700 px-4 py-3 uppercase">Main</h2>
-                    <ul className="text-sm">
-                        {menuItems.map((item) => (
-                            <li
-                                key={item.name}
-                                onClick={() => {
-                                    setActivePage(item.name)
-                                    setMenuOpen(false)
-                                }}
-                                className={`px-4 py-2 flex items-center space-x-2 cursor-pointer  ${activePage === item.name ? 'bg-indigo-300 text-indigo-600 font-medium' : 'hover:bg-gray-100'}`}>
-                                {item.icon}
-                                <span>{item.name}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                {/* Quick Actions */}
-                <div className="p-4 background-color">
-                    <h3 className="text-sm font-semibold mb-2 text-gray-600">Quick Actions</h3>
-                    <div className="flex flex-col space-y-2">
-                        <button className="retro-btn">Add Employee</button>
-                        <button className="retro-btn">Bulk Import</button>
-                        <button className="retro-btn">Export PDF</button>
-                        <button className="retro-btn">My Profile</button>
-                    </div>
-                </div>
-            </aside>
-
-            {/* Overlay for mobile */}
-            {menuOpen && <div className="fixed inset-0 bg-transparent bg-opacity-30 z-10 md:hidden" onClick={() => setMenuOpen(false)}></div>}
-
-            {/* Main content */}
-            <div className="flex-1 flex flex-col md:ml-0 ml-0">
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b bg-white md:hidden">
-                    <h1 className="font-semibold text-lg">{activePage}</h1>
-                    <button onClick={() => setMenuOpen(!menuOpen)} className="p-2  border text-sm">
+        <div className="min-h-screen flex flex-col bg-gray-50 text-gray-800">
+            {/* Header */}
+            <header className="w-full bg-white border-b shadow-sm sticky top-0 z-30">
+                <div className="flex md:hidden items-center justify-between p-4 md:px-6">
+                    <button
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        className="p-2 border md:hidden">
                         {menuOpen ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>
 
-                {/* Content */}
-                <main className="flex-1 overflow-auto p-4 md:p-6">
-                    {renderPage()}
-                </main>
-            </div>
+                {/* Retro Tabs Navigation */}
+                <div className="retro-tab-container hidden md:flex flex-wrap justify-start  gap-2 overflow-x-auto scrollbar-hide px-4 py-2 bg-white border-t">
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.name}
+                            onClick={() => {
+                                setActivePage(item.name);
+                                setMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-2 px-4 py-2 font-medium whitespace-nowrap text-xs sm:text-sm ${
+                                activePage === item.name
+                                    ? 'retro-tab-active'
+                                    : 'retro-tab-inactive'
+                            }`}>
+                            {item.icon}
+                            <span>{item.name}</span>
+                        </button>
+                    ))}
+                </div>
+            </header>
+
+            {/* Mobile Dropdown */}
+            {menuOpen && (
+                <div className="flex flex-col bg-white border-b shadow-sm p-3 md:hidden z-20">
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.name}
+                            onClick={() => {
+                                setActivePage(item.name);
+                                setMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-2 px-4 py-2 font-medium text-sm ${
+                                activePage === item.name
+                                    ? 'retro-tab-active'
+                                    : 'retro-tab-inactive'
+                            }`}
+                        >
+                            {item.icon}
+                            <span>{item.name}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {/* Main Content */}
+            <main className="flex-1 overflow-auto p-4 md:p-6">
+                {renderPage()}
+            </main>
         </div>
-    )
-}
+    );
+};
 
-
-export default HrMain
+export default HrMain;
