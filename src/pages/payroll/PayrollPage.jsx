@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Switch, Checkbox } from '@mui/material';
+import { Switch } from '@mui/material';
 import dayjs from 'dayjs';
 import PayrollSettingsModal from './PayrollSettings';
 
@@ -22,8 +22,7 @@ const sampleData = [
                 interVisitMileage: '982.11 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
-                paid: true
+                paid: true,
             },
             {
                 date: 'Mon 03/10/25',
@@ -36,7 +35,6 @@ const sampleData = [
                 interVisitMileage: '22.4 @ $0.50',
                 mileage: 45.2,
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             },
             {
@@ -50,7 +48,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: 38.6,
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: true
             }
         ]
@@ -70,7 +67,6 @@ const sampleData = [
                 interVisitMileage: '612.34 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
                 paid: true
             },
             {
@@ -84,7 +80,6 @@ const sampleData = [
                 interVisitMileage: '30.2 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             },
             {
@@ -98,7 +93,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: true
             }
         ]
@@ -118,7 +112,6 @@ const sampleData = [
                 interVisitMileage: '415.67 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
                 paid: true
             },
             {
@@ -132,7 +125,6 @@ const sampleData = [
                 interVisitMileage: '20.3 @ $0.50',
                 mileage: 22.8,
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             },
             {
@@ -146,7 +138,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: true
             }
         ]
@@ -166,7 +157,6 @@ const sampleData = [
                 interVisitMileage: '389.01 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
                 paid: false
             },
             {
@@ -180,7 +170,6 @@ const sampleData = [
                 interVisitMileage: '15.9 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: true
             },
             {
@@ -194,7 +183,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             }
         ]
@@ -214,7 +202,6 @@ const sampleData = [
                 interVisitMileage: '148.11 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
                 paid: true
             },
             {
@@ -228,7 +215,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             },
             {
@@ -242,7 +228,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: 19.4,
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: true
             }
         ]
@@ -262,7 +247,6 @@ const sampleData = [
                 interVisitMileage: '123.50 @ $0.50',
                 mileage: '',
                 expenses: '',
-                qbStatus: '',
                 paid: true
             },
             {
@@ -276,7 +260,6 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: 17.5,
                 expenses: '',
-                qbStatus: 'Not Submitted',
                 paid: false
             },
             {
@@ -290,7 +273,7 @@ const sampleData = [
                 interVisitMileage: '',
                 mileage: '',
                 expenses: '',
-                qbStatus: 'Not Submitted',
+
                 paid: true
             }
         ]
@@ -312,28 +295,112 @@ const PayrollPage = () => {
     const handleNext = () => setStartDate(startDate.add(periodLength, 'day'));
     const handleCurrent = () => setStartDate(dayjs().startOf('week'));
 
+    const fmt = (num) => {
+        const n = typeof num === 'number' ? num : Number(num || 0);
+        return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    };
+
     const filteredData = sampleData
         .filter((d) => classFilter === 'All' || d.class === classFilter)
         .map(({ caregiver, visits, class: caregiverClass }) => {
-            const filteredVisits = visits.filter((v) => {
+            const visitsCopy = visits.map((v) => ({ ...v }));
+
+            const subsequent = visitsCopy.slice(1);
+
+            const computedVisits = visitsCopy.map((v, i) => {
+                if (i === 0) {
+                    return { ...v };
+                }
+
+                const hours = Number(v.hours || 0);
+                const overtime = Number(v.overtime || 0);
+
+                let expensesVal = 0;
+                if (v.expenses === '' || v.expenses === null || typeof v.expenses === 'undefined') {
+                    expensesVal = 50;
+                } else if (typeof v.expenses === 'number') {
+                    expensesVal = v.expenses;
+                } else {
+                    const cleaned = String(v.expenses).replace(/[^0-9.-]+/g, '');
+                    const parsed = parseFloat(cleaned);
+                    expensesVal = isNaN(parsed) ? 50 : parsed;
+                }
+
+                const totalAmount = (hours * normalRate) + (overtime * overtimeRate) + expensesVal;
+                const bonus = totalAmount * 0.04;
+                const netAmount = totalAmount + bonus;
+
+                return {
+                    ...v,
+                    _computedExpenses: expensesVal,
+                    _computedBonus: bonus,
+                    _computedTotalAmount: totalAmount,
+                    _computedNetAmount: netAmount
+                };
+            });
+
+            const totalOvertime = subsequent.reduce((sum, v) => sum + (Number(v.overtime) || 0), 0);
+            const totalHours = subsequent.reduce((sum, v) => sum + (Number(v.hours) || 0), 0);
+            const totalDays = subsequent.reduce((sum, v) => {
+                if (typeof v.days === 'number') return sum + v.days;
+                const parsed = parseFloat(v.days);
+                return sum + (isNaN(parsed) ? 0 : parsed);
+            }, 0);
+
+            const totalInterVisitMileage = subsequent.reduce((sum, v) => {
+                const txt = v.interVisitMileage || '';
+                const match = txt.match(/([\d,.]+)\s*@/);
+                if (match) {
+                    const num = parseFloat(match[1].replace(/,/g, '')) || 0;
+                    return sum + num;
+                }
+                return sum;
+            }, 0);
+
+            const totalExpenses = computedVisits.slice(1).reduce((sum, v) => {
+                return sum + (Number(v._computedExpenses || 0));
+            }, 0);
+
+            const totalAmountSum = computedVisits.slice(1).reduce((sum, v) => {
+                return sum + (Number(v._computedTotalAmount || 0));
+            }, 0);
+
+            const totalBonusSum = computedVisits.slice(1).reduce((sum, v) => {
+                return sum + (Number(v._computedBonus || 0));
+            }, 0);
+
+            const totalNetSum = computedVisits.slice(1).reduce((sum, v) => {
+                return sum + (Number(v._computedNetAmount || 0));
+            }, 0);
+
+            if (computedVisits.length > 0) {
+                computedVisits[0].overtime = totalOvertime;
+                computedVisits[0].hours = totalHours;
+                computedVisits[0].days = totalDays;
+                computedVisits[0].interVisitMileage = `${totalInterVisitMileage.toFixed(2)} @ $0.50`;
+                computedVisits[0]._computedExpenses = totalExpenses;
+                computedVisits[0]._computedBonus = totalBonusSum;
+                computedVisits[0]._computedTotalAmount = totalAmountSum;
+                computedVisits[0]._computedNetAmount = totalNetSum;
+            }
+
+            const filteredVisits = computedVisits.filter((v) => {
                 const term = searchTerm.toLowerCase();
                 const matchesSearch =
                     caregiver.toLowerCase().includes(term) ||
-                    v.client.toLowerCase().includes(term) ||
-                    v.service.toLowerCase().includes(term);
+                    (v.client || '').toLowerCase().includes(term) ||
+                    (v.service || '').toLowerCase().includes(term);
                 const matchesPaid = showPaid ? true : !v.paid;
                 return matchesSearch && matchesPaid;
             });
-            return filteredVisits.length > 0
-                ? { caregiver, class: caregiverClass, visits: filteredVisits }
-                : null;
+
+            return filteredVisits.length > 0 ? { caregiver, class: caregiverClass, visits: filteredVisits } : null;
         })
         .filter(Boolean);
 
     return (
         <div className="p-2">
             <div className="p-2 border">
-                {/* Header */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <h2 className="text-[15px] font-semibold text-gray-700">Payroll Batch</h2>
                     <div className="flex items-center gap-4">
@@ -343,7 +410,6 @@ const PayrollPage = () => {
                     </div>
                 </div>
 
-                {/* Controls */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <div className="flex items-center gap-3">
                         <label className="text-[14px] font-medium text-gray-600">Week</label>
@@ -359,29 +425,26 @@ const PayrollPage = () => {
                         <span className="text-sm text-gray-600">to</span>
                         <input className="retro-input w-40" type="date" value={endDate.format('YYYY-MM-DD')} disabled />
                     </div>
-
-                    <div className="flex items-center gap-3">
-                        <span className="text-sm text-gray-600">Bi-Weekly</span>
-                        <Switch checked={biWeekly} onChange={() => setBiWeekly(!biWeekly)} />
-                    </div>
                 </div>
 
-                {/* Filters */}
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
-                    <select className="retro-input w-40" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
-                        <option value="All">All</option>
-                        <option value="A">Class A</option>
-                        <option value="B">Class B</option>
-                        <option value="C">Class C</option>
-                    </select>
-
+                    <div className='flex flex-row gap-4 items-center'>
+                        <select className="retro-input w-40" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+                            <option value="All">All</option>
+                            <option value="A">Class A</option>
+                            <option value="B">Class B</option>
+                            <option value="C">Class C</option>
+                        </select>
+                        <div className="flex items-center gap-3">
+                            <span className="text-sm text-gray-600">Bi-Weekly</span>
+                            <Switch checked={biWeekly} onChange={() => setBiWeekly(!biWeekly)} />
+                        </div>
+                    </div>
                     <div className="flex items-center gap-2 text-sm">
-                        <Checkbox checked />
-                        <label>Group by Caregiver</label>
+                        <button className='retro-btn'>Run PayRoll</button>
                     </div>
                 </div>
 
-                {/* Table */}
                 <div className="overflow-auto border max-h-[55vh] rounded">
                     <table className="w-full text-[12px] text-gray-700 border-collapse">
                         <thead className="table-background-color sticky top-0 z-10 text-left">
@@ -396,14 +459,35 @@ const PayrollPage = () => {
                                 <th className="border px-2 py-1">Inter-Visit Mileage</th>
                                 <th className="border px-2 py-1">Mileage</th>
                                 <th className="border px-2 py-1">Expenses</th>
-                                <th className="border px-2 py-1">QB Status</th>
-                                <th className="border px-2 py-1 text-right">Total</th>
+                                <th className="border px-2 py-1 text-right">Bonus (4%)</th>
+                                <th className="border px-2 py-1 text-right">Total Amount</th>
+                                <th className="border px-2 py-1 text-right">Net Amount</th>
                             </tr>
                         </thead>
                         <tbody className="background-color">
                             {filteredData.map((group, groupIdx) =>
                                 group.visits.map((visit, idx) => {
-                                    const total = (visit.hours * normalRate) + (visit.overtime * overtimeRate);
+                                    const hours = Number(visit.hours || 0);
+                                    const overtime = Number(visit.overtime || 0);
+
+                                    const perVisitTotal = (hours * normalRate) + (overtime * overtimeRate);
+
+                                    const expVal = idx === 0
+                                        ? Number(visit._computedExpenses || 0)
+                                        : Number(visit._computedExpenses || 0);
+
+                                    const bonusVal = idx === 0
+                                        ? Number(visit._computedBonus || 0)
+                                        : Number(visit._computedBonus || 0);
+
+                                    const totalAmountVal = idx === 0
+                                        ? Number(visit._computedTotalAmount || 0)
+                                        : Number(visit._computedTotalAmount || 0);
+
+                                    const netAmountVal = idx === 0
+                                        ? Number(visit._computedNetAmount || 0)
+                                        : Number(visit._computedNetAmount || 0);
+
                                     return (
                                         <tr key={`${groupIdx}-${idx}`} className="border">
                                             {idx === 0 && (
@@ -418,16 +502,27 @@ const PayrollPage = () => {
                                             <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.client}</td>
                                             <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.service}</td>
                                             <td className={`px-2 border border-black py-1 text-right text-red-600 font-bold ${idx === 0 && 'bg-blue-50'}`}>
-                                                {visit.overtime > 0 ? visit.overtime.toFixed(2) : ''}
+                                                {visit.overtime > 0 ? Number(visit.overtime).toFixed(2) : ''}
                                             </td>
                                             <td className={`px-2 border border-black py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.hours}</td>
                                             <td className={`px-2 border border-black py-1 text-right ${idx === 0 && 'bg-blue-50'}`}>{visit.days}</td>
                                             <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.interVisitMileage}</td>
                                             <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.mileage}</td>
-                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.expenses}</td>
-                                            <td className={`px-2 border border-black py-1 ${idx === 0 && 'bg-blue-50'}`}>{visit.qbStatus}</td>
-                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${visit.paid ? 'text-green-600' : 'text-gray-500'}`}>
-                                                {visit.paid ? `$${total.toFixed(2)}` : `$${total.toFixed(2)} (Not Paid)`}
+
+                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${idx === 0 ? 'bg-blue-50 text-blue-700' : ''}`}>
+                                                {fmt(expVal)}
+                                            </td>
+
+                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${idx === 0 ? 'bg-blue-50 text-blue-700' : ''}`}>
+                                                {fmt(bonusVal)}
+                                            </td>
+
+                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${idx === 0 ? 'bg-blue-50 text-blue-700' : ''}`}>
+                                                {fmt(totalAmountVal)}
+                                            </td>
+
+                                            <td className={`px-2 border border-black py-1 text-right font-semibold ${idx === 0 ? 'bg-blue-50 text-blue-700' : ''}`}>
+                                                {fmt(netAmountVal)}
                                             </td>
                                         </tr>
                                     );
@@ -437,6 +532,7 @@ const PayrollPage = () => {
                     </table>
                 </div>
             </div>
+
             <PayrollSettingsModal setShowModal={setShowModal} showModal={showModal} />
         </div>
     );
