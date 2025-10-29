@@ -75,6 +75,7 @@ import { useUserRoles } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
 import Settings from "./pages/settings/Settings";
+import HrMain from "./pages/Hr/HrMain";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -271,7 +272,7 @@ function App() {
               <Route path="/services" element={<ProtectedElement hasAccess={homeRoles} element={<ServicesPage />} />} />
               <Route path="/settings" element={<ProtectedElement hasAccess={homeRoles} element={<Settings />} />} />
               <Route path="/Libraries" element={<ProtectedElement hasAccess={homeRoles} element={<Libraries />} />} />
-              <Route path="/testing" element={<ProtectedElement hasAccess={homeRoles} element={<TestingComponents />} />} />
+              <Route path="/hr" element={<ProtectedElement hasAccess={homeRoles} element={<HrMain />} />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

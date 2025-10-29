@@ -1007,7 +1007,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
             instructions: formData.instructions
         };
 
-        console.log('adls payload', JSON.stringify(newTask, null, 4));
+        console.log('adls payload', JSON.stringify(formData, null, 4));
 
         if (onAddTask) {
             onAddTask(newTask);
