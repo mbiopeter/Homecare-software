@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import EnrollmentModal from './EnrollmentModal';
 
 // --- Data Structure ---
 const employeeBenefitsData = [
@@ -31,9 +32,9 @@ const BenefitRow = ({ employee, onEdit }) => (
 );
 
 const Benefits = () => {
+    const [isOpen, setIsOpen] = useState(false);
     const handleOpenEnrollment = () => {
-        //alert("Opening company-wide benefit enrollment window.");
-        console.log("Open Enrollment button clicked.");
+        setIsOpen(true);
     };
 
     const handleEditEmployeeBenefits = (employeeId) => {
@@ -62,7 +63,7 @@ const Benefits = () => {
                     />
                 ))}
             </div>
-
+            <EnrollmentModal isOpen={isOpen} setIsOpen={setIsOpen} />
         </div>
     );
 }

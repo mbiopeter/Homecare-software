@@ -72,4 +72,7 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+.step-active {
+    @apply bg-black text-white;
+}
 }
