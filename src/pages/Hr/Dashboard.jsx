@@ -1,5 +1,5 @@
 const Card = ({ title, value }) => (
-    <div className="bg-white border  p-4 text-start border-l-4">
+    <div className="background-color border  p-4 text-start border-l-4">
         <h3 className="text-sm text-gray-500">{title}</h3>
         <p className="text-2xl font-semibold mt-1">{value}</p>
     </div>
@@ -15,7 +15,7 @@ export const Dashboard = () => (
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white p-4 border">
+            <div className="background-color p-4 border">
                 <div className="flex justify-between items-center mb-3">
                     <h2 className="font-semibold">Recent Activity</h2>
                     <a href="#" className="text-indigo-600 text-sm">View all</a>
@@ -26,7 +26,7 @@ export const Dashboard = () => (
                 </ul>
             </div>
 
-            <div className="bg-white p-4 border">
+            <div className="background-color p-4 border">
                 <div className="flex justify-between items-center mb-3">
                     <h2 className="font-semibold">Approvals</h2>
                     <a href="#" className="text-indigo-600 text-sm">Manage</a>

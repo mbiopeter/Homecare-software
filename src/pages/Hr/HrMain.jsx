@@ -3,6 +3,12 @@ import {Home,User,CalendarDays,DollarSign,Gift,FileText,Shield,ClipboardList,Set
 import { Dashboard } from './Dashboard'
 import Employees from './Employees'
 import TimeOff from './TimeOff'
+import Payroll from './Payroll'
+import Benefits from './Benefits'
+import HrDocuments from './HrDocuments'
+import Security from './Security'
+import Audit from './Audit'
+import SettingsPage from './SettingsPage'
 
 const HrMain = () => {
     const [menuOpen, setMenuOpen] = useState(false)
@@ -27,7 +33,7 @@ const HrMain = () => {
             case 'Time Off': return <TimeOff />
             case 'Payroll': return <Payroll />
             case 'Benefits': return <Benefits />
-            case 'Documents': return <Documents />
+            case 'Documents': return <HrDocuments />
             case 'Security': return <Security />
             case 'Audit': return <Audit />
             case 'Settings': return <SettingsPage />
@@ -92,19 +98,5 @@ const HrMain = () => {
     )
 }
 
-/* ====== COMPONENTS ====== */
-const Payroll = () => <EmptyPage title="Payroll" />
-const Benefits = () => <EmptyPage title="Benefits" />
-const Documents = () => <EmptyPage title="Documents" />
-const Security = () => <EmptyPage title="Security" />
-const Audit = () => <EmptyPage title="Audit" />
-const SettingsPage = () => <EmptyPage title="Settings" />
-
-/* ===== Shared Components ===== */
-const EmptyPage = ({ title }) => (
-    <div className="flex items-center justify-center h-full">
-        <h1 className="text-3xl font-semibold text-gray-500">{title} Page</h1>
-    </div>
-)
 
 export default HrMain
