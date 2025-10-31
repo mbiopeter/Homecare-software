@@ -30,6 +30,14 @@ import { MessageCircleMore } from 'lucide-react';
 
 import { RetroModal } from '../../../components/RetroModal';
 import { ArrowDownTrayIcon, ArrowPathIcon, PlusIcon, CogIcon,UserIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import {
+  User,
+  X,
+  UserCircle,
+  Car,
+  Clock,
+  AlertCircle,
+} from 'lucide-react';
 
 
 // all caregivers and the service they provide
@@ -754,11 +762,26 @@ const Modal = ({ isOpen, onClose, title }) => {
                     RECOMMEND
                   </button>
                   {showRecommendationModal && (
-                    <RetroModal open={showRecommendationModal} onClose={() => setShowRecommendationModal(false)} title={'Recommended Caregivers'}>
-                      <div ref={dropdownRef} className=" w-full mt-1 ">
-                        <div className="p-2 flex flex-col gap-2 max-h-64 overflow-y-auto">
-                          {recommendedCaregivers.length > 0 ? (
-                            recommendedCaregivers.map((caregiver) => (
+                    <div
+                      ref={dropdownRef}
+                      className="absolute z-30 top-full right-0 mt-2 w-80 table-background-color border border-slate-500  shadow-2xl overflow-y-auto max-h-72 backdrop-blur-sm">
+                      {recommendedCaregivers.length > 0 ? (
+                        <>
+                          <div className="px-4 py-2 border-b table-background-color flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-slate-700 font-semibold">
+                              <User className="w-4 h-4 text-blue-600" />
+                              <span>Recommended Caregivers</span>
+                            </div>
+                            <button
+                              onClick={() => setShowRecommendationModal(false)}
+                              className="text-slate-500 hover:text-slate-700"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="p-2 flex flex-col divide-y divide-slate-200">
+                            {recommendedCaregivers.map((caregiver) => (
                               <div
                                 key={caregiver.caregiverId}
                                 onClick={() => {
@@ -768,35 +791,48 @@ const Modal = ({ isOpen, onClose, title }) => {
                                   }));
                                   setShowRecommendationModal(false);
                                 }}
-                                className="flex items-center justify-between p-2 border cursor-pointer  transition-colors">
+                                className="flex justify-between items-center px-3 py-3 hover:bg-blue-50/70 cursor-pointer transition-all duration-150 rounded-lg"
+                              >
                                 <div className="flex flex-col">
-                                  <span className="font-semibold text-sm">{caregiver.name}</span>
-                                  <span className="text-xs text-gray-500">
-                                    Mileage: {caregiver.mileageCovered} miles
-                                  </span>
-                                  <span className="text-xs text-gray-500">
-                                    Hours Attended: {caregiver.hoursAttended} hrs
-                                  </span>
+                                  <div className="flex items-center gap-1">
+                                    <UserCircle className="w-4 h-4 text-blue-500" />
+                                    <span className="font-medium text-sm text-slate-800">{caregiver.name}</span>
+                                  </div>
+
+                                  <div className="flex gap-4 mt-1 text-xs text-slate-500">
+                                    <div className="flex items-center gap-1">
+                                      <Car className="w-3 h-3 text-emerald-500" />
+                                      <span>{caregiver.mileageCovered} mi</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <Clock className="w-3 h-3 text-orange-400" />
+                                      <span>{caregiver.hoursAttended} hrs</span>
+                                    </div>
+                                  </div>
                                 </div>
-                                <div className="flex items-center gap-4">
-                                  <a href={`tel:${caregiver.phone}`}>
-                                    <PhoneOutgoing className="w-5 h-5 text-green-500 hover:text-green-600" />
+
+                                <div className="flex items-center gap-3">
+                                  <a href={`tel:${caregiver.phone}`} title="Call caregiver">
+                                    <PhoneOutgoing className="w-4 h-4 text-green-500 hover:text-green-600 transition-transform hover:scale-110" />
                                   </a>
-                                  <a href='#'>
-                                    <MessageCircleMore className="w-5 h-5 text-blue-500 hover:text-blue-600" />
+                                  <a href="#" title="Message caregiver">
+                                    <MessageCircleMore className="w-4 h-4 text-blue-500 hover:text-blue-600 transition-transform hover:scale-110" />
                                   </a>
                                 </div>
                               </div>
-                            ))
-                          ) : (
-                            <p className="text-gray-500 text-center text-sm p-4">
-                              No caregivers available based on the criteria.
-                            </p>
-                          )}
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center py-6 text-slate-500">
+                          <AlertCircle className="w-6 h-6 mb-2 text-amber-400" />
+                          <p className="text-sm font-medium">No caregivers available</p>
                         </div>
-                      </div>
-                    </RetroModal>
+                      )}
+                    </div>
                   )}
+
+
                 </div>
                 {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
               </div>
