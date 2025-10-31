@@ -24,7 +24,7 @@ const employeeData = [
     },
 ];
 
-const EmployeeRow = ({ employee }) => {
+const EmployeeRow = ({ employee, setActivePage, setActiveEmployee }) => {
     const statusClass = employee.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700';
 
     return (
@@ -46,7 +46,10 @@ const EmployeeRow = ({ employee }) => {
             </div>
             <div className="text-gray-600">{employee.start}</div>
             <div>
-                <button className="text-indigo-600 font-medium hover:text-indigo-800 transition duration-150">
+                <button onClick={() => {
+                    setActivePage('Employee Details');
+                    setActiveEmployee(employee)
+                }} className="text-indigo-600 font-medium hover:text-indigo-800 transition duration-150">
                     View
                 </button>
             </div>
@@ -54,7 +57,7 @@ const EmployeeRow = ({ employee }) => {
     );
 };
 
-const Employees = () => {
+const Employees = ({setActivePage, setActiveEmployee}) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [departmentFilter, setDepartmentFilter] = useState('All');
     const departments = ['All', ...new Set(employeeData.map(e => e.dept))];
@@ -106,7 +109,7 @@ const Employees = () => {
                 <div className="mt-2 space-y-1">
                     {filteredEmployees.length > 0 ? (
                         filteredEmployees.map(employee => (
-                            <EmployeeRow key={employee.id} employee={employee} />
+                            <EmployeeRow key={employee.id} employee={employee}  setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/>
                         ))
                     ) : (
                         <p className="text-center py-8 text-gray-500 italic">No employees match your search or filter criteria.</p>

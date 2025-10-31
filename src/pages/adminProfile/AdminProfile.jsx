@@ -22,7 +22,7 @@ const ProfileTabs = ({ activeTab, setActiveTab }) => {
     ];
 
     return (
-        <div className="retro-tab-container flex flex-wrap justify-start sm:justify-center gap-2 overflow-x-auto scrollbar-hide">
+        <div className="retro-tab-container flex flex-wrap justify-start w-full gap-2 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
                 <button
                     key={tab}
@@ -39,7 +39,7 @@ const ProfileTabs = ({ activeTab, setActiveTab }) => {
 };
 
 // 📌 Sidebar Profile Card
-const ProfileCard = () => {
+const ProfileCard = ({activeEmployee}) => {
     const [image, setImage] = useState(
         "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=387"
     );
@@ -54,7 +54,7 @@ const ProfileCard = () => {
     };
 
     return (
-        <div className="background-color shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center rounded-2xl">
+        <div className="background-color shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
             <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                 <div className="relative">
                     <img
@@ -88,8 +88,8 @@ const ProfileCard = () => {
                 </div>
 
                 <div className="text-center sm:text-left">
-                    <h2 className="text-lg font-semibold text-gray-800">Jemima Awiti</h2>
-                    <p className="text-xs text-gray-500">System Administrator</p>
+                    <h2 className="text-lg font-semibold text-gray-800">{activeEmployee ? activeEmployee.name :'Jemima Awiti'}</h2>
+                    <p className="text-xs text-gray-500">{activeEmployee ? activeEmployee.title :'System Administrator'}</p>
 
                     <div className="mt-2 space-y-1">
                         <p className="text-gray-600 text-sm">
@@ -110,11 +110,11 @@ const ProfileCard = () => {
             <div className="mt-6 w-full text-sm text-gray-700">
                 <div className="flex justify-between flex-wrap gap-2">
                     <div className="flex flex-col gap-1">
-                        <span className="text-gray-900">Admin</span>
+                        <span className="text-gray-900">{activeEmployee ? activeEmployee.dept :'Admin'}</span>
                         <span className="text-gray-900">Location</span>
                     </div>
                     <div className="flex flex-col gap-1 text-right">
-                        <span className="font-medium">Jemima Awiti</span>
+                        <span className="font-medium">{activeEmployee ? activeEmployee.name :'Jemima Awiti'}</span>
                         <span className="font-medium">Nairobi, Kenya</span>
                     </div>
                 </div>
@@ -139,7 +139,7 @@ const ProfileCard = () => {
 };
 
 // 📌 Main Profile Page
-const AdminProfile = () => {
+const AdminProfile = ({activeEmployee}) => {
     const [activeTab, setActiveTab] = useState("Benefits");
 
     const renderContent = () => {
@@ -172,7 +172,7 @@ const AdminProfile = () => {
     return (
         <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
             <div className="flex flex-col md:flex-row gap-4">
-                <ProfileCard />
+                <ProfileCard activeEmployee={activeEmployee}/>
                 <div className="flex-1">
                     <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} />
                     <div className="mt-4">{renderContent()}</div>

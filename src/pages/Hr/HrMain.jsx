@@ -21,9 +21,11 @@ import HrDocuments from './HrDocuments';
 import Security from './Security';
 import Audit from './Audit';
 import SettingsPage from './SettingsPage';
+import AdminProfile from '../adminProfile/AdminProfile';
 
 const HrMain = () => {
     const [activePage, setActivePage] = useState('Dashboard');
+    const [activeEmployee, setActiveEmployee] = useState({});
     const [menuOpen, setMenuOpen] = useState(false);
 
     const menuItems = [
@@ -40,11 +42,12 @@ const HrMain = () => {
 
     const renderPage = () => {
         switch (activePage) {
-            case 'Dashboard': return <Dashboard />;
-            case 'Employees': return <Employees />;
+            case 'Dashboard': return <Dashboard setActivePage={setActivePage} />;
+            case 'Employees': return <Employees  setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/>;
+            case 'Employee Details': return <AdminProfile activeEmployee={activeEmployee}/>;
             case 'Time Off': return <TimeOff />;
             case 'Payroll': return <PayrollPage />;
-            case 'Benefits': return <Benefits />;
+            case 'Benefits': return <Benefits setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/>;
             case 'Documents': return <HrDocuments />;
             case 'Security': return <Security />;
             case 'Audit': return <Audit />;

@@ -23,23 +23,23 @@ const BenefitRow = ({ employee, onEdit }) => (
         </div>
         <div>
             <button 
-                onClick={() => onEdit(employee.id)}
-                className="text-indigo-600 font-medium hover:text-indigo-800 transition duration-150">
+                onClick={() => onEdit(employee)}
+                className="text-indigo-600 font-medium cursor-pointer hover:text-indigo-800 transition duration-150">
                 Edit
             </button>
         </div>
     </div>
 );
 
-const Benefits = () => {
+const Benefits = ({setActivePage, setActiveEmployee}) => {
     const [isOpen, setIsOpen] = useState(false);
     const handleOpenEnrollment = () => {
         setIsOpen(true);
     };
 
-    const handleEditEmployeeBenefits = (employeeId) => {
-        alert(`Opening benefits editor for employee ID: ${employeeId}`);
-        //console.log(`Edit button clicked for employee ID: ${employeeId}`);
+    const handleEditEmployeeBenefits = (employee) => {
+        setActivePage('Employee Details');
+        setActiveEmployee(employee)
     };
 
     return (
