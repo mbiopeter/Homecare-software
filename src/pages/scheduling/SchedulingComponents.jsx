@@ -237,6 +237,36 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
   return (
     <>
+      <style>{`
+        @keyframes dots {
+          0%, 20% {
+            color: rgba(0,0,0,0);
+            text-shadow:
+              .25em 0 0 rgba(0,0,0,0),
+              .5em 0 0 rgba(0,0,0,0);
+          }
+          40% {
+            color: #000;
+            text-shadow:
+              .25em 0 0 rgba(0,0,0,0),
+              .5em 0 0 rgba(0,0,0,0);
+          }
+          60% {
+            text-shadow:
+              .25em 0 0 #000,
+              .5em 0 0 rgba(0,0,0,0);
+          }
+          80%, 100% {
+            text-shadow:
+              .25em 0 0 #000,
+              .5em 0 0 #000;
+          }
+        }
+        .loading-dots::after {
+          content: '.';
+          animation: dots 1.5s steps(5, end) infinite;
+        }
+      `}</style>
       {showPopup &&<ToastModal 
           title={showPopupTitle}
           message={showPopupMessage}
@@ -272,9 +302,16 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
-            <div className="text-[9px] font-semibold">
+          <div className="text-[9px] font-semibold flex items-center gap-1">
+            <span>
               {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
-            </div>
+            </span>
+
+            {/* 🔵 Add loader if Inprogress */}
+            {visit.type === 'Inprogress' && (
+              <span className="loading-dots ml-1 text-gray-600"></span>
+            )}
+          </div>
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px]">Care Type: {visit.careType}</div>
