@@ -265,6 +265,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         .loading-dots::after {
           content: '.';
           animation: dots 1.5s steps(5, end) infinite;
+          font-size: 2em;
         }
       `}</style>
       {showPopup &&<ToastModal 
@@ -306,10 +307,9 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
             <span>
               {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
             </span>
-
-            {/* 🔵 Add loader if Inprogress */}
+            {/*Add loader if Inprogress */}
             {visit.type === 'Inprogress' && (
-              <span className="loading-dots ml-1 text-gray-600"></span>
+              <span className="loading-dots rounded-full ml-1 text-gray-600"></span>
             )}
           </div>
 
@@ -349,10 +349,10 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           </div>
 
           {/* Bottom Millage */}
-          {visit.usedMillage && activeFilter.some(f => f.title === 'Millage') && (
+          {visit.visitMileage && activeFilter.some(f => f.title === 'Millage') && (
             <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
               <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-              {visit.usedMillage}
+              {visit?.visitMileage?.distance}
             </div>
           )}
 
