@@ -47,7 +47,6 @@ const Benefits = ({setActivePage, setActiveEmployee}) => {
             
             <div className="flex p-2 border-b table-background-color justify-between items-center mb-4">
                 <h2 className="text-[18px] font-bold text-gray-800">Benefits</h2>
-                
                 <button 
                     onClick={handleOpenEnrollment}
                     className="retro-btn">
