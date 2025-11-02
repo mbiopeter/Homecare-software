@@ -695,6 +695,10 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 
 //ADLS MODALS
 export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
+    const {clientId} = useParams();
+    const [showAlert, setShowAlert] = useState();
+    const [alertTitle, setAlertTitle] = useState();
+    const [alertMessage, setAlertMessage] = useState();
     const [formData, setFormData] = useState({
         taskName: '',
         category: '',
@@ -758,183 +762,212 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
         }
     };
 
-    const handleSave = () => {
-        console.log('Saved data:', formData);
-        setShowModal(false);
+    const handleSave = async() => {
+        try{
+            const response = await axios.patch('https://api.clockincare.com/',formData,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            if (response) {
+                onAddTask(newTask);
+                setShowAlert(true);
+                setAlertTitle("ADLS!");
+                setAlertMessage("Adl Info edited successfully!");
+                setShowModal(false);
+            }
+        }catch(error){
+            console.log('error creating adls',error);
+            setShowAlert(true);
+            setAlertTitle("ADLS!");
+            setAlertMessage("Unable to edit Adl record at the moment!");
+            setShowModal(false);
+        }
     };
 
     return (
-        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Edit ADL">
-            <div className="p-2 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {/* Task Name */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            name="taskName"
-                            value={formData.taskName}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        />
-                    </div>
-                    {/* Category */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="category">Category *</label>
-                        <select
-                            id="category"
-                            name="category"
-                            value={formData.category}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="">Select Category</option>
-                            <option value="Bathing">Bathing</option>
-                            <option value="Dressing">Dressing</option>
-                            <option value="Grooming">Grooming</option>
-                            <option value="Oral Care">Oral Care</option>
-                            <option value="Toileting">Toileting</option>
-                            <option value="Continence">Continence</option>
-                            <option value="Feeding">Feeding</option>
-                            <option value="Mobility/Transfer">Mobility/Transfer</option>
-                            <option value="Ambulation">Ambulation</option>
-                            <option value="HouseKeeping">HouseKeeping</option>
-                            <option value="Meal Prep">Meal Prep</option>
-                            <option value="Laundary">Laundary</option>
-                            <option value="Medication reminder">Medication reminder</option>
-                            <option value="Safety Check">Safety Check</option>
-                            <option value="Wound Care">Wound Care</option>
-                        </select>
-                    </div>
-                    {/* Assistance Level */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
-                        <select
-                            id="assistanceLevel"
-                            name="assistanceLevel"
-                            value={formData.assistanceLevel}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="">Select Level</option>
-                            <option value="Independent">Independent</option>
-                            <option value="Supervision">Independent</option>
-                            <option value="Standby Assist">Standby Assist</option>
-                            <option value="Contact Guard">Contact Guard</option>
-                            <option value="Minimal Assist">Minimal Assist</option>
-                            <option value="Moderate Assist">Moderate Assist</option>
-                            <option value="Maximal Assist">Maximal Assist</option>
-                            <option value="Total Care">Total Assist</option>
-                        </select>
-                    </div>
-                    {/* Frequency */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
-                        <select
-                            id="frequency"
-                            name="frequency"
-                            value={formData.frequency}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="Daily">Daily</option>
-                            <option value="Each Shift">Each Shift</option>
-                            <option value="Custome Times">Custome Times</option>
-                            <option value="Specific Days">Specific Days</option>
-                        </select>
-                    </div>
-                    {/* Times of Day */}
-                    <div>
-                        <label className="block text-sm font-medium text-black">Times of Day</label>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="morning"
-                                    checked={formData.timesOfDay.morning}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded" />
-                                <span className="ml-2">Morning</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="noon"
-                                    checked={formData.timesOfDay.noon}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded" />
-                                <span className="ml-2">Noon</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="evening"
-                                    checked={formData.timesOfDay.evening}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded" />
-                                <span className="ml-2">Evening</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="night"
-                                    checked={formData.timesOfDay.night}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded" />
-                                <span className="ml-2">Night</span>
-                            </label>
+        <>
+            {showAlert && <ToastModal 
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setShowAlert(false)}
+            />}
+            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Edit ADL">
+                <div className="p-2 rounded-lg">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {/* Task Name */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
+                            <input
+                                type="text"
+                                id="taskName"
+                                name="taskName"
+                                value={formData.taskName}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            />
+                        </div>
+                        {/* Category */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="category">Category *</label>
+                            <select
+                                id="category"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="">Select Category</option>
+                                <option value="Bathing">Bathing</option>
+                                <option value="Dressing">Dressing</option>
+                                <option value="Grooming">Grooming</option>
+                                <option value="Oral Care">Oral Care</option>
+                                <option value="Toileting">Toileting</option>
+                                <option value="Continence">Continence</option>
+                                <option value="Feeding">Feeding</option>
+                                <option value="Mobility/Transfer">Mobility/Transfer</option>
+                                <option value="Ambulation">Ambulation</option>
+                                <option value="HouseKeeping">HouseKeeping</option>
+                                <option value="Meal Prep">Meal Prep</option>
+                                <option value="Laundary">Laundary</option>
+                                <option value="Medication reminder">Medication reminder</option>
+                                <option value="Safety Check">Safety Check</option>
+                                <option value="Wound Care">Wound Care</option>
+                            </select>
+                        </div>
+                        {/* Assistance Level */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
+                            <select
+                                id="assistanceLevel"
+                                name="assistanceLevel"
+                                value={formData.assistanceLevel}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="">Select Level</option>
+                                <option value="Independent">Independent</option>
+                                <option value="Supervision">Independent</option>
+                                <option value="Standby Assist">Standby Assist</option>
+                                <option value="Contact Guard">Contact Guard</option>
+                                <option value="Minimal Assist">Minimal Assist</option>
+                                <option value="Moderate Assist">Moderate Assist</option>
+                                <option value="Maximal Assist">Maximal Assist</option>
+                                <option value="Total Care">Total Assist</option>
+                            </select>
+                        </div>
+                        {/* Frequency */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
+                            <select
+                                id="frequency"
+                                name="frequency"
+                                value={formData.frequency}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="Daily">Daily</option>
+                                <option value="Each Shift">Each Shift</option>
+                                <option value="Custome Times">Custome Times</option>
+                                <option value="Specific Days">Specific Days</option>
+                            </select>
+                        </div>
+                        {/* Times of Day */}
+                        <div>
+                            <label className="block text-sm font-medium text-black">Times of Day</label>
+                            <div className="flex flex-wrap gap-2 mt-2">
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="morning"
+                                        checked={formData.timesOfDay.morning}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded" />
+                                    <span className="ml-2">Morning</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="noon"
+                                        checked={formData.timesOfDay.noon}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded" />
+                                    <span className="ml-2">Noon</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="evening"
+                                        checked={formData.timesOfDay.evening}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded" />
+                                    <span className="ml-2">Evening</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="night"
+                                        checked={formData.timesOfDay.night}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded" />
+                                    <span className="ml-2">Night</span>
+                                </label>
+                            </div>
+                        </div>
+                        {/* Custom Time */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
+                            <input
+                                type="time"
+                                id="customTime"
+                                name="customTime"
+                                value={formData.customTime}
+                                onChange={handleInputChange}
+                                className="retro-input w-full" />
+                        </div>
+                        {/* Start Date */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date</label>
+                            <input
+                                type="date"
+                                id="startDate"
+                                name="startDate"
+                                value={formData.startDate}
+                                onChange={handleInputChange}
+                                className="retro-input w-full" />
+                        </div>
+                        {/* End Date */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
+                            <input
+                                type="date"
+                                id="endDate"
+                                name="endDate"
+                                value={formData.endDate}
+                                onChange={handleInputChange}
+                                className="retro-input w-full" />
+                        </div>
+                        {/* Instructions */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
+                            <textarea
+                                id="instructions"
+                                name="instructions"
+                                rows="3"
+                                value={formData.instructions}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            ></textarea>
                         </div>
                     </div>
-                    {/* Custom Time */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
-                        <input
-                            type="time"
-                            id="customTime"
-                            name="customTime"
-                            value={formData.customTime}
-                            onChange={handleInputChange}
-                            className="retro-input w-full" />
-                    </div>
-                    {/* Start Date */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date</label>
-                        <input
-                            type="date"
-                            id="startDate"
-                            name="startDate"
-                            value={formData.startDate}
-                            onChange={handleInputChange}
-                            className="retro-input w-full" />
-                    </div>
-                    {/* End Date */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
-                        <input
-                            type="date"
-                            id="endDate"
-                            name="endDate"
-                            value={formData.endDate}
-                            onChange={handleInputChange}
-                            className="retro-input w-full" />
-                    </div>
-                    {/* Instructions */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
-                        <textarea
-                            id="instructions"
-                            name="instructions"
-                            rows="3"
-                            value={formData.instructions}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        ></textarea>
-                    </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
 export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
+    const {clientId} = useParams();
+    const [showAlert, setShowAlert] = useState();
+    const [alertTitle, setAlertTitle] = useState();
+    const [alertMessage, setAlertMessage] = useState();
     const [formData, setFormData] = useState({
         taskName: '',
         category: '',
@@ -989,212 +1022,233 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
         }
     };
 
-    const handleSave = () => {
-        if (!formData.taskName || !formData.category || !formData.startDate) {
-            alert('Please fill out all required fields (Task Name, Category, Start Date).');
-            return;
+    const handleSave = async () => {
+        try{
+            const newTask = {
+                taskName: formData.taskName,
+                category: formData.category,
+                assistanceLevel: formData.assistanceLevel,
+                frequency: formData.frequency,
+                clientADLTimesOfDay: formData.timesOfDay,
+                customTime: formData.customTime,
+                startDate: formData.startDate,
+                endDate: formData.endDate,
+                instructions: formData.instructions,    
+                client:{
+                    clientId:clientId
+                }
+            }
+            console.log('ADL payload',JSON.stringify(newTask, null, 4));
+            const response = await axios.post('https://api.clockincare.com/ClientADL ',newTask,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            if (response) {
+                onAddTask(newTask);
+                setShowAlert(true);
+                setAlertTitle("ADLS!");
+                setAlertMessage("Adl Info created successfully!");
+            }
+            setShowModal(false);
+        }catch(error){
+            console.log('error creating adls',error);
+            setShowAlert(true);
+            setAlertTitle("ADLS!");
+            setAlertMessage("Unable to create Adl record at the moment!");
         }
-
-        const newTask = {
-            id: Date.now(),
-            type: formData.category,
-            label: formData.taskName,
-            time: formData.customTime,
-            status: 'due',
-            category: 'Custom',
-            details: formData.assistanceLevel,
-            completionTime: '',
-            instructions: formData.instructions
-        };
-
-        console.log('adls payload', JSON.stringify(formData, null, 4));
-
-        if (onAddTask) {
-            onAddTask(newTask);
-        }
-
-        setShowModal(false);
     };
 
     return (
-        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add New ADL Task">
-            <div className="p-2 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {/* Task Name */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            name="taskName"
-                            value={formData.taskName}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        />
-                    </div>
-                    {/* Category */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="category">Category * uigu</label>
-                        <select
-                            id="category"
-                            name="category"
-                            value={formData.category}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="">Select Category</option>
-                            <option value="Bathing">Bathing</option>
-                            <option value="Dressing">Dressing</option>
-                            <option value="Grooming">Grooming</option>
-                            <option value="Oral Care">Oral Care</option>
-                            <option value="Toileting">Toileting</option>
-                            <option value="Continence">Continence</option>
-                            <option value="Feeding">Feeding</option>
-                            <option value="Mobility/Transfer">Mobility/Transfer</option>
-                            <option value="Ambulation">Ambulation</option>
-                            <option value="HouseKeeping">HouseKeeping</option>
-                            <option value="Meal Prep">Meal Prep</option>
-                            <option value="Laundary">Laundary</option>
-                            <option value="Medication reminder">Medication reminder</option>
-                            <option value="Safety Check">Safety Check</option>
-                            <option value="Wound Care">Wound Care</option>
-                        </select>
-                    </div>
-                    {/* Assistance Level */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
-                        <select
-                            id="assistanceLevel"
-                            name="assistanceLevel"
-                            value={formData.assistanceLevel}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="">Select Level</option>
-                            <option value="Independent">Independent</option>
-                            <option value="Supervision">Independent</option>
-                            <option value="Standby Assist">Standby Assist</option>
-                            <option value="Contact Guard">Contact Guard</option>
-                            <option value="Minimal Assist">Minimal Assist</option>
-                            <option value="Moderate Assist">Moderate Assist</option>
-                            <option value="Maximal Assist">Maximal Assist</option>
-                            <option value="Total Care">Total Assist</option>
-                        </select>
-                    </div>
-                    {/* Frequency */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
-                        <select
-                            id="frequency"
-                            name="frequency"
-                            value={formData.frequency}
-                            onChange={handleInputChange}
-                            className="retro-input w-full">
-                            <option value="Daily">Daily</option>
-                            <option value="Each Shift">Each Shift</option>
-                            <option value="Custome Times">Custome Times</option>
-                            <option value="Specific Days">Specific Days</option>
-                        </select>
-                    </div>
-                    {/* Times of Day */}
-                    <div>
-                        <label className="block text-sm font-medium text-black">Times of Day</label>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="morning"
-                                    checked={formData.timesOfDay.morning}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
-                                />
-                                <span className="ml-2">Morning</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="noon"
-                                    checked={formData.timesOfDay.noon}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
-                                />
-                                <span className="ml-2">Noon</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="evening"
-                                    checked={formData.timesOfDay.evening}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
-                                />
-                                <span className="ml-2">Evening</span>
-                            </label>
-                            <label className="flex items-center text-black">
-                                <input
-                                    type="checkbox"
-                                    name="night"
-                                    checked={formData.timesOfDay.night}
-                                    onChange={handleInputChange}
-                                    className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
-                                />
-                                <span className="ml-2">Night</span>
-                            </label>
+        <>
+            {showAlert && <ToastModal
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setShowAlert(false)}
+            />}
+            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add New ADL Task">
+                <div className="p-2 rounded-lg">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {/* Task Name */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="taskName">Task Name *</label>
+                            <input
+                                type="text"
+                                id="taskName"
+                                name="taskName"
+                                value={formData.taskName}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            />
+                        </div>
+                        {/* Category */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="category">Category * uigu</label>
+                            <select
+                                id="category"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="">Select Category</option>
+                                <option value="Bathing">Bathing</option>
+                                <option value="Dressing">Dressing</option>
+                                <option value="Grooming">Grooming</option>
+                                <option value="Oral Care">Oral Care</option>
+                                <option value="Toileting">Toileting</option>
+                                <option value="Continence">Continence</option>
+                                <option value="Feeding">Feeding</option>
+                                <option value="Mobility/Transfer">Mobility/Transfer</option>
+                                <option value="Ambulation">Ambulation</option>
+                                <option value="HouseKeeping">HouseKeeping</option>
+                                <option value="Meal Prep">Meal Prep</option>
+                                <option value="Laundary">Laundary</option>
+                                <option value="Medication reminder">Medication reminder</option>
+                                <option value="Safety Check">Safety Check</option>
+                                <option value="Wound Care">Wound Care</option>
+                            </select>
+                        </div>
+                        {/* Assistance Level */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="assistanceLevel">Assistance Level</label>
+                            <select
+                                id="assistanceLevel"
+                                name="assistanceLevel"
+                                value={formData.assistanceLevel}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="">Select Level</option>
+                                <option value="Independent">Independent</option>
+                                <option value="Supervision">Independent</option>
+                                <option value="Standby Assist">Standby Assist</option>
+                                <option value="Contact Guard">Contact Guard</option>
+                                <option value="Minimal Assist">Minimal Assist</option>
+                                <option value="Moderate Assist">Moderate Assist</option>
+                                <option value="Maximal Assist">Maximal Assist</option>
+                                <option value="Total Care">Total Assist</option>
+                            </select>
+                        </div>
+                        {/* Frequency */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="frequency">Frequency *</label>
+                            <select
+                                id="frequency"
+                                name="frequency"
+                                value={formData.frequency}
+                                onChange={handleInputChange}
+                                className="retro-input w-full">
+                                <option value="Daily">Daily</option>
+                                <option value="Each Shift">Each Shift</option>
+                                <option value="Custome Times">Custome Times</option>
+                                <option value="Specific Days">Specific Days</option>
+                            </select>
+                        </div>
+                        {/* Times of Day */}
+                        <div>
+                            <label className="block text-sm font-medium text-black">Times of Day</label>
+                            <div className="flex flex-wrap gap-2 mt-2">
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="morning"
+                                        checked={formData.timesOfDay.morning}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
+                                    />
+                                    <span className="ml-2">Morning</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="noon"
+                                        checked={formData.timesOfDay.noon}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
+                                    />
+                                    <span className="ml-2">Noon</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="evening"
+                                        checked={formData.timesOfDay.evening}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
+                                    />
+                                    <span className="ml-2">Evening</span>
+                                </label>
+                                <label className="flex items-center text-black">
+                                    <input
+                                        type="checkbox"
+                                        name="night"
+                                        checked={formData.timesOfDay.night}
+                                        onChange={handleInputChange}
+                                        className="h-4 w-4 text-indigo-600 rounded-none border-2 border-black"
+                                    />
+                                    <span className="ml-2">Night</span>
+                                </label>
+                            </div>
+                        </div>
+                        {/* Custom Time */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
+                            <input
+                                type="time"
+                                id="customTime"
+                                name="customTime"
+                                value={formData.customTime}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            />
+                        </div>
+                        {/* Start Date */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date *</label>
+                            <input
+                                type="date"
+                                id="startDate"
+                                name="startDate"
+                                value={formData.startDate}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            />
+                        </div>
+                        {/* End Date */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
+                            <input
+                                type="date"
+                                id="endDate"
+                                name="endDate"
+                                value={formData.endDate}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            />
+                        </div>
+                        {/* Instructions */}
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
+                            <textarea
+                                id="instructions"
+                                name="instructions"
+                                rows="3"
+                                value={formData.instructions}
+                                onChange={handleInputChange}
+                                className="retro-input w-full"
+                            ></textarea>
                         </div>
                     </div>
-                    {/* Custom Time */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="customTime">Custom Time (HH:MM)</label>
-                        <input
-                            type="time"
-                            id="customTime"
-                            name="customTime"
-                            value={formData.customTime}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        />
-                    </div>
-                    {/* Start Date */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="startDate">Start Date *</label>
-                        <input
-                            type="date"
-                            id="startDate"
-                            name="startDate"
-                            value={formData.startDate}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        />
-                    </div>
-                    {/* End Date */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="endDate">End Date</label>
-                        <input
-                            type="date"
-                            id="endDate"
-                            name="endDate"
-                            value={formData.endDate}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        />
-                    </div>
-                    {/* Instructions */}
-                    <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-black" htmlFor="instructions">Instructions</label>
-                        <textarea
-                            id="instructions"
-                            name="instructions"
-                            rows="3"
-                            value={formData.instructions}
-                            onChange={handleInputChange}
-                            className="retro-input w-full"
-                        ></textarea>
-                    </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
 export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
+    const {clientId} = useParams();
+    const [showAlert, setShowAlert] = useState();
+    const [alertTitle, setAlertTitle] = useState();
+    const [alertMessage, setAlertMessage] = useState();
     const [status, setStatus] = useState('Done');
     const [time, setTime] = useState('');
     const [notes, setNotes] = useState('');
@@ -1211,93 +1265,117 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
         }
     }, [showModal]);
 
-    const handleSave = () => {
-        const validationErrors = {};
-        if (!status) validationErrors.status = 'Status is required.';
-        if (!time) validationErrors.time = 'Time is required.';
-
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return;
-        };
-        const payload = { status, time, notes }
-
-        console.log('Recorded ADL:',JSON.stringify(payload, null, 4));
-        setShowModal(false);
+    const handleSave = async () => {
+        try{            
+            const validationErrors = {};
+            if (!status) validationErrors.status = 'Status is required.';
+            if (!time) validationErrors.time = 'Time is required.';
+            if (Object.keys(validationErrors).length > 0) {
+                setErrors(validationErrors);
+                return;
+            };
+            const payload = { adlId:"",status, time, notes }
+            console.log('Recorded ADL:',JSON.stringify(payload, null, 4));
+            const response = await axios.patch('https://api.clockincare.com/',payload,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            if (response) {
+                onAddTask(newTask);
+                setShowAlert(true);
+                setAlertTitle("ADLS!");
+                setAlertMessage("Adl Info created successfully!");
+                setShowModal(false);
+            }
+        }catch(error){
+            console.log('Error recoding Adl',error);
+            setShowAlert(true);
+            setAlertTitle("ADLS!");
+            setAlertMessage("Unable to create Adl record at the moment!");
+            setShowModal(false);
+        }
     };
 
     return (
-        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Record ADL">
-            <div className="p-2 rounded-lg">
-                {activity && (
-                    <div className="mb-4 text-sm text-black">
-                        <p className="font-bold text-gray-900">{activity.label} • {activity.category}</p>
-                        <p>{new Date().toLocaleDateString('en-US')} @ {activity.time}</p>
-                    </div>
-                )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {/* Status */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="status">Status</label>
-                        <select
-                            id="status"
-                            value={status}
-                            onChange={(e) => {
-                                setStatus(e.target.value);
-                                if (errors.status) {
-                                    setErrors(prev => {
-                                        const newErrors = { ...prev };
-                                        delete newErrors.status;
-                                        return newErrors;
-                                    });
-                                }
-                            }}
-                            className={`retro-input w-full p-2 ${errors.status ? 'border-red-500' : ''}`}>
-                            <option value="Done">Done</option>
-                            <option value="Partial">Partial</option>
-                            <option value="Refused">Refused</option>
-                            <option value="Missed">Missed</option>
-                        </select>
-                        {errors.status && <p className="mt-1 text-xs text-red-500">{errors.status}</p>}
+        <>
+            {showAlert && <ToastModal
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setShowAlert(false)}
+            />}
+            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Record ADL">
+                <div className="p-2 rounded-lg">
+                    {activity && (
+                        <div className="mb-4 text-sm text-black">
+                            <p className="font-bold text-gray-900">{activity.label} • {activity.category}</p>
+                            <p>{new Date().toLocaleDateString('en-US')} @ {activity.time}</p>
+                        </div>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {/* Status */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="status">Status</label>
+                            <select
+                                id="status"
+                                value={status}
+                                onChange={(e) => {
+                                    setStatus(e.target.value);
+                                    if (errors.status) {
+                                        setErrors(prev => {
+                                            const newErrors = { ...prev };
+                                            delete newErrors.status;
+                                            return newErrors;
+                                        });
+                                    }
+                                }}
+                                className={`retro-input w-full p-2 ${errors.status ? 'border-red-500' : ''}`}>
+                                <option value="Done">Done</option>
+                                <option value="Partial">Partial</option>
+                                <option value="Refused">Refused</option>
+                                <option value="Missed">Missed</option>
+                            </select>
+                            {errors.status && <p className="mt-1 text-xs text-red-500">{errors.status}</p>}
+                        </div>
+
+                        {/* Time */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
+                            <input
+                                type="time"
+                                id="time"
+                                value={time}
+                                onChange={(e) => {
+                                    setTime(e.target.value);
+                                    if (errors.time) {
+                                        setErrors(prev => {
+                                            const newErrors = { ...prev };
+                                            delete newErrors.time;
+                                            return newErrors;
+                                        });
+                                    }
+                                }}
+                                className={`retro-input w-full p-2 ${errors.time ? 'border-red-500' : ''}`}
+                            />
+                            {errors.time && <p className="mt-1 text-xs text-red-500">{errors.time}</p>}
+                        </div>
                     </div>
 
-                    {/* Time */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
-                        <input
-                            type="time"
-                            id="time"
-                            value={time}
-                            onChange={(e) => {
-                                setTime(e.target.value);
-                                if (errors.time) {
-                                    setErrors(prev => {
-                                        const newErrors = { ...prev };
-                                        delete newErrors.time;
-                                        return newErrors;
-                                    });
-                                }
-                            }}
-                            className={`retro-input w-full p-2 ${errors.time ? 'border-red-500' : ''}`}
-                        />
-                        {errors.time && <p className="mt-1 text-xs text-red-500">{errors.time}</p>}
+                    {/* Notes */}
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-black" htmlFor="notes">Notes</label>
+                        <textarea
+                            id="notes"
+                            rows="3"
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            className="retro-input w-full p-2"
+                            placeholder="Outcome, safety issues, tolerance, BM, intake, etc."
+                        ></textarea>
                     </div>
                 </div>
-
-                {/* Notes */}
-                <div className="mt-4">
-                    <label className="block text-sm font-medium text-black" htmlFor="notes">Notes</label>
-                    <textarea
-                        id="notes"
-                        rows="3"
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        className="retro-input w-full p-2"
-                        placeholder="Outcome, safety issues, tolerance, BM, intake, etc."
-                    ></textarea>
-                </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
@@ -5159,6 +5237,7 @@ export const PocIncidents = () => {
 
 
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
+    const {clientId} = useParams()
     const [tasks, setTasks] = useState([
         { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
         { id: 2, type: 'Oral Care', label: 'Oral Care', time: '06:00', status: 'completed', category: 'Morning', details: 'Supervision', completionTime: '12:30' },
@@ -5167,6 +5246,57 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
         { id: 5, type: 'Feeding', label: 'Breakfast Assistance', time: '08:30', status: 'due', category: 'Morning', details: 'Full Assist', completionTime: '' },
         { id: 6, type: 'Transferring', label: 'Bed to Chair Transfer', time: '09:00', status: 'refused', category: 'Morning', details: 'Minimal Assist', completionTime: '09:15' },
     ]);
+    
+    const handleFetchAlds = async () => {
+        try {
+            const response = await axios.get(
+                `https://api.clockincare.com/SYS/sys?clientId=${clientId}&desc=fetchingADLOfAClient&token=gOEc5Zg8Y6GKF1zuZ7qB8MkPFzIp0iIfy3exLHyicGoAH31myj9aQCFjN1gAmtfGjN0w70UDiEWUMtaOE0%2FIkJQhowUq2EnQ2C4mDVDON%2FAfEQxRZmNH%2FHXvaOTzgZH9%2Bf1Do9lR7lY5roKeBMHIW%2Fb5CVNWo4o3hIEJQ2LTYTTdyv0cMNCXQoA1BPXEknHCZVSF2ts%2Fqyz0keTfWrxW6cjNvJMXzVQ%2BbQP%2F5MYmQyX4sB2shhWBSQj4xWx8ZPgp3a9U40fmxPuN3M8R%2BTGoecO47z1LGFA1cOHeAUIiqZgaIjjEAIgZT6e1ythRQrAiAPyF0iRa9eXKfDSlAo11t9LqNEwRbswIBZSLM9j8Bl6P9gdmIeRGVApgYyjFKyHdW%2BpW8wSpCtSVEDwQR0C%2FHnqgo%2BujKvuIfo2R1wSNx%2BWhHc0gu2GcxZ7IvuixJ3o09xHeEIOIQuErFvnwQe9fspdSDKCN%2BitucMpA8Nvg96%2BPJV4IS%2FIFnqhqQu71LKZbs1Y2V1eTosQOP9Lmon6%2BROllZS2owF5JeyHvG6%2BLM2lRsA%2BjCkq1lladfxs%3D`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            const adlsDataItems = response.data;
+
+            // Transform fetched ADL data into your task format
+            const formattedTasks = adlsDataItems?.map((item, index) => {
+                const times = item.clientADLTimesOfDay || {};
+                const timeSlots = [];
+
+                if (times.morning) timeSlots.push({ category: 'Morning', time: '08:00' });
+                if (times.noon) timeSlots.push({ category: 'Afternoon', time: '12:00' });
+                if (times.evening) timeSlots.push({ category: 'Evening', time: '18:00' });
+                if (times.night) timeSlots.push({ category: 'Night', time: '22:00' });
+                if (item.customTime) timeSlots.push({ category: 'Custom', time: item.customTime });
+
+                // Each ADL may occur multiple times per day
+                return timeSlots.map((slot, slotIndex) => ({
+                    id: `${index + 1}-${slotIndex + 1}`,
+                    type: item.category || 'General',
+                    label: item.taskName || 'Unnamed Task',
+                    time: slot.time,
+                    status: 'pending',
+                    category: slot.category,
+                    details: item.assistanceLevel || 'Not Specified',
+                    completionTime: '',
+                }));
+            }).flat() || [];
+
+            // Set formatted data to state
+            setTasks(formattedTasks);
+
+        } catch (error) {
+            console.error('Error fetching ADLs:', error);
+        }
+    };
+
+    useEffect(() => {
+        handleFetchAlds();
+    }, [clientId]);
+
+
     const [showEditTodaysAdls, setShowEditTodaysAdls] = useState(false);
     const [showAddTodaysAdls, setShowAddTodaysAdls] = useState(false);
     const [showRecordTodaysAdls, setShowRecordTodaysAdls] = useState(false);
