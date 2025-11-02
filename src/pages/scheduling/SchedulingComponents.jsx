@@ -304,13 +304,14 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
           <div className="text-[9px] font-semibold flex items-center gap-1">
-            <span>
+            <span >
               {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
+              {/*Add loader if Inprogress */}
+              {visit.type === 'Inprogress' && (
+                <span className="loading-dots rounded-full ml-1  text-gray-600"></span>
+              )}
             </span>
-            {/*Add loader if Inprogress */}
-            {visit.type === 'Inprogress' && (
-              <span className="loading-dots rounded-full ml-1 text-gray-600"></span>
-            )}
+
           </div>
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (

@@ -456,11 +456,11 @@ const AdminProfile = ({activeEmployee}) => {
             case "Notes":
                 return <Notes />;
             case "Benefits":
-                return <Benefits />;
+                return <Benefits activeEmployee={activeEmployee} />;
             case "Pay & Tax":
                 return <PayTax />;
             case "Time Off":
-                return <Timeoff />;
+                return <Timeoff activeEmployee={activeEmployee}/>;
             case "My Documents":
                 return <MyDocuments />;
             case "Documents":

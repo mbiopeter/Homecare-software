@@ -126,7 +126,7 @@ const RequestTimeoffModalContent = ({ formData, handleChange, balanceTypes }) =>
     );
 };
 
-const Timeoff = () => {
+const Timeoff = ({activeEmployee}) => {
     const [requests, setRequests] = useState(initialRequests);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState(initialFormState);
@@ -168,11 +168,11 @@ const Timeoff = () => {
             <div className="table-background-color shadow-md border text-black">
                 <div className="flex justify-between items-center border-b p-2">
                     <h2 className="text-xl font-bold text-gray-800 ">Balances</h2>
-                    <button 
+                    {!activeEmployee &&<button 
                         onClick={openModal}
                         className="retro-btn">
                         Request
-                    </button>
+                    </button>}
                 </div>
                 
                 {/* Balance Cards Grid */}

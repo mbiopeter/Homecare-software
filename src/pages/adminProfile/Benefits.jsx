@@ -42,7 +42,7 @@ const ElectionsModalContent = ({ elections, handleElectionChange }) => {
 };
 
 
-export const Benefits = () => {
+export const Benefits = ({activeEmployee}) => {
     const [benefitsData, setBenefitsData] = useState(initialBenefits);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tempElections, setTempElections] = useState(initialBenefits);
@@ -84,11 +84,11 @@ export const Benefits = () => {
             <div className="background-color shadow-md border p-6 text-black">
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-bold text-gray-800">My Benefits</h2>
-                    <button 
+                    {!activeEmployee &&<button 
                         onClick={openModal}
                         className="retro-btn">
                         Change Elections
-                    </button>
+                    </button>}
                 </div>
                 <ul className="list-disc ml-5 space-y-2">
                     {currentBenefits.length > 0 ? (

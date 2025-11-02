@@ -23,6 +23,15 @@ import { ItemsContext } from '../../api/FetchContextApi';
 import * as XLSX from 'xlsx';
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import {
+    UserX,
+    BadgeCheck,
+    CheckCircle2,
+    CalendarCheck2,
+    CircleDashed,
+    Loader2,
+    AlarmClockOff
+} from "lucide-react";
 
 const btnData = [
   { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
@@ -418,6 +427,27 @@ const calculateDailyCounts = (visits, day) => {
     setVisits(filteredVisits);
   };
 
+  const renderLegendsIcons = (name) => {
+    switch (name) {
+      case 'Unassigned':
+          return <UserX size={18} className="text-white" />;
+      case 'Verified':
+          return <BadgeCheck size={18} className="text-white" />;
+      case 'Completed':
+          return <CheckCircle2 size={18} className="text-white" />;
+      case 'Scheduled':
+          return <CalendarCheck2 size={18} className="text-white" />;
+      case 'Standalone':
+          return <CircleDashed size={18} className="text-white" />;
+      case 'Inprogress':
+          return <Loader2 size={18} className="text-white animate-spin" />;
+      case 'Missed':
+          return <AlarmClockOff size={18} className="text-white" />;
+      default:
+          return <UserX size={18} className="text-white" />; 
+    }
+  };
+
   return (
     loading ? (
       <div className='flex h-[90vh] w-full items-center justify-center'>
@@ -569,14 +599,12 @@ const calculateDailyCounts = (visits, day) => {
                           key={index}
                           onClick={() => setActiveBtn(btn.name)}
                           style={{ backgroundColor: bg }}
-                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold text-white`}
-                        >
-                          <DoneIcon fontSize='small' className='p-[2px]' />
+                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[12px] retro-btn font-bold text-white`}>
+                          {renderLegendsIcons(btn.name)}
                           {btn.name}
                           <div
                             onClick={() => handleHideOneLegend(btn.key)}
-                            className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'
-                          >
+                            className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'>
                             <CloseOutlinedIcon className='text-red-500' style={{ fontSize: 10 }} />
                           </div>
                         </button>

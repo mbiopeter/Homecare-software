@@ -2,18 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { RetroModal } from "../../components/RetroModal";
 
-/**
- * EnrollmentModal.jsx
- * - Self-contained port of your HTML wizard
- * - Fits inside the provided RetroModal implementation (passed as children)
- * - 6 steps: Profile & Dependents, Pick Plans, Coverage Tier, Documents, Review & Confirm, Processing
- * - Tailwind-only
- * - 4-space indentation
- *
- * Props:
- *  - isOpen (boolean)
- *  - setIsOpen (fn)
- */
 
 const plans = {
     medical: [
