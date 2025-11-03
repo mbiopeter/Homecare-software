@@ -21,13 +21,15 @@ import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { RetroModal } from '../../../../components/RetroModal';
+import { ConfirmationModal} from '../../../../components/ConfirmationModal';
 
 import AddTaskIcon from '@mui/icons-material/AddTask';
 
 import { sortData, toggleSort } from "../../../../utils/sorting";
 import { ArrowDownUp } from 'lucide-react';
 
-import notification from "../../../../assets/notification.mp3"
+import notification from "../../../../assets/notification.mp3";
+import CircularProgress from '@mui/material/CircularProgress';
 
 import {
     PencilIcon,
@@ -699,6 +701,9 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
     const [showAlert, setShowAlert] = useState();
     const [alertTitle, setAlertTitle] = useState();
     const [alertMessage, setAlertMessage] = useState();
+
+    
+
     const [formData, setFormData] = useState({
         taskName: '',
         category: '',
@@ -720,10 +725,10 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
         if (showModal && activity) {
             const currentDate = new Date().toISOString().slice(0, 10);
             const times = {
-                morning: false,
-                noon: false,
-                evening: false,
-                night: false
+                morning: activity.clientADLTimesOfDay.morning,
+                noon: activity.clientADLTimesOfDay.noon,
+                evening: activity.clientADLTimesOfDay.evening,
+                night: activity.clientADLTimesOfDay.night
             };
             const timeMap = {
                 '08:00': 'morning',
@@ -734,17 +739,18 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
             }
 
             setFormData({
-                taskName: activity.label,
+                taskName: activity.type,
                 category: activity.category,
                 assistanceLevel: activity.details,
-                frequency: 'Daily',
+                frequency: activity.frequency,
                 timesOfDay: times,
                 customTime: activity.time,
-                startDate: '2025-09-08',
-                endDate: '',
-                instructions: 'Collect supplies; observe skin; ensure privacy.'
+                startDate: activity.startDate,
+                endDate: activity.endDate,
+                instructions: activity.instructions
             });
         }
+        console.log('Activity:', JSON.stringify(activity, null, 4));
     }, [showModal, activity]);
 
     const handleInputChange = (e) => {
@@ -1038,21 +1044,19 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                     clientId:clientId
                 }
             }
-            console.log('ADL payload',JSON.stringify(newTask, null, 4));
             const response = await axios.post('https://api.clockincare.com/ClientADL ',newTask,{
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
             })
             if (response) {
-                onAddTask(newTask);
+                onAddTask(response.data);
                 setShowAlert(true);
                 setAlertTitle("ADLS!");
                 setAlertMessage("Adl Info created successfully!");
             }
             setShowModal(false);
         }catch(error){
-            console.log('error creating adls',error);
             setShowAlert(true);
             setAlertTitle("ADLS!");
             setAlertMessage("Unable to create Adl record at the moment!");
@@ -5239,18 +5243,62 @@ export const PocIncidents = () => {
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const {clientId} = useParams()
     const [tasks, setTasks] = useState([
-        { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
+/*         { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
         { id: 2, type: 'Oral Care', label: 'Oral Care', time: '06:00', status: 'completed', category: 'Morning', details: 'Supervision', completionTime: '12:30' },
         { id: 3, type: 'Toileting', label: 'Toileting Program', time: '08:00', status: 'completed', category: 'Morning', details: 'Minimal Assist', completionTime: '12:30' },
         { id: 4, type: 'Toileting', label: 'Toileting Program', time: '12:00', status: 'due', category: 'Afternoon', details: 'Minimal Assist', completionTime: '' },
         { id: 5, type: 'Feeding', label: 'Breakfast Assistance', time: '08:30', status: 'due', category: 'Morning', details: 'Full Assist', completionTime: '' },
-        { id: 6, type: 'Transferring', label: 'Bed to Chair Transfer', time: '09:00', status: 'refused', category: 'Morning', details: 'Minimal Assist', completionTime: '09:15' },
+        { id: 6, type: 'Transferring', label: 'Bed to Chair Transfer', time: '09:00', status: 'refused', category: 'Morning', details: 'Minimal Assist', completionTime: '09:15' }, */
     ]);
-    
+
+    const onAddTask = (adlResponse) => {
+        const {clientADLId,taskName,category,assistanceLevel,frequency,customTime,startDate,endDate,instructions,clientADLTimesOfDay,client} = adlResponse;
+
+        const timesOfDay = [];
+        if (clientADLTimesOfDay?.morning) timesOfDay.push("Morning");
+        if (clientADLTimesOfDay?.noon) timesOfDay.push("Noon");
+        if (clientADLTimesOfDay?.evening) timesOfDay.push("Evening");
+        if (clientADLTimesOfDay?.night) timesOfDay.push("Night");
+
+        if (timesOfDay.length === 0 && customTime) {
+            timesOfDay.push("Custom");
+        }
+
+        const timesLabel = timesOfDay.join(" / ");
+        const label = timesLabel ? `${timesLabel} ${taskName}` : taskName;
+
+        const time = customTime || (timesOfDay.length ? getDefaultTimeFor(timesOfDay[0]) : "");
+
+        const generatedTask = {
+            id: clientADLId,     
+            type: taskName,
+            label,    
+            time,
+            status: 'pending',
+            category: category || (timesOfDay[0] || ""),
+            details: assistanceLevel,
+            completionTime: '',
+            clientId: client?.clientId || null,
+            startDate,
+            endDate,
+            frequency,
+            instructions,
+            clientADLId,
+            clientADLTimesOfDay
+        };
+
+        setTasks((prevTasks) => {
+            const exists = prevTasks.some(task => task.clientADLId === clientADLId);
+            if (exists) return prevTasks;
+            return [...prevTasks, generatedTask];
+        });
+    };
+
     const handleFetchAlds = async () => {
         try {
+            setLoading(true);
             const response = await axios.get(
-                `https://api.clockincare.com/SYS/sys?clientId=${clientId}&desc=fetchingADLOfAClient&token=gOEc5Zg8Y6GKF1zuZ7qB8MkPFzIp0iIfy3exLHyicGoAH31myj9aQCFjN1gAmtfGjN0w70UDiEWUMtaOE0%2FIkJQhowUq2EnQ2C4mDVDON%2FAfEQxRZmNH%2FHXvaOTzgZH9%2Bf1Do9lR7lY5roKeBMHIW%2Fb5CVNWo4o3hIEJQ2LTYTTdyv0cMNCXQoA1BPXEknHCZVSF2ts%2Fqyz0keTfWrxW6cjNvJMXzVQ%2BbQP%2F5MYmQyX4sB2shhWBSQj4xWx8ZPgp3a9U40fmxPuN3M8R%2BTGoecO47z1LGFA1cOHeAUIiqZgaIjjEAIgZT6e1ythRQrAiAPyF0iRa9eXKfDSlAo11t9LqNEwRbswIBZSLM9j8Bl6P9gdmIeRGVApgYyjFKyHdW%2BpW8wSpCtSVEDwQR0C%2FHnqgo%2BujKvuIfo2R1wSNx%2BWhHc0gu2GcxZ7IvuixJ3o09xHeEIOIQuErFvnwQe9fspdSDKCN%2BitucMpA8Nvg96%2BPJV4IS%2FIFnqhqQu71LKZbs1Y2V1eTosQOP9Lmon6%2BROllZS2owF5JeyHvG6%2BLM2lRsA%2BjCkq1lladfxs%3D`,
+                `https://api.clockincare.com/SYS/sys?clientId=${clientId}&desc=fetchingADLOfAClient&token=bEec35emIXU%2Bgo%2BcTGLw0i62eA1AleqUUcj%2BxPoTOFLLgCWE%2BteFxkGGixfLdUBTk9bL7sO0d%2FjQx1OTdeX2NcJ3eHJ%2B%2B0%2BVDbrQ05H1F4QFJxRsinEbVPnENbMBRnf9DamQb6R24IWFhKGCrNulB1XUrbzNKaS%2BY9e%2FHCyNcqt%2FgYzFOrs1Mg1vcwZJvb2Aj738IOR%2BXLW9EwqQvI%2Fo2k0bWL8PeIIJ5DiFpF%2F1KOYm4bXIIVGXAe65qBH6PwrRJCrjbHW%2F5NbJ6TL%2BzqccMwLoW7%2FPyMdaNzZRfnBkhyel7DN4c4kIYHHG9QhiC53E5f7eijL%2BPqs2C6JilsjD6kCKQgQMOTJGsXz%2BAfkYjhBeBM6EhDOIpRYnJV7pgvr8WnUd8%2B7R0A4Mm7gNBeVadULPoYN3C6Bj%2BEXtJEsGGunxvRR8tOsOD4%2BKuDollsel74LJdQQi52RBsYb9KaLx%2BHAWRLf2mk6967xcX%2FnAfKBxLMuNf0k3fgYbSBXMR3bhxzwIv0RQV%2FvRI4KMnK82LemGtwiMxsvg7RCBnlySogrLtv5UdIDilX42FMImmaGL`,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -5258,39 +5306,70 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                 }
             );
 
-            const adlsDataItems = response.data;
+            const clients = response.data;
 
-            // Transform fetched ADL data into your task format
-            const formattedTasks = adlsDataItems?.map((item, index) => {
-                const times = item.clientADLTimesOfDay || {};
-                const timeSlots = [];
+            if (!Array.isArray(clients) || clients.length === 0) {
+                console.warn("No ADL data found for client.");
+                return;
+            }
 
-                if (times.morning) timeSlots.push({ category: 'Morning', time: '08:00' });
-                if (times.noon) timeSlots.push({ category: 'Afternoon', time: '12:00' });
-                if (times.evening) timeSlots.push({ category: 'Evening', time: '18:00' });
-                if (times.night) timeSlots.push({ category: 'Night', time: '22:00' });
-                if (item.customTime) timeSlots.push({ category: 'Custom', time: item.customTime });
+            const firstClient = clients[0];
+            const adls = firstClient.clientADLs || [];
 
-                // Each ADL may occur multiple times per day
-                return timeSlots.map((slot, slotIndex) => ({
-                    id: `${index + 1}-${slotIndex + 1}`,
-                    type: item.category || 'General',
-                    label: item.taskName || 'Unnamed Task',
-                    time: slot.time,
-                    status: 'pending',
-                    category: slot.category,
-                    details: item.assistanceLevel || 'Not Specified',
-                    completionTime: '',
-                }));
-            }).flat() || [];
+            const formattedTasks = adls.map((adl) => {
+                const {clientADLId,taskName,category,assistanceLevel,frequency,customTime,startDate,endDate,instructions,clientADLTimesOfDay,} = adl;
 
-            // Set formatted data to state
-            setTasks(formattedTasks);
+                const timesOfDay = [];
+                if (clientADLTimesOfDay?.morning) timesOfDay.push("Morning");
+                if (clientADLTimesOfDay?.noon) timesOfDay.push("Noon");
+                if (clientADLTimesOfDay?.evening) timesOfDay.push("Evening");
+                if (clientADLTimesOfDay?.night) timesOfDay.push("Night");
+                if (timesOfDay.length === 0 && customTime) timesOfDay.push("Custom");
+
+                const label = `${timesOfDay.join(" / ") || ""} ${taskName}`;
+                const time = customTime || getDefaultTimeFor(timesOfDay[0] || "");
+
+                return {
+                    id: clientADLId,
+                    type: taskName,
+                    label: label.trim(),
+                    time,
+                    status: "pending",
+                    category: category || timesOfDay[0] || "",
+                    details: assistanceLevel,
+                    completionTime: "",
+                    clientId: firstClient.clientId,
+                    startDate,
+                    endDate,
+                    frequency,
+                    instructions,
+                    clientADLId,
+                    clientADLTimesOfDay
+                };
+            });
+            const uniqueTasks = Array.from(
+                new Map(formattedTasks.map((task) => [task.clientADLId, task])).values()
+            );
+            setTasks(uniqueTasks);
 
         } catch (error) {
-            console.error('Error fetching ADLs:', error);
+            console.error("Error fetching ADLs:", error);
+        } finally{
+            setLoading(false);
         }
     };
+
+    // Helper fallback times 
+    const getDefaultTimeFor = (timeOfDay) => {
+        switch (timeOfDay.toLowerCase()) {
+            case "morning": return "08:00";
+            case "noon": return "12:00";
+            case "evening": return "18:00";
+            case "night": return "21:00";
+            default: return "";
+        }
+    };
+
 
     useEffect(() => {
         handleFetchAlds();
@@ -5303,13 +5382,22 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [activity, setActivity] = useState({});
     const [currentTime, setCurrentTime] = useState(new Date());
     const [showCompleted, setShowCompleted] = useState(true);
+    const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const [showAlert, setShowAlert] = useState(false);
+    const [alertTitle, setAlertTitle] = useState(false);
+    const [alertMessage, setAlertMessage] = useState(false);
+    const [loading, setLoading] = useState(false);
 
 
-    const filteredTasks = selectedDateStr !== todayStr
-        ? []
-        : showCompleted
-            ? tasks
-            : tasks.filter(t => t.status !== 'completed');
+    const filteredTasks = tasks
+    .filter((t) => {
+        const start = new Date(t.startDate);
+        const end = new Date(t.endDate);
+        const selected = new Date(selectedDateStr);
+        return selected >= start && selected <= end;
+    })
+    .filter((t) => (showCompleted ? true : t.status !== "completed"));
+
 
     const groupedByType = filteredTasks.reduce((acc, task) => {
         if (!acc[task.type]) {
@@ -5399,144 +5487,184 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
         window.location.reload();
     };
 
+    const [selectTaskId, setSelectTaskId] = useState('');
+    const handleDeleteTask = async() => {
+        try{
+            const response = await axios.delete(
+                `https://api.clockincare.com/ClientADL/${selectTaskId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setTasks(prevTasks => prevTasks.filter(task => task.id !== selectTaskId));
+                setShowAlert(true);
+                setShowDeleteConfirmation(false);
+                setAlertTitle('Delete Task');
+                setAlertMessage('Task was deleted sucessfully!')
+            }
+        }catch(error){
+            setShowAlert(true);
+            setShowDeleteConfirmation(false);
+            setAlertTitle('Delete Task');
+            setAlertMessage('Task was deleted unsucessfull!')
+        }
+    }
+
     return (
-        <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
-            <div className="mx-auto space-y-8 ">
-                {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
-                <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
-                    <span className='text-[16px] hidden lg:flex'>ADLS</span>
-                    <div className="flex items-center space-x-2">
-                        <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
-                            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                            <span>{formattedDateTime}</span>
-                        </button>
-                        <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
-                        <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
-                    </div>
-                </div>
-                {/* Summary Cards and Action Buttons */}
-                <div className="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full md:w-auto">
-                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
-                            <div className="text-xl font-bold text-blue-600">{completionPercentage}%</div>
-                            <div className="text-xs text-black">Completion</div>
-                        </div>
-                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
-                            <div className="text-xl font-bold text-green-600">{completedTasks}</div>
-                            <div className="text-xs text-black">Completed</div>
-                        </div>
-                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
-                            <div className="text-xl font-bold text-yellow-600">{dueTasks}</div>
-                            <div className="text-xs text-black">Due This Shift</div>
-                        </div>
-                        <div className="bg-white p-2 rounded-none shadow border border-black text-center">
-                            <div className="text-xl font-bold text-red-600">{refusedTasks}</div>
-                            <div className="text-xs text-black">Refused</div>
-                        </div>
-                    </div>
-                    <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
-                        <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
-                            <AddTaskIcon className="mr-2 text-white" /> Add Task
-                        </button>
-                        <button onClick={handleMarkAllAsDone} className="retro-btn text-white border border-black">
-                            Mark All as Done
-                        </button>
-                        <div className="flex items-center w-full md:w-auto justify-center">
-                            <input
-                                type="checkbox"
-                                id="showCompleted"
-                                checked={showCompleted}
-                                onChange={(e) => setShowCompleted(e.target.checked)}
-                                className="mr-2 h-4 w-4 text-blue-600 rounded-none" />
-                            <label htmlFor="showCompleted" className="text-black text-sm">Show Completed</label>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Conditional rendering for no incidents */}
-                {filteredTasks.length === 0 && selectedDateStr === todayStr && (
-                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-black">
-                        No tasks due for this shift.
-                    </div>
-                )}
-                {selectedDateStr !== todayStr && (
-                    <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-black">
-                        No incidents reported.
-                    </div>
-                )}
-
-
-                {/* Task Tables - arranged in a 2-column grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id='adls-table-to-print'>
-                    {Object.keys(groupedByType).map(type => (
-                        <div key={type} className="background-color rounded-none shadow border border-black">
-                            <h3 className="text-lg font-semibold p-2 text-gray-800 mb-4">{type}</h3>
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y p-2 divide-black">
-                                    <thead className="border-t  table-background-color">
-                                        <tr>
-
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Time</th>
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Details</th>
-                                            <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Status</th>
-                                            <th scope="col" className="relative px-2 py-3">
-                                                <span className="sr-only">Actions</span>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className=" divide-y divide-black">
-                                        {groupedByType[type].map(task => (
-                                            <tr key={task.id} className={task.status === 'completed' ? 'bg-inherit' : ''}>
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm text-black">{task.time}</td>
-                                                <td className="px-2 py-4 text-sm text-black">
-                                                    <div>{task.details}</div>
-                                                    {task.status === 'completed' && task.completionTime && (
-                                                        <div className="text-xs text-black mt-1">Completed @ {task.completionTime}</div>
-                                                    )}
-                                                </td>
-                                                <td className="px-2 py-4 whitespace-nowrap text-sm">
-                                                    <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 text-green-100' :
-                                                        task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
-                                                            'bg-red-100 text-red-800'
-                                                        }`}>
-                                                        {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
-                                                    </span>
-                                                </td>
-                                                <td className="px-2 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                                    <div className="flex flex-row items-center gap-2">
-                                                        <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn text-white border border-black">
-                                                            <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
-                                                            Edit
-                                                        </button>
-                                                        <button onClick={() => handleRecord(task)} className="text-nowrap retro-btn back-color text-white border border-black">
-                                                            Record
-                                                        </button>
-                                                        {task.status === 'due' && (
-                                                            <>
-                                                                <button onClick={() => handleStatusChange(task.id, 'completed')} className="text-green-600 hover:text-green-900">
-                                                                    <CheckCircleIcon fontSize="small" />
-                                                                </button>
-                                                                <button onClick={() => handleStatusChange(task.id, 'refused')} className="text-red-600 hover:text-red-900">
-                                                                    <CancelIcon fontSize="small" />
-                                                                </button>
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+        <>
+            {showDeleteConfirmation &&<ConfirmationModal 
+                title='Delete Task'
+                message='Are you sure you want to delete the selected task!'
+                onClose={() => setShowDeleteConfirmation(false)}
+                onSave={handleDeleteTask}/>}
+            {showAlert && <ToastModal 
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setShowAlert(false)}/>}
+            {loading ? <div className='h-[60vh] w-full flex justify-center items-center'>
+                    <CircularProgress sx={{ color: '#000080' }} size={40} />
+                </div>:
+                <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
+                    <div className="mx-auto space-y-8 ">
+                        {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
+                        <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
+                            <span className='text-[16px] hidden lg:flex'>ADLS</span>
+                            <div className="flex items-center space-x-2">
+                                <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
+                                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    <span>{formattedDateTime}</span>
+                                </button>
+                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
+                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
                             </div>
                         </div>
-                    ))}
-                </div>
+                        {/* Summary Cards and Action Buttons */}
+                        <div className="flex flex-col md:flex-row justify-between items-center mb-6 space-y-4 md:space-y-0">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full md:w-auto">
+                                <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                                    <div className="text-xl font-bold text-blue-600">{completionPercentage}%</div>
+                                    <div className="text-xs text-black">Completion</div>
+                                </div>
+                                <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                                    <div className="text-xl font-bold text-green-600">{completedTasks}</div>
+                                    <div className="text-xs text-black">Completed</div>
+                                </div>
+                                <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                                    <div className="text-xl font-bold text-yellow-600">{dueTasks}</div>
+                                    <div className="text-xs text-black">Due This Shift</div>
+                                </div>
+                                <div className="bg-white p-2 rounded-none shadow border border-black text-center">
+                                    <div className="text-xl font-bold text-red-600">{refusedTasks}</div>
+                                    <div className="text-xs text-black">Refused</div>
+                                </div>
+                            </div>
+                            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
+                                <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
+                                    <AddTaskIcon className="mr-2 text-white" /> Add Task
+                                </button>
+                                <button onClick={handleMarkAllAsDone} className="retro-btn text-white border border-black">
+                                    Mark All as Done
+                                </button>
+                                <div className="flex items-center w-full md:w-auto justify-center">
+                                    <input
+                                        type="checkbox"
+                                        id="showCompleted"
+                                        checked={showCompleted}
+                                        onChange={(e) => setShowCompleted(e.target.checked)}
+                                        className="mr-2 h-4 w-4 text-blue-600 rounded-none" />
+                                    <label htmlFor="showCompleted" className="text-black text-sm">Show Completed</label>
+                                </div>
+                            </div>
+                        </div>
 
-                {/* Modals */}
-                <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity} />
-                <AddTodaysPocAdls showModal={showAddTodaysAdls} setShowModal={setShowAddTodaysAdls} activity={activity} />
-                <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} />
-            </div>
-        </div>
+                        {/* Conditional rendering for no incidents */}
+                        {filteredTasks.length === 0 &&  (
+                            <div className="w-full mx-auto p-2 rounded-none shadow border border-black bg-white text-center text-black">
+                                No tasks for These date.
+                            </div>
+                        )}
+
+                        {/* Task Tables - arranged in a 2-column grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id='adls-table-to-print'>
+                            {Object.keys(groupedByType).map(type => (
+                                <div key={type} className="background-color rounded-none shadow border border-black">
+                                    <h3 className="text-lg font-semibold p-2 text-gray-800 mb-4">{type}</h3>
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full divide-y p-2 divide-black">
+                                            <thead className="border-t  table-background-color">
+                                                <tr>
+
+                                                    <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Time</th>
+                                                    <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Details</th>
+                                                    <th scope="col" className="px-2 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">Status</th>
+                                                    <th scope="col" className="relative px-2 py-3">
+                                                        <span className="sr-only">Actions</span>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className=" divide-y divide-black">
+                                                {groupedByType[type].map(task => (
+                                                    <tr key={task.id} className={task.status === 'completed' ? 'bg-inherit' : ''}>
+                                                        <td className="px-2 py-4 whitespace-nowrap text-sm text-black">{task.time}</td>
+                                                        <td className="px-2 py-4 text-sm text-black">
+                                                            <div>{task.details}</div>
+                                                            {task.status === 'completed' && task.completionTime && (
+                                                                <div className="text-xs text-black mt-1">Completed @ {task.completionTime}</div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-2 py-4 whitespace-nowrap text-sm">
+                                                            <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 text-green-100' :
+                                                                task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
+                                                                    'bg-red-100 text-red-800'
+                                                                }`}>
+                                                                {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-2 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                                            <div className="flex flex-row items-center gap-2">
+                                                                <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn text-white border border-black">
+                                                                    <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
+                                                                    Edit
+                                                                </button>
+                                                                <button onClick={() => handleRecord(task)} className="text-nowrap retro-btn back-color text-white border border-black">
+                                                                    Record
+                                                                </button>
+                                                                <button onClick={() => {
+                                                                        setShowDeleteConfirmation(true);
+                                                                        setSelectTaskId(task.id)
+                                                                    }} className="text-nowrap retro-btn bg-red-800 text-white border border-black">
+                                                                    Delete
+                                                                </button>
+                                                                {task.status === 'due' && (
+                                                                    <>
+                                                                        <button onClick={() => handleStatusChange(task.id, 'completed')} className="text-green-600 hover:text-green-900">
+                                                                            <CheckCircleIcon fontSize="small" />
+                                                                        </button>
+                                                                        <button onClick={() => handleStatusChange(task.id, 'refused')} className="text-red-600 hover:text-red-900">
+                                                                            <CancelIcon fontSize="small" />
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Modals */}
+                        <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity} />
+                        <AddTodaysPocAdls showModal={showAddTodaysAdls} setShowModal={setShowAddTodaysAdls} onAddTask={onAddTask} />
+                        <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} />
+                    </div>
+                </div>}
+        </>
     );
 };
