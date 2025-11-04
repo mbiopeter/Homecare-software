@@ -29,7 +29,8 @@ import {
     CheckCircle2,
     CalendarCheck2,
     CircleDashed,
-    Loader2,
+    AlertTriangle, 
+    Clock,
     AlarmClockOff
 } from "lucide-react";
 
@@ -430,7 +431,7 @@ const calculateDailyCounts = (visits, day) => {
   const renderLegendsIcons = (name) => {
     switch (name) {
       case 'Unassigned':
-          return <UserX size={18} className="text-white" />;
+          return <AlertTriangle size={18} className="text-white" />;
       case 'Verified':
           return <BadgeCheck size={18} className="text-white" />;
       case 'Completed':
@@ -440,7 +441,7 @@ const calculateDailyCounts = (visits, day) => {
       case 'Standalone':
           return <CircleDashed size={18} className="text-white" />;
       case 'Inprogress':
-          return <Loader2 size={18} className="text-white animate-spin" />;
+          return <Clock  size={18} className="text-white" />;
       case 'Missed':
           return <AlarmClockOff size={18} className="text-white" />;
       default:
@@ -475,7 +476,7 @@ const calculateDailyCounts = (visits, day) => {
               </div>
 
               {/** Filters and btns */}
-              <div className={`flex flex-col gap-3`}>
+              <div className={`flex flex-col-reverse gap-3`}>
                 <div className='flex w-full flex-wrap gap-3'>
                   {activeFilters.map((item, index) => (
                     <Filters
@@ -599,9 +600,9 @@ const calculateDailyCounts = (visits, day) => {
                           key={index}
                           onClick={() => setActiveBtn(btn.name)}
                           style={{ backgroundColor: bg }}
-                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px] text-[12px] retro-btn font-bold text-white`}>
-                          {renderLegendsIcons(btn.name)}
-                          {btn.name}
+                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px]  retro-btn font-bold text-white`}>
+                            {renderLegendsIcons(btn.name)}
+                            <span className='text-[12px]'>{btn.name}</span>
                           <div
                             onClick={() => handleHideOneLegend(btn.key)}
                             className='absolute -right-1.5 -top-1.5 hidden h-4 w-4 cursor-pointer items-center justify-center rounded-full border-gray-300 bg-gray-200 group-hover:flex'>

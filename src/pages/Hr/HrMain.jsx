@@ -22,6 +22,7 @@ import Security from './Security';
 import Audit from './Audit';
 import SettingsPage from './SettingsPage';
 import AdminProfile from '../adminProfile/AdminProfile';
+import PermissionsManager from '../libraries/Permisions';
 
 const HrMain = () => {
     const [activePage, setActivePage] = useState('Dashboard');
@@ -43,8 +44,8 @@ const HrMain = () => {
     const renderPage = () => {
         switch (activePage) {
             case 'Dashboard': return <Dashboard setActivePage={setActivePage} />;
-            case 'Employees': return <Employees  setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/>;
-            case 'Employee Details': return <AdminProfile activeEmployee={activeEmployee}/>;
+            case 'Employees': return <PermissionsManager setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/> ;
+            case 'Employee Details': return <AdminProfile setActivePage={setActivePage} activeEmployee={activeEmployee}/>;
             case 'Time Off': return <TimeOff />;
             case 'Payroll': return <PayrollPage />;
             case 'Benefits': return <Benefits setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/>;
@@ -69,7 +70,7 @@ const HrMain = () => {
                 </div>
 
                 {/* Retro Tabs Navigation */}
-                <div className="retro-tab-container hidden md:flex flex-wrap justify-start  gap-2 overflow-x-auto scrollbar-hide px-4 py-2 bg-white border-t">
+                <div className="retro-tab-container hidden md:flex flex-wrap justify-start  gap-2 overflow-x-auto scrollbar-hide px-4 bg-white border-t">
                     {menuItems.map((item) => (
                         <button
                             key={item.name}
@@ -77,7 +78,7 @@ const HrMain = () => {
                                 setActivePage(item.name);
                                 setMenuOpen(false);
                             }}
-                            className={`flex items-center gap-2 px-4 py-2 font-medium whitespace-nowrap text-xs sm:text-sm ${
+                            className={`flex items-center gap-2 px-2 py-1 font-medium whitespace-nowrap text-xs sm:text-sm ${
                                 activePage === item.name
                                     ? 'retro-tab-active'
                                     : 'retro-tab-inactive'

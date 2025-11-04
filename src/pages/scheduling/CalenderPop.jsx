@@ -107,6 +107,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         service: '',
         visitShiftTypeId:'',
         visitTypeId:'',
+        inheritAdls: true,
     });
 
     const requestBody = {
@@ -143,7 +144,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
             ? { caregiverId: formData.caregiver } 
             : null,
         client: { clientId: formData.client || null },
-        aDLs: [],
+        aDLs: formData.inheritAdls,
         vitals: [],
         visitScheduleHistorys: [],
         visitAlerts: [],
@@ -155,20 +156,24 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     };
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const { name, value, type, checked } = e.target;
+        if (type === "checkbox") {
+            setFormData(prev => ({ ...prev, [name]: checked }));
+            return;
+        }
 
         if (name === "shift") {
-        const selectedShift = shiftTemplates?.find(template => template.code === value);
-        let start = "";
-        let end = "";
-        let visitShiftTypeId = "";
+            const selectedShift = shiftTemplates?.find(template => template.code === value);
+            let start = "";
+            let end = "";
+            let visitShiftTypeId = "";
 
 
-        if (selectedShift) {
-            start = selectedShift.start;
-            end = selectedShift.end;
-            visitShiftTypeId = selectedShift.visitShiftTypeId
-        }
+            if (selectedShift) {
+                start = selectedShift.start;
+                end = selectedShift.end;
+                visitShiftTypeId = selectedShift.visitShiftTypeId
+            }
 
             setFormData(prev => ({ ...prev, shift: value, startTime: start, endTime: end,visitShiftTypeId: visitShiftTypeId }));
         } else {
@@ -432,6 +437,10 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                                 <option key={index} value={item.visitTypeId}>{item.label}</option>
                             ))}
                         </select>
+                    </label>
+                    <label className='flex flex-row items-center gap-5'>
+                        <div className="font-semibold">Inherit Adls</div>
+                        <input type="checkbox" className='w-4 h-4' checked={formData.inheritAdls} name="inheritAdls" onChange={handleChange} />
                     </label>
                 </div>
             </RetroModal>

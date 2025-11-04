@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 const {
     TopNav,
     Sidebar,
@@ -77,13 +78,13 @@ const seedDemo = async () => {
 };
 
 
-const PermissionsManager = () => {
+const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     // store + audit + sessions
-    const [store, setStore] = useState({ users: [], groups: [], roles: [], permissions: [], apps: [], policies: {} });
+    const [store, setStore] = useState({users: [], groups: [], roles: [], permissions: [], apps: [], policies: {} });
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
 
-    //user group/role/Apps
+    //user group/ role /Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
     const [userRolesModalOpen, setUserRolesModalOpen] = useState(false);
@@ -110,7 +111,18 @@ const PermissionsManager = () => {
     const [roleModalData, setRoleModalData] = useState({ id: null, name: '', permissions: [] });
 
     const [userModalOpen, setUserModalOpen] = useState(false);
-    const [userModalData, setUserModalData] = useState({ id: null, name: '', username: '', email: '', status: 'Active'});
+    const [userModalData, setUserModalData] = useState({
+        id: null,
+        name: '',
+        username: '',
+        email: '',
+        phone: '',
+        dept: '',
+        title: '',
+        employmentType: 'Full-time',
+        start: '',
+        status: 'Active'
+    });
 
     const [groupModalOpen, setGroupModalOpen] = useState(false);
     const [groupModalData, setGroupModalData] = useState({ id: null, name: '', description: '', members: [], appAccess: [] });
@@ -130,13 +142,6 @@ const PermissionsManager = () => {
         return { flatPermissions: flat };
     }, []);
 
-
-
-    // toast helper
-    const toast = (msg) => {
-        setToastMsg(msg);
-        setTimeout(() => setToastMsg(''), 1800);
-    };
 
     // audit helper
     const pushAudit = (evt) => {
@@ -201,12 +206,25 @@ const PermissionsManager = () => {
         const name = (userModalData.name || '').trim();
         const username = (userModalData.username || '').trim();
         const email = (userModalData.email || '').trim();
+
         if (!name || !username || !email) { 
-            //toast('Please fill required fields'); return; 
+            return; 
         }
+
         if (userModalData.id) {
-            setStore(prev => ({ ...prev, users: prev.users.map(u => u.id === userModalData.id ? { ...u, ...userModalData } : u) }));
-            pushAudit({ action: 'user.update', entity: userModalData.id, details: username });
+            setStore(prev => ({
+                ...prev,
+                users: prev.users.map(u =>
+                    u.id === userModalData.id
+                        ? { ...u, ...userModalData }
+                        : u
+                )
+            }));
+            pushAudit({
+                action: 'user.update',
+                entity: userModalData.id,
+                details: username
+            });
         } else {
             const password = 'Passw0rd!';
             const nu = {
@@ -214,19 +232,41 @@ const PermissionsManager = () => {
                 name,
                 username,
                 email,
+                phone: userModalData.phone || '',
+                dept: userModalData.dept || '',
+                title: userModalData.title || '',
+                employmentType: userModalData.employmentType || 'Full-time',
+                start: userModalData.start || '',
                 status: userModalData.status || 'Active',
                 groups: userModalData.groups || [],
                 roles: userModalData.roles || [],
                 appAccess: userModalData.appAccess || [],
-                auth: { username, passwordHash: 'seeded', mustChangePassword: true, mfa: { enabled: false, enrolled: false }, failed: 0, lockedUntil: 0, lastLogin: 0 }
+                auth: {
+                    username,
+                    passwordHash: 'seeded',
+                    mustChangePassword: true,
+                    mfa: { enabled: false, enrolled: false },
+                    failed: 0,
+                    lockedUntil: 0,
+                    lastLogin: 0
+                }
             };
-            setStore(prev => ({ ...prev, users: [...prev.users, nu] }));
-            pushAudit({ action: 'user.create', entity: nu.id, details: username });
-            //alert(`Temp password for ${nu.username}:\n\n${password}\n\nAsk the user to change on first login.`);
+
+            setStore(prev => ({
+                ...prev,
+                users: [...prev.users, nu]
+            }));
+
+            pushAudit({
+                action: 'user.create',
+                entity: nu.id,
+                details: username
+            });
         }
+
         setUserModalOpen(false);
-        //toast('Saved');
     };
+
 
     const deleteUser = (user) => {
         if (!window.confirm('Delete this user?')) return;
@@ -264,6 +304,11 @@ const PermissionsManager = () => {
         setSelectedUser(user); 
         setUserSecurityModalOpen(true);
     };
+
+    const handleViewUser = (user) => {
+        setActivePage('Employee Details');
+        setActiveEmployee(user);
+    }
 
     // ---------------------
     // Group CRUD (with app access propagation option)
@@ -434,7 +479,7 @@ const PermissionsManager = () => {
                     <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
                         <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                             <div>
-                                <h2 className="text-base font-semibold">Users</h2>
+                                <h2 className="text-base font-semibold">Employees/Users</h2>
                                 <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -450,7 +495,7 @@ const PermissionsManager = () => {
                                 </select>
                             </div>
                         </div>
-                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity}/>
+                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser}/>
                     </div>
 
                     {/* GROUPS TAB */}

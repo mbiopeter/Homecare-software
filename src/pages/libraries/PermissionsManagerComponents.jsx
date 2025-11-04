@@ -149,9 +149,9 @@ export const TopNav = ({ onExport, onImportClick, onSeed }) => {
         <header className="sticky top-0 background-color border">
             <div className="mx-auto px-2 py-3 flex items-center justify-between">
                 <div className="hidden md:flex items-center gap-3">
-                    <div className="h-8 w-8  bg-slate-900 text-white grid place-items-center text-sm font-bold">AD</div>
+                    <div className="h-8 w-8  bg-slate-900 text-white grid place-items-center text-sm font-bold">UE</div>
                     <div>
-                        <h1 className="text-lg font-semibold leading-tight">Directory & Access Manager</h1>
+                        <h1 className="text-lg font-semibold leading-tight">User & Employee Manager</h1>
                         <p className="text-[12px] text-slate-500 -mt-0.5">Users • Groups • Apps • Roles • Permissions • Policies • Audit</p>
                     </div>
                 </div>
@@ -235,41 +235,107 @@ export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, o
     );
 };
 
-export const UsersTable = ({ users, onEdit, onDelete, openUserGroupsModal, openUserRolesModal, openUserAppsModal, handleOpenUserSecurity }) => {
+export const UsersTable = ({
+    users,
+    onEdit,
+    onDelete,
+    openUserGroupsModal,
+    openUserRolesModal,
+    openUserAppsModal,
+    handleOpenUserSecurity,
+    handleViewUser
+}) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
             <table className="w-full border text-sm">
                 <thead className="table-background-color px-2">
-                    <tr className="text-left text-black border-b">
-                        <th className="p-2">Name</th>
-                        <th className="p-2">Username</th>
-                        <th className="p-2">Email</th>
-                        <th className="p-2">Status</th>
-                        <th className="p-2">Groups</th>
-                        <th className="p-2">Roles</th>
-                        <th className="p-2">Apps</th>
-                        <th className="p-2 text-right">Actions</th>
+                    <tr className="text-left text-black border-b whitespace-nowrap">
+                        <th className="p-2 whitespace-nowrap">Name</th>
+                        <th className="p-2 whitespace-nowrap">Username</th>
+                        <th className="p-2 whitespace-nowrap">Email</th>
+                        <th className="p-2 whitespace-nowrap">Phone</th>
+                        <th className="p-2 whitespace-nowrap">Department</th>
+                        <th className="p-2 whitespace-nowrap">Title</th>
+                        <th className="p-2 whitespace-nowrap">Employment Type</th>
+                        <th className="p-2 whitespace-nowrap">Start Date</th>
+                        <th className="p-2 whitespace-nowrap">Status</th>
+                        <th className="p-2 whitespace-nowrap">Groups</th>
+                        <th className="p-2 whitespace-nowrap">Roles</th>
+                        <th className="p-2 whitespace-nowrap">Apps</th>
+                        <th className="p-2 text-right whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
-                <tbody className='background-color'>
-                    {users.length === 0 && <tr><td className="py-6 text-center text-black" colSpan={8}>No users.</td></tr>}
-                    {users.map(u => (
+
+                <tbody className="background-color">
+                    {users.length === 0 && (
+                        <tr>
+                            <td className="py-6 text-center text-black" colSpan={13}>
+                                No users.
+                            </td>
+                        </tr>
+                    )}
+
+                    {users.map((u) => (
                         <tr key={u.id} className="border-b last:border-0">
-                            <td className="p-2 font-medium">{u.name}</td>
-                            <td className="p-2">{u.username}</td>
-                            <td className="p-2">{u.email}</td>
-                            <td className="p-2"><span className="chip">{u.status}</span></td>
-                            <td className="p-2">{(u.groups || []).length}</td>
-                            <td className="p-2">{(u.roles || []).length}</td>
-                            <td className="p-2">{(u.appAccess || []).length}</td>
-                            <td className="p-2 text-right">
-                                <div className="inline-flex gap-1">
-                                    <button className="retro-btn text-white" onClick={() => onEdit(u)}>Edit</button>
-                                    <button className="retro-btn text-white" onClick={() => {openUserGroupsModal(u)}}>Groups</button>
-                                    <button className="retro-btn text-white" onClick={() => openUserRolesModal(u)}>Roles</button>
-                                    <button className="retro-btn text-white" onClick={() => openUserAppsModal(u)}>Apps</button>
-                                    <button className="retro-btn text-white" onClick={() => handleOpenUserSecurity(u)}>Security</button>
-                                    <button className="retro-btn text-white bg-rose-700" onClick={() => onDelete(u)}>Delete</button>
+                            <td className="p-2 whitespace-nowrap">{u.name}</td>
+                            <td className="p-2 whitespace-nowrap">{u.username}</td>
+                            <td className="p-2 whitespace-nowrap">{u.email}</td>
+                            <td className="p-2 whitespace-nowrap">{u.phone || "—"}</td>
+                            <td className="p-2 whitespace-nowrap">{u.dept || "—"}</td>
+                            <td className="p-2 whitespace-nowrap">{u.title || "—"}</td>
+                            <td className="p-2 whitespace-nowrap">{u.employmentType || "Full-time"}</td>
+                            <td className="p-2 whitespace-nowrap">{u.start || "—"}</td>
+
+                            <td className="p-2 whitespace-nowrap">
+                                <span
+                                    className={`chip ${
+                                        u.status === "Active" ? "chip-active" : "chip-inactive"
+                                    }`}>
+                                    {u.status || "Inactive"}
+                                </span>
+                            </td>
+
+                            <td className="p-2 whitespace-nowrap">{(u.groups || []).length}</td>
+                            <td className="p-2 whitespace-nowrap">{(u.roles || []).length}</td>
+                            <td className="p-2 whitespace-nowrap">{(u.appAccess || []).length}</td>
+
+                            <td className="p-2 text-right whitespace-nowrap">
+                                <div className="inline-flex gap-1 flex-nowrap">
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap"
+                                        onClick={() => onEdit(u)}>
+                                        Edit
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap"
+                                        onClick={() => openUserGroupsModal(u)}>
+                                        Groups
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap"
+                                        onClick={() => openUserRolesModal(u)}>
+                                        Roles
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap"
+                                        onClick={() => openUserAppsModal(u)}>
+                                        Apps
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap"
+                                        onClick={() => handleOpenUserSecurity(u)}>
+                                        Security
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white back-color whitespace-nowrap"
+                                        onClick={() => handleViewUser(u)}>
+                                        View
+                                    </button>
+                                    <button
+                                        className="retro-btn text-white bg-rose-700 whitespace-nowrap"
+                                        onClick={() => onDelete(u)}>
+                                        Delete
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -505,7 +571,8 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                             value={userData.name || ''}
                             onChange={(e) => onChange({ ...userData, name: e.target.value })}
                             className="retro-input w-full"
-                            placeholder="Enter full name"/>
+                            placeholder="Enter full name"
+                        />
                     </label>
 
                     {/* Username */}
@@ -517,7 +584,8 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                             value={userData.username || ''}
                             onChange={(e) => onChange({ ...userData, username: e.target.value })}
                             className="retro-input w-full"
-                            placeholder="Enter username"/>
+                            placeholder="Enter username"
+                        />
                     </label>
 
                     {/* Email */}
@@ -529,24 +597,76 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                             value={userData.email || ''}
                             onChange={(e) => onChange({ ...userData, email: e.target.value })}
                             className="retro-input w-full"
-                            placeholder="Enter email address"/>
+                            placeholder="Enter email address"
+                        />
                     </label>
 
-                    {/* Status */}
+                    {/* Phone */}
                     <label className="flex flex-col text-sm font-medium text-gray-700">
-                        <span className="mb-1">Status</span>
+                        <span className="mb-1">Phone</span>
+                        <input
+                            id="f_phone"
+                            type="tel"
+                            value={userData.phone || ''}
+                            onChange={(e) => onChange({ ...userData, phone: e.target.value })}
+                            className="retro-input w-full"
+                            placeholder="Enter phone number"
+                        />
+                    </label>
+
+                    {/* Department */}
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Department</span>
+                        <input
+                            id="f_dept"
+                            type="text"
+                            value={userData.dept || ''}
+                            onChange={(e) => onChange({ ...userData, dept: e.target.value })}
+                            className="retro-input w-full"
+                            placeholder="Enter department"
+                        />
+                    </label>
+
+                    {/* Title */}
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Title</span>
+                        <input
+                            id="f_title"
+                            type="text"
+                            value={userData.title || ''}
+                            onChange={(e) => onChange({ ...userData, title: e.target.value })}
+                            className="retro-input w-full"
+                            placeholder="Enter job title"
+                        />
+                    </label>
+
+                    {/* Employment Type */}
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Employment Type</span>
                         <select
-                            id="f_status"
-                            value={userData.status || 'Active'}
-                            onChange={(e) => onChange({ ...userData, status: e.target.value })}
-                            className="retro-input w-full">
-                            {['Active', 'Disabled', 'Locked'].map((s) => (
-                                <option key={s} value={s}>{s}</option>
+                            id="f_employment_type"
+                            value={userData.employmentType || 'Full-time'}
+                            onChange={(e) => onChange({ ...userData, employmentType: e.target.value })}
+                            className="retro-input w-full"
+                        >
+                            {['Full-time', 'Part-time', 'Contract', 'Intern', 'Temporary'].map((t) => (
+                                <option key={t} value={t}>{t}</option>
                             ))}
                         </select>
                     </label>
-                </div>
 
+                    {/* Start Date */}
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Start Date</span>
+                        <input
+                            id="f_start_date"
+                            type="date"
+                            value={userData.start || ''}
+                            onChange={(e) => onChange({ ...userData, start: e.target.value })}
+                            className="retro-input w-full"
+                        />
+                    </label>
+                </div>
             </div>
         </RetroModal>
     );

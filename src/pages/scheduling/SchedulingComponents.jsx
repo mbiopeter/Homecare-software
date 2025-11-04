@@ -240,26 +240,26 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       <style>{`
         @keyframes dots {
           0%, 20% {
-            color: rgba(0,0,0,0);
+            color: rgba(255,255,255,0);
             text-shadow:
-              .25em 0 0 rgba(0,0,0,0),
-              .5em 0 0 rgba(0,0,0,0);
+              .25em 0 0 rgba(255,255,255,0),
+              .5em 0 0 rgba(255,255,255,0);
           }
           40% {
-            color: #000;
+            color: #FFF;
             text-shadow:
-              .25em 0 0 rgba(0,0,0,0),
-              .5em 0 0 rgba(0,0,0,0);
+              .25em 0 0 rgba(255,255,255,0),
+              .5em 0 0 rgba(255,255,255,0);
           }
           60% {
             text-shadow:
-              .25em 0 0 #000,
-              .5em 0 0 rgba(0,0,0,0);
+              .25em 0 0 #FFF,
+              .5em 0 0 rgba(255,255,255,0);
           }
           80%, 100% {
             text-shadow:
-              .25em 0 0 #000,
-              .5em 0 0 #000;
+              .25em 0 0 #FFF,
+              .5em 0 0 #FFF;
           }
         }
         .loading-dots::after {
@@ -295,7 +295,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         {...cfg?.style,  color: colors.textColor}}>
           {/* Top Millage Section */}
           {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
-            <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
+            <div className="w-full text-white font-bold flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">
               <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
               {visit.usedMillage} / {visit.totalMillage} ml
             </div>
@@ -304,28 +304,28 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
           <div className="text-[9px] font-semibold flex items-center gap-1">
-            <span >
+            <span  className='text-white font-bold '>
               {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
               {/*Add loader if Inprogress */}
               {visit.type === 'Inprogress' && (
-                <span className="loading-dots rounded-full ml-1  text-gray-600"></span>
+                <span className="loading-dots rounded-full ml-1  text-white font-bold "></span>
               )}
             </span>
 
           </div>
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
-              <div className="text-[11px]">Care Type: {visit.careType}</div>
+              <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
             )}
 
             {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" &&  ( 
-              <div className="text-[11px] font-medium">
+              <div className="text-[11px] text-white font-bold ">
                 {visit.client}: {visit.shiftType?.code}
               </div>
             )}
 
             {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' && visit.type !== 'Standalone' &&(
-              <div className="text-[11px] font-medium">
+              <div className="text-[11px] text-white font-bold ">
                 {visit.caregiver}
               </div>
             )}
@@ -333,25 +333,25 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
             {/* Full Client Details */}
             {calenderType === "Caregivers" && (
               <>
-                {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px]">Client Admin: {visit.clientAdmin}</div>}
-                {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px]">Client Region: {visit.clientRegion}</div>}
-                {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px]">Client Class: {visit.clientClass}</div>}
+                {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px] text-white font-bold ">Client Admin: {visit.clientAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px] text-white font-bold ">Client Region: {visit.clientRegion}</div>}
+                {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px] text-white font-bold ">Client Class: {visit.clientClass}</div>}
               </>
             )}
 
             {/* Full Caregiver Details */}
             {calenderType === "Clients" && (
               <>
-                {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px]">Caregiver Admin: {visit.caregiverAdmin}</div>}
-                {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px]">Caregiver Region: {visit.caregiverRegion}</div>}
-                {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px]">Caregiver Class: {visit.caregiverClass}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px] text-white font-bold ">Caregiver Admin: {visit.caregiverAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px] text-white font-bold ">Caregiver Region: {visit.caregiverRegion}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px] text-white font-bold ">Caregiver Class: {visit.caregiverClass}</div>}
               </>
             )}
           </div>
 
           {/* Bottom Millage */}
           {visit.visitMileage && activeFilter.some(f => f.title === 'Millage') && (
-            <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] border-t border-t-gray-400">
+            <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] text-white font-bold  border-t border-t-gray-400">
               <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
               {visit?.visitMileage?.distance}
             </div>

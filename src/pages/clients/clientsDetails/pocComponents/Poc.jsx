@@ -696,7 +696,59 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 };
 
 //ADLS MODALS
-export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
+const SettingAdlModal = ({ showModal, setShowModal }) => {
+    const [overdueWindow, setOverdueWindow] = useState(60);
+    const [upcomingWindow, setUpcomingWindow] = useState(60);
+    const [showAlert, setShowAlert] = useState(true);
+
+    const handleSave = () => {
+        const settings = {
+            nurseName,
+            overdueWindow,
+            showAlert
+        };
+        localStorage.setItem('adlSettings', JSON.stringify(settings));
+        console.log('Settings saved:', settings);
+        setShowModal(false);
+    };
+
+    const handleClose = () => {
+        setShowModal(false);
+    };
+
+    return (
+        <RetroModal open={showModal} onClose={handleClose} onSave={handleSave} title="Settings">
+            <div className="p-2 rounded-lg">
+
+                {/* Overdue Window */}
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="upcomingWindow">Time Before Adls Window (minutes before adl time)</label>
+                    <input
+                        type="number"
+                        id="upcomingWindow"
+                        value={upcomingWindow}
+                        onChange={(e) => setOverdueWindow(e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-black" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
+                    <input
+                        type="number"
+                        id="overdueWindow"
+                        value={overdueWindow}
+                        onChange={(e) => setOverdueWindow(e.target.value)}
+                        className="retro-input w-full"
+                    />
+                </div>
+
+            </div>
+        </RetroModal>
+    );
+};
+
+export const EditTodaysPocAdls = ({ showModal, setShowModal, activity, onAddTask }) => {
     const {clientId} = useParams();
     const [showAlert, setShowAlert] = useState();
     const [alertTitle, setAlertTitle] = useState();
@@ -709,7 +761,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
         category: '',
         assistanceLevel: '',
         frequency: 'Daily',
-        timesOfDay: {
+        clientADLTimesOfDay: {
             morning: false,
             noon: false,
             evening: false,
@@ -718,7 +770,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
         customTime: '',
         startDate: '',
         endDate: '',
-        instructions: 'Collect supplies; observe skin; ensure privacy.'
+        instructions: ''
     });
 
     useEffect(() => {
@@ -743,14 +795,14 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                 category: activity.category,
                 assistanceLevel: activity.details,
                 frequency: activity.frequency,
-                timesOfDay: times,
+                clientADLTimesOfDay: times,
                 customTime: activity.time,
                 startDate: activity.startDate,
                 endDate: activity.endDate,
                 instructions: activity.instructions
             });
         }
-        console.log('Activity:', JSON.stringify(activity, null, 4));
+        console.log('Activity:', JSON.stringify(formData, null, 4));
     }, [showModal, activity]);
 
     const handleInputChange = (e) => {
@@ -758,8 +810,8 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
         if (type === 'checkbox') {
             setFormData(prev => ({
                 ...prev,
-                timesOfDay: {
-                    ...prev.timesOfDay,
+                clientADLTimesOfDay: {
+                    ...prev.clientADLTimesOfDay,
                     [name]: checked
                 }
             }));
@@ -770,20 +822,20 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
 
     const handleSave = async() => {
         try{
-            const response = await axios.patch('https://api.clockincare.com/',formData,{
+            const response = await axios.patch(`https://api.clockincare.com/ClientADL/${activity.clientADLId}`,formData,{
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
             })
             if (response) {
-                onAddTask(newTask);
+                onAddTask(response.data);
                 setShowAlert(true);
                 setAlertTitle("ADLS!");
                 setAlertMessage("Adl Info edited successfully!");
                 setShowModal(false);
             }
         }catch(error){
-            console.log('error creating adls',error);
+            console.log('error editing adls',error);
             setShowAlert(true);
             setAlertTitle("ADLS!");
             setAlertMessage("Unable to edit Adl record at the moment!");
@@ -883,7 +935,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     <input
                                         type="checkbox"
                                         name="morning"
-                                        checked={formData.timesOfDay.morning}
+                                        checked={formData.clientADLTimesOfDay.morning}
                                         onChange={handleInputChange}
                                         className="h-4 w-4 text-indigo-600 rounded" />
                                     <span className="ml-2">Morning</span>
@@ -892,7 +944,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     <input
                                         type="checkbox"
                                         name="noon"
-                                        checked={formData.timesOfDay.noon}
+                                        checked={formData.clientADLTimesOfDay.noon}
                                         onChange={handleInputChange}
                                         className="h-4 w-4 text-indigo-600 rounded" />
                                     <span className="ml-2">Noon</span>
@@ -901,7 +953,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     <input
                                         type="checkbox"
                                         name="evening"
-                                        checked={formData.timesOfDay.evening}
+                                        checked={formData.clientADLTimesOfDay.evening}
                                         onChange={handleInputChange}
                                         className="h-4 w-4 text-indigo-600 rounded" />
                                     <span className="ml-2">Evening</span>
@@ -910,7 +962,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity }) => {
                                     <input
                                         type="checkbox"
                                         name="night"
-                                        checked={formData.timesOfDay.night}
+                                        checked={formData.clientADLTimesOfDay.night}
                                         onChange={handleInputChange}
                                         className="h-4 w-4 text-indigo-600 rounded" />
                                     <span className="ml-2">Night</span>
@@ -1248,16 +1300,21 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
     );
 };
 
-export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
+export const RecordTodaysAdls = ({ showModal, setShowModal, activity, onAddTask}) => {
     const {clientId} = useParams();
     const [showAlert, setShowAlert] = useState();
     const [alertTitle, setAlertTitle] = useState();
     const [alertMessage, setAlertMessage] = useState();
-    const [status, setStatus] = useState('Done');
+    const [status, setStatus] = useState(activity.status || 'Done');
     const [time, setTime] = useState('');
     const [notes, setNotes] = useState('');
     const [errors, setErrors] = useState({});
 
+    const AdlResponse = {
+        clientADLId:activity.clientADLId, 
+        status, 
+        time:new Date()
+    }
     useEffect(() => {
         if (showModal) {
             const now = new Date();
@@ -1278,18 +1335,32 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                 setErrors(validationErrors);
                 return;
             };
-            const payload = { adlId:"",status, time, notes }
-            console.log('Recorded ADL:',JSON.stringify(payload, null, 4));
-            const response = await axios.patch('https://api.clockincare.com/',payload,{
+
+            const now = new Date();
+            const formattedTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+                now.getDate()
+            ).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(
+                now.getSeconds()
+            ).padStart(2, '0')}.${String(now.getMilliseconds()).padStart(3, '0')}`;
+            const payload = { 
+                clientADLStatus:status, 
+                time: formattedTime,
+                notes,
+                clientADL: {
+                    clientADLId: activity.clientADLId
+                }
+            };
+
+            const response = await axios.post('https://api.clockincare.com/ClientRecordADL',payload,{
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
             })
             if (response) {
-                onAddTask(newTask);
+                onAddTask(AdlResponse);
                 setShowAlert(true);
                 setAlertTitle("ADLS!");
-                setAlertMessage("Adl Info created successfully!");
+                setAlertMessage("Adl Info Recoded successfully!");
                 setShowModal(false);
             }
         }catch(error){
@@ -1335,7 +1406,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                                 }}
                                 className={`retro-input w-full p-2 ${errors.status ? 'border-red-500' : ''}`}>
                                 <option value="Done">Done</option>
-                                <option value="Partial">Partial</option>
+                                <option value="PartiallyDone">Partial</option>
                                 <option value="Refused">Refused</option>
                                 <option value="Missed">Missed</option>
                             </select>
@@ -1348,6 +1419,7 @@ export const RecordTodaysAdls = ({ showModal, setShowModal, activity }) => {
                             <input
                                 type="time"
                                 id="time"
+                                readOnly
                                 value={time}
                                 onChange={(e) => {
                                     setTime(e.target.value);
@@ -4027,9 +4099,9 @@ export const PocVitals = () => {
 
     return (
         <div className="bg-gray-100 p-2 font-sans antialiased">
-            <div className="mx-auto space-y-8">
+            <div className="mx-auto">
                 {/* Recent Vitals Table */}
-                <div className="p-2 border border-gray-200 mt-8">
+                <div className="p-2 border border-gray-200 ">
                     <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                         <h2 className="text-[16px] font-bold text-gray-800">Recent Vitals</h2>
                         <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
@@ -5242,16 +5314,28 @@ export const PocIncidents = () => {
 
 export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const {clientId} = useParams()
-    const [tasks, setTasks] = useState([
-/*         { id: 1, type: 'Bathing', label: 'Morning Bathing', time: '08:00', status: 'completed', category: 'Morning', details: 'Moderate Assist', completionTime: '12:30' },
-        { id: 2, type: 'Oral Care', label: 'Oral Care', time: '06:00', status: 'completed', category: 'Morning', details: 'Supervision', completionTime: '12:30' },
-        { id: 3, type: 'Toileting', label: 'Toileting Program', time: '08:00', status: 'completed', category: 'Morning', details: 'Minimal Assist', completionTime: '12:30' },
-        { id: 4, type: 'Toileting', label: 'Toileting Program', time: '12:00', status: 'due', category: 'Afternoon', details: 'Minimal Assist', completionTime: '' },
-        { id: 5, type: 'Feeding', label: 'Breakfast Assistance', time: '08:30', status: 'due', category: 'Morning', details: 'Full Assist', completionTime: '' },
-        { id: 6, type: 'Transferring', label: 'Bed to Chair Transfer', time: '09:00', status: 'refused', category: 'Morning', details: 'Minimal Assist', completionTime: '09:15' }, */
-    ]);
+    const [tasks, setTasks] = useState([]);
 
     const onAddTask = (adlResponse) => {
+        if (adlResponse && adlResponse.clientADLId && Object.keys(adlResponse).length <= 3) {
+            const { clientADLId, status, time } = adlResponse;
+
+            setTasks((prevTasks) =>
+                prevTasks.map((task) =>
+                    task.clientADLId === clientADLId
+                        ? {
+                            ...task,
+                            status: status || task.status,
+                            completionTime: time
+                                ? new Date(time).toISOString().split("T")[1].slice(0, 5) 
+                                : task.completionTime,
+                        }
+                        : task
+                )
+            );
+            return;
+        }
+
         const {clientADLId,taskName,category,assistanceLevel,frequency,customTime,startDate,endDate,instructions,clientADLTimesOfDay,client} = adlResponse;
 
         const timesOfDay = [];
@@ -5288,8 +5372,12 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
         };
 
         setTasks((prevTasks) => {
-            const exists = prevTasks.some(task => task.clientADLId === clientADLId);
-            if (exists) return prevTasks;
+            const index = prevTasks.findIndex(task => task.clientADLId === clientADLId);
+            if (index !== -1) {
+                const updatedTasks = [...prevTasks];
+                updatedTasks[index] = { ...updatedTasks[index], ...generatedTask };
+                return updatedTasks;
+            }
             return [...prevTasks, generatedTask];
         });
     };
@@ -5297,28 +5385,50 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const handleFetchAlds = async () => {
         try {
             setLoading(true);
-            const response = await axios.get(
-                `https://api.clockincare.com/SYS/sys?clientId=${clientId}&desc=fetchingADLOfAClient&token=bEec35emIXU%2Bgo%2BcTGLw0i62eA1AleqUUcj%2BxPoTOFLLgCWE%2BteFxkGGixfLdUBTk9bL7sO0d%2FjQx1OTdeX2NcJ3eHJ%2B%2B0%2BVDbrQ05H1F4QFJxRsinEbVPnENbMBRnf9DamQb6R24IWFhKGCrNulB1XUrbzNKaS%2BY9e%2FHCyNcqt%2FgYzFOrs1Mg1vcwZJvb2Aj738IOR%2BXLW9EwqQvI%2Fo2k0bWL8PeIIJ5DiFpF%2F1KOYm4bXIIVGXAe65qBH6PwrRJCrjbHW%2F5NbJ6TL%2BzqccMwLoW7%2FPyMdaNzZRfnBkhyel7DN4c4kIYHHG9QhiC53E5f7eijL%2BPqs2C6JilsjD6kCKQgQMOTJGsXz%2BAfkYjhBeBM6EhDOIpRYnJV7pgvr8WnUd8%2B7R0A4Mm7gNBeVadULPoYN3C6Bj%2BEXtJEsGGunxvRR8tOsOD4%2BKuDollsel74LJdQQi52RBsYb9KaLx%2BHAWRLf2mk6967xcX%2FnAfKBxLMuNf0k3fgYbSBXMR3bhxzwIv0RQV%2FvRI4KMnK82LemGtwiMxsvg7RCBnlySogrLtv5UdIDilX42FMImmaGL`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                }
+            const token = localStorage.getItem("token");
+            const domain = "https://api.clockincare.com";
+
+            //Fetch all ADLs
+            const adlResponse = await axios.get(
+                `${domain}/SYS/sys?clientId=${clientId}&desc=fetchingADLOfAClient&token=bEec35emIXU%2Bgo%2BcTGLw0i62eA1AleqUUcj%2BxPoTOFLLgCWE%2BteFxkGGixfLdUBTk9bL7sO0d%2FjQx1OTdeX2NcJ3eHJ%2B%2B0%2BVDbrQ05H1F4QFJxRsinEbVPnENbMBRnf9DamQb6R24IWFhKGCrNulB1XUrbzNKaS%2BY9e%2FHCyNcqt%2FgYzFOrs1Mg1vcwZJvb2Aj738IOR%2BXLW9EwqQvI%2Fo2k0bWL8PeIIJ5DiFpF%2F1KOYm4bXIIVGXAe65qBH6PwrRJCrjbHW%2F5NbJ6TL%2BzqccMwLoW7%2FPyMdaNzZRfnBkhyel7DN4c4kIYHHG9QhiC53E5f7eijL%2BPqs2C6JilsjD6kCKQgQMOTJGsXz%2BAfkYjhBeBM6EhDOIpRYnJV7pgvr8WnUd8%2B7R0A4Mm7gNBeVadULPoYN3C6Bj%2BEXtJEsGGunxvRR8tOsOD4%2BKuDollsel74LJdQQi52RBsYb9KaLx%2BHAWRLf2mk6967xcX%2FnAfKBxLMuNf0k3fgYbSBXMR3bhxzwIv0RQV%2FvRI4KMnK82LemGtwiMxsvg7RCBnlySogrLtv5UdIDilX42FMImmaGL`,
+                { headers: { Authorization: `Bearer ${token}` } }
             );
 
-            const clients = response.data;
-
-            if (!Array.isArray(clients) || clients.length === 0) {
+            const adlData = adlResponse.data || [];
+            if (!Array.isArray(adlData) || adlData.length === 0) {
                 console.warn("No ADL data found for client.");
+                setTasks([]);
                 return;
             }
 
-            const firstClient = clients[0];
+            const firstClient = adlData[0];
             const adls = firstClient.clientADLs || [];
 
-            const formattedTasks = adls.map((adl) => {
-                const {clientADLId,taskName,category,assistanceLevel,frequency,customTime,startDate,endDate,instructions,clientADLTimesOfDay,} = adl;
+            //Fetch ADL statuses for today
+            const statusResponse = await axios.get(
+                `${domain}/SYS/sys?clientId=${clientId}&time=TODAY&desc=gettingClientRecordADLs&token=bUmpMvpbM6Y%2BxRQWaj0SqbRYwArNso%2BbrreTJDaQ2AwZ5O3%2Fv4TNlsGHiPyffS3Ky9WEG0neIgOKslGArrUN42XbENY7WbQ7uLKi3t93JpknXwbO01ovSi%2F0A7hozk02TCJMUXvrzXkuZ8AJ4ZGqi6AmzXdBY4aIaSJv3qJcekH5TGgmkISJOTalwcJ5IMQiyQw9VlDqLnyPZ8JUNnJQxlNvFSgN1BxLOrJvvjZYCEGTuyW5BGUkdCgWVZCxfBLRF9ghSQzkp7ZFKPdgjH%2FuzKmqwNvTK8SyKyeLfzr7Zvv3bBmxdGhQLyTNV6XCZ1q02jGYX2WWknFvt6dzvdzzshYBgT0nNCDiiORApB%2BrdQ06qLY8pBEpSxzWEI8S%2BC9v0huOs0ElQF1lpuACUzwjpy0kHknCwBvvcEBErEPDYjEmIAvgEKw7i4Xm9kSlegMOjgdH86cEXqG6l8zEesmmJJVxwIW17pPfBhckE0mttP8te196KOUuKgY6Wo0OBfqZzlIwGQ%3D%3D`,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
 
+            const statusItems = statusResponse.data?.[0]?.clientRecordADLs || [];
+            const selectedDateStr = new Date().toISOString().split('T')[0];
+
+            // Merge ADLs with their statuses
+            const formattedTasks = adls.map((adl, index) => {
+                const {
+                    clientADLId,
+                    taskName,
+                    category,
+                    assistanceLevel,
+                    frequency,
+                    customTime,
+                    startDate,
+                    endDate,
+                    instructions,
+                    clientADLTimesOfDay
+                } = adl;
+
+                // Build times of day array
                 const timesOfDay = [];
                 if (clientADLTimesOfDay?.morning) timesOfDay.push("Morning");
                 if (clientADLTimesOfDay?.noon) timesOfDay.push("Noon");
@@ -5326,41 +5436,56 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                 if (clientADLTimesOfDay?.night) timesOfDay.push("Night");
                 if (timesOfDay.length === 0 && customTime) timesOfDay.push("Custom");
 
-                const label = `${timesOfDay.join(" / ") || ""} ${taskName}`;
-                const time = customTime || getDefaultTimeFor(timesOfDay[0] || "");
+                const primarySlot = timesOfDay[0] || "Custom";
+                const time = customTime || getDefaultTimeFor(primarySlot);
+                const label = `${timesOfDay.join(" / ")} ${taskName}`.trim();
 
+                // Find a matching status record by ADL ID and same date
+                const matchedStatus = statusItems.find(status => {
+                    const statusDate = new Date(status.time).toISOString().split("T")[0];
+                    const adlIdMatch = status.clientADL?.clientADLId === clientADLId;
+                    return adlIdMatch && statusDate === selectedDateStr;
+                });
+
+                // Merge ADL with status
                 return {
-                    id: clientADLId,
+                    id: clientADLId || `${index + 1}`,
                     type: taskName,
-                    label: label.trim(),
+                    label,
                     time,
-                    status: "pending",
-                    category: category || timesOfDay[0] || "",
+                    status: matchedStatus?.clientADLStatus || "pending",
+                    category: category || primarySlot,
                     details: assistanceLevel,
-                    completionTime: "",
+                    completionTime: matchedStatus?.time ? new Date(matchedStatus.time).toTimeString().slice(0, 5) : "",
                     clientId: firstClient.clientId,
                     startDate,
                     endDate,
                     frequency,
                     instructions,
                     clientADLId,
-                    clientADLTimesOfDay
+                    clientADLTimesOfDay,
+                    reason: matchedStatus?.notes || "",
                 };
             });
+
+            // Remove duplicates
             const uniqueTasks = Array.from(
-                new Map(formattedTasks.map((task) => [task.clientADLId, task])).values()
+                new Map(formattedTasks.map(task => [task.clientADLId, task])).values()
             );
+
             setTasks(uniqueTasks);
+            console.log("Final merged ADLs with statuses:", JSON.stringify(uniqueTasks, null, 4));
 
         } catch (error) {
-            console.error("Error fetching ADLs:", error);
-        } finally{
+            console.error("Error fetching ADLs or statuses:", error);
+        } finally {
             setLoading(false);
         }
     };
 
-    // Helper fallback times 
+    // Helper: default fallback times
     const getDefaultTimeFor = (timeOfDay) => {
+        if (!timeOfDay) return "";
         switch (timeOfDay.toLowerCase()) {
             case "morning": return "08:00";
             case "noon": return "12:00";
@@ -5369,6 +5494,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
             default: return "";
         }
     };
+
 
 
     useEffect(() => {
@@ -5387,6 +5513,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [alertTitle, setAlertTitle] = useState(false);
     const [alertMessage, setAlertMessage] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [showSettingsModal, setShowSettingsModal] = useState(false);
 
 
     const filteredTasks = tasks
@@ -5396,7 +5523,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
         const selected = new Date(selectedDateStr);
         return selected >= start && selected <= end;
     })
-    .filter((t) => (showCompleted ? true : t.status !== "completed"));
+    .filter((t) => (showCompleted ? true : t.status !== "Done"));
 
 
     const groupedByType = filteredTasks.reduce((acc, task) => {
@@ -5408,17 +5535,18 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     }, {});
 
     const totalTasks = tasks.length;
-    const completedTasks = tasks.filter(t => t.status === 'completed').length;
-    const dueTasks = tasks.filter(t => t.status === 'due').length;
-    const refusedTasks = tasks.filter(t => t.status === 'refused').length;
+    const completedTasks = tasks.filter(t => t.status === 'Done').length;
+    const dueTasks = tasks.filter(t => t.status === 'Missed').length;
+    const refusedTasks = tasks.filter(t => t.status === 'Refused').length;
+    const pendingTasks = tasks.filter(t => t.status === 'Pending').length;
     const completionPercentage = totalTasks > 0 ? ((completedTasks / totalTasks) * 100).toFixed(0) : 0;
 
     const handleMarkAllAsDone = () => {
         setTasks(prevTasks =>
             prevTasks.map(task => ({
                 ...task,
-                status: task.status === 'due' ? 'completed' : task.status,
-                completionTime: task.status === 'due' ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : task.completionTime
+                status: task.status === 'Missed' ? 'Done' : task.status,
+                completionTime: task.status === 'Missed' ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : task.completionTime
             }))
         );
     };
@@ -5537,6 +5665,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                     <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                                     <span>{formattedDateTime}</span>
                                 </button>
+                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
                                 <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
                                 <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
                             </div>
@@ -5560,6 +5689,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                     <div className="text-xl font-bold text-red-600">{refusedTasks}</div>
                                     <div className="text-xs text-black">Refused</div>
                                 </div>
+
                             </div>
                             <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2 w-full md:w-auto">
                                 <button onClick={handleAddTask} className="retro-btn back-color text-white border border-black">
@@ -5611,13 +5741,13 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                                                         <td className="px-2 py-4 whitespace-nowrap text-sm text-black">{task.time}</td>
                                                         <td className="px-2 py-4 text-sm text-black">
                                                             <div>{task.details}</div>
-                                                            {task.status === 'completed' && task.completionTime && (
+                                                            {task.status === 'Done' && task.completionTime && (
                                                                 <div className="text-xs text-black mt-1">Completed @ {task.completionTime}</div>
                                                             )}
                                                         </td>
                                                         <td className="px-2 py-4 whitespace-nowrap text-sm">
-                                                            <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'completed' ? 'bg-green-600 text-green-100' :
-                                                                task.status === 'due' ? 'bg-yellow-600 text-yellow-100' :
+                                                            <span className={`inline-flex px-2 text-xs font-semibold leading-5 rounded-full ${task.status === 'Done' ? 'bg-green-600 text-green-100' :
+                                                                task.status === 'Missed' ? 'bg-yellow-600 text-yellow-100' :
                                                                     'bg-red-100 text-red-800'
                                                                 }`}>
                                                                 {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
@@ -5660,9 +5790,10 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                         </div>
 
                         {/* Modals */}
-                        <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity} />
+                        <EditTodaysPocAdls showModal={showEditTodaysAdls} setShowModal={setShowEditTodaysAdls} activity={activity} onAddTask={onAddTask} />
                         <AddTodaysPocAdls showModal={showAddTodaysAdls} setShowModal={setShowAddTodaysAdls} onAddTask={onAddTask} />
-                        <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} />
+                        <RecordTodaysAdls showModal={showRecordTodaysAdls} setShowModal={setShowRecordTodaysAdls} activity={activity} onAddTask={onAddTask}/>
+                        <SettingAdlModal showModal={showSettingsModal} setShowModal={setShowSettingsModal}  />
                     </div>
                 </div>}
         </>

@@ -17,6 +17,7 @@ import ActivityLogs from './ActivityLogs';
 import Notes from './Notes';
 import { Calendar, Plus } from 'lucide-react'; 
 import { RetroModal } from '../../components/RetroModal';
+import { MoveLeft } from 'lucide-react';
 
 // 📌 Navigation Tabs Component
 const ProfileTabs = ({ activeTab, setActiveTab, activeEmployee }) => {
@@ -53,7 +54,7 @@ const ProfileTabs = ({ activeTab, setActiveTab, activeEmployee }) => {
                 <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-2 font-medium whitespace-nowrap text-xs sm:text-sm ${
+                    className={`px-2 py-[2px] font-medium whitespace-nowrap text-xs sm:text-sm ${
                         activeTab === tab ? 'retro-tab-active' : 'retro-tab-inactive'
                     }`}
                 >
@@ -226,7 +227,7 @@ const ChangePasswordModalContent = () => (
 
 // === 3. PROFILE CARD COMPONENT ===
 
-export const ProfileCard = ({ activeEmployee }) => {
+export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     const [image, setImage] = useState(
         "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=387"
     );
@@ -330,7 +331,22 @@ export const ProfileCard = ({ activeEmployee }) => {
 
     return (
         <div className="background-color shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
+            <div className="w-full flex justify-start mb-2 ml-10">
+                <button
+                    type="button"
+                    onClick={() => setActivePage('Employees')}
+                    className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium
+                            bg-gradient-to-r from-gray-100 to-gray-200
+                            text-gray-700 border border-gray-300 rounded-lg
+                            shadow-sm hover:from-gray-200 hover:to-gray-300 
+                            hover:text-black active:scale-95 transition-all">
+                    <MoveLeft className="text-gray-700" size={16} />
+                    <span>Back</span>
+                </button>
+            </div>
+
             <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+
                 <div className="relative">
                     <img
                         src={image}
@@ -430,7 +446,7 @@ export const ProfileCard = ({ activeEmployee }) => {
 };
 
 //Main Profile Page
-const AdminProfile = ({activeEmployee}) => {
+const AdminProfile = ({setActivePage, activeEmployee}) => {
     const [activeTab, setActiveTab] = useState("Benefits");
 
     const renderContent = () => {
@@ -481,7 +497,7 @@ const AdminProfile = ({activeEmployee}) => {
     return (
         <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
             <div className="flex flex-col md:flex-row gap-4">
-                <ProfileCard activeEmployee={activeEmployee}/>
+                <ProfileCard activeEmployee={activeEmployee} setActivePage={setActivePage}/>
                 <div className="flex-1">
                     <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} activeEmployee={activeEmployee}/>
                     <div className="mt-4">{renderContent()}</div>

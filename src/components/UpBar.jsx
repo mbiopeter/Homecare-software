@@ -79,11 +79,6 @@ const baseNavLinks = [
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
     },
     {
-        name: "Settings",
-        link: "/settings",
-        roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
-    },
-    {
         name: "Help",
         link: "/help",
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
