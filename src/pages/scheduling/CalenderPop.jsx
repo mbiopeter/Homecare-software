@@ -108,6 +108,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         visitShiftTypeId:'',
         visitTypeId:'',
         inheritAdls: true,
+        isPayable: true,
+        isBillable: true,
     });
 
     const requestBody = {
@@ -135,8 +137,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         isNoShow: false,
         mileage: null,
         extraExpensesUSD: null,
-        isBilled: false,
-        isPaid: false,
+        isBilled: formData.isBillable,
+        isPaid: formData.isPayable,
         ratePerHour: null,
         travelTimeInMinutes: null,
         carePlan: null,
@@ -438,10 +440,20 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             ))}
                         </select>
                     </label>
-                    <label className='flex flex-row items-center gap-5'>
-                        <div className="font-semibold">Inherit Adls</div>
-                        <input type="checkbox" className='w-4 h-4' checked={formData.inheritAdls} name="inheritAdls" onChange={handleChange} />
-                    </label>
+                    <div className='flex flex-row items-center gap-5'>
+                        <label className='flex flex-row items-center gap-2'>
+                            <div className="font-semibold">Do Not Bill</div>
+                            <input type="checkbox" className='w-4 h-4' checked={formData.isBilled} name="isBillable" onChange={handleChange} />
+                        </label>
+                        <label className='flex flex-row items-center gap-2'>
+                            <div className="font-semibold">Don Not Pay</div>
+                            <input type="checkbox" className='w-4 h-4' checked={formData.isPaid} name="isPayable" onChange={handleChange} />
+                        </label>
+                        <label className='flex flex-row items-center gap-2'>
+                            <div className="font-semibold">Inherit Adls</div>
+                            <input type="checkbox" className='w-4 h-4' checked={formData.inheritAdls} name="inheritAdls" onChange={handleChange} />
+                        </label>
+                    </div>
                 </div>
             </RetroModal>
 
