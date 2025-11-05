@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
@@ -13,10 +13,11 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import { useUserRoles } from '../api/FetchContextApi';
+import { ItemsContext, useUserRoles } from '../api/FetchContextApi';
 // ✅ WebSocket imports added here
 import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
 import NotificationModal from './NotificationModal';
+import LinearIndeterminate from './LinearIndeterminate';
 
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
@@ -87,6 +88,7 @@ const baseNavLinks = [
 
 const UpBar = ({ user }) => {
     const { hasRole } = useUserRoles();
+    const {loading} = useContext(ItemsContext);
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');
@@ -332,7 +334,9 @@ const UpBar = ({ user }) => {
                             <AdminProfileDropdown onClose={() => setShowAdminDropdown(false)} user={user} />
                         )}
                     </div>
+                    
                 </div>
+                {loading &&<LinearIndeterminate />}
             </div>
         </>
     );

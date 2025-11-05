@@ -8,6 +8,7 @@ import { ItemsContext } from '../../api/FetchContextApi';
 import { RepeatOneSharp } from '@mui/icons-material';
 import { ToastModal } from '../../components/ToastModal';
 import { RetroModal } from '../../components/RetroModal';
+import { User, Car, Clock } from "lucide-react";
 
 const reasonsForModification = [
     'Patient condition change',
@@ -833,3 +834,260 @@ export const  VisitsModification = ({
     
     );
 }
+
+
+export const VisitDetailsModal = ({
+    data,
+    showVisitDetails,
+    setShowVisitDetails,
+}) => {
+    const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
+    const [showResolveOptions, setShowResolveOptions] = useState(false);
+    const [checkedItems, setCheckedItems] = useState([]);
+    const [descriptions, setDescriptions] = useState({});
+    const [isTyping, setIsTyping] = useState(false);
+
+    const toggleCheckbox = (item) => {
+        setCheckedItems((prev) =>
+            prev.includes(item)
+                ? prev.filter((i) => i !== item)
+                : [...prev, item]
+        );
+    };
+
+    const handleDescriptionChange = (item, value) => {
+        setDescriptions((prev) => ({ ...prev, [item]: value }));
+        if (value.trim().length > 0) setIsTyping(true);
+    };
+
+    const handleResolve = () => {
+        if (!showResolveOptions) {
+            setShowResolveOptions(true);
+        } else if (isTyping) {
+            // Send resolution payload (replace with API call)
+            console.log("Resolution sent:", { checkedItems, descriptions });
+            setShowVisitDetails(false);
+        }
+    };
+
+    return (
+        <RetroModal
+            open={showVisitDetails}
+            onClose={() => setShowVisitDetails(false)}
+            title={`Visit Details`}
+        >
+            <div className="p-4 text-sm space-y-3">
+                <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <div className="font-semibold">Visit ID:</div>
+                        <div>{data?.visitCode || "—"}</div>
+                    </div>
+                    <div>
+                        <div className="font-semibold">Service:</div>
+                        <div>{data?.service || "—"}</div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Date:</div>
+                        <div>{data?.date || "—"}</div>
+                    </div>
+                    <div>
+                        <div className="font-semibold">Shift Type:</div>
+                        <div>{data?.shiftType?.code || "—"}</div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Start Time:</div>
+                        <div>{data?.startingTime || "—"}</div>
+                    </div>
+                    <div>
+                        <div className="font-semibold">End Time:</div>
+                        <div>{data?.endingTime || "—"}</div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Client:</div>
+                        <div>
+                            {allClients?.find((c) => c.clientId === data?.clientId)?.name || "—"}
+                        </div>
+                    </div>
+                    <div>
+                        <div className="font-semibold">Caregiver:</div>
+                        <div>
+                            {allCaregivers?.find((cg) => cg.caregiverId === data?.caregiverId)?.name || "—"}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Visit Type:</div>
+                        <div>
+                            {visitTypes?.find(
+                                (vt) => vt.visitTypeId === data?.visitType?.visitTypeId
+                            )?.label || "—"}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Visit Status:</div>
+                        <div>{data?.type || "—"}</div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Mileage:</div>
+                        <div>{data?.totalMillage || "—"}</div>
+                    </div>
+
+                    <div>
+                        <div className="font-semibold">Travel Duration:</div>
+                        <div>{data?.travelTimeInMinutes || "—"} min</div>
+                    </div>
+
+                    <div className="col-span-2">
+                        <div className="font-semibold">Notes:</div>
+                        <div className="whitespace-pre-wrap">
+                            {data?.reasonForModification || "No notes provided"}
+                        </div>
+                    </div>
+                </div>
+
+                {showResolveOptions && (
+                    <div className="mt-6 border-t pt-4">
+                        <div className="font-semibold mb-2">Resolve Options:</div>
+                        {["Millage", "Expenses", "Notes"].map((item) => (
+                            <div key={item} className="mb-3">
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        className="accent-slate-700"
+                                        checked={checkedItems.includes(item)}
+                                        onChange={() => toggleCheckbox(item)}
+                                    />
+                                    <span>{item}</span>
+                                </label>
+                                {checkedItems.includes(item) && (
+                                    <textarea
+                                        className="retro-input w-full mt-2"
+                                        placeholder={`Describe the ${item.toLowerCase()} resolution...`}
+                                        value={descriptions[item] || ""}
+                                        onChange={(e) =>
+                                            handleDescriptionChange(item, e.target.value)
+                                        }
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-end gap-3 mt-6 border-t pt-4">
+                <Button
+                    variant="outline"
+                    onClick={() => setShowVisitDetails(false)}
+                >
+                    Verify
+                </Button>
+                <Button
+                    variant="default"
+                    onClick={handleResolve}
+                >
+                    {isTyping ? "Send" : "Resolve"}
+                </Button>
+            </div>
+        </RetroModal>
+    );
+};
+
+
+export const AssignCaregiverModal = ({
+    showAssignCaregiver,
+    setShowAssignCaregiver,
+}) => {
+    // Dummy caregiver data
+    const dummyCaregivers = [
+        { id: 1, name: "Sarah Johnson", mileage: 12.5, hoursWorked: 8 },
+        { id: 2, name: "Michael Brown", mileage: 7.8, hoursWorked: 6 },
+        { id: 3, name: "Olivia Martinez", mileage: 15.2, hoursWorked: 10 },
+        { id: 4, name: "James Lee", mileage: 9.4, hoursWorked: 7 },
+    ];
+
+    const [selectedCaregiver, setSelectedCaregiver] = useState(null);
+
+    const handleAssign = () => {
+        if (!selectedCaregiver) return;
+        console.log("Assigned caregiver:", selectedCaregiver);
+        setShowAssignCaregiver(false);
+    };
+
+    return (
+        <RetroModal
+            open={showAssignCaregiver}
+            onClose={() => setShowAssignCaregiver(false)}
+            title="Assign Caregiver"
+        >
+            <div className="p-4 text-sm">
+                <div className="mb-4 text-gray-700 font-medium">
+                    Select one caregiver to assign:
+                </div>
+
+                <div className="border rounded-xl divide-y bg-white shadow-sm">
+                    {dummyCaregivers.map((cg) => (
+                        <label
+                            key={cg.id}
+                            className={`flex items-center justify-between p-4 transition cursor-pointer ${
+                                selectedCaregiver?.id === cg.id
+                                    ? "bg-slate-100 border-l-4 border-slate-700"
+                                    : "hover:bg-gray-50"
+                            }`}
+                        >
+                            <div className="flex items-center gap-4">
+                                <div className="p-2 bg-slate-100 rounded-full">
+                                    <User size={18} className="text-slate-700" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="font-semibold text-gray-900">
+                                        {cg.name}
+                                    </span>
+                                    <div className="flex items-center gap-3 text-xs text-gray-600 mt-1">
+                                        <span className="flex items-center gap-1">
+                                            <Car size={14} className="text-gray-500" />
+                                            {cg.mileage} mi
+                                        </span>
+                                        <span className="flex items-center gap-1">
+                                            <Clock size={14} className="text-gray-500" />
+                                            {cg.hoursWorked}h
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input
+                                type="radio"
+                                name="caregiver"
+                                className="w-5 h-5 accent-slate-700"
+                                checked={selectedCaregiver?.id === cg.id}
+                                onChange={() => setSelectedCaregiver(cg)}
+                            />
+                        </label>
+                    ))}
+                </div>
+            </div>
+
+            <div className="flex justify-end gap-3 mt-6 border-t pt-4">
+                <Button
+                    variant="outline"
+                    onClick={() => setShowAssignCaregiver(false)}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    variant="default"
+                    disabled={!selectedCaregiver}
+                    onClick={handleAssign}
+                >
+                    Assign
+                </Button>
+            </div>
+        </RetroModal>
+    );
+};

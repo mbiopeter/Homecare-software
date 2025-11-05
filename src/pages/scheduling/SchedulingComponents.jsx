@@ -28,32 +28,36 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
   const statusConfig = {
     Unassigned: {
-      className: 'border border-red-400',
+      className: 'border',
       style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
     },
     Verified: {
-      className: 'border border-green-300',
+      className: 'border',
       style: { backgroundColor: colors ? colors.verified :defaultColors.verified },
     },
     Completed: {
-      className: 'border border-green-500',
+      className: 'border',
       style: { backgroundColor: colors ? colors.completed :defaultColors.completed },
     },
     Scheduled: {
-      className: 'border border-blue-300',
+      className: 'border',
       style: { backgroundColor: colors ? colors.scheduled :defaultColors.scheduled },
     },
     Standalone: {
-      className: 'border border-blue-500',
+      className: 'border',
       style: { backgroundColor: colors ? colors.standalone :defaultColors.standalone, textColor:'white' },
     },
     Inprogress: {
-      className: 'border border-blue-400',
+      className: 'border',
       style: { backgroundColor: colors ? colors.inProgress :defaultColors.inProgress },
     },
     Missed: {
-      className: 'bg-yellow-500 border border-yellow-600',
+      className: 'bg-yellow-500 border ',
       style: { backgroundColor: colors ? colors.missed :defaultColors.missed },
+    },
+    Requested: {
+      className: 'bg-amber-500 border ',
+      style: { backgroundColor: colors ? colors.missed :defaultColors.requested },
     },
   };
 
@@ -284,13 +288,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         setShowConfirmModal={setShowConfirmModal}
       />}
       <div
-        ref={defaultSettings.enableDrag? dragRef: null}
+        ref={ defaultSettings.enableDrag && ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status) ? dragRef : null}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
           setHovered(false);
           setConfirm(false);
         }}
-        className={`${defaultSettings?.enableDrag ? 'cursor-move': 'cursor-default'} border-2 relative rounded-[2px] text-xs transition-opacity ${cfg?.className}`}
+        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status).includes(visit.status) ? 'cursor-move': 'cursor-default'} border-2 relative text-xs transition-opacity ${cfg?.className}`}
         style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
         {...cfg?.style,  color: colors.textColor}}>
           {/* Top Millage Section */}
@@ -303,16 +307,16 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
 
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
-          <div className="text-[9px] font-semibold flex items-center gap-1">
-            <span  className='text-white font-bold '>
-              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
-              {/*Add loader if Inprogress */}
-              {visit.type === 'Inprogress' && (
-                <span className="loading-dots rounded-full ml-1  text-white font-bold "></span>
-              )}
-            </span>
+            <div className="text-[9px] font-semibold flex items-center gap-1">
+              <span  className='text-white font-bold '>
+                {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
+                {/*Add loader if Inprogress */}
+                {visit.type === 'Inprogress' && (
+                  <span className="loading-dots rounded-full ml-1  text-white font-bold "></span>
+                )}
+              </span>
 
-          </div>
+            </div>
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>

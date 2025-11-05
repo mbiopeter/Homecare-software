@@ -697,19 +697,39 @@ const SettingEmarModal = ({ showModal, setShowModal }) => {
 
 //ADLS MODALS
 const SettingAdlModal = ({ showModal, setShowModal }) => {
+    const {clientId} = useParams();
     const [overdueWindow, setOverdueWindow] = useState(60);
     const [upcomingWindow, setUpcomingWindow] = useState(60);
-    const [showAlert, setShowAlert] = useState(true);
+    const [showAlert, setShowAlert] = useState(false);
+    const [alertTitle, setAlertTitle] = useState();
+    const [alertMessage, setAlertMessage] = useState();
 
-    const handleSave = () => {
-        const settings = {
-            nurseName,
-            overdueWindow,
-            showAlert
-        };
-        localStorage.setItem('adlSettings', JSON.stringify(settings));
-        console.log('Settings saved:', settings);
-        setShowModal(false);
+    const handleSave = async () => {
+        try{
+            const settings = {
+                adlDurationBefore:upcomingWindow,
+                adlDurationAfter:overdueWindow,            
+            };
+            const response = await axios.patch(`https://api.clockincare.com/Client/${clientId} `,settings,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            if (response) {
+                console.log('response:',response);
+                setShowAlert(true);
+                setAlertTitle("ADLS!");
+                setAlertMessage("Adl window set successfully!");
+                setShowModal(false);
+            }
+        }catch(error){
+            console.log('error editing adls',error);
+            setShowAlert(true);
+            setAlertTitle("ADLS!");
+            setAlertMessage("Unable to set Adl window at the moment!");
+            setShowModal(false);
+        }
+
     };
 
     const handleClose = () => {
@@ -717,34 +737,40 @@ const SettingAdlModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <RetroModal open={showModal} onClose={handleClose} onSave={handleSave} title="Settings">
-            <div className="p-2 rounded-lg">
+        <>
+            {showAlert && <ToastModal 
+                title={alertTitle}
+                message={alertMessage}
+                onClose={() => setShowAlert(false)}/>}
+            <RetroModal open={showModal} onClose={handleClose} onSave={handleSave} title="Settings">
+                <div className="p-2 rounded-lg">
 
-                {/* Overdue Window */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium text-black" htmlFor="upcomingWindow">Time Before Adls Window (minutes before adl time)</label>
-                    <input
-                        type="number"
-                        id="upcomingWindow"
-                        value={upcomingWindow}
-                        onChange={(e) => setOverdueWindow(e.target.value)}
-                        className="retro-input w-full"
-                    />
+                    {/* Overdue Window */}
+                    <div className="mb-4">
+                        <label className="block text-sm font-medium text-black" htmlFor="upcomingWindow">Time Before Adls Window (minutes before adl time)</label>
+                        <input
+                            type="number"
+                            id="upcomingWindow"
+                            value={upcomingWindow}
+                            onChange={(e) => setUpcomingWindow(e.target.value)}
+                            className="retro-input w-full"
+                        />
+                    </div>
+
+                    <div className="mb-4">
+                        <label className="block text-sm font-medium text-black" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
+                        <input
+                            type="number"
+                            id="overdueWindow"
+                            value={overdueWindow}
+                            onChange={(e) => setOverdueWindow(e.target.value)}
+                            className="retro-input w-full"
+                        />
+                    </div>
+
                 </div>
-
-                <div className="mb-4">
-                    <label className="block text-sm font-medium text-black" htmlFor="overdueWindow">Overdue Window (minutes after due time)</label>
-                    <input
-                        type="number"
-                        id="overdueWindow"
-                        value={overdueWindow}
-                        onChange={(e) => setOverdueWindow(e.target.value)}
-                        className="retro-input w-full"
-                    />
-                </div>
-
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 

@@ -226,7 +226,7 @@ export const FetchItemsProvider = ({ children }) => {
 
     return (
         <ItemsContext.Provider value={{
-            loading,
+            loading,setLoading,
             allCaregivers, setAllCaregivers,
             allClients, setAllClients,
             initialVisits, setInitialVisits,

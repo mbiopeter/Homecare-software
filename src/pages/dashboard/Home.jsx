@@ -202,7 +202,7 @@ const Home = () => {
         );
     };
 
-    const {loading, allCaregivers, allClients, initialVisits, shiftTemplates} = useContext(ItemsContext);
+    const {loading, allCaregivers, allClients, initialVisits} = useContext(ItemsContext);
     const { hasRole } = useUserRoles();
 
     // Define card data with required roles
@@ -228,223 +228,217 @@ const Home = () => {
 
 
     return (
-        loading ? (
-            <div className='h-[90vh] w-full flex justify-center items-center'>
-                <CircularProgress sx={{ color: '#000080' }} size={40} />
-            </div>)
-        : (
-            <div className="min-h-screen">
-                {/* Dashboard Header - Always Visible */}
-                <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10 sticky z-12 left-0 back-border-no-shadow ">
-                    <div className='flex flex-row items-center justify-center gap-2'>
-                        <HomeOutlinedIcon className='text-black'/>
-                        <span className="text-[15px] text-black font-[600]">Agency Dashboard</span>             
-                    </div>
-                </div>
-
-                <div className={`grid grid-cols-1 ${showClientsPanel ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} gap-5 px-4 py-2`}>
-                    
-                    {/* Feature Cards Section: Always present if the user has permission for any card */}
-                    {cardData.length > 0 && (
-                        <div className={`grid grid-cols-1 md:grid-cols-3  gap-2 ${!showClientsPanel ? 'lg:col-span-2' : ''}`}>
-                            {cardData.map((item, index) => (
-                                <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Clients Panel - Conditional Visibility */}
-                    {showClientsPanel && (
-                        <Panel title="Clients">
-                            <Autocomplete
-                                options={allClients}
-                                getOptionLabel={(option) => option.name}
-                                value={selectedClient}
-                                onChange={(e, newValue) => setSelectedClient(newValue)}
-                                renderInput={(params) => (
-                                    <TextField {...params} label="Search Clients" className='retro-input mb-2' size="small" variant="outlined" />
-                                )}
-                            />
-                            <div className="grid pt-3 grid-cols-2 gap-2 text-sm dark-blue-text">
-                                <Link to={clientProfileRoute}>Client Profile</Link>
-                                {/* Nested check for Billing Log */}
-                                {hasRole(['Admin', 'Billing Specialist']) && (
-                                    <Link to={clientBillingRoute}>Billing Log</Link>
-                                )}
-                                <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
-                                <Link to={clientScheduleRoute}>Client Schedule</Link>
-                            </div>
-                        </Panel>
-                    )}
-                </div>
-
-                {/* --- Row 2: Caregivers, Libraries, Alerts --- */}
-                <GridWrapper defaultColumnsLg={3}>
-                    {/* Caregivers Panel - Conditional Visibility */}
-                    {showCaregiversPanel && (
-                        <Panel title="Caregivers">
-                            <Autocomplete
-                                options={allCaregivers}
-                                getOptionLabel={(option) => option.name}
-                                value={selectedCaregiver}
-                                onChange={(e, newValue) => setSelectedCaregiver(newValue)}
-                                renderInput={(params) => (
-                                    <TextField {...params} label="Search Caregivers" className='retro-input' size="small" variant="outlined" />
-                                )}/>
-                            <div className="grid grid-cols-2 pt-3 gap-2 text-sm dark-blue-text">
-                                <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
-                                <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
-                                {hasRole(['Admin', 'Billing Specialist']) && (
-                                    <Link to="#">Payroll</Link>
-                                )}
-                            </div>
-                        </Panel>
-                    )}
-
-                    {/* Libraries Panel - Conditional Visibility */}
-                    {showLibrariesPanel && (
-                        <Panel title="Libraries" >
-                            <div className="grid grid-cols-2 gap-2 text-sm dark-blue-text">
-                                {hasRole(['Admin', 'IT Support']) && (
-                                    <Link onClick={() => setShowUsersModal(true)}>Users</Link>
-                                )}
-                                {hasRole(['Admin', 'Billing Specialist']) && (
-                                    <>
-                                        <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
-                                        <Link onClick={() => setShowOpenBillingCodesModal(true)}>Billing Code</Link>
-                                    </>
-                                )}
-                                {hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse']) && (
-                                    <>
-                                        <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
-                                        <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
-                                        <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
-                                        <Link onClick={() => setShowOpenReferalModal(true)}>Referral Source</Link>
-                                    </>
-                                )}
-                            </div>
-                        </Panel>
-                    )}
-
-                    {/* Alerts Panel - Conditional Visibility */}
-                    {showAlertsPanel && (
-                        <Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
-                            <ul className="space-y-3">
-                                {alerts.map((alert, index) => (
-                                    <li
-                                    key={alert.id || index}
-                                    className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
-                                    <div className="flex gap-2">
-                                        {alertIcons[alert.type]}
-                                        <div className="text-[13px] text-black">
-                                            <span className="font-bold">{alert.title}</span>:&nbsp;
-                                            <Link
-                                                to={`/clients/alerts/${alert.name}`}
-                                                className="dark-blue-text hover:underline cursor-pointer">
-                                                {alert.name}
-                                            </Link>
-                                            <br />
-                                            <span className="text-xs text-gray-600">
-                                                {alert.date} at {alert.time}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    {alert.status === 'unread' && (
-                                        <button
-                                        onClick={() => markAsRead(alert.id)}
-                                        className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap">
-                                        Mark as Viewed
-                                        </button>
-                                    )}
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="pt-3 text-sm">
-                                <button className="dark-blue-text hover:underline">View All Alerts</button>
-                            </div>
-                        </Panel>
-                    )}
-                </GridWrapper>
-
-                {/* --- Row 3: Recent Applications and Office Forms --- */}
-                <GridWrapper defaultColumnsLg={2}>
-                    {/* Recent Applications Panel - Conditional Visibility */}
-                    {showRecentApplicationsPanel && (
-                        <Panel title="Recent Applications">
-                            <table className="w-full text-[13px] border-collapse text-black">
-                                <thead>
-                                    <tr className="text-left table-background-color py-2">
-                                        <th className='py-[1px] px-1 border border-gray-400'>Name</th>
-                                        <th className='py-[1px] px-1 border border-gray-400'>Job Title</th>
-                                        <th className='py-[1px] px-1 border border-gray-400'>City</th>
-                                        <th className='py-[1px] px-1 border border-gray-400'>Created</th>
-                                        <th className='py-[1px] px-1 border border-gray-400'>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
-                                        <tr key={i} className="border-b">
-                                            <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.name}</td>
-                                            <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.job}</td>
-                                            <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.city}</td>
-                                            <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.date}</td>
-                                            <td className='py-[1px] text-nowrap px-1 border border-gray-400 bg-[#c0c0c0]'>
-                                                <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </Panel>
-                    )}
-
-                    {/* Office Forms Panel - Conditional Visibility */}
-                    {showOfficeFormsPanel && (
-                        <Panel title="Office Forms">
-                            <Autocomplete
-                                options={selectOptions}
-                                value={selectedForm}
-                                onChange={(e, newValue) => setSelectedForm(newValue)}
-                                renderInput={(params) => (
-                                    <TextField {...params} label="Search Forms" className='retro-input mb-2' size="small" variant="outlined"  />
-                                )}/>
-                            <div className="grid grid-cols-2 gap-2 pt-3 text-sm dark-blue-text">
-                                <Link to="/apply-online">application portal</Link>
-                                <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
-                                <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
-                            </div>
-                        </Panel>
-                    )}
-                </GridWrapper>
-
-                {/* Modals and Birthdays - Layout-Independent */}
-                {/** Modals */}
-                <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
-                <ClientsModal showClientsModal={showClientsModal} setShowClientsModal={setShowClientsModal}/>
-                <CaregiverModal showModal={showVerifiedModal} setShowModal={setShowVerifiedModal} type="verified"/>
-                <CaregiverModal showModal={showUnverifiedModal} setShowModal={setShowUnverifiedModal} type="unverified"/>
-                <ScheduledVisitModal showModal={showScheduledVisitModal} setShowModal={setShowScheduledVisitModal} type="scheduled" />
-                <ScheduledVisitModal showModal={showCompletedVisitModal} setShowModal={setShowCompletedVisitModal} type="completed" />
-                <SystemUsersModal showModal={showUsersModal} setShowModal={setShowUsersModal} />
-                <ExpiringDocumentsModal showModal={showExpDocs} setShowModal={setShowExpDocs} />
-                <CosignersModal showModal={showCosignerModal} setShowModal={setShowCosignerModal} />
-                <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
-                <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
-                <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
-                <OpenVisitsModal showModal={showOpenVisitsModal} setShowModal={setShowOpenVisitsModal} />
-                <SingleJobApplicationModal showModal={showOpenJobModal} setShowModal={setShowOpenJobModal} dummyApplicant={applicant} />
-                <CareResultsModal showModal={showOpenResultsModal} setShowModal={setShowOpenResultsModal}  />
-                <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
-                <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
-                <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
-                <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
-
-                {/* Birthdays Section - Always takes full width */}
-                <div className='px-4 py-2'>
-                    <Birthdays allCaregivers={allCaregivers} allClients={allClients} />
+        <div className="min-h-screen">
+            {/* Dashboard Header - Always Visible */}
+            <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10 sticky z-12 left-0 back-border-no-shadow ">
+                <div className='flex flex-row items-center justify-center gap-2'>
+                    <HomeOutlinedIcon className='text-black'/>
+                    <span className="text-[15px] text-black font-[600]">Agency Dashboard</span>             
                 </div>
             </div>
-        )
+
+            <div className={`grid grid-cols-1 ${showClientsPanel ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} gap-5 px-4 py-2`}>
+                
+                {/* Feature Cards Section: Always present if the user has permission for any card */}
+                {cardData.length > 0 && (
+                    <div className={`grid grid-cols-1 md:grid-cols-3  gap-2 ${!showClientsPanel ? 'lg:col-span-2' : ''}`}>
+                        {cardData.map((item, index) => (
+                            <CardContainer key={index} count={item.count} name={item.name} icon={item.icon} onCardClick={onCardClick} />
+                        ))}
+                    </div>
+                )}
+
+                {/* Clients Panel - Conditional Visibility */}
+                {showClientsPanel && (
+                    <Panel title="Clients">
+                        <Autocomplete
+                            options={allClients}
+                            getOptionLabel={(option) => option.name}
+                            value={selectedClient}
+                            onChange={(e, newValue) => setSelectedClient(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Clients" className='retro-input mb-2' size="small" variant="outlined" />
+                            )}
+                        />
+                        <div className="grid pt-3 grid-cols-2 gap-2 text-sm dark-blue-text">
+                            <Link to={clientProfileRoute}>Client Profile</Link>
+                            {/* Nested check for Billing Log */}
+                            {hasRole(['Admin', 'Billing Specialist']) && (
+                                <Link to={clientBillingRoute}>Billing Log</Link>
+                            )}
+                            <Link onClick={() => setShowOpenVisits(true)}>Add a Visit Record</Link>
+                            <Link to={clientScheduleRoute}>Client Schedule</Link>
+                        </div>
+                    </Panel>
+                )}
+            </div>
+
+            {/* --- Row 2: Caregivers, Libraries, Alerts --- */}
+            <GridWrapper defaultColumnsLg={3}>
+                {/* Caregivers Panel - Conditional Visibility */}
+                {showCaregiversPanel && (
+                    <Panel title="Caregivers">
+                        <Autocomplete
+                            options={allCaregivers}
+                            getOptionLabel={(option) => option.name}
+                            value={selectedCaregiver}
+                            onChange={(e, newValue) => setSelectedCaregiver(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Caregivers" className='retro-input' size="small" variant="outlined" />
+                            )}/>
+                        <div className="grid grid-cols-2 pt-3 gap-2 text-sm dark-blue-text">
+                            <Link to={scheduleCaregiverToClientRoute}>Schedule Cargiver to Client</Link>
+                            <Link to={scheduleCaregiverProfileRoute}>Caregiver Profile</Link>
+                            {hasRole(['Admin', 'Billing Specialist']) && (
+                                <Link to="#">Payroll</Link>
+                            )}
+                        </div>
+                    </Panel>
+                )}
+
+                {/* Libraries Panel - Conditional Visibility */}
+                {showLibrariesPanel && (
+                    <Panel title="Libraries" >
+                        <div className="grid grid-cols-2 gap-2 text-sm dark-blue-text">
+                            {hasRole(['Admin', 'IT Support']) && (
+                                <Link onClick={() => setShowUsersModal(true)}>Users</Link>
+                            )}
+                            {hasRole(['Admin', 'Billing Specialist']) && (
+                                <>
+                                    <Link onClick={() => setShowPayerModal(true)}>Payer/Insurance</Link>
+                                    <Link onClick={() => setShowOpenBillingCodesModal(true)}>Billing Code</Link>
+                                </>
+                            )}
+                            {hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse']) && (
+                                <>
+                                    <Link onClick={() => setShowCosignerModal(true)}>Cosigners</Link>
+                                    <Link onClick={() => setShowCaseManagerModal(true)}>Case Managers Info</Link>
+                                    <Link onClick={() => setShowPhysicianModal(true)}>Physicians</Link>
+                                    <Link onClick={() => setShowOpenReferalModal(true)}>Referral Source</Link>
+                                </>
+                            )}
+                        </div>
+                    </Panel>
+                )}
+
+                {/* Alerts Panel - Conditional Visibility */}
+                {showAlertsPanel && (
+                    <Panel title="Alerts" setShowCreateAlerts={setShowCreateAlerts}>
+                        <ul className="space-y-3">
+                            {alerts.map((alert, index) => (
+                                <li
+                                key={alert.id || index}
+                                className="flex justify-between items-start border-b border-b-gray-300 last:border-b-0 pb-2">
+                                <div className="flex gap-2">
+                                    {alertIcons[alert.type]}
+                                    <div className="text-[13px] text-black">
+                                        <span className="font-bold">{alert.title}</span>:&nbsp;
+                                        <Link
+                                            to={`/clients/alerts/${alert.name}`}
+                                            className="dark-blue-text hover:underline cursor-pointer">
+                                            {alert.name}
+                                        </Link>
+                                        <br />
+                                        <span className="text-xs text-gray-600">
+                                            {alert.date} at {alert.time}
+                                        </span>
+                                    </div>
+                                </div>
+                                {alert.status === 'unread' && (
+                                    <button
+                                    onClick={() => markAsRead(alert.id)}
+                                    className="text-red-600 text-xs font-medium hover:underline whitespace-nowrap">
+                                    Mark as Viewed
+                                    </button>
+                                )}
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="pt-3 text-sm">
+                            <button className="dark-blue-text hover:underline">View All Alerts</button>
+                        </div>
+                    </Panel>
+                )}
+            </GridWrapper>
+
+            {/* --- Row 3: Recent Applications and Office Forms --- */}
+            <GridWrapper defaultColumnsLg={2}>
+                {/* Recent Applications Panel - Conditional Visibility */}
+                {showRecentApplicationsPanel && (
+                    <Panel title="Recent Applications">
+                        <table className="w-full text-[13px] border-collapse text-black">
+                            <thead>
+                                <tr className="text-left table-background-color py-2">
+                                    <th className='py-[1px] px-1 border border-gray-400'>Name</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Job Title</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>City</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Created</th>
+                                    <th className='py-[1px] px-1 border border-gray-400'>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[{ name: 'Ankur Techsaga', job: 'STNA / HHA', city: 'Akron', date: 'Mar-24-2018', status: 'Verified' }, { name: 'Rahul Mishra', job: 'STNA / HHA', city: 'Columbus', date: 'Mar-23-2018', status: 'Verified' }, { name: 'Hemant Jain', job: 'Not Applied', city: 'Youngstown', date: 'Mar-15-2018', status: 'Not Verified' }].map((item, i) => (
+                                    <tr key={i} className="border-b">
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.name}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.job}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.city}</td>
+                                        <td className='py-[1px] px-1 border border-gray-400 bg-[#c0c0c0]'>{item.date}</td>
+                                        <td className='py-[1px] text-nowrap px-1 border border-gray-400 bg-[#c0c0c0]'>
+                                            <span onClick={() => handleApprove(item)} className={`text-[10px] cursor-pointer font-[600] px-2 py-0.5 rounded text-white ${item.status === 'Verified' ? 'bg-green-500' : 'bg-red-500'}`}>{item.status}</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </Panel>
+                )}
+
+                {/* Office Forms Panel - Conditional Visibility */}
+                {showOfficeFormsPanel && (
+                    <Panel title="Office Forms">
+                        <Autocomplete
+                            options={selectOptions}
+                            value={selectedForm}
+                            onChange={(e, newValue) => setSelectedForm(newValue)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Search Forms" className='retro-input mb-2' size="small" variant="outlined"  />
+                            )}/>
+                        <div className="grid grid-cols-2 gap-2 pt-3 text-sm dark-blue-text">
+                            <Link to="/apply-online">application portal</Link>
+                            <Link onClick={() => setShowOpenResultsModal(true)}>care results</Link>
+                            <Link onClick={() => setShowOpenJobChecklistModal(true)}>Job Checklist</Link>
+                        </div>
+                    </Panel>
+                )}
+            </GridWrapper>
+
+            {/* Modals and Birthdays - Layout-Independent */}
+            {/** Modals */}
+            <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits}/>
+            <ClientsModal showClientsModal={showClientsModal} setShowClientsModal={setShowClientsModal}/>
+            <CaregiverModal showModal={showVerifiedModal} setShowModal={setShowVerifiedModal} type="verified"/>
+            <CaregiverModal showModal={showUnverifiedModal} setShowModal={setShowUnverifiedModal} type="unverified"/>
+            <ScheduledVisitModal showModal={showScheduledVisitModal} setShowModal={setShowScheduledVisitModal} type="scheduled" />
+            <ScheduledVisitModal showModal={showCompletedVisitModal} setShowModal={setShowCompletedVisitModal} type="completed" />
+            <SystemUsersModal showModal={showUsersModal} setShowModal={setShowUsersModal} />
+            <ExpiringDocumentsModal showModal={showExpDocs} setShowModal={setShowExpDocs} />
+            <CosignersModal showModal={showCosignerModal} setShowModal={setShowCosignerModal} />
+            <PhysicianModal showModal={showPhysicianModal} setShowModal={setShowPhysicianModal} />
+            <PayerModal showModal={showPayerModal} setShowModal={setShowPayerModal} />
+            <CaseManagerModal showModal={showCaseManagerModal} setShowModal={setShowCaseManagerModal} />
+            <OpenVisitsModal showModal={showOpenVisitsModal} setShowModal={setShowOpenVisitsModal} />
+            <SingleJobApplicationModal showModal={showOpenJobModal} setShowModal={setShowOpenJobModal} dummyApplicant={applicant} />
+            <CareResultsModal showModal={showOpenResultsModal} setShowModal={setShowOpenResultsModal}  />
+            <JobChecklistModal showModal={showOpenJobChecklistModal} setShowModal={setShowOpenJobChecklistModal}  />
+            <ReferralSourceModal showModal={showOpenReferalModal} setShowModal={setShowOpenReferalModal}  />
+            <BillingCodeModal showModal={showOpenBillingCodesModal} setShowModal={setShowOpenBillingCodesModal}  />
+            <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
+
+            {/* Birthdays Section - Always takes full width */}
+            <div className='px-4 py-2'>
+                <Birthdays allCaregivers={allCaregivers} allClients={allClients} />
+            </div>
+        </div>
     );
 };
 export default Home;

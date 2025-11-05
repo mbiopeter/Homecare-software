@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Trash2, Edit3, Save, X, Plus } from "lucide-react";
+import axios from "axios";
+import { ItemsContext } from "../../api/FetchContextApi";
 
 // Mock service types and pricing ranges
 const SERVICE_TYPES = ["Personal Care", "Nursing", "Housekeeping", "Companionship"];
@@ -8,32 +10,109 @@ const PRICE_OPTIONS = ["$20/hr", "$25/hr", "$30/hr", "$35/hr"];
 const HOUR_RANGES = ["1-2 hrs", "2-4 hrs", "4-6 hrs", "6+ hrs"];
 
 export default function ServicesPage() {
+    const {loading,setLoading} = useContext(ItemsContext);
     const [services, setServices] = useState([]);
-    const [newService, setNewService] = useState({ type: "", price: "", hours: "" });
+    const [newService, setNewService] = useState({ type: "", price: "",overtime:"", hours: "" });
     const [editingId, setEditingId] = useState(null);
-    const [editingData, setEditingData] = useState({ type: "", price: "", hours: "" });
+    const [editingData, setEditingData] = useState({ type: "", price: "",overtime:"", hours: "" });
 
-    const handleAddService = () => {
-        if (newService.type && newService.price && newService.hours) {
-            setServices([...services, { id: Date.now(), ...newService }]);
-            setNewService({ type: "", price: "", hours: "" });
+    const handleFetch = async () => {
+        try {
+            setLoading(true);
+            const response = await axios.get(
+                "https://api.clockincare.com/VService/Size1/list",
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            console.log("response:", JSON.stringify(response.data, null, 4));
+
+            if (response?.data) {
+                // map API data to match expected UI structure
+                const formattedServices = response.data.map((item) => ({
+                    id: item.vserviceId, // use backend ID
+                    type: item.type,
+                    price: item.price,
+                    overtime: item.overtime,
+                    hours: item.hours,
+                    createdDate: item.createdDate,
+                    lastModifiedDate: item.lastModifiedDate,
+                    createdBy: item.createdBy,
+                    lastModifiedBy: item.lastModifiedBy,
+                }));
+
+                setServices(formattedServices);
+            }
+        } catch (error) {
+            console.error("Error fetching services:", error);
+        } finally {
+            setLoading(false);
         }
     };
 
-    const handleDelete = (id) => {
-        setServices(services.filter((s) => s.id !== id));
+    useEffect(() => {
+        handleFetch();
+    },[])
+
+
+    const handleAddService = async () => {
+        try{
+            console.log("Saved service:", JSON.stringify(newService, null, 4));
+            const response = await axios.post(`https://api.clockincare.com/VService `,newService,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            console.log('response:',JSON.stringify(response,null,4));
+            if (response) {
+                setServices([...services, { id: response.data.vserviceId, ...newService }]);
+                setNewService({ type: "", price: "", hours: "" });
+            }
+        }catch(error){
+            console.log('error saving service services',error);
+        }
     };
 
-    const handleEdit = (service) => {
+    const handleDelete = async (id) => {
+        try{
+            const response = await axios.post(`https://api.clockincare.com/VService/${id}`,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            if(response){
+                setServices(services.filter((s) => s.id !== id));
+            }
+        }catch(error){
+            console.log('error deleting service',error);
+        }
+    };
+
+    const handleEdit = async(service) => {
         setEditingId(service.id);
-        setEditingData({ type: service.type, price: service.price, hours: service.hours });
+        setEditingData({ type: service.type, price: service.price,price: service.overtime, hours: service.hours });
     };
 
-    const handleSave = (id) => {
-        setServices(
-            services.map((s) => (s.id === id ? { ...s, ...editingData } : s))
-        );
-        setEditingId(null);
+    const handleSave = async(service) => {
+        try{
+            const response = await axios.patch(`https://api.clockincare.com/VService/${service.id} `,newService,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+            console.log('response:',JSON.stringify(response,null,4));
+            if (response) {
+                setServices(
+                    services.map((s) => (s.id === service.id ? { ...s, ...editingData } : s))
+                );
+                setEditingId(null);
+            }
+        }catch(error){
+            console.log('error saving service edits',error);
+        }
     };
 
     const SelectBox = ({ value, onChange, options, placeholder }) => (
@@ -57,7 +136,7 @@ export default function ServicesPage() {
             {/* New Service Selector */}
             <div className="p-6 background-color border">
                 <h2 className="text-lg font-semibold mb-4">Create New Service</h2>
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid md:grid-cols-4 gap-4">
                     <SelectBox
                         value={newService.type}
                         onChange={(val) => setNewService({ ...newService, type: val })}
@@ -68,6 +147,12 @@ export default function ServicesPage() {
                     <SelectBox
                         value={newService.price}
                         onChange={(val) => setNewService({ ...newService, price: val })}
+                        options={PRICE_OPTIONS}
+                        placeholder="Select Pricing"
+                    />
+                    <SelectBox
+                        value={newService.overtime}
+                        onChange={(val) => setNewService({ ...newService, overtime: val })}
                         options={PRICE_OPTIONS}
                         placeholder="Select Pricing"
                     />
@@ -112,6 +197,11 @@ export default function ServicesPage() {
                                         onChange={(val) => setEditingData({ ...editingData, price: val })}
                                         options={PRICE_OPTIONS}
                                     />
+                                    <SelectBox
+                                        value={editingData.overtime}
+                                        onChange={(val) => setEditingData({ ...editingData, overtime: val })}
+                                        options={PRICE_OPTIONS}
+                                    />
 
                                     <SelectBox
                                         value={editingData.hours}
@@ -121,15 +211,13 @@ export default function ServicesPage() {
 
                                     <div className="flex gap-2 mt-3">
                                         <button
-                                            onClick={() => handleSave(service.id)}
-                                            className="flex items-center gap-1 bg-green-600 retro-btn"
-                                        >
+                                            onClick={() => handleSave(service)}
+                                            className="flex items-center gap-1 bg-green-600 retro-btn">
                                             <Save size={14} /> Save
                                         </button>
                                         <button
                                             onClick={() => setEditingId(null)}
-                                            className="flex items-center gap-1 bg-gray-200 retro-btn"
-                                        >
+                                            className="flex items-center gap-1 bg-gray-200 retro-btn">
                                             <X size={14} /> Cancel
                                         </button>
                                     </div>
@@ -138,19 +226,18 @@ export default function ServicesPage() {
                                 <div className="space-y-2">
                                     <h3 className="text-xl font-semibold text-gray-800">{service.type}</h3>
                                     <p className="text-gray-600">Pricing: {service.price}</p>
+                                    <p className="text-gray-600">Over time Pricing: {service.overtime}</p>
                                     <p className="text-gray-600">Hours: {service.hours}</p>
 
                                     <div className="flex gap-2 mt-3">
                                         <button
                                             onClick={() => handleEdit(service)}
-                                            className="flex items-center gap-1 bg-gray-100 retro-btn"
-                                        >
+                                            className="flex items-center gap-1 bg-gray-100 retro-btn">
                                             <Edit3 size={14} /> Edit
                                         </button>
                                         <button
                                             onClick={() => handleDelete(service.id)}
-                                            className="flex items-center gap-1 bg-red-600 retro-btn"
-                                        >
+                                            className="flex items-center gap-1 bg-red-600 retro-btn">
                                             <Trash2 size={14} /> Delete
                                         </button>
                                     </div>
