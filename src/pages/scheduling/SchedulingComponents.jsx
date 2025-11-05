@@ -367,7 +367,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
                 </Tooltip>
               )}
               {visit.type === 'Requested' && (
-                <Tooltip title="Verify Visit" arrow>
+                <Tooltip title="View Caregivers" arrow>
                   <div onClick={() => handleAssign(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <ChevronsLeftRightEllipsis className="p-1 text-blue-700" />
                   </div>
