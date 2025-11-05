@@ -21,10 +21,11 @@ import axios from 'axios';
 import { ToastModal } from '../../components/ToastModal';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { Eye, ChevronsLeftRightEllipsis  } from 'lucide-react';
 
 const ITEM_TYPE = 'VISIT';
 
-export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, activeFilter,colors,defaultColors,defaultSettings }) => {
+export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, handleVerify, handleAssign, activeFilter,colors,defaultColors,defaultSettings }) => {
 
   const statusConfig = {
     Unassigned: {
@@ -52,12 +53,12 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
       style: { backgroundColor: colors ? colors.inProgress :defaultColors.inProgress },
     },
     Missed: {
-      className: 'bg-yellow-500 border ',
+      className: 'border ',
       style: { backgroundColor: colors ? colors.missed :defaultColors.missed },
     },
     Requested: {
-      className: 'bg-amber-500 border ',
-      style: { backgroundColor: colors ? colors.missed :defaultColors.requested },
+      className: 'border ',
+      style: { backgroundColor: colors ? colors.requested :defaultColors.requested },
     },
   };
 
@@ -141,38 +142,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
   const[showConfirmModal, setShowConfirmModal] = useState(false);
   const[confirmationHeader, setConfirmationHeader] = useState('');
   const[confirmationMessage, setConfirmationMessage] = useState('');
-  const[confirmationType, setConfirmationType] = useState('')
-  const handleVerify = async () => {
-    try{
-      const requestBody = {
-        visitStatus:'Verified'
-      }
-      const visit_Id = visit?.visitCode;
-      if(!visit_Id){
-        console.log('Visit id not found')
-      }
-      const response = await axios.patch(
-        `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
-        requestBody,
-        {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-        }
-      );
-      if(response){
-        setShowPopup(true);
-        setShowPopupMessage('Visit succesfully Verified!')
-        setShowPopupTiltle('Verification')
-      }
-
-    }catch(error){
-      setShowPopup(true);
-      setShowPopupMessage('Unable to verify the visit at the moment, Please try again latter or contact the admin')
-      setShowPopupTiltle('Verification')
-      console.log('error verify the visit', error);
-    }
-  }
+  const[confirmationType, setConfirmationType] = useState('');
 
   const handleClockOut = async () => {
     try{
@@ -281,20 +251,19 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
         title={confirmationHeader}
         message={confirmationMessage}
         onClose={() => setShowConfirmModal(false)}
-        onSave={ () =>{
-          confirmationType === 'verify' ? handleVerify(): confirmationType === 'clock_out' ? handleClockOut(): confirmationType === 'clock_in' ? handleClockIn() :'';
+        onSave={ () =>{confirmationType === 'clock_out' ? handleClockOut(): confirmationType === 'clock_in' ? handleClockIn() :'';
           setShowConfirmModal(false);
         }}
         setShowConfirmModal={setShowConfirmModal}
       />}
       <div
-        ref={ defaultSettings.enableDrag && ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status) ? dragRef : null}
+        ref={ defaultSettings.enableDrag && ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? dragRef : null}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
           setHovered(false);
           setConfirm(false);
         }}
-        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status).includes(visit.status) ? 'cursor-move': 'cursor-default'} border-2 relative text-xs transition-opacity ${cfg?.className}`}
+        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? 'cursor-move': 'cursor-default'} border-2 relative text-xs transition-opacity ${cfg?.className}`}
         style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
         {...cfg?.style,  color: colors.textColor}}>
           {/* Top Millage Section */}
@@ -392,18 +361,20 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
               {/* Verify */}
               {visit.type === 'Completed' && (
                 <Tooltip title="Verify Visit" arrow>
-                  <div onClick={() => {
-                    setShowConfirmModal(true);
-                    setConfirmationHeader('Verify');
-                    setConfirmationMessage('Click Ok to verify the visit or cancel to cancel the request');
-                    setConfirmationType('verify')
-                    }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                  <div onClick={() => handleVerify(visit,'verify')} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <VerifiedUserIcon className="p-1 text-blue-700" />
                   </div>
                 </Tooltip>
               )}
+              {visit.type === 'Requested' && (
+                <Tooltip title="Verify Visit" arrow>
+                  <div onClick={() => handleAssign(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <ChevronsLeftRightEllipsis className="p-1 text-blue-700" />
+                  </div>
+                </Tooltip>
+              )}
               {visit.type === 'Inprogress' && (
-                <Tooltip title="Clock Out" arrow>
+              <Tooltip title="Clock Out" arrow>
                   <div onClick={() => {
                       setShowConfirmModal(true);
                       setConfirmationHeader('Clock Out');
@@ -412,9 +383,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                     }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <TimerOffOutlinedIcon className="p-1 text-blue-700" />
                   </div>
-                </Tooltip>
+                  </Tooltip>
               )}
-
+                <Tooltip title="View Details" arrow>
+                  <div onClick={() => handleVerify(visit,'view')} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <Eye className="p-1 text-gray-700" />
+                  </div>
+                </Tooltip>
               {visit.type === 'Scheduled'&& new Date() >= new Date(`${visit.date}T${visit.shiftType.start}`) && (
                 <Tooltip title="Clock In" arrow>
                   <div onClick={() => {
@@ -449,8 +424,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ac
                         </button>
                         <button
                           onClick={reject}
-                          className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300"
-                        >
+                          className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300">
                           Cancel
                         </button>
                       </div>
@@ -475,6 +449,8 @@ export const DateCell = ({
   onDropVisit,
   calenderType,
   handleModifyCell,
+  handleVerify,
+  handleAssign,
   activeFilter,
   colors,
   defaultColors,
@@ -582,6 +558,8 @@ export const DateCell = ({
           setVisits={setVisits}
           calenderType={calenderType}
           handleModifyCell={handleModifyCell}
+          handleVerify={handleVerify}
+          handleAssign={handleAssign}
           activeFilter={activeFilter}
           colors={colors}
           defaultColors={defaultColors}

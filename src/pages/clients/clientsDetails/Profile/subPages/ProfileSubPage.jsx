@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Edit3, Save } from "lucide-react";
+import { Edit3, Save, Camera  } from "lucide-react";
 import { FaMapMarkerAlt } from "react-icons/fa";
-// NOTE: Assuming these utils exist in the correct path
 import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox"; 
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import maleAvatar from "../../../../../assets/male.jpg";
+import femaleAvatar from "../../../../../assets/female.jpg";
 
-// ===================================
-// 1. UPDATED MAPPING OBJECTS
-// ===================================
 
 const sectionLabels = {
     bio: "Biographical Information",
@@ -139,6 +137,7 @@ export default function ProfileSubPage({ selectedClient }) {
     const [streetErrors, setStreetErrors] = useState({});
     const [selectedFeatureByField, setSelectedFeatureByField] = useState({});
     const [baseStreet, setBaseStreet] = useState(""); 
+    const [profileImage, setProfileImage] = useState(null);
 
     const [userCountry, setUserCountry] = useState("US");
 
@@ -163,6 +162,16 @@ export default function ProfileSubPage({ selectedClient }) {
             if (iso) setUserCountry(iso);
         });
     }, []);
+
+
+    const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => setProfileImage(event.target.result);
+            reader.readAsDataURL(file);
+        }
+    };
 
 
     const fieldKey = (section, field) => `${section}-${field}`;
@@ -356,6 +365,37 @@ export default function ProfileSubPage({ selectedClient }) {
                     <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
                 </div>
                 
+                {activeSection === "bio" && (
+                    <div className="flex flex-col items-center mb-6">
+                        <div className="relative group">
+                            <img
+                                src={
+                                    profileImage
+                                        ? profileImage
+                                        : profileData.bio.gender?.toLowerCase() === "female"
+                                            ? femaleAvatar
+                                            : maleAvatar
+                                }
+                                alt="Profile Avatar"
+                                className="w-40 h-40 object-cover rounded-full border-4 border-blue-300 shadow-md"
+                            />
+                            <label
+                                htmlFor="profileImageUpload"
+                                className="absolute bottom-0 right-0 bg-blue-500 text-white text-xs px-3 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                            >
+                                Change
+                            </label>
+                            <input
+                                id="profileImageUpload"
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageUpload}
+                                className="hidden"
+                            />
+                        </div>
+                        <p className="text-sm text-gray-500 mt-2">Click “Change” to upload new photo</p>
+                    </div>
+                )}
 
                 <div className="grid grid-cols-1">
                     {/* FIX APPLIED HERE: Ensure currentSectionData is not null/undefined */}
@@ -371,7 +411,6 @@ export default function ProfileSubPage({ selectedClient }) {
                             return (
                                 <div key={field} className="p-2 flex items-start">
                                     <span className="w-60 text-sm font-medium text-gray-700">{labelMap[field] || field}:</span>
-
                                     <div className="flex flex-col w-[70%]">
                                         {edit ? (
                                             <>

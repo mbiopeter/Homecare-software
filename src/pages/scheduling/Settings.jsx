@@ -124,6 +124,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
     const [standalone, setStandalone] = useState(defaultColors.standalone);
     const [inProgress, setInProgress] = useState(defaultColors.inProgress);
     const [missed, setMissed] = useState(defaultColors.missed);
+    const [requested, setRequested] = useState(defaultColors.requested);
 
     const [selectedLabel, setSelectedLabel] = useState('Table Header Color');
 
@@ -196,6 +197,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
         { label: 'Standalone Status', color: standalone, setColor: setStandalone },
         { label: 'In Progress Status', color: inProgress, setColor: setInProgress },
         { label: 'Missed', color: missed, setColor: setMissed },
+        { label: 'Requested', color: requested, setColor: setRequested },
     ];
 
     const selectedItem = colorOptions.find(item => item.label === selectedLabel);
@@ -1304,7 +1306,6 @@ const IntegrationAccess = ({ reload, setReload }) => {
         </div>
     );
 };
-
 
 const initialPermissions = {
     Admin: {

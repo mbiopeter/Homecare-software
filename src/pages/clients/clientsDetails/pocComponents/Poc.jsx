@@ -3198,6 +3198,7 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
     const [temperature, setTemperature] = useState('');
     const [o2, setO2] = useState('');
     const [painScale, setPainScale] = useState('');
+    const [bloodSuger, setBloodSuger] = useState('');
     const [errors, setErrors] = useState({});
 
     // Autofill date and time on modal open
@@ -3262,6 +3263,8 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
                 break;
             case 'o2':
                 setO2(value);
+            case 'bloodSuger':
+                setBloodSuger(value);
                 break;
             case 'painScale':
                 setPainScale(value);
@@ -3356,7 +3359,7 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
                     </div>
                     
                     {/* Pain Scale */}
-                    <div className="col-span-1 md:col-span-2">
+                    <div className="">
                         <label className="block text-sm font-medium text-black" htmlFor="painScale">Pain Scale (out of 10) *</label>
                         <input
                             type="number"
@@ -3369,6 +3372,21 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
                             placeholder="e.g., 5"
                         />
                         {errors.painScale && <p className="mt-1 text-xs text-red-500">{errors.painScale}</p>}
+                    </div>
+
+                    <div className="">
+                        <label className="block text-sm font-medium text-black" htmlFor="painScale">bloodSuger</label>
+                        <input
+                            type="number"
+                            id="bloodSuger"
+                            value={bloodSuger}
+                            onChange={(e) => handleInputChange(e, 'bloodSuger')}
+                            className={`retro-input w-full ${errors.bloodSuger ? 'border-red-500' : ''}`}
+                            min="0"
+                            max="100"
+                            placeholder="e.g., 35"
+                        />
+                        {errors.bloodSuger && <p className="mt-1 text-xs text-red-500">{errors.bloodSuger}</p>}
                     </div>
 
                 </div>
@@ -4106,12 +4124,12 @@ export const Emar = ({ selectedDateStr }) => {
 export const PocVitals = () => {
     // Sample data to display in the table
     const vitalsEntries = [
-        { id: 1,date:'10/10/2025', time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10' },
-        { id: 2,date:'10/10/2025', time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10' },
-        { id: 3,date:'10/10/2025', time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10' },
-        { id: 4,date:'10/10/2025', time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10' },
-        { id: 5,date:'10/10/2025', time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10' },
-        { id: 6,date:'10/10/2025', time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10' },
+        { id: 1,date:'10/10/2025', time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10',bloodSuger:'34' },
+        { id: 2,date:'10/10/2025', time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10',bloodSuger:'33' },
+        { id: 3,date:'10/10/2025', time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10',bloodSuger:'41' },
+        { id: 4,date:'10/10/2025', time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10',bloodSuger:'34' },
+        { id: 5,date:'10/10/2025', time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10',bloodSuger:'41' },
+        { id: 6,date:'10/10/2025', time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10',bloodSuger:'38' },
     ];
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
@@ -4172,6 +4190,12 @@ export const PocVitals = () => {
                                             <ArrowDownUp size={12} onClick={() => requestSort('pain')} />
                                         </div>
                                     </th>
+                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                        <div className='flex gap-2 items-center'>
+                                            bloodSuger
+                                            <ArrowDownUp size={12} onClick={() => requestSort('bloodSuger')} />
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="background-color divide-y divide-gray-400">
@@ -4183,6 +4207,7 @@ export const PocVitals = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.o2}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pain}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodSuger}</td>
                                     </tr>
                                 ))}
                             </tbody>

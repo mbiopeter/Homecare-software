@@ -97,6 +97,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const [isStandalone, setIsStandalone] = useState(false);
     const today = new Date().toISOString().split('T')[0];
+    const [services, setServices] = useState([]);
     const [formData, setFormData] = useState({
         reason: '',
         date: today,
@@ -115,7 +116,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
     const requestBody = {
         reasonForModification: formData.reason || null,
-        service: formData.service || null,
+        vService: {
+            vserviceId: formData.service || null
+        },
         visitId: null,
         startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
         endingTime: formData.date && formData.endTime
@@ -281,6 +284,46 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         }
     };
 
+    const handleFetch = async () => {
+        try {
+            setLoading(true);
+            const response = await axios.get(
+                "https://api.clockincare.com/VService/Size1/list",
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            console.log("response:", JSON.stringify(response.data, null, 4));
+
+            if (response?.data) {
+                const formattedServices = response.data.map((item) => ({
+                    id: item.vserviceId, 
+                    type: item.type,
+                    price: item.price,
+                    overtime: item.overtime,
+                    hours: item.hours,
+                    createdDate: item.createdDate,
+                    lastModifiedDate: item.lastModifiedDate,
+                    createdBy: item.createdBy,
+                    lastModifiedBy: item.lastModifiedBy,
+                }));
+
+                setServices(formattedServices);
+            }
+        } catch (error) {
+            console.error("Error fetching services:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+    useEffect(() => {
+        handleFetch();
+    },[showPopup])
+
+
     return (
         <>
             {showPopup &&<ToastModal 
@@ -290,8 +333,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
             />}
             <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title={`Create ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
                 {/* Visit Type Selector */}
-                <div className="flex flex-row justify-between w-full border px-3 py-4">
-                    <span className="text-sm font-medium text-black mb-2">Select Visit Type:</span>
+                <div className="flex flex-row justify-between w-full px-3 py-4">
 
                     <div className="flex items-center space-x-6">
                         <label className="flex items-center space-x-2 cursor-pointer">
@@ -419,12 +461,9 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             onChange={handleChange}
                             className="retro-input w-full">
                             <option value="">Select a service</option>
-                            <option value="personal_care">3-5 HR: Personal Care Assistance – $22.00/hr</option>
-                            <option value="companionship">3-5 HR: Companionship & Social Support – $20.00/hr</option>
-                            <option value="dementia_care">3-5 HR: Dementia/Alzheimer’s Care – $25.00/hr</option>
-                            <option value="overnight_care">8-12 HR: Overnight Supervision – $28.00/hr</option>
-                            <option value="respite_care">4-6 HR: Respite Care for Family Caregivers – $23.00/hr</option>
-                            <option value="mobility_assistance">2-4 HR: Mobility & Transfer Assistance – $21.00/hr</option>
+                            {services.map((item, index) => (
+                                <option key={index} value={item.id}>{item.type}</option>
+                            ))}
                         </select>
                     </label>
                     <label>
@@ -838,13 +877,18 @@ export const  VisitsModification = ({
 
 export const VisitDetailsModal = ({
     data,
+    verifyModalType,
     showVisitDetails,
     setShowVisitDetails,
 }) => {
     const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
+
     const [showResolveOptions, setShowResolveOptions] = useState(false);
     const [checkedItems, setCheckedItems] = useState([]);
     const [descriptions, setDescriptions] = useState({});
+    const [showPopup, setShowPopup] = useState(false);
+    const [showPopupTitle, setShowPopupTiltle] = useState('');
+    const [showPopupMessage, setShowPopupMessage] = useState('');
     const [isTyping, setIsTyping] = useState(false);
 
     const toggleCheckbox = (item) => {
@@ -857,149 +901,182 @@ export const VisitDetailsModal = ({
 
     const handleDescriptionChange = (item, value) => {
         setDescriptions((prev) => ({ ...prev, [item]: value }));
-        if (value.trim().length > 0) setIsTyping(true);
+        setIsTyping(value.trim().length > 0);
     };
 
     const handleResolve = () => {
         if (!showResolveOptions) {
             setShowResolveOptions(true);
-        } else if (isTyping) {
-            // Send resolution payload (replace with API call)
+            return;
+        }
+
+        if (isTyping) {
             console.log("Resolution sent:", { checkedItems, descriptions });
             setShowVisitDetails(false);
         }
     };
 
+    const getLabel = (list, key, id, labelKey = "name") => list?.find((item) => item[key] === id)?.[labelKey] || "N/A";
+
+    const displayValue = (value) => (value ? value : "N/A");
+
+
+    const handleVerify = async () => {
+        try{
+            const requestBody = {
+                visitStatus:'Verified'
+            }
+            const visit_Id = data?.visitCode;
+            if(!visit_Id){
+                console.log('Visit id not found')
+            }
+            const response = await axios.patch(
+                `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setShowPopup(true);
+                setShowVisitDetails(false);
+                setShowPopupMessage('Visit succesfully Verified!')
+                setShowPopupTiltle('Verification')
+            }
+
+        }catch(error){
+            setShowPopup(true);
+            setShowPopupMessage('Unable to verify the visit at the moment, Please try again latter or contact the admin')
+            setShowPopupTiltle('Verification')
+            console.log('error verify the visit', error);
+        } 
+    }
+
+    const formatTime = (datetime) => {
+        if (!datetime) return "N/A";
+        const date = new Date(datetime);
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    };
+
     return (
-        <RetroModal
-            open={showVisitDetails}
-            onClose={() => setShowVisitDetails(false)}
-            title={`Visit Details`}
-        >
-            <div className="p-4 text-sm space-y-3">
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <div className="font-semibold">Visit ID:</div>
-                        <div>{data?.visitCode || "—"}</div>
-                    </div>
-                    <div>
-                        <div className="font-semibold">Service:</div>
-                        <div>{data?.service || "—"}</div>
+        <>
+            {showPopup &&<ToastModal 
+                title={showPopupTitle}
+                message={showPopupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <RetroModal
+                open={showVisitDetails}
+                onClose={() => setShowVisitDetails(false)}
+                title="Visit Details">
+                <div className="p-4 text-sm space-y-4">
+                    {/* DETAILS LIST */}
+                    <div className="space-y-2 divide-y divide-gray-300">
+                        <InfoRow label="Visit ID" value={displayValue(data?.visitCode)} />
+                        <InfoRow label="Service" value={displayValue(data?.service)} />
+                        <InfoRow label="Date" value={displayValue(data?.date)} />
+                        <InfoRow label="Shift Type" value={displayValue(data?.shiftType?.code)} />
+                        <InfoRow label="Start Time" value={displayValue(formatTime(data?.startingTime))} />
+                        <InfoRow label="End Time" value={displayValue(formatTime(data?.endingTime))} />
+                        <InfoRow
+                            label="Client"
+                            value={getLabel(allClients, "clientId", data?.clientId)}
+                        />
+                        <InfoRow
+                            label="Caregiver"
+                            value={getLabel(allCaregivers, "caregiverId", data?.caregiverId)}/>
+                        <InfoRow
+                            label="Visit Type"
+                            value={getLabel(
+                                visitTypes,
+                                "visitTypeId",
+                                data?.visitType?.visitTypeId,
+                                "label"
+                            )}
+                        />
+                        <InfoRow label="Visit Status" value={displayValue(data?.type)} />
+                        <InfoRow label="Mileage" value={displayValue(data?.totalMillage)} />
+                        <InfoRow
+                            label="Travel Duration"
+                            value={
+                                data?.travelTimeInMinutes
+                                    ? `${data.travelTimeInMinutes} min`
+                                    : "N/A"
+                            }
+                        />
+                        <InfoRow
+                            label="Notes"
+                            value={
+                                data?.reasonForModification
+                                    ? data.reasonForModification
+                                    : "No notes provided"
+                            }
+                        />
                     </div>
 
-                    <div>
-                        <div className="font-semibold">Date:</div>
-                        <div>{data?.date || "—"}</div>
-                    </div>
-                    <div>
-                        <div className="font-semibold">Shift Type:</div>
-                        <div>{data?.shiftType?.code || "—"}</div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Start Time:</div>
-                        <div>{data?.startingTime || "—"}</div>
-                    </div>
-                    <div>
-                        <div className="font-semibold">End Time:</div>
-                        <div>{data?.endingTime || "—"}</div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Client:</div>
-                        <div>
-                            {allClients?.find((c) => c.clientId === data?.clientId)?.name || "—"}
+                    {/* RESOLVE OPTIONS */}
+                    {showResolveOptions && (
+                        <div className="mt-6 border-t pt-4">
+                            <div className="font-semibold mb-3">Resolve Options:</div>
+                            {["Millage", "Expenses", "Notes"].map((item) => (
+                                <div key={item} className="mb-4">
+                                    <label className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            className="accent-slate-700"
+                                            checked={checkedItems.includes(item)}
+                                            onChange={() => toggleCheckbox(item)}
+                                        />
+                                        <span>{item}</span>
+                                    </label>
+                                    {checkedItems.includes(item) && (
+                                        <textarea
+                                            className="retro-input w-full mt-2"
+                                            placeholder={`Describe the ${item.toLowerCase()} resolution...`}
+                                            value={descriptions[item] || ""}
+                                            onChange={(e) =>
+                                                handleDescriptionChange(item, e.target.value)
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            ))}
                         </div>
-                    </div>
-                    <div>
-                        <div className="font-semibold">Caregiver:</div>
-                        <div>
-                            {allCaregivers?.find((cg) => cg.caregiverId === data?.caregiverId)?.name || "—"}
-                        </div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Visit Type:</div>
-                        <div>
-                            {visitTypes?.find(
-                                (vt) => vt.visitTypeId === data?.visitType?.visitTypeId
-                            )?.label || "—"}
-                        </div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Visit Status:</div>
-                        <div>{data?.type || "—"}</div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Mileage:</div>
-                        <div>{data?.totalMillage || "—"}</div>
-                    </div>
-
-                    <div>
-                        <div className="font-semibold">Travel Duration:</div>
-                        <div>{data?.travelTimeInMinutes || "—"} min</div>
-                    </div>
-
-                    <div className="col-span-2">
-                        <div className="font-semibold">Notes:</div>
-                        <div className="whitespace-pre-wrap">
-                            {data?.reasonForModification || "No notes provided"}
-                        </div>
-                    </div>
+                    )}
                 </div>
 
-                {showResolveOptions && (
-                    <div className="mt-6 border-t pt-4">
-                        <div className="font-semibold mb-2">Resolve Options:</div>
-                        {["Millage", "Expenses", "Notes"].map((item) => (
-                            <div key={item} className="mb-3">
-                                <label className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        className="accent-slate-700"
-                                        checked={checkedItems.includes(item)}
-                                        onChange={() => toggleCheckbox(item)}
-                                    />
-                                    <span>{item}</span>
-                                </label>
-                                {checkedItems.includes(item) && (
-                                    <textarea
-                                        className="retro-input w-full mt-2"
-                                        placeholder={`Describe the ${item.toLowerCase()} resolution...`}
-                                        value={descriptions[item] || ""}
-                                        onChange={(e) =>
-                                            handleDescriptionChange(item, e.target.value)
-                                        }
-                                    />
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6 border-t pt-4">
-                <Button
-                    variant="outline"
-                    onClick={() => setShowVisitDetails(false)}
-                >
-                    Verify
-                </Button>
-                <Button
-                    variant="default"
-                    onClick={handleResolve}
-                >
-                    {isTyping ? "Send" : "Resolve"}
-                </Button>
-            </div>
-        </RetroModal>
+                {/* ACTION BUTTONS */}
+                {verifyModalType === 'verify' &&<div className="flex justify-end gap-3 mt-6 border-t pt-4">
+                    {data?.type !== 'Verified' &&<button
+                        className='retro-btn text-white'
+                        onClick={handleVerify}>
+                        Verify
+                    </button>}
+                    <button
+                        className={`retro-btn ${isTyping ? 'bg-green-600' :'bg-red-600'} text-white`}
+                        onClick={handleResolve}>
+                        {isTyping ? "Send" : "Resolve"}
+                    </button>
+                </div>}
+            </RetroModal>
+        </>
     );
 };
 
+const InfoRow = ({ label, value }) => (
+    <div className="flex justify-between py-2">
+        <span className="font-medium text-black">{label}:</span>
+        <span className="text-gray-900 text-right ml-4">{value || "N/A"}</span>
+    </div>
+);
+
+
+
 
 export const AssignCaregiverModal = ({
+    data,
     showAssignCaregiver,
     setShowAssignCaregiver,
 }) => {
@@ -1013,6 +1090,8 @@ export const AssignCaregiverModal = ({
 
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
 
+    
+
     const handleAssign = () => {
         if (!selectedCaregiver) return;
         console.log("Assigned caregiver:", selectedCaregiver);
@@ -1023,23 +1102,18 @@ export const AssignCaregiverModal = ({
         <RetroModal
             open={showAssignCaregiver}
             onClose={() => setShowAssignCaregiver(false)}
-            title="Assign Caregiver"
-        >
-            <div className="p-4 text-sm">
-                <div className="mb-4 text-gray-700 font-medium">
+            title="Assign Caregiver">
+            <div className="text-sm">
+                <div className=" text-gray-700 font-medium">
                     Select one caregiver to assign:
                 </div>
 
-                <div className="border rounded-xl divide-y bg-white shadow-sm">
+                <div className="border  divide-y">
                     {dummyCaregivers.map((cg) => (
                         <label
                             key={cg.id}
                             className={`flex items-center justify-between p-4 transition cursor-pointer ${
-                                selectedCaregiver?.id === cg.id
-                                    ? "bg-slate-100 border-l-4 border-slate-700"
-                                    : "hover:bg-gray-50"
-                            }`}
-                        >
+                                selectedCaregiver?.id === cg.id ? "bg-green-200 border-l-4 border-l-green-900": "hover:bg-gray-50"}`}>
                             <div className="flex items-center gap-4">
                                 <div className="p-2 bg-slate-100 rounded-full">
                                     <User size={18} className="text-slate-700" />
@@ -1071,22 +1145,6 @@ export const AssignCaregiverModal = ({
                         </label>
                     ))}
                 </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6 border-t pt-4">
-                <Button
-                    variant="outline"
-                    onClick={() => setShowAssignCaregiver(false)}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    variant="default"
-                    disabled={!selectedCaregiver}
-                    onClick={handleAssign}
-                >
-                    Assign
-                </Button>
             </div>
         </RetroModal>
     );

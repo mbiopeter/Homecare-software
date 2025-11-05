@@ -13,7 +13,7 @@ import PrintIcon from '@mui/icons-material/Print';
 import BackupIcon from '@mui/icons-material/Backup';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DoneIcon from '@mui/icons-material/Done';
-import { OpenVisits, VisitsModification } from './CalenderPop';
+import { AssignCaregiverModal, OpenVisits, VisitDetailsModal, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
 import { ToastContainer } from 'react-toastify';
@@ -55,6 +55,7 @@ const defaultColors = {
   standalone: '#1565c0',
   inProgress: '#f4b400',
   missed: '#a142f4',
+  requested: '#9C1368FF',
 };
 
 const generateWeekDates = (weekOffset, startOnMonday) => {
@@ -154,6 +155,17 @@ const SchedulingCalender = ({ type, data, name }) => {
         setInitialVisits={setInitialVisits}
         shiftTemplates={shiftTemplates}
       />
+      <VisitDetailsModal
+        data={activeVisit}
+        verifyModalType={verifyModalType}
+        showVisitDetails={showVerifyModal}
+        setShowVisitDetails={setShowVerifiedModal}
+      />
+      <AssignCaregiverModal
+        data={activeVisit}
+        setShowAssignCaregiver={setShowAssignedModal}
+        showAssignCaregiver={showAssignModal}
+      />
     </>
   );
 
@@ -235,6 +247,22 @@ const SchedulingCalender = ({ type, data, name }) => {
     setShowVisitsModification(true);
   };
 
+  const [showVerifyModal, setShowVerifiedModal] = useState(false);
+  const [verifyModalType,setVerifyModalType] = useState();
+  const handleVerify = async (visit, type) => {
+    setShowVerifiedModal(true);
+    setActiveVisit(visit);
+    setVerifyModalType(type);
+
+  }
+
+  const [showAssignModal, setShowAssignedModal] = useState(false);
+  const handleAssign = async (visit) => {
+    setShowAssignedModal(true);
+    setActiveVisit(visit);
+  }
+
+
   const visitDates = `${format(weekDates[0], 'MMM dd')} - ${format(weekDates[6], 'MMM dd')}`;
   const [systemFilters, setSystemFilters] = useState(false);
   const [activeFilters, setActiveFilters] = useState([
@@ -295,6 +323,7 @@ const SchedulingCalender = ({ type, data, name }) => {
     { name: 'Standalone', key: 'standalone' },
     { name: 'Inprogress', key: 'inProgress' },
     { name: 'Missed', key: 'missed' },
+    { name: 'Requested', key: 'requested' },
   ];
   const [StatusLegends, setlegendStatus] = useState(legends);
   const [removedLegends, setRemovedLegends] = useState([]);
@@ -352,48 +381,48 @@ const SchedulingCalender = ({ type, data, name }) => {
     };
   };
 
-const calculateDailyCounts = (visits, day) => {
-  const dayStart = startOfDay(day);
-  const dayEnd = endOfDay(day);
+  const calculateDailyCounts = (visits, day) => {
+    const dayStart = startOfDay(day);
+    const dayEnd = endOfDay(day);
 
-  let billable = 0;
-  let payable = 0;
-  let scheduled = 0;
+    let billable = 0;
+    let payable = 0;
+    let scheduled = 0;
 
-  // Get only visits that fall on this day
-  const dailyVisits = visits?.filter(visit =>
-    isWithinInterval(parseISO(visit.date), { start: dayStart, end: dayEnd })
-  );
+    // Get only visits that fall on this day
+    const dailyVisits = visits?.filter(visit =>
+      isWithinInterval(parseISO(visit.date), { start: dayStart, end: dayEnd })
+    );
 
-  dailyVisits?.forEach(visit => {
-    const duration = visit?.visitDuration
-      ? parseFloat(visit.visitDuration.replace('h', ''))
-      : 0;
-    if (visit?.isBilled) billable += duration;
-    if (visit?.isPaid) payable += duration;
-    if (visit?.type === 'Scheduled') scheduled += duration;
-  });
+    dailyVisits?.forEach(visit => {
+      const duration = visit?.visitDuration
+        ? parseFloat(visit.visitDuration.replace('h', ''))
+        : 0;
+      if (visit?.isBilled) billable += duration;
+      if (visit?.isPaid) payable += duration;
+      if (visit?.type === 'Scheduled') scheduled += duration;
+    });
 
-  // Count unique caregivers and clients
-  const uniqueDailyCaregivers = new Set(
-    dailyVisits
-      ?.filter(v => v.caregiver !== 'UNASSIGNED')
-      .map(v => v.caregiverId)
-  ).size;
+    // Count unique caregivers and clients
+    const uniqueDailyCaregivers = new Set(
+      dailyVisits
+        ?.filter(v => v.caregiver !== 'UNASSIGNED')
+        .map(v => v.caregiverId)
+    ).size;
 
-  const uniqueDailyClients = new Set(
-    dailyVisits?.map(v => v.clientId)
-  ).size;
+    const uniqueDailyClients = new Set(
+      dailyVisits?.map(v => v.clientId)
+    ).size;
 
-  return {
-    visits: dailyVisits?.length, 
-    caregivers: uniqueDailyCaregivers,
-    clients: uniqueDailyClients,
-    billable: billable.toFixed(1), 
-    payable: payable.toFixed(1), 
-    scheduled: scheduled.toFixed(1), 
+    return {
+      visits: dailyVisits?.length, 
+      caregivers: uniqueDailyCaregivers,
+      clients: uniqueDailyClients,
+      billable: billable.toFixed(1), 
+      payable: payable.toFixed(1), 
+      scheduled: scheduled.toFixed(1), 
+    };
   };
-};
 
   const weeklySummary = calculateCountsForWeek(visits, weekDates);
   const dailySummaries = weekDates.map(day => calculateDailyCounts(visits, day));
@@ -835,6 +864,8 @@ const calculateDailyCounts = (visits, day) => {
                                 onDropVisit={handleDropVisit}
                                 calenderType={calenderType}
                                 handleModifyCell={handleModifyCell}
+                                handleVerify={handleVerify}
+                                handleAssign={handleAssign}
                                 activeFilter={activeFilters}
                                 colors={colors}
                                 defaultColors={defaultColors}
