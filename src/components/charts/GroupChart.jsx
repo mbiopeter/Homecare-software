@@ -204,7 +204,7 @@ export default function GroupChart({
         const reqBody = {
             messageId: target.postId ,
             chatId: selectedChat.chatId,
-            reaction: emoji,
+            comReactionId: emoji,
         };
 
         // Send reaction event to server

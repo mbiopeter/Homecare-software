@@ -5,6 +5,7 @@ import CelebrationIcon from '@mui/icons-material/Celebration';
 import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 import CloseIcon from '@mui/icons-material/Close';
+import axios from "axios";
 
 const REACTIONS = [
     { key: "👍", label: "Like", icon: ThumbUpIcon },
@@ -19,7 +20,27 @@ const ReactionModal = ({ open = false, onClose, containerRef, openedReactionModa
     const [visible, setVisible] = useState(open);
     const modalRef = useRef(null);
 
-    console.log('openedReactionModal', JSON.stringify(openedReactionModal, null, 4));
+    //console.log('openedReactionModal', JSON.stringify(openedReactionModal, null, 4));
+    const messageId = openedReactionModal?.id;
+
+    const handleGetMessageReactions = async() => {
+        try{
+        const response = await axios.get(`/ComMessageReaction/Custom/ComMessageReaction/ReactionsDetails/${messageId}`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        console.log("Message reactions data:", JSON.stringify(response.data, null, 4));
+        }catch(error){
+            console.error("Error fetching message reactions:", error);
+        }
+    }
+
+    useEffect(() => {
+        if (messageId) {
+            handleGetMessageReactions();
+        }
+    }, [messageId]);
 
     // Demo reaction data
     const reactions = [
