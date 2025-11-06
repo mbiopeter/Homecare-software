@@ -70,3 +70,45 @@ export const SpecificChatMembersApi = async (chartId) => {
         console.error(`Failed to fetch charts with id: ${chartId}`, error);
     }
 };
+
+export const handleFetchReactions = async () => {
+    try {
+        const response = await axios.get('https://api.clockincare.com/ComReaction/Size1/list', {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+        });
+        const rawData = Array.isArray(response.data) ? response.data : [];
+
+        // allowed reactions
+        const allowedReactions = ["👍", "❤️", "🎉", "🔥", "😂"];
+        const allowedReplyReactions = ["👍", "❤️", "🎉"];
+
+        // filter and map for REACTIONS
+        const filteredReactions = rawData
+            .filter(item => allowedReactions.includes(item.reaction))
+            .map(item => ({
+                comReactionId: item.comReactionId,
+                emoji: item.reaction,
+                count: 0,
+                me: false
+            }));
+
+        // filter and map for REPLY_REACTIONS
+        const filteredReplyReactions = rawData
+            .filter(item => allowedReplyReactions.includes(item.reaction))
+            .map(item => ({
+                comReactionId: item.comReactionId,
+                emoji: item.reaction,
+                count: 0,
+                me: false
+            }));
+        return {
+            filteredReactions,
+            filteredReplyReactions
+        }
+
+    } catch (error) {
+        console.log('Error fetching reactions:', error);
+    }
+};

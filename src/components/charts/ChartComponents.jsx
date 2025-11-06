@@ -279,16 +279,17 @@ function buildNestedPosts(flatPosts) {
     return rootPosts;
 }
 
-export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me") => {
+export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me", defaultReactions) => {
+    console.log('defaultReactions:', JSON.stringify(defaultReactions, null, 4));
     // Basic emoji template for reactions
-    const defaultReactions = [
+/*     const defaultReactions = [
         { emoji: "👍", count: 0, me: false },
         { emoji: "❤️", count: 0, me: false },
         { emoji: "🎉", count: 0, me: false },
         { emoji: "🔥", count: 0, me: false },
         { emoji: "😂", count: 0, me: false },
     ];
-
+ */
     // Map flat API data to flat post objects in your format
     const flatPosts = apiMessages.map((msg) => {
         const attachments =

@@ -16,9 +16,10 @@ import { MessageSquare, Megaphone, } from "lucide-react"
 import { sendWebsocketMessage, subscribeToChat } from "../../api/useWebSocket";
 import Picker from 'emoji-picker-react';
 import ReactionModal from "./GroupComp";
-import { SpecificChatMembersApi, SpecificChatsApi } from "../../api/Chat";
+import { handleFetchReactions, SpecificChatMembersApi, SpecificChatsApi } from "../../api/Chat";
 import CircularProgress from '@mui/material/CircularProgress';
 import { mapApiMessagesToPosts } from "./ChartComponents";
+import axios from "axios";
 
 
 export default function GroupChart({
@@ -27,12 +28,13 @@ export default function GroupChart({
     selectedChat
 }) {
 
+    const [REACTIONS, setREACTIONS] = useState([]);
+    const [REPLY_REACTIONS, setREPLY_REACTIONS] = useState([]);
+
     const replyRefs = useRef({});
     const emojiPickerRef = useRef(null);
     //console.log('selected Id',selectedChat);
     const CURRENT_USER_ID = localStorage.getItem('token');
-    const REACTIONS = ["👍", "❤️", "🎉", "🔥", "😂",];
-    const REPLY_REACTIONS = ["👍", "❤️", "🎉"];
     const [loading,setLoading] = useState(false);
     const [posts, setPosts] = useState([]);
     const [reactionPicker, setReactionPicker] = useState({ visible: false, anchorRect: null, target: null });
@@ -53,8 +55,12 @@ export default function GroupChart({
     const handleFetchChartMembers = async () => {
         setLoading(true);
         try {
+            const reactions = await  handleFetchReactions()
             const chartMembers = await SpecificChatMembersApi(selectedChat.chatId);
             const apiData = await SpecificChatsApi(selectedChat.chatId);
+
+            setREACTIONS(reactions.filteredReactions);
+            setREPLY_REACTIONS(reactions.filteredReplyReactions);
 
             const mappedMembers = chartMembers.map((item, index) => ({
                 id: index + 1,
@@ -62,10 +68,9 @@ export default function GroupChart({
             }));
             selectedChat.members = mappedMembers;
 
-            const formattedPosts = mapApiMessagesToPosts(apiData, CURRENT_USER_ID);
+            const formattedPosts = mapApiMessagesToPosts(apiData, CURRENT_USER_ID,reactions.filteredReactions);
 
             setPosts(formattedPosts);
-            //console.log('formattedPosts', JSON.stringify(formattedPosts, null, 4));
         } catch (err) {
             console.error("Error fetching chat members:", err);
         } finally {
@@ -153,7 +158,7 @@ export default function GroupChart({
     };
 
     // toggle reaction for given target object
-    const toggleReaction = (target, emoji) => {
+    const toggleReaction = (target, emoji, comReactionId) => {
         const feed = feedRef.current;
         const scrollY = feed ? feed.scrollTop : 0;
 
@@ -204,7 +209,7 @@ export default function GroupChart({
         const reqBody = {
             messageId: target.postId ,
             chatId: selectedChat.chatId,
-            comReactionId: emoji,
+            comReactionId: comReactionId,
         };
 
         // Send reaction event to server
@@ -473,7 +478,7 @@ export default function GroupChart({
             createdAt: new Date().toISOString(),
             text,
             attachments: preview ? [preview] : [],
-            reactions: REPLY_REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
+            reactions: REPLY_REACTIONS.map((emo) => ({ comReactionId:emo.comReactionId, emoji: emo.comReactionId, count: 0, me: false })),
             replies: [],
         };
 
@@ -558,7 +563,7 @@ export default function GroupChart({
             attachments: preview ? [preview] : [],
             checklist: [],
             type: type,
-            reactions: REACTIONS.map((emo) => ({ emoji: emo, count: 0, me: false })),
+            reactions: REACTIONS.map((emo) => ({ comReactionId:emo.comReactionId, emoji: emo.reaction, count: 0, me: false })),
             replies: [],
         };
 
@@ -776,7 +781,7 @@ export default function GroupChart({
                                     onClick={(e) => {
                                         e.preventDefault();
                                         e.stopPropagation();
-                                        toggleReaction({type: "post", postId: post.id }, r.emoji)}
+                                        toggleReaction({type: "post", postId: post.id }, r.emoji, r.comReactionId)}
                                     }
                                     className={`flex items-center gap-1 p-1 rounded-md border text-sm transition-all duration-300 ${
                                         r.me ? "bg-sky-100 border-sky-300" : "border-gray-300 hover:bg-gray-100"
@@ -822,8 +827,8 @@ export default function GroupChart({
                                     parentId={null}
                                     onDelete={(type, postId, parentId, replyId) => handleDelete(type, postId, parentId, replyId)}
                                     onEdit={(type, postId, replyId, nestedId) => handleEdit(type, postId, replyId, nestedId)}
-                                    onToggleReaction={(emoji) => {
-                                        toggleReaction({type: "reply", postId: post.id, replyId: r.id }, emoji)}
+                                    onToggleReaction={(emoji, comReactionId) => {
+                                        toggleReaction({type: "reply", postId: post.id, replyId: r.id }, emoji, comReactionId)}
                                     }
                                     onAddNested={(text, filePreview) => addReplyTo(post.id, r.id, text, filePreview)}
                                     openMenuFor={openMenuFor}
@@ -1081,7 +1086,7 @@ export default function GroupChart({
                             {reply.reactions.map((r) => (
                                 <button
                                     key={r.emoji}
-                                    onClick={() => onToggleReaction(r.emoji)}
+                                    onClick={() => onToggleReaction(r.emoji, r.comReactionId)}
                                     className={`flex items-center gap-1 px-[1px] py-0.5 rounded-md border text-xs transition-all duration-300 ${r.me ? "bg-sky-100 border-sky-300" : "border-gray-200 hover:bg-gray-50"}`}>
                                     {r.emoji === "❤️" ? (
                                         <LoveReaction active={r.me} />
@@ -1343,19 +1348,7 @@ export default function GroupChart({
             </div>
 
             <ReactionModal open={showReactionModal} onClose={() => setShowReactionModal(false)} openedReactionModal={openedReactionModal}/>
-            {/* Reaction picker popover */}
-            {reactionPicker.visible && reactionPicker.anchorRect && (
-                <div ref={reactionPickerRef} className="fixed z-50 rounded-xl border border-gray-200 bg-white p-2 shadow"
-                    style={{ left: reactionPicker.anchorRect.left, top: reactionPicker.anchorRect.bottom + 8 + window.scrollY }}>
-                    <div className="grid grid-cols-6 gap-1">
-                        {REACTIONS.map((emo) => (
-                            <button key={emo} onClick={() => toggleReaction(reactionPicker.target, emo)} className="px-2 py-1 rounded hover:bg-gray-100">
-                                {emo}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
+
         </div>
     );
 }
