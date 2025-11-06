@@ -68,7 +68,7 @@ export default function GroupChart({
             }));
             selectedChat.members = mappedMembers;
 
-            const formattedPosts = mapApiMessagesToPosts(apiData, CURRENT_USER_ID,reactions.filteredReactions);
+            const formattedPosts =await mapApiMessagesToPosts(apiData, CURRENT_USER_ID,reactions.filteredReactions);
 
             setPosts(formattedPosts);
         } catch (err) {
@@ -496,17 +496,6 @@ export default function GroupChart({
         console.log("✅ Create Post Request Body:", JSON.stringify(reqBody, null, 4));
         sendWebsocketMessage("/app/chat/sendmessage", reqBody);
 
-/*         setPosts((prev) => prev.map((p) => {
-            if (p.id !== postId) return p;
-            if (!parentReplyId) {
-                return { ...p, replies: [...p.replies, newReply] };
-            } else {
-                return {
-                    ...p,
-                    replies: p.replies.map((r) => r.id === parentReplyId ? { ...r, replies: [...r.replies, newReply] } : r)
-                };
-            }
-        })); */
         setOpenMenuFor(null);
     };
 

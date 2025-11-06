@@ -1,3 +1,4 @@
+import axios from "axios";
 import dayjs from "dayjs";
 import { Check,CheckCheck, Clock } from "lucide-react";
 
@@ -279,18 +280,41 @@ function buildNestedPosts(flatPosts) {
     return rootPosts;
 }
 
-export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me", defaultReactions) => {
-    console.log('defaultReactions:', JSON.stringify(defaultReactions, null, 4));
-    // Basic emoji template for reactions
-/*     const defaultReactions = [
-        { emoji: "👍", count: 0, me: false },
-        { emoji: "❤️", count: 0, me: false },
-        { emoji: "🎉", count: 0, me: false },
-        { emoji: "🔥", count: 0, me: false },
-        { emoji: "😂", count: 0, me: false },
-    ];
- */
-    // Map flat API data to flat post objects in your format
+
+
+export const mapApiMessagesToPosts = async (apiMessages,currentUserId = "u_me",defaultReactions) => {
+    const reactionPromises = apiMessages.map(async (msg) => {
+        try {
+            const res = await axios.get(
+                `https://api.clockincare.com/Custom/ComMessageReaction/ReactionsDetails/${msg.messageId}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            const data = res.data || [];
+
+            const reactionDetails = data.reduce((acc, item) => {
+                const [reactionId, details] = Object.entries(item)[0];
+                acc[reactionId] = details;
+                return acc;
+            }, {});
+
+            return { messageId: msg.messageId, reactions: reactionDetails };
+        } catch (error) {
+            console.error(`Error fetching reactions for message ${msg.messageId}:`, error);
+            return { messageId: msg.messageId, reactions: {} };
+        }
+    });
+
+    const reactionsList = await Promise.all(reactionPromises);
+    const reactionsMap = reactionsList.reduce((acc, { messageId, reactions }) => {
+        acc[messageId] = reactions;
+        return acc;
+    }, {});
+
     const flatPosts = apiMessages.map((msg) => {
         const attachments =
             msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
@@ -304,6 +328,17 @@ export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me", defau
                             : "",
                     }))
                 : [];
+
+        const messageReactions = reactionsMap[msg.messageId] || {};
+
+        const updatedReactions = defaultReactions.map((r) => {
+            const details = messageReactions[r.comReactionId] || { count: "0", me: false };
+            return {
+                ...r,
+                count: parseInt(details.count),
+                me: details.me,
+            };
+        });
 
         return {
             id: msg.messageId,
@@ -322,14 +357,10 @@ export const mapApiMessagesToPosts = (apiMessages, currentUserId = "u_me", defau
             attachments,
             checklist: [],
             type: msg.type || "text",
-            reactions: [...defaultReactions],
+            reactions: updatedReactions,
             replyToMessageId: msg.replyToMessageId || "",
             replies: [],
         };
     });
-
-    // Convert flat list to nested thread structure
     return buildNestedPosts(flatPosts);
-}
-
-
+};
