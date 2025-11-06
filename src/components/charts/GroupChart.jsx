@@ -210,6 +210,7 @@ export default function GroupChart({
             messageId: target.postId ,
             chatId: selectedChat.chatId,
             comReactionId: comReactionId,
+            reaction:"N/A"
         };
 
         // Send reaction event to server
