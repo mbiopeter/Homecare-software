@@ -263,7 +263,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           setHovered(false);
           setConfirm(false);
         }}
-        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? 'cursor-move': 'cursor-default'} border-2 relative text-xs transition-opacity ${cfg?.className}`}
+        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? 'cursor-move': 'cursor-default'} border relative text-xs transition-opacity ${cfg?.className}`}
         style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
         {...cfg?.style,  color: colors.textColor}}>
           {/* Top Millage Section */}
