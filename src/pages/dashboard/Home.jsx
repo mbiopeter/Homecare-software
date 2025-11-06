@@ -21,7 +21,6 @@ import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import { ItemsContext, useUserRoles } from '../../api/FetchContextApi';
-import CircularProgress from '@mui/material/CircularProgress';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
