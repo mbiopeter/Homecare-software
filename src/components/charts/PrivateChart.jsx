@@ -143,6 +143,14 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
 
             // If editing a message: update locally and stop editing
             if (editingMessage) {
+                //send  web socket request to edit message
+                const messagePayload = {
+                    chatId: selectedChat.chatId || '',
+                    messageId: editingMessage.id,
+                    content: inputText.trim(),
+                }
+                console.log('Editing message payload:', JSON.stringify(messagePayload, null, 4));
+                sendWebsocketMessage("/app/chat/editmessage", messagePayload);
                 setMessagesMap((prev) => {
                     const updated = { ...prev };
                     const msgs = updated[selectedChat.name] || [];
