@@ -362,5 +362,6 @@ export const mapApiMessagesToPosts = async (apiMessages,currentUserId = "u_me",d
             replies: [],
         };
     });
+    console.log('Mapped reactions:',JSON.stringify(flatPosts,null,4));
     return buildNestedPosts(flatPosts);
 };

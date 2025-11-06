@@ -207,7 +207,7 @@ export default function GroupChart({
 
         // Prepare request body for websocket
         const reqBody = {
-            messageId: target.postId ,
+            messageId: target.type === 'post' ? target.postId :target.replyId ,
             chatId: selectedChat.chatId,
             comReactionId: comReactionId,
             reaction:"N/A"
