@@ -364,18 +364,30 @@ const PrivateChart = ({ selectedChat, onClose, setShowConversation,user }) => {
     const handleEdit = (msg) => {
         setInputText(msg.text || '');
         setEditingMessage(msg);
+        console.log('Editing message:', JSON.stringify(msg, null, 4));
         setActiveMenu(null);
     };
 
     const handleDelete = (id) => {
-        setEditingMessage(null);
-        setReplyTo(null)
-        setMessagesMap((prev) => {
-            const updated = { ...prev };
-            updated[selectedChat.name] = updated[selectedChat.name].filter((m) => m.id !== id);
-            return updated;
-        });
-        setActiveMenu(null);
+        try{
+            const messagePayload = {
+                chatId: selectedChat.chatId || '',
+                messageId: id
+            };
+            const response = sendWebsocketMessage("/app/chat/deletemessage", messagePayload);
+            if(response){
+                setEditingMessage(null);
+                setReplyTo(null)
+                setMessagesMap((prev) => {
+                    const updated = { ...prev };
+                    updated[selectedChat.name] = updated[selectedChat.name].filter((m) => m.id !== id);
+                    return updated;
+                });
+                setActiveMenu(null);                
+            }
+        } catch (error) {
+            console.error('Error deleting message:', error);
+        }
     };
 
     const renderMessageBubble = (msg) => {
