@@ -52,6 +52,9 @@ import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import { formatTimeString,useTimeInputFormat } from '../../global/TimeFormat';
 import { RetroModal } from '../../components/RetroModal';
+import { Tooltip } from '@mui/material';
+import { ToastModal } from '../../components/ToastModal';
+import { ConfirmationModal } from '../../components/ConfirmationModal';
 
 
 
@@ -441,7 +444,7 @@ const Shift = ({ reload, setReload }) => {
                             value={settings.workingStart}
                             ref={timeRef}
                             onChange={(e) => handleInput('workingStart', e.target.value)}
-                            className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
+                            className="retro-input w-[45%]"
                         />
                         <span className="text-sm text-gray-500">to</span>
                         <input
@@ -449,7 +452,7 @@ const Shift = ({ reload, setReload }) => {
                             value={settings.workingEnd}
                             ref={timeRef}
                             onChange={(e) => handleInput('workingEnd', e.target.value)}
-                            className="border border-gray-300 p-2 outline-none rounded focus:ring-2 focus:ring-blue-500"
+                            className="retro-input w-[45%]"
                         />
                     </div>
                 </div>
@@ -549,10 +552,17 @@ const Templates = () => {
     const [idx, setIndex] = useState();
     const [shiftId, setShiftId] = useState();
 
+    const [showToast, setShowToast] = useState(false);
+    const [toastTitle, setToastTitle] = useState('');
+    const [toastMessage, setToastMessage] = useState('');
+
+    const [showConfirm, setShowConfirm] = useState(false);
+
     const handleDeleteClick = (idx,shiftId ) => {
+        setShowConfirm(true);
         setIndex(idx);
         setShiftId(shiftId);
-        setOpenDelete(true);
+        
     }
 
 
@@ -586,9 +596,14 @@ const Templates = () => {
                 const updated = [...shiftTemplates];
                 updated.splice(index, 1);
                 setShiftTemplates(updated); 
-                setOpenDelete(false);            
+                showToast(true);
+                setToastTitle('Delete Shift Type');
+                setToastMessage(response?.data?.message || "Successfully Deleted Shift Type")
             }
         } catch (error) {
+            setShowToast(true);
+            setToastTitle('Error');
+            setToastMessage(error.response?.data?.message || "Failed to Delete Shift Type");
             console.error('Failed to Delete Shifts:', error);
         }
     };
@@ -605,14 +620,14 @@ const Templates = () => {
             if(response){
                 setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
                 setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
-                toast.success(response?.data?.message || "successfully added a a shift type", {
-                    position: "top-left",
-                });
+                showToast(true);
+                setToastTitle('Add Shift Type');
+                setToastMessage(response?.data?.message || "Successfully Added Shift Type")
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "An error occurred", {
-                position: "top-left",
-            });
+            setShowToast(true);
+            setToastTitle('Error');
+            setToastMessage(error.response?.data?.message || "Failed to Add Shift Type");
         }finally{
             setLoading(false)
         }
@@ -621,147 +636,160 @@ const Templates = () => {
 
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <>
+            {showToast &&<ToastModal 
+                title={toastTitle}
+                message={toastMessage}
+                onClose={() => showToast(false)}/>}
+            {showConfirm &&<ConfirmationModal 
+                title='Delete'
+                message="Confirm you want to delete these shift"
+                onClose={() => setShowConfirm(false)}
+                onSave={handleRemove}/>}
+            <div className="w-full  text-black min-h-screen">
 
-            <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
+                <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
 
-                {/* Shift Template Form */}
-                <div className="overflow-auto  max-h-1/2">
-                    <table className="min-w-full shadow rounded-sm text-sm border border-gray-200">
-                        <thead className="bg-gray-100 text-left">
-                            <tr>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Code</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Label</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Start</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">End</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Duration</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Color</th>
-                                <th className="px-3 text-black text-[12px] py-2 border border-gray-300">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {shiftTemplates?.map((template, index) => (
-                                <tr key={index} className="hover:bg-gray-50">
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.code}</td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.label}</td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.start}</td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.end}</td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">{template.duration} hrs</td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">
-                                        <span className={`inline-block w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: template.color.toLowerCase() }}></span>
-                                        {template.color}
-                                    </td>
-                                    <td className="px-3 text-black text-[12px] py-2 border border-gray-300">
-                                        <DeleteIcon
-                                            fontSize="small"
-                                            onClick={() => handleDeleteClick(index, template.visitShiftTypeId)}
-                                            className="text-red-600 cursor-pointer hover:text-red-800"/>
-                                    </td>
+                    {/* Shift Template Form */}
+                    <div className="overflow-auto  max-h-1/2">
+                        <table className="min-w-full shadow rounded-sm text-sm border">
+                            <thead className=" text-left table-background-color">
+                                <tr>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Code</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Label</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Start</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">End</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Duration</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Color</th>
+                                    <th className="px-3 text-black text-[12px] py-2 border ">Actions</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody className="background-color">
+                                {shiftTemplates?.map((template, index) => (
+                                    <tr key={index} className="">
+                                        <td className="px-3 text-black text-[12px] py-2 border ">{template.code}</td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">{template.label}</td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">{template.start}</td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">{template.end}</td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">{template.duration} hrs</td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">
+                                            <span className={`inline-block w-3 h-3 rounded-full mr-2`} style={{ backgroundColor: template.color.toLowerCase() }}></span>
+                                            {template.color}
+                                        </td>
+                                        <td className="px-3 text-black text-[12px] py-2 border ">
+                                            <DeleteIcon
+                                                fontSize="small"
+                                                onClick={() => handleDeleteClick(index, template.visitShiftTypeId)}
+                                                className="text-red-600 cursor-pointer hover:text-red-800"/>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
-                {/* Add New Template */}
-                <div className="border-t border-t-gray-200 pt-3 ">
-                    <label className="text-sm text-black font-medium mb-2 block">
-                        Add New Template
-                    </label>
+                    {/* Add New Template */}
+                    <div className="border-t pt-3 ">
+                        <label className="text-sm text-black font-medium mb-2 block">
+                            Add New Template
+                        </label>
 
-                    <div className="grid grid-cols-2 gap-2 items-center">
-                        <div>
-                            <span className='text-[12px] font-[600]'>Code</span>
-                            <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
-                                placeholder="Code(Eg DAY)"
-                                value={newTemplate.code}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
-                        </div>
-                        <div>
-                            <span className='text-[12px] font-[600]'>Label</span>
-                            <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
-                                placeholder="Label(Eg Day Shift)"
-                                value={newTemplate.label}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
-                        </div>
-                        <div className='flex flex-col'>
-                            <span className='text-[12px] font-[600]'>Start time</span>
-                            <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
-                                type="time"
-                                placeholder="Start Time(Eg 8:00)"
-                                value={newTemplate.start}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, start: e.target.value })}/>
-                        </div>
-                        <div className='flex flex-col'>
-                            <span className='text-[12px] font-[600]'>End Time</span>
-                            <input
-                                className="border border-gray-300 outline-blue-700 p-2 text-black rounded  text-sm"
-                                type="time"
-                                placeholder="End Time(Eg 16:00)"
-                                value={newTemplate.end}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, end: e.target.value })}/>
-                        </div>
-                        <div>
-                            <span className='text-[12px] font-[600]'>Duration</span>
-                            <input
-                                className="border border-gray-300 cursor-not-allowed outline-none p-2 text-black rounded  text-sm"
-                                type="text"
-                                readOnly
-                                placeholder="Duration"
-                                value={newTemplate.duration}
-                                onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
-                        </div>
-                        <div>
-                            <span className='text-[12px] font-[600]'>Label</span>
-                            <div>    
-                                <select
-                                    className="border border-gray-300 outline-blue-700 p-2 text-black rounded w-[79%] text-sm"
-                                    value={newTemplate.color}
-                                    onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
-                                    {COLORS.map(color => (
-                                        <option key={color} value={color}>{color}</option>
-                                    ))}
-                                </select>
-                                <AddBoxIcon
-                                    fontSize='large'
-                                    onClick={handleAddTemplate}
-                                    className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                        <div className="grid grid-cols-2 gap-2 items-center">
+                            <div>
+                                <span className='text-[12px] font-[600]'>Code</span>
+                                <input
+                                    className="retro-input w-full"
+                                    placeholder="Code(Eg DAY)"
+                                    value={newTemplate.code}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, code: e.target.value })}/>
+                            </div>
+                            <div>
+                                <span className='text-[12px] font-[600]'>Label</span>
+                                <input
+                                    className="retro-input w-full"
+                                    placeholder="Label(Eg Day Shift)"
+                                    value={newTemplate.label}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, label: e.target.value })}/>
+                            </div>
+                            <div className='flex flex-col'>
+                                <span className='text-[12px] font-[600]'>Start time</span>
+                                <input
+                                    className="retro-input w-full"
+                                    type="time"
+                                    placeholder="Start Time(Eg 8:00)"
+                                    value={newTemplate.start}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, start: e.target.value })}/>
+                            </div>
+                            <div className='flex flex-col'>
+                                <span className='text-[12px] font-[600]'>End Time</span>
+                                <input
+                                    className="retro-input w-full"
+                                    type="time"
+                                    placeholder="End Time(Eg 16:00)"
+                                    value={newTemplate.end}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, end: e.target.value })}/>
+                            </div>
+                            <div>
+                                <span className='text-[12px] font-[600]'>Duration</span>
+                                <input
+                                    className="retro-input w-full "
+                                    type="text"
+                                    readOnly
+                                    placeholder="Duration"
+                                    value={newTemplate.duration}
+                                    onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
+                            </div>
+                            <div>
+                                <span className='text-[12px] font-[600]'>Label</span>
+                                <div>    
+                                    <select
+                                        className="retro-input w-[85%]"
+                                        value={newTemplate.color}
+                                        onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
+                                        {COLORS.map(color => (
+                                            <option key={color} value={color}>{color}</option>
+                                        ))}
+                                    </select>
+                                    <Tooltip title="Add Template">
+                                        <AddBoxIcon
+                                            fontSize='large'
+                                            onClick={handleAddTemplate}
+                                            className="text-blue-600 cursor-pointer hover:text-blue-800"/>
+                                    </Tooltip>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/**delete confirmation */}
-            {openDelete && (
-                <div  className="absolute  top-0 left-0 w-full h-full bg-[#00000091] flex items-center justify-center">
-                    <div className=" z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
-                        <button onClick={() => setOpenDelete(false)} className="absolute top-3 cursor-pointer right-3 text-gray-400 hover:text-gray-600">
-                            ✕
-                        </button>
-                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <DeleteIcon style={{color:'red'}} />
-                        </div>
-                        <h2 className="text-lg font-semibold mb-2">Delete</h2>
+                {/**delete confirmation */}
+                {openDelete && (
+                    <div  className="absolute  top-0 left-0 w-full h-full bg-[#00000091] flex items-center justify-center">
+                        <div className=" z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
+                            <button onClick={() => setOpenDelete(false)} className="absolute top-3 cursor-pointer right-3 text-gray-400 hover:text-gray-600">
+                                ✕
+                            </button>
+                            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <DeleteIcon style={{color:'red'}} />
+                            </div>
+                            <h2 className="text-lg font-semibold mb-2">Delete</h2>
 
-                        <p className="text-gray-500 mb-6">
-                            Deleting this will also delete all the scheduled visit on this shift. Are you sure?
-                        </p>
-                        <div className="flex justify-center gap-4">
-                            <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-black hover:bg-gray-100">
-                                Cancel
-                            </button>
-                            <button onClick={() => handleRemove(idx, shiftId)} className="px-6 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
-                                Confirm
-                            </button>
+                            <p className="text-gray-500 mb-6">
+                                Deleting this will also delete all the scheduled visit on this shift. Are you sure?
+                            </p>
+                            <div className="flex justify-center gap-4">
+                                <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-black hover:bg-gray-100">
+                                    Cancel
+                                </button>
+                                <button onClick={() => handleRemove(idx, shiftId)} className="px-6 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
+                                    Confirm
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )}
+            </div>
+        </>
     );
 };
 
@@ -1390,6 +1418,14 @@ const VisitTypes = ({ reload, setReload }) => {
     const [deleteConfirmId, setDeleteConfirmId] = useState(false);
     const [deleting, setDeleting] = useState(false)
 
+    const [showToast, setShowToast] = useState(false);
+    const [toastTitle, setToastTitle] = useState('');
+    const [toastMessage, setToastMessage] = useState('');
+
+    const [showConfirm, setShowConfirm] = useState(false);
+
+
+
     const handleAddVisitType = async () => {
         setLoading(true);
         const trimmed = visitTypeInput.trim();
@@ -1414,16 +1450,16 @@ const VisitTypes = ({ reload, setReload }) => {
                 }
                 setVisitTypes(prev => [...prev, itemObject]);
                 setVisitTypeInput('');
-                setReload(!reload);    
-                toast.success(response?.data?.message || "successfully added a visit type", {
-                    position: "top-left",
-                });
+                setReload(!reload);  
+                setShowToast(true);
+                setToastTitle('Success');
+                setToastMessage(response?.data?.message || "successfully added a visit type");
             }
         } catch (error) {
             console.log(error);
-            toast.error(error.response?.data?.message || "An error occurred", {
-                position: "top-left",
-            });
+            setShowToast(true);
+            setToastTitle('Error');
+            setToastMessage(error?.response?.data?.message || "Failed to add visit type");
         }finally{
             setLoading(false)
         }
@@ -1445,70 +1481,72 @@ const VisitTypes = ({ reload, setReload }) => {
                     prev.filter(v => v.visitTypeId !== typeId)
                 );
                 setReload(!reload);    
-                toast.success(response?.data?.message || "successfully delete a visit type", {
-                    position: "top-left",
-                });
+                showConfirm(false);
+                setDeleteConfirmId(null);
+                setShowToast(true);
+                setToastTitle('Success');
+                setToastMessage(response?.data?.message || "successfully deleted a visit type");
+                
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "An error occurred", {
-                position: "top-left",
-            });
+            setShowToast(true);
+            setToastTitle('Error');
+            setToastMessage(error?.response?.data?.message || "Failed to delete visit type");
         }finally{
             setDeleting(false);
         }
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
-    
-            <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
-    
-            {/* Add Visit Type */}
-            <div className="w-full">
-                <label className="text-sm font-medium mb-2 block">Visit Types</label>
-                <div className="flex items-center gap-3 mb-4">
-                <input
-                    type="text"
-                    value={visitTypeInput}
-                    onChange={(e) => setVisitTypeInput(e.target.value)}
-                    placeholder="Enter visit type"
-                    className="border border-gray-300 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 w-full"/>
-                <button onClick={handleAddVisitType} className="text-blue-600 hover:text-blue-800">
-                    <AddCircleOutlineIcon fontSize="medium" />
-                </button>
+        <>
+            {showToast &&<ToastModal 
+                title={toastTitle}
+                message={toastMessage}
+                onClose={() => showToast(false)}/>}
+            {showConfirm &&<ConfirmationModal 
+                title='Delete'
+                message="Confirm you want to delete these visit type"
+                onClose={() => setShowConfirm(false)}
+                onSave={handleDeleteVisitType}/>}
+            <div className="w-full  text-black min-h-screen">
+        
+                <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
+        
+                {/* Add Visit Type */}
+                <div className="w-full">
+                    <label className="text-sm font-medium mb-2 block">Visit Types</label>
+                    <div className="flex items-center gap-3 mb-4">
+                    <input
+                        type="text"
+                        value={visitTypeInput}
+                        onChange={(e) => setVisitTypeInput(e.target.value)}
+                        placeholder="Enter visit type"
+                        className="retro-input w-full"/>
+                    <Tooltip title={loading ? "Adding..." : "Add Visit Type"}>
+                        <button onClick={handleAddVisitType} className="text-blue-600 hover:text-blue-800">
+                            <AddCircleOutlineIcon fontSize="medium" />
+                        </button>
+                    </Tooltip>
+                    </div>
+        
+                    <ul className="flex flex-col gap-2">
+                    {visitTypes.map((type, idx) => (
+                        <li
+                        key={idx}
+                        className="flex justify-between items-center p-2 retro-tab-container">
+                        <span className="text-sm capitalize">{type.label}</span>
+                        <button onClick={() => {
+                                setDeleteConfirmId(type.visitTypeId);
+                                setShowConfirm(true);
+                            }} className="text-red-500 relative hover:text-red-700">
+                            <DeleteOutlineIcon fontSize="small" />
+                        </button>
+                        </li>
+                    ))}
+                    </ul>
                 </div>
-    
-                <ul className="flex flex-col gap-2">
-                {visitTypes.map((type, idx) => (
-                    <li
-                    key={idx}
-                    className="flex justify-between items-center p-2 bg-gray-50 rounded border border-gray-300">
-                    <span className="text-sm capitalize">{type.label}</span>
-                    <button onClick={() => setDeleteConfirmId(type.visitTypeId)} className="text-red-500 relative hover:text-red-700">
-                        <DeleteOutlineIcon fontSize="small" />
-                        {deleteConfirmId === type.visitTypeId && (
-                            <div className="absolute z-20 -bottom-19 right-0  border border-gray-300 rounded shadow-md p-2 w-48">
-                            <p className="text-sm mb-2 text-gray-700">Want to delete this visit type?</p>
-                            <div className="flex justify-between">
-                                <button
-                                onClick={() => handleDeleteVisitType(type.visitTypeId)}
-                                className="bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">
-                                    {deleting ? 'Deleting...': 'Confirm'}
-                                </button>
-                                <button
-                                    onClick={() => setDeleteConfirmId(null)}
-                                    className="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded hover:bg-gray-300">
-                                    Cancel
-                                </button>
-                            </div>
-                            </div>
-                        )}
-                    </button>
-                    </li>
-                ))}
-                </ul>
+                </div>
             </div>
-            </div>
-        </div>
+        </>
     );
 };

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import axios from 'axios';
+import { clientRequestBody } from './components/ClientRequestBody';
 
 // Biographical fields
 const bioFields = [
@@ -12,6 +14,7 @@ const bioFields = [
     { name: 'dateOfBirth', label: 'Date of Birth', type: 'date', required: true },
     { name: 'age', label: 'Age', type: 'number', required: true },
     { name: 'race', label: 'Race', type: 'select', options: ['American', 'Asian', 'African', 'Latin'] },
+    { name: 'country', label: 'Country', type: 'select', options: [] },
     { name: 'occupation', label: 'Occupation', type: 'text' },
     { name: 'maritalStatus', label: 'Marital Status', type: 'select', options: ['Married', 'Single', 'Others'] },
     { name: 'phone', label: 'Phone', type: 'text', required: true },
@@ -112,7 +115,7 @@ const ThinProgress = ({ percent, phase, status }) => {
     );
 };
 
-export default function NewClientCardPop({ onClose }) {
+export default function NewClientCardPop({ onClose, setAllClients }) {
     const [form, setForm] = useState(initialState);
     const [errors, setErrors] = useState({});
     const [percent, setPercent] = useState(0);
@@ -290,6 +293,89 @@ export default function NewClientCardPop({ onClose }) {
 
     const shake = { x: [0, -6, 6, -4, 4, 0], transition: { duration: 0.6 } };
 
+
+    const [Countries, setCountries] = useState([]);
+    const handleFetchCountry = async () => {
+        try {
+            const response = await axios.get(
+                'https://api.clockincare.com/Country/Size1/list',
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                }
+            );
+
+            if (response) {
+                const formatted = response.data.map(item => ({
+                    countryId: item.countryId,
+                    countryName: item.commonName
+                }));
+                setCountries(formatted);
+            }
+        } catch (error) {
+            console.log('error fetching countries', error);
+        }
+    };
+
+    useEffect(() => {
+        handleFetchCountry();
+    },[])
+
+    const handleSubmit = async () => {
+        try {
+            const requestBody = await clientRequestBody(form);
+            console.log('Request Body:', JSON.stringify(requestBody, null, 4));
+
+            const response = await axios.post(
+                'https://api.clockincare.com/Custom/User/Client/add',
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    },
+                }
+            );
+
+            if (response && response.data) {
+                const clientData = response.data.client;
+
+                // ✅ Update form state with client data
+                setForm({
+                    name: clientData?.name || '',
+                    gender: clientData?.gender || '',
+                    dateOfBirth: clientData?.dateOfBirth || '',
+                    phone: clientData?.phone || '',
+                    occupation: clientData?.occupation || '',
+                    email: clientData?.email || '',
+                    race: clientData?.race || '',
+                    maritalStatus: clientData?.maritalStatus || '',
+                });
+
+                // ✅ Add the client to the "allClients" list
+                setAllClients((prevClients) => [
+                    ...prevClients,
+                    {
+                        id: clientData?.clientId || response.data.userId,
+                        name: clientData?.name || '',
+                        gender: clientData?.gender || '',
+                        dateOfBirth: clientData?.dateOfBirth || '',
+                        phone: clientData?.phone || '',
+                        occupation: clientData?.occupation || '',
+                        email: clientData?.email || '',
+                        race: clientData?.race || '',
+                        maritalStatus: clientData?.maritalStatus || '',
+                    },
+                ]);
+
+                console.log('Client added successfully', JSON.stringify(response.data, null, 4));
+            }
+        } catch (error) {
+            console.error('Error adding client:', error);
+        }
+    };
+
+
     return (
         <div className="p-4 w-full mx-auto ">
             <div className="grid w-full grid-cols-2 gap-6">
@@ -307,7 +393,9 @@ export default function NewClientCardPop({ onClose }) {
                                         onChange={e => handleChange(field.name, e.target.value)}
                                         className={`retro-input py-2 ${errors[field.name] ? 'border-red-500' : ''}`}>
                                         <option value="">Select</option>
-                                        {field.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                                        {field.name === 'country' && Countries.length > 0?
+                                        Countries.map(opt => <option key={opt.countryId} value={opt.countryId}>{opt.countryName}</option>)
+                                        :field.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                                     </select>
                                 ) : (
                                     <input
@@ -323,7 +411,7 @@ export default function NewClientCardPop({ onClose }) {
                     </div>
 
                     <div className="mt-4 flex gap-3 items-center">
-                        <button type="submit" className="retro-btn bg-green-600 text-white px-4 py-2">Save</button>
+                        <button type="submit" onClick={handleSubmit} className="retro-btn bg-green-600 text-white px-4 py-2">Save</button>
                         <button type="button" onClick={onClose} className="retro-btn bg-[#cc2b2b] text-white px-4 py-2">Cancel</button>
                     </div>
                 </form>

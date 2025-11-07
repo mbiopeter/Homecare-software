@@ -7,7 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { ItemsContext } from '../../api/FetchContextApi';
 import { RepeatOneSharp } from '@mui/icons-material';
 import { ToastModal } from '../../components/ToastModal';
-import { RetroModal } from '../../components/RetroModal';
+import { RetroLargeModal, RetroModal } from '../../components/RetroModal';
 import { User, Car, Clock } from "lucide-react";
 
 const reasonsForModification = [
@@ -875,6 +875,7 @@ export const  VisitsModification = ({
 }
 
 
+
 export const VisitDetailsModal = ({
     data,
     verifyModalType,
@@ -916,20 +917,17 @@ export const VisitDetailsModal = ({
         }
     };
 
-    const getLabel = (list, key, id, labelKey = "name") => list?.find((item) => item[key] === id)?.[labelKey] || "N/A";
+    const getLabel = (list, key, id, labelKey = "name") =>
+        list?.find((item) => item[key] === id)?.[labelKey] || "N/A";
 
     const displayValue = (value) => (value ? value : "N/A");
 
-
     const handleVerify = async () => {
-        try{
-            const requestBody = {
-                visitStatus:'Verified'
-            }
+        try {
+            const requestBody = { visitStatus: "Verified" };
             const visit_Id = data?.visitCode;
-            if(!visit_Id){
-                console.log('Visit id not found')
-            }
+            if (!visit_Id) return;
+
             const response = await axios.patch(
                 `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
                 requestBody,
@@ -939,140 +937,192 @@ export const VisitDetailsModal = ({
                     },
                 }
             );
-            if(response){
+
+            if (response) {
                 setShowPopup(true);
                 setShowVisitDetails(false);
-                setShowPopupMessage('Visit succesfully Verified!')
-                setShowPopupTiltle('Verification')
+                setShowPopupMessage("Visit successfully Verified!");
+                setShowPopupTiltle("Verification");
             }
-
-        }catch(error){
+        } catch (error) {
             setShowPopup(true);
-            setShowPopupMessage('Unable to verify the visit at the moment, Please try again latter or contact the admin')
-            setShowPopupTiltle('Verification')
-            console.log('error verify the visit', error);
-        } 
-    }
+            setShowPopupMessage(
+                "Unable to verify the visit at the moment. Please try again later or contact the admin."
+            );
+            setShowPopupTiltle("Verification");
+            console.log("Error verifying visit", error);
+        }
+    };
 
     const formatTime = (datetime) => {
         if (!datetime) return "N/A";
         const date = new Date(datetime);
-        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+        return date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+        });
     };
+
+    const handlePrint = () => window.print();
 
     return (
         <>
-            {showPopup &&<ToastModal 
-                title={showPopupTitle}
-                message={showPopupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
-            <RetroModal
+            {showPopup && (
+                <ToastModal
+                    title={showPopupTitle}
+                    message={showPopupMessage}
+                    onClose={() => setShowPopup(false)}
+                />
+            )}
+
+            <RetroLargeModal
                 open={showVisitDetails}
                 onClose={() => setShowVisitDetails(false)}
-                title="Visit Details">
-                <div className="p-4 text-sm space-y-4">
-                    {/* DETAILS LIST */}
-                    <div className="space-y-2 divide-y divide-gray-300">
-                        <InfoRow label="Visit ID" value={displayValue(data?.visitCode)} />
-                        <InfoRow label="Service" value={displayValue(data?.service)} />
-                        <InfoRow label="Date" value={displayValue(data?.date)} />
-                        <InfoRow label="Shift Type" value={displayValue(data?.shiftType?.code)} />
-                        <InfoRow label="Start Time" value={displayValue(formatTime(data?.startingTime))} />
-                        <InfoRow label="End Time" value={displayValue(formatTime(data?.endingTime))} />
-                        <InfoRow
-                            label="Client"
-                            value={getLabel(allClients, "clientId", data?.clientId)}
-                        />
-                        <InfoRow
-                            label="Caregiver"
-                            value={getLabel(allCaregivers, "caregiverId", data?.caregiverId)}/>
-                        <InfoRow
-                            label="Visit Type"
-                            value={getLabel(
-                                visitTypes,
-                                "visitTypeId",
-                                data?.visitType?.visitTypeId,
-                                "label"
-                            )}
-                        />
-                        <InfoRow label="Visit Status" value={displayValue(data?.type)} />
-                        <InfoRow label="Mileage" value={displayValue(data?.totalMillage)} />
-                        <InfoRow
-                            label="Travel Duration"
-                            value={
-                                data?.travelTimeInMinutes
-                                    ? `${data.travelTimeInMinutes} min`
-                                    : "N/A"
-                            }
-                        />
-                        <InfoRow
-                            label="Notes"
-                            value={
-                                data?.reasonForModification
-                                    ? data.reasonForModification
-                                    : "No notes provided"
-                            }
-                        />
-                    </div>
-
-                    {/* RESOLVE OPTIONS */}
-                    {showResolveOptions && (
-                        <div className="mt-6 border-t pt-4">
-                            <div className="font-semibold mb-3">Resolve Options:</div>
-                            {["Millage", "Expenses", "Notes"].map((item) => (
-                                <div key={item} className="mb-4">
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="accent-slate-700"
-                                            checked={checkedItems.includes(item)}
-                                            onChange={() => toggleCheckbox(item)}
-                                        />
-                                        <span>{item}</span>
-                                    </label>
-                                    {checkedItems.includes(item) && (
-                                        <textarea
-                                            className="retro-input w-full mt-2"
-                                            placeholder={`Describe the ${item.toLowerCase()} resolution...`}
-                                            value={descriptions[item] || ""}
-                                            onChange={(e) =>
-                                                handleDescriptionChange(item, e.target.value)
-                                            }
-                                        />
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                title="Visit Details"
+                onPrint={handlePrint}
+            >
+                {/* STATUS DISPLAY */}
+                <div className="flex justify-end mb-4">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 ring-1 ring-gray-300">
+                        <span className={`h-1.5 w-1.5 rounded-full ${data?.type === "Verified" ? "bg-green-500" : "bg-yellow-500"}`} />
+                        {data?.type || "Pending"}
+                    </span>
                 </div>
 
-                {/* ACTION BUTTONS */}
-                {verifyModalType === 'verify' &&<div className="flex justify-end gap-3 mt-6 border-t pt-4">
-                    {data?.type !== 'Verified' &&<button
-                        className='retro-btn text-white'
-                        onClick={handleVerify}>
-                        Verify
-                    </button>}
-                    <button
-                        className={`retro-btn ${isTyping ? 'bg-green-600' :'bg-red-600'} text-white`}
-                        onClick={handleResolve}>
-                        {isTyping ? "Send" : "Resolve"}
-                    </button>
-                </div>}
-            </RetroModal>
+                {/* MAIN DETAILS GRID */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                    <InfoCard label="Date" value={displayValue(data?.date)} />
+                    <InfoCard label="Shift" value={displayValue(data?.shiftType?.code)} />
+                    <InfoCard
+                        label="Time Window"
+                        value={`${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`}
+                    />
+                    <InfoCard
+                        label="Visit Type"
+                        value={getLabel(visitTypes, "visitTypeId", data?.visitType?.visitTypeId, "label")}
+                    />
+                </div>
+
+                {/* SECONDARY DETAILS */}
+                <div className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 text-sm">
+                    {/* LEFT */}
+                    <div className="lg:col-span-2 rounded-xl border border-gray-300 bg-white p-4">
+                        <h3 className="text-sm font-semibold mb-3">Schedule & Logistics</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                            <InfoCard label="Service" value={displayValue(data?.service)} />
+                            <InfoCard label="Mileage" value={displayValue(data?.totalMillage)} />
+                            <InfoCard
+                                label="Travel Duration"
+                                value={
+                                    data?.travelTimeInMinutes
+                                        ? `${data.travelTimeInMinutes} min`
+                                        : "N/A"
+                                }
+                            />
+                        </div>
+                    </div>
+
+                    {/* RIGHT */}
+                    <div className="rounded-xl border border-gray-300 bg-white p-4">
+                        <h3 className="text-sm font-semibold mb-3">People</h3>
+                        <div className="space-y-3">
+                            <PersonCard
+                                role="Client"
+                                name={getLabel(allClients, "clientId", data?.clientId)}
+                            />
+                            <PersonCard
+                                role="Caregiver"
+                                name={getLabel(allCaregivers, "caregiverId", data?.caregiverId)}
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                {/* NOTES */}
+                <div className="mt-6 rounded-xl border border-gray-300 bg-white p-4">
+                    <h3 className="text-sm font-semibold">Notes</h3>
+                    <p className="mt-2 text-sm text-gray-700">
+                        {data?.reasonForModification || "No notes provided."}
+                    </p>
+                </div>
+
+                {/* RESOLUTION */}
+                {showResolveOptions && (
+                    <div className="mt-6 border-t pt-4">
+                        <div className="font-semibold mb-3">Resolve Options:</div>
+                        {["Mileage", "Expenses", "Notes"].map((item) => (
+                            <div key={item} className="mb-4">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="accent-gray-700"
+                                        checked={checkedItems.includes(item)}
+                                        onChange={() => toggleCheckbox(item)}
+                                    />
+                                    <span>{item}</span>
+                                </label>
+                                {checkedItems.includes(item) && (
+                                    <textarea
+                                        className="retro-input w-full mt-2"
+                                        placeholder={`Describe the ${item.toLowerCase()} resolution...`}
+                                        value={descriptions[item] || ""}
+                                        onChange={(e) =>
+                                            handleDescriptionChange(item, e.target.value)
+                                        }
+                                    />
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* FOOTER ACTIONS */}
+                {verifyModalType === "verify" && (
+                    <div className="flex justify-end gap-3 mt-8 border-t pt-4">
+                        {data?.type !== "Verified" && (
+                            <button
+                                className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+                                onClick={handleVerify}
+                            >
+                                Verify
+                            </button>
+                        )}
+                        <button
+                            className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
+                                isTyping ? "bg-green-600" : "bg-gray-500"
+                            }`}
+                            onClick={handleResolve}
+                        >
+                            {isTyping ? "Send" : "Resolve"}
+                        </button>
+                    </div>
+                )}
+            </RetroLargeModal>
         </>
     );
 };
 
-const InfoRow = ({ label, value }) => (
-    <div className="flex justify-between py-2">
-        <span className="font-medium text-black">{label}:</span>
-        <span className="text-gray-900 text-right ml-4">{value || "N/A"}</span>
+/* Reusable InfoCard */
+const InfoCard = ({ label, value }) => (
+    <div className="border border-gray-300 bg-gray-50 p-3">
+        <p className="text-[11px] uppercase tracking-wide text-gray-500">{label}</p>
+        <p className="mt-1 font-medium text-gray-800">{value || "N/A"}</p>
     </div>
 );
 
-
+/* Reusable PersonCard */
+const PersonCard = ({ role, name }) => (
+    <div className="flex items-center gap-3 border border-gray-300 p-3 bg-gray-50">
+        <div className="grid h-10 w-10 place-content-center rounded-full bg-gray-200 font-semibold text-gray-700">
+            {name ? name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() : "?"}
+        </div>
+        <div>
+            <p className="text-[11px] uppercase tracking-wide text-gray-500">{role}</p>
+            <p className="font-medium">{name || "N/A"}</p>
+        </div>
+    </div>
+);
 
 
 export const AssignCaregiverModal = ({

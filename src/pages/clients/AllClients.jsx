@@ -48,13 +48,10 @@ const AllClients = () => {
         { key: "gender", label: "Gender" },
         { key: "dateOfBirth", label: "Date of Birth" },
         { key: "phone", label: "Phone" },
-        //{ key: "email", label: "Email" },
-        { key: "admin", label: "Caregiver Admin" },
-        { key: "address", label: "Address/Location" },
-        //{ key: "race", label: "Race" },
-        //{ key: "maritalStatus", label: "Marital Status" },
-        { key: "primaryInsuarance", label: "Insurance Provider" },
-        { key: "policyNumber", label: "Policy Number" },
+        { key: "occupation", label: "Occupation" },
+        { key: "email", label: "Email address" },
+        { key: "race", label: "Race" },
+        { key: "maritalStatus", label: "Marital Status" },
     ];
 
     return loading ? (
@@ -98,7 +95,8 @@ const AllClients = () => {
                     <NewClientCardPop
                         onClose={handleCloseNewClientCard}
                         setFetchallClients={setFetchAllClients}
-                        fetchallClients={fetchAllClients}/>
+                        fetchallClients={fetchAllClients}
+                        setAllClients={setAllClients}/>
                 </RetroModal>
                 
             </div>
