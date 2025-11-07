@@ -117,7 +117,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const requestBody = {
         reasonForModification: formData.reason || null,
         vService: {
-            vserviceId: formData.service || null
+            vServiceId: formData.service || null
         },
         visitId: null,
         startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
