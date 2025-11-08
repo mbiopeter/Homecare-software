@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const ResponsibleParties = () => {
+const ResponsibleParties = ({setCollectedFormData}) => {
     const TextInput = ({ label, name, value, onChange, type = 'text' }) => (
         <div className="flex flex-col space-y-1">
             <label className="text-sm font-semibold">{label}</label>
@@ -50,6 +50,8 @@ const ResponsibleParties = () => {
         email: '',
     });
 
+
+
     const [poaDetails, setPoaDetails] = useState({
         name: '',
         relationship: '',
@@ -77,6 +79,16 @@ const ResponsibleParties = () => {
     const [emergencyContacts, setEmergencyContacts] = useState([
         { fullName: '', relationship: '', phone: '', alternatePhone: '' },
     ]);
+
+/*     const respoParties= {
+        familyMembers,poaDetails,billingDetails,communicationPrefs,emergencyContacts
+    } */
+
+/*     setCollectedFormData(prev => ({
+        ...prev,
+        responsibeleParties: respoParties
+    })); */
+
 
     // 🔹 Handlers
     const handleFamilyChange = (e) => {

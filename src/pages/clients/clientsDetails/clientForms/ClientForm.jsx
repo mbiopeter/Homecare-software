@@ -92,7 +92,7 @@ const ClientForm = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const isPublicAccess = location.pathname.startsWith('/public/form');
+    const isPublicAccess = location.pathname.startsWith('/publicAccess/form');
 
     useEffect(() => {
         const key = CryptoJS.SHA256(uuidv4()).toString().substring(0, 32);
@@ -120,7 +120,7 @@ const ClientForm = () => {
         }
     }, [location, isPublicAccess]);
 
-    // Validate and decrypt public token
+    // Validate and decrypt publicAccess token
     useEffect(() => {
         if (isPublicAccess && token) {
             try {
@@ -224,7 +224,7 @@ const ClientForm = () => {
 
         const tokenString = `${uuidPart}|${timestamp}|${clientId}|${encryptedName}|${signature}|${aesKey}`;
         const encodedToken = encodeBase64UrlSafe(tokenString);
-        const link = `${window.location.origin}/public/form/${encodedToken}`;
+        const link = `${window.location.origin}/publicAccess/form/${encodedToken}`;
         setShareableLink(link);
         return link;
     };
@@ -242,13 +242,19 @@ const ClientForm = () => {
         }
     };
 
+    const [collectedFormData, setCollectedFormData] = useState({
+        addressInfo:{},
+        responsibeleParties:{},
+        HealthOverView:{},
+        vitals:{},
+        documents:{}
+    });
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log('Form submitted:', formData);
-        console.log('Decrypted Client Name:', clientName);
-        console.log('Client ID:', clientId);
-        console.log('AES Key:', aesKey);
-        alert('Form submitted successfully! (Check console)');
+        console.log('Form submitted:', JSON.stringify(collectedFormData, null, 4));
+
+        
     };
 
     // Authenticated view
@@ -330,6 +336,7 @@ const ClientForm = () => {
                     </h2>
                     <AddressInfo
                         formData={formData.address}
+                        setCollectedFormData={setCollectedFormData}
                         handleNestedChange={(field, value) =>
                             handleNestedChange('address', field, value)
                         }
@@ -340,7 +347,7 @@ const ClientForm = () => {
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Responsible Parties
                     </h2>
-                    <ResponsibleParties />
+                    <ResponsibleParties setCollectedFormData={setCollectedFormData} />
                 </section>
 
                 <section className="p-6 shadow-inner border">
@@ -348,7 +355,8 @@ const ClientForm = () => {
                         Health Overview & Habits
                     </h2>
                     <HealthOverview
-                        formData={formData.clientHealthHistory}
+                        formData={formData.clientHealthHistory} 
+                        setCollectedFormData={setCollectedFormData}
                         handleNestedChange={(field, value) =>
                             handleNestedChange('clientHealthHistory', field, value)
                         }
@@ -359,14 +367,14 @@ const ClientForm = () => {
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Vitals
                     </h2>
-                    <ClientVitals />
+                    <ClientVitals setCollectedFormData={setCollectedFormData} />
                 </section>
 
                 <section className="p-6 shadow-inner border">
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Documents
                     </h2>
-                    <Documents />
+                    <Documents setCollectedFormData={setCollectedFormData}/>
                 </section>
 
                 <div className="flex justify-end pt-8 border-t-2 mt-12">

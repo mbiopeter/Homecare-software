@@ -571,7 +571,6 @@ export const  VisitsModification = ({
             millage: data?.totalMillage?.toString() || '',
             visitDuration: data?.visitDuration || '',
             travelDuration: data?.travelTimeInMinutes || '',
-            visitTypeId: data.visitType?.visitTypeId || '',
             type:data?.type,
             visitTypeId:data?.visitType?.visitTypeId,
             visitShiftId:data?.shiftType?.visitShiftTypeId,

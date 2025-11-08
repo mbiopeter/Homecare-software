@@ -27,10 +27,15 @@ const defaultDoc = () => ({
     description: '',
 });
 
-const Documents = ({ setClientData, documentsData = [], finishedMedications = false }) => {
+const Documents = ({ setClientData,setCollectedFormData, documentsData = [], finishedMedications = false }) => {
     const [documents, setDocuments] = useState(() =>
         documentsData.length > 0 ? documentsData : [defaultDoc()]
     );
+
+    setCollectedFormData(prev => ({
+        ...prev,
+        documents: documents
+    }));
 
     const readFileAsBase64 = (file) => {
         return new Promise((resolve, reject) => {

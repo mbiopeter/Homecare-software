@@ -572,7 +572,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 0.25 }}
-                                        className="absolute -top-20 z-10 border border-gray-300 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
+                                        className="absolute -top-20 z-10 border min-h-[80vh] border-gray-300 inset-4 bg-white flex flex-col p-6 rounded-lg shadow-2xl">
                                         <div className="flex justify-between items-center mb-5">
                                             <h3 className="text-lg font-semibold text-gray-700">
                                                 {chatType === "normal" ? "Start Private Chat" : chatType === "group" ? "Create Group" : "Create Team"}

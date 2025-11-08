@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
-import { suggestAddress, detectUserCountry } from "../../../../utils/mapBox"; 
+import { suggestAddress, detectUserCountry } from "../../../../utils/mapBox";
 
 const InputField = ({
     label,
@@ -11,6 +11,7 @@ const InputField = ({
     onFocus,
     onBlur,
     error,
+    required
 }) => (
     <div className="flex flex-col space-y-1 relative">
         <label htmlFor={name} className="text-sm font-semibold text-gray-800">
@@ -25,6 +26,7 @@ const InputField = ({
             onChange={(e) => onChange(name, e.target.value)}
             onFocus={onFocus}
             onBlur={onBlur}
+            required={required}
             className={`w-full border px-2 py-1 text-sm focus:outline-none ${
                 error ? "border-red-500" : "border-gray-400 focus:border-black"
             }`}
@@ -37,23 +39,42 @@ const InputField = ({
     </div>
 );
 
-const AddressInfo = ({ formData, handleNestedChange }) => {
+const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => {
+    const [userAddress, setUserAddress] = useState(formData || {});
     const [suggestions, setSuggestions] = useState([]);
     const [activeField, setActiveField] = useState("");
     const [streetError, setStreetError] = useState(false);
     const [selectedFeature, setSelectedFeature] = useState(null);
     const [userCountry, setUserCountry] = useState("US");
 
-    // Detect user’s country once on mount
+    // Detect user's country
     useEffect(() => {
         detectUserCountry().then((iso) => {
-            if (iso) setUserCountry(iso);
+            if (iso) {
+                setUserCountry(iso);
+                setUserAddress((prev) => ({ ...prev, country: iso }));
+            }
         });
     }, []);
 
-    // Trigger Mapbox suggestion search
-    const handleStreetChange = async (name, value) => {
+    // ✅ Safely sync local userAddress to parent collectedFormData
+    useEffect(() => {
+        if (setCollectedFormData) {
+            setCollectedFormData((prev) => ({
+                ...prev,
+                addressInfo: userAddress
+            }));
+        }
+    }, [userAddress, setCollectedFormData]);
+
+    const handleAddressChange = (name, value) => {
+        setUserAddress((prev) => ({ ...prev, [name]: value }));
         handleNestedChange(name, value);
+    };
+
+    // Handle street input changes (Mapbox)
+    const handleStreetChange = async (name, value) => {
+        handleAddressChange(name, value);
         setStreetError(false);
         setSelectedFeature(null);
         setActiveField(name);
@@ -72,32 +93,36 @@ const AddressInfo = ({ formData, handleNestedChange }) => {
         }
     };
 
+    // Extract place info from Mapbox
+    const extractField = (context, typePrefix) => {
+        const item = context.find((c) => c.id.startsWith(typePrefix));
+        return item ? item.text : "";
+    };
+
     // When a suggestion is selected, autofill city/state/zip
     const handleStreetSelect = (feature) => {
-        const { place_name, text, context = [], place_type = [] } = feature;
+        const { place_name, text, context = [] } = feature;
         const city = extractField(context, "place") || extractField(context, "locality");
         const state = extractField(context, "region");
         const postalCode = extractField(context, "postcode");
 
-        handleNestedChange("street", place_name || text);
-        if (city) handleNestedChange("city", city);
-        if (state) handleNestedChange("state", state);
-        if (postalCode) handleNestedChange("postalCode", postalCode);
+        const updatedAddress = {
+            ...userAddress,
+            street: place_name || text,
+            city: city || userAddress.city,
+            state: state || userAddress.state,
+            postalCode: postalCode || userAddress.postalCode
+        };
 
+        setUserAddress(updatedAddress);
         setSelectedFeature(feature);
         setStreetError(false);
         setSuggestions([]);
         setActiveField("");
     };
 
-    // Extract place info like city/state/zip from Mapbox feature
-    const extractField = (context, typePrefix) => {
-        const item = context.find((c) => c.id.startsWith(typePrefix));
-        return item ? item.text : "";
-    };
-
     const handleStreetBlur = () => {
-        if (!selectedFeature && formData.street?.length > 3) {
+        if (!selectedFeature && userAddress.street?.length > 3) {
             setStreetError(true);
         }
         setTimeout(() => setSuggestions([]), 150);
@@ -113,12 +138,12 @@ const AddressInfo = ({ formData, handleNestedChange }) => {
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 relative">
-                {/* Street input with autofill */}
                 <div className="relative">
                     <InputField
                         label="Street Address"
                         name="street"
-                        value={formData.street}
+                        required={true}
+                        value={userAddress.street}
                         placeholder="123 Main St"
                         onChange={handleStreetChange}
                         onFocus={() => setActiveField("street")}
@@ -148,37 +173,42 @@ const AddressInfo = ({ formData, handleNestedChange }) => {
                 <InputField
                     label="Apartment / Suite"
                     name="apartment"
-                    value={formData.apartment}
+                    value={userAddress.apartment}
                     placeholder="Apt 4B"
-                    onChange={handleNestedChange}
+                    required={true}
+                    onChange={handleAddressChange}
                 />
                 <InputField
                     label="City"
                     name="city"
-                    value={formData.city}
+                    value={userAddress.city}
                     placeholder="City"
-                    onChange={handleNestedChange}
+                    required={true}
+                    onChange={handleAddressChange}
                 />
                 <InputField
                     label="State / Province"
                     name="state"
-                    value={formData.state}
+                    value={userAddress.state}
+                    required={true}
                     placeholder="State"
-                    onChange={handleNestedChange}
+                    onChange={handleAddressChange}
                 />
                 <InputField
                     label="Postal Code / Zip"
                     name="postalCode"
-                    value={formData.postalCode}
+                    required={true}
+                    value={userAddress.postalCode}
                     placeholder="ZIP"
-                    onChange={handleNestedChange}
+                    onChange={handleAddressChange}
                 />
                 <InputField
                     label="Country"
                     name="country"
-                    value={formData.country || userCountry}
+                    value={userAddress.country || userCountry}
                     placeholder="Country"
-                    onChange={handleNestedChange}
+                    required={true}
+                    onChange={handleAddressChange}
                 />
             </div>
         </section>

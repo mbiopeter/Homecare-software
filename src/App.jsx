@@ -194,7 +194,7 @@ function App() {
           <Routes>
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/public/form/:token" element={<ClientForm />} />
+            <Route path="/publicAccess/form/:token" element={<ClientForm />} />
             <Route path="/mapbox" element={<MapBoxApi />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             

@@ -93,7 +93,7 @@ export default function ServicesPage() {
 
     const handleEdit = async(service) => {
         setEditingId(service.id);
-        setEditingData({ type: service.type, price: service.price,price: service.overtime, hours: service.hours });
+        setEditingData({ type: service.type, price: service.price,overtime: service.overtime, hours: service.hours });
     };
 
     const handleSave = async(service) => {

@@ -181,7 +181,7 @@ const RadioGroup = ({ title, name, options, selectedValue, onChange }) => (
 
 // --- Component Definition ---
 
-const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
+const HealthOverview = ({ data = {},setCollectedFormData, onUpdate, errors = {} }) => {
     // Define all list constants outside the component or memoize them if they were props
     const CHRONIC_ILLNESSES = [
         "Hypertension", "Diabetes", "Asthma", "COPD", "Heart Disease", "Arthritis",
@@ -501,6 +501,11 @@ const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
             noMenses: data.femaleROS?.noMenses || false,
             comment: data.femaleROS?.comment || "",
         }
+    }));
+
+    setCollectedFormData(prev => ({
+        ...prev,
+        HealthOverView: overview
     }));
 
     // Helper to update top-level fields

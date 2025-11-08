@@ -25,13 +25,18 @@ const vitalFields = [
     { name: 'weight', label: 'Weight', type: 'text', required: true },
 ];
 
-const ClientVitals = ({ setClientData, vitalsData = {}, finishedMedications = false }) => {
+const ClientVitals = ({ setClientData, setCollectedFormData, vitalsData = {}, finishedMedications = false }) => {
     const [vitals, setVitals] = useState(() => {
         return vitalFields.reduce((acc, field) => {
             acc[field.name] = vitalsData[field.name] || '';
             return acc;
         }, {});
     });
+
+    setCollectedFormData(prev => ({
+        ...prev,
+        responsibeleParties: vitals
+    }));
 
     const handleChange = (name, value) => {
         setVitals((prev) => ({
