@@ -77,9 +77,38 @@ const allFilters = [
   { title: 'Caregiver Clases', desc: 'All' },
   { title: 'Millage', desc: 'All' },
 ];
+/* const initialVisits = [
+    {
+      visitCode: "f6194b10-7bda-4303-85d4-ac41ae5a419e",
+      type: "Scheduled", 
+      date: "2025-11-07T19:00:00",
+      time: "9:00 AM – 4:00 PM",
+      visitDuration: "2h",
+      totalMillage: 15,
+      usedMillage: 10,
+      visitMileage: { distance: "10 ml" },
+      careType: "Personal Care",
+      client: "John Doe",
+      caregiver: "Jane Smith",
+      clientAdmin: "Robert Green",
+      clientRegion: "East London",
+      clientClass: "Premium",
+      caregiverAdmin: "Laura Adams",
+      caregiverRegion: "London South",
+      caregiverClass: "Silver",
+      shiftType: {
+        shiftId:"914ab4cd-c6ae-4fb1-9352-ad092a4634c9",
+        code: "NOC",
+        start: "2025-11-07T19:00:00",
+        end: "2025-11-07T22:00:00",
+      },
+    },
+]; */
 
 const SchedulingCalender = ({ type, data, name }) => {
-  const { loading, allCaregivers, allClients, initialVisits, setInitialVisits, shiftTemplates } = useContext(ItemsContext);
+  const { loading, allCaregivers, allClients, setInitialVisits,initialVisits, shiftTemplates } = useContext(ItemsContext);
+
+
 
   const [reload, setReload] = useState(false);
   const [defaultSettings, setDefaultSettings] = useState(() => {
@@ -499,9 +528,6 @@ const SchedulingCalender = ({ type, data, name }) => {
                     LIVE
                   </span>
                 </div>
-                <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
-                  CLEAR FILTERS
-                </span>
               </div>
 
               {/** Filters and btns */}
@@ -516,20 +542,18 @@ const SchedulingCalender = ({ type, data, name }) => {
                       visitDates={visitDates}
                       visits={visits}
                       setVisits={setVisits}
-                      initialVisits={calenderData}
-                    />
+                      initialVisits={calenderData}/>
                   ))}
                   <div>
                     {!systemFilters ? (
-                      <div className='flex cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-gray-50 p-2 text-gray-500'>
+                      <div className='flex cursor-pointer items-center justify-center rounded-full border  bg-gray-50 p-2 text-gray-500'>
                         <AddIcon onClick={() => setSystemFilters(true)} />
                       </div>
                     ) : (
                       <select
                         onChange={(e) => handleAddFilter(e.target.value)}
-                        className='h-full w-40 rounded-[2px] border border-gray-300 px-3 py-2 text-[14px] text-gray-700 outline-none'
-                        defaultValue=''
-                      >
+                        className='h-full w-40 rounded-[2px] border  px-3 py-2 text-[14px] text-gray-700 outline-none'
+                        defaultValue=''>
                         <option value='' disabled>
                           Select filter
                         </option>
@@ -544,7 +568,10 @@ const SchedulingCalender = ({ type, data, name }) => {
                 </div>
 
                 {defaultSettings.showButtons && (
-                  <div className='flex flex-row-reverse w-full flex-wrap items-end justify-end gap-2' ref={wrapperRef}>
+                  <div className='flex flex-row-reverse w-full flex-wrap items-center justify-end gap-2' ref={wrapperRef}>
+                    <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
+                      CLEAR FILTERS
+                    </span>
                     {btnData.map((btn, index) => (
                       btn.name !== 'Search' && !searchFilter ? (
                         <button
@@ -572,9 +599,12 @@ const SchedulingCalender = ({ type, data, name }) => {
                         </button>
                       )
                     ))}
+                    
                   </div>
                 )}
+                
               </div>
+
             </div>
 
             <div className='mb-3 flex w-full md:w-[30%] flex-col gap-2 items-start '>

@@ -876,33 +876,42 @@ export const  VisitsModification = ({
 
 
 
-export const VisitDetailsModal = ({
-    data,
-    verifyModalType,
-    showVisitDetails,
-    setShowVisitDetails,
-}) => {
-    const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
 
+
+export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails,}) => {
+    const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
     const [showResolveOptions, setShowResolveOptions] = useState(false);
     const [checkedItems, setCheckedItems] = useState([]);
-    const [descriptions, setDescriptions] = useState({});
+    const [description, setDescription] = useState(""); 
+    const [descriptionsMap, setDescriptionsMap] = useState({}); 
     const [showPopup, setShowPopup] = useState(false);
-    const [showPopupTitle, setShowPopupTiltle] = useState('');
-    const [showPopupMessage, setShowPopupMessage] = useState('');
+    const [showPopupTitle, setShowPopupTiltle] = useState("");
+    const [showPopupMessage, setShowPopupMessage] = useState("");
     const [isTyping, setIsTyping] = useState(false);
 
+    // Toggle a checkbox in the Resolve options
     const toggleCheckbox = (item) => {
         setCheckedItems((prev) =>
-            prev.includes(item)
-                ? prev.filter((i) => i !== item)
-                : [...prev, item]
+            prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
         );
     };
 
-    const handleDescriptionChange = (item, value) => {
-        setDescriptions((prev) => ({ ...prev, [item]: value }));
+    useEffect(() => {
+        // when no checked items, clear description and typing flag
+        if (checkedItems.length === 0) {
+            setDescription("");
+            setIsTyping(false);
+        }
+    }, [checkedItems]);
+
+    const handleBottomDescriptionChange = (value) => {
+        setDescription(value);
         setIsTyping(value.trim().length > 0);
+        const newMap = { ...descriptionsMap };
+        checkedItems.forEach((itm) => {
+            newMap[itm] = value;
+        });
+        setDescriptionsMap(newMap);
     };
 
     const handleResolve = () => {
@@ -911,10 +920,32 @@ export const VisitDetailsModal = ({
             return;
         }
 
-        if (isTyping) {
-            console.log("Resolution sent:", { checkedItems, descriptions });
-            setShowVisitDetails(false);
+        if (!isTyping) {
+            setShowResolveOptions(false);
+            setCheckedItems([]);
+            setDescription("");
+            setDescriptionsMap({});
+            return;
         }
+        const payload = {
+            visitId: data?.visitCode,
+            resolvedItems: checkedItems,
+            descriptions: descriptionsMap, 
+            resolvedAt: new Date().toISOString(),
+        };
+
+        // TODO: replace console.log with API call to persist resolution
+        console.log("Resolve payload:", payload);
+
+        setShowPopupTiltle("Resolution");
+        setShowPopupMessage("Resolution saved successfully.");
+        setShowPopup(true);
+        setShowResolveOptions(false);
+        setCheckedItems([]);
+        setDescription("");
+        setDescriptionsMap({});
+        setIsTyping(false);
+        setShowVisitDetails(false);
     };
 
     const getLabel = (list, key, id, labelKey = "name") =>
@@ -964,166 +995,492 @@ export const VisitDetailsModal = ({
         });
     };
 
+    const getTimelineData = () => {
+        const status = data?.type || "Pending";
+
+        switch (status) {
+            case "Unassigned":
+                return [
+                    {
+                        title: "Created",
+                        time: formatTime(data?.createdDate),
+                        desc: "Visit was created but not yet assigned to a caregiver.",
+                        iconType: "dot",
+                        dotClass: "bg-gray-400",
+                        borderClass: "border-gray-300",
+                    },
+                    {
+                        title: "Awaiting Assignment",
+                        time: "N/A",
+                        desc: "Pending caregiver assignment from coordinator.",
+                        iconType: "dot",
+                        dotClass: "bg-yellow-500",
+                        borderClass: "border-yellow-400",
+                    },
+                ];
+
+            case "Requested":
+                return [
+                    {
+                        title: "Requested",
+                        time: formatTime(data?.createdDate),
+                        desc: "Visit request sent by caregiver or client.",
+                        iconType: "dot",
+                        dotClass: "bg-indigo-500",
+                        borderClass: "border-indigo-400",
+                    },
+                    {
+                        title: "Pending Approval",
+                        time: "N/A",
+                        desc: "Awaiting manager approval.",
+                        iconType: "dot",
+                        dotClass: "bg-amber-400",
+                        borderClass: "border-amber-300",
+                    },
+                ];
+
+            case "Scheduled":
+            case "Standalone":
+                return [
+                    {
+                        title: "Created",
+                        time: formatTime(data?.createdDate),
+                        desc: "Visit record created by admin.",
+                        iconType: "dot",
+                        dotClass: "bg-slate-400",
+                        borderClass: "border-slate-300",
+                    },
+                    {
+                        title: "Scheduled",
+                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                        desc: "Caregiver assigned and schedule confirmed.",
+                        iconType: "dot",
+                        dotClass: "bg-blue-500",
+                        borderClass: "border-blue-400",
+                    },
+                ];
+
+            case "Inprogress":
+            case "In Progress":
+                return [
+                    {
+                        title: "Scheduled",
+                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                        desc: "Visit scheduled successfully.",
+                        iconType: "dot",
+                        dotClass: "bg-slate-400",
+                        borderClass: "border-slate-300",
+                    },
+                    {
+                        title: "Clocked In",
+                        time: formatTime(data?.clockInTime),
+                        desc: "Caregiver started the visit.",
+                        iconType: "dot",
+                        dotClass: "bg-blue-500",
+                        borderClass: "border-blue-400",
+                    },
+                    {
+                        title: "Ongoing",
+                        time: "Now",
+                        desc: "Visit currently in progress.",
+                        iconType: "dot",
+                        dotClass: "bg-sky-500",
+                        borderClass: "border-sky-400",
+                    },
+                ];
+
+            case "Completed":
+                return [
+                    {
+                        title: "Scheduled",
+                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                        desc: "Visit created and assigned.",
+                        iconType: "dot",
+                        dotClass: "bg-slate-400",
+                        borderClass: "border-slate-300",
+                    },
+                    {
+                        title: "Clocked In",
+                        time: formatTime(data?.clockInTime),
+                        desc: "Caregiver began the visit.",
+                        iconType: "dot",
+                        dotClass: "bg-blue-500",
+                        borderClass: "border-blue-400",
+                    },
+                    {
+                        title: "Completed",
+                        time: formatTime(data?.clockOutTime),
+                        desc: "Caregiver ended the visit.",
+                        iconType: "dot",
+                        dotClass: "bg-green-500",
+                        borderClass: "border-green-400",
+                    },
+                ];
+
+            case "Verified":
+                return [
+                    {
+                        title: "Scheduled",
+                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                        desc: "Visit scheduled successfully.",
+                        iconType: "dot",
+                        dotClass: "bg-slate-400",
+                        borderClass: "border-slate-300",
+                    },
+                    {
+                        title: "Completed",
+                        time: formatTime(data?.clockOutTime),
+                        desc: "Caregiver completed the visit.",
+                        iconType: "dot",
+                        dotClass: "bg-green-500",
+                        borderClass: "border-green-400",
+                    },
+                    {
+                        title: "Verified",
+                        time: formatTime(data?.verifiedTime || Date.now()),
+                        desc: "Visit verified by admin.",
+                        iconType: "dot",
+                        dotClass: "bg-emerald-500",
+                        borderClass: "border-emerald-500",
+                    },
+                ];
+
+            case "Missed":
+                return [
+                    {
+                        title: "Scheduled",
+                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                        desc: "Window created by scheduler; reminders armed.",
+                        iconType: "dot",
+                        dotClass: "bg-slate-400",
+                        borderClass: "border-slate-300",
+                    },
+                    {
+                        title: "No clock-in",
+                        time: formatTime(data?.startingTime),
+                        desc: "System alert issued to caregiver and coordinator.",
+                        iconType: "dot",
+                        dotClass: "bg-amber-500",
+                        borderClass: "border-amber-400",
+                    },
+                    {
+                        title: "Marked Missed",
+                        time: formatTime(data?.endingTime),
+                        desc: "Auto-status applied; escalation sent to care team.",
+                        iconType: "alert",
+                        dotClass: "bg-rose-500",
+                        borderClass: "border-rose-500",
+                    },
+                ];
+
+            default:
+                return [
+                    {
+                        title: "Pending Setup",
+                        time: formatTime(data?.createdDate),
+                        desc: "Visit not yet started.",
+                        iconType: "dot",
+                        dotClass: "bg-gray-400",
+                        borderClass: "border-gray-300",
+                    },
+                ];
+        }
+    };
+
     const handlePrint = () => window.print();
 
+    const timeline = getTimelineData();
+
+    const resolveOptions = ["Notes", "Expenses", "Mileage", "ADLs"];
+    const modalRef = useRef();
     return (
         <>
             {showPopup && (
                 <ToastModal
                     title={showPopupTitle}
                     message={showPopupMessage}
-                    onClose={() => setShowPopup(false)}
-                />
+                    onClose={() => setShowPopup(false)}/>
             )}
 
             <RetroLargeModal
                 open={showVisitDetails}
                 onClose={() => setShowVisitDetails(false)}
-                title="Visit Details"
                 onPrint={handlePrint}
-            >
-                {/* STATUS DISPLAY */}
-                <div className="flex justify-end mb-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 ring-1 ring-gray-300">
-                        <span className={`h-1.5 w-1.5 rounded-full ${data?.type === "Verified" ? "bg-green-500" : "bg-yellow-500"}`} />
-                        {data?.type || "Pending"}
-                    </span>
-                </div>
-
-                {/* MAIN DETAILS GRID */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                    <InfoCard label="Date" value={displayValue(data?.date)} />
-                    <InfoCard label="Shift" value={displayValue(data?.shiftType?.code)} />
-                    <InfoCard
-                        label="Time Window"
-                        value={`${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`}
-                    />
-                    <InfoCard
-                        label="Visit Type"
-                        value={getLabel(visitTypes, "visitTypeId", data?.visitType?.visitTypeId, "label")}
-                    />
-                </div>
-
-                {/* SECONDARY DETAILS */}
-                <div className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 text-sm">
-                    {/* LEFT */}
-                    <div className="lg:col-span-2 rounded-xl border border-gray-300 bg-white p-4">
-                        <h3 className="text-sm font-semibold mb-3">Schedule & Logistics</h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                            <InfoCard label="Service" value={displayValue(data?.service)} />
-                            <InfoCard label="Mileage" value={displayValue(data?.totalMillage)} />
-                            <InfoCard
-                                label="Travel Duration"
-                                value={
-                                    data?.travelTimeInMinutes
-                                        ? `${data.travelTimeInMinutes} min`
-                                        : "N/A"
-                                }
-                            />
-                        </div>
+                title="Visit Details">
+                <div ref={modalRef} className="print-modal">      
+                    {/* STATUS DISPLAY */}
+                    <div className="flex justify-end mb-4">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 ring-1 ring-gray-300">
+                            <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                    data?.type === "Verified"
+                                        ? "bg-green-500"
+                                        : data?.type === "Missed"
+                                        ? "bg-red-500"
+                                        : "bg-yellow-500"
+                                }`}/>
+                            {data?.type || "Pending"}
+                        </span>
                     </div>
 
-                    {/* RIGHT */}
-                    <div className="rounded-xl border border-gray-300 bg-white p-4">
-                        <h3 className="text-sm font-semibold mb-3">People</h3>
-                        <div className="space-y-3">
-                            <PersonCard
-                                role="Client"
-                                name={getLabel(allClients, "clientId", data?.clientId)}
-                            />
-                            <PersonCard
-                                role="Caregiver"
-                                name={getLabel(allCaregivers, "caregiverId", data?.caregiverId)}
-                            />
-                        </div>
+                    {/* MAIN DETAILS GRID */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                        <InfoCard label="Date" value={displayValue(data?.date)} />
+                        <InfoCard label="Shift" value={displayValue(data?.shiftType?.code)} />
+                        <InfoCard
+                            label="Time Window"
+                            value={`${formatTime(data?.startingTime)} → ${formatTime(
+                                data?.endingTime
+                            )}`}/>
+                        <InfoCard
+                            label="Visit Type"
+                            value={getLabel(
+                                visitTypes,
+                                "visitTypeId",
+                                data?.visitType?.visitTypeId,
+                                "label"
+                            )}
+                        />
                     </div>
-                </div>
 
-                {/* NOTES */}
-                <div className="mt-6 rounded-xl border border-gray-300 bg-white p-4">
-                    <h3 className="text-sm font-semibold">Notes</h3>
-                    <p className="mt-2 text-sm text-gray-700">
-                        {data?.reasonForModification || "No notes provided."}
-                    </p>
-                </div>
-
-                {/* RESOLUTION */}
-                {showResolveOptions && (
-                    <div className="mt-6 border-t pt-4">
-                        <div className="font-semibold mb-3">Resolve Options:</div>
-                        {["Mileage", "Expenses", "Notes"].map((item) => (
-                            <div key={item} className="mb-4">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        className="accent-gray-700"
-                                        checked={checkedItems.includes(item)}
-                                        onChange={() => toggleCheckbox(item)}
-                                    />
-                                    <span>{item}</span>
-                                </label>
-                                {checkedItems.includes(item) && (
-                                    <textarea
-                                        className="retro-input w-full mt-2"
-                                        placeholder={`Describe the ${item.toLowerCase()} resolution...`}
-                                        value={descriptions[item] || ""}
-                                        onChange={(e) =>
-                                            handleDescriptionChange(item, e.target.value)
-                                        }
-                                    />
-                                )}
+                    {/* SECONDARY DETAILS */}
+                    <div className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 text-sm">
+                        {/* LEFT */}
+                        <div className="lg:col-span-2 border table-background-color p-4">
+                            <h3 className="text-sm font-semibold mb-3">Schedule & Logistics</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                                <InfoCard label="Service" value={displayValue(data?.service)} />
+                                <InfoCard label="Mileage" value={displayValue(data?.totalMillage)} />
+                                <InfoCard
+                                    label="Travel Duration"
+                                    value={
+                                        data?.travelTimeInMinutes
+                                            ? `${data.travelTimeInMinutes} min`
+                                            : "N/A"
+                                    }/>
                             </div>
-                        ))}
-                    </div>
-                )}
+                        </div>
 
-                {/* FOOTER ACTIONS */}
-                {verifyModalType === "verify" && (
-                    <div className="flex justify-end gap-3 mt-8 border-t pt-4">
-                        {data?.type !== "Verified" && (
-                            <button
-                                className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
-                                onClick={handleVerify}
-                            >
-                                Verify
-                            </button>
-                        )}
-                        <button
-                            className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
-                                isTyping ? "bg-green-600" : "bg-gray-500"
-                            }`}
-                            onClick={handleResolve}
-                        >
-                            {isTyping ? "Send" : "Resolve"}
-                        </button>
+                        {/* RIGHT */}
+                        <div className="border table-background-color p-4">
+                            <h3 className="text-sm font-semibold mb-3">People</h3>
+                            <div className="space-y-3">
+                                <PersonCard
+                                    role="Client"
+                                    name={getLabel(allClients, "clientId", data?.clientId)}/>
+                                <PersonCard
+                                    role="Caregiver"
+                                    name={getLabel(allCaregivers, "caregiverId", data?.caregiverId)}/>
+                            </div>
+                        </div>
                     </div>
-                )}
+
+                    {/* NOTES */}
+                    <div className="mt-6 border table-background-color p-4">
+                        <h3 className="text-sm font-semibold">Notes</h3>
+                        <p className="mt-2 text-sm text-gray-700">
+                            {data?.reasonForModification || "No notes provided."}
+                        </p>
+                    </div>
+
+                    {/* TIMELINE SECTION */}
+                    <section className="mt-6 border table-background-color p-5">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-semibold text-gray-900">Timeline</h3>
+                            <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
+                                    data?.type === "Missed"
+                                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                                        : data?.type === "Verified"
+                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        : "bg-amber-50 text-amber-700 border-amber-200"
+                                }`}>
+                                <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                        data?.type === "Missed"
+                                            ? "bg-rose-500"
+                                            : data?.type === "Verified"
+                                            ? "bg-emerald-500"
+                                            : "bg-amber-500"
+                                    }`}/>
+                                {data?.type || "Pending"}
+                            </span>
+                        </div>
+
+                        <div className="mt-4 relative">
+                            <div className="absolute left-5.5 top-0 bottom-4 w-[2px] bg-gray-700"></div>
+                            <ul className="mt-6 space-y-6 pl-6 ">
+                                {timeline.map((step, idx) => {
+                                    const getIcon = () => {
+                                        switch (step.iconType) {
+                                            case "alert":
+                                                return (
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-rose-600"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2">
+                                                        <path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                                    </svg>
+                                                );
+                                            case "check":
+                                                return (
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-green-600"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                );
+                                            case "progress":
+                                                return (
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-amber-600 animate-spin"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a10 10 0 0110 10" />
+                                                    </svg>
+                                                );
+                                            default:
+                                                return <span className={`h-2.5 w-2.5 rounded-full ${step.dotClass}`}></span>;
+                                        }
+                                    };
+
+                                    return (
+                                        <li key={idx} className="relative pl-10">
+                                            {/* Connector and Icon */}
+                                            <span
+                                                className={`absolute -left-2.75 top-0 h-5 w-5 flex items-center justify-center rounded-full border-1 ${step.borderClass} bg-white`}>
+                                                {getIcon()}
+                                            </span>
+
+                                            {/* Title and Time */}
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p
+                                                    className={`text-sm font-semibold ${
+                                                        step.dotClass?.includes("green")
+                                                            ? "text-green-700"
+                                                            : step.dotClass?.includes("blue")
+                                                            ? "text-blue-700"
+                                                            : step.dotClass?.includes("rose")
+                                                            ? "text-rose-700"
+                                                            : step.dotClass?.includes("amber")
+                                                            ? "text-amber-700"
+                                                            : step.dotClass?.includes("emerald")
+                                                            ? "text-emerald-700"
+                                                            : step.dotClass?.includes("purple")
+                                                            ? "text-purple-700"
+                                                            : "text-gray-800"
+                                                    }`}>
+                                                    {step.title}
+                                                </p>
+                                                <time className="text-xs text-gray-500">{step.time}</time>
+                                            </div>
+
+                                            {/* Description */}
+                                            <p className="mt-1 text-sm text-gray-600">{step.desc}</p>
+
+                                            {/* Vertical Connector Line (except last) */}
+                                            {idx !== timeline.length - 1 && (
+                                                <span
+                                                    className={`absolute left-[9px] top-5 h-full w-px ${
+                                                        step.borderClass || "border-gray-300"
+                                                    }`}></span>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+
+                        {/* AFTER TIMELINE: Verify + Resolve buttons */}
+                        {verifyModalType === "verify" && (
+                            <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
+                                {data?.type !== "Verified" && (
+                                    <button
+                                        className=" bg-green-600 retro-btn hover:bg-green-700"
+                                        onClick={handleVerify}>
+                                        Verify
+                                    </button>
+                                )}
+                                <button
+                                    className={`retro-btn ${
+                                        isTyping ? "bg-green-600" : "bg-gray-500"
+                                    }`}
+                                    onClick={handleResolve}>
+                                    {isTyping ? "Save" : "Resolve"}
+                                </button>
+                            </div>
+                        )}
+                    </section>
+
+                    {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
+                    {showResolveOptions && (
+                        <div className="mt-4 border table-background-color p-4">
+                            <div className="font-semibold mb-3">Resolve Options</div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {resolveOptions.map((opt) => (
+                                    <label
+                                        key={opt}
+                                        className="flex items-center gap-2 cursor-pointer select-none">
+                                        <input
+                                            type="checkbox"
+                                            className="accent-gray-700"
+                                            checked={checkedItems.includes(opt)}
+                                            onChange={() => toggleCheckbox(opt)}/>
+                                        <span className="text-sm">{opt}</span>
+                                    </label>
+                                ))}
+                            </div>
+
+                            {/* single textarea that appears at the bottom when any checkbox is selected */}
+                            {checkedItems.length > 0 && (
+                                <div className="mt-4">
+                                    <p className="text-xs text-gray-900 mb-2">
+                                        Add resolution details for:{" "}
+                                        <span className="font-medium">{checkedItems.join(", ")}</span>
+                                    </p>
+                                    <textarea
+                                        className="retro-input w-full min-h-[96px] p-3 "
+                                        placeholder="Type resolution details..."
+                                        value={description}
+                                        onChange={(e) => handleBottomDescriptionChange(e.target.value)}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>  
             </RetroLargeModal>
         </>
     );
 };
 
-/* Reusable InfoCard */
 const InfoCard = ({ label, value }) => (
-    <div className="border border-gray-300 bg-gray-50 p-3">
-        <p className="text-[11px] uppercase tracking-wide text-gray-500">{label}</p>
-        <p className="mt-1 font-medium text-gray-800">{value || "N/A"}</p>
+    <div className="border table-background-color p-3">
+        <p className="text-[11px] uppercase tracking-wide text-gray-700">{label}</p>
+        <p className="mt-1 font-medium text-gray-900">{value || "N/A"}</p>
     </div>
 );
 
-/* Reusable PersonCard */
 const PersonCard = ({ role, name }) => (
-    <div className="flex items-center gap-3 border border-gray-300 p-3 bg-gray-50">
-        <div className="grid h-10 w-10 place-content-center rounded-full bg-gray-200 font-semibold text-gray-700">
+    <div className="flex items-center gap-3 border  p-3 table-background-color">
+        <div className="grid h-10 w-10 place-content-center rounded-full table-background-color font-semibold text-gray-900">
             {name ? name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() : "?"}
         </div>
         <div>
-            <p className="text-[11px] uppercase tracking-wide text-gray-500">{role}</p>
+            <p className="text-[11px] uppercase tracking-wide text-gray-800">{role}</p>
             <p className="font-medium">{name || "N/A"}</p>
         </div>
     </div>
 );
-
 
 export const AssignCaregiverModal = ({
     data,

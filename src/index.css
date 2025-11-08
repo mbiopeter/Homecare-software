@@ -13,6 +13,30 @@
         border-radius: 0.375rem !important;
         font-weight: 600 !important;
     }
+@media print {
+    body * {
+        visibility: hidden;
+        /* hide everything */
+    }
+
+    .print-modal,
+    .print-modal * {
+        visibility: visible;
+        /* show only modal */
+    }
+
+    .print-modal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+
+    /* Hide buttons in print */
+    .no-print {
+        display: none;
+    }
+}
 }
 @layer components {
 .retro-input {
