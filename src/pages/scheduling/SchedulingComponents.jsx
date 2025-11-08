@@ -208,6 +208,28 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
     }
   }
 
+  const getDisplayTime = (visit, use24Hour) => {
+    const format = (datetime) => {
+      if (!datetime) return "N/A";
+      const date = new Date(datetime);
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !use24Hour });
+    };
+
+    switch (visit.type) {
+      case "Inprogress":
+      case "In Progress":
+        return `(${format(visit.clockInTime)} -)`;
+
+      case "Completed":
+      case "Verified":
+        return `(${format(visit.clockInTime)} - ${format(visit.clockOutTime)})`;
+
+      default:
+        return `(${visit.visitDuration || visit.time})`; 
+    }
+  };
+
+
 
   return (
     <>
@@ -277,13 +299,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
             <div className="text-[9px] font-semibold flex items-center gap-1">
-              <span  className='text-white font-bold '>
-                {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} ({visit.visitDuration})
-                {/*Add loader if Inprogress */}
-                {visit.type === 'Inprogress' && (
-                  <span className="loading-dots rounded-full ml-1  text-white font-bold "></span>
-                )}
-              </span>
+            <span className='text-white font-bold'>
+              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} {getDisplayTime(visit, defaultSettings.use24Hour)}
+              
+              {visit.type === 'Inprogress' && (
+                <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
+              )}
+            </span>
 
             </div>
 
