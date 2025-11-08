@@ -461,15 +461,15 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
-                                                    onMouseEnter={() => setHoveredChatId(c.chatId)}
-                                                    onMouseLeave={() => setHoveredChatId((prev) => (prev === c.chatId ? null : prev))}
-                                                    className="group relative flex mx-2 items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-slate-50 rounded-md">
+                                                    className="relative group flex mx-2 items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-slate-50 rounded-md">
                                                     {/* Avatar */}
-                                                    <div className="relative">
+                                                    <div className="relative"
+                                                        onMouseEnter={() => setHoveredChatId(c.chatId)}
+                                                        onMouseLeave={() => setHoveredChatId((prev) => (prev === c.chatId ? null : prev))}>
                                                         <img
                                                             src={c.profileUri}
                                                             alt={c.name}
-                                                            className="w-12 h-12 rounded-full object-cover shadow-sm"
+                                                            className=" w-12 h-12 rounded-full object-cover shadow-sm"
                                                         />
 {/*                                                         {c.unreadCount > 0 && (
                                                             <span className="absolute left-[74px] top-1 z-10 min-w-[280px] max-w-[380px] scale-95 opacity-0 transition group-hover:opacity-100 group-hover:scale-100 origin-top-left bg-white border border-gray-200 rounded-xl p-3 shadow-2xl pointer-events-auto group-hover:pointer-events-auto">
