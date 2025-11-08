@@ -88,15 +88,14 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
       setVisits(prev => prev.filter(v => v !== visit));
       setConfirm(false);
       setShowPopup(true) ;
-      setShowPopupTiltle('Visit  successfully deleted!');
+      setShowPopupTiltle('Delete!');
       setShowPopupMessage('Visit successfully deleted from our server');
-      console.log('Visit  successfully deleted!');
       }
     }catch(error){
-      console.log(error);
-      toast.error(error.response?.data?.message || "An error occurred", {
-          position: "top-left",
-      });
+      setConfirm(false);
+      setShowPopup(true) ;
+      setShowPopupTiltle('Delete!');
+      setShowPopupMessage('Visit failed to delete');
     }finally{
         setLoading(false);
     }
@@ -273,7 +272,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
         title={confirmationHeader}
         message={confirmationMessage}
         onClose={() => setShowConfirmModal(false)}
-        onSave={ () =>{confirmationType === 'clock_out' ? handleClockOut(): confirmationType === 'clock_in' ? handleClockIn() :'';
+        onSave={ () =>{confirmationType === 'clock_out' ? handleClockOut(): confirmationType === 'clock_in' ? handleClockIn(): confirmationType === 'delete' ? accept() :'';
           setShowConfirmModal(false);
         }}
         setShowConfirmModal={setShowConfirmModal}
@@ -429,7 +428,12 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
                 <div className="relative">
                   <Tooltip title="Delete visit" arrow>
-                    <div onClick={() => setConfirm(true)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
+                    <div onClick={() =>{ 
+                        setShowConfirmModal(true);
+                        setConfirmationHeader('Delete');
+                        setConfirmationMessage('Click Ok to delete the visit or cancel to cancel the request');
+                        setConfirmationType('delete');
+                      }} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                       <DeleteIcon className="p-1 text-red-400" />
                     </div>
                   </Tooltip>

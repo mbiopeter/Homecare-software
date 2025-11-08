@@ -138,6 +138,7 @@ const SchedulingCalender = ({ type, data, name }) => {
   const [visits, setVisits] = useState(calenderData);
   const [isSearching, setIsSearching] = useState(false);
 
+
   useEffect(() => {
     if (!loading) {
       setVisits(data || initialVisits);
@@ -552,7 +553,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                     ) : (
                       <select
                         onChange={(e) => handleAddFilter(e.target.value)}
-                        className='h-full w-40 rounded-[2px] border  px-3 py-2 text-[14px] text-gray-700 outline-none'
+                        className='h-full w-40 z-5 rounded-[2px] border  px-3 py-2 text-[14px] text-gray-700 outline-none'
                         defaultValue=''>
                         <option value='' disabled>
                           Select filter
@@ -703,7 +704,7 @@ const SchedulingCalender = ({ type, data, name }) => {
 
           <div ref={tableWrapperRef} className={`relative overflow-auto ${type ? 'max-h-[45vh]' : 'max-h-[65vh]'}`}>
             <table className='w-full min-w-max  border-b border-separate border-spacing-0' style={{borderColor: colors.tableBorder,}}>
-              <thead className='sticky top-0 z-10' style={{
+              <thead className='sticky top-0 z-4' style={{
                 backgroundColor: colors.tableHeader,
                 }}>
                 <tr className='text-[12px] font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>

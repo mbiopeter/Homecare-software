@@ -94,6 +94,8 @@ const CategorySelector = () => {
 
 export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
+    const [showPopupTitle, setShowPopupTiltle] = useState("");
+    const [showPopupMessage, setShowPopupMessage] = useState("");
     const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
     const [isStandalone, setIsStandalone] = useState(false);
     const today = new Date().toISOString().split('T')[0];
@@ -271,13 +273,14 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
                 //setInitialVisits(prevVisits => [...prevVisits, newVisit]);
                 setShowPopup(true);
+                setShowPopupTiltle('Visit');
+                setShowPopupMessage('Visit Successfully created!');
                 setShowOpenVisits(false);
             }
         } catch (error) {
-            console.log(error);
-            toast.error("Unable to open a visit", {
-                position: "top-left",
-            });
+            setShowPopup(true);
+            setShowPopupTiltle('Visit');
+            setShowPopupMessage('Unable to create Visit at the monent!');
         } finally {
             setLoading(false);
             setShowOpenVisits(false);
@@ -327,8 +330,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     return (
         <>
             {showPopup &&<ToastModal 
-                title='Visit Schedule successfully opened!'
-                message={`Visit opened on ${formData.date} for ${formData.shift} Shift starting at ${formData.startTime} to ${formData.endTime} `}
+                title={showPopupTitle}
+                message={showPopupMessage}
                 onClose={() => setShowPopup(false)}
             />}
             <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title={`Create ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
@@ -873,10 +876,6 @@ export const  VisitsModification = ({
     
     );
 }
-
-
-
-
 
 export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails,}) => {
     const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
