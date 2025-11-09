@@ -221,56 +221,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
             if (response) {
                 const responseData = response.data;
-                const shift = shiftTemplates.find(s => s.visitShiftTypeId === requestBody.visitShiftType.visitShiftTypeId);
-                const client = allClients.find(s => s.clientId === formData.client);
-                const caregiver = allCaregivers.find(s => s.caregiverId === formData.caregiver);
-                console.log('response body', JSON.stringify(responseData, null, 4));
-                const newVisit = {
-                    createdDate: formatDateTime(new Date()),
-                    visitCode: responseData?.visitId, 
-                    startingTime: formatDateTime(requestBody?.startingTime),
-                    endingTime: formatDateTime(requestBody?.endingTime),
-                    type: requestBody?.visitStatus,
-                    visitType: requestBody?.visitType,
-                    wasLate: requestBody?.wasLate,
-                    isNoShow: requestBody?.isNoShow,
-                    totalMillage: requestBody?.mileage,
-                    usedMileage: null,
-                    extraExpensesUSD: requestBody?.extraExpensesUSD,
-                    isBilled: requestBody?.isBilled,
-                    isPaid: requestBody?.isPaid,
-                    ratePerHour: requestBody?.ratePerHour,
-                    travelTimeInMinutes: requestBody?.travelTimeInMinutes,
-                    carePlan: requestBody?.carePlan,
-                    reasonForModification: requestBody?.reasonForModification,
-                    service: requestBody?.service,
-                    careType: responseData?.careType,
-                    client:client?.name,
-                    caregiver: caregiver?.name || null,
-                    shiftType:{
-                        visitShiftTypeId: shift?.visitShiftTypeId,
-                        gap: shift?.gap,
-                        color: shift?.color,
-                        code:  shift?.code,
-                        label:  shift?.label,
-                        duration:  shift?.duration,
-                        start: formatDateTime(requestBody.startingTime),
-                        end: formatDateTime(requestBody.endingTime),
-                    },
-                    id: Math.floor(Math.random() * 1000000) + 1000000,
-                    clientRegion: null,
-                    clientClass: null,
-                    clientId: requestBody.client.clientId,
-                    clientAdmin: null,
-                    caregiverId: requestBody?.caregiver?.caregiverId ||null,
-                    caregiverClass: null,
-                    caregiverAdmin: null,
-                    caregiverRegion: null,
-                    visitDuration: shift?.duration || null,
-                    date: extractDate(requestBody.startingTime),
-                    time: extractTimeRange(requestBody.startingTime, requestBody.endingTime),
-                };
-
+                console.log('response body', JSON.stringify(responseData, null, 4))
                 //setInitialVisits(prevVisits => [...prevVisits, newVisit]);
                 setShowPopup(true);
                 setShowPopupTiltle('Visit');
@@ -994,195 +945,119 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
     };
 
     const getTimelineData = () => {
-        const status = data?.type || "Pending";
+        // determine which steps are completed
+        const scheduledDone = !!data?.startingTime;
+        const clockedInDone = !!data?.clockInTime;
+        const clockedOutDone = !!data?.clockOutTime;
+        const verifiedDone = data?.type === "Verified";
 
-        switch (status) {
-            case "Unassigned":
-                return [
-                    {
-                        title: "Created",
-                        time: formatTime(data?.createdDate),
-                        desc: "Visit was created but not yet assigned to a caregiver.",
-                        iconType: "dot",
-                        dotClass: "bg-gray-400",
-                        borderClass: "border-gray-300",
-                    },
-                    {
-                        title: "Awaiting Assignment",
-                        time: "N/A",
-                        desc: "Pending caregiver assignment from coordinator.",
-                        iconType: "dot",
-                        dotClass: "bg-yellow-500",
-                        borderClass: "border-yellow-400",
-                    },
-                ];
-
-            case "Requested":
-                return [
-                    {
-                        title: "Requested",
-                        time: formatTime(data?.createdDate),
-                        desc: "Visit request sent by caregiver or client.",
-                        iconType: "dot",
-                        dotClass: "bg-indigo-500",
-                        borderClass: "border-indigo-400",
-                    },
-                    {
-                        title: "Pending Approval",
-                        time: "N/A",
-                        desc: "Awaiting manager approval.",
-                        iconType: "dot",
-                        dotClass: "bg-amber-400",
-                        borderClass: "border-amber-300",
-                    },
-                ];
-
-            case "Scheduled":
-            case "Standalone":
-                return [
-                    {
-                        title: "Created",
-                        time: formatTime(data?.createdDate),
-                        desc: "Visit record created by admin.",
-                        iconType: "dot",
-                        dotClass: "bg-slate-400",
-                        borderClass: "border-slate-300",
-                    },
-                    {
-                        title: "Scheduled",
-                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
-                        desc: "Caregiver assigned and schedule confirmed.",
-                        iconType: "dot",
-                        dotClass: "bg-blue-500",
-                        borderClass: "border-blue-400",
-                    },
-                ];
-
-            case "Inprogress":
-            case "In Progress":
-                return [
-                    {
-                        title: "Scheduled",
-                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
-                        desc: "Visit scheduled successfully.",
-                        iconType: "dot",
-                        dotClass: "bg-slate-400",
-                        borderClass: "border-slate-300",
-                    },
-                    {
-                        title: "Clocked In",
-                        time: formatTime(data?.clockInTime),
-                        desc: "Caregiver started the visit.",
-                        iconType: "dot",
-                        dotClass: "bg-blue-500",
-                        borderClass: "border-blue-400",
-                    },
-                    {
-                        title: "Ongoing",
-                        time: "Now",
-                        desc: "Visit currently in progress.",
-                        iconType: "dot",
-                        dotClass: "bg-sky-500",
-                        borderClass: "border-sky-400",
-                    },
-                ];
-
-            case "Completed":
-                return [
-                    {
-                        title: "Scheduled",
-                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
-                        desc: "Visit created and assigned.",
-                        iconType: "dot",
-                        dotClass: "bg-slate-400",
-                        borderClass: "border-slate-300",
-                    },
-                    {
-                        title: "Clocked In",
-                        time: formatTime(data?.clockInTime),
-                        desc: "Caregiver began the visit.",
-                        iconType: "dot",
-                        dotClass: "bg-blue-500",
-                        borderClass: "border-blue-400",
-                    },
-                    {
-                        title: "Completed",
-                        time: formatTime(data?.clockOutTime),
-                        desc: "Caregiver ended the visit.",
-                        iconType: "dot",
-                        dotClass: "bg-green-500",
-                        borderClass: "border-green-400",
-                    },
-                ];
-
-            case "Verified":
-                return [
-                    {
-                        title: "Scheduled",
-                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
-                        desc: "Visit scheduled successfully.",
-                        iconType: "dot",
-                        dotClass: "bg-slate-400",
-                        borderClass: "border-slate-300",
-                    },
-                    {
-                        title: "Completed",
-                        time: formatTime(data?.clockOutTime),
-                        desc: "Caregiver completed the visit.",
-                        iconType: "dot",
-                        dotClass: "bg-green-500",
-                        borderClass: "border-green-400",
-                    },
-                    {
-                        title: "Verified",
-                        time: formatTime(data?.verifiedTime || Date.now()),
-                        desc: "Visit verified by admin.",
-                        iconType: "dot",
-                        dotClass: "bg-emerald-500",
-                        borderClass: "border-emerald-500",
-                    },
-                ];
-
-            case "Missed":
-                return [
-                    {
-                        title: "Scheduled",
-                        time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
-                        desc: "Window created by scheduler; reminders armed.",
-                        iconType: "dot",
-                        dotClass: "bg-slate-400",
-                        borderClass: "border-slate-300",
-                    },
-                    {
-                        title: "No clock-in",
-                        time: formatTime(data?.startingTime),
-                        desc: "System alert issued to caregiver and coordinator.",
-                        iconType: "dot",
-                        dotClass: "bg-amber-500",
-                        borderClass: "border-amber-400",
-                    },
-                    {
-                        title: "Marked Missed",
-                        time: formatTime(data?.endingTime),
-                        desc: "Auto-status applied; escalation sent to care team.",
-                        iconType: "alert",
-                        dotClass: "bg-rose-500",
-                        borderClass: "border-rose-500",
-                    },
-                ];
-
-            default:
-                return [
-                    {
-                        title: "Pending Setup",
-                        time: formatTime(data?.createdDate),
-                        desc: "Visit not yet started.",
-                        iconType: "dot",
-                        dotClass: "bg-gray-400",
-                        borderClass: "border-gray-300",
-                    },
-                ];
+        // calculate duration if clocked in and out
+        let durationDesc = "";
+        if (clockedInDone && clockedOutDone) {
+            const diffMs = new Date(data.clockOutTime) - new Date(data.clockInTime);
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+            durationDesc = `Visit duration: ${hours > 0 ? `${hours}h ` : ""}${mins}m`;
         }
+
+        // define mandatory steps
+        const timelineSteps = [
+            {
+                key: "scheduled",
+                title: "Scheduled",
+                time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                desc: "Visit scheduled.",
+                done: scheduledDone,
+            },
+            {
+                key: "clockin",
+                title: "Clocked In",
+                time: formatTime(data?.clockInTime),
+                desc: clockedInDone ? "Caregiver started the visit." : "Awaiting clock-in.",
+                done: clockedInDone,
+            },
+            {
+                key: "clockout",
+                title: "Clocked Out",
+                time: formatTime(data?.clockOutTime),
+                desc: clockedOutDone
+                    ? `Caregiver ended the visit. ${durationDesc}`
+                    : "Awaiting clock-out.",
+                done: clockedOutDone,
+            },
+            {
+                key: "verified",
+                title: "Verified",
+                time: verifiedDone ? formatTime(data?.verifiedTime) : "Pending",
+                desc: verifiedDone ? "Visit verified by admin." : "Awaiting verification.",
+                done: verifiedDone,
+            },
+        ];
+
+        // ---------------------------------------------------------
+        // OPTIONAL STATUS INJECTION
+        // ---------------------------------------------------------
+
+        // Requested → before Clock In
+        if (data?.type === "Requested") {
+            const requestedStep = {
+                key: "requested",
+                title: "Requested",
+                time: formatTime(data?.createdDate),
+                desc: "Visit was requested and pending approval.",
+                done: true,
+                icon: "request",
+            };
+
+            const clockInIndex = timelineSteps.findIndex((s) => s.key === "clockin");
+            if (clockInIndex > -1) {
+                timelineSteps.splice(clockInIndex, 0, requestedStep);
+            } else {
+                timelineSteps.unshift(requestedStep);
+            }
+        }
+
+        // In Progress → between Clock In and Clock Out
+        if (data?.type === "Inprogress") {
+            const now = new Date();
+            const currentTime = formatTime(now);
+            const inProgressStep = {
+                key: "inprogress",
+                title: "In Progress",
+                time: currentTime,
+                desc: "Caregiver is currently performing the visit.",
+                done: false,
+                icon: "progress",
+            };
+
+            const clockInIndex = timelineSteps.findIndex((s) => s.key === "clockin");
+            if (clockInIndex > -1) {
+                timelineSteps.splice(clockInIndex + 1, 0, inProgressStep);
+            } else {
+                timelineSteps.push(inProgressStep);
+            }
+        }
+
+        // Missed → after Clock Out
+        if (data?.type === "Missed") {
+            const missedStep = {
+                key: "missed",
+                title: "Missed",
+                time: formatTime(data?.missedTime || data?.endingTime),
+                desc: "Visit was marked as missed. No clock-out recorded.",
+                done: true,
+                icon: "missed",
+            };
+
+            const clockOutIndex = timelineSteps.findIndex((s) => s.key === "clockout");
+            if (clockOutIndex > -1) {
+                timelineSteps.splice(clockOutIndex + 1, 0, missedStep);
+            } else {
+                timelineSteps.push(missedStep);
+            }
+        }
+
+        return timelineSteps;
     };
 
     const handlePrint = () => window.print();
@@ -1354,35 +1229,105 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                         <li key={idx} className="relative pl-10">
                                             {/* Connector and Icon */}
                                             <span
-                                                className={`absolute -left-2.75 top-0 h-5 w-5 flex items-center justify-center rounded-full border-1 ${step.borderClass} bg-white`}>
-                                                {getIcon()}
+                                                className={`absolute -left-2.75 top-0 h-5 w-5 flex items-center justify-center rounded-full border 
+                                                    ${
+                                                        step.icon === "missed"
+                                                            ? "border-rose-500 bg-rose-500"
+                                                            : step.icon === "request"
+                                                            ? "border-blue-500 bg-blue-500"
+                                                            : step.icon === "progress"
+                                                            ? "border-amber-500 bg-amber-600 animate-pulse"
+                                                            : step.done
+                                                            ? "border-green-500 bg-green-500"
+                                                            : "border-gray-300 bg-gray-100"
+                                                    }`}>
+                                                {step.icon === "missed" ? (
+                                                    //Missed red X
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-white"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                ) : step.icon === "request" ? (
+                                                    //Requested blue +
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-white"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                                                    </svg>
+                                                ) : step.icon === "progress" ? (
+                                                    // In Progress yellow spinner
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-white"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                        />
+                                                    </svg>
+                                                ) : step.done ? (
+                                                    //Completed green check
+                                                    <svg
+                                                        className="h-3.5 w-3.5 text-white"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                ) : (
+                                                    //Pending gray dot
+                                                    <span className="h-2 w-2 rounded-full bg-gray-400"></span>
+                                                )}
                                             </span>
 
                                             {/* Title and Time */}
                                             <div className="flex flex-wrap items-center gap-2">
+                                                
                                                 <p
                                                     className={`text-sm font-semibold ${
-                                                        step.dotClass?.includes("green")
-                                                            ? "text-green-700"
-                                                            : step.dotClass?.includes("blue")
-                                                            ? "text-blue-700"
-                                                            : step.dotClass?.includes("rose")
+                                                        step.icon === "missed"
                                                             ? "text-rose-700"
-                                                            : step.dotClass?.includes("amber")
-                                                            ? "text-amber-700"
-                                                            : step.dotClass?.includes("emerald")
-                                                            ? "text-emerald-700"
-                                                            : step.dotClass?.includes("purple")
-                                                            ? "text-purple-700"
-                                                            : "text-gray-800"
+                                                            : step.icon === "request"
+                                                            ? "text-blue-700"
+                                                            : step.icon === "progress"
+                                                            ? "text-amber-600"
+                                                            : step.done
+                                                            ? "text-gray-900"
+                                                            : "text-gray-400"
                                                     }`}>
                                                     {step.title}
                                                 </p>
-                                                <time className="text-xs text-gray-500">{step.time}</time>
+
+                                                <time className={`text-xs  ${step.icon === "progress" ? 'text-amber-500' : 'text-gray-500'}`}>{step.time}</time>
                                             </div>
 
                                             {/* Description */}
-                                            <p className="mt-1 text-sm text-gray-600">{step.desc}</p>
+                                            <p
+                                                className={`mt-1 text-sm ${
+                                                    step.icon === "missed"
+                                                        ? "text-rose-600"
+                                                        : step.icon === "request"
+                                                        ? "text-blue-600"
+                                                        : step.icon === "progress"
+                                                        ? "text-amber-600"
+                                                        : step.done
+                                                        ? "text-gray-700"
+                                                        : "text-gray-400"
+                                                }`}>
+                                                {step.desc}
+                                            </p>
+
 
                                             {/* Vertical Connector Line (except last) */}
                                             {idx !== timeline.length - 1 && (
@@ -1495,7 +1440,6 @@ export const AssignCaregiverModal = ({
 
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
 
-    
 
     const handleAssign = () => {
         if (!selectedCaregiver) return;

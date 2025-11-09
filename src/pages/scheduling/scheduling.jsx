@@ -578,7 +578,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                         <button
                           key={index}
                           onClick={() => handleBtnClick(btn.name)}
-                          className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : ''} flex cursor-pointer flex-row items-center gap-1 px-2 py-[2px] text-[10px] retro-btn font-bold`}>
+                          className={`${activeBtn === btn.name ? 'bg-blue-700 text-white' : ''} flex cursor-pointer flex-row items-center gap-1 px-2 py-[2px] text-[10px] schedule-btn font-bold`}>
                           {btn.icon && btn.icon}
                           {btn.name}
                         </button>
@@ -594,7 +594,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                         <button
                           key={index}
                           onClick={() => handleBtnClick(btn.name)}
-                          className={`flex flex-row items-center gap-1 retro-btn px-2 py-[2px] text-[10px] font-bold`}>
+                          className={`flex flex-row items-center gap-1 schedule-btn px-2 py-[2px] text-[10px] font-bold`}>
                           {btn.icon && btn.icon}
                           {btn.name}
                         </button>

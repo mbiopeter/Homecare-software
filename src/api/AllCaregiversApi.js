@@ -1,7 +1,7 @@
 import axios from 'axios';
 export const AllCaregiversApi = async () => {
     try {
-        const response = await axios.get('https://api.clockincare.com/Caregiver/Size1/list', {
+        const response = await axios.get('https://api.clockincare.com/Caregiver/Size3/list', {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem('token')}`
             }

@@ -50,6 +50,9 @@
 .retro-btn {
     @apply w-auto px-4 py-1 bg-slate-400 text-nowrap border font-[600] text-[#0909af] border-black;
 }
+.schedule-btn {
+    @apply inline-flex items-center justify-center rounded border border-[#2f4c77] px-3 py-1.5 font-semibold text-white bg-gradient-to-b from-[#5c83bf] to-[#466eaa] hover:from-[#4f77b0] hover:to-[#3d6194]
+}
 .retro-btn:active {
     @apply border-t-slate-400 border-l-slate-400 border-b-slate-300 border-r-gray-100 bg-slate-400;
         box-shadow: inset 2px 2px 4px #00000020;
@@ -97,6 +100,7 @@
     scrollbar-width: none;
 }
 .step-active {
+
     @apply bg-black text-white;
 }
 }

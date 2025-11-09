@@ -496,7 +496,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                         }}
-                                                        className={`cursor-default absolute left-[74px] top-1 z-20 min-w-[280px] max-w-[380px] transform transition-all origin-top-left bg-white border border-gray-200 rounded-md p-3 shadow-2xl ${
+                                                        className={`cursor-default absolute left-[70px] top-1 z-20 min-w-[280px] max-w-[380px] transform transition-all origin-top-left bg-white border border-gray-200 rounded-md p-3 shadow-2xl ${
                                                             hoveredChatId === c.chatId ? "opacity-100 scale-100 pointer-events-auto": "opacity-0 scale-95"}`}>
                                                         <div className="flex items-center gap-2">
                                                             <div className="w-9 h-9 rounded-full overflow-hidden">

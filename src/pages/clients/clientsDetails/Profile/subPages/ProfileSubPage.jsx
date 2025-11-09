@@ -115,9 +115,9 @@ export default function ProfileSubPage({ selectedClient }) {
             // dx: keep previous behaviour visible but convert to array for multi-select
             dx: selectedClient?.medical?.dx
                 ? // if original was string like "Dementia • HTN", split into array
-                  (Array.isArray(selectedClient?.medical?.dx)
-                      ? selectedClient?.medical?.dx
-                      : String(selectedClient?.medical?.dx).split("•").map((d) => d.trim()))
+                    (Array.isArray(selectedClient?.medical?.dx)
+                        ? selectedClient?.medical?.dx
+                        : String(selectedClient?.medical?.dx).split("•").map((d) => d.trim()))
                 : [],
         },
         admin: {
@@ -165,6 +165,16 @@ export default function ProfileSubPage({ selectedClient }) {
 
 
     const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => setProfileImage(event.target.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // New: camera capture handler (uses file input with capture)
+    const handleCameraCapture = (e) => {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
@@ -362,187 +372,371 @@ export default function ProfileSubPage({ selectedClient }) {
             <main className="flex-1 p-2 relative">
                 <div className="background-color p-2 border flex items-center justify-between">
                     <h2 className="text-[20px] font-semibold text-gray-700">{sectionLabels[activeSection]}</h2>
-                    <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
-                </div>
-                
-                {activeSection === "bio" && (
-                    <div className="flex flex-col items-center mb-6">
-                        <div className="relative group">
-                            <img
-                                src={
-                                    profileImage
-                                        ? profileImage
-                                        : profileData.bio.gender?.toLowerCase() === "female"
-                                            ? femaleAvatar
-                                            : maleAvatar
+
+                    {/* Header: Edit/Save button BEFORE country name */}
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => {
+                                // If in edit mode and Save clicked, only save if no street errors
+                                if (edit) {
+                                    if (!hasErrors) {
+                                        // place to run save logic if needed
+                                        setEdit(false);
+                                    }
+                                } else {
+                                    setEdit(true);
                                 }
-                                alt="Profile Avatar"
-                                className="w-40 h-40 object-cover rounded-full border-4 border-blue-300 shadow-md"
-                            />
-                            <label
-                                htmlFor="profileImageUpload"
-                                className="absolute bottom-0 right-0 bg-blue-500 text-white text-xs px-3 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                            >
-                                Change
-                            </label>
-                            <input
-                                id="profileImageUpload"
-                                type="file"
-                                accept="image/*"
-                                onChange={handleImageUpload}
-                                className="hidden"
-                            />
-                        </div>
-                        <p className="text-sm text-gray-500 mt-2">Click “Change” to upload new photo</p>
+                            }}
+                            disabled={edit && hasErrors}
+                            className={`flex items-center gap-2 retro-btn ${edit && hasErrors ? "opacity-50 cursor-not-allowed" : ""}`}
+                        >
+                            {edit ? (
+                                <>
+                                    <Save className="h-4 w-4 text-blue-600" />
+                                    <span>Save</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Edit3 className="h-4 w-4 text-orange-600" />
+                                    <span>Edit</span>
+                                </>
+                            )}
+                        </button>
+
+                        <span className="text-[12px] py-1 px-4 rounded-full border border-gray-200 bg-[#25C11761]   font-bold">{fullCountryName(userCountry)}</span>
                     </div>
-                )}
+                </div>
+                <div className="flx flex-row gap-10 w-full">
+                    {activeSection === "bio" && (
+                        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Left column: image + upload/camera + name fields */}
+                            <div className="flex flex-col items-center md:items-start justify-center p-4">
+                                <div className="relative md:w-1/2 flex justify-center group">
+                                    <img
+                                        src={
+                                            profileImage
+                                                ? profileImage
+                                                : profileData.bio.gender?.toLowerCase() === "female"
+                                                    ? femaleAvatar
+                                                    : maleAvatar
+                                        }
+                                        alt="Profile Avatar"
+                                        className="w-40 h-40 object-cover m-4 border-4 border-blue-300 shadow-md "
+                                    />
+                                </div>
 
-                <div className="grid grid-cols-1">
-                    {/* FIX APPLIED HERE: Ensure currentSectionData is not null/undefined */}
-                    {currentSectionData && Object.entries(currentSectionData)
-                        .filter(([field]) => field !== "country")
-                        .map(([field, value]) => {
-                            
-                            const isStreetField = isStreetFieldCheck(activeSection, field);
-                            const key = `${activeSection}-${field}`;
-                            const showSuggestions = isStreetField && activeStreetKey === key && suggestions.length > 0;
-                            const errorShown = !!streetErrors[key];
+                                <div className="flex md:w-1/2 gap-3 mt-2">
+                                    <label className="retro-btn">
+                                        Upload Image
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleImageUpload}
+                                        />
+                                    </label>
 
-                            return (
-                                <div key={field} className="p-2 flex items-start">
-                                    <span className="w-60 text-sm font-medium text-gray-700">{labelMap[field] || field}:</span>
-                                    <div className="flex flex-col w-[70%]">
-                                        {edit ? (
-                                            <>
-                                                {/* ---------- NEW: Medical field custom editors ---------- */}
-                                                {activeSection === "medical" && field === "fallRisk" ? (
-                                                    // Fall Risk is now a select: Low / High
-                                                    <select
-                                                        value={value}
-                                                        onChange={(e) => handleChange("medical", "fallRisk", e.target.value)}
-                                                        className="retro-input border px-3 py-2"
-                                                    >
-                                                        <option value="Low">Low</option>
-                                                        <option value="High">High</option>
-                                                    </select>
-                                                ) : activeSection === "medical" && field === "code" ? (
-                                                    // Code is now a select list
-                                                    <select
-                                                        value={value}
-                                                        onChange={(e) => handleChange("medical", "code", e.target.value)}
-                                                        className="retro-input border px-3 py-2"
-                                                    >
-                                                        {codeOptions.map((opt) => (
-                                                            <option key={opt} value={opt}>
-                                                                {opt}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                ) : activeSection === "medical" && field === "dx" ? (
-                                                    // Dx: select to add to list + show selected list
-                                                    <>
-                                                        <select
-                                                            onChange={(e) => {
-                                                                handleDxSelect(e.target.value);
-                                                                // reset select to placeholder (so same item can be reselected if removed)
-                                                                e.target.selectedIndex = 0;
-                                                            }}
-                                                            className="retro-input border px-3 py-2"
-                                                        >
-                                                            <option value="">Select diagnosis</option>
-                                                            {dxOptions.map((d) => (
-                                                                <option key={d} value={d}>
-                                                                    {d}
-                                                                </option>
-                                                            ))}
-                                                        </select>
+                                    <label className="retro-btn flex fle-row items-center gap-2">
+                                        <Camera className="h-4 w-4" />
+                                        Take Photo
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            capture="environment"
+                                            className="hidden"
+                                            onChange={handleCameraCapture}
+                                        />
+                                    </label>
+                                </div>
 
-                                                        <div className="mt-2 flex flex-wrap gap-2">
-                                                            {(Array.isArray(value) ? value : []).map((dxItem) => (
-                                                                <span key={dxItem} className="px-3 py-1 bg-blue-100 rounded-full text-sm flex items-center gap-2">
-                                                                    <span>{dxItem}</span>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => handleDxRemove(dxItem)}
-                                                                        className="text-red-500"
-                                                                        aria-label={`Remove ${dxItem}`}
+                                <div className="w-full mt-4">
+                                    {["firstName", "middleName", "lastName", "nickName"].map((field) => (
+                                        <div key={field} className="w-full md:px-4 py-2 flex flex-row justify-between">
+                                            <label className="text-sm font-medium text-gray-700 ">{labelMap[field]}</label>
+                                            {edit ? (
+                                                <input
+                                                    type="text"
+                                                    value={profileData.bio[field]}
+                                                    onChange={(e) => handleChange("bio", field, e.target.value)}
+                                                    className="border border-blue-600 w-1/2 px-3 py-2"
+                                                />
+                                            ) : (
+                                                <div className="w-1/2">
+                                                    <span className="text-gray-700">{profileData.bio[field]}</span>
+                                                </div>
+                                                
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Right column: remaining bio fields (retain suggestion/error logic) */}
+                            <div className="grid grid-cols-1">
+                                {/* FIX APPLIED HERE: Ensure currentSectionData is not null/undefined */}
+                                {currentSectionData && Object.entries(currentSectionData)
+                                    .filter(([field]) => field !== "country" && !["firstName", "middleName", "lastName", "nickName"].includes(field))
+                                    .map(([field, value]) => {
+                                        
+                                        const isStreetField = isStreetFieldCheck(activeSection, field);
+                                        const key = `${activeSection}-${field}`;
+                                        const showSuggestions = isStreetField && activeStreetKey === key && suggestions.length > 0;
+                                        const errorShown = !!streetErrors[key];
+
+                                        return (
+                                            <div key={field} className="p-2 flex items-start">
+                                                <span className="w-60 text-sm font-medium text-gray-700">{labelMap[field] || field}:</span>
+                                                <div className="flex flex-col w-[70%]">
+                                                    {edit ? (
+                                                        <>
+                                                            {/* ---------- NEW: Medical field custom editors ---------- */}
+                                                            {activeSection === "medical" && field === "fallRisk" ? (
+                                                                // Fall Risk is now a select: Low / High
+                                                                <select
+                                                                    value={value}
+                                                                    onChange={(e) => handleChange("medical", "fallRisk", e.target.value)}
+                                                                    className="retro-input border px-3 py-2"
+                                                                >
+                                                                    <option value="Low">Low</option>
+                                                                    <option value="High">High</option>
+                                                                </select>
+                                                            ) : activeSection === "medical" && field === "code" ? (
+                                                                // Code is now a select list
+                                                                <select
+                                                                    value={value}
+                                                                    onChange={(e) => handleChange("medical", "code", e.target.value)}
+                                                                    className="retro-input border px-3 py-2"
+                                                                >
+                                                                    {codeOptions.map((opt) => (
+                                                                        <option key={opt} value={opt}>
+                                                                            {opt}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                            ) : activeSection === "medical" && field === "dx" ? (
+                                                                // Dx: select to add to list + show selected list
+                                                                <>
+                                                                    <select
+                                                                        onChange={(e) => {
+                                                                            handleDxSelect(e.target.value);
+                                                                            // reset select to placeholder (so same item can be reselected if removed)
+                                                                            e.target.selectedIndex = 0;
+                                                                        }}
+                                                                        className="retro-input border px-3 py-2"
                                                                     >
-                                                                        ×
-                                                                    </button>
-                                                                </span>
+                                                                        <option value="">Select diagnosis</option>
+                                                                        {dxOptions.map((d) => (
+                                                                            <option key={d} value={d}>
+                                                                                {d}
+                                                                            </option>
+                                                                        ))}
+                                                                    </select>
+
+                                                                    <div className="mt-2 flex flex-wrap gap-2">
+                                                                        {(Array.isArray(value) ? value : []).map((dxItem) => (
+                                                                            <span key={dxItem} className="px-3 py-1 bg-blue-100 rounded-full text-sm flex items-center gap-2">
+                                                                                <span>{dxItem}</span>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => handleDxRemove(dxItem)}
+                                                                                    className="text-red-500"
+                                                                                    aria-label={`Remove ${dxItem}`}
+                                                                                >
+                                                                                    ×
+                                                                                </button>
+                                                                            </span>
+                                                                        ))}
+                                                                    </div>
+                                                                </>
+                                                            ) : (
+                                                                // ---------- ORIGINAL INPUT BEHAVIOR (unchanged) ----------
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder={placeholderMap[field] || ""}
+                                                                    value={value}
+                                                                    onChange={(e) =>
+                                                                        isStreetField
+                                                                            ? handleStreetChange(activeSection, field, e.target.value)
+                                                                            : handleChange(activeSection, field, e.target.value)
+                                                                    }
+                                                                    onFocus={() => isStreetField && setActiveStreetKey(key)}
+                                                                    onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
+                                                                    // Only apply red border for street errors
+                                                                    className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
+                                                                />
+                                                            )}
+
+                                                            {/* error shown below input (not overlapping) */}
+                                                            {errorShown && (
+                                                                <div className="mt-1 text-red-500 text-xs">
+                                                                    Select an address from suggestions
+                                                                </div>
+                                                            )}
+                                                        </>
+                                                    ) : (
+                                                        <span className="text-gray-700">{Array.isArray(value) ? value.join(" • ") : value}</span>
+                                                    )}
+
+                                                    {/* Suggestions dropdown */}
+                                                    {showSuggestions && (
+                                                        <ul className="mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
+                                                            {suggestions.map((s) => (
+                                                                <li
+                                                                    key={s.id}
+                                                                    className="flex items-center p-2 hover:bg-blue-100 cursor-pointer"
+                                                                    onMouseDown={(ev) => {
+                                                                        // use onMouseDown to ensure selection before blur
+                                                                        ev.preventDefault();
+                                                                        handleStreetSelect(s, activeSection, field);
+                                                                    }}>
+                                                                    <FaMapMarkerAlt className="mr-2 text-blue-500" />
+                                                                    <span>{s.place_name}</span>
+                                                                </li>
                                                             ))}
-                                                        </div>
+                                                        </ul>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Non-bio sections: keep original rendering logic */}
+                    {activeSection !== "bio" && (
+                        <div className="grid grid-cols-1">
+                            {/* FIX APPLIED HERE: Ensure currentSectionData is not null/undefined */}
+                            {currentSectionData && Object.entries(currentSectionData)
+                                .filter(([field]) => field !== "country")
+                                .map(([field, value]) => {
+                                    
+                                    const isStreetField = isStreetFieldCheck(activeSection, field);
+                                    const key = `${activeSection}-${field}`;
+                                    const showSuggestions = isStreetField && activeStreetKey === key && suggestions.length > 0;
+                                    const errorShown = !!streetErrors[key];
+
+                                    return (
+                                        <div key={field} className="p-2 flex items-start">
+                                            <span className="w-60 text-sm font-medium text-gray-700">{labelMap[field] || field}:</span>
+                                            <div className="flex flex-col w-[70%]">
+                                                {edit ? (
+                                                    <>
+                                                        {/* ---------- NEW: Medical field custom editors ---------- */}
+                                                        {activeSection === "medical" && field === "fallRisk" ? (
+                                                            // Fall Risk is now a select: Low / High
+                                                            <select
+                                                                value={value}
+                                                                onChange={(e) => handleChange("medical", "fallRisk", e.target.value)}
+                                                                className="retro-input border px-3 py-2"
+                                                            >
+                                                                <option value="Low">Low</option>
+                                                                <option value="High">High</option>
+                                                            </select>
+                                                        ) : activeSection === "medical" && field === "code" ? (
+                                                            // Code is now a select list
+                                                            <select
+                                                                value={value}
+                                                                onChange={(e) => handleChange("medical", "code", e.target.value)}
+                                                                className="retro-input border px-3 py-2"
+                                                            >
+                                                                {codeOptions.map((opt) => (
+                                                                    <option key={opt} value={opt}>
+                                                                        {opt}
+                                                                    </option>
+                                                                ))}
+                                                            </select>
+                                                        ) : activeSection === "medical" && field === "dx" ? (
+                                                            // Dx: select to add to list + show selected list
+                                                            <>
+                                                                <select
+                                                                    onChange={(e) => {
+                                                                        handleDxSelect(e.target.value);
+                                                                        // reset select to placeholder (so same item can be reselected if removed)
+                                                                        e.target.selectedIndex = 0;
+                                                                    }}
+                                                                    className="retro-input border px-3 py-2"
+                                                                >
+                                                                    <option value="">Select diagnosis</option>
+                                                                    {dxOptions.map((d) => (
+                                                                        <option key={d} value={d}>
+                                                                            {d}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+
+                                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                                    {(Array.isArray(value) ? value : []).map((dxItem) => (
+                                                                        <span key={dxItem} className="px-3 py-1 bg-blue-100 rounded-full text-sm flex items-center gap-2">
+                                                                            <span>{dxItem}</span>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => handleDxRemove(dxItem)}
+                                                                                className="text-red-500"
+                                                                                aria-label={`Remove ${dxItem}`}
+                                                                            >
+                                                                                ×
+                                                                            </button>
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            // ---------- ORIGINAL INPUT BEHAVIOR (unchanged) ----------
+                                                            <input
+                                                                type="text"
+                                                                placeholder={placeholderMap[field] || ""}
+                                                                value={value}
+                                                                onChange={(e) =>
+                                                                    isStreetField
+                                                                        ? handleStreetChange(activeSection, field, e.target.value)
+                                                                        : handleChange(activeSection, field, e.target.value)
+                                                                }
+                                                                onFocus={() => isStreetField && setActiveStreetKey(key)}
+                                                                onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
+                                                                // Only apply red border for street errors
+                                                                className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
+                                                            />
+                                                        )}
+
+                                                        {/* error shown below input (not overlapping) */}
+                                                        {errorShown && (
+                                                            <div className="mt-1 text-red-500 text-xs">
+                                                                Select an address from suggestions
+                                                            </div>
+                                                        )}
                                                     </>
                                                 ) : (
-                                                    // ---------- ORIGINAL INPUT BEHAVIOR (unchanged) ----------
-                                                    <input
-                                                        type="text"
-                                                        placeholder={placeholderMap[field] || ""}
-                                                        value={value}
-                                                        onChange={(e) =>
-                                                            isStreetField
-                                                                ? handleStreetChange(activeSection, field, e.target.value)
-                                                                : handleChange(activeSection, field, e.target.value)
-                                                        }
-                                                        onFocus={() => isStreetField && setActiveStreetKey(key)}
-                                                        onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
-                                                        // Only apply red border for street errors
-                                                        className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
-                                                    />
+                                                    <span className="text-gray-700">{Array.isArray(value) ? value.join(" • ") : value}</span>
                                                 )}
 
-                                                {/* error shown below input (not overlapping) */}
-                                                {errorShown && (
-                                                    <div className="mt-1 text-red-500 text-xs">
-                                                        Select an address from suggestions
-                                                    </div>
+                                                {/* Suggestions dropdown */}
+                                                {showSuggestions && (
+                                                    <ul className="mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
+                                                        {suggestions.map((s) => (
+                                                            <li
+                                                                key={s.id}
+                                                                className="flex items-center p-2 hover:bg-blue-100 cursor-pointer"
+                                                                onMouseDown={(ev) => {
+                                                                    // use onMouseDown to ensure selection before blur
+                                                                    ev.preventDefault();
+                                                                    handleStreetSelect(s, activeSection, field);
+                                                                }}>
+                                                                <FaMapMarkerAlt className="mr-2 text-blue-500" />
+                                                                <span>{s.place_name}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
                                                 )}
-                                            </>
-                                        ) : (
-                                            <span className="text-gray-700">{Array.isArray(value) ? value.join(" • ") : value}</span>
-                                        )}
-
-                                        {/* Suggestions dropdown */}
-                                        {showSuggestions && (
-                                            <ul className="mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
-                                                {suggestions.map((s) => (
-                                                    <li
-                                                        key={s.id}
-                                                        className="flex items-center p-2 hover:bg-blue-100 cursor-pointer"
-                                                        onMouseDown={(ev) => {
-                                                            // use onMouseDown to ensure selection before blur
-                                                            ev.preventDefault();
-                                                            handleStreetSelect(s, activeSection, field);
-                                                        }}>
-                                                        <FaMapMarkerAlt className="mr-2 text-blue-500" />
-                                                        <span>{s.place_name}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                        </div>
+                    )}
                 </div>
 
-                {/* Floating Buttons */}
-                <div className="fixed bottom-6 right-6 flex flex-col gap-3">
-                    <button
-                        onClick={() => setEdit(false)}
-                        title="Save"
-                        disabled={hasErrors}
-                        className={`w-12 h-12 flex items-center justify-center border bg-white hover:bg-gray-100 ${hasErrors ? "opacity-50 cursor-not-allowed" : ""}`}>
-                        <Save className="h-5 w-5 text-blue-600" />
-                    </button>
-
-                    <button
-                        onClick={() => setEdit(true)}
-                        title="Edit"
-                        className="w-12 h-12 flex items-center justify-center border bg-white hover:bg-gray-100">
-                        <Edit3 className="h-5 w-5 text-orange-600" />
-                    </button>
-                </div>
+                {/* Floating Buttons REMOVED as requested (edit/save moved to header) */}
             </main>
         </div>
     );
