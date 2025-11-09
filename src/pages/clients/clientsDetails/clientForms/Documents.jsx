@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-
+export let documentData = {};
 const InputField = ({ label, name, value, onChange, type = 'text', required }) => (
     <div className="flex flex-col space-y-1">
         <label htmlFor={name} className="text-sm font-semibold text-gray-800">
@@ -27,16 +27,11 @@ const defaultDoc = () => ({
     description: '',
 });
 
-const Documents = ({ setClientData,setCollectedFormData, documentsData = [], finishedMedications = false }) => {
+const Documents = ({ setClientData, documentsData = [], finishedMedications = false }) => {
     const [documents, setDocuments] = useState(() =>
         documentsData.length > 0 ? documentsData : [defaultDoc()]
     );
-
-    setCollectedFormData(prev => ({
-        ...prev,
-        documents: documents
-    }));
-
+    documentData=documents
     const readFileAsBase64 = (file) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -108,7 +103,6 @@ const Documents = ({ setClientData,setCollectedFormData, documentsData = [], fin
                         name={`tag-${i}`}
                         value={doc.tag}
                         onChange={(name, value) => handleDocumentChange(i, 'tag', value)}
-                        required
                     />
 
                     <InputField
@@ -116,7 +110,6 @@ const Documents = ({ setClientData,setCollectedFormData, documentsData = [], fin
                         name={`description-${i}`}
                         value={doc.description}
                         onChange={(name, value) => handleDocumentChange(i, 'description', value)}
-                        required
                     />
 
                     <div className="flex flex-col space-y-1">

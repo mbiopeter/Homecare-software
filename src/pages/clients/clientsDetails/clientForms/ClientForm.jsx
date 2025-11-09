@@ -7,6 +7,7 @@ import HealthOverview from './HealthOverview';
 import ResponsibleParties from './ResponsibleParties';
 import ClientVitals from './ClientVitals';
 import Documents from './Documents';
+import { clientReqbody } from './clientReqBody';
 
 const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -242,17 +243,9 @@ const ClientForm = () => {
         }
     };
 
-    const [collectedFormData, setCollectedFormData] = useState({
-        addressInfo:{},
-        responsibeleParties:{},
-        HealthOverView:{},
-        vitals:{},
-        documents:{}
-    });
-
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log('Form submitted:', JSON.stringify(collectedFormData, null, 4));
+        clientReqbody();
 
         
     };
@@ -336,7 +329,6 @@ const ClientForm = () => {
                     </h2>
                     <AddressInfo
                         formData={formData.address}
-                        setCollectedFormData={setCollectedFormData}
                         handleNestedChange={(field, value) =>
                             handleNestedChange('address', field, value)
                         }
@@ -347,7 +339,7 @@ const ClientForm = () => {
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Responsible Parties
                     </h2>
-                    <ResponsibleParties setCollectedFormData={setCollectedFormData} />
+                    <ResponsibleParties />
                 </section>
 
                 <section className="p-6 shadow-inner border">
@@ -356,7 +348,6 @@ const ClientForm = () => {
                     </h2>
                     <HealthOverview
                         formData={formData.clientHealthHistory} 
-                        setCollectedFormData={setCollectedFormData}
                         handleNestedChange={(field, value) =>
                             handleNestedChange('clientHealthHistory', field, value)
                         }
@@ -367,14 +358,14 @@ const ClientForm = () => {
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Vitals
                     </h2>
-                    <ClientVitals setCollectedFormData={setCollectedFormData} />
+                    <ClientVitals />
                 </section>
 
                 <section className="p-6 shadow-inner border">
                     <h2 className="text-2xl font-semibold text-amber-800 mb-4">
                         Documents
                     </h2>
-                    <Documents setCollectedFormData={setCollectedFormData}/>
+                    <Documents />
                 </section>
 
                 <div className="flex justify-end pt-8 border-t-2 mt-12">

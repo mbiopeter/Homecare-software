@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { suggestAddress, detectUserCountry } from "../../../../utils/mapBox";
 
+export let addressInfoData = {}
 const InputField = ({
     label,
     name,
@@ -11,7 +12,6 @@ const InputField = ({
     onFocus,
     onBlur,
     error,
-    required
 }) => (
     <div className="flex flex-col space-y-1 relative">
         <label htmlFor={name} className="text-sm font-semibold text-gray-800">
@@ -26,7 +26,6 @@ const InputField = ({
             onChange={(e) => onChange(name, e.target.value)}
             onFocus={onFocus}
             onBlur={onBlur}
-            required={required}
             className={`w-full border px-2 py-1 text-sm focus:outline-none ${
                 error ? "border-red-500" : "border-gray-400 focus:border-black"
             }`}
@@ -39,7 +38,7 @@ const InputField = ({
     </div>
 );
 
-const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => {
+const AddressInfo = ({ formData, handleNestedChange }) => {
     const [userAddress, setUserAddress] = useState(formData || {});
     const [suggestions, setSuggestions] = useState([]);
     const [activeField, setActiveField] = useState("");
@@ -47,6 +46,7 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
     const [selectedFeature, setSelectedFeature] = useState(null);
     const [userCountry, setUserCountry] = useState("US");
 
+    addressInfoData = userAddress;
     // Detect user's country
     useEffect(() => {
         detectUserCountry().then((iso) => {
@@ -57,15 +57,6 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
         });
     }, []);
 
-    // ✅ Safely sync local userAddress to parent collectedFormData
-    useEffect(() => {
-        if (setCollectedFormData) {
-            setCollectedFormData((prev) => ({
-                ...prev,
-                addressInfo: userAddress
-            }));
-        }
-    }, [userAddress, setCollectedFormData]);
 
     const handleAddressChange = (name, value) => {
         setUserAddress((prev) => ({ ...prev, [name]: value }));
@@ -142,7 +133,6 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
                     <InputField
                         label="Street Address"
                         name="street"
-                        required={true}
                         value={userAddress.street}
                         placeholder="123 Main St"
                         onChange={handleStreetChange}
@@ -175,7 +165,6 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
                     name="apartment"
                     value={userAddress.apartment}
                     placeholder="Apt 4B"
-                    required={true}
                     onChange={handleAddressChange}
                 />
                 <InputField
@@ -183,21 +172,18 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
                     name="city"
                     value={userAddress.city}
                     placeholder="City"
-                    required={true}
                     onChange={handleAddressChange}
                 />
                 <InputField
                     label="State / Province"
                     name="state"
                     value={userAddress.state}
-                    required={true}
                     placeholder="State"
                     onChange={handleAddressChange}
                 />
                 <InputField
                     label="Postal Code / Zip"
                     name="postalCode"
-                    required={true}
                     value={userAddress.postalCode}
                     placeholder="ZIP"
                     onChange={handleAddressChange}
@@ -207,7 +193,6 @@ const AddressInfo = ({ formData, setCollectedFormData, handleNestedChange }) => 
                     name="country"
                     value={userAddress.country || userCountry}
                     placeholder="Country"
-                    required={true}
                     onChange={handleAddressChange}
                 />
             </div>

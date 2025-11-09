@@ -244,8 +244,8 @@ const Modal = ({ isOpen, onClose, title }) => {
   }, [formState.shift, formState.selectedDayDates, shiftTemplates]);
 
   const calculateShiftDuration = (start, end) => {
-    const [sh, sm] = start.split(':').map(Number);
-    const [eh, em] = end.split(':').map(Number);
+    const [sh, sm] = start?.split(':').map(Number);
+    const [eh, em] = end?.split(':').map(Number);
     let hours = eh + em / 60 - (sh + sm / 60);
     if (hours < 0) hours += 24;
     return hours;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-
-const ResponsibleParties = ({setCollectedFormData}) => {
+export let responsiblePartiesData = {}
+const ResponsibleParties = () => {
     const TextInput = ({ label, name, value, onChange, type = 'text' }) => (
         <div className="flex flex-col space-y-1">
             <label className="text-sm font-semibold">{label}</label>
@@ -80,15 +80,7 @@ const ResponsibleParties = ({setCollectedFormData}) => {
         { fullName: '', relationship: '', phone: '', alternatePhone: '' },
     ]);
 
-/*     const respoParties= {
-        familyMembers,poaDetails,billingDetails,communicationPrefs,emergencyContacts
-    } */
-
-/*     setCollectedFormData(prev => ({
-        ...prev,
-        responsibeleParties: respoParties
-    })); */
-
+    responsiblePartiesData = {familyMembers,poaDetails,billingDetails,communicationPrefs,emergencyContacts }
 
     // 🔹 Handlers
     const handleFamilyChange = (e) => {

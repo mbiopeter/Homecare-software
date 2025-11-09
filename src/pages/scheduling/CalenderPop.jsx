@@ -639,10 +639,7 @@ export const  VisitsModification = ({
             />}
             <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
                 {/* Visit Type Selector */}
-                <div className="flex flex-row justify-between w-full border px-3 py-4">
-                    <span className="text-sm font-medium text-black mb-2">Select Visit Type:</span>
-
-                    <div className="flex items-center space-x-6">
+                <div className="flex flex-row justify-between w-full px-3 py-4">
                         <label className="flex items-center space-x-2 cursor-pointer">
                             <input
                                 type="radio"
@@ -666,7 +663,6 @@ export const  VisitsModification = ({
                             />
                             <span className="text-sm text-black">Regular Visit</span>
                         </label>
-                    </div>
                 </div>
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
                     {/* FORM INPUTS */}
@@ -827,7 +823,7 @@ export const  VisitsModification = ({
     );
 }
 
-export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails,}) => {
+export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails}) => {
     const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
     const [showResolveOptions, setShowResolveOptions] = useState(false);
     const [checkedItems, setCheckedItems] = useState([]);

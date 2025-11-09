@@ -13,6 +13,8 @@ const errorClasses = "text-red-500 text-xs mt-1";
 
 // --- Reusable Form Field Components ---
 
+export let healthOverviewData = {};
+
 const StandardInput = ({
     label,
     name,
@@ -181,7 +183,7 @@ const RadioGroup = ({ title, name, options, selectedValue, onChange }) => (
 
 // --- Component Definition ---
 
-const HealthOverview = ({ data = {},setCollectedFormData, onUpdate, errors = {} }) => {
+const HealthOverview = ({ data = {}, onUpdate, errors = {} }) => {
     // Define all list constants outside the component or memoize them if they were props
     const CHRONIC_ILLNESSES = [
         "Hypertension", "Diabetes", "Asthma", "COPD", "Heart Disease", "Arthritis",
@@ -503,10 +505,7 @@ const HealthOverview = ({ data = {},setCollectedFormData, onUpdate, errors = {} 
         }
     }));
 
-    setCollectedFormData(prev => ({
-        ...prev,
-        HealthOverView: overview
-    }));
+    healthOverviewData=overview;
 
     // Helper to update top-level fields
     const updateField = useCallback((field, value) => {
