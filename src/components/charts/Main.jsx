@@ -31,7 +31,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
     const [selectedChat, setSelectedChat] = useState(null);
     const [searchVisible, setSearchVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
-    const [createSearchQuery, setCreateSearchQuery] = useState("");
+    const [createSearchQuery, setCreateSearchQuery] = useState(" ");
     const [chats, setChats] = useState([]);
     const [showCreatePopup, setShowCreatePopup] = useState(false);
     const [chatNameInput, setChatNameInput] = useState("");
@@ -202,6 +202,8 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                 isPinned: false,
                 comChatAttachments: [],
             };
+
+            console.log('Rq Body', JSON.stringify(body, null, 2))
 
             const token = localStorage.getItem("token");
             const response = await axios.post(
@@ -685,7 +687,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                     </div>
                                                     {loading ? (
                                                         <div className='h-[50vh] w-full flex justify-center items-center'>
-                                                            <CircularProgress sx={{ color: '#000080' }} size={40} />
+                                                            <CircularProgress sx={{ color: '#0000FFFF' }} size={40} />
                                                         </div>) :
                                                         (
                                                             <div className="flex-1 overflow-y-auto">
