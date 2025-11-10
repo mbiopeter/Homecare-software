@@ -220,7 +220,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
             const data = response.data;
             console.log('Response Data:',JSON.stringify(data, null , 4))
             const newChat = {
-                chatId: data.chatId || Date.now(),
+                chatId: data.data.chatId || Date.now(),
                 name: chatName,
                 type: chatType,
                 members: selectedUsers,
