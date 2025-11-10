@@ -684,7 +684,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                         </button>
                                                     </div>
                                                     {loading ? (
-                                                        <div className='h-[90vh] w-full flex justify-center items-center'>
+                                                        <div className='h-[50vh] w-full flex justify-center items-center'>
                                                             <CircularProgress sx={{ color: '#000080' }} size={40} />
                                                         </div>) :
                                                         (
