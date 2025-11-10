@@ -112,17 +112,3 @@ export const handleFetchReactions = async () => {
         console.log('Error fetching reactions:', error);
     }
 };
-
-const fetchAttachments = async (id) => {
-    try {
-        const response = await axios.get(`https://api.clockincare.com/attachmentBytes/ComMessageAttachment/${id}`, {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem('token')}`,
-            },
-        });
-
-        console.log()
-    } catch (error) {
-        console.log('Error fetching attacments:', error);
-    }
-}

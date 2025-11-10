@@ -308,7 +308,35 @@ function buildNestedPosts(flatPosts) {
 
 
 
-export const mapApiMessagesToPosts = async (apiMessages,currentUserId = "u_me",defaultReactions) => {
+// Helper: fetchAttachments (as discussed before)
+export const fetchAttachments = async (id) => {
+    try {
+        const response = await axios.get(
+            `https://api.clockincare.com/attachmentBytes/ComMessageAttachment/${id}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+                responseType: 'arraybuffer', // required for image bytes
+            }
+        );
+
+        const contentType = response.headers['content-type'];
+        const blob = new Blob([response.data], { type: contentType });
+        const fileURL = URL.createObjectURL(blob);
+
+        return fileURL; // usable as <img src={fileURL} />
+    } catch (error) {
+        console.error(`Error fetching attachment (${id}):`, error);
+        return null;
+    }
+};
+
+
+
+// Main function
+export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me", defaultReactions) => {
+    // Step 1: Fetch reactions for each message
     const reactionPromises = apiMessages.map(async (msg) => {
         try {
             const res = await axios.get(
@@ -341,53 +369,64 @@ export const mapApiMessagesToPosts = async (apiMessages,currentUserId = "u_me",d
         return acc;
     }, {});
 
-    const flatPosts = apiMessages.map((msg) => {
-        const attachments =
-            msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
-                ? msg.comMessageAttachments.map((a, i) => ({
-                        id: a.fileId || `att_${i}_${msg.messageId}`,
-                        name: a.fileName || "attachment",
-                        url: a.fileUrl || "#",
-                        type: a.fileType?.startsWith("image") ? "image" : "file",
-                        sizeLabel: a.fileSizeInBytes
-                            ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
-                            : "",
-                    }))
+    // Step 2: Map messages to post objects (and fetch attachments)
+    const flatPosts = await Promise.all(
+        apiMessages.map(async (msg) => {
+            // Process attachments
+            const attachments = msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+                ? await Promise.all(
+                    msg.comMessageAttachments.map(async (a, i) => {
+                        const fileUrl = await fetchAttachments(a.comMessageAttachmentId);
+                        return {
+                            id: a.fileId || `att_${i}_${msg.messageId}`,
+                            name: a.fileName || "attachment",
+                            url: fileUrl || "#",
+                            type: a.fileType?.startsWith("image") ? "image" : "file",
+                            sizeLabel: a.fileSizeInBytes
+                                ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                                : "",
+                        };
+                    })
+                )
                 : [];
 
-        const messageReactions = reactionsMap[msg.messageId] || {};
+            // Add reactions
+            const messageReactions = reactionsMap[msg.messageId] || {};
+            const updatedReactions = defaultReactions.map((r) => {
+                const details = messageReactions[r.comReactionId] || { count: "0", me: false };
+                return {
+                    ...r,
+                    count: parseInt(details.count),
+                    me: details.me,
+                };
+            });
 
-        const updatedReactions = defaultReactions.map((r) => {
-            const details = messageReactions[r.comReactionId] || { count: "0", me: false };
+            // Build post object
             return {
-                ...r,
-                count: parseInt(details.count),
-                me: details.me,
+                id: msg.messageId,
+                author: {
+                    id: msg.sender === "ME" ? currentUserId : msg.senderId || "u_unknown",
+                    name: msg.senderName || "Unknown",
+                    avatar:
+                        msg.sender === "ME"
+                            ? "https://i.pravatar.cc/64?img=12"
+                            : "https://i.pravatar.cc/64?img=5",
+                    role: msg.sender === "ME" ? "Member" : "User",
+                    online: true,
+                },
+                createdAt: msg.timestamp,
+                text: msg.content,
+                attachments,
+                checklist: [],
+                type: msg.type || "text",
+                reactions: updatedReactions,
+                replyToMessageId: msg.replyToMessageId || "",
+                replies: [],
             };
-        });
+        })
+    );
 
-        return {
-            id: msg.messageId,
-            author: {
-                id: msg.sender === "ME" ? currentUserId : msg.senderId || "u_unknown",
-                name: msg.senderName || "Unknown",
-                avatar:
-                    msg.sender === "ME"
-                        ? "https://i.pravatar.cc/64?img=12"
-                        : "https://i.pravatar.cc/64?img=5",
-                role: msg.sender === "ME" ? "Member" : "User",
-                online: true,
-            },
-            createdAt: msg.timestamp,
-            text: msg.content,
-            attachments,
-            checklist: [],
-            type: msg.type || "text",
-            reactions: updatedReactions,
-            replyToMessageId: msg.replyToMessageId || "",
-            replies: [],
-        };
-    });
-    console.log('Mapped reactions:',JSON.stringify(flatPosts,null,4));
+    console.log('Mapped posts with reactions and attachments:', JSON.stringify(flatPosts, null, 4));
+
     return buildNestedPosts(flatPosts);
 };
