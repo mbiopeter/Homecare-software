@@ -232,6 +232,32 @@ export const allUsers = [
     }
 ]
 
+export const handleFetchUser = async () => {
+    try {
+        const response = await axios.get(
+            `https://api.clockincare.com/SYS/sys?desc=fetchingUserDetails&token=uZBeupw3rmC0KSTWgu3822esca8%2BrOlVVn5is32VHiIXBpOu7nqKqaj9u48AUaPQUOLdDDW8wJjMTenhd%2BZxotspCK9fN65GCYUTYHr6PenIWcumq6CpeaY83YmGbINp4aW7DrovEWtquYD%2FS9o0c%2B5dUCBSOkmZE%2FhZYdFYw6eKcJknnShzTPy5btyGP7PvRpSsdQu2qmn9KyvOxKMcbl6nfQyITTra6Z2NF99M3pUb8LdMLVfSV6gBfwsu9pxQnUj1p9GKWpeET8yA0qjGNpFCxCv%2F54DzIJHoqQyOXn2vrMeq0kKUmnKU0aSBh%2FKMy%2FPwEZy4SFlKLosffquoYhUzlFG2gcg2RiLKNQUGjW0yXgo%3D`,
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        if (response && response.data) {
+            const formattedData = response.data.map((user, index) => ({
+                id: index + 1,
+                email: user.email,
+                name: user.userName, 
+            }));
+            return formattedData;
+        }
+    } catch (error) {
+        console.error("Error fetching user details:", error);
+        return [];
+    }
+};
+
+
 // Determine message delivery status
 export const getMessageStatus = (msg) => {
     if (msg.read) return "read";

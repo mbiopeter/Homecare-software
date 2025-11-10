@@ -88,7 +88,7 @@ const baseNavLinks = [
 
 const UpBar = ({ user }) => {
     const { hasRole } = useUserRoles();
-    const {loading} = useContext(ItemsContext);
+    const {loading, setLoading} = useContext(ItemsContext);
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');

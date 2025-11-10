@@ -16,11 +16,10 @@ import {
     subscribeToChat,
     unsubscribe,
 } from "../../api/useWebSocket";
-import { allUsers, formatChatTime, mapApiMessages } from "./ChartComponents";
+import { formatChatTime, handleFetchUser, mapApiMessages } from "./ChartComponents";
 import GroupChart from "./GroupChart";
 import PrivateChart from "./PrivateChart";
 import CircularProgress from '@mui/material/CircularProgress';
-import { SpecificChatsApi } from "../../api/Chat";
 
 export default function PopupMenu({ isOpen, onClose, user }) {
     const { allMyChats } = useContext(ItemsContext);
@@ -43,6 +42,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
     const [hoveredChatId, setHoveredChatId] = useState(null);
     const [profileModalData, setProfileModalData] = useState(null);
     const [filesModalData, setFilesModalData] = useState(null);
+    const [allUsers, setAllUsers] = useState([]);
     const rootRef = useRef();
 
     const chatType =
@@ -59,8 +59,24 @@ export default function PopupMenu({ isOpen, onClose, user }) {
         );
     }, []);
 
+    const fetchusers = async () => {
+        try{
+            setLoading(true);
+            const users = await handleFetchUser();
+            setAllUsers(users);
+        }catch(error){
+            console.log(error);
+        } finally{
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        fetchusers();
+    },[])
     // format chats from context into a consistent structure
     useEffect(() => {
+        
         const currentUserName = user?.userName;
 
         if (!allMyChats || allMyChats.length === 0) {
@@ -109,7 +125,6 @@ export default function PopupMenu({ isOpen, onClose, user }) {
         });
 
         setChats(formattedChats);
-        //console.debug("formattedChats:", formattedChats);
     }, [allMyChats, user]);
 
     // subscribe to a selected chat's messages (preserve behavior)
@@ -136,7 +151,6 @@ export default function PopupMenu({ isOpen, onClose, user }) {
             setSubscription(newSub);
         }
         return () => subscription && unsubscribe(subscription);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedChat]);
 
     // toggle user selection for creating chats (keeps old semantics)
@@ -202,8 +216,9 @@ export default function PopupMenu({ isOpen, onClose, user }) {
             );
 
             const data = response.data;
+            console.log('Response Data:',JSON.stringify(data, null , 4))
             const newChat = {
-                chatId: data.id || Date.now(),
+                chatId: data.chatId || Date.now(),
                 name: chatName,
                 type: chatType,
                 members: selectedUsers,
@@ -219,9 +234,9 @@ export default function PopupMenu({ isOpen, onClose, user }) {
             setShowCreatePopup(false);
 
             if (chatType === "normal") {
-                await startConversation({ ...newChat, type: "private" });
+                startConversation({ ...newChat, type: "private" });
             } else {
-                await startConversation(newChat);
+                startConversation(newChat);
             }
         } catch (error) {
             console.error("Error creating chat:", error);
@@ -314,7 +329,6 @@ export default function PopupMenu({ isOpen, onClose, user }) {
         setProfileModalData(modalData);
     };
 
-    // helper: open files modal with mock or derived files (since original html had static files)
     const openFilesModal = (chat) => {
         const files = [
             { name: "Logo_Concept_v3.fig", size: "2.1 MB", date: "Oct 30", icon: "fig" },
@@ -327,7 +341,6 @@ export default function PopupMenu({ isOpen, onClose, user }) {
         });
     };
 
-    // accessibility & click-outside: close preview if clicking outside root (optional helpful behavior)
     useEffect(() => {
         const onDocClick = (e) => {
             if (!rootRef.current) return;
@@ -339,7 +352,6 @@ export default function PopupMenu({ isOpen, onClose, user }) {
         return () => document.removeEventListener("click", onDocClick);
     }, []);
 
-    // Render: main UI follows original structure but enhanced with hover previews and modals
     return (
         <AnimatePresence>
             {isOpen && (
@@ -671,23 +683,29 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                             <X className="w-5 h-5" />
                                                         </button>
                                                     </div>
-                                                    <div className="flex-1 overflow-y-auto">
-                                                        {allUsers
-                                                            .filter((u) => selectedUsers.includes(u.id))
-                                                            .map((user) => (
-                                                                <div key={user.id} className="flex items-center gap-3 p-2 border-b border-gray-100">
-                                                                    <img
-                                                                        src={user.avatar || "https://i.pravatar.cc/40"}
-                                                                        alt={user.name}
-                                                                        className="w-8 h-8 rounded-full object-cover"
-                                                                    />
-                                                                    <div className="flex flex-col">
-                                                                        <span className="text-sm font-medium">{user.name}</span>
-                                                                        <span className="text-xs text-gray-500">{user.email}</span>
-                                                                    </div>
-                                                                </div>
-                                                            ))}
-                                                    </div>
+                                                    {loading ? (
+                                                        <div className='h-[90vh] w-full flex justify-center items-center'>
+                                                            <CircularProgress sx={{ color: '#000080' }} size={40} />
+                                                        </div>) :
+                                                        (
+                                                            <div className="flex-1 overflow-y-auto">
+                                                                {allUsers
+                                                                    .filter((u) => selectedUsers.includes(u.id))
+                                                                    .map((user) => (
+                                                                        <div key={user.id} className="flex items-center gap-3 p-2 border-b border-gray-100">
+                                                                            <img
+                                                                                src={user.avatar || "https://i.pravatar.cc/40"}
+                                                                                alt={user.name}
+                                                                                className="w-8 h-8 rounded-full object-cover"
+                                                                            />
+                                                                            <div className="flex flex-col">
+                                                                                <span className="text-sm font-medium">{user.name}</span>
+                                                                                <span className="text-xs text-gray-500">{user.email}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                            </div>
+                                                        )}
                                                 </motion.div>
                                             )}
                                         </AnimatePresence>
