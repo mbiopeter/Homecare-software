@@ -18,7 +18,7 @@ import Picker from 'emoji-picker-react';
 import ReactionModal from "./GroupComp";
 import { handleFetchReactions, SpecificChatMembersApi, SpecificChatsApi } from "../../api/Chat";
 import CircularProgress from '@mui/material/CircularProgress';
-import { mapApiMessagesToPosts } from "./ChartComponents";
+import { fetchAttachments, mapApiMessagesToPosts } from "./ChartComponents";
 import axios from "axios";
 
 
