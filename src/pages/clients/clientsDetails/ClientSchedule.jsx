@@ -38,6 +38,7 @@ import {
   Clock,
   AlertCircle,
 } from 'lucide-react';
+import { ToastModal } from '../../../components/ToastModal';
 
 
 // all caregivers and the service they provide
@@ -139,11 +140,15 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
 
 //add a new schedule
 const Modal = ({ isOpen, onClose, title }) => {
-  const { visitTypes, allCaregivers, shiftTemplates } = useContext(ItemsContext);
+  const { visitTypes, allCaregivers, shiftTemplates, setLoading } = useContext(ItemsContext);
   const location = useLocation();
   const pathSegments = location.pathname.split('/');
   const entityNameFromUrl = decodeURIComponent(pathSegments[3]);
   const entityIdFromUrl = decodeURIComponent(pathSegments[4]);
+  const [services, setServices] = useState([]);
+  const [showPopup, setShowPopup] = useState(false);
+  const [showPopupTitle, setShowPopupTiltle] = useState("");
+  const [showPopupMessage, setShowPopupMessage] = useState("");
 
   const allocatedHours = 1000;
   const usedHours = 18;
@@ -151,8 +156,43 @@ const Modal = ({ isOpen, onClose, title }) => {
   const [remainingHours, setRemainingHours] = useState(
     allocatedHours - usedHours,
   );
-  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+
+    const handleFetch = async () => {
+      try {
+        setLoading(true);
+        const response = await axios.get(
+          "https://api.clockincare.com/VService/Size1/list",
+          {
+              headers: {
+                  Authorization: `Bearer ${localStorage.getItem("token")}`,
+              },
+          }
+        );
+
+        if (response?.data) {
+          const formattedServices = response.data.map((item) => ({
+              id: item.vserviceId, 
+              type: item.type,
+              price: item.price,
+              overtime: item.overtime,
+              hours: item.hours,
+              createdDate: item.createdDate,
+              lastModifiedDate: item.lastModifiedDate,
+              createdBy: item.createdBy,
+              lastModifiedBy: item.lastModifiedBy,
+          }));
+          setServices(formattedServices);
+        }
+      } catch (error) {
+          console.error("Error fetching services:", error);
+      } finally {
+          setLoading(false);
+      }
+    };
+    useEffect(() => {
+        handleFetch();
+    },[showPopup])
 
   const [formState, setFormState] = useState({
     client: entityNameFromUrl,
@@ -244,8 +284,8 @@ const Modal = ({ isOpen, onClose, title }) => {
   }, [formState.shift, formState.selectedDayDates, shiftTemplates]);
 
   const calculateShiftDuration = (start, end) => {
-    const [sh, sm] = start?.split(':').map(Number);
-    const [eh, em] = end?.split(':').map(Number);
+    const [sh, sm] = (start ?? "0:0").split(':').map(Number);
+    const [eh, em] = (end ?? "0:0").split(':').map(Number);
     let hours = eh + em / 60 - (sh + sm / 60);
     if (hours < 0) hours += 24;
     return hours;
@@ -455,15 +495,14 @@ const Modal = ({ isOpen, onClose, title }) => {
           );
 
           if (response) {
-              toast.success('Visit Schedules successfully opened!', {
-                  position: 'top-left',
-              });
+            setShowPopup(true);
+            setShowPopupTiltle('Visit');
+            setShowPopupMessage('Visit Successfully created!');
           }
       } catch (error) {
-          console.error('Error:', error.response?.data?.message || error.message);
-          toast.error('Unable to open one or more visits', {
-              position: 'top-left',
-          });
+          setShowPopup(true);
+          setShowPopupTiltle('Visit');
+          setShowPopupMessage('Unable to create Visit at the monent!');
       } finally {
           setLoading(false);
       }
@@ -501,410 +540,402 @@ const Modal = ({ isOpen, onClose, title }) => {
   }, [showRecommendationModal]); 
 
   return (
-    <RetroModal open={isOpen} onClose={onClose} title={title} onSave={handleSubmit}>
-        <div className="flex flex-col h-full">
-            <div className="p-4 flex flex-col gap-4 overflow-y-auto">
-              {/* Client */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Client</label>
-                <input
-                  type="text"
-                  name="client"
-                  value={formState.client}
-                  readOnly
-                  className="retro-input"
-                />
-              </div>
-
-              {/* Shift Type */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Shift type</label>
-                <select
-                  name="shift"
-                  value={formState.shift}
-                  onChange={handleChange}
-                  className={`retro-input ${errors.shift && 'border-red-500' }`}>
-                  <option value="">Select</option>
-                  {shiftTemplates?.map((item, index) => (
-                    <option key={index} value={item.code}>
-                      {item.code} ({item.start}-{item.end})
-                    </option>
-                  ))}
-                </select>
-                {errors.shift && <p className="text-red-500 text-xs">{errors.shift}</p>}
-              </div>
-
-              {/* Start Date */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Start Date</label>
-                <DatePicker
-                  selected={formState.startDate}
-                  onChange={(date) => handleDateInput('startDate', date)}
-                  placeholderText="Select start date"
-                  className={`w-full retro-input ${errors.startDate && 'border-red-500'}`}
-                />
-                {errors.startDate && <p className="text-red-500 text-xs">{errors.startDate}</p>}
-              </div>
-
-              {/* End Date */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">End Date</label>
-                <DatePicker
-                  selected={formState.endDate}
-                  onChange={(date) => handleDateInput('endDate', date)}
-                  placeholderText="Select end date"
-                  className={`retro-input w-full ${errors.endDate && 'border-red-500'}`}
-                />
-                {errors.endDate && <p className="text-red-500 text-xs">{errors.endDate}</p>}
-              </div>
-
-              {/* Date Range Summary */}
-              {formState.startDate && formState.endDate && (
-                <div className="text-sm text-gray-600">
-                  Select period from <span className='font-semibold'>{format(formState.startDate, 'd MMM yyyy')} </span>to <span className='font-bold'>{format(formState.endDate, 'd MMM yyyy')}</span>
+    <>
+      {showPopup &&<ToastModal 
+          title={showPopupTitle}
+          message={showPopupMessage}
+          onClose={() => setShowPopup(false)}
+      />}
+      <RetroModal open={isOpen} onClose={onClose} title={title} onSave={handleSubmit}>
+          <div className="flex flex-col h-full">
+              <div className="p-4 flex flex-col gap-4 overflow-y-auto">
+                {/* Client */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Client</label>
+                  <input
+                    type="text"
+                    name="client"
+                    value={formState.client}
+                    readOnly
+                    className="retro-input"
+                  />
                 </div>
-              )}
 
-              {/* Select Days with Date Selection */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-bold">
-                  Please select Days and Dates
-                </label>
-                <div className="flex flex-wrap gap-2 relative">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
-                    (day) => (
-                      <div key={day}>
-                        <label className="retro-input ">
-                          <input
-                            type="checkbox"
-                            checked={formState.selectedDayDates.some(
-                              (d) => d.day === day,
-                            )}
-                            readOnly
-                            onClick={() => handleDayClick(day)}
-                          />
-                          {day}
-                        </label>
+                {/* Shift Type */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Shift type</label>
+                  <select
+                    name="shift"
+                    value={formState.shift}
+                    onChange={handleChange}
+                    className={`retro-input ${errors.shift && 'border-red-500' }`}>
+                    <option value="">Select</option>
+                    {shiftTemplates?.map((item, index) => (
+                      <option key={index} value={item.code}>
+                        {item.code} ({item.start}-{item.end})
+                      </option>
+                    ))}
+                  </select>
+                  {errors.shift && <p className="text-red-500 text-xs">{errors.shift}</p>}
+                </div>
 
-                        {/* Calendar popup */}
-                        {calendarOpenFor === day && (
-                          <div
-                            ref={popupRef}
-                            className="absolute top-full left-0 mt-2 z-10 bg-white border border-gray-100 shadow-lg p-2 rounded-md">
-                            <p className="text-xs text-center text-gray-500 mb-2 font-bold">Please select any available {day}</p>
-                            <div className="mb-2 flex items-center justify-center gap-2 text-[11px] text-gray-600">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="inline-flex h-5 w-5 items-center justify-center rounded-md text-white font-semibold"
-                                  style={{ backgroundColor: "#E29608" }}
-                                  aria-hidden="true"/>
-                                <span>Selected days</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="inline-flex h-5 w-8 items-center justify-center rounded-md border border-gray-300 font-semibold"
-                                  style={{ color: "#0FA51B" }}
-                                  aria-hidden="true">
-                                  Date
-                                </span>
-                                <span>Available</span>
-                              </div>
-                            </div>
-                            <DatePicker
-                              selected={formState.startDate}
-                              onChange={(date) => handleDateChange(day, date)}
-                              filterDate={isDateSelectable}
-                              placeholderText={`Select a ${day} date`}
-                              dayClassName={dayClassNames}
-                              inline
+                {/* Start Date */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Start Date</label>
+                  <DatePicker
+                    selected={formState.startDate}
+                    onChange={(date) => handleDateInput('startDate', date)}
+                    placeholderText="Select start date"
+                    className={`w-full retro-input ${errors.startDate && 'border-red-500'}`}
+                  />
+                  {errors.startDate && <p className="text-red-500 text-xs">{errors.startDate}</p>}
+                </div>
+
+                {/* End Date */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">End Date</label>
+                  <DatePicker
+                    selected={formState.endDate}
+                    onChange={(date) => handleDateInput('endDate', date)}
+                    placeholderText="Select end date"
+                    className={`retro-input w-full ${errors.endDate && 'border-red-500'}`}
+                  />
+                  {errors.endDate && <p className="text-red-500 text-xs">{errors.endDate}</p>}
+                </div>
+
+                {/* Date Range Summary */}
+                {formState.startDate && formState.endDate && (
+                  <div className="text-sm text-gray-600">
+                    Select period from <span className='font-semibold'>{format(formState.startDate, 'd MMM yyyy')} </span>to <span className='font-bold'>{format(formState.endDate, 'd MMM yyyy')}</span>
+                  </div>
+                )}
+
+                {/* Select Days with Date Selection */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-bold">
+                    Please select Days and Dates
+                  </label>
+                  <div className="flex flex-wrap gap-2 relative">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
+                      (day) => (
+                        <div key={day}>
+                          <label className="retro-input ">
+                            <input
+                              type="checkbox"
+                              checked={formState.selectedDayDates.some(
+                                (d) => d.day === day,
+                              )}
+                              readOnly
+                              onClick={() => handleDayClick(day)}
                             />
+                            {day}
+                          </label>
+
+                          {/* Calendar popup */}
+                          {calendarOpenFor === day && (
+                            <div
+                              ref={popupRef}
+                              className="absolute top-full left-0 mt-2 z-10 bg-white border border-gray-100 shadow-lg p-2 rounded-md">
+                              <p className="text-xs text-center text-gray-500 mb-2 font-bold">Please select any available {day}</p>
+                              <div className="mb-2 flex items-center justify-center gap-2 text-[11px] text-gray-600">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded-md text-white font-semibold"
+                                    style={{ backgroundColor: "#E29608" }}
+                                    aria-hidden="true"/>
+                                  <span>Selected days</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="inline-flex h-5 w-8 items-center justify-center rounded-md border border-gray-300 font-semibold"
+                                    style={{ color: "#0FA51B" }}
+                                    aria-hidden="true">
+                                    Date
+                                  </span>
+                                  <span>Available</span>
+                                </div>
+                              </div>
+                              <DatePicker
+                                selected={formState.startDate}
+                                onChange={(date) => handleDateChange(day, date)}
+                                filterDate={isDateSelectable}
+                                placeholderText={`Select a ${day} date`}
+                                dayClassName={dayClassNames}
+                                inline
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  {errors.selectedDayDates && <p className="text-red-500 text-xs">{errors.selectedDayDates}</p>}
+                </div>
+
+                {/* Display Selected Day-Date Containers */}
+                {formState.selectedDayDates.length > 0 && (
+                  <div className="flex flex-col gap-4 mt-4">
+                    {formState.selectedDayDates.map(({ day, date }) => {
+                      const shift = shiftTemplates?.find(
+                        (s) => s.code === formState.shift,
+                      );
+                      return (
+                        <div
+                          key={date.getTime()}
+                          className="p-4 border border-gray-300 shadow-sm">
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="text-sm text-gray-700 font-semibold">
+                              {day}, {date.toLocaleDateString()}
+                            </span>
+                            <button
+                              onClick={() => handleRemoveSelectedDate(date)}
+                              className="text-red-500 hover:text-red-700 focus:outline-none">
+                              <ClearIcon style={{ fontSize: '1.25rem' }} />
+                            </button>
+                          </div>
+                          <div className="flex flex-row items-center justify-between gap-2">
+                            <div className="flex flex-col flex-1">
+                              <label className="text-xs text-gray-500 font-semibold">
+                                Start Time
+                              </label>
+                              <input
+                                type="time"
+                                value={dayTimes[day]?.startTime || ''}
+                                onChange={(e) =>
+                                  handleDayTimeChange(day, 'startTime', e.target.value)
+                                }
+                                min={!shift?.spansNextDay ? shift?.start : undefined}
+                                max={!shift?.spansNextDay ? shift?.end : undefined}
+                                className="retro-input "
+                              />
+                            </div>
+                            <div className="flex flex-col flex-1">
+                              <label className="text-xs text-gray-500 font-semibold">
+                                End Time
+                              </label>
+                              <input
+                                type="time"
+                                value={dayTimes[day]?.endTime || ''}
+                                onChange={(e) =>
+                                  handleDayTimeChange(day, 'endTime', e.target.value)
+                                }
+                                min={
+                                  !shift?.spansNextDay
+                                    ? dayTimes[day]?.startTime || shift?.start
+                                    : undefined
+                                }
+                                max={!shift?.spansNextDay ? shift?.end : undefined}
+                                className="retro-input "
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Visit Type */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Visit Type</label>
+                  <select
+                    name="visitType"
+                    value={formState.visitType}
+                    onChange={handleChange}
+                    className={`retro-input  ${errors.visitType && 'border-red-500'}`}>
+                    <option value='' selected></option>
+                    {(visitTypes || []).map((item, index) => (
+                      <option value={item.visitTypeId} key={index}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.visitType && <p className="text-red-500 text-xs">{errors.visitType}</p>}
+                </div>
+
+                {/* Service */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Service</label>
+                  <select
+                    name="service"
+                    value={formState.service}
+                    onChange={handleChange}
+                    className={`retro-input  ${errors.service && 'border-red-500'}`}>
+                    <option value="">Select a service</option>
+                    {services.map((item, index) => (
+                      <option key={index} value={item.id}>{item.type}</option>
+                    ))}
+                  </select>
+                  {errors.service && <p className="text-red-500 text-xs">{errors.service}</p>}
+                </div>
+
+                {/* Caregiver */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Caregiver</label>
+                  <div className="relative flex items-center gap-2">
+                    <select
+                      name="caregiver"
+                      value={formState.caregiver}
+                      onChange={handleChange}
+                      className={`retro-input w-3/4  ${errors.caregiver && 'border-red-500'}`}>
+                      <option>Select caregiver</option>
+                      {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
+                        allCaregivers.map((item, index) => (
+                          <option value={item.caregiverId} key={index}>
+                            {item.name}
+                          </option>
+                        ))}
+                    </select>
+                    <button
+                      onClick={handleRecommend}
+                      className="bg-blue-600 text-white retro-btn">
+                      RECOMMEND
+                    </button>
+                    {showRecommendationModal && (
+                      <div
+                        ref={dropdownRef}
+                        className="absolute z-30 top-full right-0 mt-2 w-80 table-background-color border border-slate-500  shadow-2xl overflow-y-auto max-h-72 backdrop-blur-sm">
+                        {recommendedCaregivers.length > 0 ? (
+                          <>
+                            <div className="px-4 py-2 border-b table-background-color flex items-center justify-between">
+                              <div className="flex items-center gap-2 text-slate-700 font-semibold">
+                                <User className="w-4 h-4 text-blue-600" />
+                                <span>Recommended Caregivers</span>
+                              </div>
+                              <button
+                                onClick={() => setShowRecommendationModal(false)}
+                                className="text-slate-500 hover:text-slate-700"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            <div className="p-2 flex flex-col divide-y divide-slate-200">
+                              {recommendedCaregivers.map((caregiver) => (
+                                <div
+                                  key={caregiver.caregiverId}
+                                  onClick={() => {
+                                    setFormState((prev) => ({
+                                      ...prev,
+                                      caregiver: caregiver.caregiverId,
+                                    }));
+                                    setShowRecommendationModal(false);
+                                  }}
+                                  className="flex justify-between items-center px-3 py-3 hover:bg-blue-50/70 cursor-pointer transition-all duration-150 rounded-lg"
+                                >
+                                  <div className="flex flex-col">
+                                    <div className="flex items-center gap-1">
+                                      <UserCircle className="w-4 h-4 text-blue-500" />
+                                      <span className="font-medium text-sm text-slate-800">{caregiver.name}</span>
+                                    </div>
+
+                                    <div className="flex gap-4 mt-1 text-xs text-slate-500">
+                                      <div className="flex items-center gap-1">
+                                        <Car className="w-3 h-3 text-emerald-500" />
+                                        <span>{caregiver.mileageCovered} mi</span>
+                                      </div>
+                                      <div className="flex items-center gap-1">
+                                        <Clock className="w-3 h-3 text-orange-400" />
+                                        <span>{caregiver.hoursAttended} hrs</span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-3">
+                                    <a href={`tel:${caregiver.phone}`} title="Call caregiver">
+                                      <PhoneOutgoing className="w-4 h-4 text-green-500 hover:text-green-600 transition-transform hover:scale-110" />
+                                    </a>
+                                    <a href="#" title="Message caregiver">
+                                      <MessageCircleMore className="w-4 h-4 text-blue-500 hover:text-blue-600 transition-transform hover:scale-110" />
+                                    </a>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center py-6 text-slate-500">
+                            <AlertCircle className="w-6 h-6 mb-2 text-amber-400" />
+                            <p className="text-sm font-medium">No caregivers available</p>
                           </div>
                         )}
                       </div>
-                    ),
-                  )}
+                    )}
+
+
+                  </div>
+                  {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
                 </div>
-                {errors.selectedDayDates && <p className="text-red-500 text-xs">{errors.selectedDayDates}</p>}
-              </div>
 
-              {/* Display Selected Day-Date Containers */}
-              {formState.selectedDayDates.length > 0 && (
-                <div className="flex flex-col gap-4 mt-4">
-                  {formState.selectedDayDates.map(({ day, date }) => {
-                    const shift = shiftTemplates?.find(
-                      (s) => s.code === formState.shift,
-                    );
-                    return (
-                      <div
-                        key={date.getTime()}
-                        className="p-4 border border-gray-300 shadow-sm">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm text-gray-700 font-semibold">
-                            {day}, {date.toLocaleDateString()}
-                          </span>
-                          <button
-                            onClick={() => handleRemoveSelectedDate(date)}
-                            className="text-red-500 hover:text-red-700 focus:outline-none">
-                            <ClearIcon style={{ fontSize: '1.25rem' }} />
-                          </button>
-                        </div>
-                        <div className="flex flex-row items-center justify-between gap-2">
-                          <div className="flex flex-col flex-1">
-                            <label className="text-xs text-gray-500 font-semibold">
-                              Start Time
-                            </label>
-                            <input
-                              type="time"
-                              value={dayTimes[day]?.startTime || ''}
-                              onChange={(e) =>
-                                handleDayTimeChange(day, 'startTime', e.target.value)
-                              }
-                              min={!shift?.spansNextDay ? shift?.start : undefined}
-                              max={!shift?.spansNextDay ? shift?.end : undefined}
-                              className="retro-input "
-                            />
-                          </div>
-                          <div className="flex flex-col flex-1">
-                            <label className="text-xs text-gray-500 font-semibold">
-                              End Time
-                            </label>
-                            <input
-                              type="time"
-                              value={dayTimes[day]?.endTime || ''}
-                              onChange={(e) =>
-                                handleDayTimeChange(day, 'endTime', e.target.value)
-                              }
-                              min={
-                                !shift?.spansNextDay
-                                  ? dayTimes[day]?.startTime || shift?.start
-                                  : undefined
-                              }
-                              max={!shift?.spansNextDay ? shift?.end : undefined}
-                              className="retro-input "
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Visit Type */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Visit Type</label>
-                <select
-                  name="visitType"
-                  value={formState.visitType}
-                  onChange={handleChange}
-                  className={`retro-input  ${errors.visitType && 'border-red-500'}`}>
-                  <option value='' selected></option>
-                  {(visitTypes || []).map((item, index) => (
-                    <option value={item.visitTypeId} key={index}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                {errors.visitType && <p className="text-red-500 text-xs">{errors.visitType}</p>}
-              </div>
-
-              {/* Service */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Service</label>
-                <select
-                  name="service"
-                  value={formState.service}
-                  onChange={handleChange}
-                  className={`retro-input  ${errors.service && 'border-red-500'}`}>
-                  <option value="">Select a service</option>
-                  <option value="personal_care">
-                    3-5 HR: Personal Care Assistance – $22.00/hr
-                  </option>
-                  <option value="companionship">
-                    3-5 HR: Companionship & Social Support – $20.00/hr
-                  </option>
-                  <option value="dementia_care">
-                    3-5 HR: Dementia/Alzheimer’s Care – $25.00/hr
-                  </option>
-                  <option value="overnight_care">
-                    8-12 HR: Overnight Supervision – $28.00/hr
-                  </option>
-                  <option value="respite_care">
-                    4-6 HR: Respite Care for Family Caregivers – $23.00/hr
-                  </option>
-                  <option value="mobility_assistance">
-                    2-4 HR: Mobility & Transfer Assistance – $21.00/hr
-                  </option>
-                </select>
-                {errors.service && <p className="text-red-500 text-xs">{errors.service}</p>}
-              </div>
-
-              {/* Caregiver */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Caregiver</label>
-                <div className="relative flex items-center gap-2">
-                  <select
-                    name="caregiver"
-                    value={formState.caregiver}
-                    onChange={handleChange}
-                    className={`retro-input w-3/4  ${errors.caregiver && 'border-red-500'}`}>
-                    <option>Select caregiver</option>
-                    {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
-                      allCaregivers.map((item, index) => (
-                        <option value={item.caregiverId} key={index}>
-                          {item.name}
-                        </option>
-                      ))}
-                  </select>
-                  <button
-                    onClick={handleRecommend}
-                    className="bg-blue-600 text-white retro-btn">
-                    RECOMMEND
-                  </button>
-                  {showRecommendationModal && (
-                    <div
-                      ref={dropdownRef}
-                      className="absolute z-30 top-full right-0 mt-2 w-80 table-background-color border border-slate-500  shadow-2xl overflow-y-auto max-h-72 backdrop-blur-sm">
-                      {recommendedCaregivers.length > 0 ? (
-                        <>
-                          <div className="px-4 py-2 border-b table-background-color flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-slate-700 font-semibold">
-                              <User className="w-4 h-4 text-blue-600" />
-                              <span>Recommended Caregivers</span>
-                            </div>
-                            <button
-                              onClick={() => setShowRecommendationModal(false)}
-                              className="text-slate-500 hover:text-slate-700"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          <div className="p-2 flex flex-col divide-y divide-slate-200">
-                            {recommendedCaregivers.map((caregiver) => (
-                              <div
-                                key={caregiver.caregiverId}
-                                onClick={() => {
-                                  setFormState((prev) => ({
-                                    ...prev,
-                                    caregiver: caregiver.caregiverId,
-                                  }));
-                                  setShowRecommendationModal(false);
-                                }}
-                                className="flex justify-between items-center px-3 py-3 hover:bg-blue-50/70 cursor-pointer transition-all duration-150 rounded-lg"
-                              >
-                                <div className="flex flex-col">
-                                  <div className="flex items-center gap-1">
-                                    <UserCircle className="w-4 h-4 text-blue-500" />
-                                    <span className="font-medium text-sm text-slate-800">{caregiver.name}</span>
-                                  </div>
-
-                                  <div className="flex gap-4 mt-1 text-xs text-slate-500">
-                                    <div className="flex items-center gap-1">
-                                      <Car className="w-3 h-3 text-emerald-500" />
-                                      <span>{caregiver.mileageCovered} mi</span>
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                      <Clock className="w-3 h-3 text-orange-400" />
-                                      <span>{caregiver.hoursAttended} hrs</span>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-3">
-                                  <a href={`tel:${caregiver.phone}`} title="Call caregiver">
-                                    <PhoneOutgoing className="w-4 h-4 text-green-500 hover:text-green-600 transition-transform hover:scale-110" />
-                                  </a>
-                                  <a href="#" title="Message caregiver">
-                                    <MessageCircleMore className="w-4 h-4 text-blue-500 hover:text-blue-600 transition-transform hover:scale-110" />
-                                  </a>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center py-6 text-slate-500">
-                          <AlertCircle className="w-6 h-6 mb-2 text-amber-400" />
-                          <p className="text-sm font-medium">No caregivers available</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-
-                </div>
-                {errors.caregiver && <p className="text-red-500 text-xs">{errors.caregiver}</p>}
-              </div>
-
-              {/* Mileage */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">Mileage</label>
-                <input
-                  type="text"
-                  name="mileage"
-                  placeholder="Mileage"
-                  value={formState.mileage}
-                  onChange={handleChange}
-                  className={`retro-input ${errors.mileage && 'border-red-500'}`}
-                />
-                {errors.mileage && <p className="text-red-500 text-xs">{errors.mileage}</p>}
-              </div>
-
-              {/* Do Not Bill / Do Not Pay */}
-              <div className="flex flex-col gap-1">
-                <label className="text-sm text-gray-700 font-semibold">
-                  Billing / Payment
-                </label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      name="doNotBill"
-                      checked={formState.doNotBill}
-                      onChange={handleChange}
-                    />
-                    Do Not Bill
-                  </label>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      name="doNotPay"
-                      checked={formState.doNotPay}
-                      onChange={handleChange}
-                    />
-                    Do Not Pay
-                  </label>
-                </div>
-              </div>
-
-              {/* Inherit ADLs */}
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-2 text-sm">
+                {/* Mileage */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">Mileage</label>
                   <input
-                    type="checkbox"
-                    name="inheritADLs"
-                    checked={formState.inheritADLs}
+                    type="text"
+                    name="mileage"
+                    placeholder="Mileage"
+                    value={formState.mileage}
                     onChange={handleChange}
+                    className={`retro-input ${errors.mileage && 'border-red-500'}`}
                   />
-                  Inherit ADLs
-                </label>
-              </div>
+                  {errors.mileage && <p className="text-red-500 text-xs">{errors.mileage}</p>}
+                </div>
 
-              {/* Summary of Hours */}
-              <div className="grid grid-cols-2 gap-2 p-2 shadow">
-                <span className="font-semibold text-sm">Used Hours:</span>
-                <span className="text-sm">{usedHours} hrs</span>
-                <span className="font-semibold text-sm">New Duration:</span>
-                <span className="text-sm">{formState.duration} hrs</span>
-                <span className="font-semibold text-sm">Remaining Hours:</span>
-                <span className="text-sm">{remainingHours} hrs</span>
-                <span className="font-semibold text-sm">Total Hours:</span>
-                <span className="text-sm">{allocatedHours} hrs</span>
+                {/* Do Not Bill / Do Not Pay */}
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm text-gray-700 font-semibold">
+                    Billing / Payment
+                  </label>
+                  <div className="flex gap-4">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        name="doNotBill"
+                        checked={formState.doNotBill}
+                        onChange={handleChange}
+                      />
+                      Do Not Bill
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        name="doNotPay"
+                        checked={formState.doNotPay}
+                        onChange={handleChange}
+                      />
+                      Do Not Pay
+                    </label>
+                  </div>
+                </div>
+
+                {/* Inherit ADLs */}
+                <div className="flex flex-col gap-1">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="inheritADLs"
+                      checked={formState.inheritADLs}
+                      onChange={handleChange}
+                    />
+                    Inherit ADLs
+                  </label>
+                </div>
+
+                {/* Summary of Hours */}
+                <div className="grid grid-cols-2 gap-2 p-2 shadow">
+                  <span className="font-semibold text-sm">Used Hours:</span>
+                  <span className="text-sm">{usedHours} hrs</span>
+                  <span className="font-semibold text-sm">New Duration:</span>
+                  <span className="text-sm">{formState.duration} hrs</span>
+                  <span className="font-semibold text-sm">Remaining Hours:</span>
+                  <span className="text-sm">{remainingHours} hrs</span>
+                  <span className="font-semibold text-sm">Total Hours:</span>
+                  <span className="text-sm">{allocatedHours} hrs</span>
+                </div>
               </div>
-            </div>
-        </div>
-    </RetroModal>
+          </div>
+      </RetroModal>
+    </>
   );
 };
 

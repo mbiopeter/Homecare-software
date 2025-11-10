@@ -299,7 +299,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           <div className="px-2 py-1 space-y-[2px]">
             <div className="text-[9px] font-semibold flex items-center gap-1">
             <span className='text-white font-bold'>
-              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} {getDisplayTime(visit, defaultSettings.use24Hour)}
+              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} 
               
               {visit.type === 'Inprogress' && (
                 <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
@@ -307,7 +307,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
             </span>
 
             </div>
-
+            <span className='text-white font-bold text-[9px]'>Dur: {getDisplayTime(visit, defaultSettings.use24Hour)}</span>
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
             )}

@@ -639,7 +639,7 @@ export const  VisitsModification = ({
             />}
             <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
                 {/* Visit Type Selector */}
-                <div className="flex flex-row justify-between w-full px-3 py-4">
+                <div className="flex flex-row gap-5 w-full px-3 py-4">
                         <label className="flex items-center space-x-2 cursor-pointer">
                             <input
                                 type="radio"
