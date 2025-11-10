@@ -309,18 +309,50 @@ export default function GroupChart({
     };
 
     //handle incoming message
-    const handleIncomingMessage = (incoming) => {
+    const handleIncomingMessage = async (incoming) => {
         if (!incoming || incoming.subject !== "new-message") return;
 
         const msg = incoming.data;
         const messageId = msg.messageId;
         const replyToId = msg.replyToMessageId || null;
 
+        // 🧩 Safely process attachments before updating state
+        const attachments = msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+            ? await Promise.all(
+                msg.comMessageAttachments.map(async (a, i) => {
+                    const attachmentId = a.fileId || a.id || a.attachmentId || null;
+
+                    if (!attachmentId) {
+                        console.warn(`⚠️ Missing fileId for attachment in message ${messageId}`, a);
+                        return {
+                            id: `att_${i}_${messageId}`,
+                            name: a.fileName || "unknown file",
+                            url: "#",
+                            type: "file",
+                            sizeLabel: "",
+                        };
+                    }
+
+                    const fileUrl = await fetchAttachments(attachmentId);
+
+                    return {
+                        id: attachmentId,
+                        name: a.fileName || "attachment",
+                        url: fileUrl || "#",
+                        type: a.fileType?.startsWith("image") ? "image" : "file",
+                        sizeLabel: a.fileSizeInBytes
+                            ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                            : "",
+                    };
+                })
+            )
+            : [];
+
+        // 🧱 Then safely update posts state
         setPosts((prevPosts) => {
-            // Deep clone state
             const updatedPosts = JSON.parse(JSON.stringify(prevPosts));
 
-            // --- 🔍 Recursive finder (for posts, replies, nested replies) ---
+            // --- Recursive helper ---
             const findItemById = (list, id) => {
                 for (let item of list) {
                     if (item.id === id) return item;
@@ -330,49 +362,6 @@ export default function GroupChart({
                 return null;
             };
 
-            // --- 🧱 Helper: build mapped post/reply object ---
-            const createMappedPost = () => {
-                const attachments =
-                    msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
-                        ? msg.comMessageAttachments.map((a, i) => ({
-                                id: a.fileId || `att_${i}_${msg.messageId}`,
-                                name: a.fileName || "attachment",
-                                url: a.fileUrl || "#",
-                                type: a.fileType?.startsWith("image") ? "image" : "file",
-                                sizeLabel: a.fileSizeInBytes
-                                    ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
-                                    : "",
-                            }))
-                        : [];
-
-                return {
-                    id: messageId,
-                    author: {
-                        id: msg.senderId || "u_unknown",
-                        name: msg.senderName || "Unknown",
-                        avatar: "https://i.pravatar.cc/64?img=12",
-                        role: "Member",
-                        online: true,
-                    },
-                    createdAt: msg.timestamp,
-                    text: msg.content,
-                    attachments,
-                    checklist: [],
-                    type: msg.type || "text",
-                    reactions: [
-                        { emoji: "👍", count: 0, me: false },
-                        { emoji: "❤️", count: 0, me: false },
-                        { emoji: "🎉", count: 0, me: false },
-                        { emoji: "🔥", count: 0, me: false },
-                        { emoji: "😂", count: 0, me: false },
-                    ],
-                    replyToMessageId: replyToId,
-                    replies: [],
-                    temp: false,
-                };
-            };
-
-            // --- 🧩 Recursive insertion (handles nested replies of any depth) ---
             const insertReplyRecursively = (list, parentId, newReply) => {
                 for (let item of list) {
                     if (item.id === parentId) {
@@ -386,7 +375,34 @@ export default function GroupChart({
                 return false;
             };
 
-            // --- 🧠 Step 1: handle temp message reconciliation (sender’s own message) ---
+            // --- Helper to build the post object ---
+            const createMappedPost = () => ({
+                id: messageId,
+                author: {
+                    id: msg.senderId || "u_unknown",
+                    name: msg.senderName || "Unknown",
+                    avatar: "https://i.pravatar.cc/64?img=12",
+                    role: "Member",
+                    online: true,
+                },
+                createdAt: msg.timestamp,
+                text: msg.content,
+                attachments,
+                checklist: [],
+                type: msg.type || "text",
+                reactions: [
+                    { emoji: "👍", count: 0, me: false },
+                    { emoji: "❤️", count: 0, me: false },
+                    { emoji: "🎉", count: 0, me: false },
+                    { emoji: "🔥", count: 0, me: false },
+                    { emoji: "😂", count: 0, me: false },
+                ],
+                replyToMessageId: replyToId,
+                replies: [],
+                temp: false,
+            });
+
+            // --- Handle temp message reconciliation ---
             const sameLocal = updatedPosts.find(
                 (p) =>
                     p.temp &&
@@ -395,7 +411,6 @@ export default function GroupChart({
             );
 
             if (sameLocal) {
-                // Replace temporary message with the server version
                 sameLocal.id = msg.messageId;
                 sameLocal.temp = false;
                 sameLocal.createdAt = msg.timestamp;
@@ -407,18 +422,7 @@ export default function GroupChart({
                     { emoji: "😂", count: 0, me: false },
                 ];
                 sameLocal.replyToMessageId = msg.replyToMessageId || "";
-                sameLocal.attachments =
-                    msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
-                        ? msg.comMessageAttachments.map((a, i) => ({
-                                id: a.fileId || `att_${i}_${msg.messageId}`,
-                                name: a.fileName || "attachment",
-                                url: a.fileUrl || "#",
-                                type: a.fileType?.startsWith("image") ? "image" : "file",
-                                sizeLabel: a.fileSizeInBytes
-                                    ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
-                                    : "",
-                            }))
-                        : [];
+                sameLocal.attachments = attachments;
                 sameLocal.author = {
                     id: msg.senderId || "u_unknown",
                     name: msg.senderName || "Unknown",
@@ -427,28 +431,24 @@ export default function GroupChart({
                 return updatedPosts;
             }
 
-            // --- 🧠 Step 2: if message already exists (rebroadcast/update), just update ---
+            // --- Update existing message if rebroadcasted ---
             const existingItem = findItemById(updatedPosts, messageId);
             if (existingItem) {
                 existingItem.text = msg.content;
                 existingItem.createdAt = msg.timestamp;
-                existingItem.attachments = msg.comMessageAttachments || [];
+                existingItem.attachments = attachments;
                 return updatedPosts;
             }
 
-            // --- 🧱 Step 3: create and insert new message ---
+            // --- Otherwise create new post ---
             const newPost = createMappedPost();
 
             if (replyToId) {
                 const inserted = insertReplyRecursively(updatedPosts, replyToId, newPost);
-                if (!inserted) {
-                    // Parent not found yet — fallback to top-level
-                    return [newPost, ...updatedPosts];
-                }
+                if (!inserted) return [newPost, ...updatedPosts];
                 return [...updatedPosts];
             }
 
-            // Otherwise, it's a top-level post
             return [newPost, ...updatedPosts];
         });
     };
