@@ -62,7 +62,9 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
     },
   };
 
-  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
+  const cfg = statusConfig[visit.status] || statusConfig.Unassigned;
+
+  //console.log("visit type:",visit.status)
 
   const [confirm, setConfirm] = useState(false);
   const [{ isDragging }, dragRef] = useDrag({
@@ -287,6 +289,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
         className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? 'cursor-move': 'cursor-default'} border relative text-xs transition-opacity ${cfg?.className}`}
         style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
         {...cfg?.style,  color: colors.textColor}}>
+
           {/* Top Millage Section */}
           {visit.usedMillage && visit.totalMillage && activeFilter.some(f => f.title === 'Millage') && (
             <div className="w-full text-white font-bold flex items-center gap-1 px-2 py-1 text-[10px] border-b border-b-gray-400">

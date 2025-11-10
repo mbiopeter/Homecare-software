@@ -229,6 +229,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                 setShowOpenVisits(false);
             }
         } catch (error) {
+            console.log(error)
             setShowPopup(true);
             setShowPopupTiltle('Visit');
             setShowPopupMessage('Unable to create Visit at the monent!');
