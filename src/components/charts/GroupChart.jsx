@@ -320,7 +320,7 @@ export default function GroupChart({
         const attachments = msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
             ? await Promise.all(
                 msg.comMessageAttachments.map(async (a, i) => {
-                    const attachmentId = a.fileId || a.id || a.attachmentId || null;
+                    const attachmentId = a.comMessageAttachmentId || a.id || a.attachmentId || null;
 
                     if (!attachmentId) {
                         console.warn(`⚠️ Missing fileId for attachment in message ${messageId}`, a);
