@@ -1,19 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Edit3, Save, Camera } from "lucide-react";
-import { FaMapMarkerAlt } from "react-icons/fa";
-import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox";
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { RetroModal } from "../../../../../components/RetroModal";
 import maleAvatar from "../../../../../assets/male.jpg";
 import femaleAvatar from "../../../../../assets/female.jpg";
-import { RetroModal } from "../../../../../components/RetroModal";
-import { User, Phone, Mail, MapPin, Calendar, Shield } from "lucide-react"; 
+import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox";
 
 const sectionLabels = {
-    bio: "Biographical Info",
-    address: "Address Info",
+    bio: "Basics",
+    address: "Address",
     insurance: "Insurance",
-    medical: "Medical Info",
-    admin: "Administrative Info",
+    medical: "Medical",
+    admin: "Administrative",
 };
 
 const labelMap = {
@@ -27,20 +23,21 @@ const labelMap = {
     race: "Race",
     occupation: "Occupation",
     maritalStatus: "Marital Status",
-    phone: "Phone",
+    phone: "Primary Phone",
     email: "Email",
     street: "Street Address",
     apt: "Apt / Suite",
     city: "City",
     state: "State / Region",
-    zip: "Postal Code",
-    houseNumber: "House Number",
+    zip: "ZIP",
     primaryInsurance: "Primary Insurance",
     policyNumber: "Policy Number",
     billingStreet: "Billing Street",
     billingCity: "Billing City",
     billingState: "Billing State",
     billingZip: "Billing ZIP",
+    allergies: "Allergies",
+    primaryPhysician: "Primary Physician",
     fallRisk: "Fall Risk",
     code: "Code",
     dx: "Diagnosis",
@@ -51,27 +48,7 @@ const labelMap = {
     class: "Class",
 };
 
-const placeholderMap = {
-    street: "123 Main St",
-    apt: "Apt 4B",
-    city: "City",
-    state: "State",
-    zip: "ZIP",
-    houseNumber: "House Number",
-    billingStreet: "123 Main St",
-    billingCity: "City",
-    billingState: "State",
-    billingZip: "ZIP",
-    fallRisk: "High",
-    code: "Full",
-    dx: "Dementia • HTN",
-};
-
-const COUNTRY_NAMES = { KE: "Kenya", US: "United States", AU: "Australia" };
-const fullCountryName = (iso) => COUNTRY_NAMES[iso] || iso || "";
-
 export default function ProfileSubPage({ selectedClient }) {
-
     const initializeProfileData = () => ({
         bio: {
             firstName: selectedClient?.user?.firstName || "N/A",
@@ -88,13 +65,12 @@ export default function ProfileSubPage({ selectedClient }) {
             email: selectedClient?.email || "N/A",
         },
         address: {
-            street: selectedClient?.street || "N/A",
-            apt: selectedClient?.apt || "N/A",
-            city: selectedClient?.city || "N/A",
-            state: selectedClient?.state || "N/A",
-            zip: selectedClient?.zip || "N/A",
-            houseNumber: selectedClient?.houseNumber || "N/A",
-            country: selectedClient?.country || "KE",
+            street: selectedClient?.street || "",
+            apt: selectedClient?.apt || "",
+            city: selectedClient?.city || "",
+            state: selectedClient?.state || "",
+            zip: selectedClient?.zip || "",
+            country: selectedClient?.country || "US",
         },
         insurance: {
             primaryInsurance: selectedClient?.primaryInsurance || "N/A",
@@ -103,16 +79,13 @@ export default function ProfileSubPage({ selectedClient }) {
             billingCity: selectedClient?.billingCity || "",
             billingState: selectedClient?.billingState || "",
             billingZip: selectedClient?.billingZip || "",
-            country: selectedClient?.billingCountry || "KE",
+            country: selectedClient?.billingCountry || "US",
         },
         medical: {
-            fallRisk: selectedClient?.medical?.fallRisk || "High",
-            code: selectedClient?.medical?.code || "Full",
-            dx: selectedClient?.medical?.dx
-                ? Array.isArray(selectedClient?.medical?.dx)
-                    ? selectedClient?.medical?.dx
-                    : String(selectedClient?.medical?.dx).split("•").map((d) => d.trim())
-                : [],
+            allergies: selectedClient?.allergies || [],
+            primaryPhysician: selectedClient?.primaryPhysician || "N/A",
+            dx: selectedClient?.dx || [],
+            fallRisk: selectedClient?.fallRisk || "Low",
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -123,19 +96,15 @@ export default function ProfileSubPage({ selectedClient }) {
         },
     });
 
-    const [editModalOpen, setEditModalOpen] = useState(false);
     const [profileData, setProfileData] = useState(initializeProfileData());
-    const [activeSection, setActiveSection] = useState("bio");
+    const [editModalSection, setEditModalSection] = useState(null);
     const [profileImage, setProfileImage] = useState(null);
     const [userCountry, setUserCountry] = useState("US");
     const [suggestions, setSuggestions] = useState([]);
     const [activeStreetKey, setActiveStreetKey] = useState("");
     const [streetErrors, setStreetErrors] = useState({});
     const [selectedFeatureByField, setSelectedFeatureByField] = useState({});
-    const [baseStreet, setBaseStreet] = useState("");
-
-    const codeOptions = ["Full", "Partial", "None", "Other"];
-    const dxOptions = ["Dementia", "Hypertension", "Diabetes", "COPD", "Asthma", "Arthritis", "Depression"];
+    const [showBioSection, setShowBioSection] = useState(false);
 
     useEffect(() => {
         setProfileData(initializeProfileData());
@@ -165,9 +134,9 @@ export default function ProfileSubPage({ selectedClient }) {
 
     const fieldKey = (section, field) => `${section}-${field}`;
 
-    const isStreetFieldCheck = (section, field) => {
-        return (section === "address" && field === "street") || (section === "insurance" && field === "billingStreet");
-    };
+    const isStreetField = (section, field) =>
+        (section === "address" && field === "street") ||
+        (section === "insurance" && field === "billingStreet");
 
     const handleStreetChange = async (section, field, value) => {
         const key = fieldKey(section, field);
@@ -175,7 +144,6 @@ export default function ProfileSubPage({ selectedClient }) {
             ...prev,
             [section]: { ...prev[section], [field]: value },
         }));
-
         setSelectedFeatureByField((prev) => {
             const next = { ...prev };
             delete next[key];
@@ -199,55 +167,28 @@ export default function ProfileSubPage({ selectedClient }) {
 
     const extractPlaceParts = (feature) => {
         let city = "", state = "", zip = "";
-        const types = feature.place_type || [];
         (feature.context || []).forEach((c) => {
-            if (!city && c.id?.startsWith("place")) city = c.text || city;
-            if (!state && c.id?.startsWith("region")) state = c.text || state;
-            if (!zip && c.id?.startsWith("postcode")) zip = c.text || zip;
+            if (!city && c.id?.startsWith("place")) city = c.text;
+            if (!state && c.id?.startsWith("region")) state = c.text;
+            if (!zip && c.id?.startsWith("postcode")) zip = c.text;
         });
-
-        if (!city && feature.text && (types.includes("place") || types.includes("locality"))) city = feature.text;
-        if (!state && feature.text && types.includes("region")) state = feature.text;
-
         return { city, state, zip };
-    };
-
-    const handleStreetBlur = (section, field) => {
-        const key = fieldKey(section, field);
-        const value = profileData[section][field];
-        const selected = selectedFeatureByField[key];
-
-        if (value && !selected) {
-            setStreetErrors((prev) => ({ ...prev, [key]: true }));
-        } else {
-            setStreetErrors((prev) => {
-                const next = { ...prev };
-                delete next[key];
-                return next;
-            });
-        }
-
-        setTimeout(() => setSuggestions([]), 150);
-        setActiveStreetKey("");
     };
 
     const handleStreetSelect = (feature, section, field) => {
         const key = fieldKey(section, field);
         const newSection = { ...profileData[section] };
-        newSection[field] = feature.place_name || feature.text || newSection[field];
-
-        if (section === "address" && field === "street") setBaseStreet(newSection[field]);
-
+        newSection[field] = feature.place_name || feature.text;
         const { city, state, zip } = extractPlaceParts(feature);
 
-        if (section === "insurance") {
-            if (city) newSection["billingCity"] = city;
-            if (state) newSection["billingState"] = state;
-            if (zip) newSection["billingZip"] = zip;
+        if (section === "address") {
+            if (city) newSection.city = city;
+            if (state) newSection.state = state;
+            if (zip) newSection.zip = zip;
         } else {
-            if (city) newSection["city"] = city;
-            if (state) newSection["state"] = state;
-            if (zip) newSection["zip"] = zip;
+            if (city) newSection.billingCity = city;
+            if (state) newSection.billingState = state;
+            if (zip) newSection.billingZip = zip;
         }
 
         setProfileData((prev) => ({ ...prev, [section]: newSection }));
@@ -257,232 +198,325 @@ export default function ProfileSubPage({ selectedClient }) {
         setActiveStreetKey("");
     };
 
-    // --- Dx handlers ---
-    const handleDxSelect = (dxValue) => {
-        if (!dxValue) return;
-        setProfileData((prev) => {
-            const existing = prev.medical?.dx || [];
-            if (existing.includes(dxValue)) return prev;
-            return {
-                ...prev,
-                medical: {
-                    ...prev.medical,
-                    dx: [...existing, dxValue],
-                },
-            };
-        });
+    const handleStreetBlur = (section, field) => {
+        const key = fieldKey(section, field);
+        const value = profileData[section][field];
+        if (value && !selectedFeatureByField[key]) {
+            setStreetErrors((prev) => ({ ...prev, [key]: true }));
+        } else {
+            setStreetErrors((prev) => {
+                const next = { ...prev };
+                delete next[key];
+                return next;
+            });
+        }
+        setTimeout(() => setSuggestions([]), 150);
+        setActiveStreetKey("");
     };
 
-    const handleDxRemove = (dxValue) => {
+    const openModal = (section) => setEditModalSection(section);
+    const closeModal = () => setEditModalSection(null);
+
+    const handleAddMultiSelect = (section, field, value) => {
         setProfileData((prev) => ({
             ...prev,
-            medical: {
-                ...prev.medical,
-                dx: (prev.medical?.dx || []).filter((d) => d !== dxValue),
+            [section]: {
+                ...prev[section],
+                [field]: Array.from(new Set([...prev[section][field], value])),
             },
         }));
     };
 
-    const currentSectionData = profileData[activeSection];
-    const hasErrors = Object.keys(streetErrors).length > 0;
+    const handleRemoveMultiSelect = (section, field, value) => {
+        setProfileData((prev) => ({
+            ...prev,
+            [section]: {
+                ...prev[section],
+                [field]: prev[section][field].filter((v) => v !== value),
+            },
+        }));
+    };
 
     return (
-        <div className="flex flex-col w-full min-h-[70vh] py-4">
-
-            {/* Top Card */}
-            <div className="bg-white border shadow-sm p-3 mt-5 flex gap-4 text-sm font-sans max-w-lg mx-auto">
-                <div className="flex flex-col items-center">
-                    <div className="w-28 h-32 bg-gray-200 border border-gray-400">
-                        <img
-                            src={profileImage || (profileData.bio.gender?.toLowerCase() === "female" ? femaleAvatar : maleAvatar)}
-                            alt="Profile Silhouette"
-                            className="w-full h-full object-cover"/>
-                    </div>
-                    <label className="text-blue-600 text-xs mt-1 cursor-pointer">
-                        [Change Photo]
-                        <input 
-                            type="file" 
-                            accept="image/*" 
-                            className="hidden" 
-                            onChange={handleImageUpload}/>
+        <div className="mx-auto">
+            {/* Profile card */}
+            <section className="win-window animate-pop p-4 flex gap-6 items-start relative">
+                <div className="w-[120px] h-[150px] relative border-2 border-gray-500 overflow-hidden">
+                    <img
+                        src={
+                            profileImage ||
+                            (profileData.bio.gender?.toLowerCase() === "female"
+                                ? femaleAvatar
+                                : maleAvatar)
+                        }
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                    />
+                    <label className="absolute bottom-0 text-center text-xs cursor-pointer bg-black/30 text-white w-full py-1">
+                        Change Photo
+                        <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleImageUpload}
+                        />
                     </label>
                 </div>
 
-                {/* Information Section */}
-                <div className="flex-1 flex flex-col">
-                    <h2 className="text-xl font-bold uppercase mb-2">
-                        {profileData.bio.lastName}, {profileData.bio.firstName}
-                    </h2>
-                    <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                        <div className="font-semibold whitespace-nowrap">Birthday:</div>
-                        <div className="ml-2">{profileData.bio.dateOfBirth}</div>
-                        <div className="font-semibold whitespace-nowrap">Primary Phone:</div>
-                        <div className="ml-2">{profileData.bio.phone}</div>
-                        <div className="font-semibold whitespace-nowrap">Race:</div>
-                        <div className="ml-2">{profileData.bio.race}</div>
-                        <div className="font-semibold whitespace-nowrap">Email:</div>
-                        <div className="ml-2">{profileData.bio.email}</div>
+                <div className="flex-1 flex flex-col justify-between">
+                    <div>
+                        <h2 className="text-2xl flex flex-row items-center font-semibold">
+                            {profileData.bio.lastName}, {profileData.bio.firstName}
+                            <div className="flex items-center gap-2 pl-5">
+                                <button className="flex items-center px-2 gap-1 bg-[#1aa13770] border border-[#1aa137] rounded-sm">
+                                    <span className="p-[3px] rounded-full bg-purple-700" />
+                                    <span className="text-gray-700 text-sm">current</span>
+                                </button>
+                                <button className="flex items-center px-2 gap-1 bg-[#98a11a70] border border-[#a1811a] rounded-sm">
+                                    <span className="text-gray-700 text-sm">
+                                        Risk: {profileData.medical.fallRisk}
+                                    </span>
+                                </button>
+                            </div>
+                        </h2>
+                        <div className="text-sm text-black">
+                            DOB: {profileData.bio.dateOfBirth} • Age: {profileData.bio.age} • Gender:{" "}
+                            {profileData.bio.gender}
+                        </div>
+                        <div className="text-sm text-black">RACE: {profileData.bio.race}</div>
+                        <div className="text-sm text-black">EMAIL: {profileData.bio.email}</div>
+                        <div className="text-sm text-black">PHONE: {profileData.bio.phone}</div>
+                        <div className="text-sm text-black">
+                            MARITAL: {profileData.bio.maritalStatus}
+                        </div>
+                        <div className="text-sm text-black">
+                            OCCUPATION: {profileData.bio.occupation}
+                        </div>
+                    </div>
+
+                    <div className="absolute hidden  right-4 top-10 md:flex flex-col gap-2">
+                        <button
+                            className="retro-btn back-color text-white w-50"
+                            onClick={() => openModal("bio")}>
+                            Edit Bio
+                        </button>
+                        <button
+                            className="retro-btn w-50 gray"
+                            onClick={() => setShowBioSection((prev) => !prev)}>
+                            {showBioSection ? "Hide Bio" : "Show Bio"}
+                        </button>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            {/* Horizontal Navigation */}
-            <div className='w-full sticky top-0 z-3 mt-5 flex justify-between overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
-                <div>
-                    {Object.keys(sectionLabels).map((section) => (
-                        <button
-                            key={section}
-                            onClick={() => setActiveSection(section)}
-                            className={`px-4 py-2 mr-2 text-sm font-medium border-b-2 transition-colors ${activeSection === section ? "retro-tab-active" : "retro-tab-inactive"}`}>
-                            {sectionLabels[section]}
-                        </button>
-                    ))}
+            {/* Optional Bio section */}
+            {showBioSection && (
+                <div className="p-4 space-y-2">
+                    <div className="retro-tab-container py-2">
+                        <strong>Biographical Information</strong>
+                    </div>
+                    <div className="bg-white retro-tab-container p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                        {Object.entries(profileData.bio).map(([field, value]) => (
+                            <React.Fragment key={field}>
+                                <div className="k">{labelMap[field] || field}</div>
+                                <div>{value}</div>
+                            </React.Fragment>
+                        ))}
+                    </div>
                 </div>
-                <button
-                    onClick={() => setEditModalOpen(true)}
-                    className="flex items-center gap-2 retro-btn"
-                    disabled={hasErrors}>
-                    <Edit3 className="h-4 w-4 text-orange-600" /> Edit
-                </button>
-            </div>
+            )}
 
-            {/* Section Info Display */}
-            <div className="mt-2 grid grid-cols-1 md:grid-cols-3 p-2 gap-4">
-                {currentSectionData &&
-                    Object.entries(currentSectionData)
-                        .filter(([key]) => key !== "country")
-                        .map(([field, value]) => {
+            {/* Sections */}
+            {["address", "insurance", "medical", "admin"].map((section) => (
+                <div key={section} className="win-window p-2 space-y-1">
+                    <div className="retro-tab-container flex justify-between items-center">
+                        <strong>{sectionLabels[section]}</strong>
+                        <button className="retro-btn" onClick={() => openModal(section)}>
+                            Edit
+                        </button>
+                    </div>
 
-                            const iconMap = {
-                                firstName: <User className="w-4 h-4 text-blue-500" />,
-                                middleName: <User className="w-4 h-4 text-blue-500" />,
-                                lastName: <User className="w-4 h-4 text-blue-500" />,
-                                nickName: <User className="w-4 h-4 text-blue-500" />,
-                                phone: <Phone className="w-4 h-4 text-green-500" />,
-                                email: <Mail className="w-4 h-4 text-red-500" />,
-                                street: <MapPin className="w-4 h-4 text-indigo-500" />,
-                                city: <MapPin className="w-4 h-4 text-indigo-500" />,
-                                state: <MapPin className="w-4 h-4 text-indigo-500" />,
-                                zip: <MapPin className="w-4 h-4 text-indigo-500" />,
-                                dateOfBirth: <Calendar className="w-4 h-4 text-yellow-500" />,
-                                age: <Calendar className="w-4 h-4 text-yellow-500" />,
-                                primaryInsurance: <Shield className="w-4 h-4 text-purple-500" />,
-                                policyNumber: <Shield className="w-4 h-4 text-purple-500" />,
-                            };
+                    {/* Address display */}
+                    {section === "address" ? (
+                        <div className="bg-white retro-tab-container p-3 text-sm">
+                            {profileData.address.street
+                                ? ` ${profileData.address.city}, ${profileData.address.apt}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
+                                : "N/A"}
+                        </div>
+                    ) : (
+                        <div className="bg-white retro-tab-container p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                            {Object.entries(profileData[section])
+                                .filter(([key]) => key !== "country")
+                                .map(([field, value]) => (
+                                    <React.Fragment key={field}>
+                                        <div className="k">{labelMap[field] || field}</div>
+                                        <div>
+                                            {Array.isArray(value) ? value.join(", ") : value}
+                                        </div>
+                                    </React.Fragment>
+                                ))}
+                        </div>
+                    )}
+                </div>
+            ))}
 
-                            const icon = iconMap[field] || <User className="w-4 h-4 text-gray-700" />;
+            {/* Modals */}
+            {editModalSection && (
+                <RetroModal
+                    open={!!editModalSection}
+                    onClose={closeModal}
+                    title={`Edit ${sectionLabels[editModalSection]}`}
+                    large
+                    onSave={closeModal}
+                >
+                    <div className="grid grid-cols-1 gap-4">
+                        {Object.entries(profileData[editModalSection])
+                            .filter(([key]) => key !== "country")
+                            .map(([field, value]) => {
+                                const key = fieldKey(editModalSection, field);
 
-                            return (
-                                <div
-                                    key={field}
-                                    className="flex items-center p-3 bg-white border gap-2">
-                                    <div className="flex-shrink-0">{icon}</div>
-                                    <div className="flex flex-col">
-                                        <span className="text-xs font-semibold uppercase text-gray-800">
-                                            {labelMap[field] || field}
-                                        </span>
-                                        <span className="text-sm font-semibold text-gray-900">
-                                            {Array.isArray(value) ? value.join(", ") : value || "—"}
-                                        </span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-            </div>
+                                if (isStreetField(editModalSection, field)) {
+                                    return (
+                                        <div key={field} className="relative flex flex-col gap-1">
+                                            <span className="text-sm">{labelMap[field]}</span>
+                                            <input
+                                                type="text"
+                                                value={value}
+                                                onChange={(e) =>
+                                                    handleStreetChange(
+                                                        editModalSection,
+                                                        field,
+                                                        e.target.value
+                                                    )
+                                                }
+                                                onBlur={() =>
+                                                    handleStreetBlur(editModalSection, field)
+                                                }
+                                                className={`retro-input border px-3 py-2 w-full ${
+                                                    streetErrors[key]
+                                                        ? "border-red-500"
+                                                        : "border-blue-500"
+                                                }`}/>
+                                            {activeStreetKey === key && suggestions.length > 0 && (
+                                                <ul className="absolute z-50 top-full left-0 w-full bg-white border border-gray-300 max-h-40 overflow-auto">
+                                                    {suggestions.map((s) => (
+                                                        <li
+                                                            key={s.id}
+                                                            className="px-2 py-1 cursor-pointer hover:bg-gray-100"
+                                                            onMouseDown={() =>
+                                                                handleStreetSelect(
+                                                                    s,
+                                                                    editModalSection,
+                                                                    field
+                                                                )
+                                                            }>
+                                                            {s.place_name || s.text}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    );
+                                }
 
-
-
-            {/* Retro Modal */}
-            <RetroModal
-                open={editModalOpen}
-                onClose={() => setEditModalOpen(false)}
-                title={`Edit ${sectionLabels[activeSection]}`}
-                large
-                onSave={() => setEditModalOpen(false)}>
-                <div className="grid grid-cols-1 gap-6">
-
-                    {currentSectionData && Object.entries(currentSectionData)
-                        .filter(([key]) => key !== "country")
-                        .map(([field, value]) => {
-                            const isStreetField = isStreetFieldCheck(activeSection, field);
-                            const keyField = `${activeSection}-${field}`;
-                            const showSuggestions = isStreetField && activeStreetKey === keyField && suggestions.length > 0;
-                            const errorShown = !!streetErrors[keyField];
-
-                            return (
-                                <div key={field} className="flex flex-col">
-                                    <span className="text-sm text-gray-900">{labelMap[field]}</span>
-
-                                    {/* Inputs */}
-                                    {activeSection === "medical" && field === "fallRisk" ? (
-                                        <select
-                                            value={value}
-                                            onChange={(e) => handleChange("medical", "fallRisk", e.target.value)}>
-                                            <option value="Low">Low</option>
-                                            <option value="High">High</option>
-                                        </select>
-                                    ) : activeSection === "medical" && field === "code" ? (
-                                        <select
-                                            value={value}
-                                            onChange={(e) => handleChange("medical", "code", e.target.value)}
-                                            className="retro-input border px-3 py-2">
-                                            {codeOptions.map((opt) => (
-                                                <option key={opt} value={opt}>{opt}</option>
-                                            ))}
-                                        </select>
-                                    ) : activeSection === "medical" && field === "dx" ? (
-                                        <>
-                                            <select
-                                                onChange={(e) => { handleDxSelect(e.target.value); e.target.selectedIndex=0; }}
-                                                className="retro-input border px-3 py-2">
-                                                <option value="">Select diagnosis</option>
-                                                {dxOptions.map((d) => <option key={d} value={d}>{d}</option>)}
-                                            </select>
-                                            <div className="mt-2 flex flex-wrap gap-2">
-                                                {(Array.isArray(value)?value:[]).map(dxItem => (
-                                                    <span key={dxItem} className="px-3 py-1 bg-blue-100 rounded-full text-sm flex items-center gap-2">
-                                                        <span>{dxItem}</span>
-                                                        <button type="button" onClick={() => handleDxRemove(dxItem)} className="text-red-500">×</button>
-                                                    </span>
+                                if (
+                                    editModalSection === "medical" &&
+                                    (field === "allergies" || field === "dx")
+                                ) {
+                                    return (
+                                        <div key={field} className="flex flex-col gap-2">
+                                            <span className="text-sm">{labelMap[field]}</span>
+                                            <div className="flex flex-wrap gap-4 mb-2">
+                                                {value.map((item) => (
+                                                    <div
+                                                        key={item}
+                                                        className="flex items-center bg-blue-400 px-2 py-1 border">
+                                                        {item}
+                                                        <button
+                                                            className="ml-1 text-red-400 font-bold"
+                                                            onClick={() =>
+                                                                handleRemoveMultiSelect(
+                                                                    editModalSection,
+                                                                    field,
+                                                                    item
+                                                                )
+                                                            }>
+                                                            ×
+                                                        </button>
+                                                    </div>
                                                 ))}
                                             </div>
-                                        </>
-                                    ) : (
+                                            <select
+                                                onChange={(e) => {
+                                                    if (e.target.value) {
+                                                        handleAddMultiSelect(
+                                                            editModalSection,
+                                                            field,
+                                                            e.target.value
+                                                        );
+                                                        e.target.value = "";
+                                                    }
+                                                }}
+                                                className="retro-input border border-blue-500 px-3 py-2">
+                                                <option value="">Select {labelMap[field]}</option>
+                                                <option value="Asthma">Asthma</option>
+                                                <option value="Diabetes">Diabetes</option>
+                                                <option value="Hypertension">Hypertension</option>
+                                                <option value="Allergy - Penicillin">
+                                                    Allergy - Penicillin
+                                                </option>
+                                            </select>
+                                        </div>
+                                    );
+                                }
+
+                                if (
+                                    editModalSection === "medical" &&
+                                    field === "fallRisk"
+                                ) {
+                                    return (
+                                        <div key={field} className="flex flex-col">
+                                            <span className="text-sm">{labelMap[field]}</span>
+                                            <select
+                                                value={value}
+                                                onChange={(e) =>
+                                                    handleChange(
+                                                        editModalSection,
+                                                        field,
+                                                        e.target.value
+                                                    )
+                                                }
+                                                className="retro-input border border-blue-500 px-3 py-2">
+                                                <option value="Low">Low</option>
+                                                <option value="High">High</option>
+                                            </select>
+                                        </div>
+                                    );
+                                }
+
+                                return (
+                                    <div key={field} className="flex flex-col">
+                                        <span className="text-sm text-gray-900">
+                                            {labelMap[field]}
+                                        </span>
                                         <input
                                             type="text"
                                             value={value}
                                             onChange={(e) =>
-                                                isStreetField ? handleStreetChange(activeSection, field, e.target.value)
-                                                : handleChange(activeSection, field, e.target.value)
+                                                handleChange(
+                                                    editModalSection,
+                                                    field,
+                                                    e.target.value
+                                                )
                                             }
-                                            onFocus={() => isStreetField && setActiveStreetKey(keyField)}
-                                            onBlur={() => isStreetField && handleStreetBlur(activeSection, field)}
-                                            className={`retro-input border px-3 py-2 ${isStreetField && errorShown ? "border-red-500" : "border-blue-500"}`}
+                                            className="retro-input border px-3 py-2 border-blue-500 w-full"
                                         />
-                                    )}
-
-                                    {/* Suggestions */}
-                                    {showSuggestions && (
-                                        <ul className="mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-300 z-50">
-                                            {suggestions.map((s) => (
-                                                <li
-                                                    key={s.id}
-                                                    className="flex items-center p-2 hover:bg-blue-100 cursor-pointer"
-                                                    onMouseDown={(ev) => { ev.preventDefault(); handleStreetSelect(s, activeSection, field); }}>
-                                                    <FaMapMarkerAlt className="mr-2 text-blue-500" />
-                                                    <span>{s.place_name}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-
-                                    {errorShown && <div className="mt-1 text-red-500 text-xs">Select an address from suggestions</div>}
-                                </div>
-                            );
-                        })
-                    }
-                </div>
-            </RetroModal>
+                                    </div>
+                                );
+                            })}
+                    </div>
+                </RetroModal>
+            )}
         </div>
     );
 }
