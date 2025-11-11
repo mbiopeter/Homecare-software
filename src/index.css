@@ -48,9 +48,7 @@
 }
 
 .retro-btn {
-/*     @apply w-auto px-4 py-1 bg-slate-400 text-nowrap border font-[600] text-[#0909af] border-black; */
-
-    @apply inline-flex items-center justify-center rounded border border-[#2f4c77] px-3 py-1.5 font-semibold text-white bg-gradient-to-b from-[#5c83bf] to-[#466eaa] hover:from-[#4f77b0] hover:to-[#3d6194]
+    @apply w-auto px-4 py-1 bg-slate-400 text-nowrap border font-[600] text-[#0909af] border-black;
 }
 .schedule-btn {
     @apply inline-flex items-center justify-center rounded border border-[#2f4c77] px-3 py-1.5 font-semibold text-white bg-gradient-to-b from-[#5c83bf] to-[#466eaa] hover:from-[#4f77b0] hover:to-[#3d6194]
