@@ -338,13 +338,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
 
             {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" &&  ( 
               <div className="text-[11px] text-white font-bold ">
-                {visit.client}: {visit.shiftType?.code}
+                clent:{visit.client}, shift: {visit.shiftType?.code}
               </div>
             )}
 
             {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' && visit.type !== 'Standalone' &&(
               <div className="text-[11px] text-white font-bold ">
-                {visit.caregiver}
+                caregiver:{visit.caregiver}
               </div>
             )}
 
@@ -371,7 +371,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           {visit.visitMileage && activeFilter.some(f => f.title === 'Millage') && (
             <div className="w-full flex items-center gap-1 px-2 py-1 text-[10px] text-white font-bold  border-t border-t-gray-400">
               <DirectionsCarOutlinedIcon style={{ fontSize: 12 }} />
-              {visit?.visitMileage?.distance}
+              {visit?.visitMileage?.distance} miles
             </div>
           )}
 
