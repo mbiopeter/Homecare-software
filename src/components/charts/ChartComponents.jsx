@@ -335,7 +335,17 @@ export const fetchAttachments = async (id) => {
 
 
 // Main function
-export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me", defaultReactions) => {
+export const mapApiMessagesToPosts = async (
+    apiMessages,
+    currentUserId = "u_me",
+    defaultReactions = [
+        { emoji: "👍", comReactionId: "1" },
+        { emoji: "❤️", comReactionId: "2" },
+        { emoji: "🎉", comReactionId: "3" },
+        { emoji: "🔥", comReactionId: "4" },
+        { emoji: "😂", comReactionId: "5" },
+    ]
+) => {
     // Step 1: Fetch reactions for each message
     const reactionPromises = apiMessages.map(async (msg) => {
         try {
@@ -348,13 +358,16 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
                 }
             );
 
-            const data = res.data || [];
+            const data = Array.isArray(res.data) ? res.data : [];
 
-            const reactionDetails = data.reduce((acc, item) => {
-                const [reactionId, details] = Object.entries(item)[0];
-                acc[reactionId] = details;
-                return acc;
-            }, {});
+            const reactionDetails =
+                data.length > 0
+                    ? data.reduce((acc, item) => {
+                            const [reactionId, details] = Object.entries(item)[0];
+                            acc[reactionId] = details;
+                            return acc;
+                        }, {})
+                        : {};
 
             return { messageId: msg.messageId, reactions: reactionDetails };
         } catch (error) {
@@ -369,41 +382,53 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
         return acc;
     }, {});
 
-    // Step 2: Map messages to post objects (and fetch attachments)
+    // Step 2: Map messages to posts
     const flatPosts = await Promise.all(
         apiMessages.map(async (msg) => {
-            // Process attachments
-            const attachments = msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
-                ? await Promise.all(
-                    msg.comMessageAttachments.map(async (a, i) => {
-                        const fileUrl = await fetchAttachments(a.comMessageAttachmentId);
-                        return {
-                            id: a.fileId || `att_${i}_${msg.messageId}`,
-                            name: a.fileName || "attachment",
-                            url: fileUrl || "#",
-                            type: a.fileType?.startsWith("image") ? "image" : "file",
-                            sizeLabel: a.fileSizeInBytes
-                                ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
-                                : "",
-                        };
-                    })
-                )
-                : [];
+            const messageId = msg.messageId;
 
-            // Add reactions
-            const messageReactions = reactionsMap[msg.messageId] || {};
-            const updatedReactions = defaultReactions.map((r) => {
-                const details = messageReactions[r.comReactionId] || { count: "0", me: false };
-                return {
-                    ...r,
-                    count: parseInt(details.count),
-                    me: details.me,
-                };
-            });
+            // Process attachments safely
+            const attachments =
+                msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
+                    ? await Promise.all(
+                            msg.comMessageAttachments.map(async (a, i) => {
+                                const fileUrl = await fetchAttachments(a.comMessageAttachmentId);
+                                return {
+                                    id: a.comMessageAttachmentId || `att_${i}_${messageId}`,
+                                    name: a.fileName || "attachment",
+                                    url: fileUrl || "#",
+                                    type: a.fileType?.startsWith("image") ? "image" : "file",
+                                    sizeLabel: a.fileSizeInBytes
+                                        ? `${(parseInt(a.fileSizeInBytes) / 1024).toFixed(1)} KB`
+                                        : "",
+                                };
+                            })
+                        )
+                    : [];
 
-            // Build post object
+            // Always ensure default reactions with 0 count
+            const messageReactions = reactionsMap[messageId] || {};
+            const updatedReactions =
+                defaultReactions && defaultReactions.length > 0
+                    ? defaultReactions.map((r) => {
+                            const details = messageReactions[r.comReactionId] || { count: "0", me: false };
+                            return {
+                                ...r,
+                                count: parseInt(details.count) || 0,
+                                me: !!details.me,
+                            };
+                        })
+                        : [
+                            { emoji: "👍", count: 0, me: false },
+                            { emoji: "❤️", count: 0, me: false },
+                            { emoji: "🎉", count: 0, me: false },
+                            { emoji: "🔥", count: 0, me: false },
+                            { emoji: "😂", count: 0, me: false },
+                        ];
+
+            // Build post
             return {
-                id: msg.messageId,
+                id: messageId,
                 author: {
                     id: msg.sender === "ME" ? currentUserId : msg.senderId || "u_unknown",
                     name: msg.senderName || "Unknown",
@@ -426,7 +451,7 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
         })
     );
 
-    console.log('Mapped posts with reactions and attachments:', JSON.stringify(flatPosts, null, 4));
+    console.log("✅ Mapped posts with fallback reactions:", flatPosts);
 
     return buildNestedPosts(flatPosts);
 };
