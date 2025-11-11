@@ -111,14 +111,14 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                     {onPrint &&<button
                                         type="button"
                                         onClick={onPrint}
-                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        className="min-w-24 px-4 py-1 schedule-btn">
                                         Print
                                     </button>}
 
                                     {onEdit &&<button
                                         type="button"
                                         onClick={onEdit}
-                                        className="min-w-24 mr-3 px-4 py-1 retro-btn">
+                                        className="min-w-24 mr-3 px-4 py-1 schedule-btn">
                                         {isEditing ?'Save':'Edit'}
                                     </button>}
                                 </div>
@@ -127,20 +127,20 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                     <button
                                         type="button"
                                         onClick={onClose}
-                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        className="min-w-24 px-4 py-1 schedule-btn">
                                         Cancel
                                     </button>
 
                                     {onCliear &&<button
                                         type="button"
                                         onClick={onCliear}
-                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        className="min-w-24 px-4 py-1 schedule-btn">
                                         Clear
                                     </button>}
                                     <button
                                         type="button"
                                         onClick={handleOk}
-                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        className="min-w-24 px-4 py-1 schedule-btn">
                                         {onSave ? 'SAVE': 'OK'}
                                     </button>
                                 </div>
@@ -259,14 +259,14 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, c
                                     <button
                                         type="button"
                                         onClick={onPrint}
-                                        className="min-w-24 px-4 py-1 retro-btn">
+                                        className="min-w-24 px-4 py-1 schedule-btn">
                                         Print
                                     </button>
                                 )}
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="min-w-24 px-4 py-1 retro-btn">
+                                    className="min-w-24 px-4 py-1 schedule-btn">
                                     Cancel
                                 </button>
                             </div>
