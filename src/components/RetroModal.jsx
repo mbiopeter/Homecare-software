@@ -222,13 +222,13 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, c
                 aria-labelledby="retroTitle"
                 style={{ left: position.x, top: position.y }}
                 className="z-50 fixed min-w-[75vw] max-w-[75vw] min-h-[75vh] max-h-[75vh]">
-                <div className="background-color border border-black">
+                <div className="background-color rounded border border-black">
                     <div className="m-1 border border-black">
                         {/* Title bar */}
                         <div
                             ref={dragBarRef}
                             onMouseDown={startDrag}
-                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 text-white bg-gradient-to-r from-[#000080] to-[#1084d0] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 text-white header-color">
                             <span className="inline-block w-4 h-4 bg-white shadow-[inset_0_0_0_1px_#000]" />
                             <h2
                                 id="retroTitle"
