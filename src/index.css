@@ -53,6 +53,9 @@
 .schedule-btn {
     @apply inline-flex items-center justify-center rounded border border-[#2f4c77] px-3 py-1.5 font-semibold text-white bg-gradient-to-b from-[#5c83bf] to-[#466eaa] hover:from-[#4f77b0] hover:to-[#3d6194]
 }
+.header-color {
+    @apply font-semibold text-white bg-gradient-to-b from-[#5c83bf] to-[#466eaa]
+}
 .schedule-btn-active {
     @apply inline-flex items-center justify-center rounded border border-[#4a8ef4] px-3 py-1.5 font-semibold text-white bg-gradient-to-b from-[#2770df] to-[#0066ff] hover:from-[#4f77b0] hover:to-[#006aff]
 }

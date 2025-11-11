@@ -78,13 +78,13 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                     ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]' 
                     : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
                 }`}>
-                <div className="background-color border border-black">
+                <div className="background-color border border-black rounded">
                     <div className="m-1 border border-black">
                         {/* Title bar */}
                         <div
                             ref={dragBarRef}
                             onMouseDown={startDrag}
-                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 text-white bg-gradient-to-r from-[#000080] to-[#1084d0] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 header-color shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
                             <span className="inline-block w-4 h-4 bg-white shadow-[inset_0_0_0_1px_#000]" />
                             <h2 id="retroTitle" className="font-bold text-sm tracking-[0.2px] drop-shadow-[1px_1px_0_rgba(0,0,0,0.35)]">
                                 {title}
