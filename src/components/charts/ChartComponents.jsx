@@ -360,14 +360,13 @@ export const mapApiMessagesToPosts = async (
 
             const data = Array.isArray(res.data) ? res.data : [];
 
-            const reactionDetails =
-                data.length > 0
-                    ? data.reduce((acc, item) => {
-                            const [reactionId, details] = Object.entries(item)[0];
-                            acc[reactionId] = details;
-                            return acc;
-                        }, {})
-                        : {};
+            const reactionDetails = data.length
+                ? data.reduce((acc, item) => {
+                    const [reactionId, details] = Object.entries(item)[0];
+                    acc[reactionId] = details;
+                    return acc;
+                }, {})
+                : {};
 
             return { messageId: msg.messageId, reactions: reactionDetails };
         } catch (error) {
@@ -387,14 +386,27 @@ export const mapApiMessagesToPosts = async (
         apiMessages.map(async (msg) => {
             const messageId = msg.messageId;
 
-            // Process attachments safely
+            // Safely process attachments
             const attachments =
                 msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
                     ? await Promise.all(
                             msg.comMessageAttachments.map(async (a, i) => {
-                                const fileUrl = await fetchAttachments(a.comMessageAttachmentId);
+                                const attachmentId = a.comMessageAttachmentId || a.id || a.attachmentId || null;
+
+                                if (!attachmentId) {
+                                    console.warn(`⚠️ Missing attachment ID for message ${messageId}`, a);
+                                    return {
+                                        id: `att_${i}_${messageId}`,
+                                        name: a.fileName || "unknown file",
+                                        url: "#",
+                                        type: "file",
+                                        sizeLabel: "",
+                                    };
+                                }
+
+                                const fileUrl = await fetchAttachments(attachmentId);
                                 return {
-                                    id: a.comMessageAttachmentId || `att_${i}_${messageId}`,
+                                    id: attachmentId,
                                     name: a.fileName || "attachment",
                                     url: fileUrl || "#",
                                     type: a.fileType?.startsWith("image") ? "image" : "file",
@@ -406,11 +418,11 @@ export const mapApiMessagesToPosts = async (
                         )
                     : [];
 
-            // Always ensure default reactions with 0 count
+            // Merge reactions from API with defaults
             const messageReactions = reactionsMap[messageId] || {};
             const updatedReactions =
                 defaultReactions && defaultReactions.length > 0
-                    ? defaultReactions.map((r) => {
+                        ? defaultReactions.map((r) => {
                             const details = messageReactions[r.comReactionId] || { count: "0", me: false };
                             return {
                                 ...r,
@@ -426,7 +438,7 @@ export const mapApiMessagesToPosts = async (
                             { emoji: "😂", count: 0, me: false },
                         ];
 
-            // Build post
+            // Build post object
             return {
                 id: messageId,
                 author: {
@@ -447,11 +459,13 @@ export const mapApiMessagesToPosts = async (
                 reactions: updatedReactions,
                 replyToMessageId: msg.replyToMessageId || "",
                 replies: [],
+                temp: false,
             };
         })
     );
 
-    console.log("✅ Mapped posts with fallback reactions:", flatPosts);
+    console.log("✅ Mapped posts with attachments + reactions:", flatPosts);
 
     return buildNestedPosts(flatPosts);
 };
+
