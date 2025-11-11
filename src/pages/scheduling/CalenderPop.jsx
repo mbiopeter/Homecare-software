@@ -108,6 +108,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         endTime: '',
         client: '',
         caregiver: '',
+    /*     caregivers: [''], */
         service: '',
         visitShiftTypeId:'',
         visitTypeId:'',
@@ -151,6 +152,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         caregiver: formData.caregiver 
             ? { caregiverId: formData.caregiver } 
             : null,
+/*         caregivers: formData?.caregivers.map(id => ({ caregiverId: id })), */
         client: { clientId: formData.client || null },
         aDLs: formData.inheritAdls,
         vitals: [],
@@ -162,6 +164,24 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
             visitShiftTypeId:formData.visitShiftTypeId
         }
     };
+
+    const handleCaregiverChange = (index, caregiverId) => {
+        setFormData(prev => {
+            const newCaregivers = [...prev.caregivers];
+            newCaregivers[index] = caregiverId;
+            return { ...prev, caregivers: newCaregivers };
+        });
+    };
+
+    const addCaregiver = () => {
+        setFormData(prev => ({ ...prev, caregivers: [...prev.caregivers, ""] }));
+    };
+
+    const availableCaregivers = (index) => {
+        const selectedIds = formData.caregivers.filter((_, i) => i !== index);
+        return allCaregivers.filter(c => !selectedIds.includes(c.caregiverId));
+    };
+
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -403,6 +423,30 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                         </select>
                     </label>}
 
+{/*                     <div className="caregivers-container flex flex-col gap-2">
+                        <div className="mb-1 font-semibold">Caregiver Names</div>
+                        {formData.caregivers.map((cg, index) => (
+                            <select
+                                key={index}
+                                value={cg}
+                                onChange={(e) => handleCaregiverChange(index, e.target.value)}
+                                className="retro-input w-full">
+                                <option value="">Select Caregiver</option>
+                                {availableCaregivers(index).map((c) => (
+                                    <option key={c.caregiverId} value={c.caregiverId}>{c.name}</option>
+                                ))}
+                            </select>
+                        ))}
+
+                        <button
+                            type="button"
+                            className="bg-blue-500 text-white retro-btn w-max"
+                            onClick={addCaregiver}>
+                            Add Another Caregiver
+                        </button>
+                    </div>
+ */}
+
                     {isStandalone &&<label>
                         <div className="mb-1 font-semibold">Standalone Description<span className='text-red-600'>*</span></div>
                         <textarea className='retro-input w-full' placeholder='eg: Doctor to attend the client for checkup'></textarea>
@@ -474,6 +518,8 @@ export const  VisitsModification = ({
         shift: {},
         startTime: '',
         endTime: '',
+        clockInTime:'',
+        clockOutTime:'',
         client: '',
         caregiver: '',
         careType: '',
@@ -517,6 +563,8 @@ export const  VisitsModification = ({
             shift: data?.shiftType?.code,
             startTime: formatTime(data.startingTime),
             endTime: formatTime(data.endingTime),
+            clockInTime: formatTime(data.clockInTime),
+            clockOutTime: formatTime(data.clockOutTime),
             client: data?.clientId || '',
             caregiver: data?.caregiverId || '',
             careType: data?.type || '',
@@ -566,8 +614,8 @@ export const  VisitsModification = ({
         visitId: formData.visitId,
         startingTime: `${formData.date}T${formData.startTime}:00`,
         endingTime: `${formData.date}T${formData.endTime}:00`,
-        clockInTime: `${formData.date}T${formData.startTime}:00`,
-        clockOutTime: `${formData.date}T${formData.endTime}:00`,
+        clockInTime: `${formData.date}T${formData.clockInTime}:00`,
+        clockOutTime: `${formData.date}T${formData.clockOutTime}:00`,
         visitStatus:formData.caregiver && !isStandalone ? 'Scheduled' : isStandalone ? 'Standalone': 'Unassigned',
         visitType: {
             visitTypeId: formData.visitTypeId
