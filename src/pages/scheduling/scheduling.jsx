@@ -662,7 +662,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                           key={index}
                           onClick={() => setActiveBtn(btn.name)}
                           style={{ backgroundColor: bg }}
-                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px]  retro-btn font-bold text-white`}>
+                          className={`group relative flex flex-row items-center gap-1 px-2 py-[2px]  retro-btn-schedule font-bold text-white`}>
                             {renderLegendsIcons(btn.name)}
                             <span className='text-[12px]'>{btn.name}</span>
                           <div
