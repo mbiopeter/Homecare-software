@@ -47,6 +47,7 @@ export const AllVisitsApi = async () => {
 
                 return {
                     ...visit,
+                    type: visit.status,
                     clientAdmin: adminCache[visit.clientAdmin] || visit.clientAdmin,
                     caregiverAdmin: adminCache[visit.caregiverAdmin] || visit.caregiverAdmin
                 };

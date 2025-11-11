@@ -62,7 +62,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
     },
   };
 
-  const cfg = statusConfig[visit.status] || statusConfig.Unassigned;
+  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
 
   //console.log("visit type:",visit.status)
 
@@ -209,27 +209,47 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
     }
   }
 
-  const getDisplayTime = (visit, use24Hour) => {
+  const getDisplayTime = (visit, use24Hour = false) => {
     const format = (datetime) => {
       if (!datetime) return "N/A";
       const date = new Date(datetime);
-      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: !use24Hour });
+      return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: !use24Hour,
+      });
     };
 
-    switch (visit.type) {
-      case "Inprogress":
-      case "In Progress":
-        return `(${format(visit.clockInTime)} -)`;
+    const start = format(visit.clockInTime);
+    const end = visit.clockOutTime ? format(visit.clockOutTime) : "";
 
-      case "Completed":
-      case "Verified":
-        return `(${format(visit.clockInTime)} - ${format(visit.clockOutTime)})`;
-
-      default:
-        return `(${visit.visitDuration || visit.time})`; 
+    if (visit.clockInTime) {
+      return end ? `${start} - ${end}` : `${start} -`;
     }
+    return `${visit.visitDuration || visit.time || "N/A"}`;
   };
 
+  const getDurationInHours = (startTime, endTime) => {
+    if (!startTime || !endTime) return "0 min";
+
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+
+    const diffMs = end - start;
+    if (isNaN(diffMs) || diffMs <= 0) return "0 min";
+
+    const totalMinutes = Math.floor(diffMs / (1000 * 60));
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    if (hours > 0 && minutes > 0) {
+      return `${hours} hr${hours > 1 ? "s" : ""} ${minutes} min`;
+    } else if (hours > 0) {
+      return `${hours} hr${hours > 1 ? "s" : ""}`;
+    } else {
+      return `${minutes} min`;
+    }
+  };
 
 
   return (
@@ -301,16 +321,17 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
             <div className="text-[9px] font-semibold flex items-center gap-1">
-            <span className='text-white font-bold'>
-              {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time} 
-              
-              {visit.type === 'Inprogress' && (
-                <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
-              )}
-            </span>
-
+              <span className='text-white font-bold'>
+                Sch: {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
+                
+                {visit.type === 'Inprogress' && (
+                  <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
+                )}
+              </span>
             </div>
-            <span className='text-white font-bold text-[9px]'>Dur: {getDisplayTime(visit, defaultSettings.use24Hour)}</span>
+
+            { !['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type)  && <span className='text-white font-bold text-[9px]'>Worked: {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
+
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
             )}

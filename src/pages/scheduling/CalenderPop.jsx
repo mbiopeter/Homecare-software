@@ -824,7 +824,7 @@ export const  VisitsModification = ({
     );
 }
 
-export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails}) => {
+export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails, colors,defaultColors }) => {
     const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
     const [showResolveOptions, setShowResolveOptions] = useState(false);
     const [checkedItems, setCheckedItems] = useState([]);
@@ -834,6 +834,35 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
     const [showPopupTitle, setShowPopupTiltle] = useState("");
     const [showPopupMessage, setShowPopupMessage] = useState("");
     const [isTyping, setIsTyping] = useState(false);
+
+    const statusConfig = {
+        Unassigned: {
+            style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
+        },
+        Verified: {
+            style: { backgroundColor: colors ? colors.verified :defaultColors.verified },
+        },
+        Completed: {
+            style: { backgroundColor: colors ? colors.completed :defaultColors.completed },
+        },
+        Scheduled: {
+            style: { backgroundColor: colors ? colors.scheduled :defaultColors.scheduled },
+        },
+        Standalone: {
+            style: { backgroundColor: colors ? colors.standalone :defaultColors.standalone, textColor:'white' },
+        },
+        Inprogress: {
+            style: { backgroundColor: colors ? colors.inProgress :defaultColors.inProgress },
+        },
+        Missed: {
+            style: { backgroundColor: colors ? colors.missed :defaultColors.missed },
+        },
+        Requested: {
+            style: { backgroundColor: colors ? colors.requested :defaultColors.requested },
+        },
+    };
+
+    const cfg = statusConfig[data?.type] || statusConfig.Unassigned;
 
     // Toggle a checkbox in the Resolve options
     const toggleCheckbox = (item) => {
@@ -978,7 +1007,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                 title: "Clocked Out",
                 time: formatTime(data?.clockOutTime),
                 desc: clockedOutDone
-                    ? `Caregiver ended the visit. ${durationDesc}`
+                    ? `Caregiver completed the visit. ${durationDesc}`
                     : "Awaiting clock-out.",
                 done: clockedOutDone,
             },
@@ -1080,15 +1109,9 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                 <div ref={modalRef} className="print-modal">      
                     {/* STATUS DISPLAY */}
                     <div className="flex justify-end mb-4">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 ring-1 ring-gray-300">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white ring-1 ring-gray-300" style={cfg?.style}>
                             <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                    data?.type === "Verified"
-                                        ? "bg-green-500"
-                                        : data?.type === "Missed"
-                                        ? "bg-red-500"
-                                        : "bg-yellow-500"
-                                }`}/>
+                                className={`h-1.5 w-1.5 bg-amber-50 text-white rounded-full `}/>
                             {data?.type || "Pending"}
                         </span>
                     </div>
@@ -1158,21 +1181,10 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         <div className="flex items-center justify-between">
                             <h3 className="text-sm font-semibold text-gray-900">Timeline</h3>
                             <span
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
-                                    data?.type === "Missed"
-                                        ? "bg-rose-50 text-rose-700 border-rose-200"
-                                        : data?.type === "Verified"
-                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                        : "bg-amber-50 text-amber-700 border-amber-200"
-                                }`}>
+                                className={`inline-flex items-center gap-1  px-2.5 py-0.5 text-xs text-white font-semibold  `} style={cfg?.style}>
                                 <span
-                                    className={`h-1.5 w-1.5 rounded-full ${
-                                        data?.type === "Missed"
-                                            ? "bg-rose-500"
-                                            : data?.type === "Verified"
-                                            ? "bg-emerald-500"
-                                            : "bg-amber-500"
-                                    }`}/>
+                                className="bg-white"
+                                style={cfg?.style}/>
                                 {data?.type || "Pending"}
                             </span>
                         </div>
@@ -1235,7 +1247,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                                             : step.icon === "progress"
                                                             ? "border-amber-500 bg-amber-600 animate-pulse"
                                                             : step.done
-                                                            ? "border-green-500 bg-green-500"
+                                                            ? "border-green-700 bg-green-700"
                                                             : "border-gray-300 bg-gray-100"
                                                     }`}>
                                                 {step.icon === "missed" ? (

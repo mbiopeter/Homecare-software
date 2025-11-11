@@ -190,6 +190,8 @@ const SchedulingCalender = ({ type, data, name }) => {
         verifyModalType={verifyModalType}
         showVisitDetails={showVerifyModal}
         setShowVisitDetails={setShowVerifiedModal}
+        colors={colors}
+        defaultColors={defaultColors}
       />
       <AssignCaregiverModal
         data={activeVisit}
