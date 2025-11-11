@@ -335,8 +335,18 @@ export const fetchAttachments = async (id) => {
 
 
 // Main function
-export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me", defaultReactions) => {
-    // Step 1: Fetch reactions for each message
+export const mapApiMessagesToPosts = async (
+    apiMessages,
+    currentUserId = "u_me",
+    defaultReactions = [
+        { emoji: "👍", comReactionId: "1" },
+        { emoji: "❤️", comReactionId: "2" },
+        { emoji: "🎉", comReactionId: "3" },
+        { emoji: "🔥", comReactionId: "4" },
+        { emoji: "😂", comReactionId: "5" },
+    ]
+) => {
+    // 🧩 Step 1: Collect reactions for each message (parallel)
     const reactionPromises = apiMessages.map(async (msg) => {
         try {
             const res = await axios.get(
@@ -369,16 +379,31 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
         return acc;
     }, {});
 
-    // Step 2: Map messages to post objects (and fetch attachments)
+    // 🧱 Step 2: Map messages to posts (attachments logic same as handleIncomingMessage)
     const flatPosts = await Promise.all(
         apiMessages.map(async (msg) => {
-            // Process attachments
+            const messageId = msg.messageId;
+
+            // 🧩 Safely process attachments
             const attachments = msg.comMessageAttachments && Array.isArray(msg.comMessageAttachments)
                 ? await Promise.all(
                     msg.comMessageAttachments.map(async (a, i) => {
-                        const fileUrl = await fetchAttachments(a.comMessageAttachmentId);
+                        const attachmentId = a.comMessageAttachmentId || a.id || a.attachmentId || null;
+
+                        if (!attachmentId) {
+                            console.warn(`⚠️ Missing attachment ID for message ${messageId}`, a);
+                            return {
+                                id: `att_${i}_${messageId}`,
+                                name: a.fileName || "unknown file",
+                                url: "#",
+                                type: "file",
+                                sizeLabel: "",
+                            };
+                        }
+
+                        const fileUrl = await fetchAttachments(attachmentId);
                         return {
-                            id: a.fileId || `att_${i}_${msg.messageId}`,
+                            id: attachmentId,
                             name: a.fileName || "attachment",
                             url: fileUrl || "#",
                             type: a.fileType?.startsWith("image") ? "image" : "file",
@@ -390,8 +415,8 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
                 )
                 : [];
 
-            // Add reactions
-            const messageReactions = reactionsMap[msg.messageId] || {};
+            // 🧠 Merge reactions from API with defaults
+            const messageReactions = reactionsMap[messageId] || {};
             const updatedReactions = defaultReactions.map((r) => {
                 const details = messageReactions[r.comReactionId] || { count: "0", me: false };
                 return {
@@ -401,16 +426,15 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
                 };
             });
 
-            // Build post object
+            // 🧱 Build the post object (same as handleIncomingMessage)
             return {
-                id: msg.messageId,
+                id: messageId,
                 author: {
                     id: msg.sender === "ME" ? currentUserId : msg.senderId || "u_unknown",
                     name: msg.senderName || "Unknown",
-                    avatar:
-                        msg.sender === "ME"
-                            ? "https://i.pravatar.cc/64?img=12"
-                            : "https://i.pravatar.cc/64?img=5",
+                    avatar: msg.sender === "ME"
+                        ? "https://i.pravatar.cc/64?img=12"
+                        : "https://i.pravatar.cc/64?img=5",
                     role: msg.sender === "ME" ? "Member" : "User",
                     online: true,
                 },
@@ -422,11 +446,13 @@ export const mapApiMessagesToPosts = async (apiMessages, currentUserId = "u_me",
                 reactions: updatedReactions,
                 replyToMessageId: msg.replyToMessageId || "",
                 replies: [],
+                temp: false,
             };
         })
     );
 
-    console.log('Mapped posts with reactions and attachments:', JSON.stringify(flatPosts, null, 4));
+    console.log("🧩 Mapped posts with attachments + reactions:", flatPosts);
 
     return buildNestedPosts(flatPosts);
 };
+
