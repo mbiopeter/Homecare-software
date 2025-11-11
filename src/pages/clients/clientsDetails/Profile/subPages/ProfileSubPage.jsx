@@ -49,6 +49,8 @@ const labelMap = {
 };
 
 export default function ProfileSubPage({ selectedClient }) {
+    const [newAllergy, setNewAllergy] = useState("");
+    const [newDx, setNewDx] = useState("");
     const initializeProfileData = () => ({
         bio: {
             firstName: selectedClient?.user?.firstName || "N/A",
@@ -86,6 +88,7 @@ export default function ProfileSubPage({ selectedClient }) {
             primaryPhysician: selectedClient?.primaryPhysician || "N/A",
             dx: selectedClient?.dx || [],
             fallRisk: selectedClient?.fallRisk || "Low",
+            code: selectedClient?.code || "",
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -239,7 +242,6 @@ export default function ProfileSubPage({ selectedClient }) {
 
     return (
         <div className="mx-auto">
-            {/* Profile card */}
             <section className="win-window animate-pop p-4 flex gap-6 items-start relative">
                 <div className="w-[120px] h-[150px] relative border-2 border-gray-500 overflow-hidden">
                     <img
@@ -274,7 +276,7 @@ export default function ProfileSubPage({ selectedClient }) {
                                 </button>
                                 <button className="flex items-center px-2 gap-1 bg-[#98a11a70] border border-[#a1811a] rounded-sm">
                                     <span className="text-gray-700 text-sm">
-                                        Risk: {profileData.medical.fallRisk}
+                                        Fall Risk: {profileData.medical.fallRisk}
                                     </span>
                                 </button>
                             </div>
@@ -294,7 +296,7 @@ export default function ProfileSubPage({ selectedClient }) {
                         </div>
                     </div>
 
-                    <div className="absolute hidden  right-4 top-10 md:flex flex-col gap-2">
+                    <div className="absolute hidden right-4 top-10 md:flex flex-col gap-2">
                         <button
                             className="retro-btn back-color text-white w-50"
                             onClick={() => openModal("bio")}>
@@ -309,7 +311,6 @@ export default function ProfileSubPage({ selectedClient }) {
                 </div>
             </section>
 
-            {/* Optional Bio section */}
             {showBioSection && (
                 <div className="p-4 space-y-2">
                     <div className="retro-tab-container bg-slate-300 py-2">
@@ -326,33 +327,39 @@ export default function ProfileSubPage({ selectedClient }) {
                 </div>
             )}
 
-            {/* Sections */}
             {["address", "insurance", "medical", "admin"].map((section) => (
                 <div key={section} className="win-window p-2 space-y-1">
-                    <div className="retro-tab-container bg-slate-300  flex justify-between items-center">
+                    <div className="retro-tab-container bg-slate-300 flex justify-between items-center">
                         <strong>{sectionLabels[section]}</strong>
                         <button className="retro-btn" onClick={() => openModal(section)}>
                             Edit
                         </button>
                     </div>
 
-                    {/* Address display */}
                     {section === "address" ? (
-                        <div className="bg-white retro-tab-container  p-3 text-sm">
+                        <div className="bg-white retro-tab-container p-3 text-sm">
                             {profileData.address.street
-                                ? ` ${profileData.address.city}, ${profileData.address.apt}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
+                                ? `${profileData.address.street}, ${profileData.address.apt}, ${profileData.address.city}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
                                 : "N/A"}
                         </div>
+                    ) : section === "insurance" ? (
+                        <div className="bg-white retro-tab-container p-3 text-sm">
+                            <div>Primary Insurance: {profileData.insurance.primaryInsurance}</div>
+                            <div>Policy Number: {profileData.insurance.policyNumber}</div>
+                            <div>
+                                {profileData.insurance.billingStreet
+                                    ? `${profileData.insurance.billingStreet}, ${profileData.insurance.billingCity}, ${profileData.insurance.billingState}, ${profileData.insurance.billingZip}, ${profileData.insurance.country}`
+                                    : "N/A"}
+                            </div>
+                        </div>
                     ) : (
-                        <div className="bg-white retro-tab-container bg-slate-300  p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                        <div className="bg-white retro-tab-container p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                             {Object.entries(profileData[section])
                                 .filter(([key]) => key !== "country")
                                 .map(([field, value]) => (
                                     <React.Fragment key={field}>
                                         <div className="k">{labelMap[field] || field}</div>
-                                        <div>
-                                            {Array.isArray(value) ? value.join(", ") : value}
-                                        </div>
+                                        <div>{Array.isArray(value) ? value.join(", ") : value}</div>
                                     </React.Fragment>
                                 ))}
                         </div>
@@ -360,15 +367,13 @@ export default function ProfileSubPage({ selectedClient }) {
                 </div>
             ))}
 
-            {/* Modals */}
             {editModalSection && (
                 <RetroModal
                     open={!!editModalSection}
                     onClose={closeModal}
                     title={`Edit ${sectionLabels[editModalSection]}`}
                     large
-                    onSave={closeModal}
-                >
+                    onSave={closeModal}>
                     <div className="grid grid-cols-1 gap-4">
                         {Object.entries(profileData[editModalSection])
                             .filter(([key]) => key !== "country")
@@ -396,7 +401,8 @@ export default function ProfileSubPage({ selectedClient }) {
                                                     streetErrors[key]
                                                         ? "border-red-500"
                                                         : "border-blue-500"
-                                                }`}/>
+                                                }`}
+                                            />
                                             {activeStreetKey === key && suggestions.length > 0 && (
                                                 <ul className="absolute z-50 top-full left-0 w-full bg-white border border-gray-300 max-h-40 overflow-auto">
                                                     {suggestions.map((s) => (
@@ -419,95 +425,148 @@ export default function ProfileSubPage({ selectedClient }) {
                                     );
                                 }
 
-                                if (
-                                    editModalSection === "medical" &&
-                                    (field === "allergies" || field === "dx")
-                                ) {
+                                if (editModalSection === "medical") {
                                     return (
-                                        <div key={field} className="flex flex-col gap-2">
-                                            <span className="text-sm">{labelMap[field]}</span>
-                                            <div className="flex flex-wrap gap-4 mb-2">
-                                                {value.map((item) => (
-                                                    <div
-                                                        key={item}
-                                                        className="flex items-center bg-blue-400 px-2 py-1 border">
-                                                        {item}
+                                        <>
+                                            {field === "allergies" && (
+                                                <div key={field} className="flex flex-col gap-2">
+                                                    <span className="text-sm">{labelMap[field]}</span>
+                                                    <div className="flex flex-wrap gap-4 mb-2">
+                                                        {value.map((item) => (
+                                                            <div
+                                                                key={item}
+                                                                className="flex items-center bg-blue-400 px-2 py-1 border">
+                                                                {item}
+                                                                <button
+                                                                    className="ml-1 text-red-400 font-bold"
+                                                                    onClick={() =>
+                                                                        handleRemoveMultiSelect(
+                                                                            editModalSection,
+                                                                            field,
+                                                                            item
+                                                                        )
+                                                                    }>
+                                                                    ×
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <input
+                                                            type="text"
+                                                            value={newAllergy}
+                                                            onChange={(e) => setNewAllergy(e.target.value)}
+                                                            className="retro-input border px-3 py-2 w-full"
+                                                            placeholder="Add new allergy"
+                                                        />
                                                         <button
-                                                            className="ml-1 text-red-400 font-bold"
-                                                            onClick={() =>
-                                                                handleRemoveMultiSelect(
-                                                                    editModalSection,
-                                                                    field,
-                                                                    item
-                                                                )
-                                                            }>
-                                                            ×
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (newAllergy) {
+                                                                    handleAddMultiSelect(
+                                                                        editModalSection,
+                                                                        field,
+                                                                        newAllergy
+                                                                    );
+                                                                    setNewAllergy("");
+                                                                }
+                                                            }}
+                                                            className="retro-btn px-3">
+                                                            Add
                                                         </button>
                                                     </div>
-                                                ))}
-                                            </div>
-                                            <select
-                                                onChange={(e) => {
-                                                    if (e.target.value) {
-                                                        handleAddMultiSelect(
-                                                            editModalSection,
-                                                            field,
-                                                            e.target.value
-                                                        );
-                                                        e.target.value = "";
-                                                    }
-                                                }}
-                                                className="retro-input border border-blue-500 px-3 py-2">
-                                                <option value="">Select {labelMap[field]}</option>
-                                                <option value="Asthma">Asthma</option>
-                                                <option value="Diabetes">Diabetes</option>
-                                                <option value="Hypertension">Hypertension</option>
-                                                <option value="Allergy - Penicillin">
-                                                    Allergy - Penicillin
-                                                </option>
-                                            </select>
-                                        </div>
-                                    );
-                                }
+                                                </div>
+                                            )}
 
-                                if (
-                                    editModalSection === "medical" &&
-                                    field === "fallRisk"
-                                ) {
-                                    return (
-                                        <div key={field} className="flex flex-col">
-                                            <span className="text-sm">{labelMap[field]}</span>
-                                            <select
-                                                value={value}
-                                                onChange={(e) =>
-                                                    handleChange(
-                                                        editModalSection,
-                                                        field,
-                                                        e.target.value
-                                                    )
-                                                }
-                                                className="retro-input border border-blue-500 px-3 py-2">
-                                                <option value="Low">Low</option>
-                                                <option value="High">High</option>
-                                            </select>
-                                        </div>
+                                            {field === "dx" && (
+                                                <div key={field} className="flex flex-col gap-2">
+                                                    <span className="text-sm">{labelMap[field]}</span>
+                                                    <div className="flex flex-wrap gap-4 mb-2">
+                                                        {value.map((item) => (
+                                                            <div
+                                                                key={item}
+                                                                className="flex items-center bg-green-400 px-2 py-1 border">
+                                                                {item}
+                                                                <button
+                                                                    className="ml-1 text-red-400 font-bold"
+                                                                    onClick={() =>
+                                                                        handleRemoveMultiSelect(
+                                                                            editModalSection,
+                                                                            field,
+                                                                            item
+                                                                        )
+                                                                    }>
+                                                                    ×
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <input
+                                                            type="text"
+                                                            value={newDx}
+                                                            onChange={(e) => setNewDx(e.target.value)}
+                                                            className="retro-input border px-3 py-2 w-full"
+                                                            placeholder="Add new diagnosis"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (newDx) {
+                                                                    handleAddMultiSelect(
+                                                                        editModalSection,
+                                                                        field,
+                                                                        newDx
+                                                                    );
+                                                                    setNewDx("");
+                                                                }
+                                                            }}
+                                                            className="retro-btn px-3">
+                                                            Add
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {field === "fallRisk" && (
+                                                <div key={field} className="flex flex-col">
+                                                    <span className="text-sm">{labelMap[field]}</span>
+                                                    <select
+                                                        value={value}
+                                                        onChange={(e) =>
+                                                            handleChange(editModalSection, field, e.target.value)
+                                                        }
+                                                        className="retro-input border border-blue-500 px-3 py-2">
+                                                        <option value="Low">Low</option>
+                                                        <option value="High">High</option>
+                                                    </select>
+                                                </div>
+                                            )}
+
+                                            {field === "code" && (
+                                                <div key={field} className="flex flex-col">
+                                                    <span className="text-sm">{labelMap[field]}</span>
+                                                    <input
+                                                        type="text"
+                                                        value={value}
+                                                        onChange={(e) =>
+                                                            handleChange(editModalSection, field, e.target.value)
+                                                        }
+                                                        className="retro-input border px-3 py-2 border-blue-500 w-full"/>
+                                                </div>
+                                            )}
+                                        </>
                                     );
                                 }
 
                                 return (
                                     <div key={field} className="flex flex-col">
-                                        <span className="text-sm text-gray-900">
-                                            {labelMap[field]}
-                                        </span>
+                                        <span className="text-sm text-gray-900">{labelMap[field]}</span>
                                         <input
                                             type="text"
                                             value={value}
                                             onChange={(e) =>
-                                                handleChange(
-                                                    editModalSection,
-                                                    field,
-                                                    e.target.value
-                                                )
+                                                handleChange(editModalSection, field, e.target.value)
                                             }
                                             className="retro-input border px-3 py-2 border-blue-500 w-full"
                                         />

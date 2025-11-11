@@ -168,10 +168,15 @@ export const FetchItemsProvider = ({ children }) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             const updates = Array.isArray(updatedVisit.data) ? updatedVisit.data : [updatedVisit.data];
-
+                            const normalizedUpdates = updates.map((visit) => {
+                                if (visit && visit.status !== undefined) {
+                                    return { ...visit, type: visit.status, status: undefined };
+                                }
+                                return visit;
+                            });
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
-                                updates.forEach((visit) => {
+                                normalizedUpdates.forEach((visit) => {
                                     if (visit.visitCode) {
                                         const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                         if (exists) {
@@ -190,7 +195,6 @@ export const FetchItemsProvider = ({ children }) => {
                                 });
                                 return updatedState;
                             });
-                            console.log('update visit', JSON.stringify(updates, null, 4))
                         } catch (err) {
                         }
                     });
