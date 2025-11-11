@@ -451,8 +451,8 @@ const Modal = ({ isOpen, onClose, title }) => {
                   visitDate: format(startDate, 'yyyy-MM-dd'), // New field for the unique visit date
                   startingTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
                   endingTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
-                  clockInTime: `${format(startDate, 'yyyy-MM-dd')}T${startTime}:00`,
-                  clockOutTime: `${format(endDate, 'yyyy-MM-dd')}T${endTime}:00`,
+                  clockInTime: null,
+                  clockOutTime: null,
                   visitStatus: formState.caregiver === '' ? 'Unassigned' : 'Scheduled',
                   visitType: {
                       visitTypeId: formState.visitType || null,
