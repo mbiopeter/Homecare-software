@@ -312,7 +312,7 @@ export default function ProfileSubPage({ selectedClient }) {
             {/* Optional Bio section */}
             {showBioSection && (
                 <div className="p-4 space-y-2">
-                    <div className="retro-tab-container py-2">
+                    <div className="retro-tab-container bg-slate-300 py-2">
                         <strong>Biographical Information</strong>
                     </div>
                     <div className="bg-white retro-tab-container p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
@@ -329,7 +329,7 @@ export default function ProfileSubPage({ selectedClient }) {
             {/* Sections */}
             {["address", "insurance", "medical", "admin"].map((section) => (
                 <div key={section} className="win-window p-2 space-y-1">
-                    <div className="retro-tab-container flex justify-between items-center">
+                    <div className="retro-tab-container bg-slate-300  flex justify-between items-center">
                         <strong>{sectionLabels[section]}</strong>
                         <button className="retro-btn" onClick={() => openModal(section)}>
                             Edit
@@ -338,13 +338,13 @@ export default function ProfileSubPage({ selectedClient }) {
 
                     {/* Address display */}
                     {section === "address" ? (
-                        <div className="bg-white retro-tab-container p-3 text-sm">
+                        <div className="bg-white retro-tab-container  p-3 text-sm">
                             {profileData.address.street
                                 ? ` ${profileData.address.city}, ${profileData.address.apt}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
                                 : "N/A"}
                         </div>
                     ) : (
-                        <div className="bg-white retro-tab-container p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+                        <div className="bg-white retro-tab-container bg-slate-300  p-3 text-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
                             {Object.entries(profileData[section])
                                 .filter(([key]) => key !== "country")
                                 .map(([field, value]) => (

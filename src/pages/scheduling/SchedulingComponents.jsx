@@ -330,7 +330,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </span>
             </div>
 
-            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type)  && <span className='text-white font-bold text-[9px]'>Worked: {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
+            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type)  && <span className='text-white font-bold text-[9px]'>Work: {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
