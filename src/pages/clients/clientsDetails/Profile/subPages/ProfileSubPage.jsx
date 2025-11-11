@@ -346,7 +346,7 @@ export default function ProfileSubPage({ selectedClient }) {
                         <div className="bg-white retro-tab-container p-3 text-sm">
                             <div>Primary Insurance: {profileData.insurance.primaryInsurance}</div>
                             <div>Policy Number: {profileData.insurance.policyNumber}</div>
-                            <div>Billind address
+                            <div>Billing address
                                 {profileData.insurance.billingStreet
                                     ? `${profileData.insurance.billingCity}, ${profileData.insurance.billingState}, ${profileData.insurance.billingZip}, ${profileData.insurance.country}`
                                     : "N/A"}
