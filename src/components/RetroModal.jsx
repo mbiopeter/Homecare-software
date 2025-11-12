@@ -100,7 +100,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
 
                         {/* Content wrapper */}
                         <div className="p-3 relative">
-                            {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#d3d3d3d8] flex justify-center items-center">
+                            {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#6871f549] flex justify-center items-center">
                                 <Loader />
                             </div>}
                             <div className="bg-slate-300 border border-black  max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
