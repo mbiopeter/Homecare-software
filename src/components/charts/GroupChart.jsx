@@ -20,6 +20,7 @@ import { handleFetchReactions, SpecificChatMembersApi, SpecificChatsApi } from "
 import CircularProgress from '@mui/material/CircularProgress';
 import { fetchAttachments, mapApiMessagesToPosts } from "./ChartComponents";
 import axios from "axios";
+import Loader from "../Loader";
 
 
 export default function GroupChart({
@@ -1274,7 +1275,7 @@ export default function GroupChart({
             </div>
             {loading ?(
             <div className='h-[58vh] w-full flex justify-center items-center'>
-                <CircularProgress sx={{ color: '#000080' }} size={40} />
+                <Loader />
             </div>):
                 (<main ref={feedRef} className="space-y-4 max-h-[58vh] w-full overflow-y-auto pr-2">
                     {posts.length === 0 && <div className="text-center w-full flex items-center justify-center h-[58vh] text-gray-500">No posts yet, be the first to post!</div>}

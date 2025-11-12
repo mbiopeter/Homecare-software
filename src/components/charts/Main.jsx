@@ -22,7 +22,7 @@ import PrivateChart from "./PrivateChart";
 import CircularProgress from '@mui/material/CircularProgress';
 
 export default function PopupMenu({ isOpen, onClose, user }) {
-    const allMyChats = getGlobalMyChats
+    const allMyChats = getGlobalMyChats();
     const [loading, setLoading] = useState(false);
 
     const [initialMessages, setInitialMessages] = useState([]);
@@ -485,11 +485,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                             alt={c.name}
                                                             className=" w-12 h-12 rounded-full object-cover shadow-sm"
                                                         />
-{/*                                                         {c.unreadCount > 0 && (
-                                                            <span className="absolute left-[74px] top-1 z-10 min-w-[280px] max-w-[380px] scale-95 opacity-0 transition group-hover:opacity-100 group-hover:scale-100 origin-top-left bg-white border border-gray-200 rounded-xl p-3 shadow-2xl pointer-events-auto group-hover:pointer-events-auto">
-                                                                {c.unreadCount}
-                                                            </span>
-                                                        )} */}
+
                                                     </div>
 
                                                     {/* Primary info */}
