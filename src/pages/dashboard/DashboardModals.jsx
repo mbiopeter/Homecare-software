@@ -1371,8 +1371,8 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
     const mileageThreshold = 6;
 
     const { initialVisits } = useContext(VisitsContext);
-    const allCaregivers = getGlobalCaregivers;
-    const allClients = getGlobalClients;
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
     const [unassigned, setUnassigned] = useState([]);
 
     useEffect(() => {
