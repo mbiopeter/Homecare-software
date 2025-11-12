@@ -239,7 +239,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
       if (isNaN(diffMs) || diffMs <= 0) return "0.0 hrs";
 
       const hoursDecimal = diffMs / (1000 * 60 * 60);
-      return `${hoursDecimal.toFixed(1)} hrs`; // 1 decimal place
+      return `${hoursDecimal.toFixed(1)} hrs`; 
   };
 
 

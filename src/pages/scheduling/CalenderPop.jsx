@@ -616,8 +616,8 @@ export const  VisitsModification = ({
         visitId: formData.visitId,
         startingTime: `${formData.date}T${formData.startTime}:00`,
         endingTime: `${formData.date}T${formData.endTime}:00`,
-        clockInTime: `${formData.date}T${formData.clockInTime}:00`,
-        clockOutTime: `${formData.date}T${formData.clockOutTime}:00`,
+        clockInTime: formData.clockInTime ?`${formData.date}T${formData.clockInTime}:00`:null,
+        clockOutTime: formData.clockOutTime ?`${formData.date}T${formData.clockOutTime}:00`:null,
         visitStatus:formData.caregiver && !isStandalone ? 'Scheduled' : isStandalone ? 'Standalone': 'Unassigned',
         visitType: {
             visitTypeId: formData.visitTypeId
@@ -653,6 +653,9 @@ export const  VisitsModification = ({
     const handleSave = async () => {
         const visitId = data?.visitCode || data?.id;
         if (!visitId) return;
+        console.log('Modification body',
+            JSON.stringify(requestBody, null, 4)
+        )
         setLoading(true)
         try {
             const response = await axios.put(
@@ -665,6 +668,7 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
+                console.log(response)
                 setShowVisitsModification(true);
                 setShowPopup(true);
                 setPopupTitle("Visit!");
@@ -672,6 +676,7 @@ export const  VisitsModification = ({
             }
 
         } catch (error) {
+            console.log(error)
             setShowVisitsModification(false);
             setShowPopup(true);
             setPopupTitle("Visit!");
