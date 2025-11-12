@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 
-export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing,loading, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -139,9 +139,10 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                     </button>}
                                     <button
                                         type="button"
+                                        disabled={loading}
                                         onClick={handleOk}
-                                        className="min-w-24 px-4 py-1 schedule-btn">
-                                        {onSave ? 'SAVE': 'OK'}
+                                        className={`min-w-24 px-4 py-1 schedule-btn ${loading ? 'opacity-50' : 'opacity-100'}`}>
+                                        {loading ? 'SAVING...': onSave ? 'SAVE':'OK'}
                                     </button>
                                 </div>
                             </div>

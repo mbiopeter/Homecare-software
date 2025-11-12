@@ -228,7 +228,6 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     }
     
     const handleSave = async () => {
-        console.log('visit request body', JSON.stringify(requestBody, null, 4));
         setLoading(true);
         try {
             const response = await axios.post('https://api.clockincare.com/Custom/Visit',requestBody,
@@ -240,16 +239,12 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
             );
 
             if (response) {
-                const responseData = response.data;
-                console.log('response body', JSON.stringify(responseData, null, 4))
-                //setInitialVisits(prevVisits => [...prevVisits, newVisit]);
                 setShowPopup(true);
                 setShowPopupTiltle('Visit');
                 setShowPopupMessage('Visit Successfully created!');
                 setShowOpenVisits(false);
             }
         } catch (error) {
-            console.log(error)
             setShowPopup(true);
             setShowPopupTiltle('Visit');
             setShowPopupMessage('Unable to create Visit at the monent!');
@@ -304,9 +299,10 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
             {showPopup &&<ToastModal 
                 title={showPopupTitle}
                 message={showPopupMessage}
+                
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title={`Create ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
+            <RetroModal open={showOpenVisits} onClose={() => setShowOpenVisits(false)} onSave={handleSave} title={`Create ${isStandalone ? 'Standalone': 'Reguler'} Visit`} loading={loading} >
                 {/* Visit Type Selector */}
                 <div className="flex flex-row justify-between w-full px-3 py-4">
 
@@ -686,7 +682,7 @@ export const  VisitsModification = ({
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`}>
+            <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`} loading={loading}>
                 {/* Visit Type Selector */}
                 <div className="flex flex-row gap-5 w-full px-3 py-4">
                         <label className="flex items-center space-x-2 cursor-pointer">
@@ -1018,6 +1014,22 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         });
     };
 
+    const formatDateTime = (datetime) => {
+        if (!datetime) return "N/A";
+        const date = new Date(datetime);
+        const formattedDate = date.toLocaleDateString([], {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+        });
+        const formattedTime = date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+        });
+        return `${formattedDate} ${formattedTime}`;
+    };
+
     const getTimelineData = () => {
         // determine which steps are completed
         const scheduledDone = !!data?.startingTime;
@@ -1039,21 +1051,21 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
             {
                 key: "scheduled",
                 title: "Scheduled",
-                time: `${formatTime(data?.startingTime)} → ${formatTime(data?.endingTime)}`,
+                time: `${formatDateTime(data?.startingTime)} → ${formatDateTime(data?.endingTime)}`,
                 desc: "Visit scheduled.",
                 done: scheduledDone,
             },
             {
                 key: "clockin",
                 title: "Clocked In",
-                time: formatTime(data?.clockInTime),
+                time: formatDateTime(data?.clockInTime),
                 desc: clockedInDone ? "Caregiver started the visit." : "Awaiting clock-in.",
                 done: clockedInDone,
             },
             {
                 key: "clockout",
                 title: "Clocked Out",
-                time: formatTime(data?.clockOutTime),
+                time: formatDateTime(data?.clockOutTime),
                 desc: clockedOutDone
                     ? `Caregiver completed the visit. ${durationDesc}`
                     : "Awaiting clock-out.",
@@ -1062,7 +1074,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
             {
                 key: "verified",
                 title: "Verified",
-                time: verifiedDone ? formatTime(data?.verifiedTime) : "Pending",
+                time: verifiedDone ? formatDateTime(data?.verifiedTime) : "Pending",
                 desc: verifiedDone ? "Visit verified by admin." : "Awaiting verification.",
                 done: verifiedDone,
             },
@@ -1077,7 +1089,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
             const requestedStep = {
                 key: "requested",
                 title: "Requested",
-                time: formatTime(data?.createdDate),
+                time: formatDateTime(data?.createdDate),
                 desc: "Visit was requested and pending approval.",
                 done: true,
                 icon: "request",
@@ -1094,7 +1106,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         // In Progress → between Clock In and Clock Out
         if (data?.type === "Inprogress") {
             const now = new Date();
-            const currentTime = formatTime(now);
+            const currentTime = formatDateTime(now);
             const inProgressStep = {
                 key: "inprogress",
                 title: "In Progress",
@@ -1117,7 +1129,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
             const missedStep = {
                 key: "missed",
                 title: "Missed",
-                time: formatTime(data?.missedTime || data?.endingTime),
+                time: formatDateTime(data?.missedTime || data?.endingTime),
                 desc: "Visit was marked as missed. No clock-out recorded.",
                 done: true,
                 icon: "missed",

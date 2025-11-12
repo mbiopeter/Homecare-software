@@ -272,7 +272,7 @@ export default function ProfileSubPage({ selectedClient }) {
                             <div className="flex items-center gap-2 pl-5">
                                 <button className="flex items-center px-2 gap-1 bg-[#1aa13770] border border-[#1aa137] rounded-sm">
                                     <span className="p-[3px] rounded-full bg-purple-700" />
-                                    <span className="text-gray-700 text-sm">current</span>
+                                    <span className="text-gray-700 text-sm">Code: Full</span>
                                 </button>
                                 <button className="flex items-center px-2 gap-1 bg-[#98a11a70] border border-[#a1811a] rounded-sm">
                                     <span className="text-gray-700 text-sm">
@@ -285,15 +285,11 @@ export default function ProfileSubPage({ selectedClient }) {
                             DOB: {profileData.bio.dateOfBirth} • Age: {profileData.bio.age} • Gender:{" "}
                             {profileData.bio.gender}
                         </div>
-                        <div className="text-sm text-black">RACE: {profileData.bio.race}</div>
-                        <div className="text-sm text-black">EMAIL: {profileData.bio.email}</div>
                         <div className="text-sm text-black">PHONE: {profileData.bio.phone}</div>
-                        <div className="text-sm text-black">
-                            MARITAL: {profileData.bio.maritalStatus}
-                        </div>
-                        <div className="text-sm text-black">
-                            OCCUPATION: {profileData.bio.occupation}
-                        </div>
+                        <div className="text-sm text-black">ADDRESS: {profileData.address.street ? `${profileData.address.city}, ${profileData.address.apt}, ${profileData.address.state}, 4${profileData.address.zip}, ${profileData.address.country}`: 'N/A'}</div>
+                        <div className="text-sm text-black">RACE: {profileData.bio.race}</div>
+                        <div className="text-sm text-black">DX: {profileData.medical.dx.join(" • ") || 'N/A'}</div>
+                        <div className="text-sm text-black">ALLERGIES: {profileData.medical.allergies.join(" • ") || 'N/A'}</div>
                     </div>
 
                     <div className="absolute hidden right-4 top-10 md:flex flex-col gap-2">
@@ -339,7 +335,7 @@ export default function ProfileSubPage({ selectedClient }) {
                     {section === "address" ? (
                         <div className="bg-white retro-tab-container p-3 text-sm">
                             {profileData.address.street
-                                ? `${profileData.address.street}, ${profileData.address.apt}, ${profileData.address.city}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
+                                ? `${profileData.address.city}, ${profileData.address.apt}, ${profileData.address.state}, ${profileData.address.zip}, ${profileData.address.country}`
                                 : "N/A"}
                         </div>
                     ) : section === "insurance" ? (
@@ -359,7 +355,7 @@ export default function ProfileSubPage({ selectedClient }) {
                                 .map(([field, value]) => (
                                     <React.Fragment key={field}>
                                         <div className="k">{labelMap[field] || field}</div>
-                                        <div>{Array.isArray(value) ? value.join(", ") : value}</div>
+                                        <div>{Array.isArray(value) ? value.join(" • ") : value}</div>
                                     </React.Fragment>
                                 ))}
                         </div>

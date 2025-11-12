@@ -140,7 +140,7 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
 
 //add a new schedule
 const Modal = ({ isOpen, onClose, title }) => {
-  const { visitTypes, allCaregivers, shiftTemplates, setLoading } = useContext(ItemsContext);
+  const { visitTypes, allCaregivers, shiftTemplates } = useContext(ItemsContext);
   const location = useLocation();
   const pathSegments = location.pathname.split('/');
   const entityNameFromUrl = decodeURIComponent(pathSegments[3]);
@@ -149,6 +149,7 @@ const Modal = ({ isOpen, onClose, title }) => {
   const [showPopup, setShowPopup] = useState(false);
   const [showPopupTitle, setShowPopupTiltle] = useState("");
   const [showPopupMessage, setShowPopupMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const allocatedHours = 1000;
   const usedHours = 18;
@@ -427,7 +428,9 @@ const Modal = ({ isOpen, onClose, title }) => {
 
   const handleSubmit = async () => {
       if (!validateForm()) {
-          toast.error('Please fill in all required fields.', { position: 'top-left' });
+          setShowPopup(true);
+          setShowPopupTiltle('Validation Error!');
+          setShowPopupMessage('Please fill in all required fields.');
           return;
       }
 
@@ -546,7 +549,7 @@ const Modal = ({ isOpen, onClose, title }) => {
           message={showPopupMessage}
           onClose={() => setShowPopup(false)}
       />}
-      <RetroModal open={isOpen} onClose={onClose} title={title} onSave={handleSubmit}>
+      <RetroModal open={isOpen} onClose={onClose} title={title} onSave={handleSubmit} loading={loading}>
           <div className="flex flex-col h-full">
               <div className="p-4 flex flex-col gap-4 overflow-y-auto">
                 {/* Client */}
@@ -788,7 +791,7 @@ const Modal = ({ isOpen, onClose, title }) => {
                     </select>
                     <button
                       onClick={handleRecommend}
-                      className="bg-blue-600 text-white retro-btn">
+                      className="bg-blue-600 text-[12px] text-white retro-btn">
                       RECOMMEND
                     </button>
                     {showRecommendationModal && (
