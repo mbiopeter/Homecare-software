@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Loader from "./Loader";
 
 
-export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing,loading, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing,loading=false, children }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
