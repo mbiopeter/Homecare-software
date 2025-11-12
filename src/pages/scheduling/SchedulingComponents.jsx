@@ -230,25 +230,16 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
   };
 
   const getDurationInHours = (startTime, endTime) => {
-    if (!startTime || !endTime) return "0 min";
+      if (!startTime || !endTime) return "0.0 hrs";
 
-    const start = new Date(startTime);
-    const end = new Date(endTime);
+      const start = new Date(startTime);
+      const end = new Date(endTime);
 
-    const diffMs = end - start;
-    if (isNaN(diffMs) || diffMs <= 0) return "0 min";
+      const diffMs = end - start;
+      if (isNaN(diffMs) || diffMs <= 0) return "0.0 hrs";
 
-    const totalMinutes = Math.floor(diffMs / (1000 * 60));
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-
-    if (hours > 0 && minutes > 0) {
-      return `${hours} hr${hours > 1 ? "s" : ""} ${minutes} min`;
-    } else if (hours > 0) {
-      return `${hours} hr${hours > 1 ? "s" : ""}`;
-    } else {
-      return `${minutes} min`;
-    }
+      const hoursDecimal = diffMs / (1000 * 60 * 60);
+      return `${hoursDecimal.toFixed(1)} hrs`; // 1 decimal place
   };
 
 
