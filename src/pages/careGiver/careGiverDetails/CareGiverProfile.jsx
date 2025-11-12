@@ -7,14 +7,15 @@ import Checkbox from '@mui/material/Checkbox';
 import ListItemText from '@mui/material/ListItemText';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import { useParams } from 'react-router-dom';
-import { ItemsContext } from '../../../api/FetchContextApi';
+
 import MobileLogin from '../../clients/MobileLogin';
+import { getGlobalCaregiverDetails } from '../../../api/FetchContextApi';
 
 const CareGiverProfile = () => {
   const [active,setActive] = useState('Personal');
   const { clientId } = useParams();
 
-  const { allCaregiverDetails} = useContext(ItemsContext);
+  const allCaregiverDetails = getGlobalCaregiverDetails();
 
   const [selectedCaregiver, setSelectedCaregiver] = useState({});
 
@@ -59,7 +60,6 @@ const CareGiverProfile = () => {
 export default CareGiverProfile
 
 const PersonalInformation = ({selectedCaregiver}) => {
-  console.log('selectedCaregiver',JSON.stringify(selectedCaregiver, null, 2) )
 
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',

@@ -66,12 +66,11 @@ import ShedulingCalender from "./pages/scheduling/scheduling";
 import Libraries from "./pages/libraries/Libraries";
 import Communication from "./pages/dashboard/Communication";
 import ClientAlertPage from "./pages/clients/Alerts";
-import { ItemsContext } from "./api/FetchContextApi";
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
 import TestingComponents from "./pages/TestingComponents/TestingComponents";
 import MapBoxApi from "./pages/TestingComponents/MapBox";
-import { useUserRoles } from './api/FetchContextApi';
+import { useUserRoles, VisitsContext } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
 import Settings from "./pages/settings/Settings";
@@ -121,7 +120,7 @@ const ClientdLayout = () => (
 
 
 function App() {
-  const {loading } = useContext(ItemsContext);
+  const { loading } = useContext(VisitsContext);
   const [user,setUser] = useState();
   const { hasRole } = useUserRoles(); 
 

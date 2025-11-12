@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Trash2, Edit3, Save, X, Plus } from "lucide-react";
 import axios from "axios";
-import { ItemsContext } from "../../api/FetchContextApi";
 
 // Mock service types and pricing ranges
 const SERVICE_TYPES = ["Personal Care", "Nursing", "Housekeeping", "Companionship"];
@@ -10,7 +9,7 @@ const PRICE_OPTIONS = ["$20/hr", "$25/hr", "$30/hr", "$35/hr"];
 const HOUR_RANGES = ["1-2 hrs", "2-4 hrs", "4-6 hrs", "6+ hrs"];
 
 export default function ServicesPage() {
-    const {loading,setLoading} = useContext(ItemsContext);
+    const [loading,setLoading] = useState(false);
     const [services, setServices] = useState([]);
     const [newService, setNewService] = useState({ type: "", price: "",overtime:"", hours: "" });
     const [editingId, setEditingId] = useState(null);

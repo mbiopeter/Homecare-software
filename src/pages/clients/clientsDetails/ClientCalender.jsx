@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import SchedulingCalender from '../../scheduling/scheduling';
 import { useLocation } from 'react-router-dom';
-import { ItemsContext } from '../../../api/FetchContextApi';
+import { VisitsContext } from '../../../api/FetchContextApi';
 
 const ClientCalender = () => {
     const location = useLocation();
@@ -12,7 +12,7 @@ const ClientCalender = () => {
 
     const category = secondSegment;
     const clientId = firthSegment;
-    const { initialVisits } = useContext(ItemsContext);
+    const { initialVisits } = useContext(VisitsContext);
 
     const isClientView = category === 'allClients';
     const filterKey = isClientView ? 'clientId' : 'caregiverId';

@@ -7,7 +7,7 @@ import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
 import CircularProgress from '@mui/material/CircularProgress';
-import { ItemsContext } from '../../api/FetchContextApi';
+import { getGlobalCaregivers } from '../../api/FetchContextApi';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { RetroModal } from '../../components/RetroModal';
 
@@ -26,8 +26,9 @@ const CareGiver = () => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
     const [fetchCaregivers, setFetchCaregivers] = useState(true);
+    const [loading, setLoading] = useState(false);
 
-    const {loading, allCaregivers,setAllCaregivers} = useContext(ItemsContext);
+    const [allCaregivers,setAllCaregivers] = useState(getGlobalCaregivers());
 
     const caregiversWithActions = allCaregivers?.map(cg => ({
         ...cg,

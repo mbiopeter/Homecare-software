@@ -2,12 +2,12 @@ import React, { useContext, useEffect, useState } from 'react';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import { useParams } from 'react-router-dom';
-import { ItemsContext } from '../../../api/FetchContextApi';
+import { getGlobalCaregiverDetails } from '../../../api/FetchContextApi';
 
 const CaregiverForm = () => {
     const { clientId } = useParams();
 
-    const { allCaregiverDetails} = useContext(ItemsContext);
+    const allCaregiverDetails = useState(getGlobalCaregiverDetails);
 
     const [selectedCaregiver, setSelectedCaregiver] = useState({});
 

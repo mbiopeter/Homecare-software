@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Loader from "./Loader";
 
 
 export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing,loading, children }) => {
@@ -78,7 +79,8 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                     ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]' 
                     : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
                 }`}>
-                <div className="background-color border border-black rounded">
+                <div className="background-color border border-black rounded ">
+                    
                     <div className="m-1 border border-black">
                         {/* Title bar */}
                         <div
@@ -97,7 +99,10 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                         </div>
 
                         {/* Content wrapper */}
-                        <div className="p-3">
+                        <div className="p-3 relative">
+                            {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#d3d3d3d8] flex justify-center items-center">
+                                <Loader />
+                            </div>}
                             <div className="bg-slate-300 border border-black  max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
                                 {children}
                             </div>
@@ -142,7 +147,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                         disabled={loading}
                                         onClick={handleOk}
                                         className={`min-w-24 px-4 py-1 schedule-btn ${loading ? 'opacity-50' : 'opacity-100'}`}>
-                                        {loading ? 'SAVING...': onSave ? 'SAVE':'OK'}
+                                        {onSave ? 'SAVE':'OK'}
                                     </button>
                                 </div>
                             </div>

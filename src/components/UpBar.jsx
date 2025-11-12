@@ -13,7 +13,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Eye } from "lucide-react";
 import { usePrivacyOverlay } from "./PrivacyOverlayProvider";
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import { ItemsContext, useUserRoles } from '../api/FetchContextApi';
+import {useUserRoles, VisitsContext } from '../api/FetchContextApi';
 // ✅ WebSocket imports added here
 import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
 import NotificationModal from './NotificationModal';
@@ -88,7 +88,7 @@ const baseNavLinks = [
 
 const UpBar = ({ user }) => {
     const { hasRole } = useUserRoles();
-    const {loading, setLoading} = useContext(ItemsContext);
+    const {loading} = useContext(VisitsContext);
     const { hidden, toggle } = usePrivacyOverlay();
 
     const [activeNav, setActiveNav] = useState('AxisCare');

@@ -1,10 +1,8 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import ClearIcon from '@mui/icons-material/Clear';
-import dayjs from 'dayjs';
 import axios from 'axios';
-import { ToastContainer, toast } from 'react-toastify';
 import "react-toastify/dist/ReactToastify.css";
-import { ItemsContext } from '../../api/FetchContextApi';
+import { getGlobalCaregivers, getGlobalClients, getGlobalShifts, getGlobalVisitTypes,} from '../../api/FetchContextApi';
 import { RepeatOneSharp } from '@mui/icons-material';
 import { ToastModal } from '../../components/ToastModal';
 import { RetroLargeModal, RetroModal } from '../../components/RetroModal';
@@ -96,7 +94,12 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
     const [showPopupTitle, setShowPopupTiltle] = useState("");
     const [showPopupMessage, setShowPopupMessage] = useState("");
-    const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
+
+    const visitTypes = getGlobalVisitTypes();
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
+    const shiftTemplates = getGlobalShifts();
+
     const [isStandalone, setIsStandalone] = useState(false);
     const today = new Date().toISOString().split('T')[0];
     const [services, setServices] = useState([]);
@@ -503,8 +506,11 @@ export const  VisitsModification = ({
     setShowVisitsModification,
     type,
 }) => {
-    console.log('editable data',JSON.stringify(data, null, 4));
-    const {visitTypes, allCaregivers, allClients, setInitialVisits,shiftTemplates  } = useContext(ItemsContext);
+
+    const visitTypes = getGlobalVisitTypes();
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
+    const shiftTemplates = getGlobalShifts()
     const [isStandalone, setIsStandalone] = useState(false);
     const [formData, setFormData] = useState({
         reason: '',
@@ -869,7 +875,9 @@ export const  VisitsModification = ({
 }
 
 export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails, colors,defaultColors }) => {
-    const { allCaregivers, allClients, visitTypes } = useContext(ItemsContext);
+    const visitTypes = getGlobalVisitTypes();
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
     const [showResolveOptions, setShowResolveOptions] = useState(false);
     const [checkedItems, setCheckedItems] = useState([]);
     const [description, setDescription] = useState(""); 
@@ -1203,7 +1211,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                             <h3 className="text-sm font-semibold mb-3">Schedule & Logistics</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                                 <InfoCard label="Service" value={displayValue(data?.service)} />
-                                <InfoCard label="Mileage" value={displayValue(data?.totalMillage)} />
+                                <InfoCard label="Mileage" value={displayValue(`${data?.visitMileage?.distance} Miles`)} />
                                 <InfoCard
                                     label="Travel Duration"
                                     value={
@@ -1232,7 +1240,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                     <div className="mt-6 border table-background-color p-4">
                         <h3 className="text-sm font-semibold">Notes</h3>
                         <p className="mt-2 text-sm text-gray-700">
-                            {data?.reasonForModification || "No notes provided."}
+                            {(data?.visitNotes && data?.visitNotes.length > 0) ? data?.visitNotes[0]?.notes : "No notes recoded."}
                         </p>
                     </div>
 

@@ -6,13 +6,12 @@ import EmailOutlined from '@mui/icons-material/EmailOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import CircularProgress from '@mui/material/CircularProgress';
-import IconButton from '@mui/material/IconButton';
 import axios from 'axios';
-import { ItemsContext } from '../../api/FetchContextApi';
+import { getGlobalCaregiverDetails } from '../../api/FetchContextApi';
 
 const MobileLoginSetup = () => {
     const { clientId } = useParams();
-    const { allCaregiverDetails } = useContext(ItemsContext);
+    const allCaregiverDetails = getGlobalCaregiverDetails();
 
     const [selectedCaregiver, setSelectedCaregiver] = useState({});
     const [isResetMode, setIsResetMode] = useState(false);

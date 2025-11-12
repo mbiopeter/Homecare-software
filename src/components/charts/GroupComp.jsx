@@ -6,8 +6,6 @@ import LocalFireDepartmentIcon from '@mui/icons-material/LocalFireDepartment';
 import EmojiEmotionsIcon from '@mui/icons-material/EmojiEmotions';
 import CloseIcon from '@mui/icons-material/Close';
 import axios from "axios";
-import CircularProgress from '@mui/material/CircularProgress';
-import { ItemsContext } from "../../api/FetchContextApi";
 
 const REACTIONS = [
     { key: "👍", label: "Like", icon: ThumbUpIcon },
@@ -20,7 +18,7 @@ const REACTIONS = [
 const ReactionModal = ({ open = false, onClose, containerRef, openedReactionModal }) => {
     const [activeTab, setActiveTab] = useState("all");
     const [visible, setVisible] = useState(open);
-    const {loading, setLoading} = useContext(ItemsContext);
+    const [loading, setLoading] = useState(false);
     const modalRef = useRef(null);
 
     //console.log('openedReactionModal', JSON.stringify(openedReactionModal, null, 4));

@@ -60,12 +60,13 @@ import SendIcon from '@mui/icons-material/Send';
 
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { ItemsContext } from '../../api/FetchContextApi';
 import { RetroModal } from '../../components/RetroModal';
+import { getGlobalCaregivers, getGlobalClients, VisitsContext } from '../../api/FetchContextApi';
 
 
 export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
-    const { loading, allClients, initialVisits } = useContext(ItemsContext);
+    const { loading, initialVisits } = useContext(VisitsContext);
+    const allClients = getGlobalClients;
     const [dummyClients, setDummyClients] = useState([]);
 
     useEffect(() => {
@@ -394,7 +395,9 @@ export const CaregiverModal = ({ showModal, setShowModal, type }) => {
 export const ScheduledVisitModal = ({ showModal, setShowModal, type }) => {
     const [searchTerm, setSearchTerm] = useState('');
 
-    const { initialVisits, allCaregivers, allClients } = useContext(ItemsContext);
+    const { initialVisits } = useContext(VisitsContext);
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
     const [schedule, setSchedule] = useState([]);
 
     useEffect(() => {
@@ -704,8 +707,8 @@ const dummySystemUsers = [
 
 export const SystemUsersModal = ({ showModal, setShowModal }) => {
     const [searchTerm, setSearchTerm] = useState('');
-    const { loading, allClients, allCaregivers } = useContext(ItemsContext);
-
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
     const [dummySystemUsers, setDummyUsers] = useState([]);
 
     useEffect(() => {
@@ -1367,7 +1370,9 @@ export const OpenVisitsModal = ({ showModal, setShowModal }) => {
     const durationThreshold = 40;
     const mileageThreshold = 6;
 
-    const { initialVisits, allClients, allCaregivers } = useContext(ItemsContext);
+    const { initialVisits } = useContext(VisitsContext);
+    const allCaregivers = getGlobalCaregivers;
+    const allClients = getGlobalClients;
     const [unassigned, setUnassigned] = useState([]);
 
     useEffect(() => {

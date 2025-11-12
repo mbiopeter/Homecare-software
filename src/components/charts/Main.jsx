@@ -10,7 +10,7 @@ import {
     Search,
 } from "lucide-react";
 import axios from "axios";
-import { ItemsContext } from "../../api/FetchContextApi";
+import { getGlobalMyChats } from "../../api/FetchContextApi";
 import {
     connect,
     subscribeToChat,
@@ -22,7 +22,7 @@ import PrivateChart from "./PrivateChart";
 import CircularProgress from '@mui/material/CircularProgress';
 
 export default function PopupMenu({ isOpen, onClose, user }) {
-    const { allMyChats } = useContext(ItemsContext);
+    const allMyChats = getGlobalMyChats
     const [loading, setLoading] = useState(false);
 
     const [initialMessages, setInitialMessages] = useState([]);

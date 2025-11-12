@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 // Assuming the useUserRoles is available through a shared context/hook file
-import { ItemsContext, useUserRoles } from '../../api/FetchContextApi'; 
+import { getGlobalCaregiverDetails, getGlobalClientDetails, useUserRoles } from '../../api/FetchContextApi'; 
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import user from '../../assets/user.png';
@@ -13,7 +13,10 @@ const ClientCaregiverDetailsUpBar = () => {
     const { hasRole } = useUserRoles();
 
     const { category, clientName, clientId } = useParams();
-    const { allClientDetails, allCaregiverDetails } = useContext(ItemsContext);
+    const allClientDetails = getGlobalClientDetails();
+    const allCaregiverDetails = getGlobalCaregiverDetails();
+
+
     const [activeTab,setActiveBar] = useState('profile');
 
     const [selectedEntity, setSelectedEntity] = useState({});

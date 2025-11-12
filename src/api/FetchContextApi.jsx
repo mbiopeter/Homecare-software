@@ -1,14 +1,16 @@
 import React, { createContext, useState, useEffect, useCallback, useRef, useContext } from 'react';
 import SockJS from 'sockjs-client';
-import Stomp from 'stompjs'; 
+import Stomp from 'stompjs';
 
 import { AllCaregiverDetailsApi, AllCaregiversApi } from './AllCaregiversApi';
 import { AllClientDetailsApi, AllClientsApi } from './AllClientsApi';
 import { AllVisitsApi, AllVisitTypesApi } from './AllVisistsApi';
 import { ShiftTyppesApi } from './ShiftTypesApi';
-import { MyChatsApi, SpecificChatsApi } from './Chat';
+import { MyChatsApi } from './Chat';
 
-
+// --------------------
+// UserRolesContext
+// --------------------
 const LOCAL_STORAGE_KEY = 'userRolesPermissions';
 
 const getInitialRoles = () => {
@@ -91,75 +93,70 @@ export const UserRolesProvider = ({ children }) => {
     );
 };
 
-export const ItemsContext = createContext();
+// --------------------
+// Global Data
+// --------------------
+let globalCaregivers = [];
+let globalClients = [];
+let globalShifts = [];
+let globalVisitTypes = [];
+let globalClientDetails = [];
+let globalCaregiverDetails = [];
+let globalMyChats = [];
 
-export const FetchItemsProvider = ({ children }) => {
-    const [loading, setLoading] = useState(true);
-    const [refresh, setRefresh] = useState(0);
+export const getGlobalCaregivers = () => globalCaregivers;
+export const getGlobalClients = () => globalClients;
+export const getGlobalShifts = () => globalShifts;
+export const getGlobalVisitTypes = () => globalVisitTypes;
+export const getGlobalClientDetails = () => globalClientDetails;
+export const getGlobalCaregiverDetails = () => globalCaregiverDetails;
+export const getGlobalMyChats = () => globalMyChats;
 
-    const [allCaregivers, setAllCaregivers] = useState([]);
-    const [allClients, setAllClients] = useState([]);
-    const [initialVisits, setInitialVisits] = useState([]);
-    const [shiftTemplates, setShiftTemplates] = useState([]);
-    const [visitTypes, setVisitTypes] = useState([]);
-    const [allClientDetails, setAllClientDetails] = useState([]);
-    const [allCaregiverDetails, setAllCaregiverDetails] = useState([]);
-    const [allMyChats, setAllMyChats] = useState([]);
+const fetchGlobalData = () => {
+    AllCaregiversApi().then(data => globalCaregivers = data).catch(err => console.error(err));
+    AllClientsApi().then(data => globalClients = data).catch(err => console.error(err));
+    ShiftTyppesApi().then(data => globalShifts = data).catch(err => console.error(err));
+    AllVisitTypesApi().then(data => globalVisitTypes = data).catch(err => console.error(err));
+    AllClientDetailsApi().then(data => globalClientDetails = data).catch(err => console.error(err));
+    AllCaregiverDetailsApi().then(data => globalCaregiverDetails = data).catch(err => console.error(err));
+    MyChatsApi().then(data => globalMyChats = data).catch(err => console.error(err));
+};
 
+
+export const VisitsContext = createContext();
+
+export const VisitsProvider = ({ children }) => {
+    const [visits, setVisits] = useState([]);
+    const [loading, setLoading] = useState(false);
     const stompClientRef = useRef(null);
 
-    const fetchData = useCallback(async () => {
+
+    const fetchVisits = async () => {
         setLoading(true);
-        try {
-            const [
-                caregivers,
-                clients,
-                visits,
-                shifts,
-                visitType,
-                allClientDetails,
-                allCaregiverDetails,
-                myChats
-            ] = await Promise.all([
-                AllCaregiversApi(),
-                AllClientsApi(),
-                AllVisitsApi(),
-                ShiftTyppesApi(),
-                AllVisitTypesApi(),
-                AllClientDetailsApi(),
-                AllCaregiverDetailsApi(),
-                MyChatsApi(),
-
-            ]);
-
-            setAllCaregivers(caregivers);
-            setAllClients(clients);
-            setInitialVisits(visits);
-            setShiftTemplates(shifts);
-            setVisitTypes(visitType);
-            setAllClientDetails(allClientDetails);
-            setAllCaregiverDetails(allCaregiverDetails);
-            setAllMyChats(myChats);
-        } catch (error) {
-            console.error('Failed to fetch data:', error);
-        } finally {
+        try{
+            const data = await AllVisitsApi();
+            setVisits(data)
+        }catch(error){
+            console.log(error)
+        }finally{
             setLoading(false);
         }
+    }
+
+    useEffect(() => {
+        fetchVisits();
+        fetchGlobalData();
     }, []);
 
     useEffect(() => {
-        fetchData();
-    }, [refresh, fetchData]);
-
-    useEffect(() => {
+        // WebSocket connection for real-time visit updates
         let reconnectAttempts = 0;
         let reconnectTimer;
         let subscription;
 
         const connect = () => {
-            const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
+            const socket = new SockJS('https://api.clockincare.com/wss', null, { withCredentials: true });
             const stompClient = Stomp.over(socket);
-
             stompClient.connect(
                 {},
                 () => {
@@ -216,31 +213,18 @@ export const FetchItemsProvider = ({ children }) => {
 
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
-            if (subscription) {
-                subscription.unsubscribe();
-            }
-            if (stompClientRef.current && stompClientRef.current.connected) {
-            }
+            if (subscription) subscription.unsubscribe();
         };
     }, []);
-    
+
     const manualRefresh = () => {
-        setRefresh(prev => prev + 1);
+        fetchVisits();
     };
 
     return (
-        <ItemsContext.Provider value={{
-            loading,setLoading,
-            allCaregivers, setAllCaregivers,
-            allClients, setAllClients,
-            initialVisits, setInitialVisits,
-            shiftTemplates, setShiftTemplates,
-            visitTypes, setVisitTypes,
-            manualRefresh,
-            allClientDetails, allCaregiverDetails,
-            allMyChats
-        }}>
+        <VisitsContext.Provider value={{ initialVisits:visits,setInitialVisits:setVisits, loading, manualRefresh }}>
             {children}
-        </ItemsContext.Provider>
+        </VisitsContext.Provider>
     );
 };
+

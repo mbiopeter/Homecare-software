@@ -10,15 +10,15 @@ import MDS from './subPages/MDS';
 import AbautAssessment from './subPages/AbautAssessment ';
 import Insights from './subPages/Insights';
 import { useLocation } from 'react-router-dom';
-import { ItemsContext } from '../../../../api/FetchContextApi';
 import { Medications } from '../medicationsComponents/Medications';
 import { RenderTreatments } from '../ClientProfile';
+import { getGlobalClients } from '../../../../api/FetchContextApi';
 
 const ClientProfileComp = ({ selectedClient }) => {
     const [activeTab, setAtiveTab] = useState(
         localStorage.getItem('clientProfileNav') || 'Dash'
     );
-    const { allClients } = useContext(ItemsContext);
+    const allClients = getGlobalClients();
 
     const location = useLocation();
     const pathSegments = location.pathname.split("/");

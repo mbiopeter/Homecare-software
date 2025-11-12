@@ -14,7 +14,7 @@ import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { Allergies, ChildIllness, ChronicIllness, FamilyHistory, FunctionalAbility, HealthPromotion, Immunization, LastExaminations, MajorHealthHistory, PastMedicalHistory, PersonalHabits, PresentingHealthStatus, ReasonForSeekingHomeCare, SexualActivities, SystemReview, WomenHealth } from './healthHistoryComponents/HealthHistoryComponents';
 import ClientProfileComp from './Profile/ClientProfileComp';
 import { useParams } from 'react-router-dom';
-import { ItemsContext } from '../../../api/FetchContextApi';
+import { getGlobalClientDetails } from '../../../api/FetchContextApi';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -24,8 +24,7 @@ const ClientProfile = () => {
 
     const {clientId } = useParams();
 
-    const { allClientDetails} = useContext(ItemsContext);
-
+    const allClientDetails = getGlobalClientDetails();
     const [selectedClient, setSelectedClient] = useState({});
 
     useEffect(() => {
@@ -58,7 +57,7 @@ const ClientProfile = () => {
 export default ClientProfile;
 
 export const RenderTreatments = () => {
-  const { allClientDetails } = useContext(ItemsContext);
+  const allClientDetails = getGlobalClientDetails();
   const { category, clientId } = useParams();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

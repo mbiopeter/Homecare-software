@@ -20,7 +20,7 @@ import dayjs from "dayjs";
 import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
-import { ItemsContext, useUserRoles } from '../../api/FetchContextApi';
+import { VisitsContext, getGlobalCaregivers, getGlobalClients, useUserRoles } from '../../api/FetchContextApi';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
@@ -200,8 +200,12 @@ const Home = () => {
         )
         );
     };
+    const allCaregivers = getGlobalCaregivers();
+    const allClients = getGlobalClients();
+    const {loading, initialVisits} = useContext(VisitsContext);
 
-    const {loading, allCaregivers, allClients, initialVisits} = useContext(ItemsContext);
+
+
     const { hasRole } = useUserRoles();
 
     // Define card data with required roles
@@ -445,7 +449,6 @@ export default Home;
 // Remaining Components (Birthdays) are kept the same for brevity.
 const Birthdays = ({ allClients, allCaregivers }) => {
     const [birthdayData, setBirthdayData] = useState([]);
-
     useEffect(() => {
         if (!allClients && !allCaregivers) return;
 

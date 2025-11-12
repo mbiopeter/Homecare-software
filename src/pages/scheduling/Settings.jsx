@@ -46,7 +46,6 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import Button from "@mui/material/Button";
-import { ItemsContext } from '../../api/FetchContextApi';
 import axios from 'axios';
 
 import { ToastContainer, toast } from 'react-toastify';
@@ -55,12 +54,12 @@ import { RetroModal } from '../../components/RetroModal';
 import { Tooltip } from '@mui/material';
 import { ToastModal } from '../../components/ToastModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { getGlobalShifts } from '../../api/FetchContextApi';
 
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
     const[activeTab, setActiveTab] = useState('Calendar & Defaults');
-    const {manualRefresh} = useContext(ItemsContext);
 
     const navItems = [
         { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
@@ -547,7 +546,7 @@ const calculateDuration = (startime, endtime, format = true) => {
 };
 
 const Templates = () => {
-    const {shiftTemplates, setShiftTemplates} = useContext(ItemsContext);
+    const [shiftTemplates, setShiftTemplates] = useState(getGlobalShifts);
     const [openDelete, setOpenDelete] = useState(false);
     const [idx, setIndex] = useState();
     const [shiftId, setShiftId] = useState();

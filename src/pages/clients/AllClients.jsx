@@ -2,13 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
 import NewClientCardPop from './NewClientCardPop';
-import { ItemsContext } from '../../api/FetchContextApi';
-import PersonIcon from '@mui/icons-material/Person';
-import ListIcon from '@mui/icons-material/List';
-import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
-import EmailIcon from '@mui/icons-material/Email';
+import { getGlobalClientDetails, VisitsContext } from '../../api/FetchContextApi';
 import CircularProgress from '@mui/material/CircularProgress';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { RetroModal } from '../../components/RetroModal';
 
 
@@ -17,9 +12,8 @@ const AllClients = () => {
     const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
     const [selected, setSelected] = useState([]);
     const [fetchAllClients, setFetchAllClients] = useState(true);
-
-    const { loading, allClients, setAllClients } = useContext(ItemsContext);
-
+    const [allClients,setAllClients ] = useState(getGlobalClientDetails)
+    const [loading, setLoading] = useState(false);
     const clientsWithActions = allClients?.map(client => ({
         ...client,
     }));

@@ -22,7 +22,7 @@ import DoneAllIcon from '@mui/icons-material/DoneAll';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 
 import CloseIcon from '@mui/icons-material/Close';
-import { ItemsContext } from '../../../api/FetchContextApi';
+import { getGlobalCaregivers, getGlobalShifts, getGlobalVisitTypes } from '../../../api/FetchContextApi';
 import axios from 'axios';
 
 import { PhoneOutgoing } from 'lucide-react';
@@ -140,7 +140,9 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
 
 //add a new schedule
 const Modal = ({ isOpen, onClose, title }) => {
-  const { visitTypes, allCaregivers, shiftTemplates } = useContext(ItemsContext);
+  const visitTypes = getGlobalVisitTypes();
+  const allCaregivers = getGlobalCaregivers();
+  const shiftTemplates = getGlobalShifts();
   const location = useLocation();
   const pathSegments = location.pathname.split('/');
   const entityNameFromUrl = decodeURIComponent(pathSegments[3]);
