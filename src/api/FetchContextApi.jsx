@@ -172,7 +172,7 @@ export const VisitsProvider = ({ children }) => {
                                 }
                                 return visit;
                             });
-                            setVisits((prev) => {
+                            setInitialVisits((prev) => {
                                 let updatedState = [...prev];
                                 normalizedUpdates.forEach((visit) => {
                                     if (visit.visitCode) {
