@@ -126,7 +126,7 @@ const fetchGlobalData = () => {
 export const VisitsContext = createContext();
 
 export const VisitsProvider = ({ children }) => {
-    const [visits, setVisits] = useState([]);
+    const [initialVisits, setInitialVisits] = useState([]);
     const [loading, setLoading] = useState(false);
     const stompClientRef = useRef(null);
 
@@ -135,7 +135,7 @@ export const VisitsProvider = ({ children }) => {
         setLoading(true);
         try{
             const data = await AllVisitsApi();
-            setVisits(data)
+            setInitialVisits(data)
         }catch(error){
             console.log(error)
         }finally{
@@ -149,7 +149,6 @@ export const VisitsProvider = ({ children }) => {
     }, []);
 
     useEffect(() => {
-        // WebSocket connection for real-time visit updates
         let reconnectAttempts = 0;
         let reconnectTimer;
         let subscription;
@@ -214,7 +213,11 @@ export const VisitsProvider = ({ children }) => {
 
         return () => {
             if (reconnectTimer) clearTimeout(reconnectTimer);
-            if (subscription) subscription.unsubscribe();
+            if (subscription) {
+                subscription.unsubscribe();
+            }
+            if (stompClientRef.current && stompClientRef.current.connected) {
+            }
         };
     }, []);
 
@@ -223,7 +226,7 @@ export const VisitsProvider = ({ children }) => {
     };
 
     return (
-        <VisitsContext.Provider value={{ initialVisits:visits,setInitialVisits:setVisits, loading, manualRefresh }}>
+        <VisitsContext.Provider value={{ initialVisits,setInitialVisits, loading, manualRefresh }}>
             {children}
         </VisitsContext.Provider>
     );
