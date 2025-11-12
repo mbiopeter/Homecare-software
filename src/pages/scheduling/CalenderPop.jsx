@@ -417,7 +417,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             value={formData.caregiver}
                             onChange={handleChange}
                             className="retro-input w-full">
-                            <option value="">Select a service</option>
+                            <option value="">Select a cargiver</option>
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
                     </label>}

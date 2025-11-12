@@ -3,67 +3,66 @@ import React from "react";
 const Loader = () => {
     return (
         <>
-        <style>
-            {`
+            <style>
+                {`
                 .spinner {
-                width: 56px;
-                height: 56px;
-                display: grid;
-                border-radius: 50%;
-                -webkit-mask: radial-gradient(farthest-side, #0000 40%, #466eaa 41%);
-                background:
-                    linear-gradient(
-                    0deg,
-                    rgba(92, 131, 191, 0.5) 50%,
-                    rgba(70, 110, 170, 1) 0
-                    ) center/4.5px 100%,
-                    linear-gradient(
-                    90deg,
-                    rgba(92, 131, 191, 0.25) 50%,
-                    rgba(70, 110, 170, 0.75) 0
-                    ) center/100% 4.5px;
-                background-repeat: no-repeat;
-                animation: spinner-d3o0rx 1s infinite steps(12);
-                transition: background 0.3s ease;
+                    width: 56px;
+                    height: 56px;
+                    display: grid;
+                    border-radius: 50%;
+                    -webkit-mask: radial-gradient(farthest-side, #0000 40%, #ffffff 41%);
+                    background:
+                        linear-gradient(
+                            0deg,
+                            rgba(255, 255, 255, 0.5) 50%,
+                            rgba(255, 255, 255, 1) 0
+                        ) center/4.5px 100%,
+                        linear-gradient(
+                            90deg,
+                            rgba(255, 255, 255, 0.25) 50%,
+                            rgba(255, 255, 255, 0.75) 0
+                        ) center/100% 4.5px;
+                    background-repeat: no-repeat;
+                    animation: spinner-d3o0rx 1s infinite steps(12);
+                    transition: background 0.3s ease;
                 }
 
                 .spinner:hover {
-                background:
-                    linear-gradient(
-                    0deg,
-                    rgba(79, 119, 176, 0.5) 50%,
-                    rgba(61, 97, 148, 1) 0
-                    ) center/4.5px 100%,
-                    linear-gradient(
-                    90deg,
-                    rgba(79, 119, 176, 0.25) 50%,
-                    rgba(61, 97, 148, 0.75) 0
-                    ) center/100% 4.5px;
+                    background:
+                        linear-gradient(
+                            0deg,
+                            rgba(255, 255, 255, 0.5) 50%,
+                            rgba(255, 255, 255, 1) 0
+                        ) center/4.5px 100%,
+                        linear-gradient(
+                            90deg,
+                            rgba(255, 255, 255, 0.25) 50%,
+                            rgba(255, 255, 255, 0.75) 0
+                        ) center/100% 4.5px;
                 }
 
                 .spinner::before,
                 .spinner::after {
-                content: "";
-                grid-area: 1/1;
-                border-radius: 50%;
-                background: inherit;
-                opacity: 0.915;
-                transform: rotate(30deg);
+                    content: "";
+                    grid-area: 1/1;
+                    border-radius: 50%;
+                    background: inherit;
+                    opacity: 0.915;
+                    transform: rotate(30deg);
                 }
 
                 .spinner::after {
-                opacity: 0.83;
-                transform: rotate(60deg);
+                    opacity: 0.83;
+                    transform: rotate(60deg);
                 }
 
                 @keyframes spinner-d3o0rx {
-                100% {
-                    transform: rotate(1turn);
+                    100% {
+                        transform: rotate(1turn);
+                    }
                 }
-                }
-            `}
-        </style>
-
+                `}
+            </style>
 
             <div className="spinner"></div>
         </>

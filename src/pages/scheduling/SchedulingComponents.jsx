@@ -329,7 +329,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
 
             {activeFilter.some(f => f.title === 'Clients') && calenderType === "Caregivers" &&  ( 
               <div className="text-[11px] text-white font-bold ">
-                Clent:{visit.client} • Shift: {visit.shiftType?.code}
+                Client:{visit.client} • Shift: {visit.shiftType?.code}
               </div>
             )}
 
