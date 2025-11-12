@@ -668,15 +668,13 @@ export const  VisitsModification = ({
                 }
             );
             if(response){
-                console.log(response)
-                setShowVisitsModification(true);
+                setShowVisitsModification(false);
                 setShowPopup(true);
                 setPopupTitle("Visit!");
                 setPopupMessage("Visit was modified successfully!");
             }
 
         } catch (error) {
-            console.log(error)
             setShowVisitsModification(false);
             setShowPopup(true);
             setPopupTitle("Visit!");
