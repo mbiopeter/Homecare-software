@@ -155,8 +155,9 @@ export const VisitsProvider = ({ children }) => {
         let subscription;
 
         const connect = () => {
-            const socket = new SockJS('https://api.clockincare.com/wss', null, { withCredentials: true });
+            const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
             const stompClient = Stomp.over(socket);
+
             stompClient.connect(
                 {},
                 () => {
@@ -171,7 +172,7 @@ export const VisitsProvider = ({ children }) => {
                                 }
                                 return visit;
                             });
-                            setInitialVisits((prev) => {
+                            setVisits((prev) => {
                                 let updatedState = [...prev];
                                 normalizedUpdates.forEach((visit) => {
                                     if (visit.visitCode) {
