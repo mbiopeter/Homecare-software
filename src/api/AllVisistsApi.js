@@ -22,11 +22,14 @@ const fetchAdminName = async (adminId) => {
 
 export const AllVisitsApi = async () => {
     try {
-        const response = await axios.get('https://api.clockincare.com/Custom/Visit/schedules?filterTime=THIS_YEAR', {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem('token')}`
+        const response = await axios.get(
+            "https://api.clockincare.com/Custom/Visit/schedules?filterTime=THIS_YEAR",
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
             }
-        });
+        );
 
         const rawData = Array.isArray(response.data)
             ? response.data
@@ -34,31 +37,15 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
 
-        const adminCache = {};
+        // Map visits and just rename "status" to "type"
+        const visits = rawData.map((visit) => ({
+            ...visit,
+            type: visit.status,
+        }));
 
-        const visitsWithAdminNames = await Promise.all(
-            rawData.map(async (visit) => {
-                if (visit.clientAdmin && !adminCache[visit.clientAdmin]) {
-                    adminCache[visit.clientAdmin] = await fetchAdminName(visit.clientAdmin);
-                }
-                if (visit.caregiverAdmin && !adminCache[visit.caregiverAdmin]) {
-                    adminCache[visit.caregiverAdmin] = await fetchAdminName(visit.caregiverAdmin);
-                }
-
-                return {
-                    ...visit,
-                    type: visit.status,
-                    clientAdmin: adminCache[visit.clientAdmin] || visit.clientAdmin,
-                    caregiverAdmin: adminCache[visit.caregiverAdmin] || visit.caregiverAdmin
-                };
-            })
-        );
-
-        console.log('All visits with admin names:', JSON.stringify(visitsWithAdminNames, null, 4));
-        return visitsWithAdminNames;
-
+        return visits;
     } catch (error) {
-        console.error('Failed to fetch Visits:', error?.response?.data?.message);
+        console.error("Failed to fetch Visits:", error?.response?.data?.message);
         return [];
     }
 };
