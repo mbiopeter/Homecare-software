@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { use, useContext, useEffect, useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import GroupIcon from '@mui/icons-material/Group';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
@@ -54,12 +54,14 @@ import { RetroModal } from '../../components/RetroModal';
 import { Tooltip } from '@mui/material';
 import { ToastModal } from '../../components/ToastModal';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
-import { getGlobalShifts } from '../../api/FetchContextApi';
+import { getGlobalShifts, getGlobalVisitTypes } from '../../api/FetchContextApi';
 
 
 
 export const Settings = ({ showSettings, setShowSettings,reload,setReload, defaultColors }) => {
-    const[activeTab, setActiveTab] = useState('Calendar & Defaults');
+    const [activeTab, setActiveTab] = useState('Calendar & Defaults');
+    const [handleSave, setHandleSave] = useState(() => () => {});
+    const [loading, setLoading] = useState(false);
 
     const navItems = [
         { label: 'Calendar & Defaults', view: 'Default', icon: <CalendarTodayIcon className='p-[2px]' /> },
@@ -78,17 +80,17 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             activeTab === 'Themes' ? <Themes setReload={setReload} reload={reload} defaultColors={defaultColors} setShowSettings={setShowSettings}/>:
             activeTab === 'Calendar & Defaults' ? <DefaultView reload={reload} setReload={setReload}/>:
             activeTab === 'Working Hours & Availability' ? <Shift reload={reload} setReload={setReload}/>:
-            activeTab === 'Shift Templates' ? <Templates />:
+            activeTab === 'Shift Templates' ? <Templates setLoading={setLoading} setHandleSave={setHandleSave}/>:
             activeTab === 'Reminders' ? <Notifications reload={reload} setReload={setReload}/>:
             activeTab === 'Location' ? <Location reload={reload} setReload={setReload}/>:
             activeTab === 'Sync' ? <IntegrationAccess reload={reload} setReload={setReload}/>:
             activeTab === 'Permissions' ? <Permissions reload={reload} setReload={setReload}/>:
-            activeTab === 'Visit Types' ? <VisitTypes reload={reload} setReload={setReload}/>:
+            activeTab === 'Visit Types' ? <VisitTypes reload={reload} setReload={setReload} setLoading={setLoading} setHandleSave={setHandleSave}/>:
             null 
         )
     }
     return (
-        <RetroModal open={showSettings} onClose={() => setShowSettings(false)} title="Medication">
+        <RetroModal open={showSettings} onClose={() => setShowSettings(false)} title="Settings" loading={loading} onSave={handleSave}>
             <div className={`h-auto w-full shadow-lg flex transition-all ease-linear duration-300 `}>
 
                 <div className="flex-1">
@@ -306,7 +308,7 @@ const DefaultView = ({reload,setReload}) => {
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <div className="w-full  text-black">
     
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
                 {/* Default settings */}
@@ -426,7 +428,7 @@ const Shift = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <div className="w-full  text-black">
 
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
@@ -545,7 +547,7 @@ const calculateDuration = (startime, endtime, format = true) => {
     }
 };
 
-const Templates = () => {
+const Templates = ({setLoading, setHandleSave}) => {
     const [shiftTemplates, setShiftTemplates] = useState(getGlobalShifts);
     const [openDelete, setOpenDelete] = useState(false);
     const [idx, setIndex] = useState();
@@ -584,6 +586,7 @@ const Templates = () => {
 
 
     const handleRemove = async (index, visitShiftTypeId) => {
+        setLoading(true);
         try {
             const response = await axios.delete(`https://api.clockincare.com/VisitShiftType/${visitShiftTypeId}`, {
                 headers: {
@@ -595,35 +598,51 @@ const Templates = () => {
                 const updated = [...shiftTemplates];
                 updated.splice(index, 1);
                 setShiftTemplates(updated); 
-                showToast(true);
+                setShowConfirm(false);
+                setShowToast(true);
                 setToastTitle('Delete Shift Type');
                 setToastMessage(response?.data?.message || "Successfully Deleted Shift Type")
             }
         } catch (error) {
+            setShowConfirm(false);
             setShowToast(true);
             setToastTitle('Error');
             setToastMessage(error.response?.data?.message || "Failed to Delete Shift Type");
-            console.error('Failed to Delete Shifts:', error);
+        } finally{
+            setLoading(false);
         }
     };
-    const[loading,setLoading] = useState(false);
-    const handleAddTemplate = async () => {
-        setLoading(true);
-        try {
-            const response = await axios.post('https://api.clockincare.com/VisitShiftType',newTemplate, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
-            });
 
-            if(response){
-                setShiftTemplates([...shiftTemplates, { ...newTemplate }]);
-                setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
-                showToast(true);
-                setToastTitle('Add Shift Type');
-                setToastMessage(response?.data?.message || "Successfully Added Shift Type")
+    const handleAddTemplate = async () => {
+        try {
+            if(newTemplate.code === ''  || newTemplate.label === '' || newTemplate.start === '' || newTemplate.end === '' || newTemplate.color === ''){
+                console.log('new tempeleates', JSON.stringify(newTemplate, null, 4));
+                setShowToast(true);
+                setToastTitle('Error!');
+                setToastMessage(' All Fields are required!')                
+            }else{
+                setLoading(true);
+                const response = await axios.post('https://api.clockincare.com/VisitShiftType',newTemplate, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if(response){
+                    const newShift = {
+                        ...newTemplate,
+                        visitShiftTypeId: response.data.visitShiftTypeId,
+                    };
+
+                    setShiftTemplates([...shiftTemplates, newShift]);
+                    setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
+                    setShowToast(true);
+                    setToastTitle('Add Shift Type');
+                    setToastMessage(response?.data?.message || "Successfully Added Shift Type")
+                }
             }
         } catch (error) {
+            console.log(error);
             setShowToast(true);
             setToastTitle('Error');
             setToastMessage(error.response?.data?.message || "Failed to Add Shift Type");
@@ -633,24 +652,27 @@ const Templates = () => {
 
     };
 
+    useEffect(() => {
+        setHandleSave(() => handleAddTemplate);
+    }, [setHandleSave, handleAddTemplate]);
 
     return (
         <>
             {showToast &&<ToastModal 
                 title={toastTitle}
                 message={toastMessage}
-                onClose={() => showToast(false)}/>}
+                onClose={() => setShowToast(false)}/>}
             {showConfirm &&<ConfirmationModal 
                 title='Delete'
                 message="Confirm you want to delete these shift"
                 onClose={() => setShowConfirm(false)}
-                onSave={handleRemove}/>}
-            <div className="w-full  text-black min-h-screen">
+                onSave={() => handleRemove(idx,shiftId)}/>}
+            <div className="w-full  text-black ">
 
                 <div className="flex flex-col gap-6 px-4 py-6 max-w-5xl">
 
                     {/* Shift Template Form */}
-                    <div className="overflow-auto  max-h-1/2">
+                    <div className="overflow-auto">
                         <table className="min-w-full shadow rounded-sm text-sm border">
                             <thead className=" text-left table-background-color">
                                 <tr>
@@ -739,22 +761,16 @@ const Templates = () => {
                                     onChange={(e) => setNewTemplate({ ...newTemplate, duration: e.target.value })}/>
                             </div>
                             <div>
-                                <span className='text-[12px] font-[600]'>Label</span>
+                                <span className='text-[12px] font-[600]'>Color</span>
                                 <div>    
                                     <select
-                                        className="retro-input w-[85%]"
+                                        className="retro-input w-full"
                                         value={newTemplate.color}
                                         onChange={(e) => setNewTemplate({ ...newTemplate, color: e.target.value })}>
                                         {COLORS.map(color => (
                                             <option key={color} value={color}>{color}</option>
                                         ))}
                                     </select>
-                                    <Tooltip title="Add Template">
-                                        <AddBoxIcon
-                                            fontSize='large'
-                                            onClick={handleAddTemplate}
-                                            className="text-blue-600 cursor-pointer hover:text-blue-800"/>
-                                    </Tooltip>
                                 </div>
                             </div>
                         </div>
@@ -1080,7 +1096,7 @@ const Location = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <div className="w-full  text-black">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -1223,7 +1239,7 @@ const IntegrationAccess = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <div className="w-full  text-black">
 
             <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
 
@@ -1381,7 +1397,7 @@ const Permissions = ({ reload, setReload }) => {
     };
 
     return (
-        <div className="w-full  text-black min-h-screen">
+        <div className="w-full  text-black">
     
             <div className="flex flex-col gap-8 px-4 py-6 max-w-3xl">
                 {Object.entries(permissions).map(([role, perms]) => (
@@ -1410,12 +1426,14 @@ const Permissions = ({ reload, setReload }) => {
 };
 
 
-const VisitTypes = ({ reload, setReload }) => {
+const VisitTypes = ({ reload, setReload, setLoading, setHandleSave }) => {
     const [visitTypeInput, setVisitTypeInput] = useState('');
-    const [loading, setLoading] = useState(false);
-    const {visitTypes, setVisitTypes} = useContext(ItemsContext);
+
+    const [visitTypes, setVisitTypes] =  useState(getGlobalVisitTypes());
+
+
+
     const [deleteConfirmId, setDeleteConfirmId] = useState(false);
-    const [deleting, setDeleting] = useState(false)
 
     const [showToast, setShowToast] = useState(false);
     const [toastTitle, setToastTitle] = useState('');
@@ -1423,36 +1441,39 @@ const VisitTypes = ({ reload, setReload }) => {
 
     const [showConfirm, setShowConfirm] = useState(false);
 
-
-
     const handleAddVisitType = async () => {
         setLoading(true);
         const trimmed = visitTypeInput.trim();
-        const reqBody = {
-            label:trimmed,
-            description:'none'
-        }
-        console.log('requestBody',reqBody )
+
         try {
-            const response = await axios.post('https://api.clockincare.com/VisitType',reqBody, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
-                }
-            });
-            
-            if(response){
-                const resData = response.data;
-                const itemObject ={
-                    visitTypeId:resData.visitTypeId,
+            if(!trimmed || trimmed === ''){
+                setShowToast(true);
+                setToastTitle('Error');
+                setToastMessage("Visit type cannot be blank!");
+            }else{
+                const reqBody = {
                     label:trimmed,
                     description:'none'
                 }
-                setVisitTypes(prev => [...prev, itemObject]);
-                setVisitTypeInput('');
-                setReload(!reload);  
-                setShowToast(true);
-                setToastTitle('Success');
-                setToastMessage(response?.data?.message || "successfully added a visit type");
+                const response = await axios.post('https://api.clockincare.com/VisitType',reqBody, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if(response){
+                    const resData = response.data;
+                    const itemObject ={
+                        visitTypeId:resData.visitTypeId,
+                        label:trimmed,
+                        description:'none'
+                    }
+                    setVisitTypes(prev => [...prev, itemObject]);
+                    setVisitTypeInput('');
+                    setShowToast(true);
+                    setToastTitle('Success');
+                    setToastMessage(response?.data?.message || "successfully added a visit type");
+                }
             }
         } catch (error) {
             console.log(error);
@@ -1465,85 +1486,84 @@ const VisitTypes = ({ reload, setReload }) => {
 
     };
 
-
     const handleDeleteVisitType = async(typeId) => {
-        setDeleting(true);
+        console.log("typeId:", typeId);
+        setLoading(true);
         try {
             const response = await axios.delete(`https://api.clockincare.com/VisitType/${typeId}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
             });
-
             if(response){
                 setVisitTypes(prev =>
                     prev.filter(v => v.visitTypeId !== typeId)
                 );
                 setReload(!reload);    
-                showConfirm(false);
+                setShowConfirm(false);
                 setDeleteConfirmId(null);
                 setShowToast(true);
                 setToastTitle('Success');
                 setToastMessage(response?.data?.message || "successfully deleted a visit type");
-                
             }
         } catch (error) {
+            console.log(error);
             setShowToast(true);
             setToastTitle('Error');
             setToastMessage(error?.response?.data?.message || "Failed to delete visit type");
+            setShowConfirm(false);
         }finally{
-            setDeleting(false);
+            setLoading(false);
         }
     };
+
+    useEffect(() => {
+        setHandleSave(() => handleAddVisitType);
+    }, [setHandleSave, handleAddVisitType]);
 
     return (
         <>
             {showToast &&<ToastModal 
                 title={toastTitle}
                 message={toastMessage}
-                onClose={() => showToast(false)}/>}
+                onClose={() => setShowToast(false)}/>}
             {showConfirm &&<ConfirmationModal 
                 title='Delete'
                 message="Confirm you want to delete these visit type"
                 onClose={() => setShowConfirm(false)}
-                onSave={handleDeleteVisitType}/>}
-            <div className="w-full  text-black min-h-screen">
+                onSave={() => handleDeleteVisitType(deleteConfirmId)}/>}
+            <div className="w-full  text-black">
         
                 <div className="flex flex-col gap-6 px-4 py-6 max-w-xl">
-        
-                {/* Add Visit Type */}
-                <div className="w-full">
-                    <label className="text-sm font-medium mb-2 block">Visit Types</label>
-                    <div className="flex items-center gap-3 mb-4">
-                    <input
-                        type="text"
-                        value={visitTypeInput}
-                        onChange={(e) => setVisitTypeInput(e.target.value)}
-                        placeholder="Enter visit type"
-                        className="retro-input w-full"/>
-                    <Tooltip title={loading ? "Adding..." : "Add Visit Type"}>
-                        <button onClick={handleAddVisitType} className="text-blue-600 hover:text-blue-800">
-                            <AddCircleOutlineIcon fontSize="medium" />
-                        </button>
-                    </Tooltip>
+                    {/* Add Visit Type */}
+                    <div className="w-full">
+                        <label className="text-sm font-medium mb-2 block">Visit Types</label>
+                        <div className="flex items-center w-full gap-3 mb-4">
+                        <input
+                            type="text"
+                            value={visitTypeInput}
+                            onChange={(e) => setVisitTypeInput(e.target.value)}
+                            placeholder="Enter visit type"
+                            className="retro-input w-full"/>
+                        </div>
+            
+                        <ul className="flex flex-col gap-2">
+                        {visitTypes.map((type, idx) => (
+                            <li
+                            key={idx}
+                            className="flex justify-between items-center p-2 retro-tab-container">
+                            <span className="text-sm capitalize">{type.label}</span>
+                            <button onClick={() => {
+                                    setDeleteConfirmId(type.visitTypeId);
+                                    console.log('Clicked')
+                                    setShowConfirm(true);
+                                }} className="text-red-500 relative hover:text-red-700">
+                                    <DeleteOutlineIcon fontSize="small" />
+                            </button>
+                            </li>
+                        ))}
+                        </ul>
                     </div>
-        
-                    <ul className="flex flex-col gap-2">
-                    {visitTypes.map((type, idx) => (
-                        <li
-                        key={idx}
-                        className="flex justify-between items-center p-2 retro-tab-container">
-                        <span className="text-sm capitalize">{type.label}</span>
-                        <button onClick={() => {
-                                setDeleteConfirmId(type.visitTypeId);
-                                setShowConfirm(true);
-                            }} className="text-red-500 relative hover:text-red-700">
-                            <DeleteOutlineIcon fontSize="small" />
-                        </button>
-                        </li>
-                    ))}
-                    </ul>
-                </div>
                 </div>
             </div>
         </>
