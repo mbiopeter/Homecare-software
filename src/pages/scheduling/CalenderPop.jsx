@@ -7,6 +7,7 @@ import { RepeatOneSharp } from '@mui/icons-material';
 import { ToastModal } from '../../components/ToastModal';
 import { RetroLargeModal, RetroModal } from '../../components/RetroModal';
 import { User, Car, Clock } from "lucide-react";
+import { ConfirmationModal } from '../../components/ConfirmationModal';
 
 const reasonsForModification = [
     'Patient condition change',
@@ -962,6 +963,40 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
 
     const displayValue = (value) => (value ? value : "N/A");
 
+    const updateVisitStatus = async (newStatus) => {
+        try {
+            const visit_Id = data?.visitCode;
+            if (!visit_Id) return;
+
+            const requestBody = { visitStatus: newStatus };
+
+            const response = await axios.patch(
+                `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if (response) {
+                setShowPopup(true);
+                setShowPopupMessage(`Visit marked as ${newStatus}!`);
+                setShowPopupTiltle("Visit Status Updated");
+                setShowVisitDetails(false);
+            }
+        } catch (error) {
+            setShowPopup(true);
+            setShowPopupMessage(
+                "Unable to update visit status right now. Please try again later."
+            );
+            setShowPopupTiltle("Error");
+            console.log("Error updating visit:", error);
+        }
+    };
+
+
     const handleVerify = async () => {
         try {
             const requestBody = { visitStatus: "Verified" };
@@ -1069,6 +1104,42 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                 done: verifiedDone,
             },
         ];
+        // SPECIAL CASE: Standalone or Completed with NO clock-in/out
+        const noClockInOut = !data?.clockInTime && !data?.clockOutTime;
+        const isStandaloneOrCompleted = ["Standalone", "Completed", "Missed"].includes(data?.status);
+
+        if (isStandaloneOrCompleted && noClockInOut) {
+            return [
+                {
+                    key: "scheduled",
+                    title: "Scheduled",
+                    time: `${formatDateTime(data?.startingTime)} → ${formatDateTime(data?.endingTime)}`,
+                    desc: "Visit was scheduled.",
+                    done: true,
+                },
+                {
+                    key: "completed_or_missed",
+                    title: data?.status === "Missed" ? "Missed" : "Completed",
+                    time: formatDateTime(data?.endingTime),
+                    desc:
+                        data?.status === "Missed"
+                            ? "Visit was missed. No caregiver clock-in/out recorded."
+                            : "Visit completed without a caregiver clock-in/out.",
+                    done: true,
+                    icon: data?.status === "Missed" ? "missed" : "check",
+                },
+                {
+                    key: "verified",
+                    title: "Verified",
+                    time: data?.status === "Verified" ? formatDateTime(data?.verifiedTime) : "Pending",
+                    desc:
+                        data?.status === "Verified"
+                            ? "Visit verified by admin."
+                            : "Awaiting verification.",
+                    done: data?.status === "Verified",
+                },
+            ];
+        }
 
         // ---------------------------------------------------------
         // OPTIONAL STATUS INJECTION
@@ -1142,6 +1213,9 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
 
     const resolveOptions = ["Notes", "Expenses", "Mileage", "ADLs"];
     const modalRef = useRef();
+
+    const noClockInOut = !data?.clockInTime && !data?.clockOutTime;
+    const isStandaloneOrCompleted = ["Standalone", "Completed", "Missed"].includes(data?.status);
     return (
         <>
             {showPopup && (
@@ -1402,7 +1476,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         </div>
 
                         {/* AFTER TIMELINE: Verify + Resolve buttons */}
-                        {verifyModalType === "verify" && (
+                        {verifyModalType === "verify"  && (
                             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
                                 {data?.status !== "Verified" && (
                                     <button
@@ -1411,15 +1485,50 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                         Verify
                                     </button>
                                 )}
-                                <button
-                                    className={`retro-btn ${
-                                        isTyping ? "bg-green-600" : "bg-gray-500"
-                                    }`}
-                                    onClick={handleResolve}>
-                                    {isTyping ? "Save" : "Resolve"}
-                                </button>
+
+                                {/* SHOW RESOLVE ONLY IF NOT (Standalone/Completed/Missed WITH NO clock-in/out) */}
+                                {!(
+                                    ["Standalone", "Completed", "Missed"].includes(data?.status) &&
+                                    !data?.clockInTime &&
+                                    !data?.clockOutTime
+                                ) && (
+                                    <button
+                                        className={`retro-btn ${
+                                            isTyping ? "bg-green-600" : "bg-gray-500"
+                                        }`}
+                                        onClick={handleResolve}>
+                                        {isTyping ? "Save" : "Resolve"}
+                                    </button>
+                                )}
+
                             </div>
                         )}
+
+                        {/* AFTER TIMELINE: Requested → show Cancel / Finished / Missed */}
+                        {data?.status === "Standalone" && (data?.clockInTime || data?.clockOutTime) &&  (
+                            <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
+                                
+                                <button
+                                    className="retro-btn bg-red-600 hover:bg-red-700"
+                                    onClick={() => updateVisitStatus("Cancelled")}>
+                                    Cancel Visit
+                                </button>
+
+                                <button
+                                    className="retro-btn bg-green-600 hover:bg-green-700"
+                                    onClick={() => updateVisitStatus("Completed")}>
+                                    Mark as Finished
+                                </button>
+
+                                <button
+                                    className="retro-btn bg-amber-600 hover:bg-amber-700"
+                                    onClick={() => updateVisitStatus("Missed")}>
+                                    Mark as Missed
+                                </button>
+
+                            </div>
+                        )}
+
                     </section>
 
                     {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
@@ -1489,71 +1598,161 @@ export const AssignCaregiverModal = ({
     showAssignCaregiver,
     setShowAssignCaregiver,
 }) => {
-    // Dummy caregiver data
-    const dummyCaregivers = [
-        { id: 1, name: "Sarah Johnson", mileage: 12.5, hoursWorked: 8 },
-        { id: 2, name: "Michael Brown", mileage: 7.8, hoursWorked: 6 },
-        { id: 3, name: "Olivia Martinez", mileage: 15.2, hoursWorked: 10 },
-        { id: 4, name: "James Lee", mileage: 9.4, hoursWorked: 7 },
-    ];
 
-    const [selectedCaregiver, setSelectedCaregiver] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [selectedCaregiver, setSelectedCaregiver] = useState();
+    const [caregivers, setCaregivers] = useState([]);
 
+    const [ showPopup, setShowPopup] = useState(false);
+    const [ showPopupMessage, setShowPopupMessage] = useState('');
+    const [ showPopupTitle, setShowPopupTiltle] = useState('');
 
-    const handleAssign = () => {
-        if (!selectedCaregiver) return;
-        console.log("Assigned caregiver:", selectedCaregiver);
-        setShowAssignCaregiver(false);
+    const [ confirmPopup, setConfirmPopup] = useState(false);
+    const [ confirmPopupMessage, setConfirmPopupMessage] = useState('');
+    const [ confirmPopupTitle, setConfirmPopupTiltle] = useState('');
+
+    const handleAsignConfirm = () => {
+        if (!selectedCaregiver) {
+            setShowPopup(true);
+            setShowPopupMessage(`Ensure you select a caregiver to assign the visit to`);
+            setShowPopupTiltle('Requested Visit!');
+        }else{
+            setConfirmPopup(true);
+            setConfirmPopupMessage(`Do you want to assign the visit to ${selectedCaregiver?.caregiver?.name}`);
+            setConfirmPopupTiltle('Requested Visit!');
+        }
+    }
+
+    const handleAssign = async() => {
+        setLoading(true);
+        try{
+            const visit_Id = data?.visitCode;
+            const caregiverId = selectedCaregiver?.caregiver?.caregiverId;
+            const requestBody = { visitStatus: 'Scheduled',caregiver:{caregiverId:caregiverId} };
+            console.log('requestBody', JSON.stringify(requestBody, null,4))
+            
+            const response = await axios.patch(
+                `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setConfirmPopup(false);
+                setShowPopup(true);
+                setShowPopupMessage(`Visit assigned to ${selectedCaregiver?.caregiver?.name} successfully!`);
+                setShowPopupTiltle("Requested Visit");
+                setShowAssignCaregiver(false);
+            }
+            
+        }catch(error){
+            setConfirmPopup(false);
+            setShowPopup(true);
+            setShowPopupMessage(`unable to assign the visit to ${selectedCaregiver?.caregiver?.name}`);
+            setShowPopupTiltle("Requested Visit");
+            setShowAssignCaregiver(false);
+        }finally{
+            setLoading(false)
+        }
     };
 
-    return (
-        <RetroModal
-            open={showAssignCaregiver}
-            onClose={() => setShowAssignCaregiver(false)}
-            title="Assign Caregiver">
-            <div className="text-sm">
-                <div className=" text-gray-700 font-medium">
-                    Select one caregiver to assign:
-                </div>
+    const handleFetchCaregivers = async () => {
+        setLoading(true);
+        try{
+            if(!data.visitCode){
+                return;
+            }else{
+                const response = await axios.get(
+                    `https://api.clockincare.com/SYS/sys?visitId=${data.visitCode}&type=REQUEST&desc=gettingCaregiversOfVisit&token=TUn4Ryl%2FajhgmvcDSiDSBIT6FQ%2BrQLylMtUJvSwa1TL6yAlO4fTDfpTfsWVN6U0CzIPF7BY1UUH4vDKEgIo2LZZmUyweQ5vanvb8eVL4E7d9TsgUVkFCs5u5d0xITDAnO0te6xxs15fihOAqjPVOSZnXlohQy%2B6W2Ui%2Ft92Z0733ERn1qyGel%2BeFhcFW9vBkjVdodpdCM9n9ZCsGDPwXbErAwzaSEPRbpW4PZ1gBK4Ue53TXKR20nQqh6rJ%2ByowwXFn%2F%2F1KrkSMiAGu4Gk7g0%2Fn25dJ574s0okrP0gVxHyv9WsmsCjA6jpKbNnY8yC9U%2B7p7vN8gZU6u3bZ0yQZgU38BwVlm5jgg%2BWAVf0NLb9mSK6Ol4FYU2zNK4nXfjCIuYUkIUyZZD6G0FKnc`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        },
+                    }
+                );
 
-                <div className="border  divide-y">
-                    {dummyCaregivers.map((cg) => (
-                        <label
-                            key={cg.id}
-                            className={`flex items-center justify-between p-4 transition cursor-pointer ${
-                                selectedCaregiver?.id === cg.id ? "bg-green-200 border-l-4 border-l-green-900": "hover:bg-gray-50"}`}>
-                            <div className="flex items-center gap-4">
-                                <div className="p-2 bg-slate-100 rounded-full">
-                                    <User size={18} className="text-slate-700" />
-                                </div>
-                                <div className="flex flex-col">
-                                    <span className="font-semibold text-gray-900">
-                                        {cg.name}
-                                    </span>
-                                    <div className="flex items-center gap-3 text-xs text-gray-600 mt-1">
-                                        <span className="flex items-center gap-1">
-                                            <Car size={14} className="text-gray-500" />
-                                            {cg.mileage} mi
+                const rawData = response?.data[0]?.caregiverVisitRequests;
+                setCaregivers(rawData);
+            }
+        }catch(error){
+            console.log(error);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        handleFetchCaregivers();
+    },[showAssignCaregiver])
+
+    return (
+        <>
+            {showPopup && (
+                <ToastModal
+                    title={showPopupTitle}
+                    message={showPopupMessage}
+                    onClose={() => setShowPopup(false)}/>
+            )}
+            {confirmPopup && (
+                <ConfirmationModal
+                    title={confirmPopupTitle}
+                    message={confirmPopupMessage}
+                    onSave={handleAssign}
+                    onClose={() => setConfirmPopup(false)}/>
+            )}
+            <RetroModal
+                open={showAssignCaregiver}
+                onClose={() => setShowAssignCaregiver(false)}
+                onSave={handleAsignConfirm}
+                title="Assign Caregiver"
+                loading={loading}>
+                <div className="text-sm">
+                    <div className=" text-gray-700 font-medium">
+                        Select one caregiver to assign:
+                    </div>
+
+                    <div className="border  divide-y">
+                        {caregivers.map((cg) => (
+                            <label
+                                key={cg.id}
+                                className={`flex items-center justify-between p-4 transition cursor-pointer ${
+                                    selectedCaregiver?.caregiver?.caregiverId === cg?.caregiver?.caregiverId ? "bg-green-200 border-l-4 border-l-green-900": "hover:bg-gray-50"}`}>
+                                <div className="flex items-center gap-4">
+                                    <div className="p-2 bg-slate-100 rounded-full">
+                                        <User size={18} className="text-slate-700" />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className="font-semibold text-gray-900">
+                                            {cg?.caregiver?.name}
                                         </span>
-                                        <span className="flex items-center gap-1">
-                                            <Clock size={14} className="text-gray-500" />
-                                            {cg.hoursWorked}h
-                                        </span>
+                                        <div className="flex items-center gap-3 text-xs text-gray-600 mt-1">
+                                            <span className="flex items-center gap-1">
+                                                <Car size={14} className="text-gray-500" />
+                                                {cg?.caregiver?.mileage || 'N/A'} mi
+                                            </span>
+                                            <span className="flex items-center gap-1">
+                                                <Clock size={14} className="text-gray-500" />
+                                                {cg?.caregiver?.hoursWorked || 'N/A'} hrs
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <input
-                                type="radio"
-                                name="caregiver"
-                                className="w-5 h-5 accent-slate-700"
-                                checked={selectedCaregiver?.id === cg.id}
-                                onChange={() => setSelectedCaregiver(cg)}
-                            />
-                        </label>
-                    ))}
+                                <input
+                                    type="radio"
+                                    name="caregiver"
+                                    className="w-5 h-5 accent-slate-700"
+                                    checked={selectedCaregiver?.caregiver?.caregiverId === cg.caregiver?.caregiverId}
+                                    onChange={() => setSelectedCaregiver(cg)}
+                                />
+                            </label>
+                        ))}
+                    </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };

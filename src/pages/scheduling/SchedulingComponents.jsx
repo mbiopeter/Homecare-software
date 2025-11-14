@@ -60,6 +60,10 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
       className: 'border ',
       style: { backgroundColor: colors ? colors.requested :defaultColors.requested },
     },
+    Requested: {
+      className: 'border ',
+      style: { backgroundColor: colors ? colors.cancelled :defaultColors.cancelled },
+    },
   };
 
   const cfg = statusConfig[visit.status] || statusConfig.Unassigned;
@@ -333,7 +337,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </div>
             )}
 
-            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.status !== 'Unassigned' && visit.status !== 'Standalone' && visit.status !== 'Requested' &&(
+            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.status !== 'Unassigned' && visit.status !== 'Standalone' && visit.status !== 'Requested' && visit.caregiver &&(
               <div className="text-[11px] text-white font-bold ">
                 caregiver:{visit.caregiver}
               </div>

@@ -55,6 +55,7 @@ const defaultColors = {
   inProgress: '#f4b400',
   missed: '#a142f4',
   requested: '#9C1368FF',
+  cancelled: '#691212FF',
 };
 
 const generateWeekDates = (weekOffset, startOnMonday) => {

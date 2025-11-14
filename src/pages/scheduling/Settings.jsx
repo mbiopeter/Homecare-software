@@ -129,6 +129,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
     const [inProgress, setInProgress] = useState(defaultColors.inProgress);
     const [missed, setMissed] = useState(defaultColors.missed);
     const [requested, setRequested] = useState(defaultColors.requested);
+    const [cancelled, setCancelled] = useState(defaultColors.cancelled);
 
     const [selectedLabel, setSelectedLabel] = useState('Table Header Color');
 
@@ -146,6 +147,8 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
             setStandalone(savedTheme.standalone);
             setInProgress(savedTheme.inProgress);
             setMissed(savedTheme.missed);
+            setRequested(savedTheme.requested);
+            setCancelled(savedTheme.cancelled);
         }
     }, []);
 
@@ -162,6 +165,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
             standalone,
             inProgress,
             missed,
+            cancelled
         };
         localStorage.setItem('customTheme', JSON.stringify(theme));
         setReload(!reload);
@@ -181,6 +185,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
         setStandalone(defaultColors.standalone);
         setInProgress(defaultColors.inProgress);
         setMissed(defaultColors.missed);
+        setCancelled(defaultColors.cancelled);
         setSelectedLabel('Table Header Color');
         localStorage.removeItem('customTheme');
         localStorage.setItem('customTheme', JSON.stringify(defaultColors));
@@ -202,6 +207,7 @@ const Themes = ({setReload, reload, defaultColors, setShowSettings}) => {
         { label: 'In Progress Status', color: inProgress, setColor: setInProgress },
         { label: 'Missed', color: missed, setColor: setMissed },
         { label: 'Requested', color: requested, setColor: setRequested },
+        { label: 'Cancelled', color: cancelled, setColor: setCancelled },
     ];
 
     const selectedItem = colorOptions.find(item => item.label === selectedLabel);

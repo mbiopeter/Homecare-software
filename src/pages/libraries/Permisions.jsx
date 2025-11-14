@@ -246,6 +246,26 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         }
 
         if (userModalData.id) {
+            // REQUEST BODY FOR UPDATE
+            const requestBody = {
+                id: userModalData.id,
+                name,
+                username,
+                email,
+                phone: userModalData.phone || '',
+                dept: userModalData.dept || '',
+                title: userModalData.title || '',
+                employmentType: userModalData.employmentType || 'Full-time',
+                start: userModalData.start || '',
+                status: userModalData.status || 'Active',
+                groups: userModalData.groups || [],
+                roles: userModalData.roles || [],
+                appAccess: userModalData.appAccess || []
+            };
+
+            // LOG REQUEST BODY
+            console.log("UPDATE USER REQUEST:", requestBody);
+
             setStore(prev => ({
                 ...prev,
                 users: prev.users.map(u =>
@@ -254,13 +274,17 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         : u
                 )
             }));
+
             pushAudit({
                 action: 'user.update',
                 entity: userModalData.id,
                 details: username
             });
+
         } else {
             const password = 'Passw0rd!';
+
+            // Create new user object
             const nu = {
                 id: uid('usr'),
                 name,
@@ -285,6 +309,26 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     lastLogin: 0
                 }
             };
+
+            // REQUEST BODY FOR CREATE
+            const requestBody = {
+                name,
+                username,
+                email,
+                phone: nu.phone,
+                dept: nu.dept,
+                title: nu.title,
+                employmentType: nu.employmentType,
+                start: nu.start,
+                status: nu.status,
+                groups: nu.groups,
+                roles: nu.roles,
+                appAccess: nu.appAccess,
+                auth: nu.auth
+            };
+
+            // LOG REQUEST BODY
+            console.log("CREATE USER REQUEST:", JSON.stringify(requestBody, null, 4));
 
             setStore(prev => ({
                 ...prev,
@@ -352,22 +396,75 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         else setGroupModalData({ id: uid('grp'), name: '', description: '', members: [], appAccess: [] });
         setGroupModalOpen(true);
     };
+
     const saveGroup = () => {
         const name = (groupModalData.name || '').trim();
         if (!name) { 
-            //toast('Group name required'); return; 
-        }
-        if (store.groups.some(g => g.id === groupModalData.id)) {
-            setStore(prev => ({ ...prev, groups: prev.groups.map(g => g.id === groupModalData.id ? { ...g, ...groupModalData } : g) }));
-            pushAudit({ action: 'group.update', entity: groupModalData.id, details: name });
-        } else {
-            setStore(prev => ({ ...prev, groups: [...prev.groups, groupModalData] }));
-            pushAudit({ action: 'group.create', entity: groupModalData.id, details: name });
+            //toast('Group name required'); 
+            //return;
         }
 
+        const isUpdate = store.groups.some(g => g.id === groupModalData.id);
+
+        // -----------------------------
+        // CREATE requestBody for logging
+        // -----------------------------
+        const requestBody = {
+            id: groupModalData.id,
+            name,
+            description: groupModalData.description || "",
+            members: groupModalData.members || [],
+            appAccess: groupModalData.appAccess || [],
+            roles: groupModalData.roles || []
+        };
+
+        // Log depending on action type
+        if (isUpdate) {
+            console.log("UPDATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
+        } else {
+            console.log("CREATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
+        }
+
+        // -----------------------------
+        // EXISTING BEHAVIOR (UNCHANGED)
+        // -----------------------------
+        if (isUpdate) {
+            setStore(prev => ({
+                ...prev,
+                groups: prev.groups.map(g =>
+                    g.id === groupModalData.id
+                        ? { ...g, ...groupModalData }
+                        : g
+                )
+            }));
+            pushAudit({
+                action: 'group.update',
+                entity: groupModalData.id,
+                details: name
+            });
+        } else {
+            setStore(prev => ({
+                ...prev,
+                groups: [...prev.groups, groupModalData]
+            }));
+            pushAudit({
+                action: 'group.create',
+                entity: groupModalData.id,
+                details: name
+            });
+        }
+
+        // -----------------------------
+        // Propagate group → users
+        // -----------------------------
         const propagate = (() => {
-            try { return document.getElementById('grp_propagate')?.checked; } catch { return false; }
+            try {
+                return document.getElementById('grp_propagate')?.checked;
+            } catch {
+                return false;
+            }
         })();
+
         if (propagate && groupModalData.members && groupModalData.appAccess && groupModalData.appAccess.length) {
             setStore(prev => {
                 const users = prev.users.map(u => {
@@ -375,23 +472,34 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         const uAppAccess = u.appAccess || [];
                         groupModalData.appAccess.forEach(a => {
                             const existing = uAppAccess.find(x => x.appId === a.appId);
+
                             if (existing) {
-                                existing.roles = Array.from(new Set([...(existing.roles || []), ...(a.roles || [])]));
+                                existing.roles = Array.from(
+                                    new Set([...(existing.roles || []), ...(a.roles || [])])
+                                );
                                 if (a.status === 'Active') existing.status = 'Active';
                             } else {
-                                uAppAccess.push({ appId: a.appId, roles: a.roles || [], status: a.status || 'Disabled' });
+                                uAppAccess.push({
+                                    appId: a.appId,
+                                    roles: a.roles || [],
+                                    status: a.status || 'Disabled'
+                                });
                             }
                         });
                         return { ...u, appAccess: uAppAccess };
                     }
                     return u;
                 });
+
                 return { ...prev, users };
             });
         }
+
         setGroupModalOpen(false);
         //toast('Saved');
     };
+
+
     const deleteGroup = (group) => {
         if (!window.confirm('Delete this group?')) return;
         setStore(prev => ({ ...prev, groups: prev.groups.filter(g => g.id !== group.id), users: prev.users.map(u => ({ ...u, groups: (u.groups || []).filter(gid => gid !== group.id) })) }));
