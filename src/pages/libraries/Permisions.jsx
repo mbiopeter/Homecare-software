@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { handleFetchUser } from '../../components/charts/ChartComponents';
 const {
     TopNav,
     Sidebar,
@@ -83,6 +84,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [store, setStore] = useState({users: [], groups: [], roles: [], permissions: [], apps: [], policies: {} });
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
+    const [loading, setLoading] = useState(false);
 
     //user group/ role /Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
@@ -102,7 +104,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
 
     // UI
-    const [activeTab, setActiveTab] = useState('roles');
+    const [activeTab, setActiveTab] = useState('Users');
     const [roleQuery, setRoleQuery] = useState('');
     const [toastMsg, setToastMsg] = useState('');
 
@@ -123,6 +125,38 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         start: '',
         status: 'Active'
     });
+
+    const fetchUsers = async () => {
+        try {
+            setLoading(true);
+            const users = await handleFetchUser();
+
+            const formattedUsers = users.map(user => ({
+                id: user.id || null,
+                name: user.name,
+                username: user.username || '',
+                email: user.email || '',
+                phone: '',    
+                dept: '',    
+                title: '', 
+                employmentType: 'Full-time', 
+                start: '', 
+                status: 'Active'  
+            }));
+            console.log('users',JSON.stringify(users, null, 4));
+            setStore(prev => ({ ...prev, users: formattedUsers }));
+
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchUsers();
+        
+    },[])
 
     const [groupModalOpen, setGroupModalOpen] = useState(false);
     const [groupModalData, setGroupModalData] = useState({ id: null, name: '', description: '', members: [], appAccess: [] });
@@ -495,7 +529,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                 </select>
                             </div>
                         </div>
-                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser}/>
+                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser} loading={loading}/>
                     </div>
 
                     {/* GROUPS TAB */}

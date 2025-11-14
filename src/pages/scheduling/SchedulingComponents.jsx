@@ -62,9 +62,8 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
     },
   };
 
-  const cfg = statusConfig[visit.type] || statusConfig.Unassigned;
+  const cfg = statusConfig[visit.status] || statusConfig.Unassigned;
 
-  //console.log("visit type:",visit.status)
 
   const [confirm, setConfirm] = useState(false);
   const [{ isDragging }, dragRef] = useDrag({
@@ -106,6 +105,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
   const reject = () => {
     setConfirm(false);
   };
+
 
   const handleDownloadPDF = () => {
     //console.log('visit card data', JSON.stringify(visit, null, 4));
@@ -291,13 +291,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
         setShowConfirmModal={setShowConfirmModal}
       />}
       <div
-        ref={ defaultSettings.enableDrag && ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? dragRef : null}
+        ref={ defaultSettings.enableDrag && ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status) ? dragRef : null}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
           setHovered(false);
           setConfirm(false);
         }}
-        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type) ? 'cursor-move': 'cursor-default'} border relative text-xs transition-opacity ${cfg?.className}`}
+        className={`${defaultSettings?.enableDrag &&  ['Requested', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status) ? 'cursor-move': 'cursor-default'} border relative text-xs transition-opacity ${cfg?.className}`}
         style={defaultSettings.enableDrag ?{ opacity: isDragging ? 0.5 : 1, ...cfg?.style,  color: colors.textColor, } :
         {...cfg?.style,  color: colors.textColor}}>
 
@@ -315,13 +315,13 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               <span className='text-white font-bold'>
                 Sch: {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
                 
-                {visit.type === 'Inprogress' && (
+                {visit.status === 'Inprogress' && (
                   <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
                 )}
               </span>
             </div>
 
-            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.type)  && <span className='text-white font-bold text-[9px]'>Work: {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
+            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status)  && <span className='text-white font-bold text-[9px]'>Work: {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
@@ -333,7 +333,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </div>
             )}
 
-            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.type !== 'Unassigned' && visit.type !== 'Standalone' &&(
+            {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.status !== 'Unassigned' && visit.status !== 'Standalone' && visit.status !== 'Requested' &&(
               <div className="text-[11px] text-white font-bold ">
                 caregiver:{visit.caregiver}
               </div>
@@ -342,16 +342,16 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
             {/* Full Client Details */}
             {calenderType === "Caregivers" && (
               <>
-                {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px] text-white font-bold ">Client Admin: {visit.clientAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Clients Admin')&&<div className="text-[10px] text-white font-bold ">Client Admin: {visit?.clientAdmin?.admin?.userName}</div>}
                 {activeFilter.some(f => f.title === 'Clients Region') &&<div className="text-[10px] text-white font-bold ">Client Region: {visit.clientRegion}</div>}
                 {activeFilter.some(f => f.title === 'Clients Clases') &&<div className="text-[10px] text-white font-bold ">Client Class: {visit.clientClass}</div>}
               </>
             )}
 
             {/* Full Caregiver Details */}
-            {calenderType === "Clients" && (
+            {calenderType === "Clients" && visit.status !== 'Unassigned' && (
               <>
-                {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px] text-white font-bold ">Caregiver Admin: {visit.caregiverAdmin}</div>}
+                {activeFilter.some(f => f.title === 'Caregiver Admin') &&<div className="text-[10px] text-white font-bold ">Caregiver Admin: {visit?.caregiverAdmin?.admin?.userName}</div>}
                 {activeFilter.some(f => f.title === 'Caregiver Region') &&<div className="text-[10px] text-white font-bold ">Caregiver Region: {visit.caregiverRegion}</div>}
                 {activeFilter.some(f => f.title === 'Caregiver Clases') &&<div className="text-[10px] text-white font-bold ">Caregiver Class: {visit.caregiverClass}</div>}
               </>
@@ -379,7 +379,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </Tooltip>
 
               {/* Edit */}
-              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
+              {visit.status !== 'Completed' && visit.status !== 'Verified' && visit.status !== 'Inprogress' && (
                 <Tooltip title="Edit visit" arrow>
                   <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <EditIcon className="p-[5px] text-gray-500" />
@@ -395,21 +395,21 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </Tooltip>
 
               {/* Verify */}
-              {visit.type === 'Completed' && (
+              {visit.status === 'Completed' && (
                 <Tooltip title="Verify Visit" arrow>
                   <div onClick={() => handleVerify(visit,'verify')} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <VerifiedUserIcon className="p-1 text-blue-700" />
                   </div>
                 </Tooltip>
               )}
-              {visit.type === 'Requested' && (
+              {visit.status === 'Requested' && (
                 <Tooltip title="View Caregivers" arrow>
                   <div onClick={() => handleAssign(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <ChevronsLeftRightEllipsis className="p-1 text-blue-700" />
                   </div>
                 </Tooltip>
               )}
-              {visit.type === 'Inprogress' && (
+              {visit.status === 'Inprogress' && (
               <Tooltip title="Clock Out" arrow>
                   <div onClick={() => {
                       setShowConfirmModal(true);
@@ -426,7 +426,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
                     <Eye className="p-1 text-gray-700" />
                   </div>
                 </Tooltip>
-              {visit.type === 'Scheduled'&& new Date() >= new Date(`${visit.date}T${visit.shiftType.start}`) && (
+              {visit.status === 'Scheduled'&& new Date() >= new Date(`${visit.date}T${visit.shiftType.start}`) && (
                 <Tooltip title="Clock In" arrow>
                   <div onClick={() => {
                       setShowConfirmModal(true);
@@ -440,7 +440,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               )}
 
               {/* Delete */}
-              {visit.type !== 'Completed' && visit.type !== 'Verified' && visit.type !== 'Inprogress' && (
+              {visit.status !== 'Completed' && visit.status !== 'Verified' && visit.status !== 'Inprogress' && (
                 <div className="relative">
                   <Tooltip title="Delete visit" arrow>
                     <div onClick={() =>{ 
@@ -549,9 +549,9 @@ export const DateCell = ({
       visitId: currentVisitData.visitCode || null,
       startingTime,
       endingTime,
-      clockInTime: startingTime,
-      clockOutTime: endingTime,
-      visitStatus: currentVisitData.type || "Scheduled",
+      clockInTime: currentVisitData.clockInTime || null,
+      clockOutTime: currentVisitData.clockOutTime || null,
+      visitStatus: currentVisitData.status || "Scheduled",
       visitType: currentVisitData.visitType || "REGULAR",
       visitNotes: null,
       wasLate: currentVisitData.wasLate ?? false,
@@ -615,7 +615,7 @@ export const Filters = ({ title, desc, active, handleFilterChange, visitDates, v
   const keyMap = {
     'Clients': 'client',
     'Caregiver': 'caregiver',
-    'Status': 'type',
+    'Status': 'status',
     'Clients Clases': 'clientClass',
     'Clients Admin': 'clientAdmin',
     'Clients Region': 'clientRegion',
@@ -673,10 +673,12 @@ const SearchableSelect = ({ options, setVisits, visits,initialVisits, filterKey 
   }, [visits]);
 
   // Filter options for the dropdown
+/*   const filteredOptions = ["All", ...(options || [])].filter((option) => {
+    return option?.toLowerCase().includes(searchTerm.toLowerCase());
+  }); */
   const filteredOptions = ["All", ...(options || [])].filter((option) => {
-    return option.toLowerCase().includes(searchTerm.toLowerCase());
+    return String(option).toLowerCase().includes(searchTerm.toLowerCase());
   });
-
   // Handle selection from dropdown
   const handleSelect = (option) => {
     setSelectedOption(option);

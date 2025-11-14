@@ -37,13 +37,7 @@ export const AllVisitsApi = async () => {
                 ? response.data.data
                 : [];
 
-        // Map visits and just rename "status" to "type"
-        const visits = rawData.map((visit) => ({
-            ...visit,
-            type: visit.status,
-        }));
-
-        return visits;
+        return rawData;
     } catch (error) {
         console.error("Failed to fetch Visits:", error?.response?.data?.message);
         return [];

@@ -254,15 +254,28 @@ export default function ProfileSubPage({ selectedClient }) {
                         alt="Profile"
                         className="w-full h-full object-cover"
                     />
-                    <label className="absolute bottom-0 text-center text-xs cursor-pointer bg-black/30 text-white w-full py-1">
-                        Change Photo
-                        <input
+                    <div className="flex flex-col absolute left-0 w-full bottom-0 ">
+                        <label className="text-center text-xs cursor-pointer bg-black/60 hover:bg-black/80 transition duration-600 text-white w-full py-1">
+                            Upload from Files
+                            <input
                             type="file"
                             accept="image/*"
                             className="hidden"
                             onChange={handleImageUpload}
-                        />
-                    </label>
+                            />
+                        </label>
+
+                        <label className="text-center text-xs cursor-pointer bg-black/60 hover:bg-black/80 transition duration-600 text-white w-full py-1">
+                            Take Photo
+                            <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="hidden"
+                            onChange={handleImageUpload}
+                            />
+                        </label>
+                    </div>
                 </div>
 
                 <div className="flex-1 flex flex-col justify-between">

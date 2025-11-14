@@ -111,7 +111,6 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         endTime: '',
         client: '',
         caregiver: '',
-    /*     caregivers: [''], */
         service: '',
         visitShiftTypeId:'',
         visitTypeId:'',
@@ -122,8 +121,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
     const requestBody = {
         reasonForModification: formData.reason || null,
-        vService: {
-            vServiceId: formData.service || null
+        VService: {
+            VServiceId: formData.service || null
         },
         visitId: null,
         startingTime: formData.date && formData.startTime ? `${formData.date}T${formData.startTime}:00` : null,
@@ -233,6 +232,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const handleSave = async () => {
         setLoading(true);
         try {
+            console.log('Request Body:', JSON.stringify(requestBody, null, 4));
             const response = await axios.post('https://api.clockincare.com/Custom/Visit',requestBody,
                 {
                     headers: {
@@ -406,6 +406,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             value={formData.client}
                             onChange={handleChange}
                             className="retro-input w-full">
+                                <option value="">Select client</option>
                             {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
                         </select>
                     </label>}
@@ -421,30 +422,6 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
                     </label>}
-
-{/*                     <div className="caregivers-container flex flex-col gap-2">
-                        <div className="mb-1 font-semibold">Caregiver Names</div>
-                        {formData.caregivers.map((cg, index) => (
-                            <select
-                                key={index}
-                                value={cg}
-                                onChange={(e) => handleCaregiverChange(index, e.target.value)}
-                                className="retro-input w-full">
-                                <option value="">Select Caregiver</option>
-                                {availableCaregivers(index).map((c) => (
-                                    <option key={c.caregiverId} value={c.caregiverId}>{c.name}</option>
-                                ))}
-                            </select>
-                        ))}
-
-                        <button
-                            type="button"
-                            className="bg-blue-500 text-white retro-btn w-max"
-                            onClick={addCaregiver}>
-                            Add Another Caregiver
-                        </button>
-                    </div>
- */}
 
                     {isStandalone &&<label>
                         <div className="mb-1 font-semibold">Standalone Description<span className='text-red-600'>*</span></div>
@@ -612,7 +589,9 @@ export const  VisitsModification = ({
 
     const requestBody = {
         reasonForModification: formData.reason,
-        service: formData.service,
+        VService: {
+            VServiceId: formData.service || null
+        },
         visitId: formData.visitId,
         startingTime: `${formData.date}T${formData.startTime}:00`,
         endingTime: `${formData.date}T${formData.endTime}:00`,
@@ -788,7 +767,7 @@ export const  VisitsModification = ({
                             value={formData.caregiver}
                             onChange={handleChange}
                             className="retro-input w-full">
-                            <option value=""></option>
+                            <option value="">None</option>
                             {Array.isArray(allCaregivers) && allCaregivers.map((item, index) => (
                                 <option value={item.caregiverId} key={index}>{item.name}</option>
                             ))}
@@ -917,7 +896,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         },
     };
 
-    const cfg = statusConfig[data?.type] || statusConfig.Unassigned;
+    const cfg = statusConfig[data?.status] || statusConfig.Unassigned;
 
     // Toggle a checkbox in the Resolve options
     const toggleCheckbox = (item) => {
@@ -1046,7 +1025,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         const scheduledDone = !!data?.startingTime;
         const clockedInDone = !!data?.clockInTime;
         const clockedOutDone = !!data?.clockOutTime;
-        const verifiedDone = data?.type === "Verified";
+        const verifiedDone = data?.status === "Verified";
 
         // calculate duration if clocked in and out
         let durationDesc = "";
@@ -1096,7 +1075,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         // ---------------------------------------------------------
 
         // Requested → before Clock In
-        if (data?.type === "Requested") {
+        if (data?.status === "Requested") {
             const requestedStep = {
                 key: "requested",
                 title: "Requested",
@@ -1115,7 +1094,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         }
 
         // In Progress → between Clock In and Clock Out
-        if (data?.type === "Inprogress") {
+        if (data?.status === "Inprogress") {
             const now = new Date();
             const currentTime = formatDateTime(now);
             const inProgressStep = {
@@ -1136,7 +1115,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
         }
 
         // Missed → after Clock Out
-        if (data?.type === "Missed") {
+        if (data?.status === "Missed") {
             const missedStep = {
                 key: "missed",
                 title: "Missed",
@@ -1183,7 +1162,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white ring-1 ring-gray-300" style={cfg?.style}>
                             <span
                                 className={`h-1.5 w-1.5 bg-amber-50 text-white rounded-full `}/>
-                            {data?.type || "Pending"}
+                            {data?.status || "Pending"}
                         </span>
                     </div>
 
@@ -1256,7 +1235,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                 <span
                                 className="bg-white"
                                 style={cfg?.style}/>
-                                {data?.type || "Pending"}
+                                {data?.status || "Pending"}
                             </span>
                         </div>
 
@@ -1425,7 +1404,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         {/* AFTER TIMELINE: Verify + Resolve buttons */}
                         {verifyModalType === "verify" && (
                             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
-                                {data?.type !== "Verified" && (
+                                {data?.status !== "Verified" && (
                                     <button
                                         className=" bg-green-600 retro-btn hover:bg-green-700"
                                         onClick={handleVerify}>

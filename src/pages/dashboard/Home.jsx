@@ -136,7 +136,6 @@ const GridWrapper = ({ children, defaultColumnsLg = 3 }) => {
 };
 
 const Home = () => {
-
     const [selectedClient, setSelectedClient] = useState(null);
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
     const [selectedForm, setSelectedForm] = useState(null);
@@ -160,6 +159,7 @@ const Home = () => {
     const [showOpenReferalModal, setShowOpenReferalModal] = useState(false);
     const [showOpenBillingCodesModal, setShowOpenBillingCodesModal] = useState(false);
     const [showCreateAlerts, setShowCreateAlerts] = useState(false);
+
 
     const clientProfileRoute = selectedClient ? `/allClients/profile/${selectedClient.name}/${selectedClient.clientId}`: '#';
     const clientBillingRoute = selectedClient ? `/allClients/billing/${selectedClient.name}/${selectedClient.clientId}`: '#';

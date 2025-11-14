@@ -80,12 +80,12 @@ export const Settings = ({ showSettings, setShowSettings,reload,setReload, defau
             activeTab === 'Themes' ? <Themes setReload={setReload} reload={reload} defaultColors={defaultColors} setShowSettings={setShowSettings}/>:
             activeTab === 'Calendar & Defaults' ? <DefaultView reload={reload} setReload={setReload}/>:
             activeTab === 'Working Hours & Availability' ? <Shift reload={reload} setReload={setReload}/>:
-            activeTab === 'Shift Templates' ? <Templates setLoading={setLoading} setHandleSave={setHandleSave}/>:
+            activeTab === 'Shift Templates' ? <Templates setLoading={setLoading} loading={loading} setHandleSave={setHandleSave}/>:
             activeTab === 'Reminders' ? <Notifications reload={reload} setReload={setReload}/>:
             activeTab === 'Location' ? <Location reload={reload} setReload={setReload}/>:
             activeTab === 'Sync' ? <IntegrationAccess reload={reload} setReload={setReload}/>:
             activeTab === 'Permissions' ? <Permissions reload={reload} setReload={setReload}/>:
-            activeTab === 'Visit Types' ? <VisitTypes reload={reload} setReload={setReload} setLoading={setLoading} setHandleSave={setHandleSave}/>:
+            activeTab === 'Visit Types' ? <VisitTypes reload={reload} setReload={setReload} setLoading={setLoading} loading={loading} setHandleSave={setHandleSave}/>:
             null 
         )
     }
@@ -547,7 +547,7 @@ const calculateDuration = (startime, endtime, format = true) => {
     }
 };
 
-const Templates = ({setLoading, setHandleSave}) => {
+const Templates = ({setLoading,loading, setHandleSave}) => {
     const [shiftTemplates, setShiftTemplates] = useState(getGlobalShifts);
     const [openDelete, setOpenDelete] = useState(false);
     const [idx, setIndex] = useState();
@@ -619,27 +619,52 @@ const Templates = ({setLoading, setHandleSave}) => {
                 console.log('new tempeleates', JSON.stringify(newTemplate, null, 4));
                 setShowToast(true);
                 setToastTitle('Error!');
-                setToastMessage(' All Fields are required!')                
-            }else{
-                setLoading(true);
-                const response = await axios.post('https://api.clockincare.com/VisitShiftType',newTemplate, {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem('token')}`
-                    }
-                });
+                setToastMessage(' All Fields are required!');
+                return;           
+            }
 
-                if(response){
-                    const newShift = {
-                        ...newTemplate,
-                        visitShiftTypeId: response.data.visitShiftTypeId,
-                    };
+            const newStart = new Date(`1970-01-01T${newTemplate.start}:00`);
+            const newEnd = new Date(`1970-01-01T${newTemplate.end}:00`);
 
-                    setShiftTemplates([...shiftTemplates, newShift]);
-                    setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
-                    setShowToast(true);
-                    setToastTitle('Add Shift Type');
-                    setToastMessage(response?.data?.message || "Successfully Added Shift Type")
+            if (newEnd <= newStart) {
+                setShowToast(true);
+                setToastTitle('Error!');
+                setToastMessage('End time must be later than start time.');
+                return;
+            }
+
+            const overlap = shiftTemplates.some(template => {
+                const existingStart = new Date(`1970-01-01T${template.start}:00`);
+                const existingEnd = new Date(`1970-01-01T${template.end}:00`);
+
+                return newStart < existingEnd && newEnd > existingStart;
+            });
+
+            if (overlap) {
+                setShowToast(true);
+                setToastTitle('Error!');
+                setToastMessage('Shift time overlaps with an existing shift.');
+                return;
+            }            
+
+            setLoading(true);
+            const response = await axios.post('https://api.clockincare.com/VisitShiftType',newTemplate, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
+            });
+
+            if(response){
+                const newShift = {
+                    ...newTemplate,
+                    visitShiftTypeId: response.data.visitShiftTypeId,
+                };
+
+                setShiftTemplates([...shiftTemplates, newShift]);
+                setNewTemplate({ code: '', label: '', duration: '', color: 'Blue' });  
+                setShowToast(true);
+                setToastTitle('Add Shift Type');
+                setToastMessage(response?.data?.message || "Successfully Added Shift Type")
             }
         } catch (error) {
             console.log(error);
@@ -774,35 +799,12 @@ const Templates = ({setLoading, setHandleSave}) => {
                                 </div>
                             </div>
                         </div>
+                        <div className='w-full flex mt-2 justify-end'>
+                            <button className='retro-btn w-1/2' onClick={handleAddTemplate}>{loading ? 'SAVING...': 'SAVE'}</button>
+                        </div>
                     </div>
                 </div>
 
-                {/**delete confirmation */}
-                {openDelete && (
-                    <div  className="absolute  top-0 left-0 w-full h-full bg-[#00000091] flex items-center justify-center">
-                        <div className=" z-10 rounded-xl shadow-lg w-[400px] p-6 text-center relative">
-                            <button onClick={() => setOpenDelete(false)} className="absolute top-3 cursor-pointer right-3 text-gray-400 hover:text-gray-600">
-                                ✕
-                            </button>
-                            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <DeleteIcon style={{color:'red'}} />
-                            </div>
-                            <h2 className="text-lg font-semibold mb-2">Delete</h2>
-
-                            <p className="text-gray-500 mb-6">
-                                Deleting this will also delete all the scheduled visit on this shift. Are you sure?
-                            </p>
-                            <div className="flex justify-center gap-4">
-                                <button onClick={() => setOpenDelete(false)} className="px-6 py-2 rounded-md border border-gray-300 text-black hover:bg-gray-100">
-                                    Cancel
-                                </button>
-                                <button onClick={() => handleRemove(idx, shiftId)} className="px-6 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
-                                    Confirm
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
         </>
     );
@@ -1426,7 +1428,7 @@ const Permissions = ({ reload, setReload }) => {
 };
 
 
-const VisitTypes = ({ reload, setReload, setLoading, setHandleSave }) => {
+const VisitTypes = ({ reload, setReload,loading, setLoading, setHandleSave }) => {
     const [visitTypeInput, setVisitTypeInput] = useState('');
 
     const [visitTypes, setVisitTypes] =  useState(getGlobalVisitTypes());
@@ -1539,30 +1541,31 @@ const VisitTypes = ({ reload, setReload, setLoading, setHandleSave }) => {
                     <div className="w-full">
                         <label className="text-sm font-medium mb-2 block">Visit Types</label>
                         <div className="flex items-center w-full gap-3 mb-4">
-                        <input
-                            type="text"
-                            value={visitTypeInput}
-                            onChange={(e) => setVisitTypeInput(e.target.value)}
-                            placeholder="Enter visit type"
-                            className="retro-input w-full"/>
-                        </div>
+                            <input
+                                type="text"
+                                value={visitTypeInput}
+                                onChange={(e) => setVisitTypeInput(e.target.value)}
+                                placeholder="Enter visit type"
+                                className="retro-input w-[80%]"/>
+                                <button className='retro-btn 2' onClick={handleAddVisitType}>{loading ? 'SAVING...': 'SAVE'}</button>
+                            </div>
             
-                        <ul className="flex flex-col gap-2">
-                        {visitTypes.map((type, idx) => (
-                            <li
-                            key={idx}
-                            className="flex justify-between items-center p-2 retro-tab-container">
-                            <span className="text-sm capitalize">{type.label}</span>
-                            <button onClick={() => {
-                                    setDeleteConfirmId(type.visitTypeId);
-                                    console.log('Clicked')
-                                    setShowConfirm(true);
-                                }} className="text-red-500 relative hover:text-red-700">
-                                    <DeleteOutlineIcon fontSize="small" />
-                            </button>
-                            </li>
-                        ))}
-                        </ul>
+                            <ul className="flex flex-col gap-2">
+                            {visitTypes.map((type, idx) => (
+                                <li
+                                key={idx}
+                                className="flex justify-between items-center p-2 retro-tab-container">
+                                <span className="text-sm capitalize">{type.label}</span>
+                                <button onClick={() => {
+                                        setDeleteConfirmId(type.visitTypeId);
+                                        console.log('Clicked')
+                                        setShowConfirm(true);
+                                    }} className="text-red-500 relative hover:text-red-700">
+                                        <DeleteOutlineIcon fontSize="small" />
+                                </button>
+                                </li>
+                            ))}
+                            </ul>
                     </div>
                 </div>
             </div>

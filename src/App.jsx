@@ -120,9 +120,13 @@ const ClientdLayout = () => (
 
 
 function App() {
-  const { loading } = useContext(VisitsContext);
+  const { fetchGlobalData } = useContext(VisitsContext);
   const [user,setUser] = useState();
   const { hasRole } = useUserRoles(); 
+
+  useEffect(() => {
+    fetchGlobalData();
+  },[]);
 
   // --- Main Navigation Roles (Existing) ---
   const homeRoles =  hasRole(['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support']);

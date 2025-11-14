@@ -2,18 +2,24 @@ import React, { useContext, useEffect, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
 import NewClientCardPop from './NewClientCardPop';
-import { getGlobalClientDetails, VisitsContext } from '../../api/FetchContextApi';
+import { getGlobalClients, VisitsContext } from '../../api/FetchContextApi';
 import CircularProgress from '@mui/material/CircularProgress';
 import { RetroModal } from '../../components/RetroModal';
+import Loader from '../../components/Loader';
 
 
 const AllClients = () => {
+    const { fetchClients,loading  } = useContext(VisitsContext);
+
     const [searchTerm, setSearchTerm] = useState('');
     const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
     const [selected, setSelected] = useState([]);
     const [fetchAllClients, setFetchAllClients] = useState(true);
-    const [allClients,setAllClients ] = useState(getGlobalClientDetails)
-    const [loading, setLoading] = useState(false);
+/*     useEffect(() => {
+        fetchClients();
+    },[]) */
+
+    const [allClients,setAllClients ] = useState(getGlobalClients())
     const clientsWithActions = allClients?.map(client => ({
         ...client,
     }));
@@ -50,7 +56,7 @@ const AllClients = () => {
 
     return loading ? (
         <div className='h-[90vh] w-full flex justify-center items-center'>
-            <CircularProgress sx={{ color: '#0516FF' }} size={40} />
+            <Loader type="blue"/>
         </div>
     ) : (
         <div className="w-full flex items-center justify-center p-4">

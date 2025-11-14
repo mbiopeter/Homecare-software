@@ -7,9 +7,10 @@ import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import EmailIcon from '@mui/icons-material/Email';
 import CircularProgress from '@mui/material/CircularProgress';
-import { getGlobalCaregivers } from '../../api/FetchContextApi';
+import { getGlobalCaregivers, VisitsContext } from '../../api/FetchContextApi';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { RetroModal } from '../../components/RetroModal';
+import Loader from '../../components/Loader';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -22,17 +23,21 @@ const ActionLayout = () => (
 );
 
 const CareGiver = () => {
+    const { fetchCaregiver,loading  } = useContext(VisitsContext);
     const [searchTerm, setSearchTerm] = useState('');
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
-    const [fetchCaregivers, setFetchCaregivers] = useState(true);
-    const [loading, setLoading] = useState(false);
+    //const [fetchCaregivers, setFetchCaregivers] = useState(true);
+
+/*     useEffect(() => {
+        fetchCaregiver();
+    },[]) */
 
     const [allCaregivers,setAllCaregivers] = useState(getGlobalCaregivers());
 
     const caregiversWithActions = allCaregivers?.map(cg => ({
         ...cg,
-        /* actions: <ActionLayout /> */
+
     }));
     const [filteredData, setFilteredData] = useState(caregiversWithActions);
 
@@ -105,7 +110,9 @@ const CareGiver = () => {
     ];
 
     return (
-        loading ?<div className='h-[90vh] w-full flex justify-center items-center'><CircularProgress sx={{ color: '#0516FF' }}size={40} /></div>  :(
+        loading ?<div className='h-[90vh] w-full flex justify-center items-center'>
+                <Loader type="blue"/>
+            </div> :(
             <div className="w-full flex items-center justify-center p-4">
                 <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                     {/* Header */}

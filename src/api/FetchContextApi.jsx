@@ -112,23 +112,36 @@ export const getGlobalClientDetails = () => globalClientDetails;
 export const getGlobalCaregiverDetails = () => globalCaregiverDetails;
 export const getGlobalMyChats = () => globalMyChats;
 
-const fetchGlobalData = () => {
-    AllCaregiversApi().then(data => globalCaregivers = data).catch(err => console.error(err));
-    AllClientsApi().then(data => globalClients = data).catch(err => console.error(err));
-    ShiftTyppesApi().then(data => globalShifts = data).catch(err => console.error(err));
-    AllVisitTypesApi().then(data => globalVisitTypes = data).catch(err => console.error(err));
-    AllClientDetailsApi().then(data => globalClientDetails = data).catch(err => console.error(err));
-    AllCaregiverDetailsApi().then(data => globalCaregiverDetails = data).catch(err => console.error(err));
-    MyChatsApi().then(data => globalMyChats = data).catch(err => console.error(err));
-};
-
-
 export const VisitsContext = createContext();
 
 export const VisitsProvider = ({ children }) => {
     const [initialVisits, setInitialVisits] = useState([]);
     const [loading, setLoading] = useState(false);
     const stompClientRef = useRef(null);
+
+    const fetchCaregiver = async () => {
+        setLoading(true);
+        try {
+            const data = await AllCaregiversApi();
+            globalCaregivers = data;
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchClients = async () => {
+        setLoading(true);
+        try {
+            const data = await AllClientsApi();
+            globalClients = data;
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     const fetchVisits = async () => {
@@ -143,10 +156,44 @@ export const VisitsProvider = ({ children }) => {
         }
     }
 
-    useEffect(() => {
-        fetchVisits();
-        fetchGlobalData();
-    }, []);
+    const fetchGlobalData = async () => {
+        setLoading(true);
+        try {
+            const results = await Promise.allSettled([
+                AllCaregiversApi(),
+                AllClientsApi(),
+                ShiftTyppesApi(),
+                AllVisitTypesApi(),
+                AllClientDetailsApi(),
+                AllCaregiverDetailsApi(),
+                MyChatsApi()
+            ]);
+
+            // Map results to globals
+            results.forEach((res, idx) => {
+                if (res.status === "fulfilled") {
+                    switch (idx) {
+                        case 0: globalCaregivers = res.value; break;
+                        case 1: globalClients = res.value; break;
+                        case 2: globalShifts = res.value; break;
+                        case 3: globalVisitTypes = res.value; break;
+                        case 4: globalClientDetails = res.value; break;
+                        case 5: globalCaregiverDetails = res.value; break;
+                        case 6: globalMyChats = res.value; break;
+                    }
+                } else {
+                    console.error(`API call ${idx} failed:`, res.reason);
+                }
+            });
+        } catch (err) {
+            console.error("Unexpected error in fetchGlobalData:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
 
     useEffect(() => {
         let reconnectAttempts = 0;
@@ -165,15 +212,9 @@ export const VisitsProvider = ({ children }) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             const updates = Array.isArray(updatedVisit.data) ? updatedVisit.data : [updatedVisit.data];
-                            const normalizedUpdates = updates.map((visit) => {
-                                if (visit && visit.status !== undefined) {
-                                    return { ...visit, type: visit.status, status: undefined };
-                                }
-                                return visit;
-                            });
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
-                                normalizedUpdates.forEach((visit) => {
+                                updates.forEach((visit) => {
                                     if (visit.visitCode) {
                                         const exists = updatedState.find((v) => v.visitCode === visit.visitCode);
                                         if (exists) {
@@ -226,7 +267,7 @@ export const VisitsProvider = ({ children }) => {
     };
 
     return (
-        <VisitsContext.Provider value={{ initialVisits,setInitialVisits, loading, manualRefresh }}>
+        <VisitsContext.Provider value={{ initialVisits,setInitialVisits, loading, manualRefresh, fetchVisits,fetchGlobalData, fetchCaregiver,fetchClients  }}>
             {children}
         </VisitsContext.Provider>
     );

@@ -13,6 +13,7 @@ import {
     ShieldPlus,
     AppWindow,
 } from 'lucide-react';
+import Loader from '../../components/Loader';
 
 export const AllAppPermissions = [
     {
@@ -243,16 +244,20 @@ export const UsersTable = ({
     openUserRolesModal,
     openUserAppsModal,
     handleOpenUserSecurity,
-    handleViewUser
+    handleViewUser,
+    loading
 }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
+            {loading ? <div className='w-full min-h-[50vh] flex items-center justify-center'>
+                <Loader type="blue"/>
+            </div>:
             <table className="w-full border text-sm">
                 <thead className="table-background-color px-2">
                     <tr className="text-left text-black border-b whitespace-nowrap">
                         <th className="p-2 whitespace-nowrap">Name</th>
                         <th className="p-2 whitespace-nowrap">Username</th>
-                        <th className="p-2 whitespace-nowrap">Email</th>
+                        {/* <th className="p-2 whitespace-nowrap">Email</th> */}
                         <th className="p-2 whitespace-nowrap">Phone</th>
                         <th className="p-2 whitespace-nowrap">Department</th>
                         <th className="p-2 whitespace-nowrap">Title</th>
@@ -279,7 +284,7 @@ export const UsersTable = ({
                         <tr key={u.id} className="border-b last:border-0">
                             <td className="p-2 whitespace-nowrap">{u.name}</td>
                             <td className="p-2 whitespace-nowrap">{u.username}</td>
-                            <td className="p-2 whitespace-nowrap">{u.email}</td>
+                            {/* <td className="p-2 whitespace-nowrap">{u.email}</td> */}
                             <td className="p-2 whitespace-nowrap">{u.phone || "—"}</td>
                             <td className="p-2 whitespace-nowrap">{u.dept || "—"}</td>
                             <td className="p-2 whitespace-nowrap">{u.title || "—"}</td>
@@ -341,7 +346,7 @@ export const UsersTable = ({
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table>}
         </div>
     );
 };
