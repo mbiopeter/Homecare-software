@@ -132,7 +132,7 @@ export const clientReqbody = async () => {
     // MAIN BODY
     // ---------------------------------------------------------
     const body = {
-        client: {
+        /*         client: { */
             // Address
             street: addressInfoData?.street,
             city: addressInfoData?.city,
@@ -322,7 +322,7 @@ export const clientReqbody = async () => {
                 tag: doc?.tag,
                 description: doc?.description
             }))
-        }
+        /*         } */
     };
 
     return cleanObject(body);
