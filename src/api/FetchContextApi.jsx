@@ -146,24 +146,29 @@ export const VisitsProvider = ({ children }) => {
 
     const fetchVisits = async () => {
         setLoading(true);
-        try{
-            const data = await AllVisitsApi();
-            setInitialVisits(data)
-        }catch(error){
-            console.log(error)
-        }finally{
+        try {
+            const [visits, visitTypes, shiftTypes] = await Promise.all([
+                AllVisitsApi(),
+                AllVisitTypesApi(),
+                ShiftTyppesApi(),
+            ]);
+
+            setInitialVisits(visits);
+            globalVisitTypes = visitTypes;
+            globalShifts = shiftTypes;
+
+        } catch (error) {
+            console.error("Error fetching visit data:", error);
+        } finally {
             setLoading(false);
         }
-    }
+    };
 
     const fetchGlobalData = async () => {
-        setLoading(true);
         try {
             const results = await Promise.allSettled([
                 AllCaregiversApi(),
                 AllClientsApi(),
-                ShiftTyppesApi(),
-                AllVisitTypesApi(),
                 AllClientDetailsApi(),
                 AllCaregiverDetailsApi(),
                 MyChatsApi()
@@ -175,8 +180,6 @@ export const VisitsProvider = ({ children }) => {
                     switch (idx) {
                         case 0: globalCaregivers = res.value; break;
                         case 1: globalClients = res.value; break;
-                        case 2: globalShifts = res.value; break;
-                        case 3: globalVisitTypes = res.value; break;
                         case 4: globalClientDetails = res.value; break;
                         case 5: globalCaregiverDetails = res.value; break;
                         case 6: globalMyChats = res.value; break;
@@ -187,8 +190,6 @@ export const VisitsProvider = ({ children }) => {
             });
         } catch (err) {
             console.error("Unexpected error in fetchGlobalData:", err);
-        } finally {
-            setLoading(false);
         }
     };
 
