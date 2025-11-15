@@ -104,7 +104,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
 
     // UI
-    const [activeTab, setActiveTab] = useState('Users');
+    const [activeTab, setActiveTab] = useState('users');
     const [roleQuery, setRoleQuery] = useState('');
     const [toastMsg, setToastMsg] = useState('');
 
@@ -177,9 +177,16 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     }, []);
 
 
-    // audit helper
     const pushAudit = (evt) => {
-        const next = [{ ts: Date.now(), actor: 'admin', ...evt }, ...audit];
+        const auditEvent = {
+            ts: Date.now(),
+            actor: 'admin',
+            ...evt
+        };
+
+        console.log('CREATE AUDIT REQUEST',JSON.stringify(auditEvent, null, 4));
+
+        const next = [auditEvent, ...audit];
         setAudit(next);
     };
 
@@ -198,21 +205,60 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const saveRole = () => {
         const name = (roleModalData.name || '').trim();
         if (!name) { 
-            //toast('Role name required'); return; 
+            // toast('Role name required'); 
+            return; 
         }
+
         if (roleModalData.id) {
             // update
-            setStore(prev => ({ ...prev, roles: prev.roles.map(r => r.id === roleModalData.id ? { ...r, name, permissions: roleModalData.permissions } : r) }));
-            pushAudit({ action: 'role.update', entity: roleModalData.id, details: name });
+            const requestBody = {
+                id: roleModalData.id,
+                name,
+                permissions: roleModalData.permissions
+            };
+
+            console.log(JSON.stringify(requestBody, null, 4));
+
+            setStore(prev => ({
+                ...prev,
+                roles: prev.roles.map(r =>
+                    r.id === roleModalData.id
+                        ? { ...r, name, permissions: roleModalData.permissions }
+                        : r
+                )
+            }));
+
+            pushAudit({
+                action: 'role.update',
+                entity: roleModalData.id,
+                details: name
+            });
         } else {
             // create
-            const newRole = { id: uid('role'), name, permissions: roleModalData.permissions };
-            setStore(prev => ({ ...prev, roles: [...prev.roles, newRole] }));
-            pushAudit({ action: 'role.create', entity: newRole.id, details: name });
+            const newRole = {
+                id: uid('role'),
+                name,
+                permissions: roleModalData.permissions
+            };
+
+            console.log('CREATE ROLE REQUEST',JSON.stringify(newRole, null, 4));
+
+            setStore(prev => ({
+                ...prev,
+                roles: [...prev.roles, newRole]
+            }));
+
+            pushAudit({
+                action: 'role.create',
+                entity: newRole.id,
+                details: name
+            });
         }
+
         setRoleModalOpen(false);
-        //toast('Saved');
+        // toast('Saved');
     };
+
 
     const deleteRole = (roleId) => {
         if (!window.confirm('Delete this role?')) return;
@@ -518,21 +564,60 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         }
         setAppModalOpen(true);
     };
+
     const saveApp = () => {
         const name = (appModalData.name || '').trim();
         if (!name) { 
-            //toast('App name required'); return; 
+            // toast('App name required'); 
+            return; 
         }
+
         if (store.apps.some(a => a.id === appModalData.id)) {
-            setStore(prev => ({ ...prev, apps: prev.apps.map(a => a.id === appModalData.id ? { ...a, ...appModalData } : a) }));
-            pushAudit({ action: 'app.update', entity: appModalData.id, details: name });
+            // update
+            const requestBody = {
+                ...appModalData
+            };
+
+            console.log(JSON.stringify(requestBody, null, 4));
+
+            setStore(prev => ({
+                ...prev,
+                apps: prev.apps.map(a =>
+                    a.id === appModalData.id
+                        ? { ...a, ...appModalData }
+                        : a
+                )
+            }));
+
+            pushAudit({
+                action: 'app.update',
+                entity: appModalData.id,
+                details: name
+            });
         } else {
-            setStore(prev => ({ ...prev, apps: [...prev.apps, appModalData] }));
-            pushAudit({ action: 'app.create', entity: appModalData.id, details: name });
+            // create
+            const requestBody = {
+                ...appModalData
+            };
+
+            console.log('CREATE APP REQUEST',JSON.stringify(requestBody, null, 4));
+
+            setStore(prev => ({
+                ...prev,
+                apps: [...prev.apps, appModalData]
+            }));
+
+            pushAudit({
+                action: 'app.create',
+                entity: appModalData.id,
+                details: name
+            });
         }
+
         setAppModalOpen(false);
-        //toast('Saved');
+        // toast('Saved');
     };
+
     const deleteApp = (app) => {
         if (!window.confirm('Delete this app?')) return;
         setStore(prev => {
@@ -907,12 +992,19 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 allGroups={store.groups} 
                 onChange={(next) => setSelectedUser(next)}
                 onSave={() => {
+                    const requestBody = {
+                        userId: selectedUser.id,
+                        groups: selectedUser.groups.map(groupId => ({ groupId }))
+                    };
+                    console.log('ASSIGN USER TO A GROUP REQUEST',JSON.stringify(requestBody, null, 4));
+
                     setStore((prev) => ({
                         ...prev,
                         users: prev.users.map((u) =>
                             u.id === selectedUser.id ? { ...u, groups: selectedUser.groups } : u
                         ),
                     }));
+
                     setUserGroupsModalOpen(false);
                 }}
                 onClose={() => setUserGroupsModalOpen(false)}
@@ -925,12 +1017,20 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 allRoles={store.roles}
                 onChange={(nextUser) => setSelectedUser(nextUser)}
                 onSave={() => {
+                    const requestBody = {
+                        userId: selectedUser.id,
+                        roles: selectedUser.roles.map(roleId => ({ roleId }))
+                    };
+
+                    console.log('ASSIGN USER TO ROLES REQUEST',JSON.stringify(requestBody, null, 4));
+
                     setStore((prev) => ({
                         ...prev,
                         users: prev.users.map((u) =>
                             u.id === selectedUser.id ? { ...u, roles: selectedUser.roles } : u
                         ),
                     }));
+
                     setUserRolesModalOpen(false);
                 }}
                 onClose={() => setUserRolesModalOpen(false)}
@@ -943,12 +1043,20 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 allApps={store.apps}
                 onChange={(nextUser) => setSelectedUser(nextUser)}
                 onSave={() => {
+                    const requestBody = {
+                        userId: selectedUser.id,
+                        apps: selectedUser.apps.map(appId => ({ appId }))
+                    };
+
+                    console.log('ASSIGN USER TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+
                     setStore((prev) => ({
                         ...prev,
                         users: prev.users.map((u) =>
                             u.id === selectedUser.id ? { ...u, apps: selectedUser.apps } : u
                         ),
                     }));
+
                     setUserAppsModalOpen(false);
                 }}
                 onClose={() => setUserAppsModalOpen(false)}
@@ -961,12 +1069,20 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 allApps={store.apps}
                 onChange={(nextGroup) => setSelectedGroup(nextGroup)}
                 onSave={() => {
+                    const requestBody = {
+                        groupId: selectedGroup.id,
+                        apps: selectedGroup.apps.map(appId => ({ appId }))
+                    };
+
+                    console.log('ASSIGN GROUPS TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+
                     setStore((prev) => ({
                         ...prev,
                         groups: prev.groups.map((g) =>
                             g.id === selectedGroup.id ? { ...g, apps: selectedGroup.apps } : g
                         ),
                     }));
+
                     setGroupAppsModalOpen(false);
                 }}
                 onClose={() => setGroupAppsModalOpen(false)}
@@ -979,12 +1095,20 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 allRoles={store.roles}
                 onChange={(nextApp) => setSelectedApp(nextApp)}
                 onSave={() => {
+                    const requestBody = {
+                        appId: selectedApp.id,
+                        roles: selectedApp.roles.map(roleId => ({ roleId }))
+                    };
+
+                    console.log('ASSIGN ROLES TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+
                     setStore((prev) => ({
                         ...prev,
                         apps: prev.apps.map((a) =>
                             a.id === selectedApp.id ? { ...a, roles: selectedApp.roles } : a
                         ),
                     }));
+
                     setAppRolesModalOpen(false);
                 }}
                 onClose={() => setAppRolesModalOpen(false)}

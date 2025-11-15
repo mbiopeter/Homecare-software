@@ -12,7 +12,7 @@ import SendIcon from '@mui/icons-material/Send';
 import PrintIcon from '@mui/icons-material/Print';
 import BackupIcon from '@mui/icons-material/Backup';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { AssignCaregiverModal, OpenVisits, VisitDetailsModal, VisitsModification } from './CalenderPop';
+import { AssignCaregiverModal, OpenVisits, StandaloneDetailsModal, StandaloneVisitModal, VisitDetailsModal, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
 import { ToastContainer } from 'react-toastify';
@@ -32,6 +32,7 @@ import {
     AlarmClockOff
 } from "lucide-react";
 import Loader from '../../components/Loader';
+import { VisitTypeModal } from './visitType';
 
 const btnData = [
   { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
@@ -77,33 +78,6 @@ const allFilters = [
   { title: 'Caregiver Clases', desc: 'All' },
   { title: 'Millage', desc: 'All' },
 ];
-/* const initialVisits = [
-    {
-      visitCode: "f6194b10-7bda-4303-85d4-ac41ae5a419e",
-      type: "Scheduled", 
-      date: "2025-11-07T19:00:00",
-      time: "9:00 AM – 4:00 PM",
-      visitDuration: "2h",
-      totalMillage: 15,
-      usedMillage: 10,
-      visitMileage: { distance: "10 ml" },
-      careType: "Personal Care",
-      client: "John Doe",
-      caregiver: "Jane Smith",
-      clientAdmin: "Robert Green",
-      clientRegion: "East London",
-      clientClass: "Premium",
-      caregiverAdmin: "Laura Adams",
-      caregiverRegion: "London South",
-      caregiverClass: "Silver",
-      shiftType: {
-        shiftId:"914ab4cd-c6ae-4fb1-9352-ad092a4634c9",
-        code: "NOC",
-        start: "2025-11-07T19:00:00",
-        end: "2025-11-07T22:00:00",
-      },
-    },
-]; */
 
 const SchedulingCalender = ({ type, data, name }) => {
   const { loading, setInitialVisits,initialVisits, fetchVisits } = useContext(VisitsContext);
@@ -177,10 +151,12 @@ const SchedulingCalender = ({ type, data, name }) => {
   const [showOpenVisits, setShowOpenVisits] = useState(false);
   const [showVisitsModification, setShowVisitsModification] = useState(false);
   const [activeVisit, setActiveVisit] = useState();
+  const [standAloneDetails,setStandAloneDetails] = useState(false);
 
   const renderPopups = () => (
     <>
       <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type} />
+      <StandaloneVisitModal showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} />
       <VisitsModification
         showVisitsModification={showVisitsModification}
         setShowVisitsModification={setShowVisitsModification}
@@ -198,6 +174,11 @@ const SchedulingCalender = ({ type, data, name }) => {
         setShowVisitDetails={setShowVerifiedModal}
         colors={colors}
         defaultColors={defaultColors}
+      />
+      <StandaloneDetailsModal
+        /* data={activeVisit} */
+        standAloneDetails={standAloneDetails}
+        setStandAloneDetails={setStandAloneDetails}
       />
       <AssignCaregiverModal
         data={activeVisit}
@@ -259,10 +240,13 @@ const SchedulingCalender = ({ type, data, name }) => {
     XLSX.writeFile(workbook, 'Visits_Calendar.xlsx');
   };
 
+  const [visitType, setVisitType] = useState(false);
+  const [showStandAlone, setShowStandAlone] =  useState(false);
   const handleBtnClick = (name) => {
     setActiveBtn(name);
     if (name === 'Add a visit') {
-      setShowOpenVisits(true);
+      setVisitType(true);
+
     } else if (name === 'Search') {
       setSearchFilter(true);
     } else if (name === 'Open visits') {
@@ -288,9 +272,15 @@ const SchedulingCalender = ({ type, data, name }) => {
   const [showVerifyModal, setShowVerifiedModal] = useState(false);
   const [verifyModalType,setVerifyModalType] = useState();
   const handleVerify = async (visit, type) => {
-    setShowVerifiedModal(true);
-    setActiveVisit(visit);
-    setVerifyModalType(type);
+    if(visit.status === 'Standalone'){
+      setStandAloneDetails(true);
+      setActiveVisit(visit);
+      setVerifyModalType(type);
+    }else{
+      setShowVerifiedModal(true);
+      setActiveVisit(visit);
+      setVerifyModalType(type);      
+    }
 
   }
 
@@ -522,6 +512,19 @@ const SchedulingCalender = ({ type, data, name }) => {
         <Loader type="blue"/>
       </div>:
       <DndProvider backend={HTML5Backend}>
+        {visitType && (
+            <VisitTypeModal
+                onClose={() => setVisitType(false)}
+                onSelectRegular={() => {
+                  setShowOpenVisits(true);
+                  setVisitType(false);
+                }}
+                onSelectStandalone={() => {
+                  setShowStandAlone(true);
+                  setVisitType(false);
+                }}
+            />
+        )}
         <ToastContainer />
         <div className='h-full flex flex-col w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
           
@@ -838,9 +841,9 @@ const SchedulingCalender = ({ type, data, name }) => {
               </thead>
 
               <tbody>
-                {displayDataType.map((entity, entityIndex) => (
+                {displayDataType?.map((entity, entityIndex) => (
                   <React.Fragment key={entityIndex}>
-                    {shifts.map((shift, shiftIndex) => (
+                    {shifts?.map((shift, shiftIndex) => (
                       <tr
                         key={`${entityIndex}-${shiftIndex}`}
                         className={`border-l ${entityIndex === 0 && 'mt-10'}`}

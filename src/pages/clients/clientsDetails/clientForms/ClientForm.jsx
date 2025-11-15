@@ -8,6 +8,8 @@ import ResponsibleParties from './ResponsibleParties';
 import ClientVitals from './ClientVitals';
 import Documents from './Documents';
 import { clientReqbody } from './clientReqBody';
+import { ToastModal } from '../../../../components/ToastModal';
+import axios from 'axios';
 
 const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -243,10 +245,39 @@ const ClientForm = () => {
         }
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        clientReqbody();
+    const[loading, setLoading] = useState(false);
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
+    const handleSubmit = async(e) => {
+        e.preventDefault();
+        setLoading(true);
+        try{
+            const decoded = decodeBase64UrlSafe(token);
+            const [uuidPart, timestampStr, userIdFromToken, encryptedName, signature, embeddedAesKey] = decoded.split('|');
+
+            const requestBody = await clientReqbody();
+            console.log('requestBody:',JSON.stringify(requestBody, null, 4));
+            console.log('endpoint:',`https://api.clockincare.com/Client/${userIdFromToken}`);
+            const response = await axios.patch(`https://api.clockincare.com/Client/${userIdFromToken}`,requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                setShowPopUp(true);
+                setPopUpTitle('Client Form');
+                setPopUpMessage('Client information updated successfully!');
+            }
+        }catch(error){
+            console.log('error updating client',error);
+            setShowPopUp(true);
+            setPopUpTitle('Client Form');
+            setPopUpMessage('Unable to update client information!');
+        }finally{
+            setLoading(false);
+        }
         
     };
 
@@ -299,84 +330,91 @@ const ClientForm = () => {
 
     // Public access view
     return (
-        <div className="mx-auto p-6 font-serif text-gray-800 max-w-6xl bg-gray-50">
-            <div className="flex flex-col sm:flex-row items-center justify-between mb-8 border-b-4 pb-4">
-                <div className="text-center sm:text-left">
-                    <h1 className="text-2xl font-bold text-amber-900">
-                        {clientName || 'Secure Client Form'}
-                    </h1>
-                    <p className="text-lg text-gray-600 font-medium">
-                        Secure Client Form Access
-                    </p>
-                </div>
-
-                {timeLeft !== null && (
-                    <div className="mt-4 sm:mt-0 bg-red-50 border border-red-300 w-40 px-4 py-2 shadow-sm text-center">
-                        <p className="text-sm font-semibold text-red-700">
-                            Link Expires In
-                        </p>
-                        <p className="text-2xl font-bold text-red-800 tracking-wide">
-                            {formatTime(timeLeft)}
+        <>
+        {showPopUp &&<ToastModal 
+            title={popUpTitle}
+            message={popUpMessage}
+            onClose={() => setShowPopUp(false)}
+        />}
+            <div className="mx-auto p-6 font-serif text-gray-800 max-w-6xl bg-gray-50">
+                <div className="flex flex-col sm:flex-row items-center justify-between mb-8 border-b-4 pb-4">
+                    <div className="text-center sm:text-left">
+                        <h1 className="text-2xl font-bold text-amber-900">
+                            {clientName || 'Secure Client Form'}
+                        </h1>
+                        <p className="text-lg text-gray-600 font-medium">
+                            Secure Client Form Access
                         </p>
                     </div>
-                )}
-            </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 w-full">
-                <section className="p-6 shadow-inner border">
-                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
-                        Address Information
-                    </h2>
-                    <AddressInfo
-                        formData={formData.address}
-                        handleNestedChange={(field, value) =>
-                            handleNestedChange('address', field, value)
-                        }
-                    />
-                </section>
-
-                <section className="p-6 shadow-inner border">
-                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
-                        Responsible Parties
-                    </h2>
-                    <ResponsibleParties />
-                </section>
-
-                <section className="p-6 shadow-inner border">
-                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
-                        Health Overview & Habits
-                    </h2>
-                    <HealthOverview
-                        formData={formData.clientHealthHistory} 
-                        handleNestedChange={(field, value) =>
-                            handleNestedChange('clientHealthHistory', field, value)
-                        }
-                    />
-                </section>
-
-                <section className="p-6 shadow-inner border">
-                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
-                        Vitals
-                    </h2>
-                    <ClientVitals />
-                </section>
-
-                <section className="p-6 shadow-inner border">
-                    <h2 className="text-2xl font-semibold text-amber-800 mb-4">
-                        Documents
-                    </h2>
-                    <Documents />
-                </section>
-
-                <div className="flex justify-end pt-8 border-t-2 mt-12">
-                    <button
-                        type="submit"
-                        className="bg-amber-800 text-white px-3 py-1 text-sm">
-                        Submit Client Form
-                    </button>
+                    {timeLeft !== null && (
+                        <div className="mt-4 sm:mt-0 bg-red-50 border border-red-300 w-40 px-4 py-2 shadow-sm text-center">
+                            <p className="text-sm font-semibold text-red-700">
+                                Link Expires In
+                            </p>
+                            <p className="text-2xl font-bold text-red-800 tracking-wide">
+                                {formatTime(timeLeft)}
+                            </p>
+                        </div>
+                    )}
                 </div>
-            </form>
-        </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4 w-full">
+                    <section className="p-6 shadow-inner border">
+                        <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                            Address Information
+                        </h2>
+                        <AddressInfo
+                            formData={formData.address}
+                            handleNestedChange={(field, value) =>
+                                handleNestedChange('address', field, value)
+                            }
+                        />
+                    </section>
+
+                    <section className="p-6 shadow-inner border">
+                        <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                            Responsible Parties
+                        </h2>
+                        <ResponsibleParties />
+                    </section>
+
+                    <section className="p-6 shadow-inner border">
+                        <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                            Health Overview & Habits
+                        </h2>
+                        <HealthOverview
+                            formData={formData.clientHealthHistory} 
+                            handleNestedChange={(field, value) =>
+                                handleNestedChange('clientHealthHistory', field, value)
+                            }
+                        />
+                    </section>
+
+                    <section className="p-6 shadow-inner border">
+                        <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                            Vitals
+                        </h2>
+                        <ClientVitals />
+                    </section>
+
+                    <section className="p-6 shadow-inner border">
+                        <h2 className="text-2xl font-semibold text-amber-800 mb-4">
+                            Documents
+                        </h2>
+                        <Documents />
+                    </section>
+
+                    <div className="flex justify-end pt-8 border-t-2 mt-12">
+                        <button
+                            type="submit"
+                            className="bg-amber-800 text-white px-3 py-1 text-sm">
+                            {loading ? 'Submitting...': 'Submit Client Form'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </>
     );
 };
 

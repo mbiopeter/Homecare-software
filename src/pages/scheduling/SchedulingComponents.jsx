@@ -399,7 +399,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </Tooltip>
 
               {/* Verify */}
-              {visit.status === 'Completed' && (
+              {visit.status === 'Completed' || visit.status === 'Standalone' && (
                 <Tooltip title="Verify Visit" arrow>
                   <div onClick={() => handleVerify(visit,'verify')} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <VerifiedUserIcon className="p-1 text-blue-700" />

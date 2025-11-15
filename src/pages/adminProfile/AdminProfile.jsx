@@ -330,22 +330,18 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     };
 
     return (
-        <div className="background-color shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
-            <div className="w-full flex justify-start mb-2 ml-10">
+        <div className="background-color relative shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
+            <div className="absolute w-full justify-start top-1 left-1 ">
                 <button
                     type="button"
                     onClick={() => setActivePage('Employees')}
-                    className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium
-                            bg-gradient-to-r from-gray-100 to-gray-200
-                            text-gray-700 border border-gray-300 rounded-lg
-                            shadow-sm hover:from-gray-200 hover:to-gray-300 
-                            hover:text-black active:scale-95 transition-all">
-                    <MoveLeft className="text-gray-700" size={16} />
-                    <span>Back</span>
+                    className="retro-btn flex-row itrms-center gap-1">
+                    <MoveLeft className="text-white" size={16} />
+                    <span className='text-xs'>Back</span>
                 </button>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+            <div className="flex mt-6 flex-col sm:flex-row gap-5 items-center sm:items-start">
 
                 <div className="relative">
                     <img
