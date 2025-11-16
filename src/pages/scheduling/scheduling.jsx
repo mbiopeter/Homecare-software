@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { format, addDays, startOfWeek,differenceInCalendarWeeks, addWeeks, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { format, addDays, startOfWeek,endOfWeek,differenceInCalendarWeeks, addWeeks, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -23,6 +23,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
+
 import {
     UserX,
     BadgeCheck,
@@ -375,6 +376,25 @@ const SchedulingCalender = ({ type, data, name }) => {
     setWeekOffset(offset);
   };
 
+  const weekRange = selectedDate
+    ? {
+        start: startOfWeek(selectedDate, {
+          weekStartsOn: defaultSettings.startOnMonday ? 1 : 0
+        }),
+        end: endOfWeek(selectedDate, {
+          weekStartsOn: defaultSettings.startOnMonday ? 1 : 0
+        })
+      }
+    : null;
+
+  const formattedRange =
+    weekRange
+      ? `${format(weekRange.start, "d MMM yyyy")} – ${format(
+          weekRange.end,
+          "d MMM yyyy"
+        )}`
+      : "";
+
   const wrapperCalenderRef = useRef(null);
 
   useEffect(() => {
@@ -449,7 +469,7 @@ const SchedulingCalender = ({ type, data, name }) => {
     let payable = 0;
     let scheduled = 0;
 
-    // Get only visits that fall on this day
+    //Get only visits that fall on this day
     const dailyVisits = visits?.filter(visit =>
       isWithinInterval(parseISO(visit.date), { start: dayStart, end: dayEnd })
     );
@@ -756,22 +776,26 @@ const SchedulingCalender = ({ type, data, name }) => {
                       <Calendar
                         onChange={(date) => setSelectedDate(date)}
                         value={selectedDate}/>
+                      <div className='flex flex-row justify-between items-center'>
+                        <div className="text-xs font-semibold mt-2 text-gray-700">
+                          {formattedRange}
+                        </div>
+                        <div className="flex justify-end gap-2 mt-3">
+                          <button
+                            className="text-sm retro-btn bg-gray-300"
+                            onClick={() => setShowDatePicker(false)}>
+                            Cancel
+                          </button>
 
-                      <div className="flex justify-end gap-2 mt-3">
-                        <button
-                          className="text-sm retro-btn bg-gray-300"
-                          onClick={() => setShowDatePicker(false)}>
-                          Cancel
-                        </button>
-
-                        <button
-                          className="text-sm retro-btn"
-                          onClick={() => {
-                            jumpToWeek(selectedDate);
-                            setShowDatePicker(false);
-                          }}>
-                          Jump To
-                        </button>
+                          <button
+                            className="text-sm retro-btn"
+                            onClick={() => {
+                              jumpToWeek(selectedDate);
+                              setShowDatePicker(false);
+                            }}>
+                            Jump To
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}
