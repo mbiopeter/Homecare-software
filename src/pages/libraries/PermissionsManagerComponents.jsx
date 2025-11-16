@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { RetroModal } from '../../components/RetroModal';
 import {
     Users,
@@ -14,6 +14,7 @@ import {
     AppWindow,
 } from 'lucide-react';
 import Loader from '../../components/Loader';
+import axios from 'axios';
 
 export const AllAppPermissions = [
     {
@@ -144,6 +145,25 @@ export const AllAppPermissions = [
         ]
     },
 ];
+
+const handleFetchRoles = async (setLoading) => {
+    setLoading(true);
+    try{
+        const response = await axios.get(
+            "https://api.clockincare.com/Permission/Size1/list",
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+        return response.data;
+    }catch(error){
+        console.log(error);
+    }finally{
+        setLoading(false);
+    }
+}
 
 export const TopNav = ({ onExport, onImportClick, onSeed }) => {
     return (
@@ -452,7 +472,13 @@ export const AuditTable = ({ audit, onDownload, onClear }) => {
 };
 
 
-export const RoleModal = ({ loading, show, title, roleData, onChange, onSave, onClose }) => {
+export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange, onSave, onClose }) => {
+
+
+    useEffect(() => {
+        handleFetchRoles(setLoading);
+    },[])
+
     const onToggle = (uniqueName) => {
         const currentPermissions = roleData.permissions || [];
         const has = currentPermissions.includes(uniqueName);

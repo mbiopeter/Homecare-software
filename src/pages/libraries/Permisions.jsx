@@ -1002,6 +1002,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                 <RoleModal
                     loading={loading}
+                    setLoading={setLoading}
                     show={roleModalOpen}
                     title={roleModalData?.id ? `Edit Role — ${roleModalData.name}` : 'New Role'}
                     roleData={roleModalData}

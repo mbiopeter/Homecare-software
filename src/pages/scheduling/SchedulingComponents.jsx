@@ -20,7 +20,7 @@ import axios from 'axios';
 import { ToastModal } from '../../components/ToastModal';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
-import { Eye, ChevronsLeftRightEllipsis, AlarmClockPlus, AlarmClockCheck } from 'lucide-react';
+import { Eye, ChevronsLeftRightEllipsis, AlarmClockPlus, AlarmClockCheck, Clock, CalendarDays   } from 'lucide-react';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -316,7 +316,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           <div className="px-2 py-1 space-y-[2px]">
             <div className="text-[9px] font-semibold flex items-center gap-1">
               <span className='text-white font-bold flex flex-row items-center gap-1'>
-                <AlarmClockPlus  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
+                <CalendarDays  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
                 
                 {visit.status === 'Inprogress' && (
                   <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>
@@ -324,7 +324,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </span>
             </div>
 
-            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status)  && <span className='text-white font-bold text-[9px] flex items-center gap-1'><AlarmClockCheck  className='text-white w-3 h-3' />  {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
+            { !['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status)  && <span className='text-white font-bold text-[9px] flex items-center gap-1'><Clock  className='text-white w-3 h-3' />  {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
 
             {visit.careType && activeFilter.some(f => f.title === 'Care Note status') && (
               <div className="text-[11px] text-white font-bold ">Care Type: {visit.careType}</div>
@@ -338,7 +338,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
 
             {activeFilter.some(f => f.title === 'Caregiver') && calenderType === "Clients" && visit.status !== 'Unassigned' && visit.status !== 'Standalone' && visit.status !== 'Requested' && visit.caregiver &&(
               <div className="text-[11px] text-white font-bold ">
-                caregiver:{visit.caregiver}
+                Caregiver:{visit.caregiver}
               </div>
             )}
 
