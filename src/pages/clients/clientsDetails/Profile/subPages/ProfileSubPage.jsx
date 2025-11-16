@@ -88,10 +88,10 @@ export default function ProfileSubPage({ selectedClient }) {
             country: selectedClient?.billingCountry || "US",
         },
         medical: {
-            allergies: selectedClient?.allergies || [],
-            primaryPhysician: selectedClient?.primaryPhysician || "N/A",
-            dx: selectedClient?.dx || [],
-            fallRisk: selectedClient?.fallRisk || "Low",
+            allergies: (selectedClient?.clientHealthHistory?.allergys || []).map(a => a.allergicTo),
+            primaryPhysician: selectedClient?.clientHealthHistory?.primaryPhysician || "N/A",
+            dx: selectedClient?.clientHealthHistory?.dx || [],
+            fallRisk: selectedClient?.clientHealthHistory?.fallRisk || "Low",
             code: selectedClient?.code || "",
         },
         admin: {
@@ -302,8 +302,11 @@ export default function ProfileSubPage({ selectedClient }) {
                 description: d.description || d
             })),
             fallRisk: profileData.medical.fallRisk,
-
-            admin: profileData.admin
+            admin: profileData.admin.admin,
+            status: profileData.admin.status,
+            locationX: profileData.admin.location,
+            exeStatus: profileData.admin.exeStatus,
+            classX: profileData.admin.class,
         };
 
         return cleanObject(reqBody);
@@ -463,9 +466,9 @@ export default function ProfileSubPage({ selectedClient }) {
                             <div className="bg-white retro-tab-container p-3 text-sm">
                                 <div>Primary Insurance: {profileData.insurance.primaryInsurance}</div>
                                 <div>Policy Number: {profileData.insurance.policyNumber}</div>
-                                <div>Billing address
+                                <div>Billing address: 
                                     {profileData.insurance.billingStreet
-                                        ? `${profileData.insurance.billingCity}, ${profileData.insurance.billingState}, ${profileData.insurance.billingZip}, ${profileData.insurance.country}`
+                                        ? ` ${profileData.insurance.billingCity}, ${profileData.insurance.billingState}, ${profileData.insurance.billingZip}, ${profileData.insurance.country}`
                                         : "N/A"}
                                 </div>
                             </div>

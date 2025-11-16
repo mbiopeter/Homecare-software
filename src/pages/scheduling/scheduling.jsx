@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { format, addDays, startOfWeek, addWeeks, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { format, addDays, startOfWeek,differenceInCalendarWeeks, addWeeks, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
@@ -21,6 +21,8 @@ import { getGlobalCaregivers, getGlobalClients, getGlobalShifts, VisitsContext }
 import * as XLSX from 'xlsx';
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import Calendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
 import {
     UserX,
     BadgeCheck,
@@ -78,17 +80,14 @@ const allFilters = [
   { title: 'Caregiver Clases', desc: 'All' },
   { title: 'Millage', desc: 'All' },
 ];
-
+//On-shift
+//icon
 const SchedulingCalender = ({ type, data, name }) => {
-  const { loading, setInitialVisits,initialVisits, fetchVisits } = useContext(VisitsContext);
+  const { loading, setInitialVisits,initialVisits } = useContext(VisitsContext);
+
   const allCaregivers = getGlobalCaregivers();
   const allClients = getGlobalClients();
   const shiftTemplates = getGlobalShifts();
-
-  useEffect(() => {
-    fetchVisits();
-  },[])
-
 
   const [reload, setReload] = useState(false);
   const [defaultSettings, setDefaultSettings] = useState(() => {
@@ -348,7 +347,7 @@ const SchedulingCalender = ({ type, data, name }) => {
     { name: 'Verified', key: 'verified' },
     { name: 'Completed', key: 'completed' },
     { name: 'Scheduled', key: 'scheduled' },
-    { name: 'Standalone', key: 'standalone' },
+    { name: 'On-Shift', key: 'standalone' },
     { name: 'Inprogress', key: 'inProgress' },
     { name: 'Missed', key: 'missed' },
     { name: 'Requested', key: 'requested' },
@@ -357,6 +356,26 @@ const SchedulingCalender = ({ type, data, name }) => {
   const [removedLegends, setRemovedLegends] = useState([]);
   const [includeRemoved, setIncludeRemoved] = useState(false);
   const [hideAllChecked, setHideAllChecked] = useState(false);
+
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+
+  const jumpToWeek = (date) => {
+    const targetWeekStart = startOfWeek(date, {
+      weekStartsOn: defaultSettings.startOnMonday ? 1 : 0
+    });
+
+    const todayWeekStart = startOfWeek(new Date(), {
+      weekStartsOn: defaultSettings.startOnMonday ? 1 : 0
+    });
+
+    const offset = differenceInCalendarWeeks(targetWeekStart, todayWeekStart);
+
+    setWeekOffset(offset);
+  };
+
+
 
   const handleHideOneLegend = (key) => {
     const toRemove = StatusLegends.find((l) => l.key === key);
@@ -495,7 +514,7 @@ const SchedulingCalender = ({ type, data, name }) => {
           return <CheckCircle2 size={18} className="text-white" />;
       case 'Scheduled':
           return <CalendarCheck2 size={18} className="text-white" />;
-      case 'Standalone':
+      case 'On-shift':
           return <CircleDashed size={18} className="text-white" />;
       case 'Inprogress':
           return <Clock  size={18} className="text-white" />;
@@ -529,7 +548,7 @@ const SchedulingCalender = ({ type, data, name }) => {
         <div className='h-full flex flex-col w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
           
           <div className='flex w-full flex-col md:flex-row  pt-4 items-start'>
-            <div className='mb-3 flex w-full md:w-[70%] flex-col gap-6 justify-between '>
+            <div className='mb-3 flex w-full md:w-[60%] flex-col gap-6 justify-between '>
               {/**left hand side */}
               <div className='mb-2 flex  flex-row items-center gap-2 md:mb-0'>
                 <span className='text-[14px] font-bold text-gray-700'>Real Time View</span>
@@ -618,7 +637,7 @@ const SchedulingCalender = ({ type, data, name }) => {
 
             </div>
 
-            <div className='mb-3 flex w-full md:w-[30%] flex-col gap-2 items-start '>
+            <div className='mb-3 flex w-full md:w-[40%] flex-col gap-2 items-end '>
               {/**Key labels */}
               {defaultSettings.showLegends && (
                 <div className='mt-4 flex w-full flex-col justify-end gap-1 lg:mt-0 lg:w-auto'>
@@ -685,29 +704,67 @@ const SchedulingCalender = ({ type, data, name }) => {
                 </div>
               )}
 
-              {/**Calender week navigations */}
-              <div className='flex flex-row items-center mt-2 gap-2 '>
-                <div
-                  className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
-                  onClick={() => {
-                    if (defaultSettings.enableWeekNav) {
-                      setWeekOffset((prev) => prev - 1);
-                    }
-                  }}>
-                  <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
+              <div className='flex flex-row gap-2 items-center'>
+                {/**Calender week navigations */}
+                <div className='flex flex-row items-center mt-2 gap-2 '>
+                  <div
+                    className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                    onClick={() => {
+                      if (defaultSettings.enableWeekNav) {
+                        setWeekOffset((prev) => prev - 1);
+                      }
+                    }}>
+                    <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
+                  </div>
+                  <span className='text-[12px] font-normal dark-blue-text'>
+                    {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
+                  </span>
+                  <div
+                    className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                    onClick={() => {
+                      if (defaultSettings.enableWeekNav) {
+                        setWeekOffset((prev) => prev + 1);
+                      }
+                    }}>
+                    <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
+                  </div>
                 </div>
-                <span className='text-[12px] font-normal dark-blue-text'>
-                  {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
-                </span>
-                <div
-                  className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
-                  onClick={() => {
-                    if (defaultSettings.enableWeekNav) {
-                      setWeekOffset((prev) => prev + 1);
-                    }
-                  }}>
-                  <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
+
+                {/* Jump To Year / Month / Week */}
+                <div className="relative inline-block">
+                  <button
+                    onClick={() => setShowDatePicker(true)}
+                    className="retro-btn text-xs">
+                    Jump to Week
+                  </button>
+
+                  {showDatePicker && (
+                    <div className="absolute top-full right-0 retro-tab-container mt-1 background-color  p-4 shadow-lg z-50">
+                      <Calendar
+                        onChange={(date) => setSelectedDate(date)}
+                        value={selectedDate}/>
+
+                      <div className="flex justify-end gap-2 mt-3">
+                        <button
+                          className="text-sm retro-btn bg-gray-300"
+                          onClick={() => setShowDatePicker(false)}>
+                          Cancel
+                        </button>
+
+                        <button
+                          className="text-sm retro-btn"
+                          onClick={() => {
+                            jumpToWeek(selectedDate);
+                            setShowDatePicker(false);
+                          }}>
+                          Jump To
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
+
+
               </div>
             </div>
           </div>

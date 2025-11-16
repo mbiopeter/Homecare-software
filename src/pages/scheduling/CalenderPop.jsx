@@ -336,7 +336,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
 
 
 
-export const StandaloneVisitModal = ({ showStandAlone, setshowStandAlone, onSave }) => {
+export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave }) => {
     const shiftTemplates = getGlobalShifts();
     const today = new Date().toISOString().split("T")[0];
     const visitTypes = getGlobalVisitTypes();
@@ -420,7 +420,7 @@ export const StandaloneVisitModal = ({ showStandAlone, setshowStandAlone, onSave
     return (
         <RetroModal
             open={showStandAlone}
-            onClose={() => setshowStandAlone(false)}
+            onClose={() => setShowStandAlone(false)}
             onSave={handleSaveClick}
             title="Create Standalone Visit"
             large={true}>
@@ -1028,8 +1028,7 @@ export const StandaloneDetailsModal = ({ standAloneDetails, setStandAloneDetails
             <RetroLargeModal
                 open={standAloneDetails}
                 onClose={() => setStandAloneDetails(false)}
-                title="Standalone Visit Details"
-            >
+                title="Standalone Visit Details">
                 <div className="p-5 text-sm space-y-6 print-modal">
 
                     {/* STATUS TAG */}

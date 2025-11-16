@@ -12,12 +12,21 @@ import Insights from './subPages/Insights';
 import { useLocation } from 'react-router-dom';
 import { Medications } from '../medicationsComponents/Medications';
 import { RenderTreatments } from '../ClientProfile';
-import { getGlobalClients } from '../../../../api/FetchContextApi';
+import { getGlobalClients, VisitsContext } from '../../../../api/FetchContextApi';
 
 const ClientProfileComp = ({ selectedClient }) => {
+    const {clientId} = useState(false);
     const [activeTab, setAtiveTab] = useState(
         localStorage.getItem('clientProfileNav') || 'Dash'
     );
+
+    const { fetchClientDetails } = useContext(VisitsContext);
+
+    useEffect(() => {
+        fetchClientDetails();
+    },[clientId])
+
+
     const allClients = getGlobalClients();
 
     const location = useLocation();

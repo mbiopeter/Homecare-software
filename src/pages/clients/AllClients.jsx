@@ -9,15 +9,12 @@ import Loader from '../../components/Loader';
 
 
 const AllClients = () => {
-    const { fetchClients,loading  } = useContext(VisitsContext);
+    const { loading  } = useContext(VisitsContext);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
     const [selected, setSelected] = useState([]);
     const [fetchAllClients, setFetchAllClients] = useState(true);
-/*     useEffect(() => {
-        fetchClients();
-    },[]) */
 
     const [allClients,setAllClients ] = useState(getGlobalClients())
     const clientsWithActions = allClients?.map(client => ({

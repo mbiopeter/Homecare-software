@@ -120,11 +120,12 @@ const ClientdLayout = () => (
 
 
 function App() {
-  const { fetchGlobalData } = useContext(VisitsContext);
+  const { fetchGlobalData,fetchVisits } = useContext(VisitsContext);
   const [user,setUser] = useState();
   const { hasRole } = useUserRoles(); 
 
   useEffect(() => {
+    fetchVisits();
     fetchGlobalData();
   },[]);
 

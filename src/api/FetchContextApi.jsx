@@ -119,31 +119,6 @@ export const VisitsProvider = ({ children }) => {
     const [loading, setLoading] = useState(false);
     const stompClientRef = useRef(null);
 
-    const fetchCaregiver = async () => {
-        setLoading(true);
-        try {
-            const data = await AllCaregiversApi();
-            globalCaregivers = data;
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const fetchClients = async () => {
-        setLoading(true);
-        try {
-            const data = await AllClientsApi();
-            globalClients = data;
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
     const fetchVisits = async () => {
         setLoading(true);
         try {
@@ -164,25 +139,44 @@ export const VisitsProvider = ({ children }) => {
         }
     };
 
+    const fetchCaregiversDetails = async () => {
+        try {
+            const res = await AllCaregiverDetailsApi();
+            globalCaregiverDetails = res;
+        } catch (err) {
+            console.error("Error fetching caregiver details:", err);
+        }
+    };
+
+    const fetchClientDetails = async () => {
+        try {
+            const res = await AllClientDetailsApi();
+            globalClientDetails = res;
+        } catch (err) {
+            console.error("Error fetching client details:", err);
+        }
+    };
+
     const fetchGlobalData = async () => {
         try {
             const results = await Promise.allSettled([
                 AllCaregiversApi(),
-                AllClientsApi(),
-                AllClientDetailsApi(),
-                AllCaregiverDetailsApi(),
+                AllClientsApi(), 
                 MyChatsApi()
             ]);
 
-            // Map results to globals
             results.forEach((res, idx) => {
                 if (res.status === "fulfilled") {
                     switch (idx) {
-                        case 0: globalCaregivers = res.value; break;
-                        case 1: globalClients = res.value; break;
-                        case 4: globalClientDetails = res.value; break;
-                        case 5: globalCaregiverDetails = res.value; break;
-                        case 6: globalMyChats = res.value; break;
+                        case 0:
+                            globalCaregivers = res.value;
+                            break;
+                        case 1:
+                            globalClients = res.value;
+                            break;
+                        case 2:
+                            globalMyChats = res.value;
+                            break;
                     }
                 } else {
                     console.error(`API call ${idx} failed:`, res.reason);
@@ -194,12 +188,15 @@ export const VisitsProvider = ({ children }) => {
     };
 
 
+    const connectWebSocket = useCallback(() => {
+        let retryTimer = null;
 
+        if (stompClientRef.current && stompClientRef.current.connected) {
+            return; // already connected
+        }
 
-    useEffect(() => {
-        let reconnectAttempts = 0;
-        let reconnectTimer;
-        let subscription;
+        let hasRetried = false;
+        let subscription = null;
 
         const connect = () => {
             const socket = new SockJS(`https://api.clockincare.com/wss`, null, { withCredentials: true });
@@ -208,11 +205,15 @@ export const VisitsProvider = ({ children }) => {
             stompClient.connect(
                 {},
                 () => {
-                    reconnectAttempts = 0;
+                    hasRetried = false;
+
+                    stompClientRef.current = stompClient;
+
                     subscription = stompClient.subscribe("/admin/visit/updates", (message) => {
                         try {
                             const updatedVisit = JSON.parse(message.body);
                             const updates = Array.isArray(updatedVisit.data) ? updatedVisit.data : [updatedVisit.data];
+
                             setInitialVisits((prev) => {
                                 let updatedState = [...prev];
                                 updates.forEach((visit) => {
@@ -223,10 +224,9 @@ export const VisitsProvider = ({ children }) => {
                                                 v.visitCode === visit.visitCode ? visit : v
                                             );
                                         } else {
-                                            updatedState = [...updatedState, visit];
+                                            updatedState.push(visit);
                                         }
-                                    }
-                                    else if (visit.visitId) {
+                                    } else if (visit.visitId) {
                                         updatedState = updatedState.filter(
                                             (v) => v.visitCode !== visit.visitId
                                         );
@@ -234,41 +234,53 @@ export const VisitsProvider = ({ children }) => {
                                 });
                                 return updatedState;
                             });
-                        } catch (err) {
-                        }
+                        } catch (err) {}
                     });
                 },
-                (error) => {
-                    reconnectAttempts++;
-                    const delay = Math.min(1000 * 2 ** reconnectAttempts, 30000);
+                () => {
+                    if (!hasRetried) {
+                        hasRetried = true;
 
-                    reconnectTimer = setTimeout(() => {
-                        connect();
-                    }, delay);
+                        retryTimer = setTimeout(() => {
+                            connect();
+                        }, 60000); // retry once after 1 minute
+                    }
                 }
             );
-
-            stompClientRef.current = stompClient;
         };
 
         connect();
 
+        // return cleanup function
         return () => {
-            if (reconnectTimer) clearTimeout(reconnectTimer);
-            if (subscription) {
-                subscription.unsubscribe();
-            }
-            if (stompClientRef.current && stompClientRef.current.connected) {
+            if (retryTimer) clearTimeout(retryTimer);
+            if (subscription) subscription.unsubscribe();
+            if (stompClientRef.current?.connected) {
+                stompClientRef.current.disconnect();
             }
         };
-    }, []);
+
+    }, [setInitialVisits]);
+
+
 
     const manualRefresh = () => {
         fetchVisits();
     };
 
     return (
-        <VisitsContext.Provider value={{ initialVisits,setInitialVisits, loading, manualRefresh, fetchVisits,fetchGlobalData, fetchCaregiver,fetchClients  }}>
+        <VisitsContext.Provider 
+            value={{ 
+                initialVisits,
+                setInitialVisits, 
+                loading, 
+                manualRefresh, 
+                fetchVisits,
+                fetchGlobalData,
+                connectWebSocket,
+                fetchCaregiversDetails,
+                fetchClientDetails  
+            }}>
             {children}
         </VisitsContext.Provider>
     );

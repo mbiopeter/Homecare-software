@@ -452,7 +452,7 @@ export const AuditTable = ({ audit, onDownload, onClear }) => {
 };
 
 
-export const RoleModal = ({ show, title, roleData, onChange, onSave, onClose }) => {
+export const RoleModal = ({ loading, show, title, roleData, onChange, onSave, onClose }) => {
     const onToggle = (uniqueName) => {
         const currentPermissions = roleData.permissions || [];
         const has = currentPermissions.includes(uniqueName);
@@ -485,7 +485,7 @@ export const RoleModal = ({ show, title, roleData, onChange, onSave, onClose }) 
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div className="p-2">
                 <div>
                     

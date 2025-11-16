@@ -4,6 +4,8 @@ import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimu
 import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
+import {ToastModal} from '../../components/ToastModal';
+import axios from 'axios';
 const {
     TopNav,
     Sidebar,
@@ -85,6 +87,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [loading, setLoading] = useState(false);
+
+
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
     //user group/ role /Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
@@ -202,62 +209,103 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         setRoleModalOpen(true);
     };
 
-    const saveRole = () => {
+
+    const saveRole = async () => {
         const name = (roleModalData.name || '').trim();
-        if (!name) { 
-            // toast('Role name required'); 
-            return; 
+        if (!name) return;
+
+        const permissionRoles = (roleModalData.permissions || []).map(p => ({
+            permission: { name: p }
+        }));
+
+        const requestBody = {
+            name,
+            permissionRoles
+        };
+
+        const headers = {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json"
+        };
+
+        setLoading(true);
+
+        try {
+            if (roleModalData.id) {
+                // ================================
+                // UPDATE ROLE → PATCH /Role/:id
+                // ================================
+                console.log("UPDATE ROLE REQUEST:", JSON.stringify(requestBody, null, 4));
+
+                const response = await axios.patch(
+                    `https://api.clockincare.com/Role/${roleModalData.id}`,
+                    requestBody,
+                    { headers }
+                );
+
+                if (response && response.data) {
+                    setShowPopUp(true);
+                    setPopUpTitle('Roles');
+                    setPopUpMessage('Role edited successfully!');
+                    
+                    setStore(prev => ({
+                        ...prev,
+                        roles: prev.roles.map(r =>
+                            r.id === roleModalData.id
+                                ? { ...r, name, permissions: roleModalData.permissions }
+                                : r
+                        )
+                    }));
+
+                    pushAudit({
+                        action: 'role.update',
+                        entity: roleModalData.id,
+                        details: name
+                    });
+                }
+
+            } else {
+                // ================================
+                // CREATE ROLE → POST /Role
+                // ================================
+                console.log("CREATE ROLE REQUEST:", JSON.stringify(requestBody, null, 4));
+
+                const response = await axios.post(
+                    "https://api.clockincare.com/Role",
+                    requestBody,
+                    { headers }
+                );
+
+                if (response && response.data) {
+                    setShowPopUp(true);
+                    setPopUpTitle('Roles');
+                    setPopUpMessage('Role created successfully!');
+
+                    setStore(prev => ({
+                        ...prev,
+                        roles: [...prev.roles, response.data]
+                    }));
+
+                    pushAudit({
+                        action: 'role.create',
+                        entity: response.data.id,
+                        details: name
+                    });
+                }
+            }
+
+            setRoleModalOpen(false);
+
+        } catch (err) {
+            console.error(err);
+            setShowPopUp(true);
+            setPopUpTitle('Roles');
+            setPopUpMessage('Role creation/editing failed!');
+        } finally {
+            setLoading(false);
         }
-
-        if (roleModalData.id) {
-            // update
-            const requestBody = {
-                id: roleModalData.id,
-                name,
-                permissions: roleModalData.permissions
-            };
-
-            console.log(JSON.stringify(requestBody, null, 4));
-
-            setStore(prev => ({
-                ...prev,
-                roles: prev.roles.map(r =>
-                    r.id === roleModalData.id
-                        ? { ...r, name, permissions: roleModalData.permissions }
-                        : r
-                )
-            }));
-
-            pushAudit({
-                action: 'role.update',
-                entity: roleModalData.id,
-                details: name
-            });
-        } else {
-            // create
-            const newRole = {
-                id: uid('role'),
-                name,
-                permissions: roleModalData.permissions
-            };
-
-            console.log('CREATE ROLE REQUEST',JSON.stringify(newRole, null, 4));
-
-            setStore(prev => ({
-                ...prev,
-                roles: [...prev.roles, newRole]
-            }));
-
-            pushAudit({
-                action: 'role.create',
-                entity: newRole.id,
-                details: name
-            });
-        }
-
-        setRoleModalOpen(false);
-        // toast('Saved');
     };
+
 
 
     const deleteRole = (roleId) => {
@@ -641,6 +689,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         a.href = url; a.download = 'directory-access-store.json'; a.click();
         URL.revokeObjectURL(url);
     };
+
     const importJSON = (file) => {
         const reader = new FileReader();
         reader.onload = e => {
@@ -682,460 +731,468 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     // Main render
     // ---------------------
     return (
-        <div className="bg-slate-50 text-slate-800 ">
-            {/* Top Nav */}
-            <TopNav
-                onExport={exportJSON}
-                onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/>
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <div className="bg-slate-50 text-slate-800 ">
+                {/* Top Nav */}
+                <TopNav
+                    onExport={exportJSON}
+                    onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/>
 
-            <main className="flex flex-col md:flex-row w-full pt-2 gap-6">
-                {/* Sidebar */}
-                <div className='w-full md:w-[20%]'>
-                    <Sidebar
-                        activeTab={activeTab}
-                        setTab={setActiveTab}
-                        onNewUser={() => openUserForm(null)}
-                        onNewGroup={() => openGroupForm(null)}
-                        onNewRole={() => openCreateRole()}
-                        onNewApp={() => openAppForm(null)}
-                    />
-                </div>  
-                {/* Content */}
-                <section className="w-full md:w-[80%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
-                    {/* USERS TAB */}
-                    <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
-                        <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
-                            <div>
-                                <h2 className="text-base font-semibold">Employees/Users</h2>
-                                <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="relative">
-                                    <input  type="text" placeholder="Search users…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                    <Search className="absolute left-2 top-1.5 text-black" />
-                                </div>
-                                <select id="userStatusFilter" className="px-2 retro-input">
-                                    <option value="">All statuses</option>
-                                    <option>Active</option>
-                                    <option>Disabled</option>
-                                    <option>Locked</option>
-                                </select>
-                            </div>
-                        </div>
-                        <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser} loading={loading}/>
-                    </div>
-
-                    {/* GROUPS TAB */}
-                    <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
-                            <div>
-                                <h2 className="text-base font-semibold">Groups</h2>
-                                <p className="text-xs text-black">Organize users for collective permissioning and app assignment.</p>
-                            </div>
-                            <div className="relative">
-                                <input type="text" placeholder="Search groups…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                <Search className="absolute left-2 top-1.5 text-black" />
-                            </div>
-                        </div>
-                        <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} />
-                    </div>
-
-                    {/* APPS TAB */}
-                    <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row  md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
-                            <div>
-                                <h2 className="text-base font-semibold">Apps & Access</h2>
-                                <p className="text-xs text-slate-500">Register software, define app roles, and assign access to users/groups.</p>
-                            </div>
-                            <div className="relative">
-                                <input id="appSearch" type="text" placeholder="Search apps…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                <Search className="absolute left-2 top-1.5 text-black" />
-                            </div>
-                        </div>
-                        <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal}/>
-                    </div>
-
-                    {/* ROLES TAB */}
-                    <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row items-center background-color p-2 border md:justify-between ">
-                            <div>
-                                <h2 className="text-base font-semibold">Directory Roles & Permissions</h2>
-                                <p className="text-xs text-slate-500">Define roles as collections of permissions and assign to users/groups.</p>
-                            </div>
-                            <div className="relative">
-                                <input id="roleSearch" type="text" value={roleQuery} onChange={(e) => setRoleQuery(e.target.value)} placeholder="Search roles…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                <Search className="absolute left-2 top-1.5 text-black" />
-                            </div>
-                        </div>
-
-                        <div className="mt-4 grid md:grid-cols-2 gap-4">
-                            <div className="card  border ">
-                                <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
-                                    <h3 className="font-semibold">Directory Roles</h3>
-                                </div>
-                                <div className="mt-3 overflow-auto max-h-[22rem] scroll-slim">
-                                    <table className="w-full text-sm">
-                                        <thead className='table-backround-color'>
-                                            <tr className="text-left text-black border-b">
-                                                <th className="p-2">Role</th>
-                                                <th className="p-2"># Perms</th>
-                                                <th className="p-2 text-right">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className='background-color'>
-                                            {renderRolesRows()}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <div className="card border ">
-                                <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
-                                    <h3 className="font-semibold">Permissions Catalog</h3>
-                                </div>
-
-                                <PermissionCatalog flatPermissions={flatPermissions} />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* POLICIES TAB */}
-                    <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} border`}>
-                        <div className='flex flex-col md:flex-row md:justify-between background-color p-2 border'>
-                            <div>
-                                <h2 className="text-base font-semibold">Auth & Password Policies</h2>
-                                <p className="text-xs text-slate-500">Configure password strength, lockouts, and session behavior.</p>
-                            </div>
-                            <button className="retro-btn text-white" onClick={() => {
-                                const next = {
-                                    minLen: parseInt(document.getElementById('pol_minLen').value || '8', 10),
-                                    reqUpper: document.getElementById('pol_reqUpper').checked,
-                                    reqNumber: document.getElementById('pol_reqNumber').checked,
-                                    reqSpecial: document.getElementById('pol_reqSpecial').checked,
-                                    maxFails: parseInt(document.getElementById('pol_maxFails').value || '5', 10),
-                                    lockMinutes: parseInt(document.getElementById('pol_lockMinutes').value || '15', 10),
-                                    sessTimeout: parseInt(document.getElementById('pol_sessTimeout').value || '60', 10),
-                                };
-                                setStore(prev => ({ ...prev, policies: next }));
-                                pushAudit({ action: 'policy.update' });
-                                //toast('Policies saved');
-                            }}>Save Policies</button>
-                        </div>
-                        <div className="mt-4 grid md:grid-cols-2 gap-4">
-                            <div className="card   border ">
-                                <h3 className="font-semibold mb-2 border-b background-color p-2">Password Policy</h3>
-                                <div className="grid p-2 gap-3 text-sm">
-                                    <label>Min Length
-                                        <input id="pol_minLen" defaultValue={store.policies?.minLen || 8} className="mt-1 w-full retro-input"/>
-                                    </label>
-                                    <label>Require Uppercase <input id="pol_reqUpper" defaultChecked={!!store.policies?.reqUpper} type="checkbox" className="ml-2 align-middle"/></label>
-                                    <label>Require Number <input id="pol_reqNumber" defaultChecked={!!store.policies?.reqNumber} type="checkbox" className="ml-2 align-middle"/></label>
-                                    <label>Require Special <input id="pol_reqSpecial" defaultChecked={!!store.policies?.reqSpecial} type="checkbox" className="ml-2 align-middle"/></label>
-                                </div>
-                            </div>
-                            <div className="card  border">
-                                <h3 className="font-semibold mb-2 p-2 background-color border-b">Lockout & Sessions</h3>
-                                <div className="grid p-2 gap-3 text-sm">
-                                    <label>Max Failed Attempts
-                                        <input id="pol_maxFails" type="number" defaultValue={store.policies?.maxFails || 5} className="mt-1 w-full retro-input"/>
-                                    </label>
-                                    <label>Lockout Minutes
-                                        <input id="pol_lockMinutes" type="number" defaultValue={store.policies?.lockMinutes || 15} className="mt-1 w-full retro-input"/>
-                                    </label>
-                                    <label>Session Timeout Minutes
-                                        <input id="pol_sessTimeout" type="number" defaultValue={store.policies?.sessTimeout || 60} className="mt-1 w-full retro-input"/>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* LOGIN TAB */}
-                    {activeTab === 'login' && <LoginSimulator />}
-
-                    {/* AUDIT TAB */}
-                    <div
-                        id="tab-audit"
-                        className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
-                        <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
-                            <div>
-                                <h2 className="text-base font-semibold">Audit Log</h2>
-                                <p className="text-xs text-slate-500">
-                                    Immutable-style log of administrative & login actions.
-                                </p>
-                            </div>
-
-                            <div className='flex flex-row items-center gap-2'>
-                                <div className="relative">
-                                    <input
-                                        id="auditSearch"
-                                        type="text"
-                                        placeholder="Search audit log…"
-                                        value={auditSearch}
-                                        onChange={(e) => setAuditSearch(e.target.value)}
-                                        className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                    <Search className="absolute left-2 top-1.5 text-black" />
-                                </div>
-                                <input
-                                    id="auditDate"
-                                    type="Date"
-                                    value={auditDate}
-                                    onChange={(e) => setAuditDate(e.target.value)}
-                                    className="retro-input w-64"/>
-                                {/* Action Buttons */}
-                                <div className="flex items-center gap-2 text-sm">
-                                    <button
-                                        onClick={() => {
-                                            const data = JSON.stringify(audit, null, 2);
-                                            const blob = new Blob([data], { type: 'application/json' });
-                                            const url = URL.createObjectURL(blob);
-                                            const a = document.createElement('a');
-                                            a.href = url;
-                                            a.download = 'directory-access-audit.json';
-                                            a.click();
-                                            URL.revokeObjectURL(url);
-                                        }}
-                                        className="retro-btn">
-                                        Download
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            if (!window.confirm('Clear audit log?')) return;
-                                            setAudit([]);
-                                        }}
-                                        className="bg-rose-700 retro-btn">
-                                        Clear
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Filtered Audit Table */}
-                        <AuditTable
-                            audit={(audit || []).filter((entry) => {
-                                const matchesSearch = Object.values(entry || {})
-                                .join(' ')
-                                .toLowerCase()
-                                .includes((auditSearch || '').toLowerCase());
-
-                                let matchesDate = true;
-
-                                if (auditDate) {
-                                const rawDate = entry.ts; 
-                                if (rawDate) {
-                                    const parsed = new Date(rawDate);
-                                    if (!isNaN(parsed)) {
-                                    matchesDate = parsed.toISOString().slice(0, 10) === auditDate;
-                                    } else {
-                                    matchesDate = false;
-                                    }
-                                } else {
-                                    matchesDate = false;
-                                }
-                                }
-
-                                return matchesSearch && matchesDate;
-                            })}
+                <main className="flex flex-col md:flex-row w-full pt-2 gap-6">
+                    {/* Sidebar */}
+                    <div className='w-full md:w-[20%]'>
+                        <Sidebar
+                            activeTab={activeTab}
+                            setTab={setActiveTab}
+                            onNewUser={() => openUserForm(null)}
+                            onNewGroup={() => openGroupForm(null)}
+                            onNewRole={() => openCreateRole()}
+                            onNewApp={() => openAppForm(null)}
                         />
+                    </div>  
+                    {/* Content */}
+                    <section className="w-full md:w-[80%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
+                        {/* USERS TAB */}
+                        <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
+                            <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
+                                <div>
+                                    <h2 className="text-base font-semibold">Employees/Users</h2>
+                                    <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <div className="relative">
+                                        <input  type="text" placeholder="Search users…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                        <Search className="absolute left-2 top-1.5 text-black" />
+                                    </div>
+                                    <select id="userStatusFilter" className="px-2 retro-input">
+                                        <option value="">All statuses</option>
+                                        <option>Active</option>
+                                        <option>Disabled</option>
+                                        <option>Locked</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser} loading={loading}/>
+                        </div>
 
-                    </div>
+                        {/* GROUPS TAB */}
+                        <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} border`}>
+                            <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
+                                <div>
+                                    <h2 className="text-base font-semibold">Groups</h2>
+                                    <p className="text-xs text-black">Organize users for collective permissioning and app assignment.</p>
+                                </div>
+                                <div className="relative">
+                                    <input type="text" placeholder="Search groups…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                </div>
+                            </div>
+                            <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} />
+                        </div>
+
+                        {/* APPS TAB */}
+                        <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} border`}>
+                            <div className="flex flex-col md:flex-row  md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
+                                <div>
+                                    <h2 className="text-base font-semibold">Apps & Access</h2>
+                                    <p className="text-xs text-slate-500">Register software, define app roles, and assign access to users/groups.</p>
+                                </div>
+                                <div className="relative">
+                                    <input id="appSearch" type="text" placeholder="Search apps…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                </div>
+                            </div>
+                            <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal}/>
+                        </div>
+
+                        {/* ROLES TAB */}
+                        <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} border`}>
+                            <div className="flex flex-col md:flex-row items-center background-color p-2 border md:justify-between ">
+                                <div>
+                                    <h2 className="text-base font-semibold">Directory Roles & Permissions</h2>
+                                    <p className="text-xs text-slate-500">Define roles as collections of permissions and assign to users/groups.</p>
+                                </div>
+                                <div className="relative">
+                                    <input id="roleSearch" type="text" value={roleQuery} onChange={(e) => setRoleQuery(e.target.value)} placeholder="Search roles…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                </div>
+                            </div>
+
+                            <div className="mt-4 grid md:grid-cols-2 gap-4">
+                                <div className="card  border ">
+                                    <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
+                                        <h3 className="font-semibold">Directory Roles</h3>
+                                    </div>
+                                    <div className="mt-3 overflow-auto max-h-[22rem] scroll-slim">
+                                        <table className="w-full text-sm">
+                                            <thead className='table-backround-color'>
+                                                <tr className="text-left text-black border-b">
+                                                    <th className="p-2">Role</th>
+                                                    <th className="p-2"># Perms</th>
+                                                    <th className="p-2 text-right">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className='background-color'>
+                                                {renderRolesRows()}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div className="card border ">
+                                    <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
+                                        <h3 className="font-semibold">Permissions Catalog</h3>
+                                    </div>
+
+                                    <PermissionCatalog flatPermissions={flatPermissions} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* POLICIES TAB */}
+                        <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} border`}>
+                            <div className='flex flex-col md:flex-row md:justify-between background-color p-2 border'>
+                                <div>
+                                    <h2 className="text-base font-semibold">Auth & Password Policies</h2>
+                                    <p className="text-xs text-slate-500">Configure password strength, lockouts, and session behavior.</p>
+                                </div>
+                                <button className="retro-btn text-white" onClick={() => {
+                                    const next = {
+                                        minLen: parseInt(document.getElementById('pol_minLen').value || '8', 10),
+                                        reqUpper: document.getElementById('pol_reqUpper').checked,
+                                        reqNumber: document.getElementById('pol_reqNumber').checked,
+                                        reqSpecial: document.getElementById('pol_reqSpecial').checked,
+                                        maxFails: parseInt(document.getElementById('pol_maxFails').value || '5', 10),
+                                        lockMinutes: parseInt(document.getElementById('pol_lockMinutes').value || '15', 10),
+                                        sessTimeout: parseInt(document.getElementById('pol_sessTimeout').value || '60', 10),
+                                    };
+                                    setStore(prev => ({ ...prev, policies: next }));
+                                    pushAudit({ action: 'policy.update' });
+                                    //toast('Policies saved');
+                                }}>Save Policies</button>
+                            </div>
+                            <div className="mt-4 grid md:grid-cols-2 gap-4">
+                                <div className="card   border ">
+                                    <h3 className="font-semibold mb-2 border-b background-color p-2">Password Policy</h3>
+                                    <div className="grid p-2 gap-3 text-sm">
+                                        <label>Min Length
+                                            <input id="pol_minLen" defaultValue={store.policies?.minLen || 8} className="mt-1 w-full retro-input"/>
+                                        </label>
+                                        <label>Require Uppercase <input id="pol_reqUpper" defaultChecked={!!store.policies?.reqUpper} type="checkbox" className="ml-2 align-middle"/></label>
+                                        <label>Require Number <input id="pol_reqNumber" defaultChecked={!!store.policies?.reqNumber} type="checkbox" className="ml-2 align-middle"/></label>
+                                        <label>Require Special <input id="pol_reqSpecial" defaultChecked={!!store.policies?.reqSpecial} type="checkbox" className="ml-2 align-middle"/></label>
+                                    </div>
+                                </div>
+                                <div className="card  border">
+                                    <h3 className="font-semibold mb-2 p-2 background-color border-b">Lockout & Sessions</h3>
+                                    <div className="grid p-2 gap-3 text-sm">
+                                        <label>Max Failed Attempts
+                                            <input id="pol_maxFails" type="number" defaultValue={store.policies?.maxFails || 5} className="mt-1 w-full retro-input"/>
+                                        </label>
+                                        <label>Lockout Minutes
+                                            <input id="pol_lockMinutes" type="number" defaultValue={store.policies?.lockMinutes || 15} className="mt-1 w-full retro-input"/>
+                                        </label>
+                                        <label>Session Timeout Minutes
+                                            <input id="pol_sessTimeout" type="number" defaultValue={store.policies?.sessTimeout || 60} className="mt-1 w-full retro-input"/>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* LOGIN TAB */}
+                        {activeTab === 'login' && <LoginSimulator />}
+
+                        {/* AUDIT TAB */}
+                        <div
+                            id="tab-audit"
+                            className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
+                            <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
+                                <div>
+                                    <h2 className="text-base font-semibold">Audit Log</h2>
+                                    <p className="text-xs text-slate-500">
+                                        Immutable-style log of administrative & login actions.
+                                    </p>
+                                </div>
+
+                                <div className='flex flex-row items-center gap-2'>
+                                    <div className="relative">
+                                        <input
+                                            id="auditSearch"
+                                            type="text"
+                                            placeholder="Search audit log…"
+                                            value={auditSearch}
+                                            onChange={(e) => setAuditSearch(e.target.value)}
+                                            className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                        <Search className="absolute left-2 top-1.5 text-black" />
+                                    </div>
+                                    <input
+                                        id="auditDate"
+                                        type="Date"
+                                        value={auditDate}
+                                        onChange={(e) => setAuditDate(e.target.value)}
+                                        className="retro-input w-64"/>
+                                    {/* Action Buttons */}
+                                    <div className="flex items-center gap-2 text-sm">
+                                        <button
+                                            onClick={() => {
+                                                const data = JSON.stringify(audit, null, 2);
+                                                const blob = new Blob([data], { type: 'application/json' });
+                                                const url = URL.createObjectURL(blob);
+                                                const a = document.createElement('a');
+                                                a.href = url;
+                                                a.download = 'directory-access-audit.json';
+                                                a.click();
+                                                URL.revokeObjectURL(url);
+                                            }}
+                                            className="retro-btn">
+                                            Download
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                if (!window.confirm('Clear audit log?')) return;
+                                                setAudit([]);
+                                            }}
+                                            className="bg-rose-700 retro-btn">
+                                            Clear
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Filtered Audit Table */}
+                            <AuditTable
+                                audit={(audit || []).filter((entry) => {
+                                    const matchesSearch = Object.values(entry || {})
+                                    .join(' ')
+                                    .toLowerCase()
+                                    .includes((auditSearch || '').toLowerCase());
+
+                                    let matchesDate = true;
+
+                                    if (auditDate) {
+                                    const rawDate = entry.ts; 
+                                    if (rawDate) {
+                                        const parsed = new Date(rawDate);
+                                        if (!isNaN(parsed)) {
+                                        matchesDate = parsed.toISOString().slice(0, 10) === auditDate;
+                                        } else {
+                                        matchesDate = false;
+                                        }
+                                    } else {
+                                        matchesDate = false;
+                                    }
+                                    }
+
+                                    return matchesSearch && matchesDate;
+                                })}
+                            />
+
+                        </div>
 
 
-                </section>
-            </main>
+                    </section>
+                </main>
 
 
-            <RoleModal
-                show={roleModalOpen}
-                title={roleModalData?.id ? `Edit Role — ${roleModalData.name}` : 'New Role'}
-                roleData={roleModalData}
-                onChange={onChangeRoleModal}
-                onSave={saveRole}
-                onClose={() => setRoleModalOpen(false)}
-            />
+                <RoleModal
+                    loading={loading}
+                    show={roleModalOpen}
+                    title={roleModalData?.id ? `Edit Role — ${roleModalData.name}` : 'New Role'}
+                    roleData={roleModalData}
+                    onChange={onChangeRoleModal}
+                    onSave={saveRole}
+                    onClose={() => setRoleModalOpen(false)}
+                />
 
 
-            <UserModal
-                show={userModalOpen}
-                title={userModalData?.id ? `Edit User — ${userModalData.name}` : 'New User'}
-                userData={userModalData}
-                onChange={(next) => setUserModalData(next)}  
-                onSave={saveUser}
-                onClose={() => setUserModalOpen(false)}
-            />
+                <UserModal
+                    show={userModalOpen}
+                    title={userModalData?.id ? `Edit User — ${userModalData.name}` : 'New User'}
+                    userData={userModalData}
+                    onChange={(next) => setUserModalData(next)}  
+                    onSave={saveUser}
+                    onClose={() => setUserModalOpen(false)}
+                />
 
 
-            <GroupModal
-                show={groupModalOpen}
-                title={groupModalData?.id ? `Edit Group — ${groupModalData.name}` : 'New Group'}
-                groupData={groupModalData}
-                onChange={(next) => setGroupModalData(next)}
-                onSave={saveGroup}
-                onClose={() => setGroupModalOpen(false)}
-                allApps={store.apps}
-            />
+                <GroupModal
+                    show={groupModalOpen}
+                    title={groupModalData?.id ? `Edit Group — ${groupModalData.name}` : 'New Group'}
+                    groupData={groupModalData}
+                    onChange={(next) => setGroupModalData(next)}
+                    onSave={saveGroup}
+                    onClose={() => setGroupModalOpen(false)}
+                    allApps={store.apps}
+                />
 
 
-            <AppModal
-                show={appModalOpen}
-                title={appModalData?.id ? `Edit App — ${appModalData.name}` : 'New App'}
-                appData={appModalData}
-                onChange={(next) => setAppModalData(next)}
-                onSave={saveApp}
-                onClose={() => setAppModalOpen(false)}
-            />
+                <AppModal
+                    show={appModalOpen}
+                    title={appModalData?.id ? `Edit App — ${appModalData.name}` : 'New App'}
+                    appData={appModalData}
+                    onChange={(next) => setAppModalData(next)}
+                    onSave={saveApp}
+                    onClose={() => setAppModalOpen(false)}
+                />
 
-            <UserGroupsModal
-                show={userGroupsModalOpen}
-                title="Assign Groups"
-                userData={selectedUser || {}}
-                allGroups={store.groups} 
-                onChange={(next) => setSelectedUser(next)}
-                onSave={() => {
-                    const requestBody = {
-                        userId: selectedUser.id,
-                        groups: selectedUser.groups.map(groupId => ({ groupId }))
-                    };
-                    console.log('ASSIGN USER TO A GROUP REQUEST',JSON.stringify(requestBody, null, 4));
+                <UserGroupsModal
+                    show={userGroupsModalOpen}
+                    title="Assign Groups"
+                    userData={selectedUser || {}}
+                    allGroups={store.groups} 
+                    onChange={(next) => setSelectedUser(next)}
+                    onSave={() => {
+                        const requestBody = {
+                            userId: selectedUser.id,
+                            groups: selectedUser.groups.map(groupId => ({ groupId }))
+                        };
+                        console.log('ASSIGN USER TO A GROUP REQUEST',JSON.stringify(requestBody, null, 4));
 
-                    setStore((prev) => ({
-                        ...prev,
-                        users: prev.users.map((u) =>
-                            u.id === selectedUser.id ? { ...u, groups: selectedUser.groups } : u
-                        ),
-                    }));
+                        setStore((prev) => ({
+                            ...prev,
+                            users: prev.users.map((u) =>
+                                u.id === selectedUser.id ? { ...u, groups: selectedUser.groups } : u
+                            ),
+                        }));
 
-                    setUserGroupsModalOpen(false);
-                }}
-                onClose={() => setUserGroupsModalOpen(false)}
-            />
+                        setUserGroupsModalOpen(false);
+                    }}
+                    onClose={() => setUserGroupsModalOpen(false)}
+                />
 
-            <UserRolesModal
-                show={userRolesModalOpen}
-                title={`Manage Roles — ${selectedUser?.name || ''}`}
-                userData={selectedUser || {}}
-                allRoles={store.roles}
-                onChange={(nextUser) => setSelectedUser(nextUser)}
-                onSave={() => {
-                    const requestBody = {
-                        userId: selectedUser.id,
-                        roles: selectedUser.roles.map(roleId => ({ roleId }))
-                    };
+                <UserRolesModal
+                    show={userRolesModalOpen}
+                    title={`Manage Roles — ${selectedUser?.name || ''}`}
+                    userData={selectedUser || {}}
+                    allRoles={store.roles}
+                    onChange={(nextUser) => setSelectedUser(nextUser)}
+                    onSave={() => {
+                        const requestBody = {
+                            userId: selectedUser.id,
+                            roles: selectedUser.roles.map(roleId => ({ roleId }))
+                        };
 
-                    console.log('ASSIGN USER TO ROLES REQUEST',JSON.stringify(requestBody, null, 4));
+                        console.log('ASSIGN USER TO ROLES REQUEST',JSON.stringify(requestBody, null, 4));
 
-                    setStore((prev) => ({
-                        ...prev,
-                        users: prev.users.map((u) =>
-                            u.id === selectedUser.id ? { ...u, roles: selectedUser.roles } : u
-                        ),
-                    }));
+                        setStore((prev) => ({
+                            ...prev,
+                            users: prev.users.map((u) =>
+                                u.id === selectedUser.id ? { ...u, roles: selectedUser.roles } : u
+                            ),
+                        }));
 
-                    setUserRolesModalOpen(false);
-                }}
-                onClose={() => setUserRolesModalOpen(false)}
-            />
+                        setUserRolesModalOpen(false);
+                    }}
+                    onClose={() => setUserRolesModalOpen(false)}
+                />
 
-            <UserAppsModal
-                show={userAppsModalOpen}
-                title={`Manage Apps — ${selectedUser?.name || ''}`}
-                userData={selectedUser || {}}
-                allApps={store.apps}
-                onChange={(nextUser) => setSelectedUser(nextUser)}
-                onSave={() => {
-                    const requestBody = {
-                        userId: selectedUser.id,
-                        apps: selectedUser.apps.map(appId => ({ appId }))
-                    };
+                <UserAppsModal
+                    show={userAppsModalOpen}
+                    title={`Manage Apps — ${selectedUser?.name || ''}`}
+                    userData={selectedUser || {}}
+                    allApps={store.apps}
+                    onChange={(nextUser) => setSelectedUser(nextUser)}
+                    onSave={() => {
+                        const requestBody = {
+                            userId: selectedUser.id,
+                            apps: selectedUser.apps.map(appId => ({ appId }))
+                        };
 
-                    console.log('ASSIGN USER TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        console.log('ASSIGN USER TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
 
-                    setStore((prev) => ({
-                        ...prev,
-                        users: prev.users.map((u) =>
-                            u.id === selectedUser.id ? { ...u, apps: selectedUser.apps } : u
-                        ),
-                    }));
+                        setStore((prev) => ({
+                            ...prev,
+                            users: prev.users.map((u) =>
+                                u.id === selectedUser.id ? { ...u, apps: selectedUser.apps } : u
+                            ),
+                        }));
 
-                    setUserAppsModalOpen(false);
-                }}
-                onClose={() => setUserAppsModalOpen(false)}
-            />
+                        setUserAppsModalOpen(false);
+                    }}
+                    onClose={() => setUserAppsModalOpen(false)}
+                />
 
-            <GroupAppsModal
-                show={groupAppsModalOpen}
-                title={`Manage Apps — ${selectedGroup?.name || ''}`}
-                groupData={selectedGroup || {}}
-                allApps={store.apps}
-                onChange={(nextGroup) => setSelectedGroup(nextGroup)}
-                onSave={() => {
-                    const requestBody = {
-                        groupId: selectedGroup.id,
-                        apps: selectedGroup.apps.map(appId => ({ appId }))
-                    };
+                <GroupAppsModal
+                    show={groupAppsModalOpen}
+                    title={`Manage Apps — ${selectedGroup?.name || ''}`}
+                    groupData={selectedGroup || {}}
+                    allApps={store.apps}
+                    onChange={(nextGroup) => setSelectedGroup(nextGroup)}
+                    onSave={() => {
+                        const requestBody = {
+                            groupId: selectedGroup.id,
+                            apps: selectedGroup.apps.map(appId => ({ appId }))
+                        };
 
-                    console.log('ASSIGN GROUPS TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        console.log('ASSIGN GROUPS TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
 
-                    setStore((prev) => ({
-                        ...prev,
-                        groups: prev.groups.map((g) =>
-                            g.id === selectedGroup.id ? { ...g, apps: selectedGroup.apps } : g
-                        ),
-                    }));
+                        setStore((prev) => ({
+                            ...prev,
+                            groups: prev.groups.map((g) =>
+                                g.id === selectedGroup.id ? { ...g, apps: selectedGroup.apps } : g
+                            ),
+                        }));
 
-                    setGroupAppsModalOpen(false);
-                }}
-                onClose={() => setGroupAppsModalOpen(false)}
-            />
+                        setGroupAppsModalOpen(false);
+                    }}
+                    onClose={() => setGroupAppsModalOpen(false)}
+                />
 
-            <AppRolesModal
-                show={appRolesModalOpen}
-                title={`Manage Roles — ${selectedApp?.name || ''}`}
-                appData={selectedApp || {}}
-                allRoles={store.roles}
-                onChange={(nextApp) => setSelectedApp(nextApp)}
-                onSave={() => {
-                    const requestBody = {
-                        appId: selectedApp.id,
-                        roles: selectedApp.roles.map(roleId => ({ roleId }))
-                    };
+                <AppRolesModal
+                    show={appRolesModalOpen}
+                    title={`Manage Roles — ${selectedApp?.name || ''}`}
+                    appData={selectedApp || {}}
+                    allRoles={store.roles}
+                    onChange={(nextApp) => setSelectedApp(nextApp)}
+                    onSave={() => {
+                        const requestBody = {
+                            appId: selectedApp.id,
+                            roles: selectedApp.roles.map(roleId => ({ roleId }))
+                        };
 
-                    console.log('ASSIGN ROLES TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        console.log('ASSIGN ROLES TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
 
-                    setStore((prev) => ({
-                        ...prev,
-                        apps: prev.apps.map((a) =>
-                            a.id === selectedApp.id ? { ...a, roles: selectedApp.roles } : a
-                        ),
-                    }));
+                        setStore((prev) => ({
+                            ...prev,
+                            apps: prev.apps.map((a) =>
+                                a.id === selectedApp.id ? { ...a, roles: selectedApp.roles } : a
+                            ),
+                        }));
 
-                    setAppRolesModalOpen(false);
-                }}
-                onClose={() => setAppRolesModalOpen(false)}
-            />
+                        setAppRolesModalOpen(false);
+                    }}
+                    onClose={() => setAppRolesModalOpen(false)}
+                />
 
-            <UserSecurityModal
-                show={userSecurityModalOpen}
-                title={`User Security — ${selectedUser?.name || ''}`}
-                userData={selectedUser || {}}
-                onChange={(next) => setSelectedUser(next)}
-                onSave={() => {
-                    setStore((prev) => ({
-                        ...prev,
-                        users: prev.users.map((u) =>
-                            u.id === selectedUser.id ? { ...u, ...selectedUser } : u
-                        ),
-                    }));
-                    setUserSecurityModalOpen(false);
-                }}
-                onClose={() => setUserSecurityModalOpen(false)}
-            />
+                <UserSecurityModal
+                    show={userSecurityModalOpen}
+                    title={`User Security — ${selectedUser?.name || ''}`}
+                    userData={selectedUser || {}}
+                    onChange={(next) => setSelectedUser(next)}
+                    onSave={() => {
+                        setStore((prev) => ({
+                            ...prev,
+                            users: prev.users.map((u) =>
+                                u.id === selectedUser.id ? { ...u, ...selectedUser } : u
+                            ),
+                        }));
+                        setUserSecurityModalOpen(false);
+                    }}
+                    onClose={() => setUserSecurityModalOpen(false)}
+                />
 
-            {/* Simple Toast */}
-            <div id="toast" className={`fixed bottom-4 left-1/2 -translate-x-1/2 ${toastMsg ? '' : 'hidden'}`}>
-                <div className="px-4 py-2 rounded-full bg-slate-900 text-white text-sm shadow-lg">{toastMsg}</div>
+                {/* Simple Toast */}
+                <div id="toast" className={`fixed bottom-4 left-1/2 -translate-x-1/2 ${toastMsg ? '' : 'hidden'}`}>
+                    <div className="px-4 py-2 rounded-full bg-slate-900 text-white text-sm shadow-lg">{toastMsg}</div>
+                </div>
             </div>
-        </div>
+        </>
     );
 };
 

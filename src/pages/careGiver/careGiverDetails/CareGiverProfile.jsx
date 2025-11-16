@@ -4,12 +4,18 @@ import InfoIcon from '@mui/icons-material/Info';
 import { useParams } from 'react-router-dom';
 
 import MobileLogin from '../../clients/MobileLogin';
-import { getGlobalCaregiverDetails } from '../../../api/FetchContextApi';
+import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchContextApi';
 import { RetroModal } from '../../../components/RetroModal';
 
 const CareGiverProfile = () => {
   const [active,setActive] = useState('Personal');
   const { clientId } = useParams();
+
+  const { fetchCaregiversDetails } = useContext(VisitsContext);
+
+    useEffect(() => {
+        fetchCaregiversDetails();
+    },[clientId])
 
   const allCaregiverDetails = getGlobalCaregiverDetails();
 

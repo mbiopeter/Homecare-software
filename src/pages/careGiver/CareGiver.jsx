@@ -23,15 +23,11 @@ const ActionLayout = () => (
 );
 
 const CareGiver = () => {
-    const { fetchCaregiver,loading  } = useContext(VisitsContext);
+    const { loading  } = useContext(VisitsContext);
     const [searchTerm, setSearchTerm] = useState('');
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
-    //const [fetchCaregivers, setFetchCaregivers] = useState(true);
 
-/*     useEffect(() => {
-        fetchCaregiver();
-    },[]) */
 
     const [allCaregivers,setAllCaregivers] = useState(getGlobalCaregivers());
 
@@ -153,8 +149,6 @@ const CareGiver = () => {
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}
-                            fetchCaregivers={fetchCaregivers}
-                            setFetchCaregivers={setFetchCaregivers}
                         />
                     </RetroModal>
                     )}
