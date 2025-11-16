@@ -20,7 +20,7 @@ import axios from 'axios';
 import { ToastModal } from '../../components/ToastModal';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { ConfirmationModal } from '../../components/ConfirmationModal';
-import { Eye, ChevronsLeftRightEllipsis, AlarmClockPlus, AlarmClockCheck, Clock, CalendarDays   } from 'lucide-react';
+import { Eye, ChevronsLeftRightEllipsis, CalendarCheck2, Clock, CalendarDays   } from 'lucide-react';
 
 const ITEM_TYPE = 'VISIT';
 
@@ -316,7 +316,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
           <div className="px-2 py-1 space-y-[2px]">
             <div className="text-[9px] font-semibold flex items-center gap-1">
               <span className='text-white font-bold flex flex-row items-center gap-1'>
-                <CalendarDays  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
+                <CalendarCheck2  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
                 
                 {visit.status === 'Inprogress' && (
                   <span className="loading-dots rounded-full ml-1 text-white font-bold"></span>

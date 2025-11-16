@@ -793,32 +793,6 @@ export const  VisitsModification = ({
                 onClose={() => setShowPopup(false)}
             />}
             <RetroModal open={showVisitsModification} onClose={() => setShowVisitsModification(false)} onSave={handleSave} title={`Modify ${isStandalone ? 'Standalone': 'Reguler'} Visit`} loading={loading}>
-                {/* Visit Type Selector */}
-                <div className="flex flex-row gap-5 w-full px-3 py-4">
-                        <label className="flex items-center space-x-2 cursor-pointer">
-                            <input
-                                type="radio"
-                                name="visitType"
-                                value="standalone"
-                                checked={isStandalone === true}
-                                onChange={() => setIsStandalone(true)}
-                                className="w-4 h-4 accent-slate-700 cursor-pointer"
-                            />
-                            <span className="text-sm text-black">Standalone Visit</span>
-                        </label>
-
-                        <label className="flex items-center space-x-2 cursor-pointer">
-                            <input
-                                type="radio"
-                                name="visitType"
-                                value="regular"
-                                checked={isStandalone === false}
-                                onChange={() => setIsStandalone(false)}
-                                className="w-4 h-4 accent-slate-700 cursor-pointer"
-                            />
-                            <span className="text-sm text-black">Regular Visit</span>
-                        </label>
-                </div>
                 <div className='p-4 flex flex-col gap-4 text-[14px]'>
                     {/* FORM INPUTS */}
                     {!isStandalone && <label>
@@ -882,7 +856,7 @@ export const  VisitsModification = ({
                         </label>
                     </div>
 
-                    {type !== 'caregivers' && !isStandalone && <label>
+                    {type !== 'caregivers'  && <label>
                         <div className="mb-1 font-semibold">Caregiver</div>
                         <select
                             name="caregiver"
@@ -895,13 +869,6 @@ export const  VisitsModification = ({
                             ))}
                         </select>
                     </label>}
-
-                    {isStandalone &&<label>
-                        <div className="mb-1 font-semibold">Standalone Description<span className='text-red-600'>*</span></div>
-                        <textarea className='retro-input w-full' placeholder='eg: Doctor to attend the client for checkup'></textarea>
-                    </label>}
-
-                    {isStandalone &&<CategorySelector />}
 
                     {type !== 'clients' && <label>
                         <div className="mb-1 font-semibold">Client to attend to<span className='text-red-600'>*</span></div>

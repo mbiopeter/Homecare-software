@@ -32,7 +32,8 @@ import {
     CircleDashed,
     AlertTriangle, 
     Clock,
-    AlarmClockOff
+    AlarmClockOff,
+    RefreshCcw 
 } from "lucide-react";
 import Loader from '../../components/Loader';
 import { VisitTypeModal } from './visitType';
@@ -84,7 +85,7 @@ const allFilters = [
 //On-shift
 //icon
 const SchedulingCalender = ({ type, data, name }) => {
-  const { loading, setInitialVisits,initialVisits } = useContext(VisitsContext);
+  const { loading, setInitialVisits,initialVisits, manualRefresh } = useContext(VisitsContext);
 
   const allCaregivers = getGlobalCaregivers();
   const allClients = getGlobalClients();
@@ -764,7 +765,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                 </div>
 
                 {/* Jump To Year / Month / Week */}
-                <div className="relative inline-block" ref={wrapperCalenderRef}>
+                <div className="relative flex flex-row gap-2 items-center " ref={wrapperCalenderRef}>
                   <button
                     onClick={() => setShowDatePicker(true)}
                     className="retro-btn mt-[8px] text-xs">
@@ -799,6 +800,14 @@ const SchedulingCalender = ({ type, data, name }) => {
                       </div>
                     </div>
                   )}
+                  <button
+                    className="retro-btn mt-[8px] flex-row gap-1 text-xs"
+                    onClick={() => {
+                      manualRefresh()
+                    }}>
+                    <RefreshCcw className="text-white  h-3 w-3" />
+                    Refresh
+                  </button>
                 </div>
 
 
@@ -807,7 +816,7 @@ const SchedulingCalender = ({ type, data, name }) => {
           </div>
 
           <div ref={tableWrapperRef} className={`relative overflow-auto ${type ? 'max-h-[45vh]' : 'max-h-[65vh]'}`}>
-            <table className='w-full min-w-max  border-b border-separate border-spacing-0' style={{borderColor: colors.tableBorder,}}>
+            <table className='w-full min-w-max h-full border-b border-separate border-spacing-0' style={{borderColor: colors.tableBorder,}}>
               <thead className='sticky top-0 z-4' style={{
                 backgroundColor: colors.tableHeader,
                 }}>
