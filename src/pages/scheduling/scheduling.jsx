@@ -375,7 +375,20 @@ const SchedulingCalender = ({ type, data, name }) => {
     setWeekOffset(offset);
   };
 
+  const wrapperCalenderRef = useRef(null);
 
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (wrapperCalenderRef.current && !wrapperCalenderRef.current.contains(event.target)) {
+        setShowDatePicker(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleHideOneLegend = (key) => {
     const toRemove = StatusLegends.find((l) => l.key === key);
@@ -731,10 +744,10 @@ const SchedulingCalender = ({ type, data, name }) => {
                 </div>
 
                 {/* Jump To Year / Month / Week */}
-                <div className="relative inline-block">
+                <div className="relative inline-block" ref={wrapperCalenderRef}>
                   <button
                     onClick={() => setShowDatePicker(true)}
-                    className="retro-btn text-xs">
+                    className="retro-btn mt-[8px] text-xs">
                     Jump to Week
                   </button>
 
