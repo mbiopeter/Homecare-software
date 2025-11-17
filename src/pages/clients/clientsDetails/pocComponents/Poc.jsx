@@ -43,6 +43,7 @@ import {
     PlusIcon,
     LockClosedIcon
 } from '@heroicons/react/24/outline';
+import Loader from '../../../../components/Loader';
 
 
 //EMAR MODALS
@@ -5564,9 +5565,11 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [showCompleted, setShowCompleted] = useState(true);
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+
     const [showAlert, setShowAlert] = useState(false);
     const [alertTitle, setAlertTitle] = useState(false);
     const [alertMessage, setAlertMessage] = useState(false);
+
     const [loading, setLoading] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
 
@@ -5708,7 +5711,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                 message={alertMessage}
                 onClose={() => setShowAlert(false)}/>}
             {loading ? <div className='h-[60vh] w-full flex justify-center items-center'>
-                    <CircularProgress sx={{ color: '#000080' }} size={40} />
+                    <Loader type="blue"/>
                 </div>:
                 <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
                     <div className="mx-auto space-y-8 ">

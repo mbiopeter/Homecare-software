@@ -404,7 +404,7 @@ const ClockInCareInformation = ({ selectedCaregiver }) => {
     if (selectedCaregiver) {
       setData(prev => ({
         ...prev,
-        status: selectedCaregiver.user.chatStatus || prev.status,
+        status: selectedCaregiver?.user?.chatStatus || prev?.status,
         region: selectedCaregiver.region || prev.region,
         referredBy: selectedCaregiver.user.referredBy || prev.referredBy
       }))
