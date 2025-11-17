@@ -127,7 +127,7 @@ const CareGiver = () => {
 
                             <button
                             onClick={handleOpenPopup}
-                            className="text-[14px] dark-blue-text font-normal px-3 py-1 retro-btn">
+                            className="text-[14px] text-white font-semibold px-3 py-1 retro-btn">
                             + New Caregiver
                             </button>
                         </div>

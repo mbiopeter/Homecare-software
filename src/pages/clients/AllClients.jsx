@@ -72,7 +72,7 @@ const AllClients = () => {
                         </div>
                         <button
                             onClick={handleOpenNewClientCard}
-                            className=" text-[14px] dark-blue-text font-normal px-3 py-1 retro-btn">
+                            className=" text-[14px] text-white font-semibold px-3 py-1 retro-btn background-color">
                             + New Client
                         </button>
                     </div>

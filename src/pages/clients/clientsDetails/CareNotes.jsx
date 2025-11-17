@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import{ Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, } from './pocComponents/Poc';
+import { Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, } from './pocComponents/Poc';
 import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
 
 
-const navLinks = ['Vitals','ADLs','EMAR','PROGRESS','NOTES','Incidents'];
+const navLinks = ['Vitals', 'ADLs', 'EMAR', 'PROGRESS', 'NOTES', 'Incidents'];
 
 const initialPocData = [
   {
@@ -57,7 +57,7 @@ const initialPocData = [
         status: "overdued",
       },
     ],
-    observation:"Patient appears alert and oriented. Slight swelling observed in the left ankle. No signs of acute distress. Skin intact without wounds.",
+    observation: "Patient appears alert and oriented. Slight swelling observed in the left ankle. No signs of acute distress. Skin intact without wounds.",
     handoffNotes: [
       "Monitor ankle swelling; continue diuretic therapy.",
       "Await imaging results.",
@@ -240,7 +240,7 @@ const CareNotes = () => {
   const [pocData, setPocData] = useState(() => {
     const data = initialPocData;
     const todayStr = new Date().toISOString().slice(0, 10);
-    if (!data.some(e => e.date.slice(0,10) === todayStr)) {
+    if (!data.some(e => e.date.slice(0, 10) === todayStr)) {
       data.push(createEmptyPocEntry(new Date()));
     }
     return data;
@@ -252,7 +252,7 @@ const CareNotes = () => {
     const selectedDateStr = selectedDate.toISOString().slice(0, 10);
     return pocData.find(item => item.date.slice(0, 10) === selectedDateStr) || createEmptyPocEntry(selectedDate);
   });
-  
+
   // Keep activePocData in sync with selectedDate
   useEffect(() => {
     const selectedDateStr = selectedDate.toISOString().slice(0, 10);
@@ -268,7 +268,7 @@ const CareNotes = () => {
     localStorage.getItem('pocNav') || 'VITALS'
   )
 
-  const[medicationDetails, setMedicationDetails]  = useState({})
+  const [medicationDetails, setMedicationDetails] = useState({})
 
   //new poc new pop ups usestates
   const [showTodaysVitals, setShowTodaysVitals] = useState(false);
@@ -280,53 +280,53 @@ const CareNotes = () => {
   const [popupMessage, setPopupMessage] = useState('');
 
   const handleAdministerMedication = (details) => {
-      console.log('Administer medication clicked:', JSON.stringify(details, null, 2));
+    console.log('Administer medication clicked:', JSON.stringify(details, null, 2));
 
-      const nextTimeToBeGivenDate = new Date(details.nextTimeTimeToBeGiven);
-      const now = new Date();
-      const oneHour = 60 * 60 * 1000;
-      const isToday = nextTimeToBeGivenDate.getFullYear() === now.getFullYear() &&
-        nextTimeToBeGivenDate.getMonth() === now.getMonth() &&
-        nextTimeToBeGivenDate.getDate() === now.getDate();
+    const nextTimeToBeGivenDate = new Date(details.nextTimeTimeToBeGiven);
+    const now = new Date();
+    const oneHour = 60 * 60 * 1000;
+    const isToday = nextTimeToBeGivenDate.getFullYear() === now.getFullYear() &&
+      nextTimeToBeGivenDate.getMonth() === now.getMonth() &&
+      nextTimeToBeGivenDate.getDate() === now.getDate();
 
-      if (!isToday) {
-          setShowPopup(true);
-          setPopupTitle('Medication!');
-          setPopupMessage(`${details.medicationName}  is not scheduled for today.!`);
-          return;
-      }
-      
-      const [hours, minutes] = details.time.split(':').map(Number);
-      const scheduledTime = new Date();
-      scheduledTime.setHours(hours, minutes, 0, 0);
-      const timeDifference = scheduledTime.getTime() - now.getTime();
-      if (timeDifference < -oneHour) {
-          setShowPopup(true);
-          setPopupTitle('Medication!');
-          setPopupMessage(`${details.medicationName} is overdue and can no longer be administered!`);
-          return;
-      }
+    if (!isToday) {
+      setShowPopup(true);
+      setPopupTitle('Medication!');
+      setPopupMessage(`${details.medicationName}  is not scheduled for today.!`);
+      return;
+    }
 
-      // Check if the medication is due in the future
-      if (timeDifference > oneHour) {
-          const adminStartTime = new Date(scheduledTime.getTime() - oneHour);
-          const adminEndTime = new Date(scheduledTime.getTime() + oneHour);
-          setShowPopup(true);
-          setPopupTitle('Medication!');
-          setPopupMessage(`${details.medicationName} can be administered between ${adminStartTime.toLocaleTimeString()} and ${adminEndTime.toLocaleTimeString()}`);
-          return;
-      }
+    const [hours, minutes] = details.time.split(':').map(Number);
+    const scheduledTime = new Date();
+    scheduledTime.setHours(hours, minutes, 0, 0);
+    const timeDifference = scheduledTime.getTime() - now.getTime();
+    if (timeDifference < -oneHour) {
+      setShowPopup(true);
+      setPopupTitle('Medication!');
+      setPopupMessage(`${details.medicationName} is overdue and can no longer be administered!`);
+      return;
+    }
 
-      // If it's within the window, proceed
-      setShowTodaysMedications(true);
-      setMedicationDetails(details);
+    // Check if the medication is due in the future
+    if (timeDifference > oneHour) {
+      const adminStartTime = new Date(scheduledTime.getTime() - oneHour);
+      const adminEndTime = new Date(scheduledTime.getTime() + oneHour);
+      setShowPopup(true);
+      setPopupTitle('Medication!');
+      setPopupMessage(`${details.medicationName} can be administered between ${adminStartTime.toLocaleTimeString()} and ${adminEndTime.toLocaleTimeString()}`);
+      return;
+    }
+
+    // If it's within the window, proceed
+    setShowTodaysMedications(true);
+    setMedicationDetails(details);
   };
 
   const selectedDateStr = selectedDate.toISOString().slice(0, 10);
   const todayStr = new Date().toISOString().slice(0, 10);
   const renderComponents = () => {
     const isNotCreated = activePocData?.notCreated;
-  
+
     // Find the last available (non-notCreated) data for each tab except ADLs
     const getLastAvailableData = (key) => {
 
@@ -340,15 +340,15 @@ const CareNotes = () => {
       }
       return null;
     };
-    
+
     if (isNotCreated) {
       return (
         activeTab === 'Vitals' ? (
-          <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+          <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals} />
         ) : activeTab === 'ADLs' ? (
-          <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr}  />
+          <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr} />
         ) : activeTab === 'EMAR' ? (
-          <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication}/>
+          <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication} />
         ) : activeTab === 'PROGRESS' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
         ) : activeTab === 'NOTES' ? (
@@ -358,20 +358,20 @@ const CareNotes = () => {
             patientRequestNotes={getLastAvailableData('patientRequestNotes')}
             familyInputNotes={getLastAvailableData('familyInputNotes')}
             callLogNotes={getLastAvailableData('callLogNotes')}
-            healthConcernNotes={getLastAvailableData('healthConcernNotes')}/>
+            healthConcernNotes={getLastAvailableData('healthConcernNotes')} />
         ) : activeTab === 'Incidents' ? (
           <PocIncidents incidents={getLastAvailableData('incidents')} />
         ) : null
       );
     }
-  
+
     return (
       activeTab === 'Vitals' ? (
-        <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals}/>
+        <PocVitals vitals={activePocData.vitals} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals} />
       ) : activeTab === 'ADLs' ? (
         <PocADLs adls={activePocData.adls} />
       ) : activeTab === 'EMAR' ? (
-        <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication}/>
+        <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication} />
       ) : activeTab === 'Observations' ? (
         <PocObservations observation={activePocData.observation} />
       ) : activeTab === 'Handoff Notes' ? (
@@ -388,29 +388,29 @@ const CareNotes = () => {
   return (
     <>
       {showPopup && <ToastModal
-          title={popupTitle}
-          message={popupMessage}
-          onClose={() => setShowPopup(false)}
+        title={popupTitle}
+        message={popupMessage}
+        onClose={() => setShowPopup(false)}
       />}
       <div className="flex flex-col gap-2  overflow-auto">
 
         {/** Main specific info view */}
         <div className='w-full flex flex-col gap-2  rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
-          
+
           <div className='flex flex-col-reverse overflow-auto md:flex-row pr-4 justify-between items-center retro-shadow'>
 
             <div className="flex overflow-x-auto retro-tab-container">
-                {navLinks.map((item, index) => (
-                    <div 
-                        onClick={() => {
-                          setActiveTab(item);
-                          localStorage.setItem('pocNav',item);
-                        }} 
-                        key={index} 
-                        className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
-                        <span className="uppercase ">{item}</span>
-                    </div>
-                ))}
+              {navLinks.map((item, index) => (
+                <div
+                  onClick={() => {
+                    setActiveTab(item);
+                    localStorage.setItem('pocNav', item);
+                  }}
+                  key={index}
+                  className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
+                  <span className="uppercase ">{item}</span>
+                </div>
+              ))}
             </div>
             <div className='flex overflow-auto flex-row items-center gap-2 py-1'>
               <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
@@ -420,7 +420,7 @@ const CareNotes = () => {
           <div className='h-[68vh] overflow-auto'>
             {renderComponents()}
           </div>
-          
+
         </div>
       </div>
     </>

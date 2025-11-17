@@ -475,11 +475,13 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                 <motion.div
                                                     key={idx}
                                                     onClick={() => startConversation(c)}
+                                                    onMouseEnter={() => setHoveredChatId(c.chatId)}
+                                                    onMouseLeave={() => setHoveredChatId((prev) => (prev === c.chatId ? null : prev))}
                                                     className="relative group flex mx-2 items-center gap-3 p-4 mb-2 bg-white border border-gray-300 shadow-sm cursor-pointer hover:bg-slate-50 rounded-md">
                                                     {/* Avatar */}
-                                                    <div className="relative"
-                                                        onMouseEnter={() => setHoveredChatId(c.chatId)}
-                                                        onMouseLeave={() => setHoveredChatId((prev) => (prev === c.chatId ? null : prev))}>
+                                                    <div className="relative "
+/*                                                         onMouseEnter={() => setHoveredChatId(c.chatId)}
+                                                        onMouseLeave={() => setHoveredChatId((prev) => (prev === c.chatId ? null : prev))} */>
                                                         <img
                                                             src={c.profileUri}
                                                             alt={c.name}
@@ -506,15 +508,15 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                         }}
-                                                        className={`cursor-default absolute left-[70px] top-1 z-20 min-w-[280px] max-w-[380px] transform transition-all origin-top-left bg-white border border-gray-200 rounded-md p-3 shadow-2xl ${
+                                                        className={`cursor-default absolute right-0  z-50 min-w-[300px] max-w-[380px] transform transition-all origin-top-left bg-white border border-gray-200 rounded-md p-3 shadow-2xl ${
                                                             hoveredChatId === c.chatId ? "opacity-100 scale-100 pointer-events-auto": "opacity-0 scale-95"}`}>
                                                         <div className="flex items-center gap-2">
-                                                            <div className="w-9 h-9 rounded-full overflow-hidden">
+                                                            <div className="w-7 h-7 rounded-full overflow-hidden">
                                                                 <img src={c.profileUri} alt={c.name} className="w-full h-full object-cover"/>
                                                             </div>
                                                             <div className="flex flex-col">
-                                                                <div className="font-semibold text-gray-800">{c.name}</div>
-                                                                <div className="text-xs text-blue-600 font-medium">@{String(c.name).toLowerCase().replace(/\s+/g, ".")}</div>
+                                                                <div className="font-[500] text-[13px] text-gray-800">{c.name}</div>
+                                                                <div className="text-[10px] text-blue-600 font-medium">@{String(c.name).toLowerCase().replace(/\s+/g, ".")}</div>
                                                             </div>
                                                             <div className="ml-auto">
                                                                 <span className={`px-2 py-0.5 text-[11px] rounded-full border ${c.unreadCount > 0 ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-gray-50 border-gray-200 text-gray-600"}`}>
@@ -526,14 +528,14 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                         <div className="flex gap-2 flex-wrap mt-3" >
                                                             <button
                                                                 onClick={(e) => {openProfileModal(c); e.stopPropagation();}}
-                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-gray-50 px-2.5 py-1.5 rounded-lg text-xs hover:bg-gray-100">
+                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-gray-50 px-2.5 py-1 rounded-lg text-xs hover:bg-gray-100">
                                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4 0-8 2-8 6v1h16v-1c0-4-4-6-8-6Z"/></svg>
                                                                 Profile
                                                             </button>
 
                                                             <button
                                                                 onClick={() => openFilesModal(c)}
-                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-gray-50 px-2.5 py-1.5 rounded-lg text-xs hover:bg-gray-100">
+                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-gray-50 px-2.5 py-1 rounded-lg text-xs hover:bg-gray-100">
                                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h5l5 5v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Z"/></svg>
                                                                 Files
                                                             </button>
@@ -543,7 +545,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                                                                     startConversation(c);
                                                                     setSelectedChat(c);
                                                                 }}
-                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-xs hover:bg-blue-700">
+                                                                className="flex cursor-pointer items-center gap-1.5 border border-gray-200 bg-blue-600 text-white px-2.5 py-1 rounded-lg text-xs hover:bg-blue-700">
                                                                 Message
                                                             </button>
                                                         </div>

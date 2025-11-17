@@ -1049,6 +1049,7 @@ export const EditTodaysPocAdls = ({ showModal, setShowModal, activity, onAddTask
 
 export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
     const {clientId} = useParams();
+    const [loading, setLoading] = useState(false);
     const [showAlert, setShowAlert] = useState();
     const [alertTitle, setAlertTitle] = useState();
     const [alertMessage, setAlertMessage] = useState();
@@ -1107,6 +1108,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
     };
 
     const handleSave = async () => {
+        setLoading(true);
         try{
             const newTask = {
                 taskName: formData.taskName,
@@ -1138,6 +1140,8 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
             setShowAlert(true);
             setAlertTitle("ADLS!");
             setAlertMessage("Unable to create Adl record at the moment!");
+        }finally{
+            setLoading(false);
         }
     };
 
@@ -1148,7 +1152,7 @@ export const AddTodaysPocAdls = ({ showModal, setShowModal, onAddTask }) => {
                 message={alertMessage}
                 onClose={() => setShowAlert(false)}
             />}
-            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add New ADL Task">
+            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="Add New ADL Task" loading={loading}>
                 <div className="p-2 rounded-lg">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {/* Task Name */}
