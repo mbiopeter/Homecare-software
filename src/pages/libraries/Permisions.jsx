@@ -756,7 +756,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         />
                     </div>  
                     {/* Content */}
-                    <section className="w-full md:w-[80%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
+                    <section className="w-full md:w-[85%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
                         {/* USERS TAB */}
                         <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
