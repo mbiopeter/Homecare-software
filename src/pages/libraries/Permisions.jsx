@@ -739,13 +739,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             />}
             <div className="bg-slate-50 text-slate-800 ">
                 {/* Top Nav */}
-                <TopNav
+{/*                 <TopNav
                     onExport={exportJSON}
-                    onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/>
+                    onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/> */}
 
-                <main className="flex flex-col md:flex-row w-full pt-2 gap-6">
+                <main className="flex flex-col md:flex-row w-full pt-2 gap-1">
                     {/* Sidebar */}
-                    <div className='w-full md:w-[20%]'>
+                    <div className='w-full md:w-[15%]'>
                         <Sidebar
                             activeTab={activeTab}
                             setTab={setActiveTab}
