@@ -127,7 +127,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                     </button>}
                                 </div>
 
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center mt-2 gap-3">
                                     <button
                                         type="button"
                                         onClick={onClose}
@@ -252,10 +252,10 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, c
                             <div className="bg-slate-300 border border-black max-h-[calc(75vh-140px)] overflow-auto p-3 space-y-3">
                                 {children}
                             </div>
-                            
+
                             {/* Actions */}
                             <div
-                                className="flex justify-end items-center gap-3 cursor-move"
+                                className="flex justify-end mt-2 items-center gap-3 cursor-move"
                                 onMouseDown={startDrag}>
                                 {onPrint && (
                                     <button
