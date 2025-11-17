@@ -48,7 +48,7 @@ const AdminProfileDropdown = ({ onClose, user }) => {
                 <button
                     className="text-left px-4 py-2 hover:bg-gray-200 transition duration-150 text-sm text-gray-700"
                     onClick={handleProfileClick}>
-                    View User Profile
+                    View My Profile
                 </button>
                 <button
                     className="text-left px-4 py-2 hover:bg-red-100 transition duration-150 text-sm text-red-600 font-medium"
