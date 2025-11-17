@@ -196,7 +196,7 @@ export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, o
                     data-tab="users"
                     onClick={() => setTab('users')}
                     className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'users' ? 'background-color border-t border-b font-medium' : ''}`}>
-                    <Users className="w-5 h-5" /> employees/Users
+                    <Users className="w-5 h-5" /> Employees/Users
                 </button>
                 <button
                     data-tab="groups"
