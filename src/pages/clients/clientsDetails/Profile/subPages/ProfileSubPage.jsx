@@ -87,12 +87,12 @@ export default function ProfileSubPage({ selectedClient }) {
             billingZip: selectedClient?.billingZip || "",
             country: selectedClient?.billingCountry || "US",
         },
-        medical: {
-            allergies: (selectedClient?.clientHealthHistory?.allergys || []).map(a => a.allergicTo),
+        medical: {        
             primaryPhysician: selectedClient?.clientHealthHistory?.primaryPhysician || "N/A",
             dx: selectedClient?.clientHealthHistory?.dx || [],
             fallRisk: selectedClient?.clientHealthHistory?.fallRisk || "Low",
             code: selectedClient?.code || "",
+            allergies: (selectedClient?.clientHealthHistory?.allergys || []).map(a => a.allergicTo),
         },
         admin: {
             admin: selectedClient?.admin || "N/A",
@@ -479,7 +479,7 @@ export default function ProfileSubPage({ selectedClient }) {
                                     .map(([field, value]) => (
                                         <React.Fragment key={field}>
                                             <div className="k">{labelMap[field] || field}</div>
-                                            <div>{Array.isArray(value) ? value.join(" • ") : value}</div>
+                                            <div className="flex flex-wrp items-center flex-wrap">{Array.isArray(value) ? value.join(" • ") : value}</div>
                                         </React.Fragment>
                                     ))}
                             </div>
