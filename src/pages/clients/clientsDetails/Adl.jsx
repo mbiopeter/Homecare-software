@@ -100,7 +100,7 @@ const Adl = () => {
                 }
             );
             if(response){
-                setTasks(prev => prev.filter(task => task.id !== id));
+                setTasks(prev => prev.filter(task => task.id !== selectTaskId));
                 setShowAlert(true);
                 setShowDeleteConfirmation(false);
                 setAlertTitle('Delete Task');
@@ -141,7 +141,7 @@ const Adl = () => {
                     <Loader type="blue"/>
                 </div>:
                 <div className="flex flex-col items-center p-2">
-
+{/*                     <svg fill="#000000" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" transform="rotate(90)"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M21,21H3L12,3Z"></path></g></svg> */}
                     {/* Header */}
                     <div className="w-full border-2 border-black flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 background-color">
                         <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
@@ -215,7 +215,7 @@ const Adl = () => {
                                                 <Tooltip title="Delete">
                                                     <button
                                                         onClick={() => {
-                                                            setSelectTaskId(item.id);
+                                                            setSelectTaskId(task.id);
                                                             setShowDeleteConfirmation(true);
                                                         }}
                                                         className="p-1 rounded-full text-red-600 hover:bg-red-100">

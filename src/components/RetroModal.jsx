@@ -108,7 +108,6 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                             </div>
 
                             {/* Groove divider */}
-                            <div className="my-3 border-t  border-b border-[#808080]" />
 
                             {/* Actions */}
                             <div className={`flex items-center ${onEdit && onPrint ? 'justify-between':'justify-end'} cursor-move`} onMouseDown={startDrag}>
@@ -253,10 +252,7 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, c
                             <div className="bg-slate-300 border border-black max-h-[calc(75vh-140px)] overflow-auto p-3 space-y-3">
                                 {children}
                             </div>
-
-                            {/* Groove divider */}
-                            <div className="my-3 border-t border-b border-[#808080]" />
-
+                            
                             {/* Actions */}
                             <div
                                 className="flex justify-end items-center gap-3 cursor-move"
