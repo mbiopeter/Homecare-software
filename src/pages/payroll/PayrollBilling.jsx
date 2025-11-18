@@ -177,7 +177,7 @@ const Dashboard = () => {
                     </div>
                 ))}
             </div>
-            <div className="grid grid-col-1 md:grid-cols-2 gap-2 ">
+            <div className="grid grid-col-1 md:grid-cols-4 gap-2 ">
                 {/* Chart 1: Revenue & Hours */}
                 <div className=" background-color  border ">
                     <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
