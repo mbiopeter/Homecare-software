@@ -2,10 +2,17 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
 import axios from 'axios';
+import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { fetchAdminDetails } from '../../api/admin';
+import {
+    UserPlus,
+    PackagePlus,
+    ShieldPlus,
+    AppWindow,
+} from 'lucide-react';
 const {
     TopNav,
     Sidebar,
@@ -82,16 +89,22 @@ const seedDemo = async () => {
 
 
 const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
+    const [modalLoading, setModalLoading] = useState(false);
     // store + audit + sessions
     const [store, setStore] = useState({users: [], groups: [], roles: [], permissions: [], apps: [], policies: {} });
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    const [deletionItem, setDeletionItem] = useState(null);
 
     const[showPopUp, setShowPopUp] = useState(false);
     const[popUpTitle, setPopUpTitle] = useState('');
     const[popUpMessage, setPopUpMessage] = useState('');
+
+    const[showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const[deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
+    const[deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
 
     //user group/ role /Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
@@ -160,8 +173,37 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         }
     };
 
+    const fetchGroups = async () => {
+        setLoading(true);
+        try {
+            const response = await fetchAdminDetails('AccessGroup/Size1/list');
+
+            console.log('groups raw:', JSON.stringify(response, null, 4));
+
+            // Format groups into required structure
+            const formattedGroups = response.map(g => ({
+                id: g.accessGroupId,
+                name: g.name,
+                description: g.description,
+                members: [] 
+            }));
+
+            setStore(prev => ({
+                ...prev,
+                groups: formattedGroups
+            }));
+
+        } catch (error) {
+            console.log('error fetching groups:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     useEffect(() => {
         fetchUsers();
+        fetchGroups();
         
     },[])
 
@@ -491,61 +533,103 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         setGroupModalOpen(true);
     };
 
-    const saveGroup = () => {
+    const saveGroup = async() => {
         const name = (groupModalData.name || '').trim();
-        if (!name) { 
-            //toast('Group name required'); 
-            //return;
+        if (!name) {
+            setShowPopUp(true); 
+            setPopUpTitle('Validation!');
+            setPopUpMessage('Name is required!');
+            return;
         }
 
         const isUpdate = store.groups.some(g => g.id === groupModalData.id);
 
-        // -----------------------------
         // CREATE requestBody for logging
-        // -----------------------------
         const requestBody = {
-            id: groupModalData.id,
             name,
             description: groupModalData.description || "",
-            members: groupModalData.members || [],
-            appAccess: groupModalData.appAccess || [],
-            roles: groupModalData.roles || []
         };
 
         // Log depending on action type
         if (isUpdate) {
-            console.log("UPDATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
+            try{
+                setModalLoading(true);
+                console.log("UPDATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
+                const response = await axios.patch(
+                    "https://api.clockincare.com/AccessGroup ",requestBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        },
+                    }
+                );
+                if(response){
+                    setShowPopUp(true); 
+                    setPopUpTitle('Group!');
+                    setPopUpMessage('Group successfully edited!');
+                    setStore(prev => ({
+                        ...prev,
+                        groups: prev.groups.map(g =>
+                            g.id === groupModalData.id
+                                ? { ...g, ...groupModalData }
+                                : g
+                        )
+                    }));
+                    pushAudit({
+                        action: 'group.update',
+                        entity: groupModalData.id,
+                        details: name
+                    });
+                }
+            }catch(error){
+                console.log('Error updating group',error);
+                setShowPopUp(true); 
+                setPopUpTitle('Group!');
+                setPopUpMessage('Unable to edit Group information!');
+            }finally{
+                setModalLoading(false);
+            }
         } else {
-            console.log("CREATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
-        }
-
-        // -----------------------------
-        // EXISTING BEHAVIOR (UNCHANGED)
-        // -----------------------------
-        if (isUpdate) {
-            setStore(prev => ({
-                ...prev,
-                groups: prev.groups.map(g =>
-                    g.id === groupModalData.id
-                        ? { ...g, ...groupModalData }
-                        : g
-                )
-            }));
-            pushAudit({
-                action: 'group.update',
-                entity: groupModalData.id,
-                details: name
-            });
-        } else {
-            setStore(prev => ({
-                ...prev,
-                groups: [...prev.groups, groupModalData]
-            }));
-            pushAudit({
-                action: 'group.create',
-                entity: groupModalData.id,
-                details: name
-            });
+            try{
+                setModalLoading(true);
+                console.log("CREATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
+                const response = await axios.post(
+                    "https://api.clockincare.com/AccessGroup ",requestBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        },
+                    }
+                );
+                if(response){
+                    const responsedata = response.data;
+                    setShowPopUp(true); 
+                    setPopUpTitle('Group!');
+                    setPopUpMessage('Group successfully created!');
+                    setStore(prev => ({
+                        ...prev,
+                        groups: [
+                            ...prev.groups,
+                            {
+                                ...groupModalData,
+                                id: responsedata.accessGroupId 
+                            }
+                        ]
+                    }));
+                    pushAudit({
+                        action: 'group.create',
+                        entity: responsedata.accessGroupId,
+                        details: name
+                    });
+                }
+            }catch(error){
+                console.log('Error creating group', error);
+                setShowPopUp(true); 
+                setPopUpTitle('Group!');
+                setPopUpMessage('Unable to create Group!');
+            }finally{
+                setModalLoading(false);
+            }
         }
 
         // -----------------------------
@@ -595,11 +679,41 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
 
     const deleteGroup = (group) => {
-        if (!window.confirm('Delete this group?')) return;
-        setStore(prev => ({ ...prev, groups: prev.groups.filter(g => g.id !== group.id), users: prev.users.map(u => ({ ...u, groups: (u.groups || []).filter(gid => gid !== group.id) })) }));
-        pushAudit({ action: 'group.delete', entity: group.id });
-        //toast('Deleted');
+        setDeletionItem(() => () => actualGroupDeletion());
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('Delete Group!');
+        setDeleteConfirmationMessage('Are you sure you want to delete this group?');
+        setSelectedGroup(group);
     };
+
+    const actualGroupDeletion = async () => {
+        
+        try{
+            const response = await axios.delete(
+                `https://api.clockincare.com/AccessGroup/${selectedGroup?.id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                console.log('response', JSON.stringify(response.data, null, 4));
+                setShowDeleteConfirmation(false);
+                setShowPopUp(true); 
+                setPopUpTitle('Group!');
+                setPopUpMessage('Group successfully deleted!');
+                setStore(prev => ({ ...prev, groups: prev.groups.filter(g => g.id !== selectedGroup?.id), users: prev.users.map(u => ({ ...u, groups: (u.groups || []).filter(gid => gid !== selectedGroup?.id) })) }));
+                pushAudit({ action: 'group.delete', entity: selectedGroup?.id });                
+            }
+        }catch(error){
+            console.log(error);
+            setShowDeleteConfirmation(false);
+            setShowPopUp(true); 
+            setPopUpTitle('Group!');
+            setPopUpMessage('unable to delete the Group at the moment!');
+        }
+    }
 
     // ---------------------
     // App CRUD
@@ -737,11 +851,12 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 message={popUpMessage}
                 onClose={() => setShowPopUp(false)}
             />}
+            {showDeleteConfirmation &&<ConfirmationModal
+                title={deleteConfirmationTitle}
+                message={deleteConfirmationMessage}
+                onClose={() => setShowDeleteConfirmation(false)}
+                onSave={() => deletionItem()}/>}
             <div className="bg-slate-50 text-slate-800 ">
-                {/* Top Nav */}
-{/*                 <TopNav
-                    onExport={exportJSON}
-                    onImportClick={(e) => { if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); }}/> */}
 
                 <main className="flex flex-col md:flex-row w-full pt-2 gap-1">
                     {/* Sidebar */}
@@ -749,22 +864,18 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         <Sidebar
                             activeTab={activeTab}
                             setTab={setActiveTab}
-                            onNewUser={() => openUserForm(null)}
-                            onNewGroup={() => openGroupForm(null)}
-                            onNewRole={() => openCreateRole()}
-                            onNewApp={() => openAppForm(null)}
                         />
                     </div>  
                     {/* Content */}
-                    <section className="w-full md:w-[85%] md:max-h-[70vh] min-h-[70vh] overflow-y-auto">
+                    <section className="w-full md:w-[85%] md:max-h-[85vh] min-h-[85vh] overflow-y-auto">
                         {/* USERS TAB */}
-                        <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''}  border`}>
+                        <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Employees/Users</h2>
                                     <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                     <div className="relative">
                                         <input  type="text" placeholder="Search users…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
                                         <Search className="absolute left-2 top-1.5 text-black" />
@@ -775,55 +886,109 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                         <option>Disabled</option>
                                         <option>Locked</option>
                                     </select>
+                                    <div className="flex items-center gap-2">
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <label className="retro-btn text-sm">
+                                            Import JSON
+                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                            }} />
+                                        </label>
+                                    </div>
+                                    <button id="btnNewUser" onClick={() => openUserForm(null)} className="retro-btn text-sm py-1 bg-indigo-600 text-white flex items-center justify-center gap-1">
+                                        <UserPlus className="w-4 h-4" /> New User
+                                    </button>
                                 </div>
                             </div>
                             <UsersTable users={store.users} onEdit={(u) => openUserForm(u)} onDelete={(u) => deleteUser(u)} openUserGroupsModal={openUserGroupsModal} openUserRolesModal={openUserRolesModal} openUserAppsModal={openUserAppsModal} handleOpenUserSecurity={handleOpenUserSecurity} handleViewUser={handleViewUser} loading={loading}/>
                         </div>
 
                         {/* GROUPS TAB */}
-                        <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} border`}>
+                        <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Groups</h2>
                                     <p className="text-xs text-black">Organize users for collective permissioning and app assignment.</p>
                                 </div>
-                                <div className="relative">
-                                    <input type="text" placeholder="Search groups…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                <div className='flex flex-row gap-2 flex-wrap items-center'>
+                                    <div className="relative">
+                                        <input type="text" placeholder="Search groups…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                        <Search className="absolute left-2 top-1.5 text-black" />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <label className="retro-btn text-sm">
+                                            Import JSON
+                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                            }} />
+                                        </label>
+                                    </div>
+                                    <button id="btnNewGroup" onClick={() => openGroupForm(null)} className="retro-btn text-sm py-1 bg-teal-600 text-white flex items-center justify-center gap-1">
+                                        <PackagePlus className="w-4 h-4" /> New Group
+                                    </button>
                                 </div>
                             </div>
                             <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} />
                         </div>
 
                         {/* APPS TAB */}
-                        <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} border`}>
+                        <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row  md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Apps & Access</h2>
                                     <p className="text-xs text-slate-500">Register software, define app roles, and assign access to users/groups.</p>
                                 </div>
-                                <div className="relative">
-                                    <input id="appSearch" type="text" placeholder="Search apps…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                <div className='flex flex-row gap-2 flex-wrap items-center'>
+                                    <div className="relative">
+                                        <input id="appSearch" type="text" placeholder="Search apps…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                        <Search className="absolute left-2 top-1.5 text-black" />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <label className="retro-btn text-sm">
+                                            Import JSON
+                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                            }} />
+                                        </label>
+                                    </div>
+                                    <button id="btnNewRole" onClick={() => openAppForm(null)} className="retro-btn text-sm py-1 bg-amber-600 text-white flex items-center justify-center gap-1">
+                                        <AppWindow className="w-4 h-4" /> New App
+                                    </button>
                                 </div>
                             </div>
                             <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal}/>
                         </div>
 
                         {/* ROLES TAB */}
-                        <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} border`}>
-                            <div className="flex flex-col md:flex-row items-center background-color p-2 border md:justify-between ">
+                        <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                            <div className="flex flex-col md:flex-row items-center background-color h-full p-2 border md:justify-between ">
                                 <div>
                                     <h2 className="text-base font-semibold">Directory Roles & Permissions</h2>
                                     <p className="text-xs text-slate-500">Define roles as collections of permissions and assign to users/groups.</p>
                                 </div>
-                                <div className="relative">
-                                    <input id="roleSearch" type="text" value={roleQuery} onChange={(e) => setRoleQuery(e.target.value)} placeholder="Search roles…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                    <Search className="absolute left-2 top-1.5 text-black" />
+                                <div className='flex flex-row gap-2 items-center'>
+                                    <div className="relative">
+                                        <input id="appSearch" type="text" placeholder="Search apps…" className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                        <Search className="absolute left-2 top-1.5 text-black" />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <label className="retro-btn text-sm">
+                                            Import JSON
+                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                            }} />
+                                        </label>
+                                    </div>
+                                    <button id="btnNewRole" onClick={() => openCreateRole()} className="retro-btn text-sm py-1 bg-amber-600 text-white flex items-center justify-center gap-1">
+                                        <ShieldPlus className="w-4 h-4" /> New Role
+                                    </button>
                                 </div>
                             </div>
 
-                            <div className="mt-4 grid md:grid-cols-2 gap-4">
+                            <div className="mt-4 grid h-full md:grid-cols-2 gap-4">
                                 <div className="card  border ">
                                     <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
                                         <h3 className="font-semibold">Directory Roles</h3>
@@ -855,13 +1020,14 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* POLICIES TAB */}
-                        <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} border`}>
+                        <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
                             <div className='flex flex-col md:flex-row md:justify-between background-color p-2 border'>
                                 <div>
                                     <h2 className="text-base font-semibold">Auth & Password Policies</h2>
                                     <p className="text-xs text-slate-500">Configure password strength, lockouts, and session behavior.</p>
                                 </div>
-                                <button className="retro-btn text-white" onClick={() => {
+                                <div className="flex items-center gap-2">
+                                <button className="retro-btn text-sm text-white" onClick={() => {
                                     const next = {
                                         minLen: parseInt(document.getElementById('pol_minLen').value || '8', 10),
                                         reqUpper: document.getElementById('pol_reqUpper').checked,
@@ -875,6 +1041,14 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                     pushAudit({ action: 'policy.update' });
                                     //toast('Policies saved');
                                 }}>Save Policies</button>
+                                    <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                    <label className="retro-btn text-sm">
+                                        Import JSON
+                                        <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                            if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                        }} />
+                                    </label>
+                                </div>
                             </div>
                             <div className="mt-4 grid md:grid-cols-2 gap-4">
                                 <div className="card   border ">
@@ -911,7 +1085,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         {/* AUDIT TAB */}
                         <div
                             id="tab-audit"
-                            className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} border`}>
+                            className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Audit Log</h2>
@@ -961,6 +1135,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                             className="bg-rose-700 retro-btn">
                                             Clear
                                         </button>
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <label className="retro-btn text-sm">
+                                            Import JSON
+                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
+                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
+                                            }} />
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -999,7 +1180,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     </section>
                 </main>
 
-
                 <RoleModal
                     loading={loading}
                     setLoading={setLoading}
@@ -1029,6 +1209,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     onChange={(next) => setGroupModalData(next)}
                     onSave={saveGroup}
                     onClose={() => setGroupModalOpen(false)}
+                    loading={modalLoading}
                     allApps={store.apps}
                 />
 
@@ -1048,12 +1229,38 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     userData={selectedUser || {}}
                     allGroups={store.groups} 
                     onChange={(next) => setSelectedUser(next)}
-                    onSave={() => {
-                        const requestBody = {
-                            userId: selectedUser.id,
-                            groups: selectedUser.groups.map(groupId => ({ groupId }))
-                        };
-                        console.log('ASSIGN USER TO A GROUP REQUEST',JSON.stringify(requestBody, null, 4));
+                    onSave={async () => {
+                        setModalLoading(true);
+                        try{
+                            const requestBody = {
+                                user:{
+                                    userId: selectedUser.id,
+                                },
+                                accessGroup:{
+                                    accessGroupId: selectedUser.groups.map(groupId => ({ groupId }))
+                                }
+                            };     
+                            const response = await axios.post(
+                                "https://api.clockincare.com/AccessGroupUser",
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,requestBody,
+                                    },
+                                }
+                            );
+                            if(response){
+                                setShowPopUp(true); 
+                                setPopUpTitle('Group!');
+                                setPopUpMessage('Unser assigned roles successfully!');
+                            }
+                        }catch(error){
+                            console.log('error assigning groups to user:',error);
+                            setShowPopUp(true); 
+                            setPopUpTitle('Group!');
+                            setPopUpMessage('Unable to assign user groups!');
+                        }finally{
+                            setModalLoading(false);
+                        }
 
                         setStore((prev) => ({
                             ...prev,
@@ -1065,6 +1272,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setUserGroupsModalOpen(false);
                     }}
                     onClose={() => setUserGroupsModalOpen(false)}
+                    loading={modalLoading}
                 />
 
                 <UserRolesModal
@@ -1073,24 +1281,56 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     userData={selectedUser || {}}
                     allRoles={store.roles}
                     onChange={(nextUser) => setSelectedUser(nextUser)}
-                    onSave={() => {
-                        const requestBody = {
-                            userId: selectedUser.id,
-                            roles: selectedUser.roles.map(roleId => ({ roleId }))
-                        };
+                    onSave={async () => {
+                        setModalLoading(true);
 
-                        console.log('ASSIGN USER TO ROLES REQUEST',JSON.stringify(requestBody, null, 4));
+                        try {
+                            const requestBody = {
+                                user: {
+                                    userId: selectedUser.id,
+                                },
+                                roles: {
+                                    roleId: selectedUser.roles.map(roleId => ({ roleId })),
+                                }
+                            };
+
+                            const response = await axios.post(
+                                "https://api.clockincare.com/UserRoles",
+                                requestBody,
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                    },
+                                }
+                            );
+
+                            if (response) {
+                                setShowPopUp(true);
+                                setPopUpTitle("Roles");
+                                setPopUpMessage("User roles updated successfully!");
+                            }
+                        } catch (error) {
+                            console.log("Error assigning roles to user:", error);
+                            setShowPopUp(true);
+                            setPopUpTitle("Roles");
+                            setPopUpMessage("Unable to assign user roles!");
+                        } finally {
+                            setModalLoading(false);
+                        }
 
                         setStore((prev) => ({
                             ...prev,
                             users: prev.users.map((u) =>
-                                u.id === selectedUser.id ? { ...u, roles: selectedUser.roles } : u
+                                u.id === selectedUser.id
+                                    ? { ...u, roles: selectedUser.roles }
+                                    : u
                             ),
                         }));
 
                         setUserRolesModalOpen(false);
                     }}
                     onClose={() => setUserRolesModalOpen(false)}
+                    loading={modalLoading}
                 />
 
                 <UserAppsModal
@@ -1099,25 +1339,59 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     userData={selectedUser || {}}
                     allApps={store.apps}
                     onChange={(nextUser) => setSelectedUser(nextUser)}
-                    onSave={() => {
-                        const requestBody = {
-                            userId: selectedUser.id,
-                            apps: selectedUser.apps.map(appId => ({ appId }))
-                        };
+                    onSave={async () => {
+                        setModalLoading(true);
 
-                        console.log('ASSIGN USER TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        try {
+                            const requestBody = {
+                                user: {
+                                    userId: selectedUser.id,
+                                },
+                                apps: {
+                                    appId: selectedUser.apps.map(appId => ({ appId }))
+                                }
+                            };
+
+                            const response = await axios.post(
+                                "https://api.clockincare.com/UserApps",
+                                requestBody,
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                    },
+                                }
+                            );
+
+                            if (response) {
+                                setShowPopUp(true);
+                                setPopUpTitle("Apps");
+                                setPopUpMessage("User apps updated successfully!");
+                            }
+                        } catch (error) {
+                            console.log("Error assigning apps to user:", error);
+
+                            setShowPopUp(true);
+                            setPopUpTitle("Apps");
+                            setPopUpMessage("Unable to assign user apps!");
+                        } finally {
+                            setModalLoading(false);
+                        }
 
                         setStore((prev) => ({
                             ...prev,
                             users: prev.users.map((u) =>
-                                u.id === selectedUser.id ? { ...u, apps: selectedUser.apps } : u
+                                u.id === selectedUser.id
+                                    ? { ...u, apps: selectedUser.apps }
+                                    : u
                             ),
                         }));
 
                         setUserAppsModalOpen(false);
                     }}
                     onClose={() => setUserAppsModalOpen(false)}
+                    loading={modalLoading}
                 />
+
 
                 <GroupAppsModal
                     show={groupAppsModalOpen}
@@ -1125,25 +1399,59 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     groupData={selectedGroup || {}}
                     allApps={store.apps}
                     onChange={(nextGroup) => setSelectedGroup(nextGroup)}
-                    onSave={() => {
-                        const requestBody = {
-                            groupId: selectedGroup.id,
-                            apps: selectedGroup.apps.map(appId => ({ appId }))
-                        };
+                    onSave={async () => {
+                        setModalLoading(true);
 
-                        console.log('ASSIGN GROUPS TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        try {
+                            const requestBody = {
+                                group: {
+                                    groupId: selectedGroup.id,
+                                },
+                                apps: {
+                                    appId: selectedGroup.apps.map(appId => ({ appId }))
+                                }
+                            };
+
+                            const response = await axios.post(
+                                "https://api.clockincare.com/GroupApps",
+                                requestBody,
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                    }
+                                }
+                            );
+
+                            if (response) {
+                                setShowPopUp(true);
+                                setPopUpTitle("Apps");
+                                setPopUpMessage("Group apps updated successfully!");
+                            }
+                        } catch (error) {
+                            console.log("Error assigning apps to group:", error);
+
+                            setShowPopUp(true);
+                            setPopUpTitle("Apps");
+                            setPopUpMessage("Unable to assign group apps!");
+                        } finally {
+                            setModalLoading(false);
+                        }
 
                         setStore((prev) => ({
                             ...prev,
                             groups: prev.groups.map((g) =>
-                                g.id === selectedGroup.id ? { ...g, apps: selectedGroup.apps } : g
+                                g.id === selectedGroup.id
+                                    ? { ...g, apps: selectedGroup.apps }
+                                    : g
                             ),
                         }));
 
                         setGroupAppsModalOpen(false);
                     }}
                     onClose={() => setGroupAppsModalOpen(false)}
+                    loading={modalLoading}
                 />
+
 
                 <AppRolesModal
                     show={appRolesModalOpen}
@@ -1151,25 +1459,59 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     appData={selectedApp || {}}
                     allRoles={store.roles}
                     onChange={(nextApp) => setSelectedApp(nextApp)}
-                    onSave={() => {
-                        const requestBody = {
-                            appId: selectedApp.id,
-                            roles: selectedApp.roles.map(roleId => ({ roleId }))
-                        };
+                    onSave={async () => {
+                        setModalLoading(true);
 
-                        console.log('ASSIGN ROLES TO APPS REQUEST',JSON.stringify(requestBody, null, 4));
+                        try {
+                            const requestBody = {
+                                app: {
+                                    appId: selectedApp.id,
+                                },
+                                roles: {
+                                    roleId: selectedApp.roles.map(roleId => ({ roleId }))
+                                }
+                            };
+
+                            const response = await axios.post(
+                                "https://api.clockincare.com/AppRoles",
+                                requestBody,
+                                {
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                                    },
+                                }
+                            );
+
+                            if (response) {
+                                setShowPopUp(true);
+                                setPopUpTitle("Roles");
+                                setPopUpMessage("App roles updated successfully!");
+                            }
+                        } catch (error) {
+                            console.log("Error assigning roles to app:", error);
+
+                            setShowPopUp(true);
+                            setPopUpTitle("Roles");
+                            setPopUpMessage("Unable to assign app roles!");
+                        } finally {
+                            setModalLoading(false);
+                        }
 
                         setStore((prev) => ({
                             ...prev,
                             apps: prev.apps.map((a) =>
-                                a.id === selectedApp.id ? { ...a, roles: selectedApp.roles } : a
+                                a.id === selectedApp.id
+                                    ? { ...a, roles: selectedApp.roles }
+                                    : a
                             ),
                         }));
 
                         setAppRolesModalOpen(false);
                     }}
                     onClose={() => setAppRolesModalOpen(false)}
+                    loading={modalLoading}
                 />
+
 
                 <UserSecurityModal
                     show={userSecurityModalOpen}

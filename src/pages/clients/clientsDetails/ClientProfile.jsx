@@ -47,9 +47,6 @@ const ClientProfile = () => {
             <ClientProfileComp selectedClient={selectedClient} />
           </div>
         </div>
-      <footer className="bg-gray-200 p-1z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
-        <div>ClockInCare • Copyright © 2025</div>
-      </footer>
     </div>
   );
 };

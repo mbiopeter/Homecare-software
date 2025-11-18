@@ -25,7 +25,7 @@ import AdminProfile from '../adminProfile/AdminProfile';
 import PermissionsManager from '../libraries/Permisions';
 
 const HrMain = () => {
-    const [activePage, setActivePage] = useState('Dashboard');
+    const [activePage, setActivePage] = useState(localStorage.getItem('adminPage') || 'Dashboard');
     const [activeEmployee, setActiveEmployee] = useState({});
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -76,13 +76,11 @@ const HrMain = () => {
                             key={item.name}
                             onClick={() => {
                                 setActivePage(item.name);
+                                localStorage.setItem('adminPage', item.name)
                                 setMenuOpen(false);
                             }}
                             className={`flex items-center gap-2 px-2 py-1 font-medium whitespace-nowrap text-xs sm:text-sm ${
-                                activePage === item.name
-                                    ? 'retro-tab-active'
-                                    : 'retro-tab-inactive'
-                            }`}>
+                                activePage === item.name ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                             {item.icon}
                             <span>{item.name}</span>
                         </button>

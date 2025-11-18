@@ -96,7 +96,7 @@ export default function BillingPage() {
             return (
                 <section>
                     <h2 className="text-[16px] font-bold items-stretch p-2 mb-2 border background-color">Billing Overview</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                         <Card title="Total Billed" value="$14,560.00" color="text-blue-700" />
                         <Card title="Paid to Date" value="$10,000.00" color="text-green-600" />
                         <Card title="Outstanding Balance" value="$4,560.00" color="text-red-500" />
@@ -178,7 +178,7 @@ export default function BillingPage() {
                 ))}
             </nav>
 
-            <div className={`overflow-auto p-6`}>
+            <div className={`overflow-auto p-2`}>
                 {renderContent()}
             </div>
         </div>

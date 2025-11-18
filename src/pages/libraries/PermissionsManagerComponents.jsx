@@ -1,20 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState,useRef } from 'react';
 import { RetroModal } from '../../components/RetroModal';
 import {
-    Users,
     Puzzle,
     Folder,
     Lock,
     Settings,
-    Key,
     ScrollText,
-    UserPlus,
-    PackagePlus,
-    ShieldPlus,
-    AppWindow,
+    Edit2, 
+    Users, 
+    Key, 
+    Grid, 
+    Shield, 
+    Eye, 
+    Trash2
 } from 'lucide-react';
 import Loader from '../../components/Loader';
 import axios from 'axios';
+import { motion, AnimatePresence } from "framer-motion"; 
 
 export const AllAppPermissions = [
     {
@@ -188,9 +190,9 @@ export const TopNav = ({ onExport, onImportClick, onSeed }) => {
     );
 };
 
-export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, onNewApp }) => {
+export const Sidebar = ({ activeTab, setTab}) => {
     return (
-        <aside className="card h-max lg:sticky lg:max-h-[70vh] min-h-[70vh] border">
+        <aside className="card h-max lg:sticky lg:max-h-[80vh] min-h-[85vh] border">
             <nav className="space-y-1 text-sm" id="leftNav">
                 <button
                     data-tab="users"
@@ -234,27 +236,11 @@ export const Sidebar = ({ activeTab, setTab, onNewUser, onNewGroup, onNewRole, o
                     className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'audit' ? 'background-color border-t border-b font-medium' : ''}`}>
                     <ScrollText className="w-5 h-5" /> Audit Log
                 </button>
-
-                <div className="pt-3 mt-3 border-t border-slate-200">
-                    <div className="grid gap-2 px-2">
-                        <button id="btnNewUser" onClick={onNewUser} className="retro-btn py-1 bg-indigo-600 text-white flex items-center justify-center gap-1">
-                            <UserPlus className="w-5 h-5" /> New User
-                        </button>
-                        <button id="btnNewGroup" onClick={onNewGroup} className="retro-btn py-1 bg-teal-600 text-white flex items-center justify-center gap-1">
-                            <PackagePlus className="w-5 h-5" /> New Group
-                        </button>
-                        <button id="btnNewRole" onClick={onNewRole} className="retro-btn py-1 bg-amber-600 text-white flex items-center justify-center gap-1">
-                            <ShieldPlus className="w-5 h-5" /> New Role
-                        </button>
-                        <button id="btnNewApp" onClick={onNewApp} className="retro-btn py-1 bg-fuchsia-600 mb-2 text-white flex items-center justify-center gap-1">
-                            <AppWindow className="w-5 h-5" /> New App
-                        </button>
-                    </div>
-                </div>
             </nav>
         </aside>
     );
 };
+
 
 export const UsersTable = ({
     users,
@@ -267,106 +253,141 @@ export const UsersTable = ({
     handleViewUser,
     loading
 }) => {
+    const [openDropdownId, setOpenDropdownId] = useState(null);
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            const anyDropdown = document.querySelector(".action-dropdown");
+            if (anyDropdown && !anyDropdown.contains(event.target)) {
+                setOpenDropdownId(null);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
     return (
         <div className="mt-4 overflow-auto scroll-slim">
-            {loading ? <div className='w-full min-h-[50vh] flex items-center justify-center'>
-                <Loader type="blue"/>
-            </div>:
-            <table className="w-full border text-sm">
-                <thead className="table-background-color px-2">
-                    <tr className="text-left text-black border-b whitespace-nowrap">
-                        <th className="p-2 whitespace-nowrap">Name</th>
-                        <th className="p-2 whitespace-nowrap">Username</th>
-                        {/* <th className="p-2 whitespace-nowrap">Email</th> */}
-                        <th className="p-2 whitespace-nowrap">Phone</th>
-                        <th className="p-2 whitespace-nowrap">Department</th>
-                        <th className="p-2 whitespace-nowrap">Title</th>
-                        <th className="p-2 whitespace-nowrap">Employment Type</th>
-                        <th className="p-2 whitespace-nowrap">Start Date</th>
-                        <th className="p-2 whitespace-nowrap">Status</th>
-                        <th className="p-2 whitespace-nowrap">Groups</th>
-                        <th className="p-2 whitespace-nowrap">Roles</th>
-                        <th className="p-2 whitespace-nowrap">Apps</th>
-                        <th className="p-2 text-right whitespace-nowrap">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody className="background-color">
-                    {users.length === 0 && (
-                        <tr>
-                            <td className="py-6 text-center text-black" colSpan={13}>
-                                No users.
-                            </td>
+            {loading ? (
+                <div className="w-full min-h-[50vh] flex items-center justify-center">
+                    <Loader type="blue" />
+                </div>
+            ) : (
+                <table className="w-full border text-sm">
+                    <thead className="table-background-color px-2">
+                        <tr className="text-left text-black border-b whitespace-nowrap">
+                            <th className="p-2 whitespace-nowrap">Name</th>
+                            <th className="p-2 whitespace-nowrap">Username</th>
+                            <th className="p-2 whitespace-nowrap">Phone</th>
+                            <th className="p-2 whitespace-nowrap">Department</th>
+                            <th className="p-2 whitespace-nowrap">Title</th>
+                            <th className="p-2 whitespace-nowrap">Employment Type</th>
+                            <th className="p-2 whitespace-nowrap">Start Date</th>
+                            <th className="p-2 whitespace-nowrap">Status</th>
+                            <th className="p-2 whitespace-nowrap">Groups</th>
+                            <th className="p-2 whitespace-nowrap">Roles</th>
+                            <th className="p-2 whitespace-nowrap">Apps</th>
+                            <th className="p-2 text-right whitespace-nowrap">Actions</th>
                         </tr>
-                    )}
+                    </thead>
 
-                    {users.map((u) => (
-                        <tr key={u.id} className="border-b last:border-0">
-                            <td className="p-2 whitespace-nowrap">{u.name}</td>
-                            <td className="p-2 whitespace-nowrap">{u.username}</td>
-                            {/* <td className="p-2 whitespace-nowrap">{u.email}</td> */}
-                            <td className="p-2 whitespace-nowrap">{u.phone || "—"}</td>
-                            <td className="p-2 whitespace-nowrap">{u.dept || "—"}</td>
-                            <td className="p-2 whitespace-nowrap">{u.title || "—"}</td>
-                            <td className="p-2 whitespace-nowrap">{u.employmentType || "Full-time"}</td>
-                            <td className="p-2 whitespace-nowrap">{u.start || "—"}</td>
+                    <tbody className="background-color">
+                        {users.length === 0 && (
+                            <tr>
+                                <td className="py-6 text-center text-black" colSpan={13}>
+                                    No users.
+                                </td>
+                            </tr>
+                        )}
 
-                            <td className="p-2 whitespace-nowrap">
-                                <span
-                                    className={`chip ${
-                                        u.status === "Active" ? "chip-active" : "chip-inactive"
-                                    }`}>
-                                    {u.status || "Inactive"}
-                                </span>
-                            </td>
+                        {users.map((u) => {
+                            const isOpen = openDropdownId === u.id;
 
-                            <td className="p-2 whitespace-nowrap">{(u.groups || []).length}</td>
-                            <td className="p-2 whitespace-nowrap">{(u.roles || []).length}</td>
-                            <td className="p-2 whitespace-nowrap">{(u.appAccess || []).length}</td>
+                            return (
+                                <tr key={u.id} className="border-b last:border-0">
+                                    <td className="p-2 whitespace-nowrap">{u.name}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.username}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.phone || "—"}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.dept || "—"}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.title || "—"}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.employmentType || "Full-time"}</td>
+                                    <td className="p-2 whitespace-nowrap">{u.start || "—"}</td>
 
-                            <td className="p-2 text-right whitespace-nowrap">
-                                <div className="inline-flex gap-1 flex-nowrap">
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap"
-                                        onClick={() => onEdit(u)}>
-                                        Edit
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap"
-                                        onClick={() => openUserGroupsModal(u)}>
-                                        Groups
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap"
-                                        onClick={() => openUserRolesModal(u)}>
-                                        Roles
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap"
-                                        onClick={() => openUserAppsModal(u)}>
-                                        Apps
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap"
-                                        onClick={() => handleOpenUserSecurity(u)}>
-                                        Security
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white back-color whitespace-nowrap"
-                                        onClick={() => handleViewUser(u)}>
-                                        View
-                                    </button>
-                                    <button
-                                        className="retro-btn text-white bg-rose-700 whitespace-nowrap"
-                                        onClick={() => onDelete(u)}>
-                                        Delete
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>}
+                                    <td className="p-2 whitespace-nowrap">
+                                        <span className={`chip ${u.status === "Active" ? "chip-active" : "chip-inactive"}`}>
+                                            {u.status || "Inactive"}
+                                        </span>
+                                    </td>
+
+                                    <td className="p-2 whitespace-nowrap">{(u.groups || []).length}</td>
+                                    <td className="p-2 whitespace-nowrap">{(u.roles || []).length}</td>
+                                    <td className="p-2 whitespace-nowrap">{(u.appAccess || []).length}</td>
+
+                                    <td className="p-2 text-right whitespace-nowrap relative">
+                                        <button
+                                            className="retro-btn text-white whitespace-nowrap inline-flex items-center gap-2 action-dropdown"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenDropdownId(isOpen ? null : u.id);
+                                            }}
+                                        >
+                                            Action
+                                            <svg
+                                                fill="#ffffff"
+                                                viewBox="0 0 24 24"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                transform={isOpen ? "rotate(180)" : "rotate(90)"}
+                                                className="w-3 h-3"
+                                            >
+                                                <path d="M21,21H3L12,3Z"></path>
+                                            </svg>
+                                        </button>
+
+                                        <AnimatePresence>
+                                            {isOpen && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: -10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -10 }}
+                                                    transition={{ duration: 0.2 }}
+                                                    className="absolute top-10 right-2 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col"
+                                                >
+                                                    {[
+                                                        { label: "Edit", onClick: onEdit, Icon: Edit2 },
+                                                        { label: "Groups", onClick: openUserGroupsModal, Icon: Users },
+                                                        { label: "Roles", onClick: openUserRolesModal, Icon: Key },
+                                                        { label: "Apps", onClick: openUserAppsModal, Icon: Grid },
+                                                        { label: "Security", onClick: handleOpenUserSecurity, Icon: Shield },
+                                                        { label: "View", onClick: handleViewUser, Icon: Eye },
+                                                        { label: "Delete", onClick: onDelete, Icon: Trash2, danger: true }
+                                                    ].map((item) => (
+                                                        <button
+                                                            key={item.label}
+                                                            className={`w-full overflow-hidden text-left px-4 py-2 flex items-center gap-2 transition-colors ${
+                                                                item.danger
+                                                                    ? "text-red-600 hover:bg-red-50"
+                                                                    : "text-gray-700 hover:bg-gray-100"
+                                                            }`}
+                                                            onClick={() => {
+                                                                item.onClick(u);
+                                                                setOpenDropdownId(null);
+                                                            }}
+                                                        >
+                                                            <item.Icon className="w-4 h-4" />
+                                                            {item.label}
+                                                        </button>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+
+                    </tbody>
+                </table>
+            )}
         </div>
     );
 };
@@ -588,6 +609,7 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
 };
 
 export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) => {
+    //fast name, econd and last
     return (
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
             <div>
@@ -703,9 +725,9 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
     );
 };
 
-export const GroupModal = ({ show, title, groupData, onChange, onSave, onClose, allApps }) => {
+export const GroupModal = ({ show, title, groupData, onChange, onSave, onClose,loading, allApps }) => {
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 <div className="flex flex-col gap-3">
                     {/* Group Name */}
@@ -863,7 +885,7 @@ export const AppModal = ({ show, title, appData, onChange, onSave, onClose }) =>
     );
 };
 
-export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, onSave, onClose }) => {
+export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, onSave, onClose, loading }) => {
     const assignedGroups = userData.groups || [];
 
     // Toggle assignment for a group
@@ -875,7 +897,7 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* Groups list */}
                 <div className="overflow-auto scroll-slim grid gap-3 text-sm">
@@ -914,7 +936,7 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
     );
 };
 
-export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSave, onClose }) => {
+export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSave, onClose, loading }) => {
     const assignedRoles = userData.roles || [];
 
     // Toggle a role assignment
@@ -926,7 +948,7 @@ export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSa
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* Roles list */}
                 <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
@@ -970,7 +992,7 @@ export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSa
     );
 };
 
-export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave, onClose }) => {
+export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave, onClose, loading }) => {
     const assignedApps = userData.apps || [];
 
     // Toggle an app assignment
@@ -982,7 +1004,7 @@ export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* Apps list */}
                 <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
@@ -1026,7 +1048,7 @@ export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave
     );
 };
 
-export const GroupAppsModal = ({ show, title, groupData, allApps, onChange, onSave, onClose }) => {
+export const GroupAppsModal = ({ show, title, groupData, allApps, onChange, onSave, onClose,loading }) => {
     const assignedApps = groupData.apps || [];
 
     // Toggle an app assignment for the group
@@ -1038,7 +1060,7 @@ export const GroupAppsModal = ({ show, title, groupData, allApps, onChange, onSa
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* App list */}
                 <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
@@ -1082,7 +1104,7 @@ export const GroupAppsModal = ({ show, title, groupData, allApps, onChange, onSa
     );
 };
 
-export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave, onClose }) => {
+export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave, onClose,loading }) => {
     const assignedRoles = appData.roles || [];
 
     // Toggle assignment for a role
@@ -1094,7 +1116,7 @@ export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave
     };
 
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* Role list */}
                 <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">

@@ -35,22 +35,22 @@ const RequestRow = ({ request, onAction }) => {
         'Approved': 'bg-green-100 text-green-700',
         'Pending': 'bg-yellow-100 text-yellow-700',
         'Rejected': 'bg-red-100 text-red-700'
-    }[request.status] || 'bg-gray-100 text-gray-700';
+    }[request.status] || 'bg-gray-100 text-gray-900';
 
     return (
-        <div className="grid grid-cols-6 py-3 px-2 items-center border-b last:border-b-0 text-sm">
+        <div className="grid grid-cols-6 py-1 px-2 items-center border-b last:border-b-0 text-sm">
             
             <div className="flex items-center gap-3">
                 <img src={request.avatar} alt={request.name} className="w-10 h-10 rounded-full object-cover" />
                 <div>
-                    <p className="font-semibold text-gray-800">{request.name}</p>
-                    <p className="text-xs text-gray-500">{request.employeeId}</p>
+                    <p className="font-semibold text-gray-900">{request.name}</p>
+                    <p className="text-xs text-gray-900">{request.employeeId}</p>
                 </div>
             </div>
-            <div className="text-gray-600">{request.type}</div>
-            <div className="text-gray-600">{request.dates}</div>
+            <div className="text-gray-900">{request.type}</div>
+            <div className="text-gray-900">{request.dates}</div>
             <div>
-                <span className={`px-2 py-0.5 rounded-sm text-xs font-medium ${statusClass}`}>
+                <span className={`px-2 py-0.5  text-xs font-medium ${statusClass}`}>
                     {request.status}
                 </span>
             </div>
@@ -59,13 +59,13 @@ const RequestRow = ({ request, onAction }) => {
             <div className="col-span-2 flex gap-2">
                 <button 
                     onClick={() => onAction(request.id, 'Approved')}
-                    className="px-3 py-1 text-xs text-white bg-green-600 rounded-sm hover:bg-green-700 transition duration-150 font-medium disabled:opacity-50"
+                    className="px-3 py-1 text-xs text-white bg-green-600  hover:bg-green-700 transition duration-150 font-medium disabled:opacity-50"
                     disabled={request.status !== 'Pending'}>
                     Approve
                 </button>
                 <button 
                     onClick={() => onAction(request.id, 'Rejected')}
-                    className="px-3 py-1 text-xs text-red-600 border border-red-300 rounded-sm hover:bg-red-50 transition duration-150 font-medium disabled:opacity-50"
+                    className="px-3 py-1 text-xs text-red-600 border border-red-300  hover:bg-red-50 transition duration-150 font-medium disabled:opacity-50"
                     disabled={request.status !== 'Pending'}>
                     Reject
                 </button>
@@ -104,7 +104,7 @@ const TimeOff = () => {
             
             {/* Header: Title, Filter, and Bulk Action */}
             <div className="flex justify-between border-b table-background-color items-center mb-6 p-2">
-                <h2 className="text-[18px] font-bold text-gray-800">Time Off Requests</h2>
+                <h2 className="text-[18px] font-bold text-gray-900">Time Off Requests</h2>
                 
                 <div className="flex gap-3 items-center">
                     {/* Status Filter Dropdown */}
@@ -130,7 +130,7 @@ const TimeOff = () => {
             {/* Requests Table */}
             <div>
                 {/* Table Header */}
-                <div className="grid grid-cols-6 pb-2 p-2 border-b-1 text-sm font-semibold text-gray-500">
+                <div className="grid grid-cols-6 pb-2 p-2 border-b-1 text-sm font-semibold text-gray-900">
                     <div>Employee</div>
                     <div>Type</div>
                     <div>Dates</div>
@@ -149,7 +149,7 @@ const TimeOff = () => {
                             />
                         ))
                     ) : (
-                        <p className="text-center py-8 text-gray-500 italic">No time off requests match your filter criteria.</p>
+                        <p className="text-center py-8 text-gray-900 italic">No time off requests match your filter criteria.</p>
                     )}
                 </div>
             </div>

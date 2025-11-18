@@ -30,13 +30,10 @@ const PayrollBilling = () => {
     }
     return (
         <div>
-            <div className='w-full sticky top-10 z-3 flex mb-1 overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
+            <div className='w-full sticky top-10 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div className='relative cursor-pointer' onClick={() => setActive('Dashboard')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Dashboard' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Dashboard</span>
                 </div>
-{/*                 <div className='relative cursor-pointer' onClick={() => setActive('PayRoll')}>
-                    <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'PayRoll' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>PayRoll</span>
-                </div> */}
                 <div className='relative cursor-pointer' onClick={() => setActive('Billing')}>
                     <span className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${active === 'Billing' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Billing</span>
                 </div>
@@ -66,7 +63,7 @@ const Dashboard = () => {
             type: 'bar',
             label: 'Revenue ($)',
             data: [100000, 110000, 105000, 115000, 120000, 200000, 400000, 600000, 580000, 590000, 300000, 0],
-            backgroundColor: '#87CEFA',
+            backgroundColor: '#0B659DFF',
             yAxisID: 'y',
             },
             {
@@ -86,7 +83,7 @@ const Dashboard = () => {
             type: 'line',
             label: 'Gross Profit ($)',
             data: [0, 0, 0, 200000, 400000, 300000, 500000, 600000, 600000, 610000, 620000, 630000],
-            borderColor: '#4682B4',
+            borderColor: '#0B659DFF',
             yAxisID: 'y',
             },
             {
@@ -107,7 +104,7 @@ const Dashboard = () => {
             label: 'Revenue Change (%)',
             data: [0, 10, -5, 9, 4, 67, 100, 50, -3, 1, -49, -100],
             backgroundColor: [0, 10, -5, 9, 4, 67, 100, 50, -3, 1, -49, -100].map(val =>
-                val >= 0 ? '#90EE90' : '#FF6961'
+                val >= 0 ? '#0D830DFF' : '#90130CFF'
             ),
             },
         ],
@@ -120,7 +117,7 @@ const Dashboard = () => {
             label: 'Profit Change (%)',
             data: [-100, 0, 0, 100, 100, -25, 66, 20, 0, 1, 2, -3],
             backgroundColor: [-100, 0, 0, 100, 100, -25, 66, 20, 0, 1, 2, -3].map(val =>
-                val >= 0 ? '#90EE90' : '#FF6961'
+                val >= 0 ? '#0D830DFF' : '#90130CFF'
             ),
             },
         ],
@@ -165,8 +162,8 @@ const Dashboard = () => {
     ];
 
     return (
-        <div className='px-6 py-2 flex flex-col gap-2'>
-            <div className='grid grid-cols-1 mt-2 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-2'>
+        <div className='px-2 py-2 flex flex-col gap-2'>
+            <div className='grid grid-cols-1 mt-2 md:grid-cols-2 lg:grid-cols-4 gap-2 '>
                 {dashData.map((item, index) => (
                     <div className='p-2 background-color  border flex justify-between '>
                         <div className='flex flex-col gap-1'>
@@ -180,28 +177,28 @@ const Dashboard = () => {
                     </div>
                 ))}
             </div>
-            <div className="grid grid-col-1 md:grid-cols-2 gap-6 ">
+            <div className="grid grid-col-1 md:grid-cols-2 gap-2 ">
                 {/* Chart 1: Revenue & Hours */}
-                <div className=" p-4 background-color  border ">
-                    <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
+                <div className=" background-color  border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
                     <Bar data={revenueAndHoursData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 2: Gross Profit & Margin */}
-                <div className=" p-4 background-color border ">
-                    <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Gross Profit & Margin Over Time</h2>
+                <div className=" background-color border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Gross Profit & Margin Over Time</h2>
                     <Line data={profitAndMarginData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 3: Revenue Change % */}
-                <div className=" p-4 background-color border ">
-                    <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Revenue Change from Previous Month</h2>
+                <div className=" background-color border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue Change from Previous Month</h2>
                     <Bar data={revenueChangeData} options={{ responsive: true }} />
                 </div>
         
                 {/* Chart 4: Profit Change % */}
-                <div className=" p-4 background-color  border ">
-                    <h2 className="text-[14px] font-semibold mb-2 text-gray-700">Profit Change from Previous Month</h2>
+                <div className=" background-color  border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Profit Change from Previous Month</h2>
                     <Bar data={profitChangeData} options={{ responsive: true }} />
                 </div>
             </div>

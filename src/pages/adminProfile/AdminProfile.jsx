@@ -332,13 +332,13 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     return (
         <div className="background-color relative shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
             <div className="absolute w-full justify-start top-1 left-1 ">
-                <button
+                {activeEmployee &&<button
                     type="button"
                     onClick={() => setActivePage('Employees')}
                     className="retro-btn flex-row itrms-center gap-1">
                     <MoveLeft className="text-white" size={16} />
                     <span className='text-xs'>Back</span>
-                </button>
+                </button>}
             </div>
 
             <div className="flex mt-6 flex-col sm:flex-row gap-5 items-center sm:items-start">
