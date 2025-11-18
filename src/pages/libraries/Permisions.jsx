@@ -556,7 +556,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 setModalLoading(true);
                 console.log("UPDATE GROUP REQUEST:", JSON.stringify(requestBody, null, 4));
                 const response = await axios.patch(
-                    "https://api.clockincare.com/AccessGroup ",requestBody,
+                    `https://api.clockincare.com/AccessGroup/${groupModalData.id}`,requestBody,
                     {
                         headers: {
                             Authorization: `Bearer ${localStorage.getItem("token")}`,

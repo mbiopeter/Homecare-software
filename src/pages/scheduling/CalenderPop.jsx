@@ -1670,9 +1670,46 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                 })}
                             </ul>
                         </div>
+                        {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
+                        {showResolveOptions && (
+                            <div className="mt-4 border table-background-color p-4">
+                                <div className="font-semibold mb-3">Where to update:</div>
 
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {resolveOptions.map((opt) => (
+                                        <label
+                                            key={opt}
+                                            className="flex items-center gap-2 cursor-pointer select-none">
+                                            <input
+                                                type="checkbox"
+                                                className="accent-gray-700"
+                                                checked={checkedItems.includes(opt)}
+                                                onChange={() => toggleCheckbox(opt)}/>
+                                            <span className="text-sm">{opt}</span>
+                                        </label>
+                                    ))}
+                                </div>
+
+                                {/* single textarea that appears at the bottom when any checkbox is selected */}
+                                {checkedItems.length > 0 && (
+                                    <div className="mt-4">
+                                        <p className="text-xs text-gray-900 mb-2">
+                                            Add resolution details for:{" "}
+                                            <span className="font-medium">{checkedItems.join(", ")}</span>
+                                        </p>
+                                        <textarea
+                                            className="retro-input w-full min-h-[96px] p-3 "
+                                            placeholder="Type resolution details..."
+                                            value={description}
+                                            onChange={(e) => handleBottomDescriptionChange(e.target.value)}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         {/* AFTER TIMELINE: Verify + Resolve buttons */}
                         {verifyModalType === "verify"  && (
+
                             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
                                 {data?.status !== "Verified" && (
                                     <button
@@ -1699,7 +1736,6 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
 
                             </div>
                         )}
-
                         {/* AFTER TIMELINE: Requested → show Cancel / Finished / Missed */}
                         {data?.status === "Standalone" && (data?.clockInTime || data?.clockOutTime) &&  (
                             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">
@@ -1726,44 +1762,6 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         )}
 
                     </section>
-
-                    {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
-                    {showResolveOptions && (
-                        <div className="mt-4 border table-background-color p-4">
-                            <div className="font-semibold mb-3">Resolve Options</div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {resolveOptions.map((opt) => (
-                                    <label
-                                        key={opt}
-                                        className="flex items-center gap-2 cursor-pointer select-none">
-                                        <input
-                                            type="checkbox"
-                                            className="accent-gray-700"
-                                            checked={checkedItems.includes(opt)}
-                                            onChange={() => toggleCheckbox(opt)}/>
-                                        <span className="text-sm">{opt}</span>
-                                    </label>
-                                ))}
-                            </div>
-
-                            {/* single textarea that appears at the bottom when any checkbox is selected */}
-                            {checkedItems.length > 0 && (
-                                <div className="mt-4">
-                                    <p className="text-xs text-gray-900 mb-2">
-                                        Add resolution details for:{" "}
-                                        <span className="font-medium">{checkedItems.join(", ")}</span>
-                                    </p>
-                                    <textarea
-                                        className="retro-input w-full min-h-[96px] p-3 "
-                                        placeholder="Type resolution details..."
-                                        value={description}
-                                        onChange={(e) => handleBottomDescriptionChange(e.target.value)}
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    )}
                 </div>  
             </RetroLargeModal>
         </>
