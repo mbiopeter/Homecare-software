@@ -1232,14 +1232,15 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     onSave={async () => {
                         setModalLoading(true);
                         try{
-                            const requestBody = {
-                                user:{
-                                    userId: selectedUser.id,
+                            const requestBody = selectedUser.groups.map(groupId => ({
+                                accessGroup: {
+                                    accessGroupId: groupId
                                 },
-                                accessGroup:{
-                                    accessGroupId: selectedUser.groups.map(groupId => ({ groupId }))
+                                user: {
+                                    userId: selectedUser.id
                                 }
-                            };     
+                            })); 
+                            console.log('ASSIGN USER GROUP REQUEST:',JSON.stringify(requestBody, null, 4))
                             const response = await axios.post(
                                 "https://api.clockincare.com/AccessGroupUser",
                                 {
