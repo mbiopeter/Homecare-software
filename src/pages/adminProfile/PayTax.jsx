@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 
 const CardContainer = ({ title, headerContent, children, className = "" }) => (
     <div className={`background-color shadow-md border text-black ${className}`}>
-        <div className="flex justify-between p-2 items-center border-b">
-            <h2 className="text-xl font-bold text-balck">{title}</h2>
+        <div className="flex back-color justify-between p-2 items-center border-b">
+            <h2 className="text-sm text-white font-bold text-balck">{title}</h2>
             {headerContent}
         </div>
         {children}
@@ -65,7 +65,7 @@ const PayTax = () => {
                 headerContent={
                     <button 
                         onClick={toggleAmounts}
-                        className="retro-btn">
+                        className="retro-btn text-sm">
                         {showAmounts ? 'Hide Amounts' : 'Show Amounts'}
                     </button>
                 }>

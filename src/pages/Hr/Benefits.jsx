@@ -43,7 +43,7 @@ const Benefits = ({setActivePage, setActiveEmployee}) => {
     };
 
     return (
-        <div className="background-color border text-gray-700">
+        <div className="background-color border m-2 text-gray-700">
             
             <div className="flex p-2 border-b table-background-color justify-between items-center mb-4">
                 <h2 className="text-[18px] font-bold text-gray-800">Benefits</h2>

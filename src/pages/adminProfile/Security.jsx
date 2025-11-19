@@ -148,17 +148,17 @@ const Security = () => {
             <div className="background-color shadow-md border text-black">
                 
                 {/* Header with Title and Buttons */}
-                <div className="flex justify-between items-center p-2 border-b">
-                    <h2 className="text-xl font-bold text-gray-800">Security</h2>
+                <div className="flex back-color justify-between items-center p-2 border-b">
+                    <h2 className="text-xl font-bold text-white">Security</h2>
                     <div className="flex gap-3">
                         <button 
                             onClick={() => setIsPasswordModalOpen(true)}
-                            className="retro-btn">
+                            className="retro-btn text-sm">
                             Change Password
                         </button>
                         <button 
                             onClick={() => setIs2FAModalOpen(true)}
-                            className="retro-btn">
+                            className="retro-btn text-sm">
                             Setup 2FA
                         </button>
                     </div>

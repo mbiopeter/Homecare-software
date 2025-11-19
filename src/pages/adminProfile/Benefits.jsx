@@ -81,16 +81,16 @@ export const Benefits = ({activeEmployee}) => {
     
     return (
         <>
-            <div className="background-color shadow-md border p-6 text-black">
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xl font-bold text-gray-800">My Benefits</h2>
+            <div className="background-color shadow-md border text-black">
+                <div className="flex justify-between p-2 items-center mb-2 back-color">
+                    <h2 className="text-sm font-bold text-white">My Benefits</h2>
                     {!activeEmployee &&<button 
                         onClick={openModal}
-                        className="retro-btn">
+                        className="retro-btn text-sm">
                         Change Elections
                     </button>}
                 </div>
-                <ul className="list-disc ml-5 space-y-2">
+                <ul className="list-disc ml-5 space-y-2 p-2">
                     {currentBenefits.length > 0 ? (
                         currentBenefits.map(benefit => (
                             <li key={benefit.id} className="text-gray-600 font-medium">

@@ -44,16 +44,16 @@ const ActivityLogs = () => {
     );
 
     return (
-        <div className="background-color shadow-xl border text-gray-900">
-            <div className="flex table-background-color justify-between items-center border-b p-2">
-                <h2 className="text-[18px] font-bold text-gray-800">Activity Logs</h2>
+        <div className="background-color shadow-xl border text-text">
+            <div className="flex table-background-color justify-between items-center back-color border-b p-2">
+                <h2 className="text-lg font-bold text-white">Activity Logs</h2>
                 
                 <input
                     type="text"
                     placeholder="Search actions..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="retro-input py-2"
+                    className="retro-input py-1"
                 />
             </div>
 

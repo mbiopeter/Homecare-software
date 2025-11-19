@@ -11,7 +11,7 @@ const Card = ({ title, value,icon: Icon  }) => (
 )
 
 export const Dashboard = ({setActivePage}) => (
-    <div className="">
+    <div className="p-2">
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2 mb-2">
             <Card title="Employees" value="2" icon={User}/>
             <Card title="Open Time Off" value="1" icon={Clock4}/>

@@ -856,7 +856,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 message={deleteConfirmationMessage}
                 onClose={() => setShowDeleteConfirmation(false)}
                 onSave={() => deletionItem()}/>}
-            <div className="bg-slate-50 text-slate-800 ">
+            <div className="bg-slate-50 p-2 text-slate-800 ">
 
                 <main className="flex flex-col md:flex-row w-full pt-2 gap-1">
                     {/* Sidebar */}
@@ -869,8 +869,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     {/* Content */}
                     <section className="w-full md:w-[85%] md:max-h-[85vh] min-h-[85vh] overflow-y-auto">
                         {/* USERS TAB */}
-                        <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
-                            <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
+                        <div id="tab-users" className={`card p-2 ${activeTab !== 'users' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] overflow-auto border`}>
+                            <div className="flex flex-col md:flex-row md:items-center  background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Employees/Users</h2>
                                     <p className="text-xs text-slate-500">Manage lifecycle, credentials, memberships, and app access.</p>
@@ -904,7 +904,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* GROUPS TAB */}
-                        <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                        <div id="tab-groups" className={`card p-2 ${activeTab !== 'groups' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border overflow-auto`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Groups</h2>
@@ -933,7 +933,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* APPS TAB */}
-                        <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                        <div id="tab-apps" className={`card p-2 ${activeTab !== 'apps' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border overflow-auto`}>
                             <div className="flex flex-col md:flex-row  md:items-center background-color p-2 border md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Apps & Access</h2>
@@ -962,7 +962,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* ROLES TAB */}
-                        <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                        <div id="tab-roles" className={`card p-2 ${activeTab !== 'roles' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border overflow-auto`}>
                             <div className="flex flex-col md:flex-row items-center background-color h-full p-2 border md:justify-between ">
                                 <div>
                                     <h2 className="text-base font-semibold">Directory Roles & Permissions</h2>
@@ -1020,7 +1020,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* POLICIES TAB */}
-                        <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                        <div id="tab-policies" className={`card p-2 ${activeTab !== 'policies' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border overflow-auto`}>
                             <div className='flex flex-col md:flex-row md:justify-between background-color p-2 border'>
                                 <div>
                                     <h2 className="text-base font-semibold">Auth & Password Policies</h2>

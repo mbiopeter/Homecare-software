@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { RetroModal } from '../../components/RetroModal';
-const assignedAssetsData = [
+import React, { useState } from "react";
+import { RetroModal } from "../../components/RetroModal";
+
+const initialAssignedAssets = [
     {
         id: 1,
         name: "Laptop",
@@ -17,46 +18,60 @@ const assignedAssetsData = [
     },
 ];
 
-
+// Modal content for reporting an issue
 const ReportIssueContent = ({ assetName, formData, handleChange }) => (
     <div className="p-4">
         <p className="text-gray-900 mb-4">
-            Reporting issue for: <span className="font-[500] text-gray-800">{assetName}</span>
+            Reporting issue for: <span className="font-medium">{assetName}</span>
         </p>
 
-        {/* Issue Subject */}
         <div className="flex flex-col mb-4">
-            <label htmlFor="subject" className="text-sm font-medium text-gray-700 mb-1">
-                Subject
-            </label>
+            <label className="text-sm font-medium text-gray-700 mb-1">Subject</label>
             <input
                 type="text"
-                id="subject"
                 name="subject"
                 value={formData.subject}
                 onChange={handleChange}
-                placeholder="e.g., Screen won't turn on, Keyboard sticking"
-                className="retro-input py-2 w-full"/>
+                placeholder="e.g., Screen won't turn on"
+                className="retro-input py-2 w-full"
+            />
         </div>
 
-        {/* Issue Details */}
         <div className="flex flex-col mb-4">
-            <label htmlFor="details" className="text-sm font-medium text-gray-700 mb-1">
-                Details
-            </label>
+            <label className="text-sm font-medium text-gray-700 mb-1">Details</label>
             <textarea
-                id="details"
                 name="details"
                 value={formData.details}
                 onChange={handleChange}
                 rows="4"
-                placeholder="Please describe the problem in detail."
-                className="retro-input py-2 w-full"/>
+                placeholder="Describe the problem in detail."
+                className="retro-input py-2 w-full"
+            />
         </div>
     </div>
 );
 
-const AssetRow = ({ asset, onReportIssue }) => (
+// Modal content for adding/editing an asset
+const AddAssetContent = ({ formData, handleChange }) => (
+    <div className="p-4 space-y-4">
+        {["name", "model", "serial", "assignedDate"].map((field) => (
+            <div key={field} className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                    {field.charAt(0).toUpperCase() + field.slice(1)}
+                </label>
+                <input
+                    type={field === "assignedDate" ? "date" : "text"}
+                    name={field}
+                    value={formData[field]}
+                    onChange={handleChange}
+                    className="retro-input py-2 w-full"
+                />
+            </div>
+        ))}
+    </div>
+);
+
+const AssetRow = ({ asset, onAction, actionLabel }) => (
     <div className="grid grid-cols-4 py-3 px-2 items-center border-b last:border-b-0 text-sm">
         <div>
             <p className="font-semibold text-gray-800">{asset.name}</p>
@@ -64,57 +79,101 @@ const AssetRow = ({ asset, onReportIssue }) => (
         </div>
         <div className="text-gray-800">{asset.serial}</div>
         <div className="text-gray-900">{asset.assignedDate}</div>
-
-        {/* Actions */}
         <div>
             <button
-                onClick={() => onReportIssue(asset)}
-                className="text-red-600 font-medium hover:text-red-800 transition duration-150 text-sm">
-                Report Issue
+                onClick={() => onAction(asset)}
+                className="text-blue-600 font-medium hover:text-blue-800 transition duration-150 text-sm">
+                {actionLabel}
             </button>
         </div>
     </div>
 );
 
-const Equipments = () => {
-    
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedAsset, setSelectedAsset] = useState(null);
-    const [formData, setFormData] = useState({ subject: '', details: '' });
+const Equipments = ({ activeEmployee }) => {
+    const [assets, setAssets] = useState(initialAssignedAssets);
 
+    // Modal state
+    const [isModalOpen, setModalOpen] = useState(false);
+    const [modalType, setModalType] = useState(null); // "report" or "add"
+    const [selectedAsset, setSelectedAsset] = useState(null);
+
+    const [formData, setFormData] = useState({
+        subject: "",
+        details: "",
+        name: "",
+        model: "",
+        serial: "",
+        assignedDate: "",
+    });
+
+    // Open modals
     const handleReportIssue = (asset) => {
         setSelectedAsset(asset);
-        setIsModalOpen(true);
+        setFormData({ subject: "", details: "" });
+        setModalType("report");
+        setModalOpen(true);
     };
 
+    const handleAddAsset = () => {
+        setFormData({ name: "", model: "", serial: "", assignedDate: "" });
+        setModalType("add");
+        setModalOpen(true);
+    };
+
+    // Handle form changes
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleIssueSubmit = () => {
-        if (!formData.subject || !formData.details) {
-            alert("Please fill out both the subject and details fields.");
-            return;
+    // Handle modal save
+    const handleSave = () => {
+        if (modalType === "report") {
+            if (!formData.subject || !formData.details) {
+                alert("Please fill both Subject and Details.");
+                return;
+            }
+            alert(`Issue reported for ${selectedAsset.name}`);
+            console.log("Reported Issue:", selectedAsset, formData);
+        } else if (modalType === "add") {
+            if (!formData.name || !formData.model || !formData.serial || !formData.assignedDate) {
+                alert("Please fill all fields for the asset.");
+                return;
+            }
+            const newAsset = { id: Date.now(), ...formData };
+            setAssets((prev) => [...prev, newAsset]);
         }
-
-        console.log(`Issue Reported for ${selectedAsset.name}:`, formData);
-        alert(`Issue for ${selectedAsset.name} has been reported! IT support will contact you shortly.`);
         handleModalClose();
     };
+
+    const handleRemoveAsset = (assetId) => {
+        if (window.confirm("Are you sure you want to remove this asset?")) {
+            setAssets((prev) => prev.filter((a) => a.id !== assetId));
+        }
+    };
+
     const handleModalClose = () => {
-        setIsModalOpen(false);
+        setModalOpen(false);
         setSelectedAsset(null);
-        setFormData({ subject: '', details: '' });
     };
 
     return (
         <>
-            <div className="background-color shadow-md  border text-gray-900">
-                
-                <h2 className="text-[18px] font-bold text-gray-800 border-b p-2">Assigned Assets</h2>
+            <div className="background-color shadow-md border text-gray-900">
+                <div className="s p-2 back-color flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-white ">
+                        Assigned Assets
+                    </h2>
+                    {activeEmployee && (
+                        <div className="p-2  flex justify-end">
+                            <button onClick={handleAddAsset} className="retro-btn text-sm">
+                                Add Asset
+                            </button>
+                        </div>
+                    )}                    
+                </div>
 
-                {assignedAssetsData.length > 0 ? (
+                {assets.length > 0 ? (
                     <div>
                         <div className="grid grid-cols-4 pb-2 py-3 px-2 border-b-2 table-background-color text-sm font-semibold text-gray-500">
                             <div>Asset</div>
@@ -124,35 +183,44 @@ const Equipments = () => {
                         </div>
 
                         <div className="mt-2 space-y-1">
-                            {assignedAssetsData.map(asset => (
-                                <AssetRow 
-                                    key={asset.id} 
-                                    asset={asset} 
-                                    onReportIssue={handleReportIssue}/>
+                            {assets.map((asset) => (
+                                <AssetRow
+                                    key={asset.id}
+                                    asset={asset}
+                                    onAction={
+                                        activeEmployee
+                                            ? () => handleRemoveAsset(asset.id)
+                                            : handleReportIssue
+                                    }
+                                    actionLabel={activeEmployee ? "Remove" : "Report Issue"}
+                                />
                             ))}
                         </div>
                     </div>
                 ) : (
-                    <p className="text-center py-8 text-gray-500 italic">No assets are currently assigned to this employee.</p>
+                    <p className="text-center py-8 text-gray-500 italic">
+                        No assets are currently assigned.
+                    </p>
                 )}
-
             </div>
 
             <RetroModal
                 open={isModalOpen}
                 onClose={handleModalClose}
-                title="Report Asset Issue"
-                onSave={handleIssueSubmit}
-                saveButtonLabel="Submit Report">
-                {selectedAsset && (
+                title={modalType === "report" ? "Report Asset Issue" : "Add Asset"}
+                onSave={handleSave}>
+                {modalType === "report" && selectedAsset && (
                     <ReportIssueContent
                         assetName={selectedAsset.name}
                         formData={formData}
-                        handleChange={handleChange}/>
+                        handleChange={handleChange}
+                    />
                 )}
+
+                {modalType === "add" && <AddAssetContent formData={formData} handleChange={handleChange} />}
             </RetroModal>
         </>
     );
-}
+};
 
 export default Equipments;

@@ -58,7 +58,7 @@ const TrainingRow = ({ training, onViewDetails }) => {
 };
 
 
-const TrainingDetailsContent = ({ training, onStart, onComplete }) => {
+const TrainingDetailsContent = ({ training, onStart,activeEmployee, onComplete }) => {
     let ctaButton;
     let statusMessage = null;
 
@@ -69,7 +69,7 @@ const TrainingDetailsContent = ({ training, onStart, onComplete }) => {
                 Completed on: <span className="font-medium text-gray-900">{training.completionDate}</span>
             </p>
         );
-    } else if (training.status === 'In Progress') {
+    } else if (training.status === 'In Progress' && activeEmployee) {
         ctaButton = (
             <button
                 onClick={() => onComplete(training.id)}
@@ -82,7 +82,7 @@ const TrainingDetailsContent = ({ training, onStart, onComplete }) => {
         );
     } else {
         ctaButton = (
-            <button
+            activeEmployee &&<button
                 onClick={() => onStart(training.id)}
                 className="retro-btn">
                 Start Training
@@ -122,7 +122,7 @@ const TrainingDetailsContent = ({ training, onStart, onComplete }) => {
     );
 };
 
-const Compliance = () => {
+const Compliance = ({activeEmployee}) => {
     const [trainingModules, setTrainingModules] = useState(initialTrainingData);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedTraining, setSelectedTraining] = useState(null);
@@ -160,8 +160,9 @@ const Compliance = () => {
     return (
         <>
             <div className="background-color shadow-md border text-gray-700">
-                
-                <h2 className="text-[18px] p-2 font-bold text-gray-800  border-b">Training & Compliance</h2>
+                <div className='border-b back-color'>
+                    <h2 className="text-lg p-2 font-bold text-white ">Training & Compliance</h2>
+                </div>
 
                 {trainingModules.length > 0 ? (
                     <div>
@@ -198,6 +199,7 @@ const Compliance = () => {
                     <TrainingDetailsContent
                         training={selectedTraining}
                         onStart={handleStartTraining}
+                        activeEmployee={activeEmployee}
                         onComplete={handleCompleteTraining}/>
                 )}
             </RetroModal>

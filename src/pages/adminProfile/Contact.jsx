@@ -103,11 +103,11 @@ export const Contact = () => {
     return (
         <>
             <div className="background-color border shadow-md">
-                <div className="flex justify-between border-b items-center mb-4">
-                    <h2 className="text-[14px] p-2 font-bold text-gray-800">Contact Info</h2>
+                <div className="flex back-color justify-between border-b items-center mb-2">
+                    <h2 className="text-[14px] px-2 py-1 font-bold text-white">Contact Info</h2>
                     <button 
                         onClick={openModal}
-                        className="retro-btn py-1 px-3 m-2">
+                        className="retro-btn text-sm  px-3 m-2">
                         Edit
                     </button>
                 </div>

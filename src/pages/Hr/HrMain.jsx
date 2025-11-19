@@ -112,7 +112,7 @@ const HrMain = () => {
             )}
 
             {/* Main Content */}
-            <main className="flex-1 overflow-auto p-2">
+            <main className="flex-1 overflow-auto">
                 {renderPage()}
             </main>
         </div>

@@ -18,52 +18,29 @@ import Notes from './Notes';
 import { Calendar, Plus } from 'lucide-react'; 
 import { RetroModal } from '../../components/RetroModal';
 import { MoveLeft } from 'lucide-react';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
+import { ArrowLeftFromLine } from 'lucide-react';
+
 
 // 📌 Navigation Tabs Component
-const ProfileTabs = ({ activeTab, setActiveTab, activeEmployee }) => {
-    const AdiminProfileTabs = [
-        "Overview",
+    const tabs = [
         "Contact",
-        "Pay & Tax",
-        "Benefits",
-        "Time Off",
-        "My Documents",
-        "Security",
-        "Notifications",
-    ]
-    const EmployeeProfileTabs = [
-        "Overview",
         "Employment",
         "Compensation & Payroll",
+        "Pay & Tax",
         "Benefits",
-        "Time Off",
         "Skills & certs",
+        "Time Off",
         "Equipments",
+        "Documents",
         "Emergency Contact",
         "Compliance & Training",
         "Security",
         "Activity Logs",
-        "Documents",
+        "Notifications",
         "Notes",
     ]
-    const tabs = activeEmployee ? EmployeeProfileTabs : AdiminProfileTabs;
-
-    return (
-        <div className="retro-tab-container flex flex-wrap justify-start w-full gap-2 overflow-x-auto scrollbar-hide">
-            {tabs.map((tab) => (
-                <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`px-2 py-[2px] font-medium whitespace-nowrap text-xs sm:text-sm ${
-                        activeTab === tab ? 'retro-tab-active' : 'retro-tab-inactive'
-                    }`}
-                >
-                    {tab}
-                </button>
-            ))}
-        </div>
-    );
-};
 
 
 // Custom input style to match the provided images
@@ -231,7 +208,6 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     const [image, setImage] = useState(
         "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=387"
     );
-    const [openModal, setOpenModal] = useState(null);
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -242,119 +218,40 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
         }
     };
 
-    const open = (modalName) => setOpenModal(modalName);
-    const close = () => setOpenModal(null);
-    
-    // Placeholder actions
-    const handleSave = () => {
-        alert(`Saving data for ${openModal}...`);
-        close();
-    };
-
-    const handleClear = () => {
-        alert(`Clearing form for ${openModal}...`);
-    };
-
-
-    const renderModal = () => {
-        switch (openModal) {
-            case 'personal':
-                return (
-                    <RetroModal
-                        title="Edit Personal"
-                        open={true}
-                        onClose={close}
-                        onSave={handleSave}
-                        onClear={handleClear}>
-                        <EditPersonalModalContent />
-                    </RetroModal>
-                );
-            case 'contact':
-                return (
-                    <RetroModal
-                        title="Edit Contact"
-                        open={true}
-                        onClose={close}
-                        onSave={handleSave}
-                        onClear={handleClear}>
-                        <EditContactModalContent />
-                    </RetroModal>
-                );
-            case 'timeOff':
-                return (
-                    <RetroModal
-                        title="Request Time Off"
-                        open={true}
-                        onClose={close}
-                        onSave={handleSave}
-                        onClear={handleClear}>
-                        <RequestTimeOffModalContent />
-                    </RetroModal>
-                );
-            case '2fa':
-                return (
-                    <RetroModal
-                        title="Two-Factor Authentication"
-                        open={true}
-                        onClose={close}
-                        onSave={undefined} 
-                        onClear={undefined}>
-                        <TwoFactorAuthModalContent onClose={close} /> 
-                    </RetroModal>
-                );
-            case 'devices':
-                return (
-                    <RetroModal
-                        title="Known Devices"
-                        open={true}
-                        onClose={close}
-                        onSave={undefined} 
-                        onClear={undefined}>
-                        <ManageDevicesModalContent />
-                    </RetroModal>
-                );
-            case 'password':
-                return (
-                    <RetroModal
-                        title="Change Password"
-                        open={true}
-                        onClose={close}
-                        onSave={handleSave}
-                        onClear={handleClear}>
-                        <ChangePasswordModalContent />
-                    </RetroModal>
-                );
-            default:
-                return null;
-        }
+    const employee = activeEmployee ?? {
+        name: "Jemima Awiti",
+        title: "System Administrator",
+        dept: "Admin",
     };
 
     return (
-        <div className="background-color relative shadow-md retro-tab-container h-auto md:h-[90vh] p-6 w-full md:w-80 flex flex-col items-center">
-            <div className="absolute w-full justify-start top-1 left-1 ">
-                {activeEmployee &&<button
-                    type="button"
-                    onClick={() => setActivePage('Employees')}
-                    className="retro-btn flex-row itrms-center gap-1">
-                    <MoveLeft className="text-white" size={16} />
-                    <span className='text-xs'>Back</span>
-                </button>}
+        <div className="background-color relative  border h-auto  w-full md:w-80 flex flex-col items-center">
+
+            <div className='flex justify-between w-full p-2 back-color'>
+                {activeEmployee && (
+                    <ArrowLeftFromLine 
+                        onClick={() => setActivePage("Employees")}
+                        className='text-white cursor-pointer'/>
+                    )}
+                <span className='text-[14px] font-semibold text-white'>Profile Overview</span>
             </div>
+            {/* Profile Section */}
+            <div className="flex mt-1 flex-col sm:flex-row gap-4 items-center sm:items-start w-full p-2">
 
-            <div className="flex mt-6 flex-col sm:flex-row gap-5 items-center sm:items-start">
-
+                {/* Profile Image */}
                 <div className="relative">
                     <img
                         src={image}
                         alt="Profile"
-                        className="w-24 h-34 rounded-sm object-cover border-4 border-white shadow-md"
-                    />
+                        className="w-24 h-34 rounded-sm object-cover border-4 border-white shadow-md"/>
+
                     <label
                         htmlFor="upload"
                         className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 cursor-pointer hover:bg-blue-700 transition"
                         title="Change profile photo">
                         <Plus className="w-4 h-4" />
                     </label>
+
                     <input
                         id="upload"
                         type="file"
@@ -364,17 +261,27 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
                     />
                 </div>
 
-                <div className="text-center sm:text-left">
-                    <h2 className="text-lg font-semibold text-gray-800">{activeEmployee ? activeEmployee.name : 'Jemima Awiti'}</h2>
-                    <p className="text-xs text-gray-500">{activeEmployee ? activeEmployee.title : 'System Administrator'}</p>
+                {/* Profile Info */}
+                <div className="text-center sm:text-left space-y-1">
+                    <h2 className="text-lg font-semibold text-gray-800">
+                        {employee.name}
+                    </h2>
+
+                    <p className="text-xs text-gray-500">
+                        {employee.title}
+                    </p>
 
                     <div className="mt-2 space-y-1">
                         <p className="text-gray-600 text-sm">
-                            <span className="font-medium text-gray-700">EMP-2048-73</span>
+                            <span className="font-medium text-gray-700">
+                                EMP-2048-73
+                            </span>
                         </p>
+
                         <span className="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded">
                             Administrator
                         </span>
+
                         <div>
                             <span className="bg-green-100 text-green-700 text-xs font-medium px-2 py-1 rounded">
                                 Active
@@ -384,85 +291,53 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
                 </div>
             </div>
 
-            <div className="mt-6 w-full text-sm text-gray-700">
+            {/* Additional Details */}
+            <div className=" w-full text-sm text-gray-700 p-2">
                 <div className="flex justify-between flex-wrap gap-2">
                     <div className="flex flex-col gap-1">
-                        <span className="text-gray-900">{activeEmployee ? activeEmployee.dept : 'Admin'}</span>
-                        <span className="text-gray-900">Location</span>
+                        <span className="text-gray-900">
+                            {employee.dept || 'Admin'}
+                        </span>
+                        <span className="text-gray-900">
+                            Location
+                        </span>
                     </div>
+
                     <div className="flex flex-col gap-1 text-right">
-                        <span className="font-medium">{activeEmployee ? activeEmployee.name : 'Jemima Awiti'}</span>
+                        <span className="font-medium">{employee.name}</span>
                         <span className="font-medium">Nairobi, Kenya</span>
                     </div>
                 </div>
             </div>
 
-            {/* === Buttons with Modal Triggers === */}
-            <div className="mt-6 flex flex-col sm:flex-row w-full gap-2">
-                <button
-                    onClick={() => open('personal')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Edit Personal
-                </button>
-                <button
-                    onClick={() => open('contact')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Edit Contact
-                </button>
-            </div>
-
-            <div className="mt-4 flex flex-col sm:flex-row w-full gap-2">
-                <button
-                    onClick={() => open('timeOff')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Request Time Off
-                </button>
-                <button
-                    onClick={() => open('password')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Change Password
-                </button>
-            </div>
-
-            <div className="mt-4 flex flex-col sm:flex-row w-full gap-2">
-                <button
-                    onClick={() => open('2fa')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Set up 2FA
-                </button>
-                <button
-                    onClick={() => open('devices')}
-                    className="w-full retro-btn p-2 text-sm">
-                    Manage Devices
-                </button>
-            </div>
-            {renderModal()}
         </div>
     );
 };
 
+
 //Main Profile Page
 const AdminProfile = ({setActivePage, activeEmployee}) => {
-    const [activeTab, setActiveTab] = useState("Benefits");
+    const [activeTab, setActiveTab] = useState(localStorage.getItem('AdminProfiletabs') || "Contact");
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    const toggleMenu = () => setIsMenuOpen(prev => !prev);
 
     const renderContent = () => {
         switch (activeTab) {
-            case "Overview":
-                return <Overview />;
             case "Contact":
                 return <Contact />;
             case "Employment":
-                return <Employment />;
+                return <Employment  activeEmployee={activeEmployee}/>;
             case "Compensation & Payroll":
-                return <Compensation />;
+                return <Compensation activeEmployee={activeEmployee}/>;
             case "Skills & certs":
-                return <SkillsCertifications />;
+                return <SkillsCertifications activeEmployee={activeEmployee}/>;
             case "Equipments":
-                return <Equipments />;
+                return <Equipments activeEmployee={activeEmployee}/>;
             case "Emergency Contact":
-                return <Emergency />;
+                return <Emergency activeEmployee={activeEmployee} />;
             case "Compliance & Training":
-                return <Compliance />;
+                return <Compliance activeEmployee={activeEmployee}/>;
             case "Activity Logs":
                 return <ActivityLogs />;
             case "Notes":
@@ -473,14 +348,12 @@ const AdminProfile = ({setActivePage, activeEmployee}) => {
                 return <PayTax />;
             case "Time Off":
                 return <Timeoff activeEmployee={activeEmployee}/>;
-            case "My Documents":
-                return <MyDocuments />;
             case "Documents":
                 return <MyDocuments />;
             case "Security":
                 return <Security />;
             case "Notifications":
-                return <Notifications />;
+                return <Notifications activeEmployee={activeEmployee}/>;
             default:
                 return (
                     <div className="background-color shadow-md p-6 text-gray-800 border rounded-lg">
@@ -491,13 +364,60 @@ const AdminProfile = ({setActivePage, activeEmployee}) => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
-            <div className="flex flex-col md:flex-row gap-4">
+        <div className="min-h-screen bg-gray-50">
+            <div className="flex flex-col md:flex-row p-2">
                 <ProfileCard activeEmployee={activeEmployee} setActivePage={setActivePage}/>
                 <div className="flex-1">
-                    <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} activeEmployee={activeEmployee}/>
-                    <div className="mt-4">{renderContent()}</div>
+                    <Overview />
                 </div>
+            </div>
+            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
+                {/* Mobile Menu */}
+                <div className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
+                    <div className="flex justify-end p-4">
+                        <button onClick={toggleMenu} className="text-black">
+                            <CloseIcon />
+                        </button>
+                    </div>
+                    <nav className="flex flex-col p-4 space-y-2">
+                        {/* Use the filtered navLinks */}
+                        {tabs.map((item, index) => (
+                            <div key={index}>
+                                <div className="flex items-center justify-between">
+                                    <button
+                                        className="block dark-blue-text text-[14px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
+                                        onClick={() => {
+                                            setActiveTab(item);
+                                            localStorage.getItem('AdminProfiletabs', item)
+                                            setIsMenuOpen(false);
+                                        }}>
+                                        {item}
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </nav>
+                </div>
+
+                {/* Desktop Navigation */}
+                <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
+                    {/* Use the filtered navLinks */}
+                    {tabs.map((item, index) => (
+                        <div key={index} className="relative group cursor-normal">
+                            <button onClick={() => setActiveTab(item)} className="flex gap-[5px] flex-col items-center" >
+                                <span className={`dark-blue-text text-[10px] font-bold uppercase text-nowrap mb-[5px]` }>
+                                    {item}
+                                </span>
+                                <span className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-black duration-300
+                                    ${activeTab === item ? 'w-full' : 'w-0 group-hover:w-full'}
+                                `}></span>
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div className='px-2 max-h-[50vh] overflow-auto'>
+                <div className="mt-4">{renderContent()}</div>
             </div>
         </div>
     );

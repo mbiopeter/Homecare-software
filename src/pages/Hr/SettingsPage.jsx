@@ -29,7 +29,7 @@ const SettingsPage = () => {
     };
 
     return (
-        <div className="background-color border text-gray-700">
+        <div className="background-color border text-gray-700 m-2">
             <div className='flex p-2 border-b flex-row items-center table-background-color justify-between'>
                 <h2 className="text-[18px] font-bold text-gray-800">Settings</h2>
                 <button
@@ -101,7 +101,7 @@ const SettingsPage = () => {
                         <label htmlFor="ipAllowlist" className="text-sm font-medium text-gray-700 block mb-1">
                             IP Allowlist
                         </label>
-                        <textarea
+                        <input
                             id="ipAllowlist"
                             name="ipAllowlist"
                             value={settings.ipAllowlist}

@@ -35,7 +35,7 @@ const Audit = () => {
     );
 
     return (
-        <div className="background-color border text-gray-700">
+        <div className="background-color border m-2 text-gray-700">
             
             <div className="flex table-background-color  p-2 justify-between border-b items-center mb-6">
                 <h2 className="text-[18px] font-bold text-gray-800">Audit Log</h2>
