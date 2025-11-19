@@ -159,7 +159,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
 }
 
 
-export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, children,}) => {
+export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint,loading, children,}) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -248,7 +248,10 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint, c
                         </div>
 
                         {/* Content */}
-                        <div className="p-3">
+                        <div className="p-3 relative">
+                            {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#94a3b8c2] flex justify-center items-center">
+                                <Loader type="white"/>
+                            </div>}                        
                             <div className="bg-slate-300 border border-black max-h-[calc(75vh-140px)] overflow-auto p-3 space-y-3">
                                 {children}
                             </div>

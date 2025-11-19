@@ -41,7 +41,7 @@ export const VisitTypeModal = ({ onClose, onSelectRegular, onSelectStandalone })
                             setTimeout(onSelectStandalone, 400);
                         }}
                         className="w-full bg-gray-700 px-4 py-2 rounded border border-gray-500 shadow-inner hover:bg-gray-600 transition">
-                        Standalone Visit
+                        On-shift Visit
                     </button>
                 </div>
 

@@ -8,6 +8,7 @@ import { ToastModal } from '../../components/ToastModal';
 import { RetroLargeModal, RetroModal } from '../../components/RetroModal';
 import { User, Car, Clock } from "lucide-react";
 import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { format, addDays } from 'date-fns';
 
 const reasonsForModification = [
     'Patient condition change',
@@ -334,15 +335,19 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     );
 };
 
-
-
 export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave }) => {
     const shiftTemplates = getGlobalShifts();
     const today = new Date().toISOString().split("T")[0];
     const visitTypes = getGlobalVisitTypes();
+    const allClients = getGlobalClients();
 
+    const [showPopup, setShowPopup] = useState(false);
+    const [showPopupTitle, setShowPopupTiltle] = useState("");
+    const [showPopupMessage, setShowPopupMessage] = useState("");
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         title: "",
+        client:"",
         visitType: "",
         date: today,
         shift: "",
@@ -393,208 +398,265 @@ export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave
     };
 
     // Save Handler
-    const handleSaveClick = () => {
-        const requestBody = {
-            title: formData.title,
-            visitType: formData.visitType,
-            visitDate: formData.date,
-            startingTime: `${formData.date}T${formData.startTime}:00`,
-            endingTime: `${formData.date}T${formData.endTime}:00`,
-            location: formData.location,
-            participants: formData.participants,
-            notes: formData.notes,
-            repeat: formData.repeat,
-            repeatFrom: formData.repeatFrom,
-            repeatTo: formData.repeatTo,
-            visitShiftTypeId: formData.visitShiftTypeId,
-            reminder: {
-                type: formData.reminderType,
-                minutesBefore: formData.reminderMinutes,
-            },
-        };
+    const handleSaveClick = async () => {
+        setLoading(true);
+        try{
+            const start = new Date(formData.repeatFrom);
+            const end = new Date(formData.repeatTo);
+            const requestBodies = [];
+            for (let current = start; current <= end; current = addDays(current, 1)) {
+                const dateStr = format(current, 'yyyy-MM-dd');
+                const endDateObj = new Date(current);
+                if (formData.shift === 'NOC') {
+                    endDateObj.setDate(endDateObj.getDate() + 1);
+                }
 
-        console.log("Standalone Visit Request Body:", requestBody);
-        if (onSave) onSave(requestBody);
+                requestBodies.push({
+                    title: formData.title,
+                    visitType: {
+                        visitTypeId:formData.visitType
+                    },
+                    visitDate: dateStr,
+                    visitStatus:'Standalone',
+                    startingTime: `${dateStr}T${formData.startTime}:00`,
+                    endingTime: `${format(endDateObj, 'yyyy-MM-dd')}T${formData.endTime}:00`,
+                    location: formData.location,
+                    participants: formData.participants,
+                    notes: formData.notes,
+                    visitShiftType: {
+                        visitShiftTypeId:formData.visitShiftTypeId
+                    },
+                    client: {
+                        clientId: formData.client 
+                    },
+                    reminderType: formData.reminderType,
+                    reminderMinutes: formData.reminderMinutes,
+                });
+            }
+
+            const response = await axios.post(
+                `https://api.clockincare.com/Custom/Visit/addAll`,
+                requestBodies,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    },
+                },
+            );
+
+            if (response) {
+                setShowPopup(true);
+                setShowPopupTiltle('Visit');
+                setShowPopupMessage('Visit Successfully created!');
+                setShowStandAlone(false);
+            }
+        }catch(error){
+            console.log(error);
+            setShowPopup(true);
+            setShowPopupTiltle('Visit');
+            setShowPopupMessage('Unable to create Visit at the monent!');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
-        <RetroModal
-            open={showStandAlone}
-            onClose={() => setShowStandAlone(false)}
-            onSave={handleSaveClick}
-            title="Create Standalone Visit"
-            large={true}>
-            <div className="p-4 flex flex-col gap-4 text-[14px]">
-                {/* Title */}
-                <label>
-                    <div className="mb-1 font-semibold">Title<span className="text-red-600">*</span></div>
-                    <input
-                        type="text"
-                        name="title"
-                        value={formData.title}
-                        onChange={handleChange}
-                        className="retro-input w-full"
-                        placeholder="Visit title"
-                    />
-                </label>
-
-                {/* Visit Type */}
-                <label>
-                    <div className="mb-1 font-semibold">Visit Type<span className="text-red-600">*</span></div>
-                    <select
-                        name="visitType"
-                        value={formData.visitType}
-                        onChange={handleChange}
-                        className="retro-input w-full">
-                        <option value="" selected>select</option>
-                        {(visitTypes || []).map((item, index) => (
-                            <option key={index} value={item.visitTypeId}>{item.label}</option>
-                        ))}
-                    </select>
-                </label>
-                {/* Date */}
-                <label>
-                    <div className="mb-1 font-semibold">Date<span className="text-red-600">*</span></div>
-                    <input
-                        type="date"
-                        name="date"
-                        value={formData.date}
-                        onChange={handleChange}
-                        className="retro-input w-full"/>
-                </label>
-
-                {/* Shift Type */}
-                <label>
-                    <div className="mb-1 font-semibold">Shift Type<span className="text-red-600">*</span></div>
-                    <select
-                        name="shift"
-                        value={formData.shift}
-                        onChange={handleChange}
-                        className="retro-input w-full">
-                        <option value="">Select shift</option>
-                        {shiftTemplates?.map((item, index) => (
-                            <option key={index} value={item.code}>
-                                {item.code} ({item.start}-{item.end})
-                            </option>
-                        ))}
-                    </select>
-                </label>
-
-                {/* Start/End Time */}
-                <div className="flex gap-2">
-                    <label className="w-1/2">
-                        <div className="mb-1 font-semibold">Start Time<span className="text-red-600">*</span></div>
+        <>
+            {showPopup &&<ToastModal 
+                title={showPopupTitle}
+                message={showPopupMessage}
+                onClose={() => setShowPopup(false)}
+            />}
+            <RetroModal
+                open={showStandAlone}
+                onClose={() => setShowStandAlone(false)}
+                onSave={handleSaveClick}
+                title="Create On-shift Visit"
+                loading={loading}
+                large={true}>
+                <div className="p-4 flex flex-col gap-4 text-[14px]">
+                    {/* Title */}
+                    <label>
+                        <div className="mb-1 font-semibold">Title<span className="text-red-600">*</span></div>
                         <input
-                            type="time"
-                            name="startTime"
-                            value={formData.startTime}
+                            type="text"
+                            name="title"
+                            value={formData.title}
                             onChange={handleChange}
-                            className="retro-input w-full"/>
+                            className="retro-input w-full"
+                            placeholder="Visit title"
+                        />
                     </label>
-
-                    <label className="w-1/2">
-                        <div className="mb-1 font-semibold">End Time<span className="text-red-600">*</span></div>
-                        <input
-                            type="time"
-                            name="endTime"
-                            value={formData.endTime}
-                            onChange={handleChange}
-                            className="retro-input w-full"/>
-                    </label>
-                </div>
-
-                {/* Location */}
-                <label>
-                    <div className="mb-1 font-semibold">Location</div>
-                    <input
-                        type="text"
-                        name="location"
-                        value={formData.location}
-                        onChange={handleChange}
-                        className="retro-input w-full"
-                        placeholder="e.g., Clinic, Patient home, Telehealth"/>
-                </label>
-
-                {/* Participants */}
-                <label>
-                    <div className="mb-1 font-semibold">Participants (optional)</div>
-                    <textarea
-                        name="participants"
-                        value={formData.participants}
-                        onChange={handleChange}
-                        className="retro-input w-full"
-                        placeholder="e.g., Therapist, RN, Daughter, Case Manager"/>
-                </label>
-
-                {/* Notes */}
-                <label>
-                    <div className="mb-1 font-semibold">Notes</div>
-                    <textarea
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        className="retro-input w-full"
-                        placeholder="Add visit purpose, prep notes, follow-up items..."/>
-                </label>
-
-                {/* Repeat */}
-                <label className="flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        name="repeat"
-                        checked={formData.repeat}
-                        onChange={handleChange}
-                        className="w-4 h-4"/>
-                    <div className="font-semibold">Repeat</div>
-                </label>
-
-                {formData.repeat && (
-                    <div className="flex flex-col gap-4">
-                        <label>
-                            <div className="mb-1 font-semibold">Repeat From</div>
-                            <input
-                                type="date"
-                                name="repeatFrom"
-                                value={formData.repeatFrom}
-                                onChange={handleChange}
-                                className="retro-input w-full"/>
-                        </label>
-                        <label>
-                            <div className="mb-1 font-semibold">Repeat To</div>
-                            <input
-                                type="date"
-                                name="repeatTo"
-                                value={formData.repeatTo}
-                                onChange={handleChange}
-                                className="retro-input w-full"/>
-                        </label>
-                    </div>
-                )}
-
-                {/* Reminders */}
-                <div>
-                    <div className="mb-1 font-semibold">Reminders</div>
-                    <div className="flex gap-3">
+                    {/* client name */}
+                    <label>
+                        <div className="mb-1 font-semibold">Client Name <span className='text-red-600'>*</span></div>
                         <select
-                            name="reminderType"
-                            value={formData.reminderType}
+                            name="client"
+                            value={formData.client}
                             onChange={handleChange}
-                            className="retro-input w-1/2">
-                            <option value="Notification">Notification</option>
-                            <option value="SMS">EMAIL</option>
+                            className="retro-input w-full">
+                                <option value="">Select client</option>
+                            {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
                         </select>
-
-                        <input
-                            type="number"
-                            name="reminderMinutes"
-                            value={formData.reminderMinutes}
+                    </label>
+                    {/* Visit Type */}
+                    <label>
+                        <div className="mb-1 font-semibold">Visit Type<span className="text-red-600">*</span></div>
+                        <select
+                            name="visitType"
+                            value={formData.visitType}
                             onChange={handleChange}
-                            className="retro-input w-1/2"
-                            placeholder="Minutes before"/>
+                            className="retro-input w-full">
+                            <option value="" selected>select</option>
+                            {(visitTypes || []).map((item, index) => (
+                                <option key={index} value={item.visitTypeId}>{item.label}</option>
+                            ))}
+                        </select>
+                    </label>
+                    {/* Date */}
+                    <label>
+                        <div className="mb-1 font-semibold">Date<span className="text-red-600">*</span></div>
+                        <input
+                            type="date"
+                            name="date"
+                            value={formData.date}
+                            onChange={handleChange}
+                            className="retro-input w-full"/>
+                    </label>
+
+                    {/* Shift Type */}
+                    <label>
+                        <div className="mb-1 font-semibold">Shift Type<span className="text-red-600">*</span></div>
+                        <select
+                            name="shift"
+                            value={formData.shift}
+                            onChange={handleChange}
+                            className="retro-input w-full">
+                            <option value="">Select shift</option>
+                            {shiftTemplates?.map((item, index) => (
+                                <option key={index} value={item.code}>
+                                    {item.code} ({item.start}-{item.end})
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    {/* Start/End Time */}
+                    <div className="flex gap-2">
+                        <label className="w-1/2">
+                            <div className="mb-1 font-semibold">Start Time<span className="text-red-600">*</span></div>
+                            <input
+                                type="time"
+                                name="startTime"
+                                value={formData.startTime}
+                                onChange={handleChange}
+                                className="retro-input w-full"/>
+                        </label>
+
+                        <label className="w-1/2">
+                            <div className="mb-1 font-semibold">End Time<span className="text-red-600">*</span></div>
+                            <input
+                                type="time"
+                                name="endTime"
+                                value={formData.endTime}
+                                onChange={handleChange}
+                                className="retro-input w-full"/>
+                        </label>
+                    </div>
+
+                    {/* Location */}
+                    <label>
+                        <div className="mb-1 font-semibold">Location</div>
+                        <input
+                            type="text"
+                            name="location"
+                            value={formData.location}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                            placeholder="e.g., Clinic, Patient home, Telehealth"/>
+                    </label>
+
+                    {/* Participants */}
+                    <label>
+                        <div className="mb-1 font-semibold">Participants (optional)</div>
+                        <textarea
+                            name="participants"
+                            value={formData.participants}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                            placeholder="e.g., Therapist, RN, Daughter, Case Manager"/>
+                    </label>
+
+                    {/* Notes */}
+                    <label>
+                        <div className="mb-1 font-semibold">Notes</div>
+                        <textarea
+                            name="notes"
+                            value={formData.notes}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                            placeholder="Add visit purpose, prep notes, follow-up items..."/>
+                    </label>
+
+                    {/* Repeat */}
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            name="repeat"
+                            checked={formData.repeat}
+                            onChange={handleChange}
+                            className="w-4 h-4"/>
+                        <div className="font-semibold">Repeat</div>
+                    </label>
+
+                    {formData.repeat && (
+                        <div className="flex flex-col gap-4">
+                            <label>
+                                <div className="mb-1 font-semibold">Repeat From</div>
+                                <input
+                                    type="date"
+                                    name="repeatFrom"
+                                    value={formData.repeatFrom}
+                                    onChange={handleChange}
+                                    className="retro-input w-full"/>
+                            </label>
+                            <label>
+                                <div className="mb-1 font-semibold">Repeat To</div>
+                                <input
+                                    type="date"
+                                    name="repeatTo"
+                                    value={formData.repeatTo}
+                                    onChange={handleChange}
+                                    className="retro-input w-full"/>
+                            </label>
+                        </div>
+                    )}
+
+                    {/* Reminders */}
+                    <div>
+                        <div className="mb-1 font-semibold">Reminders</div>
+                        <div className="flex gap-3">
+                            <select
+                                name="reminderType"
+                                value={formData.reminderType}
+                                onChange={handleChange}
+                                className="retro-input w-1/2">
+                                <option value="Notification">Notification</option>
+                                <option value="SMS">EMAIL</option>
+                            </select>
+
+                            <input
+                                type="number"
+                                name="reminderMinutes"
+                                value={formData.reminderMinutes}
+                                onChange={handleChange}
+                                className="retro-input w-1/2"
+                                placeholder="Minutes before"/>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
@@ -945,28 +1007,11 @@ export const  VisitsModification = ({
     );
 }
 
-// Dummy data for standalone visit details
-const dummyStandaloneVisit = {
-    title: "Physical Therapy Follow‑up",
-    visitType: "Regular Visit",
-    date: "2025-02-10",
-    startTime: "10:00",
-    endTime: "11:00",
-    location: "Patient Home",
-    participants: "Client, Therapist",
-    notes: "Client reported mild soreness. Performed mobility exercises.",
-    shiftLabel: "AM Shift",
-    shiftStart: "08:00",
-    shiftEnd: "12:00",
-    reminderType: "Notification",
-    reminderMinutes: 60,
-    status: "Standalone",
-};
 
-export const StandaloneDetailsModal = ({ standAloneDetails, setStandAloneDetails }) => {
-    const data = dummyStandaloneVisit;
+export const StandaloneDetailsModal = ({ data, standAloneDetails, setStandAloneDetails }) => {
     const [showPopup, setShowPopup] = useState(false);
     const [popupMessage, setPopupMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const statusStyle = {
         backgroundColor: "#7c3aed",
@@ -977,10 +1022,37 @@ export const StandaloneDetailsModal = ({ standAloneDetails, setStandAloneDetails
         fontWeight: 600,
     };
 
-    const markStatus = (newStatus) => {
-        setPopupMessage(`Visit marked as ${newStatus}!`);
-        setShowPopup(true);
+    const handleVerifyCompleted = async (status) => {
+        setLoading(true);
+        try {
+            const requestBody = { visitStatus: status };
+            const visit_Id = data?.visitCode;
+            if (!visit_Id) return;
+
+            const response = await axios.patch(
+                `https://api.clockincare.com/Custom/Visit/${visit_Id}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setPopupMessage(`Visit marked as ${status}!`);
+                setShowPopup(true);
+                setStandAloneDetails(false);
+            }
+        } catch (error) {
+            console.log(error);
+            setPopupMessage(`Unable to mark visit as ${status}!`);
+            setShowPopup(true);
+        } finally{
+            setLoading(false)
+        }
     };
+
+    const safeLabel = (obj) => obj?.label || "N/A";
 
     return (
         <>
@@ -995,53 +1067,58 @@ export const StandaloneDetailsModal = ({ standAloneDetails, setStandAloneDetails
             <RetroLargeModal
                 open={standAloneDetails}
                 onClose={() => setStandAloneDetails(false)}
-                title="Standalone Visit Details">
+                loading={loading}
+                title="on-shift Visit Details">
                 <div className="p-5 text-sm space-y-6 print-modal">
 
                     {/* STATUS TAG */}
                     <div className="flex justify-end mb-4">
-                        <span style={statusStyle}>{data.status}</span>
+                        <span style={statusStyle}>{data?.status === 'Standalone' ? 'On-shift' : "N/A"}</span>
                     </div>
 
                     {/* GRID SECTION */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                        <InfoCard label="Title" value={data.title} />
-                        <InfoCard label="Visit Type" value={data.visitType} />
-                        <InfoCard label="Date" value={data.date} />
-                        <InfoCard label="Time" value={`${data.startTime} → ${data.endTime}`} />
-                        <InfoCard label="Shift" value={`${data.shiftLabel} (${data.shiftStart} → ${data.shiftEnd})`} />
-                        <InfoCard label="Location" value={data.location} />
+                        <InfoCard label="Title" value={data?.title || "N/A"} />
+                        <InfoCard label="Visit Type" value={safeLabel(data?.visitType)} />
+                        <InfoCard label="Date" value={data?.date || "N/A"} />
+                        <InfoCard label="Time" value={data?.time || "N/A"} />
+                        <InfoCard 
+                            label="Shift" 
+                            value={`${safeLabel(data?.shiftType)} (${data?.shiftType?.start || "N/A"} → ${data?.shiftType?.end || "N/A"})`} 
+                        />
+                        <InfoCard label="Location" value={data?.location || "N/A"} />
+                        <InfoCard label="Client" value={data?.client || "N/A"} />
                     </div>
 
                     {/* PARTICIPANTS */}
                     <div className="border table-background-color p-4">
                         <h3 className="text-sm font-semibold mb-2">Participants</h3>
-                        <p>{data.participants || "N/A"}</p>
+                        <p>{data?.participants || "N/A"}</p>
                     </div>
 
                     {/* NOTES */}
                     <div className="border table-background-color p-4">
                         <h3 className="text-sm font-semibold mb-2">Notes</h3>
-                        <p className="whitespace-pre-wrap text-gray-700">{data.notes || "No notes recorded."}</p>
+                        <p className="whitespace-pre-wrap text-gray-700">{data?.notes || data?.visitNotes || "No notes recorded."}</p>
                     </div>
 
                     {/* REMINDERS */}
                     <div className="border table-background-color p-4">
                         <h3 className="text-sm font-semibold mb-2">Reminders</h3>
-                        <p>{`${data.reminderType} — ${data.reminderMinutes} min before`}</p>
+                        <p>{data?.reminderType ? `${data.reminderType} — ${data.reminderMinutes || 0} min before` : "None"}</p>
                     </div>
 
                     {/* ACTION BUTTONS */}
                     <div className="flex justify-end gap-3 border-t pt-5">
                         <button
                             className="retro-btn bg-green-600 hover:bg-green-700"
-                            onClick={() => markStatus("Completed")}>
+                            onClick={() => handleVerifyCompleted("Completed")}>
                             Mark as Complete
                         </button>
 
                         <button
                             className="retro-btn bg-blue-600 hover:bg-blue-700"
-                            onClick={() => markStatus("Verified")}>
+                            onClick={() => handleVerifyCompleted("Verified")}>
                             Verify
                         </button>
                     </div>
@@ -1050,7 +1127,6 @@ export const StandaloneDetailsModal = ({ standAloneDetails, setStandAloneDetails
         </>
     );
 };
-
 
 
 export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShowVisitDetails, colors,defaultColors }) => {
@@ -1787,9 +1863,6 @@ const PersonCard = ({ role, name }) => (
     </div>
 );
 
-
-
-
 export const AssignCaregiverModal = ({
     data,
     showAssignCaregiver,
@@ -1912,7 +1985,7 @@ export const AssignCaregiverModal = ({
                     </div>
 
                     <div className="border  divide-y">
-                        {caregivers.map((cg) => (
+                        {caregivers?.map((cg) => (
                             <label
                                 key={cg.id}
                                 className={`flex items-center justify-between p-4 transition cursor-pointer ${

@@ -66,8 +66,7 @@ const RequestRow = ({ id, from, to, reason, status, onClick }) => {
     return (
         <tr
             className="border-b hover:bg-gray-50 cursor-pointer w-full table-fixed"
-            onClick={onClick}
-        >
+            onClick={onClick}>
             {/* Date Range */}
             <td className="px-3 py-2 text-gray-700 font-medium whitespace-nowrap w-1/4">
                 {from} — {to}

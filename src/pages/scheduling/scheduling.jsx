@@ -157,7 +157,7 @@ const SchedulingCalender = ({ type, data, name }) => {
   const renderPopups = () => (
     <>
       <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type} />
-      <StandaloneVisitModal showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} />
+      <StandaloneVisitModal   showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} />
       <VisitsModification
         showVisitsModification={showVisitsModification}
         setShowVisitsModification={setShowVisitsModification}
@@ -177,7 +177,7 @@ const SchedulingCalender = ({ type, data, name }) => {
         defaultColors={defaultColors}
       />
       <StandaloneDetailsModal
-        /* data={activeVisit} */
+        data={activeVisit}
         standAloneDetails={standAloneDetails}
         setStandAloneDetails={setStandAloneDetails}
       />
