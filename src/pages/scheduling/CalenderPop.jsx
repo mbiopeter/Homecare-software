@@ -1142,6 +1142,14 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
     const [showPopupMessage, setShowPopupMessage] = useState("");
     const [isTyping, setIsTyping] = useState(false);
 
+    const resolveRef = useRef(null);
+
+    useEffect(() => {
+        if (showResolveOptions && resolveRef.current) {
+            resolveRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [showResolveOptions]);
+
     const statusConfig = {
         Unassigned: {
             style: { backgroundColor: colors ? colors.unassigned :defaultColors.unassigned},
@@ -1748,7 +1756,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                         </div>
                         {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
                         {showResolveOptions && (
-                            <div className="mt-4 border table-background-color p-4">
+                            <div ref={resolveRef} className="mt-4 border table-background-color p-4">
                                 <div className="font-semibold mb-3">Where to update:</div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
