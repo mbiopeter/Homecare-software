@@ -4150,7 +4150,7 @@ export const PocVitals = () => {
         <div className="bg-gray-100 p-2 font-sans antialiased">
             <div className="mx-auto">
                 {/* Recent Vitals Table */}
-                <div className="p-2 border border-gray-200 ">
+                <div className="border border-gray-200 ">
                     <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                         <h2 className="text-[16px] font-bold text-gray-800">Recent Vitals</h2>
                         <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
@@ -5195,7 +5195,7 @@ export const PocIncidents = () => {
     const overdueCount = incidents.filter(incident => incident.status === 'Overdue').length;
 
     return (
-        <div className="flex flex-col items-center p-4">
+        <div className="flex flex-col items-center p-2">
             <div className="w-full">
                 {/* Header and Filters Section */}
                 <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">

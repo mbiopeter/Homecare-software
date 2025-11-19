@@ -190,7 +190,7 @@ const UpBar = ({ user }) => {
             <Main isOpen={showCharts} onClose={() => setShowCharts(false)} user={user} />
             <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
             <div className="sticky top-0 z-50">
-                <div className="flex justify-between items-center px-3 h-10 bg-[#121212] text-white border-b border-[#444] uppercase">
+                <div className="flex justify-between items-center px-2 h-10 bg-[#121212] text-white border-b border-[#444] uppercase">
                     <div className="md:hidden">
                         <button onClick={toggleMenu} className="text-white hover:text-white" aria-label="Open menu">
                             <MenuIcon />

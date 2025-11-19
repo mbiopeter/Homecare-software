@@ -50,7 +50,7 @@ const Wallet = () => {
     };
 
     return (
-        <div className="w-full h-screen fixed px-10 p-6 font-sans pb-38">
+        <div className="w-full h-screen fixed px-2 p-2 font-sans pb-38">
             <DepositPopup
                 isOpen={isDepositOpen}
                 onClose={closeDepositPopup}
@@ -74,7 +74,7 @@ const Wallet = () => {
                 onToggleAutoPayment={handleToggleAutoPayment}
                 cards={cards}
             />
-            <div className="h-full w-[100vw] overflow-y-auto pr-14">
+            <div className="h-full  overflow-y-auto">
                 <div className='flex flex-col gap-6'>
                     <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                         <div className="background-color p-2 border">

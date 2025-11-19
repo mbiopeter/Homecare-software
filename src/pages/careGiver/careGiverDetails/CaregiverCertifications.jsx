@@ -31,7 +31,7 @@ const CaregiverCertifications = () => {
         <div className='flex flex-col'>
             <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div 
-                    className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active' : 'retro-tab-inactive'}`} 
+                    className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active' : 'retro-tab-inactive'}`} 
                     onClick={() => setActiveTab('Certifications')}>
                     Certifications
                 </div>
@@ -41,7 +41,7 @@ const CaregiverCertifications = () => {
                     Evaluation
                 </div>
             </div>
-            <div className='p-4 max-h-[67vh] overflow-auto'>
+            <div className='p-2 max-h-[67vh] overflow-auto'>
                 {renderComponents()}
             </div>
         </div>
@@ -133,9 +133,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     };
 
     return (
-        <div className="w-full mx-auto space-y-6">
+        <div className="w-full mx-auto">
             {/* --- Certification Management Section --- */}
-            <section className='border  space-y-4'>
+            <section className='border'>
                 <div className='border-b mb-4 background-color p-2 flex justify-between items-center'>
                     <h2 className="text-[16px] font-semibold text-black">Uploaded Certifications</h2>
                     <button

@@ -77,7 +77,7 @@ const Help = () => {
     ];
 
     return (
-        <div className="flex justify-center items-start bg-gray-100 p-6">
+        <div className="flex justify-center items-start bg-gray-100 p-2">
             <div className="w-full">
 
                 {/* Contact Form Card */}

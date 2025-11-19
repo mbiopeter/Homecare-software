@@ -207,7 +207,7 @@ const MobileLoginSetup = () => {
     };
 
     return (
-        <div className="flex p-2 font-sans">
+        <div className="flex font-sans">
             <div className="w-full max-w-sm border-2 border-black background-color shadow-xl">
                 <div className="border-b-2 border-black mb-6 flex items-center p-3 background-color">
                     <PhoneIphone sx={{ fontSize: 28 }} className="dark-blue-text mr-3" />

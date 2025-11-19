@@ -143,7 +143,7 @@ const ClientCaregiverDetailsUpBar = () => {
     return (
         <div className="flex flex-col font-normal text-sm">
             {/* Header Section (Unchanged) */}
-            <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-4 py-1">
+            <div className="background-color border-b border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] text-black px-2 py-1">
                 {/* Mobile Display */}
                 <div className="flex justify-between items-center flex-wrap md:hidden">
                     <div className='flex flex-col text-xs'>

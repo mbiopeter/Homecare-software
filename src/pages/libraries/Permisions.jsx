@@ -1242,7 +1242,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             })); 
                             console.log('ASSIGN USER GROUP REQUEST:',JSON.stringify(requestBody, null, 4))
                             const response = await axios.post(
-                                "https://api.clockincare.com/AccessGroupUser",
+                                "https://api.clockincare.com/AccessGroupUser/addAll",
                                 {
                                     headers: {
                                         Authorization: `Bearer ${localStorage.getItem("token")}`,requestBody,
@@ -1250,6 +1250,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                 }
                             );
                             if(response){
+                                console.log(response.data)
                                 setShowPopUp(true); 
                                 setPopUpTitle('Group!');
                                 setPopUpMessage('Unser assigned roles successfully!');

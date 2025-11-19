@@ -399,7 +399,7 @@ const PayrollPage = () => {
         .filter(Boolean);
 
     return (
-        <div className="p-2">
+        <div className="">
             <div className="p-2 border">
                 <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
                     <h2 className="text-[15px] font-semibold text-gray-700">Payroll Batch</h2>

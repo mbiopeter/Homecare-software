@@ -161,10 +161,10 @@ const Alerts = () => {
     };
 
     return (
-        <div className="w-full bg-gray-50 flex flex-col">
+        <div className="w-full bg-gray-50 flex flex-col px-2">
             {/* Header */}
-            <header className="w-full shadow-sm border-b sticky top-10 z-10 background-color">
-                <div className="flex flex-wrap items-center justify-between px-8 py-4">
+            <header className="w-full shadow-sm border-b border-r border-l sticky top-10 z-10 background-color">
+                <div className="flex flex-wrap items-center justify-between px-2 py-2">
                     <div className="flex flex-row gap-1 items-center">
                         <h2 className="text-lg font-semibold text-gray-800 tracking-wide uppercase">
                             Alerts
@@ -247,7 +247,7 @@ const Alerts = () => {
             </header>
 
             {/* Main Content */}
-            <main className="flex-grow w-full h-[80vh] p-2 overflow-hidden">
+            <main className="flex-grow w-full h-[80vh] py-2 overflow-hidden">
                 <div className="relative w-full h-full">
                     <AnimatePresence custom={direction} mode="wait">
                         <motion.div

@@ -579,7 +579,7 @@ const SchedulingCalender = ({ type, data, name }) => {
             />
         )}
         <ToastContainer />
-        <div className='h-full flex flex-col w-full overflow-hidden p-4 lg:p-0 lg:px-4'>
+        <div className='h-full flex flex-col w-full overflow-hidden p-2'>
           
           <div className='flex w-full flex-col md:flex-row  pt-4 items-start'>
             <div className='mb-3 flex w-full md:w-[60%] flex-col gap-6 justify-between '>

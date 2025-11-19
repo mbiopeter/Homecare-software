@@ -350,16 +350,15 @@ export const UsersTable = ({
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -10 }}
                                                     transition={{ duration: 0.2 }}
-                                                    className="absolute top-10 right-2 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col"
-                                                >
+                                                    className="absolute top-10 right-2 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col">
                                                     {[
-                                                        { label: "Edit", onClick: onEdit, Icon: Edit2 },
-                                                        { label: "Groups", onClick: openUserGroupsModal, Icon: Users },
-                                                        { label: "Roles", onClick: openUserRolesModal, Icon: Key },
-                                                        { label: "Apps", onClick: openUserAppsModal, Icon: Grid },
-                                                        { label: "Security", onClick: handleOpenUserSecurity, Icon: Shield },
-                                                        { label: "View", onClick: handleViewUser, Icon: Eye },
-                                                        { label: "Delete", onClick: onDelete, Icon: Trash2, danger: true }
+                                                        { label: "Edit User", onClick: onEdit, Icon: Edit2 },
+                                                        { label: "Manage Groups", onClick: openUserGroupsModal, Icon: Users },
+                                                        { label: "Manage Roles", onClick: openUserRolesModal, Icon: Key },
+                                                        { label: "Manage Apps", onClick: openUserAppsModal, Icon: Grid },
+                                                        { label: "Security Settings", onClick: handleOpenUserSecurity, Icon: Shield },
+                                                        { label: "View profile", onClick: handleViewUser, Icon: Eye },
+                                                        { label: "Delete Profile", onClick: onDelete, Icon: Trash2, danger: true }
                                                     ].map((item) => (
                                                         <button
                                                             key={item.label}
@@ -371,8 +370,7 @@ export const UsersTable = ({
                                                             onClick={() => {
                                                                 item.onClick(u);
                                                                 setOpenDropdownId(null);
-                                                            }}
-                                                        >
+                                                            }}>
                                                             <item.Icon className="w-4 h-4" />
                                                             {item.label}
                                                         </button>

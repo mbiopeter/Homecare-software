@@ -67,7 +67,7 @@ export default function ClientServicesPage() {
                 message={popupMessage}
                 onClose={() => setShowPopup(false)}
             />}
-            <div className="p-6 space-y-6">
+            <div className="p-2">
                 <h1 className="text-[18px] font-bold">Client Services Overview</h1>
 
                 {/* Summary */}

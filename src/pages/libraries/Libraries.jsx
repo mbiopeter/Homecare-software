@@ -642,8 +642,8 @@ const Libraries = () => {
                     </ul>
                 </nav>
                 {/* Content below navbar */}
-                <div className="flex flex-col w-full pt-12">
-                    <div className="flex mx-6 my-2 p-2 background-color border items-center justify-between">
+                <div className="flex flex-col w-full pt-10">
+                    <div className="flex mx-2 my-2 p-2 background-color border items-center justify-between">
                         <div className="flex flex-row items-center gap-2">
                             <LegendToggleIcon className="text-black" />
                             <span className="font-bold">{activeTab}</span>
@@ -669,7 +669,7 @@ const Libraries = () => {
                         </div>
                     </div>
                     {/* Main Display */}
-                    <main className="flex-1 p-4">
+                    <main className="flex-1 ">
                         <DataTableWithFilters
                             columns={columns}
                             rows={rows}

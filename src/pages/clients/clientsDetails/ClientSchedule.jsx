@@ -107,7 +107,7 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
   const remaining = allocated - used;
 
   return (
-    <div className="w-full p-4 rounded-md shadow-md border border-gray-200 bg-white">
+    <div className="w-full p-2 rounded-md shadow-md border border-gray-200 bg-white">
       <h2 className="text-[16px] font-semibold text-gray-700 mb-4">Schedule Authorization</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
         <div className="flex items-center gap-2 p-2 border border-gray-300 rounded-md shadow-sm bg-blue-50">
@@ -996,12 +996,12 @@ const ClientSchedule = () => {
               </button>
               <button 
                 onClick={() => setActiveTab('Self Centered')}
-                className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${activeTab === 'Self Centered' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
+                className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-xs ${activeTab === 'Self Centered' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>
                 Self Centered
               </button>
             </div>
 
-            <div className="w-full overflow-auto flex flex-col gap-2 bg-amber p-2 ">
+            <div className="w-full overflow-auto flex flex-col gap-2 bg-amber">
                 {renderComponents()}
                 
             </div>

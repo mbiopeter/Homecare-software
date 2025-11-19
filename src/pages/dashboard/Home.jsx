@@ -129,7 +129,7 @@ const GridWrapper = ({ children, defaultColumnsLg = 3 }) => {
     if (count === 0) return null;
 
     return (
-        <div className={`grid grid-cols-1 ${gridColsClass} gap-5 px-4 py-2`}>
+        <div className={`grid grid-cols-1 ${gridColsClass} gap-5 py-2`}>
             {visibleChildren}
         </div>
     );
@@ -231,7 +231,7 @@ const Home = () => {
 
 
     return (
-        <div className="min-h-screen">
+        <div className="min-h-screen px-2">
             {/* Dashboard Header - Always Visible */}
             <div className="w-full background-color px-4 py-2 flex flex-row justify-between gap-2 top-10 sticky z-12 left-0 back-border-no-shadow ">
                 <div className='flex flex-row items-center justify-center gap-2'>
@@ -240,7 +240,7 @@ const Home = () => {
                 </div>
             </div>
 
-            <div className={`grid grid-cols-1 ${showClientsPanel ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} gap-5 px-4 py-2`}>
+            <div className={`grid grid-cols-1 ${showClientsPanel ? 'lg:grid-cols-2' : 'lg:grid-cols-1'} gap-5 py-2`}>
                 
                 {/* Feature Cards Section: Always present if the user has permission for any card */}
                 {cardData.length > 0 && (
@@ -438,7 +438,7 @@ const Home = () => {
             <CreateAlertModal showModal={showCreateAlerts} setShowModal={setShowCreateAlerts} />
 
             {/* Birthdays Section - Always takes full width */}
-            <div className='px-4 py-2'>
+            <div className='py-2'>
                 <Birthdays allCaregivers={allCaregivers} allClients={allClients} />
             </div>
         </div>

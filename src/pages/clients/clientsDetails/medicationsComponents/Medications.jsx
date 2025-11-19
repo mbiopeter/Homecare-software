@@ -575,7 +575,7 @@ export const Medications = ({ setCurrentMedicationPage }) => {
                 <CircularProgress sx={{ color: '#0516FF' }} size={40} />
             </div>
         ) : (
-            <div className="flex flex-col p-4 items-center">
+            <div className="flex flex-col p-2 items-center">
                 <div className="w-full">
                     {/* Filters and Action Buttons */}
                     <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 border background-color">

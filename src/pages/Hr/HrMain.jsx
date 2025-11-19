@@ -70,7 +70,7 @@ const HrMain = () => {
                 </div>
 
                 {/* Retro Tabs Navigation */}
-                <div className="retro-tab-container hidden md:flex flex-wrap justify-start  gap-2 overflow-x-auto scrollbar-hide px-4 bg-white border-t">
+                <div className="retro-tab-container hidden md:flex flex-wrap justify-start  gap-0 overflow-x-auto scrollbar-hide px-2 bg-white border-t">
                     {menuItems.map((item) => (
                         <button
                             key={item.name}
