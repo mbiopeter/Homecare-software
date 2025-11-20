@@ -219,7 +219,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
                         <button
                             onClick={() => setActiveTab(tab)}
                             className="flex gap-[2px] flex-col items-center px-1 py-1 whitespace-nowrap">
-                            <span className="text-[#0096D6] text-[10px] font-bold uppercase mb-[2px]">
+                            <span className="dark-blue-text text-[10px] font-bold uppercase mb-[2px]">
                                 {tab}
                             </span>
                             <span
