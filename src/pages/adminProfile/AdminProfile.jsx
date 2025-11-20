@@ -15,7 +15,7 @@ import Emergency from './Emergency';
 import Compliance from './Compliance';
 import ActivityLogs from './ActivityLogs';
 import Notes from './Notes';
-import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu  } from 'lucide-react';
+import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu,ArrowLeft  } from 'lucide-react';
 import { RetroModal } from '../../components/RetroModal';
 
 const tabs = [
@@ -184,7 +184,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
     return (
-        <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-0 px-4 sticky top-0 z-50">
+        <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-0 px-4 sticky top-0 z-20">
 
             {/* Mobile Menu */}
             <div
@@ -243,7 +243,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
     );
 };
 
-const AdminProfile = ({ setActivePage, activeEmployee }) => {
+const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
     const person = {
         firstName: "Peter",
         middleName: "mbio",
@@ -322,10 +322,17 @@ const AdminProfile = ({ setActivePage, activeEmployee }) => {
                         }}
                         className="hidden"/>
                 </div>
-
-                <div className="ml-0 md:ml-72 text-white mt-32 md:mt-0">
-                    <div className="text-2xl font-semibold">{person.name}</div>
-                    <div className="text-sm opacity-90">{person.jobTitle}</div>
+                <div className='flex items-center gap-2 ml-0 md:ml-65 mt-32 md:mt-0'>
+                    {activeEmployee &&<button 
+                        onClick={() => setActivePage('Employees')} 
+                        className=" bg-white p-2 rounded-full shadow hover:bg-gray-100 transition flex items-center justify-center"
+                        title="Go Back">
+                        <ArrowLeft className="w-5 h-5 text-[#0096D6]" />
+                    </button>}
+                    <div className=" text-white ">
+                        <div className="text-2xl font-semibold">{person.name || user.fullName}</div>
+                        <div className="text-sm opacity-90">{person.jobTitle}</div>
+                    </div>
                 </div>
                 <div className="ml-auto flex flex-col md:flex-row items-center gap-2 mt-4 md:mt-0">
                     <button onClick={() => setIsEditModalOpen(true)} className="bg-white text-[#0096D6] hover:bg-gray-100 px-4 py-2 rounded text-sm shadow-sm">

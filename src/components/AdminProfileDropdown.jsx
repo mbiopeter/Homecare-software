@@ -27,7 +27,7 @@ const AdminProfileDropdown = ({ onClose, user }) => {
     };
 
     return (
-        <div className="absolute top-full -right-2 mt-2 w-56 bg-white rounded-sm shadow-lg border border-gray-200 z-50 overflow-hidden">
+        <div className="absolute z-1100 top-full -right-2 mt-2 w-56 bg-white rounded-sm shadow-lg border border-gray-200  overflow-hidden">
             {/* Profile Summary */}
             <div
                 className="flex items-center px-4 py-3 hover:bg-gray-100 cursor-pointer transition duration-150"
