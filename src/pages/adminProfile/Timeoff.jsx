@@ -200,9 +200,9 @@ const Timeoff = ({activeEmployee}) => {
     return (
         <div className="space-y-6">
             
-            <div className="table-background-color shadow-md border text-black">
-                <div className="flex back-color justify-between items-center border-b p-2">
-                    <h2 className="text-lg font-bold text-white ">Balances</h2>
+            <div className="bg-white shadow-md border text-black">
+                <div className="flex background-color justify-between items-center border-b p-2">
+                    <h2 className="text-lg font-bold text-black ">Balances</h2>
                     {!activeEmployee &&<button 
                         onClick={openModal}
                         className="retro-btn text-sm">
@@ -225,9 +225,9 @@ const Timeoff = ({activeEmployee}) => {
             </div>
 
             {/* My Requests Section */}
-            <div className="background-color shadow-md border text-black">
-                <div className='back-color p-2 border-b flex items-center justify-between'>
-                    <h2 className="text-lg font-bold text-white ">{activeEmployee? 'Requests': 'My Requests'}</h2>
+            <div className="bg-white shadow-md border text-black">
+                <div className='background-color p-2 border-b flex items-center justify-between'>
+                    <h2 className="text-lg font-bold text-black ">{activeEmployee? 'Requests': 'My Requests'}</h2>
                 </div>
                 
                 <div className="space-y-1">

@@ -135,11 +135,12 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [userModalOpen, setUserModalOpen] = useState(false);
     const [userModalData, setUserModalData] = useState({
         id: null,
-        name: '',
+        firstName: '',
+        middleName: '',
+        lastName: '',
         username: '',
         email: '',
         phone: '',
-        dept: '',
         title: '',
         employmentType: 'Full-time',
         start: '',

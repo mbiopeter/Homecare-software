@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState,useRef, useEffect } from 'react';
 import { Overview } from './Overview';
 import { Benefits } from './Benefits';
 import { Contact } from './Contact';
@@ -15,35 +15,27 @@ import Emergency from './Emergency';
 import Compliance from './Compliance';
 import ActivityLogs from './ActivityLogs';
 import Notes from './Notes';
-import { Calendar, Plus } from 'lucide-react'; 
+import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu  } from 'lucide-react';
 import { RetroModal } from '../../components/RetroModal';
-import { MoveLeft } from 'lucide-react';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
-import { ArrowLeftFromLine } from 'lucide-react';
 
+const tabs = [
+    "Contact",
+    "Employment",
+    "Compensation & Payroll",
+    "Pay & Tax",
+    "Benefits",
+    "Skills & certs",
+    "Time Off",
+    "Equipments",
+    "Documents",
+    "Emergency Contact",
+    "Compliance & Training",
+    "Security",
+    "Activity Logs",
+    "Notifications",
+    "Notes",
+];
 
-// 📌 Navigation Tabs Component
-    const tabs = [
-        "Contact",
-        "Employment",
-        "Compensation & Payroll",
-        "Pay & Tax",
-        "Benefits",
-        "Skills & certs",
-        "Time Off",
-        "Equipments",
-        "Documents",
-        "Emergency Contact",
-        "Compliance & Training",
-        "Security",
-        "Activity Logs",
-        "Notifications",
-        "Notes",
-    ]
-
-
-// Custom input style to match the provided images
 const Input = ({ label, placeholder, type = 'text', children }) => (
     <div>
         <label className="block text-sm font-medium text-gray-900 mb-1">{label}</label>
@@ -61,19 +53,17 @@ const Input = ({ label, placeholder, type = 'text', children }) => (
 const Select = ({ label, defaultValue, options }) => (
     <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-        <select
-            defaultValue={defaultValue}
-            className="w-full retro-input py-2">
+        <select defaultValue={defaultValue} className="w-full retro-input py-2">
             {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
         </select>
     </div>
 );
 
-// === 2. MODAL CONTENT COMPONENTS ===
-
 const EditPersonalModalContent = () => (
     <div className="space-y-4">
-        <Input label="Full Name" />
+        <Input label="First Name" />
+        <Input label="Middle Name" />
+        <Input label="Last Name" />
         <Input label="Preferred Name" />
         <Input label="DOB" placeholder="dd/mm/yyyy">
             <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-700 cursor-pointer" />
@@ -82,81 +72,14 @@ const EditPersonalModalContent = () => (
     </div>
 );
 
-const EditContactModalContent = () => (
-    <div className="space-y-4">
-        <Input label="Email" type="email" />
-        <Input label="Phone" placeholder="+1 ..." />
-        <Input label="Address" />
-        <Input label="City" />
-        <Input label="Country" />
-    </div>
-);
-
-const RequestTimeOffModalContent = () => (
-    <div className="space-y-4">
-        <Select label="Type" defaultValue="PTO" options={["PTO", "Sick", "Unpaid"]} />
-        <Input label="From" placeholder="dd/mm/yyyy">
-            <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 cursor-pointer" />
-        </Input>
-        <Input label="To" placeholder="dd/mm/yyyy">
-            <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 cursor-pointer" />
-        </Input>
-        <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
-            <textarea placeholder="Optional" rows="3" className="retro-input w-full"></textarea>
-        </div>
-    </div>
-);
-
-const TwoFactorAuthModalContent = ({onClose}) => (
-    <div className="space-y-4 pt-2">
-        <p className="text-sm text-gray-600">
-            Scan this QR with your authenticator app, then enter the 6-digit code.
-        </p>
-        <div className="flex items-center justify-center gap-4">
-            <div className="w-24 h-24 p-2 rounded-lg border border-gray-300 flex items-center justify-center bg-gray-50">
-                <svg viewBox="0 0 100 100" className="w-full h-full text-black">
-                    <rect x="10" y="10" width="20" height="20" />
-                    <rect x="70" y="10" width="20" height="20" />
-                    <rect x="10" y="70" width="20" height="20" />
-                    <rect x="45" y="45" width="10" height="10" />
-                    <rect x="55" y="60" width="5" height="5" />
-                </svg>
-            </div>
-            
-            <div className="flex items-center border border-gray-300 overflow-hidden shadow-inner">
-                <input
-                    type="password"
-                    maxLength="6"
-                    placeholder="......"
-                    className="retro-input py-2"
-                />
-                <button
-                    onClick={() => {alert('Verifying 2FA...'); onClose();}}
-                    className="bg-gray-800 text-white font-semibold px-4 py-2 hover:bg-gray-700 transition h-full">
-                    Verify
-                </button>
-            </div>
-        </div>
-    </div>
-);
-
 const ManageDevicesModalContent = () => {
     const DeviceRow = ({ device, lastSeen, ip }) => (
         <tr className="border-b last:border-b-0">
-            <td className="p-2 text-sm text-gray-900">
-                {device}
-            </td>
-            <td className="p-2 text-sm text-gray-900">
-                {lastSeen}
-            </td>
-            <td className="p-2 text-sm text-gray-900">
-                {ip}
-            </td>
+            <td className="p-2 text-sm text-gray-900">{device}</td>
+            <td className="p-2 text-sm text-gray-900">{lastSeen}</td>
+            <td className="p-2 text-sm text-gray-900">{ip}</td>
             <td className="p-2 text-right">
-                <button className="retro-btn">
-                    Revoke
-                </button>
+                <button className="retro-btn">Revoke</button>
             </td>
         </tr>
     );
@@ -173,16 +96,8 @@ const ManageDevicesModalContent = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    <DeviceRow
-                        device="MacBook Pro • Chrome 117"
-                        lastSeen="2025-10-18 09:32"
-                        ip="73.162.*.*"
-                    />
-                    <DeviceRow
-                        device="iPhone 15 • App v2.4"
-                        lastSeen="2025-10-17 21:10"
-                        ip="10.0.0.21"
-                    />
+                    <DeviceRow device="MacBook Pro • Chrome 117" lastSeen="2025-10-18 09:32" ip="73.162.*.*" />
+                    <DeviceRow device="iPhone 15 • App v2.4" lastSeen="2025-10-17 21:10" ip="10.0.0.21" />
                 </tbody>
             </table>
             <p className="text-xs text-right text-gray-500 pt-2">
@@ -192,22 +107,8 @@ const ManageDevicesModalContent = () => {
     );
 };
 
-// Simple Password Modal (No image provided, using generic form)
-const ChangePasswordModalContent = () => (
-    <div className="space-y-4">
-        <Input label="Current Password" type="password" />
-        <Input label="New Password" type="password" />
-        <Input label="Confirm New Password" type="password" />
-    </div>
-);
-
-
-// === 3. PROFILE CARD COMPONENT ===
-
 export const ProfileCard = ({ activeEmployee, setActivePage }) => {
-    const [image, setImage] = useState(
-        "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=387"
-    );
+    const [image, setImage] = useState(activeEmployee?.image || "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=387");
 
     const handleImageChange = (e) => {
         const file = e.target.files[0];
@@ -225,200 +126,290 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     };
 
     return (
-        <div className="background-color relative  border h-auto  w-full md:w-80 flex flex-col items-center">
-
+        <div className="background-color relative border h-auto w-full md:w-80 flex flex-col items-center sticky top-0">
             <div className='flex justify-between w-full p-2 back-color'>
                 {activeEmployee && (
-                    <ArrowLeftFromLine 
+                    <ArrowLeftFromLine
                         onClick={() => setActivePage("Employees")}
-                        className='text-white cursor-pointer'/>
-                    )}
+                        className='text-white cursor-pointer'
+                    />
+                )}
                 <span className='text-[14px] font-semibold text-white'>Profile Overview</span>
             </div>
-            {/* Profile Section */}
+
             <div className="flex mt-1 flex-col sm:flex-row gap-4 items-center sm:items-start w-full p-2">
-
-                {/* Profile Image */}
                 <div className="relative">
-                    <img
-                        src={image}
-                        alt="Profile"
-                        className="w-24 h-34 rounded-sm object-cover border-4 border-white shadow-md"/>
-
-                    <label
-                        htmlFor="upload"
-                        className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 cursor-pointer hover:bg-blue-700 transition"
-                        title="Change profile photo">
+                    <img src={image} alt="Profile" className="w-24 h-34 rounded-sm object-cover border-4 border-white shadow-md"/>
+                    <label htmlFor="upload" className="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-1 cursor-pointer hover:bg-blue-700 transition" title="Change profile photo">
                         <Plus className="w-4 h-4" />
                     </label>
-
-                    <input
-                        id="upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="hidden"
-                    />
+                    <input id="upload" type="file" accept="image/*" onChange={handleImageChange} className="hidden"/>
                 </div>
 
-                {/* Profile Info */}
                 <div className="text-center sm:text-left space-y-1">
-                    <h2 className="text-lg font-semibold text-gray-800">
-                        {employee.name}
-                    </h2>
-
-                    <p className="text-xs text-gray-500">
-                        {employee.title}
-                    </p>
-
+                    <h2 className="text-lg font-semibold text-gray-800">{employee.name}</h2>
+                    <p className="text-xs text-gray-500">{employee.title}</p>
                     <div className="mt-2 space-y-1">
                         <p className="text-gray-600 text-sm">
-                            <span className="font-medium text-gray-700">
-                                EMP-2048-73
-                            </span>
+                            <span className="font-medium text-gray-700">EMP-2048-73</span>
                         </p>
-
-                        <span className="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded">
-                            Administrator
-                        </span>
-
+                        <span className="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded">Administrator</span>
                         <div>
-                            <span className="bg-green-100 text-green-700 text-xs font-medium px-2 py-1 rounded">
-                                Active
-                            </span>
+                            <span className="bg-green-100 text-green-700 text-xs font-medium px-2 py-1 rounded">Active</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Additional Details */}
-            <div className=" w-full text-sm text-gray-700 p-2">
+            <div className="w-full text-sm text-gray-700 p-2">
                 <div className="flex justify-between flex-wrap gap-2">
                     <div className="flex flex-col gap-1">
-                        <span className="text-gray-900">
-                            {employee.dept || 'Admin'}
-                        </span>
-                        <span className="text-gray-900">
-                            Location
-                        </span>
+                        <span className="text-gray-900">{employee.dept || 'Admin'}</span>
+                        <span className="text-gray-900">Location</span>
                     </div>
-
                     <div className="flex flex-col gap-1 text-right">
                         <span className="font-medium">{employee.name}</span>
                         <span className="font-medium">Nairobi, Kenya</span>
                     </div>
                 </div>
             </div>
-
         </div>
     );
 };
 
 
-//Main Profile Page
-const AdminProfile = ({setActivePage, activeEmployee}) => {
-    const [activeTab, setActiveTab] = useState(localStorage.getItem('AdminProfiletabs') || "Contact");
+const NavBar = ({ activeTab, setActiveTab }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    const toggleMenu = () => setIsMenuOpen(prev => !prev);
+    const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+    return (
+        <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-0 px-4 sticky top-0 z-50">
+
+            {/* Mobile Menu */}
+            <div
+                className={`fixed top-0 left-0 h-full w-full background-color z-50 transform ${
+                    isMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                } transition-transform duration-300 ease-in-out md:hidden`}>
+                <div className="flex justify-end p-4">
+                    <button onClick={toggleMenu} className="text-black">
+                        <X size={24} />
+                    </button>
+                </div>
+                <nav className="flex p-2 flex-col">
+                    {tabs.map((tab, index) => (
+                        <button
+                            key={index}
+                            className="block dark-blue-text text-[14px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full text-left"
+                            onClick={() => {
+                                setActiveTab(tab);
+                                localStorage.setItem('AdminProfiletabs', tab);
+                                setIsMenuOpen(false);
+                            }}>
+                            {tab}
+                        </button>
+                    ))}
+                </nav>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex flex-wrap gap-1 text-[12px] items-center">
+                {tabs.map((tab, index) => (
+                    <div key={index} className="relative group cursor-pointer">
+                        <button
+                            onClick={() => setActiveTab(tab)}
+                            className="flex gap-[2px] flex-col items-center px-1 py-1 whitespace-nowrap">
+                            <span className="dark-blue-text text-[10px] font-bold uppercase mb-[2px]">
+                                {tab}
+                            </span>
+                            <span
+                                className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-black duration-300 ${
+                                    activeTab === tab ? 'w-full' : 'w-0 group-hover:w-full'
+                                }`}
+                            ></span>
+                        </button>
+                    </div>
+                ))}
+            </div>
+
+            {/* Mobile toggle button */}
+            <div className="flex md:hidden justify-between items-center">
+                <button onClick={toggleMenu} className="text-black">
+                    <Menu size={24} />
+                </button>
+                <span className="text-[14px] font-bold">{activeTab}</span>
+            </div>
+        </div>
+    );
+};
+
+const AdminProfile = ({ setActivePage, activeEmployee }) => {
+    const person = {
+        firstName: "Peter",
+        middleName: "mbio",
+        lastName: "Mberere",
+        jobTitle: "Director, Demand Generation",
+        phone: "+25412345678",
+        email: "mbiopeter401@gmail.com",
+        hireDate: "Aug 28, 2009",
+        department: "Engineering",
+        location: "Seattle, WA",
+        image: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg",
+        ...activeEmployee
+    };
+
+    console.log('Person',JSON.stringify(person, null, 4))
+
+    const [activeTab, setActiveTab] = useState(localStorage.getItem("AdminProfiletabs") || "Contact");
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
+    const [image, setImage] = useState();
+
+    const toggleMenu = () => setIsMenuOpen(s => !s);
 
     const renderContent = () => {
         switch (activeTab) {
-            case "Contact":
-                return <Contact />;
-            case "Employment":
-                return <Employment  activeEmployee={activeEmployee}/>;
-            case "Compensation & Payroll":
-                return <Compensation activeEmployee={activeEmployee}/>;
-            case "Skills & certs":
-                return <SkillsCertifications activeEmployee={activeEmployee}/>;
-            case "Equipments":
-                return <Equipments activeEmployee={activeEmployee}/>;
-            case "Emergency Contact":
-                return <Emergency activeEmployee={activeEmployee} />;
-            case "Compliance & Training":
-                return <Compliance activeEmployee={activeEmployee}/>;
-            case "Activity Logs":
-                return <ActivityLogs />;
-            case "Notes":
-                return <Notes />;
-            case "Benefits":
-                return <Benefits activeEmployee={activeEmployee} />;
-            case "Pay & Tax":
-                return <PayTax />;
-            case "Time Off":
-                return <Timeoff activeEmployee={activeEmployee}/>;
-            case "Documents":
-                return <MyDocuments />;
-            case "Security":
-                return <Security />;
-            case "Notifications":
-                return <Notifications activeEmployee={activeEmployee}/>;
+            case "Contact": return <Contact />;
+            case "Employment": return <Employment activeEmployee={activeEmployee} />;
+            case "Compensation & Payroll": return <Compensation activeEmployee={activeEmployee} />;
+            case "Skills & certs": return <SkillsCertifications activeEmployee={activeEmployee} />;
+            case "Equipments": return <Equipments activeEmployee={activeEmployee} />;
+            case "Emergency Contact": return <Emergency activeEmployee={activeEmployee} />;
+            case "Compliance & Training": return <Compliance activeEmployee={activeEmployee} />;
+            case "Activity Logs": return <ActivityLogs />;
+            case "Notes": return <Notes />;
+            case "Benefits": return <Benefits activeEmployee={activeEmployee} />;
+            case "Pay & Tax": return <PayTax />;
+            case "Time Off": return <Timeoff activeEmployee={activeEmployee} />;
+            case "Documents": return <MyDocuments />;
+            case "Security": return <Security />;
+            case "Notifications": return <Notifications activeEmployee={activeEmployee} />;
             default:
-                return (
-                    <div className="background-color shadow-md p-6 text-gray-800 border rounded-lg">
-                        <p>No content available for {activeTab}.</p>
-                    </div>
-                );
+                return <div className="background-color shadow-md p-6 text-gray-800 border rounded-lg">No content available for {activeTab}.</div>;
         }
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="flex flex-col md:flex-row p-2">
-                <ProfileCard activeEmployee={activeEmployee} setActivePage={setActivePage}/>
-                <div className="flex-1">
-                    <Overview />
-                </div>
-            </div>
-            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
-                {/* Mobile Menu */}
-                <div className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
-                    <div className="flex justify-end p-4">
-                        <button onClick={toggleMenu} className="text-black">
-                            <CloseIcon />
-                        </button>
+        <div className="min-h-screen bg-white flex flex-col">
+            {/* Profile Header */}
+            <div className="w-full bg-[#0096D6] px-8 py-6 shadow-md sticky top-0 z-20 flex flex-col md:flex-row items-center md:items-start">
+                <div className="relative">
+                    <div className="absolute -bottom-28 left-14 w-32 h-32 rounded-full overflow-hidden border-4 border-white">
+                        <img src={image || person.image} alt="avatar" className="w-full h-full object-cover" />
                     </div>
-                    <nav className="flex flex-col p-4 space-y-2">
-                        {/* Use the filtered navLinks */}
-                        {tabs.map((item, index) => (
-                            <div key={index}>
-                                <div className="flex items-center justify-between">
-                                    <button
-                                        className="block dark-blue-text text-[14px] font-[500] py-2 hover:bg-[#c3c0b9] rounded w-full"
-                                        onClick={() => {
-                                            setActiveTab(item);
-                                            localStorage.getItem('AdminProfiletabs', item)
-                                            setIsMenuOpen(false);
-                                        }}>
-                                        {item}
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </nav>
+
+                    {/* Edit Icon */}
+                    <label
+                        htmlFor="profileUpload"
+                        className="absolute -bottom-26 left-36 w-9 h-9 rounded-full bg-[#0096D6] border-2 border-white flex items-center justify-center shadow-md cursor-pointer hover:bg-blue-700 transition"
+                        title="Change profile photo">
+                        <Pencil className="text-white w-4 h-4" />
+                    </label>
+
+                    {/* Hidden File Input */}
+                    <input
+                        id="profileUpload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                                const reader = new FileReader();
+                                reader.onload = () => setImage(reader.result);
+                                reader.readAsDataURL(file);
+                            }
+                        }}
+                        className="hidden"/>
                 </div>
 
-                {/* Desktop Navigation */}
-                <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
-                    {/* Use the filtered navLinks */}
-                    {tabs.map((item, index) => (
-                        <div key={index} className="relative group cursor-normal">
-                            <button onClick={() => setActiveTab(item)} className="flex gap-[5px] flex-col items-center" >
-                                <span className={`dark-blue-text text-[10px] font-bold uppercase text-nowrap mb-[5px]` }>
-                                    {item}
-                                </span>
-                                <span className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-black duration-300
-                                    ${activeTab === item ? 'w-full' : 'w-0 group-hover:w-full'}
-                                `}></span>
-                            </button>
-                        </div>
-                    ))}
+                <div className="ml-0 md:ml-72 text-white mt-32 md:mt-0">
+                    <div className="text-2xl font-semibold">{person.name}</div>
+                    <div className="text-sm opacity-90">{person.jobTitle}</div>
+                </div>
+                <div className="ml-auto flex flex-col md:flex-row items-center gap-2 mt-4 md:mt-0">
+                    <button onClick={() => setIsEditModalOpen(true)} className="bg-white text-[#0096D6] hover:bg-gray-100 px-4 py-2 rounded text-sm shadow-sm">
+                        Edit Personal Info
+                    </button>
+                    <button onClick={() => setIsDeviceModalOpen(true)} className="bg-white text-[#0096D6] hover:bg-gray-100 px-4 py-2 rounded text-sm shadow-sm">
+                        Manage Devices
+                    </button>
                 </div>
             </div>
-            <div className='px-2 max-h-[50vh] overflow-auto'>
-                <div className="mt-4">{renderContent()}</div>
+
+            <div className="flex flex-col md:flex-row gap-2">
+
+                {/* Sidebar */}
+                <aside className="w-72 mt-10 p-5 sticky top-[150px] self-start">
+                    <div className="mt-6 text-sm text-gray-700">
+                        {/* Phone */}
+                        <div className="flex items-start gap-3">
+                            <Phone className='w-5' /> 
+                            <div>
+                                <div className="text-xs text-gray-500">Phone</div>
+                                <div className="text-sm">{person.phone}</div>
+                            </div>
+                        </div>
+
+                        {/* Email */}
+                        <div className="flex items-start gap-3 mt-3">
+                            <Mail className='w-5' /> 
+                            <div>
+                                <div className="text-xs text-gray-500">Email</div>
+                                <div className="text-sm">{person.email}</div>
+                            </div>
+                        </div>
+
+                        {/* Additional details */}
+                        <div className="mt-4 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
+                            <div>
+                                <div className="text-xs text-blue-500">Hire Date</div>
+                                <div className="text-sm text-gray-700">{person.hireDate}</div>
+                            </div>
+
+                            <div className="mt-2">
+                                <div className="text-xs text-blue-500">Time with Company</div>
+                                <div className="text-sm text-gray-700">4y • 2m • 10d</div>
+                            </div>
+
+                            <div className="mt-3">
+                                <div className="text-xs text-blue-500">Status</div>
+                                <div className="text-sm text-gray-700">Full time</div>
+                            </div>
+
+                            <div className="mt-3">
+                                <div className="text-xs text-blue-500">Department</div>
+                                <div className="text-sm text-gray-700">{person.department}</div>
+                            </div>
+
+                            <div className="mt-3">
+                                <div className="text-xs text-blue-500">Location</div>
+                                <div className="text-sm text-gray-700">{person.location}</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                {/* Content */}
+                <main className="flex-1 bg-white border overflow-auto">
+                    <NavBar
+                        isMenuOpen={isMenuOpen}
+                        setIsMenuOpen={setIsMenuOpen}
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
+                        toggleMenu={toggleMenu}
+                    />
+                    <div className="p-2 h-[80vh] overflow-auto">{renderContent()}</div>
+                </main>
             </div>
+
+            {/* Retro Modals */}
+            <RetroModal open={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Edit Personal Info">
+                <EditPersonalModalContent />
+            </RetroModal>
+            <RetroModal open={isDeviceModalOpen} onClose={() => setIsDeviceModalOpen(false)} title="Manage Devices">
+                <ManageDevicesModalContent />
+            </RetroModal>
         </div>
     );
 };

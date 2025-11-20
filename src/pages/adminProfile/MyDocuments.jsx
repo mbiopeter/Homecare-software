@@ -114,10 +114,10 @@ const MyDocuments = () => {
 
     return (
         <>
-            <div className="background-color shadow-md border text-black">
+            <div className="bg-white shadow-md border text-black">
                 
-                <div className="flex justify-between border-b back-color items-center p-2">
-                    <h2 className="text-lg font-bold text-white">My Documents</h2>
+                <div className="flex justify-between border-b background-color items-center p-2">
+                    <h2 className="text-lg font-bold text-black">My Documents</h2>
                     <button 
                         onClick={handleUploadClick}
                         className="retro-btn text-sm">

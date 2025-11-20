@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 
 const CardContainer = ({ title, headerContent, children, className = "" }) => (
-    <div className={`background-color shadow-md border text-black ${className}`}>
-        <div className="flex back-color justify-between p-2 items-center border-b">
-            <h2 className="text-sm text-white font-bold text-balck">{title}</h2>
+    <div className={`bg-white shadow-md border text-black ${className}`}>
+        <div className="flex background-color justify-between p-2 items-center border-b">
+            <h2 className="text-sm text-black font-bold text-balck">{title}</h2>
             {headerContent}
         </div>
         {children}

@@ -254,6 +254,7 @@ export const UsersTable = ({
     loading
 }) => {
     const [openDropdownId, setOpenDropdownId] = useState(null);
+
     useEffect(() => {
         const handleClickOutside = (event) => {
             const anyDropdown = document.querySelector(".action-dropdown");
@@ -266,129 +267,177 @@ export const UsersTable = ({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    const getInitials = (name) => {
+        if (!name) return "NA";
+        const parts = name.split(" ");
+        const first = parts[0]?.[0] || "";
+        const last = parts[1]?.[0] || "";
+        return (first + last).toUpperCase();
+    };
+    const colors = [
+        "bg-red-500",
+        "bg-green-500",
+        "bg-blue-500",
+        "bg-yellow-500",
+        "bg-purple-500",
+        "bg-pink-500",
+        "bg-indigo-500",
+        "bg-teal-500"
+    ];
+
     return (
-        <div className="mt-4 overflow-auto scroll-slim">
+        <div className="mt-4">
             {loading ? (
                 <div className="w-full min-h-[50vh] flex items-center justify-center">
                     <Loader type="blue" />
                 </div>
             ) : (
-                <table className="w-full border text-sm">
-                    <thead className="table-background-color px-2">
-                        <tr className="text-left text-black border-b whitespace-nowrap">
-                            <th className="p-2 whitespace-nowrap">Name</th>
-                            <th className="p-2 whitespace-nowrap">Username</th>
-                            <th className="p-2 whitespace-nowrap">Phone</th>
-                            <th className="p-2 whitespace-nowrap">Department</th>
-                            <th className="p-2 whitespace-nowrap">Title</th>
-                            <th className="p-2 whitespace-nowrap">Employment Type</th>
-                            <th className="p-2 whitespace-nowrap">Start Date</th>
-                            <th className="p-2 whitespace-nowrap">Status</th>
-                            <th className="p-2 whitespace-nowrap">Groups</th>
-                            <th className="p-2 whitespace-nowrap">Roles</th>
-                            <th className="p-2 whitespace-nowrap">Apps</th>
-                            <th className="p-2 text-right whitespace-nowrap">Actions</th>
-                        </tr>
-                    </thead>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
+                    {users.length === 0 && (
+                        <div className="col-span-full text-center text-black py-10">
+                            No users.
+                        </div>
+                    )}
 
-                    <tbody className="background-color">
-                        {users.length === 0 && (
-                            <tr>
-                                <td className="py-6 text-center text-black" colSpan={13}>
-                                    No users.
-                                </td>
-                            </tr>
-                        )}
+                    {users.map((u) => {
+                        const isOpen = openDropdownId === u.id;
+                        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                        return (
+                            <div
+                                key={u.id}
+                                className="relative border p-2 table-background-color shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
+                                {/* Avatar centered */}
+                                {u.image ? (
+                                    <img
+                                        src={u.image}
+                                        alt={u.name}
+                                        className="w-20 h-20 rounded-full object-cover mx-auto"/>
+                                ) : (
+                                    <div className={`w-20 h-20 rounded-full ${randomColor} text-white flex items-center justify-center text-xl font-semibold mx-auto`}>
+                                        {getInitials(u.name)}
+                                    </div>
+                                )}
 
-                        {users.map((u) => {
-                            const isOpen = openDropdownId === u.id;
+                                {/* Name + Email */}
+                                <h3 className="mt-3 font-semibold text-lg text-black">{u.name}</h3>
+                                <p className="text-sm text-gray-700">{u.username}</p>
 
-                            return (
-                                <tr key={u.id} className="border-b last:border-0">
-                                    <td className="p-2 whitespace-nowrap">{u.name}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.username}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.phone || "—"}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.dept || "—"}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.title || "—"}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.employmentType || "Full-time"}</td>
-                                    <td className="p-2 whitespace-nowrap">{u.start || "—"}</td>
+                                {/* Details section */}
+                                <div className="mt-4 w-full text-left text-sm text-black space-y-2">
+                                    {[
+                                        ["Phone", u.phone || "—"],
+                                        ["Department", u.dept || "—"],
+                                        ["Title", u.title || "—"],
+                                        ["Employment", u.employmentType || "Full-time"],
+                                        ["Start Date", u.start || "—"],
+                                    ].map(([label, value]) => (
+                                        <div key={label} className="flex justify-between pb-1">
+                                            <span className="font-medium text-gray-700">{label}:</span>
+                                            <span className="text-gray-900">{value}</span>
+                                        </div>
+                                    ))}
 
-                                    <td className="p-2 whitespace-nowrap">
+                                    {/* Status */}
+                                    <div className="flex justify-between items-center pb-1">
+                                        <span className="font-medium text-gray-700">Status:</span>
                                         <span className={`chip ${u.status === "Active" ? "chip-active" : "chip-inactive"}`}>
                                             {u.status || "Inactive"}
                                         </span>
-                                    </td>
+                                    </div>
 
-                                    <td className="p-2 whitespace-nowrap">{(u.groups || []).length}</td>
-                                    <td className="p-2 whitespace-nowrap">{(u.roles || []).length}</td>
-                                    <td className="p-2 whitespace-nowrap">{(u.appAccess || []).length}</td>
+                                    {/* Groups */}
+                                    <div className="flex justify-between pb-1">
+                                        <span className="font-medium text-gray-700">Groups:</span>
+                                        <span className="text-gray-900">
+                                            {(u.groups || []).length > 0
+                                                ? u.groups.map(g => g.name || g).join(", ")
+                                                : "—"}
+                                        </span>
+                                    </div>
 
-                                    <td className="p-2 text-right whitespace-nowrap relative">
-                                        <button
-                                            className="retro-btn text-white whitespace-nowrap inline-flex items-center gap-2 action-dropdown"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setOpenDropdownId(isOpen ? null : u.id);
-                                            }}
+                                    {/* Roles */}
+                                    <div className="flex justify-between pb-1">
+                                        <span className="font-medium text-gray-700">Roles:</span>
+                                        <span className="text-gray-900">{(u.roles || []).length}</span>
+                                    </div>
+
+                                    {/* Apps */}
+                                    <div className="flex justify-between pb-1">
+                                        <span className="font-medium text-gray-700">Apps:</span>
+                                        <span className="text-gray-900">{(u.appAccess || []).length}</span>
+                                    </div>
+                                </div>
+
+                                {/* Actions */}
+                                <div className="mt-4 w-full text-right relative">
+                                    <button
+                                        className="retro-btn text-white whitespace-nowrap inline-flex items-center gap-2 action-dropdown"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setOpenDropdownId(isOpen ? null : u.id);
+                                        }}
+                                    >
+                                        Action
+                                        <svg
+                                            fill="#ffffff"
+                                            viewBox="0 0 24 24"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            transform={isOpen ? "rotate(180)" : "rotate(90)"}
+                                            className="w-3 h-3"
                                         >
-                                            Action
-                                            <svg
-                                                fill="#ffffff"
-                                                viewBox="0 0 24 24"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                transform={isOpen ? "rotate(180)" : "rotate(90)"}
-                                                className="w-3 h-3"
+                                            <path d="M21,21H3L12,3Z"></path>
+                                        </svg>
+                                    </button>
+
+                                    <AnimatePresence>
+                                        {isOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: -10 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                exit={{ opacity: 0, y: -10 }}
+                                                transition={{ duration: 0.2 }}
+                                                className="absolute top-10 right-0 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col"
                                             >
-                                                <path d="M21,21H3L12,3Z"></path>
-                                            </svg>
-                                        </button>
-
-                                        <AnimatePresence>
-                                            {isOpen && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: -10 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, y: -10 }}
-                                                    transition={{ duration: 0.2 }}
-                                                    className="absolute top-10 right-2 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col">
-                                                    {[
-                                                        { label: "Edit User", onClick: onEdit, Icon: Edit2 },
-                                                        { label: "Manage Groups", onClick: openUserGroupsModal, Icon: Users },
-                                                        { label: "Manage Roles", onClick: openUserRolesModal, Icon: Key },
-                                                        { label: "Manage Apps", onClick: openUserAppsModal, Icon: Grid },
-                                                        { label: "Security Settings", onClick: handleOpenUserSecurity, Icon: Shield },
-                                                        { label: "View profile", onClick: handleViewUser, Icon: Eye },
-                                                        { label: "Delete Profile", onClick: onDelete, Icon: Trash2, danger: true }
-                                                    ].map((item) => (
-                                                        <button
-                                                            key={item.label}
-                                                            className={`w-full overflow-hidden text-left px-4 py-2 flex items-center gap-2 transition-colors ${
-                                                                item.danger
-                                                                    ? "text-red-600 hover:bg-red-50"
-                                                                    : "text-gray-700 hover:bg-gray-100"
-                                                            }`}
-                                                            onClick={() => {
-                                                                item.onClick(u);
-                                                                setOpenDropdownId(null);
-                                                            }}>
-                                                            <item.Icon className="w-4 h-4" />
-                                                            {item.label}
-                                                        </button>
-                                                    ))}
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-
-                    </tbody>
-                </table>
+                                                {[
+                                                    { label: "Edit User", onClick: onEdit, Icon: Edit2 },
+                                                    { label: "Manage Groups", onClick: openUserGroupsModal, Icon: Users },
+                                                    { label: "Manage Roles", onClick: openUserRolesModal, Icon: Key },
+                                                    { label: "Manage Apps", onClick: openUserAppsModal, Icon: Grid },
+                                                    { label: "Security Settings", onClick: handleOpenUserSecurity, Icon: Shield },
+                                                    { label: "View profile", onClick: handleViewUser, Icon: Eye },
+                                                    { label: "Delete Profile", onClick: onDelete, Icon: Trash2, danger: true }
+                                                ].map((item) => (
+                                                    <button
+                                                        key={item.label}
+                                                        className={`w-full overflow-hidden text-left px-4 py-2 flex items-center gap-2 transition-colors ${
+                                                            item.danger
+                                                                ? "text-red-600 hover:bg-red-50"
+                                                                : "text-gray-700 hover:bg-gray-100"
+                                                        }`}
+                                                        onClick={() => {
+                                                            item.onClick(u);
+                                                            setOpenDropdownId(null);
+                                                        }}
+                                                    >
+                                                        <item.Icon className="w-4 h-4" />
+                                                        {item.label}
+                                                    </button>
+                                                ))}
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             )}
         </div>
     );
 };
+
+
+
 
 export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal }) => {
     return (
@@ -615,11 +664,33 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                     
                     {/* Full Name */}
                     <label className="flex flex-col text-sm font-medium text-gray-700">
-                        <span className="mb-1">Full Name</span>
+                        <span className="mb-1">First Name</span>
                         <input
                             id="f_name"
                             type="text"
-                            value={userData.name || ''}
+                            value={userData.firstName || ''}
+                            onChange={(e) => onChange({ ...userData, name: e.target.value })}
+                            className="retro-input w-full"
+                            placeholder="Enter full name"
+                        />
+                    </label>
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Middle Name</span>
+                        <input
+                            id="f_name"
+                            type="text"
+                            value={userData.middleName || ''}
+                            onChange={(e) => onChange({ ...userData, name: e.target.value })}
+                            className="retro-input w-full"
+                            placeholder="Enter full name"
+                        />
+                    </label>
+                    <label className="flex flex-col text-sm font-medium text-gray-700">
+                        <span className="mb-1">Last Name</span>
+                        <input
+                            id="f_name"
+                            type="text"
+                            value={userData.lastName || ''}
                             onChange={(e) => onChange({ ...userData, name: e.target.value })}
                             className="retro-input w-full"
                             placeholder="Enter full name"
@@ -662,19 +733,6 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                             onChange={(e) => onChange({ ...userData, phone: e.target.value })}
                             className="retro-input w-full"
                             placeholder="Enter phone number"
-                        />
-                    </label>
-
-                    {/* Department */}
-                    <label className="flex flex-col text-sm font-medium text-gray-700">
-                        <span className="mb-1">Department</span>
-                        <input
-                            id="f_dept"
-                            type="text"
-                            value={userData.dept || ''}
-                            onChange={(e) => onChange({ ...userData, dept: e.target.value })}
-                            className="retro-input w-full"
-                            placeholder="Enter department"
                         />
                     </label>
 

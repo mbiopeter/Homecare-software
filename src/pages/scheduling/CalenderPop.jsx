@@ -399,8 +399,15 @@ export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave
 
     // Save Handler
     const handleSaveClick = async () => {
-        setLoading(true);
+
+        if(formData.title === '' || formData.client === '' || formData.visitType === '' || formData.date === '' || formData.shift === '' || formData.startTime === '' || formData.endTime === ''){
+            setShowPopup(true);
+            setShowPopupTiltle('Visit');
+            setShowPopupMessage('Ensure all the required field are not blank!');
+            return;
+        }
         try{
+            setLoading(true);
             const start = new Date(formData.repeatFrom);
             const end = new Date(formData.repeatTo);
             const requestBodies = [];
@@ -633,24 +640,26 @@ export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave
                     )}
 
                     {/* Reminders */}
-                    <div>
-                        <div className="mb-1 font-semibold">Reminders</div>
-                        <div className="flex gap-3">
+                    <div className='grid grid-cols-2 gap-3'>
+                        <div className="flex flex-col">
+                            <div className="mb-1 font-semibold">Reminders</div>
                             <select
                                 name="reminderType"
                                 value={formData.reminderType}
                                 onChange={handleChange}
-                                className="retro-input w-1/2">
+                                className="retro-input w-full">
                                 <option value="Notification">Notification</option>
                                 <option value="SMS">EMAIL</option>
                             </select>
-
+                        </div>
+                        <div className="flex flex-col">
+                            <div className="mb-1 font-semibold">Time before reminders</div>
                             <input
                                 type="number"
                                 name="reminderMinutes"
                                 value={formData.reminderMinutes}
                                 onChange={handleChange}
-                                className="retro-input w-1/2"
+                                className="retro-input w-full"
                                 placeholder="Minutes before"/>
                         </div>
                     </div>
@@ -1754,6 +1763,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                 })}
                             </ul>
                         </div>
+
                         {/* RESOLVE OPTIONS (appears only when Resolve clicked) */}
                         {showResolveOptions && (
                             <div ref={resolveRef} className="mt-4 border table-background-color p-4">
@@ -1791,6 +1801,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
                                 )}
                             </div>
                         )}
+
                         {/* AFTER TIMELINE: Verify + Resolve buttons */}
                         {verifyModalType === "verify"  && (
 
@@ -1820,6 +1831,7 @@ export const VisitDetailsModal = ({data,verifyModalType,showVisitDetails,setShow
 
                             </div>
                         )}
+                        
                         {/* AFTER TIMELINE: Requested → show Cancel / Finished / Missed */}
                         {data?.status === "Standalone" && (data?.clockInTime || data?.clockOutTime) &&  (
                             <div className="mt-6 flex items-center justify-end gap-3 border-t pt-4">

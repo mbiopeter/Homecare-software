@@ -51,9 +51,9 @@ const Notifications = ({ activeEmployee }) => {
     };
 
     return (
-        <div className="background-color shadow-md border text-black">
-            <div className="flex justify-between items-center back-color p-2">
-                <h2 className="text-lg font-bold text-white">Notifications</h2>
+        <div className="bg-color shadow-md border text-black">
+            <div className="flex justify-between items-center background-color p-2">
+                <h2 className="text-lg font-bold text-black">Notifications</h2>
                 {!activeEmployee && (
                     <button onClick={handleSave} className="retro-btn text-sm">
                         Save

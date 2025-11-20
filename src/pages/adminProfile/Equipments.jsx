@@ -159,9 +159,9 @@ const Equipments = ({ activeEmployee }) => {
 
     return (
         <>
-            <div className="background-color shadow-md border text-gray-900">
-                <div className="s p-2 back-color flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white ">
+            <div className="bg-white shadow-md border text-gray-900">
+                <div className="s p-2 background-color flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-black ">
                         Assigned Assets
                     </h2>
                     {activeEmployee && (

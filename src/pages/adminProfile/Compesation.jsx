@@ -97,9 +97,9 @@ const Compensation = ({ activeEmployee }) => {
         <div className="space-y-6">
 
             {/* COMPENSATION SECTION */}
-            <div className="background-color shadow-md border text-gray-900">
-                <div className="flex justify-between back-color border-b p-2 table-background-color items-center">
-                    <h2 className="text-[18px] font-bold text-white">Compensation</h2>
+            <div className="bg-white shadow-md border text-gray-900">
+                <div className="flex justify-between background-color border-b p-2 background-color items-center">
+                    <h2 className="text-[18px] font-bold text-black">Compensation</h2>
 
                     {activeEmployee && (
                         <button onClick={openCompModal} className="retro-btn text-sm">
@@ -118,9 +118,9 @@ const Compensation = ({ activeEmployee }) => {
             </div>
 
             {/* PAYROLL + BANKING SECTION */}
-            <div className="background-color shadow-md border text-gray-900">
-                <div className="flex justify-between back-color border-b p-2 table-background-color items-center">
-                    <h2 className="text-[18px] font-bold text-white">Payroll & Banking</h2>
+            <div className="bg-white shadow-md border text-gray-900">
+                <div className="flex justify-between background-color border-b p-2 table-background-color items-center">
+                    <h2 className="text-[18px] font-bold text-black">Payroll & Banking</h2>
 
                     {activeEmployee && (
                         <button onClick={openBankModal} className="retro-btn text-sm">

@@ -145,11 +145,11 @@ const Security = () => {
     return (
         <>
             {/* Security Info Card */}
-            <div className="background-color shadow-md border text-black">
+            <div className="bg-white shadow-md border text-black">
                 
                 {/* Header with Title and Buttons */}
-                <div className="flex back-color justify-between items-center p-2 border-b">
-                    <h2 className="text-xl font-bold text-white">Security</h2>
+                <div className="flex background-color justify-between items-center p-2 border-b">
+                    <h2 className="text-xl font-bold text-black">Security</h2>
                     <div className="flex gap-3">
                         <button 
                             onClick={() => setIsPasswordModalOpen(true)}

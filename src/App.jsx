@@ -75,6 +75,7 @@ import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
 import Settings from "./pages/settings/Settings";
 import HrMain from "./pages/Hr/HrMain";
+import CaregiverTimeline from "./pages/careGiver/careGiverDetails/CaregiverTimeline";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -254,6 +255,7 @@ function App() {
                 <Route path="/:category/attributes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<Attributes />} />} />
                 <Route path="/:category/notes-list/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<NotesList />} />} />
                 <Route path="/:category/calendar/past-events" element={<ProtectedElement hasAccess={clientCalendarRoles} element={<ClientDeletedEventsCalendar />} />} />   
+                <Route path="/:category/timeline/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCalendarRoles} element={<CaregiverTimeline />} />} />   
                 <Route path="/:category/*" element={<NotFound />} />
               </Route>
 

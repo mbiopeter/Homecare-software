@@ -17,7 +17,7 @@ const initialNotes = [
 ];
 
 const NoteCard = ({ note, onEdit }) => (
-    <div className="p-4 border background-color hover:shadow-md transition duration-150 relative">
+    <div className="p-4 border bg-white hover:shadow-md transition duration-150 relative">
         <div className="flex justify-between items-start mb-2">
             <h4 className="text-md font-bold text-gray-800">{note.title}</h4>
             <span className="text-xs text-gray-900">{note.date}</span>
@@ -105,8 +105,8 @@ const Notes = () => {
     return (
         <>
             <div className="shadow-xl p-2 text-gray-700">
-                <div className="flex justify-between border back-color items-center mb-6">
-                    <h2 className="text-[18px] font-bold text-white p-2">My Notes</h2>
+                <div className="flex justify-between border background-color items-center mb-6">
+                    <h2 className="text-[18px] font-bold text-black p-2">My Notes</h2>
                     <button onClick={() => handleModalOpen()} className="retro-btn text-sm mr-2">
                         + Add Note
                     </button>

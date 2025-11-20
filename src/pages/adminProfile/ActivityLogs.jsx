@@ -44,9 +44,9 @@ const ActivityLogs = () => {
     );
 
     return (
-        <div className="background-color shadow-xl border text-text">
-            <div className="flex table-background-color justify-between items-center back-color border-b p-2">
-                <h2 className="text-lg font-bold text-white">Activity Logs</h2>
+        <div className="bg-white shadow-xl border text-text">
+            <div className="flex background-color justify-between items-center border-b p-2">
+                <h2 className="text-lg font-bold text-black">Activity Logs</h2>
                 
                 <input
                     type="text"
