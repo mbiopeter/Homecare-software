@@ -271,12 +271,12 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
 
                 {/* Desktop Navigation */}
-                <div className="hidden md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
+                <div className="hidden bg-[#466eaa] md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {/* Use the filtered navLinks */}
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
                             <Link to={item.link} className="flex gap-[5px] flex-col items-center" >
-                                <span className={`dark-blue-text text-[10px] font-bold text-nowrap mb-[5px]` }>
+                                <span className={`text-white text-[10px] font-bold text-nowrap mb-[5px]` }>
                                     {item.name}
                                 </span>
                                 <span
