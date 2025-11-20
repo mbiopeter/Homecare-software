@@ -219,7 +219,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
                         <button
                             onClick={() => setActiveTab(tab)}
                             className="flex gap-[2px] flex-col items-center px-1 py-1 whitespace-nowrap">
-                            <span className="dark-blue-text text-[10px] font-bold uppercase mb-[2px]">
+                            <span className="text-[#0096D6] text-[10px] font-bold uppercase mb-[2px]">
                                 {tab}
                             </span>
                             <span
@@ -302,7 +302,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                     {/* Edit Icon */}
                     <label
                         htmlFor="profileUpload"
-                        className="absolute -bottom-26 left-36 w-9 h-9 rounded-full bg-[#0096D6] border-2 border-white flex items-center justify-center shadow-md cursor-pointer hover:bg-blue-700 transition"
+                        className="absolute -bottom-26 left-36 w-9 h-9 rounded-full bg-[#0096D6] border-2 border-white flex items-center justify-center shadow-md cursor-pointer hover:bg-[#0096D6] transition"
                         title="Change profile photo">
                         <Pencil className="text-white w-4 h-4" />
                     </label>
@@ -370,27 +370,27 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         {/* Additional details */}
                         <div className="mt-4 flex flex-col pl-14 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
                             <div>
-                                <div className="text-xs text-blue-500">Hire Date</div>
+                                <div className="text-xs text-[#0096D6] font-bold">Hire Date</div>
                                 <div className="text-sm text-gray-700">{person.hireDate}</div>
                             </div>
 
                             <div className="mt-2">
-                                <div className="text-xs text-blue-500">Time with Company</div>
+                                <div className="text-xs text-[#0096D6] font-bold">Time with Company</div>
                                 <div className="text-sm text-gray-700">4y • 2m • 10d</div>
                             </div>
 
                             <div className="mt-3">
-                                <div className="text-xs text-blue-500">Status</div>
+                                <div className="text-xs text-[#0096D6] font-bold">Status</div>
                                 <div className="text-sm text-gray-700">Full time</div>
                             </div>
 
                             <div className="mt-3">
-                                <div className="text-xs text-blue-500">Department</div>
+                                <div className="text-xs text-[#0096D6] font-bold">Department</div>
                                 <div className="text-sm text-gray-700">{person.department}</div>
                             </div>
 
                             <div className="mt-3">
-                                <div className="text-xs text-blue-500">Location</div>
+                                <div className="text-xs text-[#0096D6] font-bold">Location</div>
                                 <div className="text-sm text-gray-700">{person.location}</div>
                             </div>
                         </div>
