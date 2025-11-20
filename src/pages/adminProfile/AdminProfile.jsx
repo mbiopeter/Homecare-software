@@ -368,7 +368,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         </div>
 
                         {/* Additional details */}
-                        <div className="mt-4 flex flex-col items-center border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
+                        <div className="mt-4 flex flex-col pl-14 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
                             <div>
                                 <div className="text-xs text-blue-500">Hire Date</div>
                                 <div className="text-sm text-gray-700">{person.hireDate}</div>
