@@ -350,7 +350,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                 <aside className="w-72 mt-10 p-5 sticky top-[150px] self-start">
                     <div className="mt-6 text-sm text-gray-700">
                         {/* Phone */}
-                        <div className="flex items-start gap-3">
+                        <div className="flex pl-14 items-start gap-3">
                             <Phone className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Phone</div>
@@ -359,7 +359,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         </div>
 
                         {/* Email */}
-                        <div className="flex items-start gap-3 mt-3">
+                        <div className="flex pl-14 items-start gap-3 mt-3">
                             <Mail className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Email</div>
