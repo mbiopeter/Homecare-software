@@ -50,11 +50,11 @@ const ClientCaregiverDetailsUpBar = () => {
     const baseCaregiverNavLinks = [
         { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile', roles: ['Admin', 'Case Manager', 'Billing Specialist', 'IT Support'] },
         { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar', roles: ['Admin', 'Case Manager'] },
+        { name: 'TIME SHIFT', link: `/caregiver/timeline/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
         { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications', roles: ['Admin', 'Case Manager'] },
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
         { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },
         { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
-        { name: 'TIMELINE', link: `/caregiver/timeline/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',
@@ -271,7 +271,7 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
 
                 {/* Desktop Navigation */}
-                <div className="hidden bg-[#466eaa] md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
+                <div className="hidden back-color w-full md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {/* Use the filtered navLinks */}
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">
@@ -280,7 +280,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     {item.name}
                                 </span>
                                 <span
-                                className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-black duration-300
+                                className={`absolute -bottom-[0px] left-0 h-[3px] transition-all bg-white duration-300
                                     ${activeTab === item.linkName ? 'w-full' : 'w-0 group-hover:w-full'}
                                 `}></span>
                             </Link>

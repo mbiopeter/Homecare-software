@@ -196,7 +196,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
                         <X size={24} />
                     </button>
                 </div>
-                <nav className="flex p-2 flex-col">
+                <nav className="flex p-2  flex-col">
                     {tabs.map((tab, index) => (
                         <button
                             key={index}
@@ -368,7 +368,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         </div>
 
                         {/* Additional details */}
-                        <div className="mt-4 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
+                        <div className="mt-4 flex flex-col items-center border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
                             <div>
                                 <div className="text-xs text-blue-500">Hire Date</div>
                                 <div className="text-sm text-gray-700">{person.hireDate}</div>
