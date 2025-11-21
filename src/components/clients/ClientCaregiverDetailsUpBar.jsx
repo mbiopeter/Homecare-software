@@ -130,13 +130,7 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const pathSegments = routerLoc.pathname.split("/").filter(Boolean);
 
-    // This logic seems incorrect for setting `activeBar` based on the URL. 
-    // It should probably check against `linkName` or the full path. 
-    // I'll leave the original logic here but note the path segment usage might need refinement 
-    // depending on the exact route structure you use for deep links (e.g., reports).
     useEffect(() => {
-        // This attempts to set activeTab based on the first segment after category.
-        // E.g., for /caregiver/profile/..., pathSegments[1] is 'profile'.
         setActiveBar(pathSegments[1]); 
     },[pathSegments])
     
@@ -217,7 +211,7 @@ const ClientCaregiverDetailsUpBar = () => {
             </div>
 
             {/* Navigation Bar - NOW USING FILTERED LINKS */}
-            <div className="background-color border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
+            <div className="bg-[#466eaa] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf] mt-2 px-4 py-0 relative">
                 {/* Mobile Menu */}
                 <div className={`fixed top-0 left-0 h-full w-full background-color z-40 transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out md:hidden`}>
                     <div className="flex justify-end p-4">
@@ -271,7 +265,7 @@ const ClientCaregiverDetailsUpBar = () => {
                 </div>
 
                 {/* Desktop Navigation */}
-                <div className="hidden back-color w-full md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
+                <div className="hidden  w-full md:flex flex-row overflow-x-auto gap-3 text-[12px] py-1 whitespace-nowrap scrollbar-hide">
                     {/* Use the filtered navLinks */}
                     {navLinks.map((item, index) => (
                         <div key={index} className="relative group">

@@ -1,6 +1,6 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AllAppPermissions, AppRolesModal, GroupAppsModal, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AppRolesModal, GroupAppsModal, handleFetchPermissions, handleFetchRoles, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
@@ -90,6 +90,7 @@ const seedDemo = async () => {
 
 const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [modalLoading, setModalLoading] = useState(false);
+    const [AllAppPermissions, setAllPermisions] = useState([]);
     // store + audit + sessions
     const [store, setStore] = useState({users: [], groups: [], roles: [], permissions: [], apps: [], policies: {} });
     const [audit, setAudit] = useState([]);
@@ -200,11 +201,36 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             setLoading(false);
         }
     };
+    useEffect(() => {
+        let isMounted = true;
 
+        const fetchRoles = async () => {
+            const roles = await handleFetchRoles(setLoading);
+
+            if (isMounted && roles) {
+                setStore(prev => ({
+                    ...prev,
+                    roles: roles
+                }));
+            }
+        };
+
+        fetchRoles();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     useEffect(() => {
         fetchUsers();
         fetchGroups();
+        const fetchPermissions = async () => {
+            const permissions = await handleFetchPermissions(setModalLoading);
+            setAllPermisions(permissions || []); 
+        };
+
+        fetchPermissions();
         
     },[])
 
@@ -215,17 +241,18 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [appModalData, setAppModalData] = useState({ id: null, name: '', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
 
     // derived flatPermissions for permission catalog
-    const { flatPermissions } = useMemo(() => {
+    const flatPermissions = useMemo(() => {
+        if (!AllAppPermissions || !Array.isArray(AllAppPermissions)) return [];
+
         const flat = [];
         AllAppPermissions.forEach(group => {
-            group.permissions.forEach(p => {
+            (group.permissions || []).forEach(p => {
                 const uniqueName = `${group.resource}: ${p.name}`;
                 flat.push({ uniqueName, resource: group.resource, label: p.name });
             });
         });
-        return { flatPermissions: flat };
-    }, []);
-
+        return flat;
+    }, [AllAppPermissions]);
 
     const pushAudit = (evt) => {
         const auditEvent = {
@@ -257,14 +284,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         const name = (roleModalData.name || '').trim();
         if (!name) return;
 
-        const permissionRoles = (roleModalData.permissions || []).map(p => ({
-            permission: { name: p }
-        }));
-
-        const requestBody = {
-            name,
-            permissionRoles
-        };
+        console.log('roleModalData', JSON.stringify(roleModalData, null, 4));
 
         const headers = {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -274,66 +294,137 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         setLoading(true);
 
         try {
-            if (roleModalData.id) {
-                // ================================
-                // UPDATE ROLE → PATCH /Role/:id
-                // ================================
-                console.log("UPDATE ROLE REQUEST:", JSON.stringify(requestBody, null, 4));
+            let roleId = roleModalData.id;
 
-                const response = await axios.patch(
-                    `https://api.clockincare.com/Role/${roleModalData.id}`,
-                    requestBody,
+            if (roleId) {
+                // ================================
+                // FAST UPDATE ROLE NAME → PATCH /Role/:id
+                // ================================
+                const roleRequestBody = { name };
+
+                console.log("UPDATE ROLE REQUEST:", JSON.stringify(roleRequestBody, null, 4));
+
+                await axios.patch(
+                    `https://api.clockincare.com/Role/${roleId}`,
+                    roleRequestBody,
                     { headers }
                 );
 
-                if (response && response.data) {
-                    setShowPopUp(true);
-                    setPopUpTitle('Roles');
-                    setPopUpMessage('Role edited successfully!');
-                    
-                    setStore(prev => ({
-                        ...prev,
-                        roles: prev.roles.map(r =>
-                            r.id === roleModalData.id
-                                ? { ...r, name, permissions: roleModalData.permissions }
-                                : r
-                        )
+                // ================================
+                // PERMISSIONS DELTA
+                // ================================
+                const currentRole = store.roles.find(r => r.id === roleId);
+                const existingPermissions = currentRole?.permissions || [];
+                const modalPermissions = roleModalData.permissions || [];
+
+                // Permissions to remove (in store but not in modal)
+                const permissionsToRemove = existingPermissions.filter(ep =>
+                    !modalPermissions.some(mp => mp.permissionId === ep.permissionId)
+                );
+
+                for (const perm of permissionsToRemove) {
+                    if (perm.permissionRoleId) {
+                        await axios.delete(
+                            `https://api.clockincare.com/PermissionRole/${perm.permissionRoleId}`,
+                            { headers }
+                        );
+                    }
+                }
+
+                // Permissions to add (in modal but not in store)
+                const permissionsToAdd = modalPermissions.filter(mp =>
+                    !existingPermissions.some(ep => ep.permissionId === mp.permissionId)
+                );
+
+                if (permissionsToAdd.length > 0) {
+                    const permissionAssignments = permissionsToAdd.map(p => ({
+                        role: { roleId },
+                        permission: { permissionId: p.permissionId }
                     }));
 
-                    pushAudit({
-                        action: 'role.update',
-                        entity: roleModalData.id,
-                        details: name
-                    });
+                    await axios.post(
+                        "https://api.clockincare.com/PermissionRole/addAll",
+                        permissionAssignments,
+                        { headers }
+                    );
                 }
+
+                setShowPopUp(true);
+                setPopUpTitle('Roles');
+                setPopUpMessage('Role updated successfully!');
+
+                pushAudit({
+                    action: 'role.update',
+                    entity: roleId,
+                    details: name
+                });
+
+                // Update store
+                setStore(prev => {
+                    const roleIndex = prev.roles.findIndex(r => r.id === roleId);
+                    const newRole = {
+                        id: roleId,
+                        name,
+                        permissions: modalPermissions
+                    };
+
+                    if (roleIndex >= 0) {
+                        const updatedRoles = [...prev.roles];
+                        updatedRoles[roleIndex] = newRole;
+                        return { ...prev, roles: updatedRoles };
+                    } else {
+                        return { ...prev, roles: [...prev.roles, newRole] };
+                    }
+                });
 
             } else {
                 // ================================
                 // CREATE ROLE → POST /Role
                 // ================================
-                console.log("CREATE ROLE REQUEST:", JSON.stringify(requestBody, null, 4));
-
-                const response = await axios.post(
+                const createResponse = await axios.post(
                     "https://api.clockincare.com/Role",
-                    requestBody,
+                    { name },
                     { headers }
                 );
 
-                if (response && response.data) {
-                    setShowPopUp(true);
-                    setPopUpTitle('Roles');
-                    setPopUpMessage('Role created successfully!');
+                if (createResponse?.data?.roleId) {
+                    roleId = createResponse.data.roleId;
+
+                    // Assign permissions
+                    if ((roleModalData.permissions || []).length > 0) {
+                        const permissionAssignments = roleModalData.permissions.map(p => ({
+                            role: { roleId },
+                            permission: { permissionId: p.permissionId }
+                        }));
+
+                        await axios.post(
+                            "https://api.clockincare.com/PermissionRole/addAll",
+                            permissionAssignments,
+                            { headers }
+                        );
+                    }
 
                     setStore(prev => ({
                         ...prev,
-                        roles: [...prev.roles, response.data]
+                        roles: [
+                            ...prev.roles,
+                            {
+                                id: roleId,
+                                name,
+                                permissions: roleModalData.permissions
+                            }
+                        ]
                     }));
 
                     pushAudit({
                         action: 'role.create',
-                        entity: response.data.id,
+                        entity: roleId,
                         details: name
                     });
+
+                    setShowPopUp(true);
+                    setPopUpTitle('Roles');
+                    setPopUpMessage('Role added successfully!');
                 }
             }
 
@@ -350,17 +441,42 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     };
 
 
-
+    const[selectedRole, setSelectedRole] = useState()
     const deleteRole = (roleId) => {
-        if (!window.confirm('Delete this role?')) return;
-        setStore(prev => {
-            const users = prev.users.map(u => ({ ...u, roles: (u.roles || []).filter(r => r !== roleId) }));
-            return { ...prev, roles: prev.roles.filter(r => r.id !== roleId), users };
-        });
-        pushAudit({ action: 'role.delete', entity: roleId });
-        //toast('Deleted');
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('delete');
+        setDeleteConfirmationMessage('Confirm you want to delete the Role')
+        setSelectedRole(roleId);
+        setDeletionItem(() => () => handleDeleteRole());
     };
 
+    const handleDeleteRole = async () => {
+        try{
+            const response = await axios.delete(
+                `https://api.clockincare.com/Role/${selectedRole}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setStore(prev => {
+                    const users = prev.users.map(u => ({ ...u, roles: (u.roles || []).filter(r => r !== selectedRole) }));
+                    return { ...prev, roles: prev.roles.filter(r => r.id !== selectedRole), users };
+                });
+                pushAudit({ action: 'role.delete', entity: roleId });
+                setShowPopUp(true); 
+                setPopUpTitle('Delete!');
+                setPopUpMessage('Role deleted successfully!');   
+            }
+        }catch(error){
+            console.log(error);
+            setShowPopUp(true); 
+            setPopUpTitle('Delete!');
+            setPopUpMessage('unable to delete role at the moment!');            
+        }
+    }
     const onChangeRoleModal = (nextData) => { setRoleModalData(nextData); };
 
 
@@ -834,7 +950,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     <td className="p-2 text-right">
                         <div className="inline-flex gap-1">
                             <button className="retro-btn text-white" onClick={() => openEditRole(r.id)}>Edit</button>
-                            <button className="retro-btn text-white bg-rose-700" onClick={() => deleteRole(r.id)}>Delete</button>
+                            <button className="retro-btn text-white" onClick={() => deleteRole(r.id)}>Delete</button>
                         </div>
                     </td>
                 </tr>

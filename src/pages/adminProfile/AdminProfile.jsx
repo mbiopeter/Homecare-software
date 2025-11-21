@@ -15,7 +15,7 @@ import Emergency from './Emergency';
 import Compliance from './Compliance';
 import ActivityLogs from './ActivityLogs';
 import Notes from './Notes';
-import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu,ArrowLeft  } from 'lucide-react';
+import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu,ArrowLeft,CalendarCheck,Clock,FileChartColumnIncreasing,ChartBarStacked,MapPin  } from 'lucide-react';
 import { RetroModal } from '../../components/RetroModal';
 
 const tabs = [
@@ -258,9 +258,8 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         ...activeEmployee
     };
 
-    console.log('Person',JSON.stringify(person, null, 4))
 
-    const [activeTab, setActiveTab] = useState(localStorage.getItem("AdminProfiletabs") || "Contact");
+    const [activeTab, setActiveTab] = useState('Contact');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
@@ -350,7 +349,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                 <aside className="w-72 mt-10 p-5 sticky top-[150px] self-start">
                     <div className="mt-6 text-sm text-gray-700">
                         {/* Phone */}
-                        <div className="flex pl-14 items-start gap-3">
+                        <div className="flex pl-10 items-start gap-3">
                             <Phone className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Phone</div>
@@ -358,8 +357,8 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                             </div>
                         </div>
 
-                        {/* Email */}
-                        <div className="flex pl-14 items-start gap-3 mt-3">
+                        {/* email */}
+                        <div className="flex pl-10 items-start gap-3 mt-2">
                             <Mail className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Email</div>
@@ -368,30 +367,45 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         </div>
 
                         {/* Additional details */}
-                        <div className="mt-4 flex flex-col pl-14 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
-                            <div>
-                                <div className="text-xs text-[#0096D6] font-bold">Hire Date</div>
-                                <div className="text-sm text-gray-700">{person.hireDate}</div>
+                        <div className="mt-4 flex flex-col pl-10 border-t border-gray-200 pt-4 text-xs text-gray-500 space-y-2">
+                            <div className="flex items-start gap-3 mt-2">
+                                <CalendarCheck  className='w-5' /> 
+                                <div>
+                                    <div className="text-xs text-[#0096D6] font-bold">Hire Date</div>
+                                    <div className="text-sm ">{person.hireDate}</div>
+                                </div>
                             </div>
 
-                            <div className="mt-2">
-                                <div className="text-xs text-[#0096D6] font-bold">Time with Company</div>
-                                <div className="text-sm text-gray-700">4y • 2m • 10d</div>
+                            <div className="flex items-start gap-3 mt-2">
+                                <Clock className='w-5' /> 
+                                <div>
+                                    <div className="text-xs text-[#0096D6] font-bold">Time with Company</div>
+                                    <div className="text-sm ">4y • 2m • 10d</div>
+                                </div>
                             </div>
 
-                            <div className="mt-3">
-                                <div className="text-xs text-[#0096D6] font-bold">Status</div>
-                                <div className="text-sm text-gray-700">Full time</div>
+                            <div className="flex items-start gap-3 mt-2">
+                                <FileChartColumnIncreasing  className='w-5' /> 
+                                <div>
+                                    <div className="text-xs text-[#0096D6] font-bold">Status</div>
+                                    <div className="text-sm ">Full time</div>
+                                </div>
                             </div>
 
-                            <div className="mt-3">
-                                <div className="text-xs text-[#0096D6] font-bold">Department</div>
-                                <div className="text-sm text-gray-700">{person.department}</div>
+                            <div className="flex items-start gap-3 mt-2">
+                                <ChartBarStacked  className='w-5' /> 
+                                <div>
+                                    <div className="text-xs text-[#0096D6] font-bold">Department</div>
+                                    <div className="text-sm ">{person.department}</div>
+                                </div>
                             </div>
 
-                            <div className="mt-3">
-                                <div className="text-xs text-[#0096D6] font-bold">Location</div>
-                                <div className="text-sm text-gray-700">{person.location}</div>
+                            <div className="flex items-start gap-3 mt-2">
+                                <MapPin  className='w-5' /> 
+                                <div>
+                                    <div className="text-xs text-[#0096D6] font-bold">Location</div>
+                                    <div className="text-sm ">{person.location}</div>
+                                </div>
                             </div>
                         </div>
                     </div>

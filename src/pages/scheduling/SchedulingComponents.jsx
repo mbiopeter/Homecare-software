@@ -316,13 +316,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
 
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
-            {/**onshift */}
-            {visit.title && (
-              <div className="w-full text-white gap-1 font-bold flex items-center text-[10px]">
-                <CopyMinus size={12}  />
-                {visit.title}-{visit.location}
-              </div>
-            )}            
+        
             <div className="text-[9px] font-semibold flex items-center gap-1">
               <span className='text-white font-bold flex flex-row items-center gap-1'>
                 <CalendarCheck2  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
@@ -332,7 +326,19 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
                 )}
               </span>
             </div>
-
+            {/**onshift */}
+            {visit.title && (
+              <div className="w-full text-white gap-1 font-bold flex items-center text-[10px]">
+                <CopyMinus size={12}  />
+                {visit.title}
+              </div>
+            )}            
+            {visit.title && (
+              <div className="w-full text-white gap-1 font-bold flex items-center text-[10px]">
+                <MapPin size={12}  />
+                {visit.location}
+              </div>
+            )}    
             { (!['Requested','Missed', 'Scheduled', 'Standalone', 'Unassigned'].includes(visit.status)  && (visit.title === null)) &&<span className='text-white font-bold text-[9px] flex items-center gap-1'>
               <Clock  className='text-white w-3 h-3' />  {getDisplayTime(visit, defaultSettings.use24Hour)}{visit.clockOutTime &&`(${getDurationInHours(visit.clockInTime, visit.clockOutTime)})`}</span>}
 

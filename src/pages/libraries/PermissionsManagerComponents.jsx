@@ -7,165 +7,126 @@ import {
     Settings,
     ScrollText,
     Edit2, 
+    Users as UsersIcon , 
     Users, 
     Key, 
     Grid, 
     Shield, 
     Eye, 
-    Trash2
+    Trash2,
+    MoreVertical,
+    Mail,
+    Phone,
+    AppWindow
 } from 'lucide-react';
 import Loader from '../../components/Loader';
 import axios from 'axios';
 import { motion, AnimatePresence } from "framer-motion"; 
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
 
-export const AllAppPermissions = [
-    {
-        resource: 'Dashboard',
-        permissions: [
-            { name: 'View Dashboard Home' },
-            { name: 'View Financial Dashboard (Gross Revenue/Profit)' },
-        ]
-    },
-    {
-        resource: 'Clients',
-        permissions: [
-            { name: 'View All Clients List' },
-            { name: 'Create Clients' },
-            { name: 'Edit Clients'},
-            { name: 'Delete Clients' },
-            { name: 'View Referrals' },
-            { name: 'View Client Vitals' },
-            { name: 'View Client Calendar' },
-            { name: 'View Client Alerts' },
-            { name: 'View Client Healthcare' },
-            { name: 'View Client Documents' },
-            { name: 'View Client Services' },
-        ]
-    },
-    {
-        resource: 'Client Profile',
-        permissions: [
-            { name: 'View Profile Dashboard' },
-            { name: 'View Profile ' },
-            { name: 'View Orders' },
-            { name: 'View Health History' },
-            { name: 'View Med Diagnosis ' },
-            { name: 'View Allergy Information' },
-            { name: 'View Immune Status' },
-            { name: 'View MDS (Minimum Data Set)' },
-            { name: 'View Assessments' },
-            { name: 'View Progress Notes' },
-            { name: 'View Care Plan' },
-            { name: 'View Insights' },
-        ]
-    },
-    {
-        resource: 'Client POC (Plan of Care) & Administration',
-        permissions: [
-            { name: 'View POC Vitals' },
-            { name: 'View POC ADLs' },
-            { name: 'View POC EMAR' },
-            { name: 'View POC Progress Notes' },
-            { name: 'View POC General Notes' },
-            { name: 'View POC Incidents' },
-            { name: 'View Medication Administration (Due/Overdue/PRN)' },
-            { name: 'Perform Medication Administration (Give/Snooze/Verify)' },
-            { name: 'Create New Incident' },
-            { name: 'Edit Incident'},
-            { name: 'Delete Incident'},
-            { name: 'Review/Resolve Incident'},
-        ]
-    },
-    {
-        resource: 'Client Responsive Parties & Financial',
-        permissions: [
-            { name: 'View Family Contacts' },
-            { name: 'View POA (Power of Attorney)' },
-            { name: 'View Billing Contacts' },
-            { name: 'Edit Responsive Parties (Add/Edit)'},
-            { name: 'View Client Billing' },
-            { name: 'View Client Wallet/Insurance' },
-            { name: 'View Client Transactions' },
-            { name: 'View Total Billed/Paid to Date/Outstanding Balance' },
-        ]
-    },
-    {
-        resource: 'Caregivers',
-        permissions: [
-            { name: 'View All Caregivers List' },
-            { name: 'Create Caregivers'},
-            { name: 'Edit Caregivers'},
-            { name: 'Delete Caregivers'},
-            { name: 'View Caregiver Profile (Personal Information)' },
-            { name: 'View Caregiver ClockIn/Care Information' },
-            { name: 'View Caregiver Certifications & Evaluations' },
-            { name: 'View Caregiver Availability Blocks' },
-            { name: 'View Caregiver Pay Details' },
-            { name: 'View Caregiver Documents' },
-            { name: 'View Caregiver Forms' },
-            { name: 'View Caregiver Reports' },
-        ]
-    },
-    {
-        resource: 'Scheduling & Visits',
-        permissions: [
-            { name: 'View Client Schedule' },
-            { name: 'View Real Time Visit View' },
-            { name: 'View Scheduled Visits' },
-            { name: 'Create Schedule/Visit'},
-            { name: 'Edit Schedule/Visit'},
-            { name: 'Export/Print Visits' },
-        ]
-    },
-    {
-        resource: 'Payroll & Billing Administration',
-        permissions: [
-            { name: 'View Payroll/Billing Menu' },
-            { name: 'View Billing Dashboard (Overview)' },
-            { name: 'View Invoices' },
-            { name: 'View Service Logs' },
-            { name: 'View Payers' },
-            { name: 'View Billing Reports' },
-            { name: 'View Payroll Dashboard' },
-        ]
-    },
-    {
-        resource: 'System Management & Settings',
-        permissions: [
-            { name: 'View Help' },
-            { name: 'Manage System Settings' },
-            { name: 'Manage System Permissions' },
-            { name: 'Manage Users' },
-            { name: 'Manage Payer/Insurance' },
-            { name: 'Manage Cosigners' },
-            { name: 'Manage Case Managers Info' },
-            { name: 'Manage Physicians' },
-            { name: 'Manage Pharmacy' },
-            { name: 'Manage Referral Source' },
-            { name: 'Manage Billing Code' },
-            { name: 'Manage Services' },
-        ]
-    },
-];
-
-const handleFetchRoles = async (setLoading) => {
+export const handleFetchPermissions = async (setLoading) => {
     setLoading(true);
-    try{
+    try {
         const response = await axios.get(
-            "https://api.clockincare.com/Permission/Size1/list",
+            "https://api.clockincare.com/SYS/sys?desc=fetchingDoubleUnderscoreCO_permissions&token=UJ%2BvDQq0gMMsXIX3PMToxwhPKTLC23bnTOEwPXN5ZsS1%2FrTzn1jeDK9pPK07wh%2FHQSA0ccgdlijvFS4iUpB8N%2BlZUpwWbv%2FK6w%2B1%2FVEATv1samLFh5bDcEkB1jTMIyMpBaNmAmzrPMrsv6O99%2FZ%2FUGN7q7ZojvtM74gm44vIqjUf%2FuuvgClWpVsBrH8bSLf9pI02YEGkNpxmKHeAMf4pMv1BG8155OVVj2wACqi9SMrPrElTD%2FDfK4W0svLlYEd6qhstkwM7%2FA%2FPWYu9pPIt",
             {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 },
             }
         );
-        return response.data;
-    }catch(error){
+
+        const rawPermissions = response.data;
+
+        const groupedPermissions = {};
+
+        rawPermissions.forEach((perm) => {
+            if (!perm.name.includes("__")) return;
+
+            const [resource, permissionName] = perm.name.split("__");
+            if (!groupedPermissions[resource]) {
+                groupedPermissions[resource] = [];
+            }
+            groupedPermissions[resource].push({
+                id: perm.permissionId, 
+                name: permissionName
+            });
+        });
+
+        const formattedPermissions = Object.keys(groupedPermissions).map((resource) => {
+            return {
+                resource: resource,
+                permissions: groupedPermissions[resource],
+            };
+        });
+        return formattedPermissions;
+
+    } catch (error) {
         console.log(error);
-    }finally{
+    } finally {
         setLoading(false);
     }
-}
+};
+
+
+export const handleFetchRoles = async (setLoading) => {
+    setLoading(true);
+    try {
+        const response = await axios.get(
+            "https://api.clockincare.com/SYS/sys?desc=fetchingRolesWithTheirPermisionsRoles&token=YhlwsE%2BTO5jiARSBkTuJNzcyFecYjL9Hs2dMHMlHg2dKVUYTHq4RMa8AY2rAVf7qbv3a8KEhlzMHmWN7%2BpYiW7WnMSCKDjuRzbF9LDWQBya%2FZE6mCIx%2BE95WfNa61UcVCImX%2BF%2FNjnxcBRLC7ncvqLUBKyXz%2FF9nwWlv66NVJgSPXz7IgeD8RfvCEsEk6rA%2Fq%2BRftOIWxaA3HaK9ltATqPSM%2F%2B%2FCGFtl7FB4HtpnPSj6besi2diz8r3s36PaztYzODFDwdiJk5W%2FkMtZfD2tDXvhcKueWQbGTQ6FMtvnB%2FcFqFIWGHOHXCXuVKjQsUIj0uKVg8x2iHhc5v9qZprT18o2",
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        const rawRoles = response.data;
+
+        // ===================================================================
+        // FILTER OUT ROLES WHERE ANY PERMISSION NAME DOES NOT CONTAIN "__"
+        // ===================================================================
+        const filteredRoles = rawRoles.filter(role => {
+            const prList = Array.isArray(role.permissionRoles)
+                ? role.permissionRoles
+                : [];
+            return prList.every(pr => {
+                const name = pr.permission?.name || "";
+                return name.includes("__");
+            });
+        });
+
+        // ===================================================================
+        // FORMAT ROLES INTO STORE FORMAT (SAFE, NO CRASHES)
+        // ===================================================================
+        const formattedRoles = filteredRoles.map(role => {
+            const prList = Array.isArray(role.permissionRoles)
+                ? role.permissionRoles
+                : [];
+
+            const roleId = prList[0]?.role?.roleId || null;
+
+            const permissionIds = prList.map(pr => ({
+                permissionRoleId: pr.permissionRoleId,
+                permissionId: pr.permission?.permissionId
+            }));
+            return {
+                id: roleId,
+                name: role.name,
+                permissions: permissionIds
+            };
+        });
+        return formattedRoles;
+
+    } catch (error) {
+        console.log(error);
+        return [];
+    } finally {
+        setLoading(false);
+    }
+};
+
 
 export const TopNav = ({ onExport, onImportClick, onSeed }) => {
     return (
@@ -241,7 +202,6 @@ export const Sidebar = ({ activeTab, setTab}) => {
     );
 };
 
-
 export const UsersTable = ({
     users,
     onEdit,
@@ -262,7 +222,6 @@ export const UsersTable = ({
                 setOpenDropdownId(null);
             }
         };
-
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
@@ -270,10 +229,9 @@ export const UsersTable = ({
     const getInitials = (name) => {
         if (!name) return "NA";
         const parts = name.split(" ");
-        const first = parts[0]?.[0] || "";
-        const last = parts[1]?.[0] || "";
-        return (first + last).toUpperCase();
+        return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
     };
+
     const colors = [
         "bg-red-500",
         "bg-green-500",
@@ -292,140 +250,82 @@ export const UsersTable = ({
                     <Loader type="blue" />
                 </div>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
                     {users.length === 0 && (
-                        <div className="col-span-full text-center text-black py-10">
-                            No users.
-                        </div>
+                        <div className="col-span-full text-center text-black py-10">No users.</div>
                     )}
 
-                    {users.map((u) => {
+                    {users.map(u => {
                         const isOpen = openDropdownId === u.id;
                         const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
                         return (
-                            <div
-                                key={u.id}
-                                className="relative border p-2 table-background-color shadow-sm hover:shadow-md transition flex flex-col items-center text-center">
-                                {/* Avatar centered */}
-                                {u.image ? (
-                                    <img
-                                        src={u.image}
-                                        alt={u.name}
-                                        className="w-20 h-20 rounded-full object-cover mx-auto"/>
-                                ) : (
-                                    <div className={`w-20 h-20 rounded-full ${randomColor} text-white flex items-center justify-center text-xl font-semibold mx-auto`}>
-                                        {getInitials(u.name)}
-                                    </div>
-                                )}
+                            <div key={u.id} className="relative table-background-color border rounded shadow-sm p-3 hover:shadow-md transition">
+                                {/* AVATAR + NAME */}
+                                <div className="flex gap-3">
+                                    {u.image ? (
+                                        <img src={u.image} alt={u.name} className="w-14 h-14 rounded-full object-cover" />
+                                    ) : (
+                                        <div className={`w-14 h-14 rounded-full ${randomColor} text-white flex items-center justify-center text-lg font-semibold`}>{getInitials(u.name)}</div>
+                                    )}
 
-                                {/* Name + Email */}
-                                <h3 className="mt-3 font-semibold text-lg text-black">{u.name}</h3>
-                                <p className="text-sm text-gray-700">{u.username}</p>
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-lg text-gray-900">{u.name || "Not Created"}</h3>
+                                        <p className="text-sm text-gray-900">{u.username || "Not Created"}</p>
 
-                                {/* Details section */}
-                                <div className="mt-4 w-full text-left text-sm text-black space-y-2">
-                                    {[
-                                        ["Phone", u.phone || "—"],
-                                        ["Department", u.dept || "—"],
-                                        ["Title", u.title || "—"],
-                                        ["Employment", u.employmentType || "Full-time"],
-                                        ["Start Date", u.start || "—"],
-                                    ].map(([label, value]) => (
-                                        <div key={label} className="flex justify-between pb-1">
-                                            <span className="font-medium text-gray-700">{label}:</span>
-                                            <span className="text-gray-900">{value}</span>
+                                        {/* MINIMAL INFO LIST */}
+                                        <div className="mt-2 space-y-1 text-sm text-gray-800">
+                                            <div className="flex items-center gap-1">
+                                                <Phone className="w-4 h-4 text-gray-500" />
+                                                <span>{u.phone || "Not Created"}</span>
+                                            </div>
+
+                                            <div className="flex items-center gap-1">
+                                                <UsersIcon className="w-4 h-4 text-gray-500" />
+                                                <span>{(u.groups || []).length > 0 ? u.groups.map(g => g.name || g).join(", ") : "Not Created"} ({(u.groups || []).length})</span>
+                                            </div>
+
+                                            <div className="flex items-center gap-1">
+                                                <AppWindow className="w-4 h-4 text-gray-500" />
+                                                <span>{(u.appAccess || []).length} apps</span>
+                                            </div>
                                         </div>
-                                    ))}
-
-                                    {/* Status */}
-                                    <div className="flex justify-between items-center pb-1">
-                                        <span className="font-medium text-gray-700">Status:</span>
-                                        <span className={`chip ${u.status === "Active" ? "chip-active" : "chip-inactive"}`}>
-                                            {u.status || "Inactive"}
-                                        </span>
                                     </div>
 
-                                    {/* Groups */}
-                                    <div className="flex justify-between pb-1">
-                                        <span className="font-medium text-gray-700">Groups:</span>
-                                        <span className="text-gray-900">
-                                            {(u.groups || []).length > 0
-                                                ? u.groups.map(g => g.name || g).join(", ")
-                                                : "—"}
-                                        </span>
+                                    {/* ACTION BUTTON */}
+                                    <div className="relative action-dropdown">
+                                        <Tooltip title="Actions" arrow>
+                                            <IconButton
+                                                size="small"
+                                                onClick={(e) => { 
+                                                    e.stopPropagation(); 
+                                                    setOpenDropdownId(isOpen ? null : u.id); 
+                                                }}
+                                                className="hover:bg-gray-100 transition">
+                                                <MoreVertical className="w-4 h-4 text-gray-700" />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <AnimatePresence>
+                                            {isOpen && (
+                                                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.15 }} className="absolute top-7 right-0 w-48 bg-white border rounded shadow-lg z-50 divide-y divide-gray-200">
+                                                    {[
+                                                        { label: "Edit User", onClick: onEdit, Icon: Edit2 },
+                                                        { label: "Manage Groups", onClick: openUserGroupsModal, Icon: Users },
+                                                        { label: "Manage Roles", onClick: openUserRolesModal, Icon: Key },
+                                                        { label: "Manage Apps", onClick: openUserAppsModal, Icon: AppWindow },
+                                                        { label: "Security Settings", onClick: handleOpenUserSecurity, Icon: Shield },
+                                                        { label: "View Profile", onClick: handleViewUser, Icon: Eye },
+                                                        { label: "Delete Profile", onClick: onDelete, Icon: Trash2, danger: true }
+                                                    ].map(item => (
+                                                        <button key={item.label} className={`w-full text-left px-4 py-2 flex items-center gap-2 ${item.danger ? "text-red-600 hover:bg-red-50" : "text-gray-700 hover:bg-gray-100"}`} onClick={() => { item.onClick(u); setOpenDropdownId(null); }}>
+                                                            <item.Icon className="w-4 h-4" />
+                                                            {item.label}
+                                                        </button>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
-
-                                    {/* Roles */}
-                                    <div className="flex justify-between pb-1">
-                                        <span className="font-medium text-gray-700">Roles:</span>
-                                        <span className="text-gray-900">{(u.roles || []).length}</span>
-                                    </div>
-
-                                    {/* Apps */}
-                                    <div className="flex justify-between pb-1">
-                                        <span className="font-medium text-gray-700">Apps:</span>
-                                        <span className="text-gray-900">{(u.appAccess || []).length}</span>
-                                    </div>
-                                </div>
-
-                                {/* Actions */}
-                                <div className="mt-4 w-full text-right relative">
-                                    <button
-                                        className="retro-btn text-white whitespace-nowrap inline-flex items-center gap-2 action-dropdown"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setOpenDropdownId(isOpen ? null : u.id);
-                                        }}
-                                    >
-                                        Action
-                                        <svg
-                                            fill="#ffffff"
-                                            viewBox="0 0 24 24"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            transform={isOpen ? "rotate(180)" : "rotate(90)"}
-                                            className="w-3 h-3"
-                                        >
-                                            <path d="M21,21H3L12,3Z"></path>
-                                        </svg>
-                                    </button>
-
-                                    <AnimatePresence>
-                                        {isOpen && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: -10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: -10 }}
-                                                transition={{ duration: 0.2 }}
-                                                className="absolute top-10 right-0 w-48 bg-white border rounded shadow-lg z-20 divide-y divide-gray-200 flex flex-col"
-                                            >
-                                                {[
-                                                    { label: "Edit User", onClick: onEdit, Icon: Edit2 },
-                                                    { label: "Manage Groups", onClick: openUserGroupsModal, Icon: Users },
-                                                    { label: "Manage Roles", onClick: openUserRolesModal, Icon: Key },
-                                                    { label: "Manage Apps", onClick: openUserAppsModal, Icon: Grid },
-                                                    { label: "Security Settings", onClick: handleOpenUserSecurity, Icon: Shield },
-                                                    { label: "View profile", onClick: handleViewUser, Icon: Eye },
-                                                    { label: "Delete Profile", onClick: onDelete, Icon: Trash2, danger: true }
-                                                ].map((item) => (
-                                                    <button
-                                                        key={item.label}
-                                                        className={`w-full overflow-hidden text-left px-4 py-2 flex items-center gap-2 transition-colors ${
-                                                            item.danger
-                                                                ? "text-red-600 hover:bg-red-50"
-                                                                : "text-gray-700 hover:bg-gray-100"
-                                                        }`}
-                                                        onClick={() => {
-                                                            item.onClick(u);
-                                                            setOpenDropdownId(null);
-                                                        }}
-                                                    >
-                                                        <item.Icon className="w-4 h-4" />
-                                                        {item.label}
-                                                    </button>
-                                                ))}
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
                                 </div>
                             </div>
                         );
@@ -541,38 +441,51 @@ export const AuditTable = ({ audit, onDownload, onClear }) => {
 
 
 export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange, onSave, onClose }) => {
-
+    const [AllAppPermissions, setAllPermisions] = useState([]);
+    
 
     useEffect(() => {
-        handleFetchRoles(setLoading);
-    },[])
+        const fetchPermissions = async () => {
+            const permissions = await handleFetchPermissions(setLoading);
+            setAllPermisions(permissions || []); 
+        };
 
-    const onToggle = (uniqueName) => {
+        fetchPermissions();
+    }, []);
+
+    // Toggle a single permission by ID
+    const onToggle = (permissionId) => {
         const currentPermissions = roleData.permissions || [];
-        const has = currentPermissions.includes(uniqueName);
-        
-        onChange({ 
-            ...roleData, 
-            permissions: has 
-                ? currentPermissions.filter(p => p !== uniqueName) 
-                : [...currentPermissions, uniqueName] 
-        });
+        const has = currentPermissions.some(p => p.permissionId === permissionId);
+
+        const newPermissions = has
+            ? currentPermissions.filter(p => p.permissionId !== permissionId)
+            : [...currentPermissions, { permissionId, permissionRoleId: null }]; // permissionRoleId null for new selection
+
+        onChange({ ...roleData, permissions: newPermissions });
     };
 
+    // Select/Deselect all permissions for a resource
     const selectAllForResource = (resource) => {
         const resourceGroup = AllAppPermissions.find(g => g.resource === resource);
         if (!resourceGroup) return;
 
-        const uniqueNames = (resourceGroup.permissions || []).map(p => `${resource}: ${p.name}`);
         const currentPermissions = roleData.permissions || [];
-        
-        const allSelected = uniqueNames.every(n => currentPermissions.includes(n));
-        
+        const allSelected = resourceGroup.permissions.every(p =>
+            currentPermissions.some(cp => cp.permissionId === p.id)
+        );
+
         let newPermissions;
         if (allSelected) {
-            newPermissions = currentPermissions.filter(p => !uniqueNames.includes(p));
+            // Remove all resource permissions
+            newPermissions = currentPermissions.filter(cp => !resourceGroup.permissions.some(p => p.id === cp.permissionId));
         } else {
-            newPermissions = Array.from(new Set([...currentPermissions, ...uniqueNames]));
+            // Add all resource permissions
+            const additions = resourceGroup.permissions.map(p => ({
+                permissionId: p.id,
+                permissionRoleId: null
+            }));
+            newPermissions = Array.from(new Set([...currentPermissions, ...additions]));
         }
 
         onChange({ ...roleData, permissions: newPermissions });
@@ -582,7 +495,6 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div className="p-2">
                 <div>
-                    
                     {/* Role Name Input Field */}
                     <div className="flex items-center">
                         <label htmlFor="r_name" className="text-sm font-medium text-gray-700 w-24 shrink-0">
@@ -594,7 +506,8 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
                             value={roleData.name || ''} 
                             onChange={(e) => onChange({ ...roleData, name: e.target.value })} 
                             className="retro-input flex-grow ml-4" 
-                            placeholder="Enter role name"/>
+                            placeholder="Enter role name"
+                        />
                     </div>
 
                     {/* Permissions Group Section */}
@@ -603,37 +516,35 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
                         
                         <div className="grid grid-cols-1 gap-4">
                             {AllAppPermissions?.map(group => {
-                                
-                                const allGroupPermissionsSelected = group.permissions.every(p => 
-                                    (roleData.permissions || []).includes(`${group.resource}: ${p.name}`)
+                                const allGroupPermissionsSelected = group.permissions.every(p =>
+                                    (roleData.permissions || []).some(cp => cp.permissionId === p.id)
                                 );
-                                
+
                                 return (
-                                    <div 
-                                        key={group.resource} 
-                                        className="border  background-color">
+                                    <div key={group.resource} className="border background-color">
                                         <div className="flex p-2 justify-between items-center table-background-color pb-3 mb-3 border-b">
                                             <div className="font-semibold text-base text-gray-800">{group.resource}</div>
                                             <button 
                                                 type="button" 
                                                 onClick={() => selectAllForResource(group.resource)} 
-                                                className="text-[12px] px-3 py-1 rounded-full border border-blue-400 bg-blue-50 text-blue-700 hover:bg-blue-100 transition duration-150">
+                                                className="text-[12px] px-3 py-1 rounded-full border border-blue-400 bg-blue-50 text-blue-700 hover:bg-blue-100 transition duration-150"
+                                            >
                                                 {allGroupPermissionsSelected ? 'Deselect All' : 'Select All'}
                                             </button>
                                         </div>
                                         <div className="grid gap-1">
                                             {group.permissions.map(p => {
-                                                const unique = `${group.resource}: ${p.name}`;
-                                                const checked = (roleData.permissions || []).includes(unique);
+                                                const checked = (roleData.permissions || []).some(cp => cp.permissionId === p.id);
                                                 
                                                 return (
                                                     <label 
-                                                        key={unique} 
-                                                        className={`flex items-start gap-3 p-2  cursor-pointer transition duration-150 ${checked ? 'bg-green-50 border border-green-200 text-green-800' : 'hover:bg-gray-50'}`}>
+                                                        key={p.id} 
+                                                        className={`flex items-start gap-3 p-2 cursor-pointer transition duration-150 ${checked ? 'bg-green-50 border border-green-200 text-green-800' : 'hover:bg-gray-50'}`}
+                                                    >
                                                         <input 
                                                             type="checkbox" 
                                                             checked={checked} 
-                                                            onChange={() => onToggle(unique)} 
+                                                            onChange={() => onToggle(p.id)} 
                                                             className="mt-1 h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 shrink-0" 
                                                         />
                                                         <div>
@@ -654,6 +565,7 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
         </RetroModal>
     );
 };
+
 
 export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) => {
     //fast name, econd and last
