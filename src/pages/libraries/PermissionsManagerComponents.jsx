@@ -295,7 +295,7 @@ export const UsersTable = ({
                                     {/* ACTION BUTTON */}
                                     <div className="relative action-dropdown">
                                         <Tooltip title="Actions" arrow>
-                                            <IconButton
+                                            <button
                                                 size="small"
                                                 onClick={(e) => { 
                                                     e.stopPropagation(); 
@@ -303,7 +303,7 @@ export const UsersTable = ({
                                                 }}
                                                 className="hover:bg-gray-100 transition">
                                                 <MoreVertical className="w-4 h-4 text-gray-700" />
-                                            </IconButton>
+                                            </button>
                                         </Tooltip>
                                         <AnimatePresence>
                                             {isOpen && (
