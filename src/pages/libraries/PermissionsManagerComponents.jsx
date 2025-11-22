@@ -74,7 +74,7 @@ export const handleFetchRoles = async (setLoading) => {
     setLoading(true);
     try {
         const response = await axios.get(
-            "https://api.clockincare.com/SYS/sys?desc=fetchingRolesWithTheirPermisionsRoles&token=YhlwsE%2BTO5jiARSBkTuJNzcyFecYjL9Hs2dMHMlHg2dKVUYTHq4RMa8AY2rAVf7qbv3a8KEhlzMHmWN7%2BpYiW7WnMSCKDjuRzbF9LDWQBya%2FZE6mCIx%2BE95WfNa61UcVCImX%2BF%2FNjnxcBRLC7ncvqLUBKyXz%2FF9nwWlv66NVJgSPXz7IgeD8RfvCEsEk6rA%2Fq%2BRftOIWxaA3HaK9ltATqPSM%2F%2B%2FCGFtl7FB4HtpnPSj6besi2diz8r3s36PaztYzODFDwdiJk5W%2FkMtZfD2tDXvhcKueWQbGTQ6FMtvnB%2FcFqFIWGHOHXCXuVKjQsUIj0uKVg8x2iHhc5v9qZprT18o2",
+            "https://api.clockincare.com/SYS/sys?desc=fetchingRolesWithTheirPermisionsRoles&token=gxpq1RozELbujMHd8V3wQJDc2qPK%2FEkA%2FJLBjjsAfKXH8w2YIFM1QR9Z%2BgP5JvT0crhqTpy8UiX%2FLRNuFLmkWpAA%2F9I%2F51rWTlcY0926O7g4SMHPA8PpJUk%2FEB9%2B6vTmOMFgppTLK%2FK9diN%2Bh3HWvdigW35oeIF8ELHQzHjhWAH83uuwBWW6mYye3e1DonmDdJXM0ttiHAh%2B%2B5%2BRZU%2FvDHslO36f2p4pd9ri1cueVA8E%2FGRBuI4W%2F6A3P%2BpORYzJr3PMgSGNfc6rLCzJNpIpTMK4nuFuycBBoN1%2FqZtxvs5p0B%2FHD2MdPVuJJQEunXlNwPi5dQ%2F4%2FA%3D%3D",
             {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -112,11 +112,12 @@ export const handleFetchRoles = async (setLoading) => {
                 permissionId: pr.permission?.permissionId
             }));
             return {
-                id: roleId,
+                id: role.roleId,
                 name: role.name,
                 permissions: permissionIds
             };
         });
+        console.log('formattedRoles', JSON.stringify(formattedRoles, null, 4));
         return formattedRoles;
 
     } catch (error) {

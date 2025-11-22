@@ -470,7 +470,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     return { ...prev, roles: prev.roles.filter(r => r.id !== selectedRoleId), users };
 
                 });
-                pushAudit({ action: 'role.delete', entity: roleId });
+                pushAudit({ action: 'role.delete', entity: selectedRoleId });
                 setShowPopUp(true); 
                 setPopUpTitle('Delete!');
                 setPopUpMessage('Role deleted successfully!');   
@@ -947,7 +947,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         if (!filteredRoles || filteredRoles.length === 0) {
             return <tr><td colSpan={3} className="py-6 text-center text-slate-500">No roles found.</td></tr>;
         }
-        console.log('filteredRoles',filteredRoles)
+
         return filteredRoles.map(r => (
             <React.Fragment key={r.id}>
                 <tr className="border-b last:border-0">
