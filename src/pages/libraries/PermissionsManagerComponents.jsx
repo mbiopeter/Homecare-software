@@ -271,14 +271,14 @@ export const UsersTable = ({
                                     )}
 
                                     <div className="flex-1">
-                                        <h3 className="font-semibold text-lg text-gray-900">{u.name || "Not Created"}</h3>
-                                        <p className="text-sm text-gray-900">{u.username || "Not Created"}</p>
+                                        <h3 className="font-semibold text-lg text-gray-900">{u.name || "Not Added"}</h3>
+                                        <p className="text-sm text-gray-900">{u.username || "Not Added"}</p>
 
                                         {/* MINIMAL INFO LIST */}
                                         <div className="mt-2 space-y-1 text-sm text-gray-800">
                                             <div className="flex items-center gap-1">
                                                 <Phone className="w-4 h-4 text-gray-500" />
-                                                <span>{u.phone || "Not Created"}</span>
+                                                <span>{u.phone || "Not Added"}</span>
                                             </div>
 
                                             <div className="flex items-center gap-1">
