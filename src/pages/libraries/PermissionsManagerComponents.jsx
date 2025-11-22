@@ -730,9 +730,10 @@ export const GroupModal = ({ show, title, groupData, onChange, onSave, onClose,l
     );
 };
 
-export const AppModal = ({ show, title, appData, onChange, onSave, onClose }) => {
+export const AppModal = ({ show, title, appData, onChange, onSave, onClose, modalLoading }) => {
+
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={modalLoading}>
             <div>
                 <div className="text-black flex flex-col gap-3">
                     {/* App Name */}
@@ -746,6 +747,19 @@ export const AppModal = ({ show, title, appData, onChange, onSave, onClose }) =>
                             className="retro-input w-full"
                             placeholder="Enter application name"
                         />
+                    </label>
+                    {/* App Type */}
+                    <label className="flex flex-col">
+                        <span className="mb-1">App Name</span>
+                        <select 
+                            id='app_type' 
+                            value={appData.type || ''} 
+                            className="retro-input w-full"
+                            onChange={(e) => onChange({ ...appData, type: e.target.value })}>
+                                <option value="">Select App Type</option>
+                                <option value="Web App">Web App</option>
+                                <option value="Mobile App">Mobile App</option>
+                        </select>
                     </label>
 
                     {/* Description */}
@@ -776,7 +790,7 @@ export const AppModal = ({ show, title, appData, onChange, onSave, onClose }) =>
                                 onChange={(e) => onChange({ ...appData, status: e.target.value })}
                                 className="retro-input w-full"
                             >
-                                {['Active', 'Disabled'].map((s) => (
+                                {['ACTIVE', 'IN_ACTIVE'].map((s) => (
                                     <option key={s} value={s}>
                                         {s}
                                     </option>

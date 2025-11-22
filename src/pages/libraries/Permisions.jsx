@@ -236,7 +236,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [groupModalData, setGroupModalData] = useState({ id: null, name: '', description: '', members: [], appAccess: [] });
 
     const [appModalOpen, setAppModalOpen] = useState(false);
-    const [appModalData, setAppModalData] = useState({ id: null, name: '', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
+    const [appModalData, setAppModalData] = useState({ id: null, name: '', type:'', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
 
     // derived flatPermissions for permission catalog
     const flatPermissions = useMemo(() => {
@@ -844,63 +844,110 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         if (app) {
             setAppModalData({ ...app });
         } else {
-            setAppModalData({ id: uid('app'), name: '', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
+            setAppModalData({ id: null, name: '', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
         }
         setAppModalOpen(true);
     };
 
-    const saveApp = () => {
+    const saveApp = async () => {
         const name = (appModalData.name || '').trim();
-        if (!name) { 
-            // toast('App name required'); 
-            return; 
+        if (!name) {
+            setShowPopUp(true);
+            setPopUpTitle('Validation!');
+            setPopUpMessage('Name is required!');
+            return;
         }
 
-        if (store.apps.some(a => a.id === appModalData.id)) {
-            // update
+        const headers = {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json"
+        };
+
+        console.log('appModalData:', JSON.stringify(appModalData, null, 4));
+        try {
+            setModalLoading(true);
+            let appId = appModalData.id;
             const requestBody = {
-                ...appModalData
+                name: appModalData.name,
+                type: appModalData.type,
+                description: appModalData.description,
+                status: appModalData.status,
+                seatsLimit: appModalData.seats.limit,
+                ssoEnabled: appModalData.sso.enabled || false,
+                ssoProtocol: appModalData.sso.protocol
             };
 
-            console.log(JSON.stringify(requestBody, null, 4));
+            if (appId) {
+                // ================================
+                // UPDATE APP → PATCH /App/:id
+                // ================================
+                console.log("UPDATE APP REQUEST:", JSON.stringify(requestBody, null, 4));
 
-            setStore(prev => ({
-                ...prev,
-                apps: prev.apps.map(a =>
-                    a.id === appModalData.id
-                        ? { ...a, ...appModalData }
-                        : a
-                )
-            }));
+                await axios.patch(
+                    `https://api.clockincare.com/App/${appId}`,
+                    requestBody,
+                    { headers }
+                );
 
-            pushAudit({
-                action: 'app.update',
-                entity: appModalData.id,
-                details: name
-            });
-        } else {
-            // create
-            const requestBody = {
-                ...appModalData
-            };
+                setStore(prev => ({
+                    ...prev,
+                    apps: prev.apps.map(a =>
+                        a.id === appId ? { ...a, ...requestBody } : a
+                    )
+                }));
 
-            console.log('CREATE APP REQUEST',JSON.stringify(requestBody, null, 4));
+                pushAudit({
+                    action: 'app.update',
+                    entity: appId,
+                    details: name
+                });
 
-            setStore(prev => ({
-                ...prev,
-                apps: [...prev.apps, appModalData]
-            }));
+                setShowPopUp(true);
+                setPopUpTitle('Apps');
+                setPopUpMessage('App updated successfully!');
 
-            pushAudit({
-                action: 'app.create',
-                entity: appModalData.id,
-                details: name
-            });
+            } else {
+                // ================================
+                // CREATE APP → POST /App
+                // ================================
+                console.log("CREATE APP REQUEST:", JSON.stringify(requestBody, null, 4));
+
+                const createResponse = await axios.post(
+                    "https://api.clockincare.com/App",
+                    requestBody,
+                    { headers }
+                );
+
+                if (createResponse?.data?.appId) {
+                    appId = createResponse.data.appId;
+
+                    setStore(prev => ({
+                        ...prev,
+                        apps: [...prev.apps, { id: appId, ...requestBody }]
+                    }));
+
+                    pushAudit({
+                        action: 'app.create',
+                        entity: appId,
+                        details: name
+                    });
+
+                    setShowPopUp(true);
+                    setPopUpTitle('Apps');
+                    setPopUpMessage('App created successfully!');
+                }
+            }
+
+        } catch (err) {
+            console.error(err);
+            setShowPopUp(true);
+            setPopUpTitle('Apps');
+            setPopUpMessage('App creation/editing failed!');
+        } finally {
+            setModalLoading(false);
         }
-
-        setAppModalOpen(false);
-        // toast('Saved');
     };
+
 
     const deleteApp = (app) => {
         if (!window.confirm('Delete this app?')) return;
@@ -1344,6 +1391,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     onChange={(next) => setAppModalData(next)}
                     onSave={saveApp}
                     onClose={() => setAppModalOpen(false)}
+                    modalLoading={modalLoading}
                 />
 
                 <UserGroupsModal
