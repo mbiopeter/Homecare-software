@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
 import ClearIcon from '@mui/icons-material/Clear';
 
-import { BarChart, Bar, XAxis, YAxis, Tooltip, LineChart, Line, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
 import LeaderboardIcon from '@mui/icons-material/Leaderboard';
 
@@ -36,6 +35,21 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import EditIcon from '@mui/icons-material/Edit';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { RetroModal } from '../../components/RetroModal';
+import { Bar, Line } from 'react-chartjs-2';
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    LineElement,
+    PointElement,
+    Tooltip,
+    Legend
+} from 'chart.js';
+import { BarChart, ResponsiveContainer } from 'recharts';
+
+// Register the necessary components for Chart.js
+ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
 
 const tabs = [
     "Dashboard",
@@ -53,42 +67,112 @@ export default function BillingPage() {
     const chartRef = useRef(null);
     const [showPayerModal, setShowPayerModal] = useState(false);
 
-    useEffect(() => {
-        let chartInstance;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    // Chart 1: Revenue and Hours Billed (Bar + Line)
+    const revenueAndHoursData = {
+        labels: months,
+        datasets: [
+            {
+            type: 'bar',
+            label: 'Revenue ($)',
+            data: [100000, 110000, 105000, 115000, 120000, 200000, 400000, 600000, 580000, 590000, 300000, 0],
+            backgroundColor: '#0B659DFF',
+            yAxisID: 'y',
+            },
+            {
+            type: 'line',
+            label: 'Hours Billed',
+            data: [5000, 5200, 5100, 5300, 5400, 8000, 12000, 18000, 17500, 17000, 10000, 0],
+            borderColor: '#333',
+            yAxisID: 'y1',
+            },
+        ],
+    };
+    // Chart 2: Gross Profit and Margin (%)
+    const profitAndMarginData = {
+        labels: months,
+        datasets: [
+            {
+            type: 'line',
+            label: 'Gross Profit ($)',
+            data: [0, 0, 0, 200000, 400000, 300000, 500000, 600000, 600000, 610000, 620000, 630000],
+            borderColor: '#0B659DFF',
+            yAxisID: 'y',
+            },
+            {
+            type: 'line',
+            label: 'Gross Margin (%)',
+            data: [0, 0, 0, 30, 40, 38, 42, 45, 45, 46, 47, 48],
+            borderColor: '#A9A9A9',
+            borderDash: [5, 5],
+            yAxisID: 'y1',
+            },
+        ],
+    };
+    // Chart 3: Revenue Change %
+    const revenueChangeData = {
+        labels: months,
+        datasets: [
+            {
+            label: 'Revenue Change (%)',
+            data: [0, 10, -5, 9, 4, 67, 100, 50, -3, 1, -49, -100],
+            backgroundColor: [0, 10, -5, 9, 4, 67, 100, 50, -3, 1, -49, -100].map(val =>
+                val >= 0 ? '#0D830DFF' : '#90130CFF'
+            ),
+            },
+        ],
+    };
+    // Chart 4: Profit Change %
+    const profitChangeData = {
+        labels: months,
+        datasets: [
+            {
+            label: 'Profit Change (%)',
+            data: [-100, 0, 0, 100, 100, -25, 66, 20, 0, 1, 2, -3],
+            backgroundColor: [-100, 0, 0, 100, 100, -25, 66, 20, 0, 1, 2, -3].map(val =>
+                val >= 0 ? '#0D830DFF' : '#90130CFF'
+            ),
+            },
+        ],
+    };
+    // Shared chart options for dual-axis charts
+    const dualAxisOptions = {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+            position: 'left',
+            title: { display: true, text: 'Amount ($)' },
+            },
+            y1: {
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            title: { display: true, text: 'Hours / %' },
+            },
+        },
+    };
 
-        if (chartRef.current && activeTab === "Dashboard") {
-            const ctx = chartRef.current.getContext("2d");
-        
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                datasets: [{
-                    label: 'Payments Received ($)',
-                    data: [1200, 1000, 1450, 1300, 1800, 1600],
-                    fill: true,
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                    tension: 0.4
-                }]
-                },
-                options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                    beginAtZero: true
-                    }
-                }
-            }
-          });
+    const dashData = [
+        {
+            revenue: '13,99,200',
+            hours: '2,532'
+        },
+        {
+            revenue: '10,45,700',
+            hours: '1,890'
+        },
+        {
+            revenue: '15,20,300',
+            hours: '2,740'
+        },
+        {
+            revenue: '12,33,100',
+            hours: '2,120'
         }
-        return () => {
-            if (chartInstance) {
-                chartInstance.destroy();
-            }
-        };
-    }, [activeTab]);
+    ];
 
     const renderContent = () => {
         switch (activeTab) {
@@ -101,8 +185,30 @@ export default function BillingPage() {
                         <Card title="Paid to Date" value="$10,000.00" color="text-green-600" />
                         <Card title="Outstanding Balance" value="$4,560.00" color="text-red-500" />
                     </div>
-                    <div className="h-[50vh] border background-color">
-                        <canvas ref={chartRef} className="w-full h-full" />
+                    <div className="grid grid-col-1 md:grid-cols-4 gap-2 ">
+                        {/* Chart 1: Revenue & Hours */}
+                        <div className=" background-color  border ">
+                            <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
+                            <Bar data={revenueAndHoursData} options={dualAxisOptions} />
+                        </div>
+                
+                        {/* Chart 2: Gross Profit & Margin */}
+                        <div className=" background-color border ">
+                            <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Gross Profit & Margin Over Time</h2>
+                            <Line data={profitAndMarginData} options={dualAxisOptions} />
+                        </div>
+                
+                        {/* Chart 3: Revenue Change % */}
+                        <div className=" background-color border ">
+                            <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue Change from Previous Month</h2>
+                            <Bar data={revenueChangeData} options={{ responsive: true }} />
+                        </div>
+                
+                        {/* Chart 4: Profit Change % */}
+                        <div className=" background-color  border ">
+                            <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Profit Change from Previous Month</h2>
+                            <Bar data={profitChangeData} options={{ responsive: true }} />
+                        </div>
                     </div>
                 </section>
             );
@@ -192,31 +298,69 @@ const Card = ({ title, value, color }) => (
     </div>
 );
 
-const InfoRow = ({ icon, label, value }) => (
-    <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
-        <div className="flex items-center mb-1 text-gray-600">
-            <span className="mr-2">{icon}</span>
-            <span className="text-sm font-semibold">{label}</span>
+const InfoRow = ({ label, value, count }) => (
+    <div
+        className={`
+            flex justify-between items-center w-full px-4 py-3
+            ${count % 2 === 0 ? 'table-background-color' : 'bg-white'}
+        `}>
+        <div className="text-sm font-semibold text-gray-800 w-1/3">
+            {label}:
         </div>
-        <div className="text-base">{value}</div>
+
+        <div className="text-sm text-gray-900 w-2/3 text-right break-words">
+            {value || "—"}
+        </div>
     </div>
 );
-const Client = ({fullName, dob, ssnOrMedicaidId, primaryPayer, secondaryPayer, admissionDate, dischargeDate, icd10Code,}) => {
+
+
+
+
+const Client = ({
+    fullName,
+    dob,
+    ssnOrMedicaidId,
+    primaryPayer,
+    secondaryPayer,
+    admissionDate,
+    dischargeDate,
+    icd10Code,
+}) => {
+    const rows = [
+        { label: "Full Name", value: fullName },
+        { label: "DOB", value: dob },
+        { label: "SSN / Medicaid ID", value: ssnOrMedicaidId },
+        { label: "Primary Payer", value: primaryPayer },
+        secondaryPayer ? { label: "Secondary Payer", value: secondaryPayer } : null,
+        { label: "Admission Date", value: admissionDate },
+        dischargeDate ? { label: "Discharge Date", value: dischargeDate } : null,
+        { label: "ICD-10 Code", value: icd10Code },
+    ].filter(Boolean);
+
     return (
-        <div className="w-full p-2 border">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <InfoRow icon={<PersonIcon className="text-blue-600" />} label="Full Name" value={fullName}/>
-                <InfoRow icon={<CakeIcon className="text-pink-500" />} label="DOB" value={dob}/>
-                <InfoRow icon={<FingerprintIcon className="text-indigo-600" />} label="SSN/Medicaid ID" value={ssnOrMedicaidId}/>
-                <InfoRow icon={<LocalHospitalIcon className="text-green-600" />} label="Primary Payer" value={primaryPayer}/>
-                {secondaryPayer && (<InfoRow icon={<LocalHospitalIcon className="text-green-600" />} label="Secondary Payer" value={secondaryPayer}/>)}
-                <InfoRow icon={<EventIcon className="text-orange-500" />} label="Admission Date" value={admissionDate}/>
-                {dischargeDate && (<InfoRow icon={<EventIcon className="text-orange-500" />} label="Discharge Date" value={dischargeDate}/>)}
-                <InfoRow icon={<MedicalInformationIcon className="text-red-500" />} label="ICD-10 Code" value={icd10Code}/>
+        <div className="border shadow mb-6 overflow-hidden w-full">
+
+            {/* TITLE BAR LIKE YOUR SCREENSHOT */}
+            <div className="px-4 py-2 background-color border-b text-sm font-semibold text-gray-700">
+                Client Information
+            </div>
+
+            {/* ROWS */}
+            <div>
+                {rows.map((row, index) => (
+                    <InfoRow
+                        key={index}
+                        label={row.label}
+                        value={row.value}
+                        count={index}
+                    />
+                ))}
             </div>
         </div>
     );
 };
+
 
 const Invoices = () => {
     const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -439,66 +583,134 @@ const Invoices = () => {
     );
 };
 
+
 const Logs = () => {
     const logs = [
         {
-            serviceType: 'Nursing Visit',
-            staff: 'Jane Doe, RN',
-            time: '2025-05-30 10:00 AM - 11:00 AM',
-            billableCode: 'T1002',
-            physicianOrder: 'PO-2025-0387',
+            serviceType: "Nursing Visit",
+            staff: "Jane Doe, RN",
+            time: "2025-05-30 10:00 AM - 11:00 AM",
+            billableCode: "T1002",
+            physicianOrder: "PO-2025-0387",
         },
         {
-            serviceType: 'Physical Therapy',
-            staff: 'John Smith, PT',
-            time: '2025-05-29 2:00 PM - 3:00 PM',
-            billableCode: 'G0151',
-            physicianOrder: 'PO-2025-0354',
+            serviceType: "Physical Therapy",
+            staff: "John Smith, PT",
+            time: "2025-05-29 2:00 PM - 3:00 PM",
+            billableCode: "G0151",
+            physicianOrder: "PO-2025-0354",
         },
         {
-            serviceType: 'Occupational Therapy',
-            staff: 'Emily Clark, OT',
-            time: '2025-05-28 1:00 PM - 2:30 PM',
-            billableCode: 'G0152',
-            physicianOrder: 'PO-2025-0320',
+            serviceType: "Occupational Therapy",
+            staff: "Emily Clark, OT",
+            time: "2025-05-28 1:00 PM - 2:30 PM",
+            billableCode: "G0152",
+            physicianOrder: "PO-2025-0320",
         },
     ];
 
     return (
-        <section className="p-6 border">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {logs.map((log, index) => (
-                <div key={index} className="p-4 border background-color">
-                    <div className="grid grid-cols-1 gap-2 text-sm text-black">
-                        <div className="flex items-center gap-3">
-                            <MedicalServicesIcon className="text-blue-600" />
-                            <span className="font-medium">{log.serviceType}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <PersonIcon className="text-green-600" />
-                            <span>{log.staff}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <AccessTimeIcon className="text-purple-600" />
-                            <span>{log.time}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <AttachMoneyIcon className="text-amber-600" />
-                            <span>{log.billableCode}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <AssignmentIcon className="text-pink-600" />
-                            <span>{log.physicianOrder}</span>
-                        </div>
-                    </div>
-                </div>
-            ))}
-            </div>
-        </section>
+        <div className="overflow-x-auto border">
+            <table className="w-full text-sm border-collapse">
+                
+                {/* HEADER */}
+                <thead className="table-background-color border-b">
+                    <tr>
+                        <th className="px-4 py-2 text-left font-semibold">Service Type</th>
+                        <th className="px-4 py-2 text-left font-semibold">Staff</th>
+                        <th className="px-4 py-2 text-left font-semibold">Time</th>
+                        <th className="px-4 py-2 text-left font-semibold">Billable Code</th>
+                        <th className="px-4 py-2 text-left font-semibold">Physician Order</th>
+                    </tr>
+                </thead>
+
+                {/* BODY */}
+                <tbody>
+                    {logs.map((log, index) => (
+                        <tr
+                            key={index}
+                            className="background-color border-b">
+                            <td className="px-4 py-2">{log.serviceType}</td>
+                            <td className="px-4 py-2">{log.staff}</td>
+                            <td className="px-4 py-2">{log.time}</td>
+                            <td className="px-4 py-2">{log.billableCode}</td>
+                            <td className="px-4 py-2">{log.physicianOrder}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     );
 };
 
+
+
+const PayerTable = ({ payers }) => {
+    return (
+        <div className="border border-black overflow-x-auto">
+            <table className="min-w-full background-color border-collapse">
+                {/* Table Header mimicking the style of the image */}
+                <thead>
+                    <tr className="table-background-color border-b text-left text-sm font-bold text-black uppercase">
+                        <th className="py-2 px-4 ">Plan ID</th>
+                        <th className="py-2 px-4 ">Coverage</th>
+                        <th className="py-2 px-4 ">Auth ID</th>
+                        <th className="py-2 px-4 ">Billing Rules</th>
+                        <th className="py-2 px-4">Actions</th>
+                    </tr>
+                </thead>
+                {/* Table Body */}
+                <tbody>
+                    {payers.map((payer, index) => (
+                        <tr key={index} className={`border-t text-sm text-black background-color`}>
+                            <td className="py-2 px-4 ">{payer.planId}</td>
+                            <td className="py-2 px-4 ">{payer.coverage}</td>
+                            <td className="py-2 px-4 ">{payer.authId}</td>
+                            <td className="py-2 px-4 ">{payer.billingRules}</td>
+                            <td className="py-2 px-4">
+                                <button className="text-blue-700 hover:text-blue-900 font-medium text-[12px]">
+                                    Download CSV
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                    {payers.length === 0 && (
+                        <tr className="bg-[#e0e0e0]">
+                            <td colSpan="5" className="py-4 px-4 text-center text-gray-500">
+                                No Payer Information Available.
+                            </td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+
+const CreatePayerModalContent = ({ payerDetails, handlePayerOnChange, payerInputs, errors }) => (
+    <div className='flex flex-col gap-3 p-2'>
+        {payerInputs.map((input, index) => (
+            <div key={index} className='flex flex-col gap-1'>
+                <label htmlFor={input.name} className='text-[14px] text-black font-medium'>
+                    {input.label} {input.required && <span className='text-red-700'>*</span>}
+                </label>
+                <input
+                    id={input.name}
+                    type="text"
+                    value={payerDetails[input.name]}
+                    onChange={(e) => handlePayerOnChange(input.name, e.target.value)}
+                    className={`border border-black py-1 text-black text-[14px] px-2 outline-none ${errors[input.name] ? 'border-red-500' : ''}`}
+                />
+                {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
+            </div>
+        ))}
+    </div>
+);
+
+// --- Payer Component (Updated) ---
 const Payer = ({ showPayerModal, setShowPayerModal }) => {
+    // Initial data and state... (Same as provided)
     const [payers, setPayers] = useState([
         {
             planId: 'PLN-22345-A',
@@ -588,85 +800,37 @@ const Payer = ({ showPayerModal, setShowPayerModal }) => {
         };
 
         setPayers(prev => [...prev, newPayer]);
-        setShowPayerModal(false);
-        setPayerDetails({
+        setShowPayerModal(false); // Close the modal
+        setPayerDetails({ // Clear the form
             planId: '',
             coverage: '',
             authId: '',
             billingRules: ''
         });
+        setErrors({}); // Clear any residual errors
     };
 
     return (
-        <section className="border p-4">
-            <div className="flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color">
-                <h2 className="text-lg font-semibold text-gray-800">🏛️ Payer Information</h2>
-                <button
-                    className="back-color text-white retro-btn"
-                    onClick={() => setShowPayerModal(true)}
-                >
-                    + Add New Payer
-                </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {payers.map((payer, index) => (
-                    <div key={index} className=" border p-4 shadow-sm background-color hover:shadow-md transition">
-                        <div className="grid grid-cols-1 gap-2 text-sm text-black">
-                            <div className="flex items-center gap-3">
-                                <AssignmentIndIcon className="text-blue-600" />
-                                <span className="font-medium">Plan ID:</span> 
-                                <span>{payer.planId}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <VerifiedUserIcon className="text-green-600" />
-                                <span className="font-medium">Coverage:</span>
-                                <span>{payer.coverage}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <FingerprintIcon className="text-purple-600" />
-                                <span className="font-medium">Auth ID:</span>
-                                <span>{payer.authId}</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <GavelIcon className="text-amber-600" />
-                                <span className="font-medium">Billing Rules:</span>
-                                <span>{payer.billingRules}</span>
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
+        <section className="">
+            <PayerTable payers={payers} />
 
-            {/** Payer Modal */}
-            <div className={`fixed inset-0 bg-[#ffffff09] z-9999 bg-opacity-50 flex justify-end items-start transition-opacity duration-500 ${showPayerModal ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className={`h-full bg-white shadow-lg flex flex-col justify-between transition-all ease-linear duration-300 ${showPayerModal ? 'w-full sm:w-1/2 md:w-1/3' : 'w-0'} overflow-x-hidden`}>
-                    <div className='flex flex-col'>
-                        <div className='w-full flex flex-row gap-2 items-center p-2 bg-[#4D4D4DFF]'>
-                            <ClearIcon className='text-white cursor-pointer' onClick={() => setShowPayerModal(false)} />
-                            <h6 className='text-white text-nowrap'>Create a new payer</h6>
-                        </div>
-                        <div className='flex flex-col gap-2 p-4'>
-                            {payerInputs.map((input, index) => (
-                                <div key={index} className='flex flex-col gap-1'>
-                                    <span className='text-[14px] text-black'>{input.label} {input.required && <span className='text-red-700'>*</span>}</span>
-                                    <input
-                                        type="text"
-                                        value={payerDetails[input.name]}
-                                        onChange={(e) => handlePayerOnChange(input.name, e.target.value)}
-                                        className={`border py-2 text-black text-[14px] px-2 rounded outline-none ${errors[input.name] ? 'border-red-500' : 'border-gray-200'}`}
-                                    />
-                                    {errors[input.name] && <p className="text-red-500 text-xs mt-1">{errors[input.name]}</p>}
-                                </div>
-                            ))}
-                            <button onClick={handleSavePayer} className='p-2 mt-4 rounded-sm bg-blue-900 cursor-pointer font-[700] text-[14px] text-white'>Create payer</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* RetroModal for New Payer */}
+            <RetroModal
+                open={showPayerModal}
+                onClose={() => setShowPayerModal(false)}
+                title="Create a New Payer"
+                onSave={handleSavePayer}
+                large={false}>
+                <CreatePayerModalContent
+                    payerDetails={payerDetails}
+                    handlePayerOnChange={handlePayerOnChange}
+                    payerInputs={payerInputs}
+                    errors={errors}
+                />
+            </RetroModal>
         </section>
     );
 };
-
 const Reports = () => {
     const reportTable = [
         { arAging: '30 Days', payer: 'Aetna', client: 'John Doe', serviceType: 'Nursing', amount: '$6,000' },
@@ -730,9 +894,9 @@ const Reports = () => {
                     </button>
                 </div>
             </div>
-            <section className="p-2 border overflow-y-auto h-[70vh]">
+            <section className="border overflow-y-auto">
                 {/* Table */}
-                <div className="overflow-x-auto mb-8">
+                <div className="overflow-x-auto ">
                     <table className="min-w-full rounded-md shadow text-sm max-h-[50vh] overflow-auto text-left">
                         <thead className="table-background-color  text-black">
                             <tr>
@@ -755,35 +919,6 @@ const Reports = () => {
                             ))}
                         </tbody>
                     </table>
-                </div>
-        
-                {/* Charts */}
-                <div className="grid md:grid-cols-2 gap-6">
-                    {/* Monthly Collections Bar Chart */}
-                    <div className="background-color p-4 border  shadow">
-                        <h3 className="text-[18px] font-medium mb-2">📈 Monthly Collections</h3>
-                        <ResponsiveContainer width="100%" height={250}>
-                        <BarChart data={monthlyCollections}>
-                            <XAxis dataKey="month" />
-                            <YAxis />
-                            <Tooltip />
-                            <Bar dataKey="amount" fill="#3B82F6" />
-                        </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-        
-                    {/* Denials Trend Line Chart */}
-                    <div className=" p-4  border background-color shadow">
-                        <h3 className="text-[18px] font-medium mb-2">📉 Denials Trend</h3>
-                        <ResponsiveContainer width="100%" height={250}>
-                        <LineChart data={denialTrends}>
-                            <XAxis dataKey="month" />
-                            <YAxis />
-                            <Tooltip />
-                            <Line type="monotone" dataKey="denials" stroke="#EF4444" strokeWidth={2} />
-                        </LineChart>
-                        </ResponsiveContainer>
-                    </div>
                 </div>
             </section>
         </section>

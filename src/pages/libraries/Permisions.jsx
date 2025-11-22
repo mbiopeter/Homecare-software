@@ -165,7 +165,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 start: '', 
                 status: 'Active'  
             }));
-            console.log('users',JSON.stringify(users, null, 4));
             setStore(prev => ({ ...prev, users: formattedUsers }));
 
         } catch (error) {
@@ -180,7 +179,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         try {
             const response = await fetchAdminDetails('AccessGroup/Size1/list');
 
-            console.log('groups raw:', JSON.stringify(response, null, 4));
 
             // Format groups into required structure
             const formattedGroups = response.map(g => ({
@@ -441,29 +439,36 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     };
 
 
-    const[selectedRole, setSelectedRole] = useState()
+    const[selectedRoleId, setSelectedRoleId] = useState()
     const deleteRole = (roleId) => {
+        console.log('roleId',roleId)
         setShowDeleteConfirmation(true);
         setDeleteConfirmationTitle('delete');
         setDeleteConfirmationMessage('Confirm you want to delete the Role')
-        setSelectedRole(roleId);
+        setSelectedRoleId(roleId);
         setDeletionItem(() => () => handleDeleteRole());
     };
 
     const handleDeleteRole = async () => {
+        setShowDeleteConfirmation(false);
         try{
             const response = await axios.delete(
-                `https://api.clockincare.com/Role/${selectedRole}`,
+                `https://api.clockincare.com/Role/${selectedRoleId}`,
+
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
                 }
             );
+            console.log('deelete role endpoint:',`https://api.clockincare.com/Role/${selectedRoleId}`)
+
             if(response){
                 setStore(prev => {
-                    const users = prev.users.map(u => ({ ...u, roles: (u.roles || []).filter(r => r !== selectedRole) }));
-                    return { ...prev, roles: prev.roles.filter(r => r.id !== selectedRole), users };
+                    const users = prev.users.map(u => ({ ...u, roles: (u.roles || []).filter(r => r !== selectedRoleId) }));
+
+                    return { ...prev, roles: prev.roles.filter(r => r.id !== selectedRoleId), users };
+
                 });
                 pushAudit({ action: 'role.delete', entity: roleId });
                 setShowPopUp(true); 
@@ -942,6 +947,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         if (!filteredRoles || filteredRoles.length === 0) {
             return <tr><td colSpan={3} className="py-6 text-center text-slate-500">No roles found.</td></tr>;
         }
+        console.log('filteredRoles',filteredRoles)
         return filteredRoles.map(r => (
             <React.Fragment key={r.id}>
                 <tr className="border-b last:border-0">

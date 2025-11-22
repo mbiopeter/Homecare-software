@@ -6,6 +6,8 @@ import isoWeek from "dayjs/plugin/isoWeek";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import OvertimeSettingsModal from "../TimeLineSettings";
+import { ToastModal } from "../../../components/ToastModal";
 
 dayjs.extend(customParseFormat);
 dayjs.extend(isoWeek);
@@ -15,38 +17,65 @@ dayjs.extend(isSameOrBefore);
 /* ============================================================================
     HEADER COMPONENT – WEEK NAVIGATION + EXPORT BUTTON
 ============================================================================ */
-const TimesheetHeader = ({ weekStart, weekEnd, onPrevWeek, onNextWeek, isPrevDisabled, isNextDisabled, onExport }) => {
-    return (
-        <div className="flex justify-end gap-2 items-center px-4 py-2 border-b mb-3 bg-white shadow-sm">
-            <div className="flex items-center space-x-3">
-                <button
-                    className="px-3 py-1 border rounded disabled:opacity-40"
-                    onClick={onPrevWeek}
-                    disabled={isPrevDisabled}>
-                    ◀ Prev
-                </button>
+const TimesheetHeader = ({ weekStart, weekEnd, onPrevWeek, onNextWeek, isPrevDisabled, isNextDisabled, onExport, setTimeLineRules }) => {
+    const [showModal, setShowModal] = useState(false);
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
-                <div className="font-semibold">
-                    {weekStart.format("MMM D")} - {weekEnd.format("MMM D, YYYY")}
+    const handleSave = (formdata) => {
+        setTimeLineRules(formdata);
+        setShowModal(false);
+        setShowPopUp(true);
+        setPopUpTitle('Timeline settings!');
+        setPopUpMessage('Settings applied to caregiver time shift successfully!')
+    };
+
+    return (
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <div className="flex justify-end gap-2 items-center px-4 py-2 border-b mb-3 bg-white shadow-sm">
+                <div className="flex items-center space-x-3">
+                    <button
+                        className="px-3 py-1 border rounded disabled:opacity-40"
+                        onClick={onPrevWeek}
+                        disabled={isPrevDisabled}>
+                        ◀ Prev
+                    </button>
+
+                    <div className="font-semibold">
+                        {weekStart.format("MMM D")} - {weekEnd.format("MMM D, YYYY")}
+                    </div>
+
+                    <button
+                        className="px-3 py-1 border rounded disabled:opacity-40"
+                        onClick={onNextWeek}
+                        disabled={isNextDisabled}>
+                        Next ▶
+                    </button>
                 </div>
 
-                <button
-                    className="px-3 py-1 border rounded disabled:opacity-40"
-                    onClick={onNextWeek}
-                    disabled={isNextDisabled}>
-                    Next ▶
+                <button className="retro-btn text-sm" onClick={onExport}>
+                    Export
                 </button>
-            </div>
 
-            <button
-                className="retro-btn text-sm"
-                onClick={onExport}>
-                Export
-            </button>
-        </div>
+                <button className="retro-btn text-sm" onClick={() => setShowModal(true)}>
+                    Settings
+                </button>
+
+                <OvertimeSettingsModal
+                    open={showModal}
+                    onClose={() => setShowModal(false)}
+                    onSave={handleSave}
+                />
+            </div>
+        </>
     );
 };
-
 
 /* ============================================================================
     SUMMARY CARD COMPONENT
@@ -90,8 +119,7 @@ const PanelItem = ({ label, value, colorClass, secondaryLabel }) => (
             {label}
             {secondaryLabel && <span className="text-gray-700 ml-1">({secondaryLabel})</span>}
         </div>
-        <div
-            className={`font-semibold ${colorClass || "text-gray-800"} ${secondaryLabel ? "font-normal" : "font-semibold"}`}>
+        <div className={`font-semibold ${colorClass || "text-gray-800"} ${secondaryLabel ? "font-normal" : "font-semibold"}`}>
             {value}
         </div>
     </div>
@@ -114,74 +142,48 @@ const Badge = ({ text, type }) => {
             classes = "bg-amber-100 border border-amber-200 text-amber-800";
             break;
     }
-
     return (
         <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${classes}`}>{text}</span>
     );
 };
 
 /* ============================================================================
+    HELPER FUNCTIONS
+============================================================================ */
+const roundHours = (hours, increment, method) => {
+    if (!increment || increment === "none") return hours;
+    const factor = 60 / Number(increment); // convert to nearest increment in hours
+    switch (method) {
+        case "up":
+            return Math.ceil(hours * factor) / factor;
+        case "down":
+            return Math.floor(hours * factor) / factor;
+        default: // nearest
+            return Math.round(hours * factor) / factor;
+    }
+};
+
+/* ============================================================================
     MAIN COMPONENT
 ============================================================================ */
 const CaregiverTimesheetTailwind = () => {
+    const [timelineRules, setTimeLineRules] = useState({});
     const { initialVisits } = useContext(VisitsContext);
     const { clientId } = useParams();
     const caregiverId = clientId;
 
     /* --------------------------- Week Logic --------------------------- */
     const [weekOffset, setWeekOffset] = useState(0);
-
-    const weekStart = useMemo(
-        () => dayjs().startOf("isoWeek").add(weekOffset, "week"),
-        [weekOffset]
-    );
-
-    const weekEnd = useMemo(
-        () => weekStart.endOf("isoWeek"),
-        [weekStart]
-    );
-
-
-    const isPrevDisabled = false
-    const isNextDisabled = weekOffset === 0
-
+    const weekStart = useMemo(() => dayjs().startOf("isoWeek").add(weekOffset, "week"), [weekOffset]);
+    const weekEnd = useMemo(() => weekStart.endOf("isoWeek"), [weekStart]);
+    const isPrevDisabled = false;
+    const isNextDisabled = weekOffset === 0;
     const onPrevWeek = () => setWeekOffset((w) => w - 1);
     const onNextWeek = () => setWeekOffset((w) => w + 1);
-
-    const onExport = () => {
-        const headers = [
-            'Date','Client','Client ID','Visit Type','Scheduled Time','Clock In','Clock Out','Scheduled Hours','Worked Hours','Variance','Payroll Code','Status'
-        ];
-        const rows = filtered.map(v => [
-            v.date,
-            v.client,
-            v.clientId,
-            v.visitType,
-            v.sched,
-            v.clockIn,
-            v.clockOut,
-            v.schedHrs.toFixed(2),
-            v.workedHrs.toFixed(2),
-            v.var.toFixed(2),
-            v.payroll,
-            v.statusText
-        ]);
-        const csv = [headers, ...rows]
-        .map(r => r.map(v => `"${v}"`).join(','))
-        .join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Timesheet_${weekStart.format('YYYY_MM_DD')}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-    };
 
     /* --------------------------- Filter Visits --------------------------- */
     const filtered = useMemo(() => {
         if (!initialVisits) return [];
-
         return initialVisits
             .filter((v) => v.caregiverId === caregiverId)
             .filter((v) => ["Verified", "Completed"].includes(String(v.status)))
@@ -192,10 +194,12 @@ const CaregiverTimesheetTailwind = () => {
                 const schedHours = schedEnd.diff(schedStart, "minute") / 60;
 
                 const parseLocal = (t) => t ? dayjs(t, "YYYY-MM-DD HH:mm:ss.SSSSSS") : null;
-
                 const actualIn = parseLocal(v.clockInTime);
                 const actualOut = parseLocal(v.clockOutTime);
-                const workedHours = actualIn && actualOut ? actualOut.diff(actualIn, "minute") / 60 : 0;
+                let workedHours = actualIn && actualOut ? actualOut.diff(actualIn, "minute") / 60 : 0;
+
+                // Apply rounding
+                workedHours = roundHours(workedHours, timelineRules.rounding_increment, timelineRules.rounding_method);
 
                 return {
                     date: dayjs(v.date).format("ddd D MMM"),
@@ -208,48 +212,83 @@ const CaregiverTimesheetTailwind = () => {
                     schedHrs: schedHours,
                     workedHrs: workedHours,
                     var: workedHours - schedHours,
-                    payroll: workedHours > 40 ? "OT" : "REG",
+                    payroll: workedHours > (timelineRules.weekly_threshold ?? 40) ? (timelineRules.code_ot || "OT") : (timelineRules.code_regular || "REG"),
                     statusType: workedHours === 0 ? "missed" : "completed",
                     statusText: workedHours === 0 ? "Missed" : "Completed",
                     exceptions: []
                 };
             });
-    }, [initialVisits, caregiverId, weekStart, weekEnd]);
+    }, [initialVisits, caregiverId, weekStart, weekEnd, timelineRules]);
 
-    /* --------------------------- Aggregations --------------------------- */
+    /* --------------------------- Aggregations (Dynamic) --------------------------- */
     const summary = useMemo(() => {
+        if (!filtered || !timelineRules) return {
+            scheduled: 0, worked: 0, variance: 0,
+            shiftsTotal: 0, shiftsCompleted: 0, shiftsMissed: 0
+        };
+
+        const weeklyThreshold = Number(timelineRules.weekly_threshold ?? 40);
         const scheduled = filtered.reduce((a, b) => a + b.schedHrs, 0);
-
-        // Worked = sum of (clockOut - clockIn) for completed/verified only
         const worked = filtered.reduce((a, b) => a + b.workedHrs, 0);
-
-        // Variance = worked - 40 if comparing to standard 40hr week
-        const variance = worked - 40;
-
+        const variance = worked - weeklyThreshold;
         const shiftsTotal = filtered.length;
         const shiftsCompleted = filtered.filter((v) => v.workedHrs > 0).length;
         const shiftsMissed = shiftsTotal - shiftsCompleted;
 
         return { scheduled, worked, variance, shiftsTotal, shiftsCompleted, shiftsMissed };
-    }, [filtered]);
+    }, [filtered, timelineRules]);
 
+    /* --------------------------- Distribution (Dynamic) --------------------------- */
     const distribution = useMemo(() => {
-        const totalWorked = summary.worked; // hours from clock-in/out only
+        if (!summary || !timelineRules) return { regular: 0, overtime: 0, doubleOT: 0, night: 0, totalPayable: 0 };
 
-        // Regular = up to 40 hrs
-        const regular = Math.min(40, totalWorked);
+        const weeklyThreshold = Number(timelineRules.weekly_threshold ?? 40);
+        const dailyThreshold = Number(timelineRules.daily_threshold ?? 8);
+        const doubleOTThreshold = Number(timelineRules.double_ot_threshold ?? 60);
 
-        // Overtime = worked - 40 if above 40
-        const overtime = totalWorked > 40 ? totalWorked - 40 : 0;
+        let regular = 0;
+        let overtime = 0;
+        let doubleOT = 0;
 
-        return {
-            regular,
-            overtime,
-            night: 0,
-            totalPayable: totalWorked
-        };
-    }, [summary]);
+        if (timelineRules.ot_basis === "daily_total") {
+            filtered.forEach((v) => {
+                const dailyOT = Math.max(0, v.workedHrs - dailyThreshold);
+                const dailyRegular = Math.min(v.workedHrs, dailyThreshold);
+                regular += dailyRegular;
+                overtime += dailyOT;
+                if (v.workedHrs > doubleOTThreshold) doubleOT += v.workedHrs - doubleOTThreshold;
+            });
+        } else if (timelineRules.ot_basis === "per_shift_variance") {
+            filtered.forEach((v) => {
+                const shiftVar = Math.max(0, v.workedHrs - v.schedHrs);
+                regular += v.schedHrs;
+                overtime += shiftVar;
+                if (v.workedHrs > doubleOTThreshold) doubleOT += v.workedHrs - doubleOTThreshold;
+            });
+        } else if (timelineRules.ot_basis === "mixed") {
+            filtered.forEach((v) => {
+                const shiftVar = Math.max(0, v.workedHrs - v.schedHrs);
+                regular += v.schedHrs;
+                overtime += shiftVar;
+            });
+            if (overtime > weeklyThreshold) {
+                const excess = overtime - weeklyThreshold;
+                overtime = weeklyThreshold;
+                doubleOT += excess;
+            }
+        } else {
+            // weekly_total
+            regular = Math.min(summary.worked, weeklyThreshold);
+            overtime = Math.max(0, summary.worked - weeklyThreshold);
+            doubleOT = Math.max(0, summary.worked - doubleOTThreshold);
+        }
 
+        const totalPayable = regular + overtime + doubleOT;
+
+        return { regular, overtime, doubleOT, night: 0, totalPayable };
+    }, [summary, timelineRules, filtered]);
+
+    /* --------------------------- Exceptions & Payroll Impact --------------------------- */
     const exceptions = useMemo(() => ({
         lateClockIn: 0,
         earlyClockOut: 0,
@@ -271,11 +310,43 @@ const CaregiverTimesheetTailwind = () => {
         ? "text-green-700"
         : "text-gray-700";
 
-    /* ===================================================================== */
+    /* --------------------------- Export CSV --------------------------- */
+    const onExport = () => {
+        const headers = [
+            "Date", "Client", "Client ID", "Visit Type",
+            "Scheduled Time", "Clock In", "Clock Out",
+            "Scheduled Hours", "Worked Hours", "Variance",
+            "Payroll Code", "Status"
+        ];
+        const rows = filtered.map((v) => [
+            v.date,
+            v.client,
+            v.clientId,
+            v.visitType,
+            v.sched,
+            v.clockIn,
+            v.clockOut,
+            v.schedHrs.toFixed(2),
+            v.workedHrs.toFixed(2),
+            v.var.toFixed(2),
+            v.payroll,
+            v.statusText
+        ]);
+        const csv = [headers, ...rows]
+            .map((r) => r.map((v) => `"${v}"`).join(","))
+            .join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Timesheet_${weekStart.format("YYYY_MM_DD")}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    /* ========================================================================= */
     return (
         <div className="p-2 font-sans h-[72vh] bg-white flex overflow-auto flex-col">
-
-            {/* ===================== HEADER (Week Navigation) ===================== */}
             <TimesheetHeader
                 weekStart={weekStart}
                 weekEnd={weekEnd}
@@ -284,6 +355,7 @@ const CaregiverTimesheetTailwind = () => {
                 isPrevDisabled={isPrevDisabled}
                 isNextDisabled={isNextDisabled}
                 onExport={onExport}
+                setTimeLineRules={setTimeLineRules}
             />
 
             {/* ===================== SUMMARY ===================== */}
@@ -319,6 +391,7 @@ const CaregiverTimesheetTailwind = () => {
                 <DataPanel title="HOURS DISTRIBUTION (PAYROLL BASIS)">
                     <PanelItem label="Regular hours" value={distribution.regular.toFixed(2)} />
                     <PanelItem label="Overtime hours" value={distribution.overtime.toFixed(2)} />
+                    <PanelItem label="Double OT hours" value={distribution.doubleOT.toFixed(2)} />
                     <PanelItem label="Night / weekend hours" value={distribution.night.toFixed(2)} />
                     <PanelItem label="Total payable hours" value={distribution.totalPayable.toFixed(2)} secondaryLabel="payroll basis" />
                 </DataPanel>
@@ -354,12 +427,15 @@ const CaregiverTimesheetTailwind = () => {
                 <table className="w-full table-fixed border-collapse text-xs">
                     <thead className="bg-[#466eaa]">
                         <tr>
-                            {["DATE", "CLIENT / VISIT", "VISIT TYPE", "SCHEDULED TIME", "CLOCK IN", "CLOCK OUT", "SCHED HRS", "WORKED HRS", "VARIANCE", "PAYROLL CODE", "STATUS"]
-                                .map((h, i) => (
-                                    <th key={i} className="px-2 py-2 text-[10px] font-bold text-white text-left uppercase border-b border-gray-700">
-                                        {h}
-                                    </th>
-                                ))}
+                            {[
+                                "DATE", "CLIENT / VISIT", "VISIT TYPE", "SCHEDULED TIME",
+                                "CLOCK IN", "CLOCK OUT", "SCHED HRS", "WORKED HRS",
+                                "VARIANCE", "PAYROLL CODE", "STATUS"
+                            ].map((h, i) => (
+                                <th key={i} className="px-2 py-2 text-[10px] font-bold text-white text-left uppercase border-b border-gray-700">
+                                    {h}
+                                </th>
+                            ))}
                         </tr>
                     </thead>
 

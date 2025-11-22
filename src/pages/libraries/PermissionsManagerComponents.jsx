@@ -282,7 +282,7 @@ export const UsersTable = ({
 
                                             <div className="flex items-center gap-1">
                                                 <UsersIcon className="w-4 h-4 text-gray-500" />
-                                                <span>{(u.groups || []).length > 0 ? u.groups.map(g => g.name || g).join(", ") : "Not Created"} ({(u.groups || []).length})</span>
+                                                <span>{(u.groups || []).length > 0 ? u.groups.map(g => g.name || g).join(", ") : "Not Added"} ({(u.groups || []).length})</span>
                                             </div>
 
                                             <div className="flex items-center gap-1">

@@ -160,7 +160,6 @@ const Dashboard = () => {
             hours: '2,120'
         }
     ];
-
     return (
         <div className='px-2 py-2 flex flex-col gap-2'>
             <div className='grid grid-cols-1 mt-2 md:grid-cols-2 lg:grid-cols-4 gap-2 '>
