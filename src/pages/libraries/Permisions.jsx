@@ -441,7 +441,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
     const[selectedRoleId, setSelectedRoleId] = useState()
     const deleteRole = (roleId) => {
-        console.log('roleId',roleId)
+        console.log('RoleId:',roleId)
         setShowDeleteConfirmation(true);
         setDeleteConfirmationTitle('delete');
         setDeleteConfirmationMessage('Confirm you want to delete the Role')
