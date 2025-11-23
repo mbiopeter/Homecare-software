@@ -236,7 +236,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [groupModalData, setGroupModalData] = useState({ id: null, name: '', description: '', members: [], appAccess: [] });
 
     const [appModalOpen, setAppModalOpen] = useState(false);
-    const [appModalData, setAppModalData] = useState({ id: null, name: '', type:'', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
+    const [appModalData, setAppModalData] = useState({ id: null, name: '', type:'', description: '', status: null, seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
 
     // derived flatPermissions for permission catalog
     const flatPermissions = useMemo(() => {
@@ -844,17 +844,31 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         if (app) {
             setAppModalData({ ...app });
         } else {
-            setAppModalData({ id: null, name: '', description: '', status: 'Active', seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
+            setAppModalData({ id: null, name: '', description: '', status: null, seats: { limit: 0 }, sso: { enabled: false, protocol: 'Password' } });
         }
         setAppModalOpen(true);
     };
 
     const saveApp = async () => {
         const name = (appModalData.name || '').trim();
+        const type = (appModalData.type || '').trim();
+        const status = (appModalData.status || '').trim();
         if (!name) {
             setShowPopUp(true);
             setPopUpTitle('Validation!');
-            setPopUpMessage('Name is required!');
+            setPopUpMessage('App Name is required!');
+            return;
+        }
+        if (!type) {
+            setShowPopUp(true);
+            setPopUpTitle('Validation!');
+            setPopUpMessage('App Type is required!');
+            return;
+        }
+        if (!status) {
+            setShowPopUp(true);
+            setPopUpTitle('Validation!');
+            setPopUpMessage('App Status is required!');
             return;
         }
 
@@ -863,21 +877,21 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             "Content-Type": "application/json"
         };
 
-        console.log('appModalData:', JSON.stringify(appModalData, null, 4));
         try {
             setModalLoading(true);
             let appId = appModalData.id;
             const requestBody = {
-                name: appModalData.name,
-                type: appModalData.type,
-                description: appModalData.description,
-                status: appModalData.status,
-                seatsLimit: appModalData.seats.limit,
-                ssoEnabled: appModalData.sso.enabled || false,
-                ssoProtocol: appModalData.sso.protocol
+                name: appModalData?.name,
+                type: appModalData?.type,
+                description: appModalData?.description,
+                status: appModalData?.status,
+                seatsLimit: appModalData?.seats?.limit,
+                ssoEnabled: appModalData?.sso?.enabled,
+                ssoProtocol: appModalData?.sso?.protocol
             };
 
             if (appId) {
+
                 // ================================
                 // UPDATE APP → PATCH /App/:id
                 // ================================
@@ -948,19 +962,49 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         }
     };
 
-
+    const [selectedAppData, setSelectedAppData] = useState();
     const deleteApp = (app) => {
-        if (!window.confirm('Delete this app?')) return;
-        setStore(prev => {
-            const users = prev.users.map(u => ({ ...u, appAccess: (u.appAccess || []).filter(a => a.appId !== app.id) }));
-            return { ...prev, apps: prev.apps.filter(a => a.id !== app.id), users };
-        });
-        setSessions(prev => prev.filter(s => s.appId !== app.id));
-        pushAudit({ action: 'app.delete', entity: app.id });
-        //toast('Deleted');
+        setDeletionItem(() => () => actualAppDeletion());
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('Delete Group!');
+        setDeleteConfirmationMessage('Are you sure you want to delete this group?');
+        setSelectedAppData(app);
+
     };
 
+    const actualAppDeletion = async() => {
+        try{
+            console.log('selectedAppData',JSON.stringify(selectedAppData, null, 4));
+            const response = await axios.delete(
+                `https://api.clockincare.com/App/${selectedAppData?.id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                console.log('response', JSON.stringify(response.data, null, 4));
+                setShowDeleteConfirmation(false);
+                setShowPopUp(true); 
+                setPopUpTitle('App!');
+                setPopUpMessage('App successfully deleted!');
 
+                setStore(prev => {
+                    const users = prev.users.map(u => ({ ...u, appAccess: (u.appAccess || []).filter(a => a.appId !== selectedAppData.id) }));
+                    return { ...prev, apps: prev.apps.filter(a => a.id !== selectedAppData.id), users };
+                });
+                setSessions(prev => prev.filter(s => s.appId !== selectedAppData.id));
+                pushAudit({ action: 'app.delete', entity: selectedAppData.id });           
+            }
+        }catch(error){
+            console.log(error);
+            setShowDeleteConfirmation(false);
+            setShowPopUp(true); 
+            setPopUpTitle('App!');
+            setPopUpMessage('unable to delete the App at the moment!');
+        }
+    }
     // ---------------------
     // Export / Import / Reset
     // ---------------------

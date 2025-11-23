@@ -788,8 +788,8 @@ export const AppModal = ({ show, title, appData, onChange, onSave, onClose, moda
                                 id="app_status"
                                 value={appData.status || 'Active'}
                                 onChange={(e) => onChange({ ...appData, status: e.target.value })}
-                                className="retro-input w-full"
-                            >
+                                className="retro-input w-full">
+                                <option value={null}>Select status</option>
                                 {['ACTIVE', 'IN_ACTIVE'].map((s) => (
                                     <option key={s} value={s}>
                                         {s}
@@ -886,7 +886,7 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
                 <div className="overflow-auto scroll-slim grid gap-3 text-sm">
                     {allGroups && allGroups.length > 0 ? (
                         allGroups.map((grp) => (
-                            <label
+                            <label 
                                 key={grp.id}
                                 className={`flex items-center gap-3 p-3  border ${assignedGroups.includes(grp.id) ? ' bg-blue-50' : 'background-color'}`}>
                                 <input
