@@ -140,11 +140,21 @@ export const VisitsProvider = ({ children }) => {
     };
 
     const fetchCaregiversDetails = async () => {
+        setLoading(true);
         try {
             const res = await AllCaregiverDetailsApi();
-            globalCaregiverDetails = res;
+
+            const withIds = res.map((item, index) => ({
+                id: `CG-${String(index + 1).padStart(4, "0")}`, 
+                ...item
+            }));
+
+            globalCaregiverDetails = withIds;
+
         } catch (err) {
             console.error("Error fetching caregiver details:", err);
+        } finally {
+            setLoading(false);
         }
     };
 

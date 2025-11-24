@@ -8,12 +8,13 @@ import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchCont
 import { RetroModal } from '../../../components/RetroModal';
 import { ToastModal } from '../../../components/ToastModal';
 import axios from 'axios';
+import Loader from '../../../components/Loader';
 
 const CareGiverProfile = () => {
   const [active,setActive] = useState('Personal');
   const { clientId } = useParams();
 
-  const { fetchCaregiversDetails } = useContext(VisitsContext);
+  const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
 
     useEffect(() => {
         fetchCaregiversDetails();
@@ -39,25 +40,29 @@ const CareGiverProfile = () => {
     )
   }
   return (
-    <div className='flex flex-col w-full'>
+    loading ? 
+      <div className='w-full h-[70vh] flex items-center justify-center'>
+        <Loader/>
+      </div>:
+      <div className='flex flex-col w-full'>
 
-      <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
-        <div className='relative' onClick={() => setActive('Personal')}>
-            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Personal Information</span>
+        <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
+          <div className='relative' onClick={() => setActive('Personal')}>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Personal Information</span>
+          </div>
+          <div className='relative' onClick={() => setActive('ClockInCare')}>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
+          </div>
+          <div className='relative' onClick={() => setActive('Account')}>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Account Information</span>
+          </div>
         </div>
-        <div className='relative' onClick={() => setActive('ClockInCare')}>
-            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
+
+        <div className='p-2'>
+          {renderComponent()}
         </div>
-        <div className='relative' onClick={() => setActive('Account')}>
-            <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Account Information</span>
-        </div>
+
       </div>
-
-      <div className='p-2'>
-        {renderComponent()}
-      </div>
-
-    </div>
   )
 }
 

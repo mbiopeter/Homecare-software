@@ -1,5 +1,5 @@
-import React, { useContext, useMemo, useState } from "react";
-import { VisitsContext } from "../../../api/FetchContextApi";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { getGlobalCaregiverDetails, VisitsContext } from "../../../api/FetchContextApi";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
@@ -17,14 +17,16 @@ dayjs.extend(isSameOrBefore);
 /* ============================================================================
     HEADER COMPONENT – WEEK NAVIGATION + EXPORT BUTTON
 ============================================================================ */
-const TimesheetHeader = ({ weekStart, weekEnd, onPrevWeek, onNextWeek, isPrevDisabled, isNextDisabled, onExport, setTimeLineRules }) => {
+const TimesheetHeader = ({ weekStart, weekEnd, onPrevWeek, onNextWeek, isPrevDisabled, isNextDisabled, onExport, setTimeLineRules,caregiverId }) => {
     const [showModal, setShowModal] = useState(false);
     const[showPopUp, setShowPopUp] = useState(false);
     const[popUpTitle, setPopUpTitle] = useState('');
     const[popUpMessage, setPopUpMessage] = useState('');
+    const {clientName} = useParams();
 
     const handleSave = (formdata) => {
         setTimeLineRules(formdata);
+        console.log('formdata:', JSON.stringify(formdata, null, 4))
         setShowModal(false);
         setShowPopUp(true);
         setPopUpTitle('Timeline settings!');
@@ -38,41 +40,50 @@ const TimesheetHeader = ({ weekStart, weekEnd, onPrevWeek, onNextWeek, isPrevDis
                 message={popUpMessage}
                 onClose={() => setShowPopUp(false)}
             />}
-            <div className="flex justify-end gap-2 items-center px-4 py-2 border-b mb-3 bg-white shadow-sm">
-                <div className="flex items-center space-x-3">
-                    <button
-                        className="px-3 py-1 border rounded disabled:opacity-40"
-                        onClick={onPrevWeek}
-                        disabled={isPrevDisabled}>
-                        ◀ Prev
-                    </button>
+            <div className="flex w-full justify-between gap-2 items-center p-2 border-b mb-3 bg-white shadow-sm">
+                <div className="flex flex-col gap-1">
+                    <div className="flex flex-row gap-2 items-center">
+                        <h2 className="text-xl font-semibold">Caregiver: {clientName}</h2>
+                        <h2 className="text-xl font-semibold">Employee ID: {caregiverId}</h2>
+                    </div>
+                    <span>Week: Monday, {weekStart.format("MMM D")} - Sunday, {weekEnd.format("MMM D, YYYY")}</span>
+                </div>
+                <div className="flex flex-row items-center gap-2">
 
-                    <div className="font-semibold">
-                        {weekStart.format("MMM D")} - {weekEnd.format("MMM D, YYYY")}
+                    <div className="flex items-center space-x-3">
+                        <button
+                            className="px-3 py-1 border rounded disabled:opacity-40"
+                            onClick={onPrevWeek}
+                            disabled={isPrevDisabled}>
+                            ◀ Prev
+                        </button>
+
+                        <div className="font-semibold">
+                            {weekStart.format("MMM D")} - {weekEnd.format("MMM D, YYYY")}
+                        </div>
+
+                        <button
+                            className="px-3 py-1 border rounded disabled:opacity-40"
+                            onClick={onNextWeek}
+                            disabled={isNextDisabled}>
+                            Next ▶
+                        </button>
                     </div>
 
-                    <button
-                        className="px-3 py-1 border rounded disabled:opacity-40"
-                        onClick={onNextWeek}
-                        disabled={isNextDisabled}>
-                        Next ▶
+                    <button className="retro-btn text-sm" onClick={onExport}>
+                        Export
+                    </button>
+
+                    <button className="retro-btn text-sm" onClick={() => setShowModal(true)}>
+                        Settings
                     </button>
                 </div>
-
-                <button className="retro-btn text-sm" onClick={onExport}>
-                    Export
-                </button>
-
-                <button className="retro-btn text-sm" onClick={() => setShowModal(true)}>
-                    Settings
-                </button>
-
-                <OvertimeSettingsModal
-                    open={showModal}
-                    onClose={() => setShowModal(false)}
-                    onSave={handleSave}
-                />
             </div>
+            <OvertimeSettingsModal
+                open={showModal}
+                onClose={() => setShowModal(false)}
+                onSave={handleSave}
+            />
         </>
     );
 };
@@ -151,17 +162,29 @@ const Badge = ({ text, type }) => {
     HELPER FUNCTIONS
 ============================================================================ */
 const roundHours = (hours, increment, method) => {
-    if (!increment || increment === "none") return hours;
-    const factor = 60 / Number(increment); // convert to nearest increment in hours
+    const inc = Number(increment);
+    if (!inc || isNaN(inc) || inc <= 0) return hours;
+
+    const incHours = inc / 60;
+    const sign = Math.sign(hours);        // +1, 0, or -1
+    const absHours = Math.abs(hours);     // work with positive value
+
+    let rounded;
     switch (method) {
         case "up":
-            return Math.ceil(hours * factor) / factor;
+            rounded = Math.ceil(absHours / incHours) * incHours;
+            break;
         case "down":
-            return Math.floor(hours * factor) / factor;
+            rounded = Math.floor(absHours / incHours) * incHours;
+            break;
         default: // nearest
-            return Math.round(hours * factor) / factor;
+            rounded = Math.round(absHours / incHours) * incHours;
     }
+
+    return rounded * sign; // reapply original sign
 };
+
+
 
 /* ============================================================================
     MAIN COMPONENT
@@ -171,6 +194,16 @@ const CaregiverTimesheetTailwind = () => {
     const { initialVisits } = useContext(VisitsContext);
     const { clientId } = useParams();
     const caregiverId = clientId;
+
+    const [caregiverDetails, setCaregiverDetails] = useState();
+
+    useEffect(() => {
+        const caregiverDetails = getGlobalCaregiverDetails();
+        const entity =  caregiverDetails?.find(c => String(c.caregiverId) === String(caregiverId));
+        setCaregiverDetails(entity || {});
+
+    },[clientId])
+
 
     /* --------------------------- Week Logic --------------------------- */
     const [weekOffset, setWeekOffset] = useState(0);
@@ -200,7 +233,6 @@ const CaregiverTimesheetTailwind = () => {
 
                 // Apply rounding
                 workedHours = roundHours(workedHours, timelineRules.rounding_increment, timelineRules.rounding_method);
-
                 return {
                     date: dayjs(v.date).format("ddd D MMM"),
                     client: v.client,
@@ -229,8 +261,16 @@ const CaregiverTimesheetTailwind = () => {
 
         const weeklyThreshold = Number(timelineRules.weekly_threshold ?? 40);
         const scheduled = filtered.reduce((a, b) => a + b.schedHrs, 0);
-        const worked = filtered.reduce((a, b) => a + b.workedHrs, 0);
-        const variance = worked - weeklyThreshold;
+        const worked = filtered.reduce((sum, v) => 
+            sum + roundHours(v.workedHrs, timelineRules.rounding_increment, timelineRules.rounding_method)
+        , 0);
+
+        const variance = roundHours(
+            worked - weeklyThreshold, 
+            timelineRules.rounding_increment, 
+            timelineRules.rounding_method
+        );
+        console.log('variance:',variance)
         const shiftsTotal = filtered.length;
         const shiftsCompleted = filtered.filter((v) => v.workedHrs > 0).length;
         const shiftsMissed = shiftsTotal - shiftsCompleted;
@@ -356,6 +396,7 @@ const CaregiverTimesheetTailwind = () => {
                 isNextDisabled={isNextDisabled}
                 onExport={onExport}
                 setTimeLineRules={setTimeLineRules}
+                caregiverId={caregiverDetails?.id}
             />
 
             {/* ===================== SUMMARY ===================== */}

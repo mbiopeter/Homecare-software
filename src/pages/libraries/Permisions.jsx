@@ -1,6 +1,6 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AppRolesModal, GroupAppsModal, handleFetchPermissions, handleFetchRoles, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchPermissions, handleFetchRoles, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
@@ -62,8 +62,8 @@ const seedDemo = async () => {
     const policies = { minLen: 8, reqUpper: true, reqNumber: true, reqSpecial: true, maxFails: 5, lockMinutes: 15, sessTimeout: 60 };
 
     // basic memberships
-    groups[1].members.push(demoUsers[0].id); // Alice -> Engineering
-    groups[2].members.push(demoUsers[1].id); // Bob -> Support
+    groups[1].members.push(demoUsers[0].id); 
+    groups[2].members.push(demoUsers[1].id);
     demoUsers[0].groups.push(groups[1].id);
     demoUsers[1].groups.push(groups[2].id);
 
@@ -75,7 +75,7 @@ const seedDemo = async () => {
     demoUsers.forEach(u => {
         u.auth = {
             username: u.username,
-            passwordHash: 'seeded', // simplified; in HTML they hashed
+            passwordHash: 'seeded',
             mustChangePassword: false,
             mfa: { enabled: false, enrolled: false },
             failed: 0,
@@ -96,6 +96,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [audit, setAudit] = useState([]);
     const [sessions, setSessions] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [password, setPassword] = useState()
 
     const [deletionItem, setDeletionItem] = useState(null);
 
@@ -117,7 +118,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const [selectedGroup, setSelectedGroup] = useState(null);
 
     const [appRolesModalOpen, setAppRolesModalOpen] = useState(false);
-    const [selectedApp, setSelectedApp] = useState(null);
+    const [selectedApp, setSelectedApp] = useState({});
     const [auditSearch, setAuditSearch] = useState('');
     const [auditDate, setAuditDate] = useState('');
 
@@ -145,7 +146,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         title: '',
         employmentType: 'Full-time',
         start: '',
-        status: 'Active'
+        status: 'ACTIVE'
     });
 
     const fetchUsers = async () => {
@@ -156,6 +157,9 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             const formattedUsers = users.map(user => ({
                 id: user.id || null,
                 name: user.name,
+                firstName:user.firstName,
+                lastName:user.lastName,
+                middleName:user.middleName,
                 username: user.username || '',
                 email: user.email || '',
                 phone: '',    
@@ -163,7 +167,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 title: '', 
                 employmentType: 'Full-time', 
                 start: '', 
-                status: 'Active'  
+                status: 'ACTIVE'  
             }));
             setStore(prev => ({ ...prev, users: formattedUsers }));
 
@@ -199,6 +203,46 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             setLoading(false);
         }
     };
+
+    const fetchApps = async () => {
+        setLoading(true);
+        try {
+            const response = await handleFetchApps();
+
+            const formattedApps = response.map(app => ({
+                id: app.appId,
+                name: app.name,
+                type: app.type,
+                description: app.description,
+                status: app.status,
+                seatsLimit: app.seatsLimit,
+                ssoEnabled: app.ssoEnabled,
+                ssoProtocol: app.ssoProtocol,
+                roles: Array.isArray(app.roles)
+                    ? app.roles
+                        .filter(r => r?.role?.roleId)
+                        .map(r => r.role.roleId)
+                    : [],
+                users: Array.isArray(app.users)
+                    ? app.users
+                        .filter(r => r?.user?.userId)
+                        .map(r => r.user.userId)
+                    : []
+            }));
+            console.log('formattedApps',JSON.stringify(formattedApps, null, 4));
+            setStore(prev => ({
+                ...prev,
+                apps: formattedApps
+            }));
+
+        } catch (error) {
+            console.log('error fetching apps:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     useEffect(() => {
         let isMounted = true;
 
@@ -218,7 +262,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [activeTab]);
 
     useEffect(() => {
         fetchUsers();
@@ -229,8 +273,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         };
 
         fetchPermissions();
-        
-    },[])
+        fetchApps();
+    },[activeTab])
 
     const [groupModalOpen, setGroupModalOpen] = useState(false);
     const [groupModalData, setGroupModalData] = useState({ id: null, name: '', description: '', members: [], appAccess: [] });
@@ -494,122 +538,206 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         setUserModalOpen(true);
     };
 
-    const saveUser = () => {
-        const name = (userModalData.name || '').trim();
+    const saveUser = async() => {
+        const firstName = (userModalData.firstName || '').trim();
+        const lastName = (userModalData.lastName || '').trim();
         const username = (userModalData.username || '').trim();
         const email = (userModalData.email || '').trim();
 
-        if (!name || !username || !email) { 
+        if (!firstName ) { 
+            setShowPopUp(true);
+            setPopUpTitle('User!');
+            setPopUpMessage('FirstName is required!');
+            return; 
+        }
+        if (!lastName) { 
+            setShowPopUp(true);
+            setPopUpTitle('User!');
+            setPopUpMessage('LastName is required!');
+            return; 
+        }
+        if (!username ) { 
+            setShowPopUp(true);
+            setPopUpTitle('User!');
+            setPopUpMessage('UserName is required!');
+            return; 
+        }
+        if (!email) { 
+            setShowPopUp(true);
+            setPopUpTitle('User!');
+            setPopUpMessage('Email is required!');
             return; 
         }
 
         if (userModalData.id) {
-            // REQUEST BODY FOR UPDATE
-            const requestBody = {
-                id: userModalData.id,
-                name,
-                username,
-                email,
-                phone: userModalData.phone || '',
-                dept: userModalData.dept || '',
-                title: userModalData.title || '',
-                employmentType: userModalData.employmentType || 'Full-time',
-                start: userModalData.start || '',
-                status: userModalData.status || 'Active',
-                groups: userModalData.groups || [],
-                roles: userModalData.roles || [],
-                appAccess: userModalData.appAccess || []
-            };
-
-            // LOG REQUEST BODY
-            console.log("UPDATE USER REQUEST:", requestBody);
-
-            setStore(prev => ({
-                ...prev,
-                users: prev.users.map(u =>
-                    u.id === userModalData.id
-                        ? { ...u, ...userModalData }
-                        : u
-                )
-            }));
-
-            pushAudit({
-                action: 'user.update',
-                entity: userModalData.id,
-                details: username
-            });
-
-        } else {
-            const password = 'Passw0rd!';
-
-            // Create new user object
-            const nu = {
-                id: uid('usr'),
-                name,
-                username,
-                email,
-                phone: userModalData.phone || '',
-                dept: userModalData.dept || '',
-                title: userModalData.title || '',
-                employmentType: userModalData.employmentType || 'Full-time',
-                start: userModalData.start || '',
-                status: userModalData.status || 'Active',
-                groups: userModalData.groups || [],
-                roles: userModalData.roles || [],
-                appAccess: userModalData.appAccess || [],
-                auth: {
-                    username,
-                    passwordHash: 'seeded',
-                    mustChangePassword: true,
-                    mfa: { enabled: false, enrolled: false },
-                    failed: 0,
-                    lockedUntil: 0,
-                    lastLogin: 0
+            try{
+                setModalLoading(true);
+                const requestBody ={
+                    firstName:firstName,
+                    middleName:userModalData.middleName,
+                    lastName:lastName,
+                    email:email,
+                    userName:username,
+                    phone:userModalData.phone,
+                    password:email,
+                    isEmployee:true,
+                    title:userModalData.title,
+                    employmentType: userModalData.employmentType,
+                    startDate:userModalData.start,
+                    employeeStatus:userModalData.status.toUpperCase() || 'ACTIVE',
                 }
-            };
+                console.log("UPDATE USER REQUEST:", requestBody);
+                const response = await axios.patch(`https://api.clockincare.com/User/${userModalData.id}`, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if(response){
+                    setStore(prev => ({
+                        ...prev,
+                        users: prev.users.map(u =>
+                            u.id === userModalData.id
+                                ? { ...u, ...userModalData }
+                                : u
+                        )
+                    }));
 
-            // REQUEST BODY FOR CREATE
-            const requestBody = {
-                name,
-                username,
-                email,
-                phone: nu.phone,
-                dept: nu.dept,
-                title: nu.title,
-                employmentType: nu.employmentType,
-                start: nu.start,
-                status: nu.status,
-                groups: nu.groups,
-                roles: nu.roles,
-                appAccess: nu.appAccess,
-                auth: nu.auth
-            };
+                    pushAudit({
+                        action: 'user.update',
+                        entity: userModalData.id,
+                        details: username
+                    });  
+                    setShowPopUp(true);
+                    setPopUpTitle('User!');
+                    setPopUpMessage(`User Updated successfully!`);
+                }
+            }catch(error){
+                console.log(error);
+            }finally{
+                setModalLoading(false);
+            }
+        } else {
+            try{
+                setModalLoading(true);
+                const requestBody ={
+                    firstName:firstName,
+                    middleName:userModalData.middleName,
+                    lastName:lastName,
+                    email:email,
+                    userName:username,
+                    phone:userModalData.phone,
+                    password:email,
+                    isEmployee:true,
+                    title:userModalData.title,
+                    employmentType: userModalData.employmentType,
+                    startDate:userModalData.start,
+                    employeeStatus:userModalData.status.toUpperCase() || 'ACTIVE',
+                }
+                console.log("CREATE USER REQUEST:", JSON.stringify(requestBody, null, 4));
+                const createResponse = await axios.post(`https://api.clockincare.com/User`,requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if(createResponse){
 
-            // LOG REQUEST BODY
-            console.log("CREATE USER REQUEST:", JSON.stringify(requestBody, null, 4));
+                    console.log('createResponse:',createResponse);
+                    const id = createResponse.data.userId;
 
-            setStore(prev => ({
-                ...prev,
-                users: [...prev.users, nu]
-            }));
+                    const nu = {
+                        id,
+                        firstName,
+                        middleName: userModalData.middleName || '',
+                        lastName,
+                        username,
+                        email,
+                        phone: userModalData.phone || '',
+                        dept: userModalData.dept || '',
+                        title: userModalData.title || '',
+                        employmentType: userModalData.employmentType || 'Full-time',
+                        start: userModalData.start || '',
+                        status: userModalData.status || 'ACTIVE',
+                        groups: userModalData.groups || [],
+                        roles: userModalData.roles || [],
+                        appAccess: userModalData.appAccess || [],
+                        auth: {
+                            username,
+                            passwordHash: 'seeded',
+                            mustChangePassword: true,
+                            mfa: { enabled: false, enrolled: false },
+                            failed: 0,
+                            lockedUntil: 0,
+                            lastLogin: 0
+                        }
+                    };
+                    console.log('Nu',JSON.stringify(nu, null, 4))
+                    setStore(prev => ({
+                        ...prev,
+                        users: [...prev.users, nu]
+                    }));
 
-            pushAudit({
-                action: 'user.create',
-                entity: nu.id,
-                details: username
-            });
+                    pushAudit({
+                        action: 'user.create',
+                        entity: id,
+                        details: username
+                    });
+                    setShowPopUp(true);
+                    setPopUpTitle('User!');
+                    setPopUpMessage(`User created sucessfully!`);
+                }
+            }catch(error){
+                console.log(error);
+                setShowPopUp(true);
+                setPopUpTitle('User!');
+                setPopUpMessage(`Unable to create user at the moment`);
+            }finally{
+                setModalLoading(false);
+            }
+
         }
 
         setUserModalOpen(false);
     };
 
-
+    
     const deleteUser = (user) => {
-        if (!window.confirm('Delete this user?')) return;
-        setStore(prev => ({ ...prev, users: prev.users.filter(u => u.id !== user.id), groups: prev.groups.map(g => ({ ...g, members: (g.members || []).filter(m => m !== user.id) })) }));
-        pushAudit({ action: 'user.delete', entity: user.id });
-        //toast('Deleted');
+        console.log('user:',user)
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('delete');
+        setDeleteConfirmationMessage('Confirm you want to delete the Profile')
+        setSelectedUser(user);
+        setDeletionItem(() => () => handleActualDeleteUser());
     };
+
+    const handleActualDeleteUser = async() => {
+        setShowDeleteConfirmation(false);
+        try{
+            const response = await axios.delete(
+                `https://api.clockincare.com/User/${selectedUser?.id}`,
+
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+
+            if(response){
+                setStore(prev => ({ ...prev, users: prev.users.filter(u => u.id !== selectedUser.id), groups: prev.groups.map(g => ({ ...g, members: (g.members || []).filter(m => m !== selectedUser.id) })) }));
+                pushAudit({ action: 'user.delete', entity: selectedUser.id });
+
+                setShowPopUp(true); 
+                setPopUpTitle('Delete!');
+                setPopUpMessage('Profile deleted successfully!');   
+            }
+        }catch(error){
+            console.log(error);
+            setShowPopUp(true); 
+            setPopUpTitle('Delete!');
+            setPopUpMessage('unable to delete profile at the moment!');            
+        }
+    }
 
     const openUserGroupsModal = (user) => {
         setSelectedUser({ ...user });
@@ -962,21 +1090,22 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         }
     };
 
-    const [selectedAppData, setSelectedAppData] = useState();
     const deleteApp = (app) => {
         setDeletionItem(() => () => actualAppDeletion());
         setShowDeleteConfirmation(true);
-        setDeleteConfirmationTitle('Delete Group!');
-        setDeleteConfirmationMessage('Are you sure you want to delete this group?');
-        setSelectedAppData(app);
+        setDeleteConfirmationTitle('Delete App!');
+        setDeleteConfirmationMessage('Are you sure you want to delete this app?');
+        setSelectedApp(app);
+        //console.log('app',JSON.stringify(app, null, 4));
+
 
     };
 
     const actualAppDeletion = async() => {
         try{
-            console.log('selectedAppData',JSON.stringify(selectedAppData, null, 4));
+            console.log('selectedApp',JSON.stringify(selectedApp, null, 4));
             const response = await axios.delete(
-                `https://api.clockincare.com/App/${selectedAppData?.id}`,
+                `https://api.clockincare.com/App/${selectedApp?.id}`,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -991,11 +1120,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 setPopUpMessage('App successfully deleted!');
 
                 setStore(prev => {
-                    const users = prev.users.map(u => ({ ...u, appAccess: (u.appAccess || []).filter(a => a.appId !== selectedAppData.id) }));
-                    return { ...prev, apps: prev.apps.filter(a => a.id !== selectedAppData.id), users };
+                    const users = prev.users.map(u => ({ ...u, appAccess: (u.appAccess || []).filter(a => a.appId !== selectedApp.id) }));
+                    return { ...prev, apps: prev.apps.filter(a => a.id !== selectedApp.id), users };
                 });
-                setSessions(prev => prev.filter(s => s.appId !== selectedAppData.id));
-                pushAudit({ action: 'app.delete', entity: selectedAppData.id });           
+                setSessions(prev => prev.filter(s => s.appId !== selectedApp.id));
+                pushAudit({ action: 'app.delete', entity: selectedApp.id });           
             }
         }catch(error){
             console.log(error);
@@ -1143,7 +1272,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                     </button>
                                 </div>
                             </div>
-                            <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} />
+                            <GroupsTable groups={store.groups} onEdit={(g) => openGroupForm(g)} onDelete={(g) => deleteGroup(g)} openGroupAppsModal={openGroupAppsModal} loading={loading}/>
                         </div>
 
                         {/* APPS TAB */}
@@ -1172,7 +1301,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                     </button>
                                 </div>
                             </div>
-                            <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal}/>
+                            <AppsTable apps={store.apps} onEdit={(a) => openAppForm(a)} onDelete={(a) => deleteApp(a)} openAppRolesModal={openAppRolesModal} loading={loading}/>
                         </div>
 
                         {/* ROLES TAB */}
@@ -1294,7 +1423,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         </div>
 
                         {/* LOGIN TAB */}
-                        {activeTab === 'login' && <LoginSimulator />}
+                        {activeTab === 'login' && <LoginSimulator apps={store.apps} users={store.users} />}
 
                         {/* AUDIT TAB */}
                         <div
@@ -1386,6 +1515,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                                     return matchesSearch && matchesDate;
                                 })}
+                                loading={loading}
                             />
 
                         </div>
@@ -1413,6 +1543,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     onChange={(next) => setUserModalData(next)}  
                     onSave={saveUser}
                     onClose={() => setUserModalOpen(false)}
+                    modalLoading={modalLoading}
                 />
 
 
@@ -1448,12 +1579,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setModalLoading(true);
                         try{
                             const requestBody = selectedUser.groups.map(groupId => ({
-                                accessGroup: {
-                                    accessGroupId: groupId
-                                },
-                                user: {
-                                    userId: selectedUser.id
-                                }
+                                accessGroup: {accessGroupId: groupId},
+                                user: {userId: selectedUser.id}
                             })); 
                             console.log('ASSIGN USER GROUP REQUEST:',JSON.stringify(requestBody, null, 4))
                             const response = await axios.post(
@@ -1502,17 +1629,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setModalLoading(true);
 
                         try {
-                            const requestBody = {
-                                user: {
-                                    userId: selectedUser.id,
-                                },
-                                roles: {
-                                    roleId: selectedUser.roles.map(roleId => ({ roleId })),
-                                }
-                            };
-
+                            const requestBody = selectedUser.roles.map(roleId => ({
+                                user: { userId: selectedUser.id },
+                                role: { roleId }
+                            }));
+                            console.log('requestBody',JSON.stringify(requestBody, null, 4));
                             const response = await axios.post(
-                                "https://api.clockincare.com/UserRoles",
+                                "https://api.clockincare.com/RoleUser/addAll",
                                 requestBody,
                                 {
                                     headers: {
@@ -1560,17 +1683,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setModalLoading(true);
 
                         try {
-                            const requestBody = {
-                                user: {
-                                    userId: selectedUser.id,
-                                },
-                                apps: {
-                                    appId: selectedUser.apps.map(appId => ({ appId }))
-                                }
-                            };
-
+                            const requestBody = selectedUser.apps.map(appId => ({
+                                app: { appId },
+                                user: { userId: selectedUser.id }
+                            }));
+                            console.log('requestBody',JSON.stringify(requestBody, null, 4));
                             const response = await axios.post(
-                                "https://api.clockincare.com/UserApps",
+                                "https://api.clockincare.com/AppUser/addAll",
                                 requestBody,
                                 {
                                     headers: {
@@ -1620,17 +1739,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setModalLoading(true);
 
                         try {
-                            const requestBody = {
-                                group: {
-                                    groupId: selectedGroup.id,
-                                },
-                                apps: {
-                                    appId: selectedGroup.apps.map(appId => ({ appId }))
-                                }
-                            };
-
+                            const requestBody = selectedGroup.apps.map(appId => ({
+                                group: { groupId: selectedGroup.id },
+                                app: { appId }
+                            }));
+                            console.log('requestBody',JSON.stringify(requestBody, null, 4));
                             const response = await axios.post(
-                                "https://api.clockincare.com/GroupApps",
+                                "https://api.clockincare.com/AccessGroupApp/addAll",
                                 requestBody,
                                 {
                                     headers: {
@@ -1680,17 +1795,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                         setModalLoading(true);
 
                         try {
-                            const requestBody = {
-                                app: {
-                                    appId: selectedApp.id,
-                                },
-                                roles: {
-                                    roleId: selectedApp.roles.map(roleId => ({ roleId }))
-                                }
-                            };
-
+                            const requestBody = selectedApp.roles.map(roleId => ({
+                                app: { appId: selectedApp.id },
+                                role: { roleId }
+                            }));
+                            console.log('requestBody',JSON.stringify(requestBody, null, 4));
                             const response = await axios.post(
-                                "https://api.clockincare.com/AppRoles",
+                                "https://api.clockincare.com/AppRole/addAll",
                                 requestBody,
                                 {
                                     headers: {
@@ -1735,16 +1846,44 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     title={`User Security — ${selectedUser?.name || ''}`}
                     userData={selectedUser || {}}
                     onChange={(next) => setSelectedUser(next)}
-                    onSave={() => {
-                        setStore((prev) => ({
-                            ...prev,
-                            users: prev.users.map((u) =>
-                                u.id === selectedUser.id ? { ...u, ...selectedUser } : u
-                            ),
-                        }));
-                        setUserSecurityModalOpen(false);
-                    }}
-                    onClose={() => setUserSecurityModalOpen(false)}
+                    onSave={async() => {
+                            try{
+                                setModalLoading(true);
+                                const requestBody = {
+                                    mustChangePassword:selectedUser.mustChangePassword || null,
+                                    password:selectedUser.password || null,
+                                    mfaEnabled:selectedUser.mfaEnabled || null,
+                                    mfaEnrolled:selectedUser.mfaEnrolled || null,
+                                }
+                                const response = await axios.patch(`https://api.clockincare.com/User/${selectedUser.id}`,requestBody,{
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                                    }
+                                });
+                                if(response){
+                                    setStore(
+                                        
+                                        (prev) => ({
+                                        ...prev,
+                                        users: prev.users.map((u) =>
+                                            u.id === selectedUser.id ? { ...u, ...selectedUser } : u
+                                        ),
+                                    }));
+                                    setUserSecurityModalOpen(false);
+                                    setShowPopUp(true);
+                                    setPopUpTitle("Security options");
+                                    setPopUpMessage("Security options updated succesfully!");
+                                }
+                            }catch(error){
+                                setShowPopUp(true);
+                                setPopUpTitle("Security options");
+                                setPopUpMessage("unable to update security options at the moment!");
+                            }finally{
+                                setModalLoading(false);
+                            }
+                        }}
+                        onClose={() => setUserSecurityModalOpen(false)}
+                        modalLoading={modalLoading}
                 />
 
                 {/* Simple Toast */}

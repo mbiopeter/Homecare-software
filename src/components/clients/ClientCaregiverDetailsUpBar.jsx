@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 // Assuming the useUserRoles is available through a shared context/hook file
-import { getGlobalCaregiverDetails, getGlobalClientDetails, useUserRoles } from '../../api/FetchContextApi'; 
+import { getGlobalCaregiverDetails, getGlobalClientDetails, useUserRoles, VisitsContext } from '../../api/FetchContextApi'; 
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import user from '../../assets/user.png';
@@ -11,10 +11,25 @@ import { DeleteCaregiverApi } from '../../api/DeleteUsersApi';
 const ClientCaregiverDetailsUpBar = () => {
     // 👇 Use the hook to get role checking function
     const { hasRole } = useUserRoles();
+    const {fetchCaregiversDetails, fetchClientDetails} = useContext(VisitsContext)
 
     const { category, clientName, clientId } = useParams();
-    const allClientDetails = getGlobalClientDetails();
-    const allCaregiverDetails = getGlobalCaregiverDetails();
+    const [allClientDetails, setAllClientDetails] = useState();
+    const [allCaregiverDetails, setAllCaregiverDetails] = useState();
+
+    useEffect(() => {
+        const fetcDetails = async () => {
+            await fetchCaregiversDetails();
+            await fetchClientDetails();
+
+            const clientDetails = getGlobalClientDetails();
+            const caregiverDetails = getGlobalCaregiverDetails();      
+            setAllClientDetails(clientDetails);
+            setAllCaregiverDetails(caregiverDetails);
+        }
+        fetcDetails();
+    },[clientId])
+
 
 
     const [activeTab,setActiveBar] = useState('profile');
@@ -25,9 +40,7 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const location = useLocation();
 
-    // === NAV LINKS WITH ROLE REQUIREMENTS ===
-    // Assuming 'Admin' has all access, and other roles have restricted access.
-    // Adjust roles based on your 'userRolesAndPermissions' definition.
+
     const baseClientNavLinks = [
         { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
         { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },

@@ -247,6 +247,9 @@ export const handleFetchUser = async () => {
             const formattedData = response.data.map((user, index) => ({
                 id: user.id,
                 email: user.email,
+                firstName:user.firstName,
+                lastName:user.lastName,
+                middleName:user.middleName,
                 name:`${user.firstName || ''} ${user.lastName || ''}`.trim(),
                 username: user.userName, 
             }));

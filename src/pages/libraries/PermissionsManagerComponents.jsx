@@ -17,13 +17,14 @@ import {
     MoreVertical,
     Mail,
     Phone,
-    AppWindow
+    AppWindow,
+    Copy
 } from 'lucide-react';
 import Loader from '../../components/Loader';
 import axios from 'axios';
 import { motion, AnimatePresence } from "framer-motion"; 
 import Tooltip from '@mui/material/Tooltip';
-import IconButton from '@mui/material/IconButton';
+import maleAvatar from "../../assets/male.jpg";
 
 export const handleFetchPermissions = async (setLoading) => {
     setLoading(true);
@@ -117,7 +118,6 @@ export const handleFetchRoles = async (setLoading) => {
                 permissions: permissionIds
             };
         });
-        console.log('formattedRoles', JSON.stringify(formattedRoles, null, 4));
         return formattedRoles;
 
     } catch (error) {
@@ -127,6 +127,29 @@ export const handleFetchRoles = async (setLoading) => {
         setLoading(false);
     }
 };
+
+export const handleFetchApps = async () => {
+    try {
+        const response = await axios.get(
+            "https://api.clockincare.com/SYS/sys?desc=gettingAppsWithTheirDeepDatails&token=a2GhyEV5q4CJCpWEdqvVg2RVNDpT6Il1Ffyks3FTuITt5SkZ5yQeYvD9B%2BTW7kVJR9Bl0VlgpVpfcWxHNYzCUajwwpfgXxojN%2Bp7Kj9tlBuo8RDyeW4v0aPCj9jRGCbluCiVNwePtMGFMiEFllgLuWZ%2BxOxeWNsEmdFE7l6fTucgwFeG3k9HSImL5gZvD4I4uFvCpW%2Bzol3A9Y0I02olsozp9DIzOkaO14y9BR3elq1Qvn8WTb0nC%2Bh8RpTJe9bVRw19oaktk6Mgc2VUSRYl19ZmKzbz%2FtFo2910Un7%2FS0QEO5o%2BUIiQzIawtlOI3sVm0cbNG9ImPRCAkI8%2FsnQ4EFqUY88fU3NsG1vQqt2LTt%2F48KEIhQXc2IIO32Ela13uIgLgkCHzaUSJE5jsJDVNn2iUFglSMxohk1hZRFaZuEBsKhYvNBQQYFVRgc0lpzZGrPyBuU76eKR09ebh%2F5ndfpk19c09sNCXEbiDyEndzIEK8qfqX4UrTEr%2FwXMfeDPhzNXlX%2F5AXr4qesK7Kg1ptxm2otNtxxkLBVerv8joykE8frSlq6e2%2B5I17%2FX7122nXmUuEhmhbWIjZgg%3D",
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        const rawRoles = response.data;
+
+        return rawRoles;
+
+    } catch (error) {
+        console.log(error);
+        return [];
+    } 
+};
+
+
 
 
 export const TopNav = ({ onExport, onImportClick, onSeed }) => {
@@ -244,6 +267,7 @@ export const UsersTable = ({
         "bg-teal-500"
     ];
 
+
     return (
         <div className="mt-4">
             {loading ? (
@@ -259,19 +283,15 @@ export const UsersTable = ({
                     {users.map(u => {
                         const isOpen = openDropdownId === u.id;
                         const randomColor = colors[Math.floor(Math.random() * colors.length)];
-
+                        const name = u.firstName + ' '+ u.lastName;
+                        const image = u.image || maleAvatar;
                         return (
                             <div key={u.id} className="relative table-background-color border rounded shadow-sm p-3 hover:shadow-md transition">
                                 {/* AVATAR + NAME */}
                                 <div className="flex gap-3">
-                                    {u.image ? (
-                                        <img src={u.image} alt={u.name} className="w-14 h-14 rounded-full object-cover" />
-                                    ) : (
-                                        <div className={`w-14 h-14 rounded-full ${randomColor} text-white flex items-center justify-center text-lg font-semibold`}>{getInitials(u.name)}</div>
-                                    )}
-
+                                    <img src={image} alt={name} className="w-14 h-14 rounded-full object-cover" />
                                     <div className="flex-1">
-                                        <h3 className="font-semibold text-lg text-gray-900">{u.name || "Not Added"}</h3>
+                                        <h3 className="font-semibold text-lg text-gray-900">{name || "Not Added"}</h3>
                                         <p className="text-sm text-gray-900">{u.username || "Not Added"}</p>
 
                                         {/* MINIMAL INFO LIST */}
@@ -338,11 +358,14 @@ export const UsersTable = ({
 };
 
 
-
-
-export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal }) => {
+export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal, loading }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
+            {loading ? (
+                <div className="w-full min-h-[50vh] flex items-center justify-center">
+                    <Loader type="blue" />
+                </div>
+            ) :(
             <table className="w-full text-sm border">
                 <thead className='table-background-color'>
                     <tr className="text-left text-black border-b">
@@ -369,14 +392,19 @@ export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal }) =>
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table>)}
         </div>
     );
 };
 
-export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal }) => {
+export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal, loading }) => {
     return (
         <div className="mt-4 overflow-auto scroll-slim">
+            {loading ? (
+                <div className="w-full min-h-[50vh] flex items-center justify-center">
+                    <Loader type="blue" />
+                </div>
+            ) :(
             <table className="w-full text-sm border">
                 <thead className='table-background-color'>
                     <tr className="text-left text-black border-b">
@@ -392,8 +420,8 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal }) => {
                     {apps.map(a => (
                         <tr key={a.id} className="border-b last:border-0">
                             <td className="p-2 font-medium">{a.name}<div className="text-[12px] text-black">{a.description}</div></td>
-                            <td className="p-2">{a.seats?.limit || '∞'}</td>
-                            <td className="p-2">0 users</td>
+                            <td className="p-2">{a?.seatsLimit || '∞'}</td>
+                            <td className="p-2">{a?.users?.length +' Users' || '0 Users'}</td>
                             <td className="p-2">{a.status}</td>
                             <td className="p-2 text-right">
                                 <div className="inline-flex gap-1">
@@ -405,14 +433,19 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal }) => {
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table>)}
         </div>
     );
 };
 
-export const AuditTable = ({ audit, onDownload, onClear }) => {
+export const AuditTable = ({ audit, onDownload, onClear,loading }) => {
     return (
         <div className="mt-4 overflow-auto max-h-[28rem] scroll-slim">
+            {loading ? (
+                <div className="w-full min-h-[50vh] flex items-center justify-center">
+                    <Loader type="blue" />
+                </div>
+            ) :(
             <table className="w-full text-sm border">
                 <thead className='table-background-color '>
                     <tr className="text-left text-slate-500 border-b">
@@ -435,7 +468,7 @@ export const AuditTable = ({ audit, onDownload, onClear }) => {
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table>)}
         </div>
     );
 };
@@ -568,10 +601,10 @@ export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange
 };
 
 
-export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) => {
+export const UserModal = ({ show, title, userData, onChange, onSave, onClose, modalLoading }) => {
     //fast name, econd and last
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={modalLoading}>
             <div>
                 <div className="grid sm:grid-cols-2 gap-5">
                     
@@ -579,10 +612,10 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                     <label className="flex flex-col text-sm font-medium text-gray-700">
                         <span className="mb-1">First Name</span>
                         <input
-                            id="f_name"
+                            id="f_firstName"
                             type="text"
                             value={userData.firstName || ''}
-                            onChange={(e) => onChange({ ...userData, name: e.target.value })}
+                            onChange={(e) => onChange({ ...userData, firstName: e.target.value })}
                             className="retro-input w-full"
                             placeholder="Enter full name"
                         />
@@ -590,10 +623,10 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                     <label className="flex flex-col text-sm font-medium text-gray-700">
                         <span className="mb-1">Middle Name</span>
                         <input
-                            id="f_name"
+                            id="f_middleName"
                             type="text"
                             value={userData.middleName || ''}
-                            onChange={(e) => onChange({ ...userData, name: e.target.value })}
+                            onChange={(e) => onChange({ ...userData, middleName: e.target.value })}
                             className="retro-input w-full"
                             placeholder="Enter full name"
                         />
@@ -601,10 +634,10 @@ export const UserModal = ({ show, title, userData, onChange, onSave, onClose }) 
                     <label className="flex flex-col text-sm font-medium text-gray-700">
                         <span className="mb-1">Last Name</span>
                         <input
-                            id="f_name"
+                            id="f_lastName"
                             type="text"
                             value={userData.lastName || ''}
-                            onChange={(e) => onChange({ ...userData, name: e.target.value })}
+                            onChange={(e) => onChange({ ...userData, lastName: e.target.value })}
                             className="retro-input w-full"
                             placeholder="Enter full name"
                         />
@@ -1111,8 +1144,7 @@ export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave
                                     assignedRoles.includes(role.id)
                                         ? 'bg-blue-50'
                                         : 'background-color'
-                                }`}
-                            >
+                                }`}>
                                 <input
                                     type="checkbox"
                                     checked={assignedRoles.includes(role.id)}
@@ -1144,7 +1176,7 @@ export const AppRolesModal = ({ show, title, appData, allRoles, onChange, onSave
     );
 };
 
-export const UserSecurityModal = ({ show, title, userData, onChange, onSave, onClose }) => {
+export const UserSecurityModal = ({ show, title, userData, onChange, onSave, onClose, modalLoading}) => {
     if (!userData) return null;
 
     const handleChange = (field, value) => {
@@ -1152,23 +1184,52 @@ export const UserSecurityModal = ({ show, title, userData, onChange, onSave, onC
     };
 
     const generateTempPassword = () => {
-        const temp = Math.random().toString(36).slice(-8) + "!";
-        alert(`Temporary password generated:\n${temp}`);
-        // You could store it in userData.tempPassword if needed
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const numbers = "0123456789";
+        const special = "!@#$%^&*()_+[]{}<>?";
+        
+        const required = [
+            upper[Math.floor(Math.random() * upper.length)],
+            lower[Math.floor(Math.random() * lower.length)],
+            numbers[Math.floor(Math.random() * numbers.length)],
+            special[Math.floor(Math.random() * special.length)]
+        ];
+
+        const all = upper + lower + numbers + special;
+        while (required.length < 8) {
+            required.push(all[Math.floor(Math.random() * all.length)]);
+        }
+
+        const password = required
+            .sort(() => Math.random() - 0.5)
+            .join("");
+
+        handleChange('password',password)
     };
+
 
     const handleUnlock = () => {
         onChange({ ...userData, locked: false, failedAttempts: 0 });
     };
 
     const handleRevokeSessions = () => {
-        if (!window.confirm("Revoke all sessions for this user?")) return;
-        // This action should be handled in the main app logic (not persisted here)
-        alert(`All sessions revoked for ${userData.username}`);
-    };
 
+    };
+const [copied, setCopied] = useState(false);
+
+    const handleCopy = async () => {
+        if (!userData?.password) return;
+        await navigator.clipboard.writeText(userData.password);
+        console.log('userData:',JSON.stringify(userData, null, 4));
+        setCopied(true);
+
+        setTimeout(() => {
+            setCopied(false);
+        }, 1200); 
+    };
     return (
-        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose}>
+        <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={modalLoading}>
             <div className="p-4 space-y-4 text-sm">
                 {/* Credentials Section */}
                 <div className="border  p-3">
@@ -1177,6 +1238,21 @@ export const UserSecurityModal = ({ show, title, userData, onChange, onSave, onC
                         <span className="font-medium">Username:</span>{" "}
                         <span className="font-mono text-gray-700">{userData.username}</span>
                     </div>
+                    {userData?.password && <div className="mb-2 flex flex-row gap-1 items-center relative">
+                        <span className="font-medium">Password:</span>
+                        <span className="font-mono text-gray-700">{userData?.password}</span>
+
+                        <Copy
+                            size={16}
+                            className="text-[#466eaa] cursor-pointer"
+                            onClick={handleCopy}/>
+
+                        {copied && (
+                            <span className="copied-badge">
+                                Copied!
+                            </span>
+                        )}
+                    </div>}
 
                     <div className="flex items-center gap-2 flex-wrap">
                         <label className="inline-flex items-center gap-2">
@@ -1193,7 +1269,7 @@ export const UserSecurityModal = ({ show, title, userData, onChange, onSave, onC
                         <button
                             onClick={handleUnlock}
                             disabled={!userData.locked}
-                            className={`retro-btn text-sm ${userData.locked ? "bg-emerald-600 text-white" : "bg-slate-200"}`}
+                            className={`retro-btn text-sm ${userData.locked ? "bg-emerald-900 text-white" : "bg-slate-200"}`}
                         >
                             Unlock
                         </button>
@@ -1283,67 +1359,52 @@ export default {
 };
 
 
-export const LoginSimulator = () => {
-
-    const USERS = [
-        { id: "u_alice", name: "Alice Johnson", username: "alice", password: "Passw0rd!" },
-        { id: "u_bob", name: "Bob Smith", username: "bob", password: "Passw0rd!" },
-    ];
-    const APPS = [
-        { id: "app_taskazon", name: "Taskazon" },
-        { id: "app_clockincare", name: "ClockInCare" },
-    ];
-    const STORE_KEY = "device_policy_v1"; 
-
-
-    const [users] = React.useState(USERS);
-    const [apps] = React.useState(APPS);
-
+export const LoginSimulator = ({apps, users}) => {
     // Sign-in form
-    const [loginUser, setLoginUser] = React.useState(USERS[0].id);
-    const [loginApp, setLoginApp] = React.useState(APPS[0].id);
-    const [loginPass, setLoginPass] = React.useState('');
-    const [loginResultHtml, setLoginResultHtml] = React.useState('');
+    const [loginUser, setLoginUser] = useState();
+    const [loginApp, setLoginApp] = useState();
+    const [loginPass, setLoginPass] = useState('');
+    const [loginResultHtml, setLoginResultHtml] = useState('');
 
     // Device signals
-    const [devFingerprint, setDevFingerprint] = React.useState('dev_corp_001');
-    const [devKnownSelect, setDevKnownSelect] = React.useState('dev_corp_001');
-    const [devOs, setDevOs] = React.useState('Windows 11');
-    const [devBrowser, setDevBrowser] = React.useState('Chrome');
-    const [devManaged, setDevManaged] = React.useState(true);
-    const [devDiskEnc, setDevDiskEnc] = React.useState(true);
-    const [devScreenLock, setDevScreenLock] = React.useState(true);
-    const [devRooted, setDevRooted] = React.useState(false);
+    const [devFingerprint, setDevFingerprint] = useState('dev_corp_001');
+    const [devKnownSelect, setDevKnownSelect] = useState('dev_corp_001');
+    const [devOs, setDevOs] = useState('Windows 11');
+    const [devBrowser, setDevBrowser] = useState('Chrome');
+    const [devManaged, setDevManaged] = useState(true);
+    const [devDiskEnc, setDevDiskEnc] = useState(true);
+    const [devScreenLock, setDevScreenLock] = useState(true);
+    const [devRooted, setDevRooted] = useState(false);
 
-    const [netIp, setNetIp] = React.useState('10.0.12.34');
-    const [netSsid, setNetSsid] = React.useState('Corp-WiFi');
-    const [netTlsClientCert, setNetTlsClientCert] = React.useState(true);
+    const [netIp, setNetIp] = useState('10.0.12.34');
+    const [netSsid, setNetSsid] = useState('Corp-WiFi');
+    const [netTlsClientCert, setNetTlsClientCert] = useState(true);
 
-    const [geoLat, setGeoLat] = React.useState('37.4220');
-    const [geoLng, setGeoLng] = React.useState('-122.0841');
-    const [geoFromBrowser, setGeoFromBrowser] = React.useState(false);
+    const [geoLat, setGeoLat] = useState('37.4220');
+    const [geoLng, setGeoLng] = useState('-122.0841');
+    const [geoFromBrowser, setGeoFromBrowser] = useState(false);
 
     // Policy
-    const [polReqManaged, setPolReqManaged] = React.useState(true);
-    const [polReqCert, setPolReqCert] = React.useState(false);
-    const [polReqCorpnet, setPolReqCorpnet] = React.useState(true);
-    const [polReqGeo, setPolReqGeo] = React.useState(true);
-    const [polReqHours, setPolReqHours] = React.useState(false);
-    const [polReqMfa, setPolReqMfa] = React.useState(false);
+    const [polReqManaged, setPolReqManaged] = useState(true);
+    const [polReqCert, setPolReqCert] = useState(false);
+    const [polReqCorpnet, setPolReqCorpnet] = useState(true);
+    const [polReqGeo, setPolReqGeo] = useState(true);
+    const [polReqHours, setPolReqHours] = useState(false);
+    const [polReqMfa, setPolReqMfa] = useState(false);
 
-    const [polCidrs, setPolCidrs] = React.useState('10.0.0.0/8, 192.168.0.0/16');
-    const [polSsids, setPolSsids] = React.useState('Corp-WiFi, Corp-Guest');
-    const [polGeoLat, setPolGeoLat] = React.useState('37.4220');
-    const [polGeoLng, setPolGeoLng] = React.useState('-122.0841');
-    const [polGeoRadius, setPolGeoRadius] = React.useState('0.5');
-    const [polHoursStart, setPolHoursStart] = React.useState('08:00');
-    const [polHoursEnd, setPolHoursEnd] = React.useState('18:00');
-    const [polTz, setPolTz] = React.useState('America/Los_Angeles');
-    const [polAllowedDevices, setPolAllowedDevices] = React.useState('dev_corp_001, dev_corp_002');
-
+    const [polCidrs, setPolCidrs] = useState('10.0.0.0/8, 192.168.0.0/16');
+    const [polSsids, setPolSsids] = useState('Corp-WiFi, Corp-Guest');
+    const [polGeoLat, setPolGeoLat] = useState('37.4220');
+    const [polGeoLng, setPolGeoLng] = useState('-122.0841');
+    const [polGeoRadius, setPolGeoRadius] = useState('0.5');
+    const [polHoursStart, setPolHoursStart] = useState('08:00');
+    const [polHoursEnd, setPolHoursEnd] = useState('18:00');
+    const [polTz, setPolTz] = useState('America/Los_Angeles');
+    const [polAllowedDevices, setPolAllowedDevices] = useState('dev_corp_001, dev_corp_002');
+    const [simulating, setSimulating] = useState(false);
     // Trace & sessions
-    const [traceLines, setTraceLines] = React.useState([]); 
-    const [sessions, setSessions] = React.useState([]);
+    const [traceLines, setTraceLines] = useState([]); 
+    const [sessions, setSessions] = useState([]);
 
     // --------------------
     // Helpers
@@ -1439,20 +1500,42 @@ export const LoginSimulator = () => {
     function revokeSession(id) { setSessions(prev => prev.filter(s => s.id !== id)); appendTrace('Session revoked', true); }
     function clearExpiredSessions() { setSessions(prev => prev.filter(s => { return true; })); appendTrace('Cleared expired sessions (no-op demo)', true); }
 
-    function simulateLogin() {
+    async function simulateLogin() {
         clearTrace();
         setLoginResultHtml('');
 
-        const user = users.find(u => u.id === loginUser);
-        const app = apps.find(a => a.id === loginApp);
-        if (!user) { appendTrace('User not found', false); setLoginResultHtml('<div class="mt-2 px-3 py-2  bg-rose-50 text-rose-700">User not found</div>'); return; }
-        if (!app) { appendTrace('App not found', false); setLoginResultHtml('<div class="mt-2 px-3 py-2  bg-rose-50 text-rose-700">App not found</div>'); return; }
+        // -----------------------------------------
+        // 🔐 1. CALL REAL AUTH API
+        // -----------------------------------------
+        appendTrace(`Authenticating via /auth/authenticate…`);
 
-        // Password
-        if (loginPass !== user.password) { appendTrace('Password verification failed', false); setLoginResultHtml('<div class="mt-2 px-3 py-2  bg-rose-50 text-rose-700">Invalid credentials.</div>'); return; }
-        appendTrace('Password verified', true);
+        let authResult = null;
+        try {
+            setSimulating(true);
+            const res = await axios.post('https://api.clockincare.com/auth/authenticate', {
+                username: loginUser,
+                password: loginPass
+            });
 
-        // Gather device signals
+            authResult = res.data;
+            appendTrace('Password verified via API', true);
+            setLoginResultHtml('<div class="mt-2 px-3 py-2  bg-green-50 text-green-700">valid login credentials.</div>');
+
+        } catch (err) {
+            appendTrace('Password verification failed (API)', false);
+            setLoginResultHtml('<div class="mt-2 px-3 py-2  bg-rose-50 text-rose-700">Invalid login credentials.</div>');
+            return;
+        } finally{
+            setSimulating(false);
+        }
+
+        // Continue EXACT existing logic
+        appendTrace('Authentication succeeded. Evaluating device, network, geo, and policy signals…', true);
+
+
+        // ---------------------------------------------------------
+        // DEVICE + NETWORK + GEO DATA — SAME AS ORIGINAL FUNCTION
+        // ---------------------------------------------------------
         const devId = (devFingerprint || '').trim();
         const devManagedFlag = devManaged;
         const devEncrypted = devDiskEnc;
@@ -1466,7 +1549,6 @@ export const LoginSimulator = () => {
         let lng = parseFloat(geoLng);
         const wantBrowserGeo = geoFromBrowser;
 
-        // Policies in local object
         const P = {
             reqManaged: polReqManaged,
             reqCert: polReqCert,
@@ -1490,17 +1572,20 @@ export const LoginSimulator = () => {
         const hasGeofence = Number.isFinite(P.geoLat) && Number.isFinite(P.geoLng) && Number.isFinite(P.geoRadiusKm) && P.geoRadiusKm >= 0;
         let withinFence = true;
 
-        // Time policy
+        // Business hours
         let inHours = true;
         if (P.reqHours) {
             const nowMin = minutesInTZ(P.tz);
             const startMin = parseHHMM(P.hoursStart);
             const endMin = parseHHMM(P.hoursEnd);
-            inHours = (startMin <= endMin) ? (nowMin >= startMin && nowMin <= endMin)
+            inHours = (startMin <= endMin)
+                ? (nowMin >= startMin && nowMin <= endMin)
                 : (nowMin >= startMin || nowMin <= endMin);
         }
 
-        // Build initial trace
+        // ----------------------------
+        // TRACE DEVICE + NETWORK INFO
+        // ----------------------------
         appendTrace(`Device ID present: ${devId ? 'yes' : 'no'}`, !!devId);
         if (P.allowedDevices.length) appendTrace(`Device in allowed list: ${devAllowed ? 'yes' : 'no'}`, devAllowed);
         appendTrace(`Managed/Compliant: ${devManagedFlag ? 'yes' : 'no'}`, devManagedFlag);
@@ -1514,19 +1599,29 @@ export const LoginSimulator = () => {
         if (P.ssids.length) appendTrace(`SSID ∈ allowed list: ${ssid ? (P.ssids.includes(ssid.toLowerCase()) ? 'yes' : 'no') : '—'}`, ssid ? P.ssids.includes(ssid.toLowerCase()) : null);
         appendTrace(`Device TLS client cert: ${hasCert ? 'yes' : 'no'}`, hasCert || !P.reqCert);
 
+
+        // ------------------------------------------------------
+        // FINAL DECISION LOGIC — EXACT ORIGINAL LOGIC PRESERVED
+        // ------------------------------------------------------
         function finalizeDecision() {
             if (hasGeofence) {
-                const dist = Number.isFinite(lat) && Number.isFinite(lng) ? haversineKm(lat, lng, P.geoLat, P.geoLng) : Infinity;
+                const dist = Number.isFinite(lat) && Number.isFinite(lng)
+                    ? haversineKm(lat, lng, P.geoLat, P.geoLng)
+                    : Infinity;
+
                 withinFence = dist <= P.geoRadiusKm;
+
                 appendTrace(`Geofence distance: ${Number.isFinite(dist) ? dist.toFixed(3) + ' km' : 'n/a'}`);
                 appendTrace(`Within geofence (≤ ${P.geoRadiusKm} km): ${withinFence ? 'yes' : 'no'}`, withinFence);
+
             } else {
                 appendTrace('Geofence disabled or invalid', true);
             }
 
-            appendTrace(`Business hours (${P.hoursStart}-${P.hoursEnd} ${P.tz}): ${inHours ? 'yes' : 'no'}`, P.reqHours ? inHours : null);
+            appendTrace(`Business hours (${P.hoursStart}-${P.hoursEnd} ${P.tz}): ${inHours ? 'yes' : 'no'}`,
+                P.reqHours ? inHours : null);
 
-            // Hard requirements
+            // HARD FAILS
             const hardFails = [];
             if (P.reqManaged && !devManagedFlag) hardFails.push('Require managed device');
             if (P.reqCert && !hasCert) hardFails.push('Require device certificate');
@@ -1535,43 +1630,56 @@ export const LoginSimulator = () => {
             if (P.reqHours && !inHours) hardFails.push('Require business hours');
             if (devRootedFlag) hardFails.push('Device is jailbroken/rooted');
 
-            // Risk signals (for MFA)
             const riskySignals = [];
             if (!P.reqManaged && !devManagedFlag) riskySignals.push('Unmanaged device');
             if (!P.reqCorpNet && !onCorpNet) riskySignals.push('Off corporate network');
             if (!P.reqGeo && !withinFence) riskySignals.push('Outside geofence');
 
-            // Decision
+            // FINAL DECISION
             if (hardFails.length) {
                 hardFails.forEach(f => appendTrace(`HARD REQUIREMENT FAILED — ${f}`, false));
-                setLoginResultHtml(`<div class="mt-2 px-3 py-2  bg-rose-50 text-rose-700"><b>DENY</b>: ${hardFails[0]}</div>`);
+                setLoginResultHtml(`<div class="mt-2 px-3 py-2 bg-rose-50 text-rose-700"><b>DENY</b>: ${hardFails[0]}</div>`);
                 return;
             }
 
             if (P.reqMFA && riskySignals.length) {
                 riskySignals.forEach(f => appendTrace(`RISK — ${f}`, false));
-                setLoginResultHtml(`<div class="mt-2 px-3 py-2  bg-amber-50 text-amber-700"><b>CHALLENGE (MFA required)</b> — risk detected: ${riskySignals.join(', ')}</div>`);
+                setLoginResultHtml(`<div class="mt-2 px-3 py-2 bg-amber-50 text-amber-700"><b>CHALLENGE (MFA required)</b> — risk detected: ${riskySignals.join(', ')}</div>`);
                 return;
             }
 
             appendTrace('All enforced conditions satisfied', true);
-            setLoginResultHtml(`<div class="mt-2 px-3 py-2  bg-emerald-50 text-emerald-700"><b>ALLOW</b> — access granted to <b>${app.name}</b> for <b>${user.username}</b></div>`);
 
-            // create a demo session
+            setLoginResultHtml(`
+                <div class="mt-2 px-3 py-2 bg-emerald-50 text-emerald-700">
+                    <b>ALLOW</b> — access granted to <b>${app.name}</b> for <b>${user.username}</b>
+                </div>
+            `);
+
+            // Create a simulated session
             createSession(user.id, app.id);
         }
 
         if (wantBrowserGeo && navigator && navigator.geolocation) {
             appendTrace('Attempting browser geolocation…');
             navigator.geolocation.getCurrentPosition(
-                pos => { lat = pos.coords.latitude; lng = pos.coords.longitude; appendTrace(`Browser GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`, true); finalizeDecision(); },
-                _err => { appendTrace('Browser GPS failed; using inputs', false); finalizeDecision(); },
+                pos => {
+                    lat = pos.coords.latitude;
+                    lng = pos.coords.longitude;
+                    appendTrace(`Browser GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`, true);
+                    finalizeDecision();
+                },
+                _err => {
+                    appendTrace('Browser GPS failed; using input coords', false);
+                    finalizeDecision();
+                },
                 { enableHighAccuracy: true, maximumAge: 5000, timeout: 3000 }
             );
         } else {
             finalizeDecision();
         }
     }
+
 
     React.useEffect(() => {
         presetCorpLaptop();
@@ -1588,7 +1696,7 @@ export const LoginSimulator = () => {
 
 
     return (
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid lg:grid-cols-1 gap-6">
             {/* LEFT: Sign-in + Device Signals */}
             <div className="space-y-4">
                 {/* Sign-in */}
@@ -1600,7 +1708,7 @@ export const LoginSimulator = () => {
                             <div className="flex flex-col">
                                 <label className="text-[12px] text-slate-600 mb-1">User</label>
                                 <select value={loginUser} onChange={e => setLoginUser(e.target.value)} className="mt-1 w-full retro-input" aria-label="Select user">
-                                    {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.username})</option>)}
+                                    {users.map(u => <option key={u.id} value={u.username}>{u.name} ({u.username})</option>)}
                                 </select>
                             </div>
 
@@ -1618,7 +1726,7 @@ export const LoginSimulator = () => {
                         </div>
 
                         <div className="grid sm:grid-cols-2 gap-2">
-                            <button className="retro-btn bg-indigo-600 text-white w-full" onClick={simulateLogin}>Simulate Sign-In</button>
+                            <button className="retro-btn bg-indigo-600 text-white w-full" onClick={simulateLogin}>{simulating ? `Sumulating...`:`Simulate Sign-In`}</button>
                             <button className="px-3 py-2  border border-slate-300 w-full" onClick={() => { setLoginPass(''); clearTrace(); setLoginResultHtml(''); }}>Reset</button>
                         </div>
 
@@ -1627,7 +1735,7 @@ export const LoginSimulator = () => {
                 </div>
 
                 {/* Device Signals */}
-                <div className="card border shadow-sm ">
+{/*                 <div className="card border shadow-sm ">
                     <div className="flex items-center p-2 background-color border-b justify-between mb-3">
                         <h3 className="font-semibold text-sm">Device Signals (Simulated)</h3>
                         <div className="flex items-center gap-2">
@@ -1723,12 +1831,11 @@ export const LoginSimulator = () => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> */}
             </div>
 
             {/* RIGHT: Policy & Decision */}
-            <div className="space-y-4">
-                {/* Policy */}
+{/*             <div className="space-y-4">
                 <div className="card  border  shadow-sm">
                     <div className="flex items-center justify-between mb-3 p-2 background-color border-b">
                         <h3 className="font-semibold text-sm">Device / Context Policy</h3>
@@ -1803,7 +1910,6 @@ export const LoginSimulator = () => {
                     </div>
                 </div>
 
-                {/* Decision Trace */}
                 <div className="card  border  shadow-sm ">
                     <div className="flex items-center justify-between mb-3 p-2 background-color border-b">
                         <h3 className="font-semibold text-sm">Decision Trace</h3>
@@ -1850,7 +1956,7 @@ export const LoginSimulator = () => {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 };

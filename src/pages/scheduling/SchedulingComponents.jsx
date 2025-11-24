@@ -316,7 +316,12 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
 
           {/* Main Info Section */}
           <div className="px-2 py-1 space-y-[2px]">
-        
+            {/**onshift */}
+            {visit.title && (
+              <div className="w-full text-white gap-1 pl-4 font-bold flex items-center text-[10px]">
+                {visit.title}
+              </div>
+            )}             
             <div className="text-[9px] font-semibold flex items-center gap-1">
               <span className='text-white font-bold flex flex-row items-center gap-1'>
                 <CalendarCheck2  className='text-white w-3 h-3' /> {defaultSettings.use24Hour ? convertTimeRangeTo24Hour(visit.time) : visit.time}({getDurationInHours(visit.startingTime, visit.endingTime)})
@@ -326,13 +331,6 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
                 )}
               </span>
             </div>
-            {/**onshift */}
-            {visit.title && (
-              <div className="w-full text-white gap-1 font-bold flex items-center text-[10px]">
-                <CopyMinus size={12}  />
-                {visit.title}
-              </div>
-            )}            
             {visit.title && (
               <div className="w-full text-white gap-1 font-bold flex items-center text-[10px]">
                 <MapPin size={12}  />

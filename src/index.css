@@ -1,9 +1,33 @@
 @import "tailwindcss";
 
 @layer utilities {
-
+    @keyframes fadePop {
+            0% {
+                opacity: 0;
+                transform: translateY(4px) scale(0.95);
+            }
+    
+            20% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+    
+            80% {
+                opacity: 1;
+            }
+    
+            100% {
+                opacity: 0;
+                transform: translateY(-2px) scale(0.98);
+            }
+        }
+    
+.copied-badge {
+    @apply text-xs pl-2 text-green-700 font-semibold;
+    animation: fadePop 1.2s ease-out forwards;
+}
     .react-datepicker__day.tw-day-selectable {
-        color: #0fa51b !important;
+        color: #18881f !important;
         font-weight: 600 !important;
     }
 
