@@ -258,8 +258,6 @@ const ClientForm = () => {
             const [uuidPart, timestampStr, userIdFromToken, encryptedName, signature, embeddedAesKey] = decoded.split('|');
 
             const requestBody = await clientReqbody();
-            console.log('requestBody:',JSON.stringify(requestBody, null, 4));
-            console.log('endpoint:',`https://api.clockincare.com/Client/${userIdFromToken}`);
             const response = await axios.patch(`https://api.clockincare.com/Client/${userIdFromToken}`,requestBody, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('token')}`

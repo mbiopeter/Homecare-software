@@ -16,7 +16,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PersonIcon from '@mui/icons-material/Person';
 import InfoIcon from '@mui/icons-material/Info';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { ToastModal } from '../../../../components/ToastModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
@@ -44,6 +44,7 @@ import {
     LockClosedIcon
 } from '@heroicons/react/24/outline';
 import Loader from '../../../../components/Loader';
+import { getGlobalCaregiverDetails, getGlobalClientDetails, VisitsContext } from '../../../../api/FetchContextApi';
 
 
 //EMAR MODALS
@@ -3194,7 +3195,7 @@ export const ActivityLogsModal = ({ showModal, setShowModal }) => {
 
 //Vital Modal
 
-export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
+export const NewPocVitalsModal = ({ showModal, setShowModal,setReload,reload }) => {
     // State variables for each vital sign and other form data
     const [date, setDate] = useState('');
     const [time, setTime] = useState('');
@@ -3205,6 +3206,7 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
     const [painScale, setPainScale] = useState('');
     const [bloodSuger, setBloodSuger] = useState('');
     const [errors, setErrors] = useState({});
+    const {clientId} = useParams();
 
     // Autofill date and time on modal open
     useEffect(() => {
@@ -3230,20 +3232,43 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
         }
         return newErrors;
     };
-
-    const handleSave = () => {
-        const validationErrors = validateFields();
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return;
+    const [loading, setLoading] = useState(false);
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+    const handleSave = async () => {
+        try{
+            setLoading(true);
+            const validationErrors = validateFields();
+            if (Object.keys(validationErrors).length > 0) {
+                setErrors(validationErrors);
+                return;
+            }
+            const payload = { date, time, bloodPressure, pulse, temperature, o2, painScale }
+            const requestBody ={
+                clientVitals: [payload],
+            }
+            console.log('requestBody:', JSON.stringify(requestBody, null, 4));
+            const response = await axios.patch(`https://api.clockincare.com/Client/${clientId}`,requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                setShowPopUp(true);
+                setPopUpTitle('Client Form');
+                setPopUpMessage('Client vitals updated successfully!');
+                setReload(!reload);
+                setShowModal(false);
+            }
+        }catch(error){
+            console.log('error updating client',error);
+            setShowPopUp(true);
+            setPopUpTitle('Client Form');
+            setPopUpMessage('Unable to update client vitals!');
+        }finally{
+            setLoading(false);
         }
-        const payload = { date, time, bloodPressure, pulse, temperature, o2, painScale }
-
-        // Log the data to be saved
-        console.log('Vitals payload', JSON.stringify(payload, null, 4));
-        
-        // Close the modal and add your data submission logic here
-        setShowModal(false);
     };
 
     // Generic input change handler to clear errors and update state
@@ -3280,123 +3305,130 @@ export const NewPocVitalsModal = ({ showModal, setShowModal }) => {
     };
 
     return (
-        <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="New Vitals">
-            <div className="p-2 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Date Field */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="date">Date</label>
-                        <input
-                            type="date"
-                            id="date"
-                            value={date}
-                            readOnly
-                            className="retro-input w-full bg-gray-100 cursor-not-allowed"
-                        />
-                    </div>
+        <>
+            {showPopUp &&<ToastModal 
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <RetroModal open={showModal} onClose={() => setShowModal(false)} onSave={handleSave} title="New Vitals" loading={loading}>
+                <div className="p-2 rounded-lg">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Date Field */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="date">Date</label>
+                            <input
+                                type="date"
+                                id="date"
+                                value={date}
+                                readOnly
+                                className="retro-input w-full bg-gray-100 cursor-not-allowed"
+                            />
+                        </div>
 
-                    {/* Time Field */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
-                        <input
-                            type="time"
-                            id="time"
-                            value={time}
-                            readOnly
-                            className="retro-input w-full bg-gray-100 cursor-not-allowed"
-                        />
-                    </div>
+                        {/* Time Field */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="time">Time</label>
+                            <input
+                                type="time"
+                                id="time"
+                                value={time}
+                                readOnly
+                                className="retro-input w-full bg-gray-100 cursor-not-allowed"
+                            />
+                        </div>
 
-                    {/* Blood Pressure */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="bloodPressure">Blood Pressure *</label>
-                        <input
-                            type="text"
-                            id="bloodPressure"
-                            value={bloodPressure}
-                            onChange={(e) => handleInputChange(e, 'bloodPressure')}
-                            className={`retro-input w-full ${errors.bloodPressure ? 'border-red-500' : ''}`}
-                            placeholder="e.g., 120/80"
-                        />
-                        {errors.bloodPressure && <p className="mt-1 text-xs text-red-500">{errors.bloodPressure}</p>}
-                    </div>
+                        {/* Blood Pressure */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="bloodPressure">Blood Pressure *</label>
+                            <input
+                                type="text"
+                                id="bloodPressure"
+                                value={bloodPressure}
+                                onChange={(e) => handleInputChange(e, 'bloodPressure')}
+                                className={`retro-input w-full ${errors.bloodPressure ? 'border-red-500' : ''}`}
+                                placeholder="e.g., 120/80"
+                            />
+                            {errors.bloodPressure && <p className="mt-1 text-xs text-red-500">{errors.bloodPressure}</p>}
+                        </div>
 
-                    {/* Pulse */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="pulse">Pulse *</label>
-                        <input
-                            type="number"
-                            id="pulse"
-                            value={pulse}
-                            onChange={(e) => handleInputChange(e, 'pulse')}
-                            className={`retro-input w-full ${errors.pulse ? 'border-red-500' : ''}`}
-                            placeholder="e.g., 72"
-                        />
-                        {errors.pulse && <p className="mt-1 text-xs text-red-500">{errors.pulse}</p>}
-                    </div>
+                        {/* Pulse */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="pulse">Pulse *</label>
+                            <input
+                                type="number"
+                                id="pulse"
+                                value={pulse}
+                                onChange={(e) => handleInputChange(e, 'pulse')}
+                                className={`retro-input w-full ${errors.pulse ? 'border-red-500' : ''}`}
+                                placeholder="e.g., 72"
+                            />
+                            {errors.pulse && <p className="mt-1 text-xs text-red-500">{errors.pulse}</p>}
+                        </div>
 
-                    {/* Temperature */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="temperature">Temperature *</label>
-                        <input
-                            type="number"
-                            id="temperature"
-                            value={temperature}
-                            onChange={(e) => handleInputChange(e, 'temperature')}
-                            className={`retro-input w-full ${errors.temperature ? 'border-red-500' : ''}`}
-                            placeholder="e.g., 98.6"
-                        />
-                        {errors.temperature && <p className="mt-1 text-xs text-red-500">{errors.temperature}</p>}
-                    </div>
+                        {/* Temperature */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="temperature">Temperature *</label>
+                            <input
+                                type="number"
+                                id="temperature"
+                                value={temperature}
+                                onChange={(e) => handleInputChange(e, 'temperature')}
+                                className={`retro-input w-full ${errors.temperature ? 'border-red-500' : ''}`}
+                                placeholder="e.g., 98.6"
+                            />
+                            {errors.temperature && <p className="mt-1 text-xs text-red-500">{errors.temperature}</p>}
+                        </div>
 
-                    {/* O2 Saturation */}
-                    <div>
-                        <label className="block text-sm font-medium text-black" htmlFor="o2">O2 Saturation *</label>
-                        <input
-                            type="number"
-                            id="o2"
-                            value={o2}
-                            onChange={(e) => handleInputChange(e, 'o2')}
-                            className={`retro-input w-full ${errors.o2 ? 'border-red-500' : ''}`}
-                            placeholder="e.g., 99"
-                        />
-                        {errors.o2 && <p className="mt-1 text-xs text-red-500">{errors.o2}</p>}
-                    </div>
-                    
-                    {/* Pain Scale */}
-                    <div className="">
-                        <label className="block text-sm font-medium text-black" htmlFor="painScale">Pain Scale (out of 10) *</label>
-                        <input
-                            type="number"
-                            id="painScale"
-                            value={painScale}
-                            onChange={(e) => handleInputChange(e, 'painScale')}
-                            className={`retro-input w-full ${errors.painScale ? 'border-red-500' : ''}`}
-                            min="0"
-                            max="10"
-                            placeholder="e.g., 5"
-                        />
-                        {errors.painScale && <p className="mt-1 text-xs text-red-500">{errors.painScale}</p>}
-                    </div>
+                        {/* O2 Saturation */}
+                        <div>
+                            <label className="block text-sm font-medium text-black" htmlFor="o2">O2 Saturation *</label>
+                            <input
+                                type="number"
+                                id="o2"
+                                value={o2}
+                                onChange={(e) => handleInputChange(e, 'o2')}
+                                className={`retro-input w-full ${errors.o2 ? 'border-red-500' : ''}`}
+                                placeholder="e.g., 99"
+                            />
+                            {errors.o2 && <p className="mt-1 text-xs text-red-500">{errors.o2}</p>}
+                        </div>
+                        
+                        {/* Pain Scale */}
+                        <div className="">
+                            <label className="block text-sm font-medium text-black" htmlFor="painScale">Pain Scale (out of 10) *</label>
+                            <input
+                                type="number"
+                                id="painScale"
+                                value={painScale}
+                                onChange={(e) => handleInputChange(e, 'painScale')}
+                                className={`retro-input w-full ${errors.painScale ? 'border-red-500' : ''}`}
+                                min="0"
+                                max="10"
+                                placeholder="e.g., 5"
+                            />
+                            {errors.painScale && <p className="mt-1 text-xs text-red-500">{errors.painScale}</p>}
+                        </div>
 
-                    <div className="">
-                        <label className="block text-sm font-medium text-black" htmlFor="painScale">bloodSuger</label>
-                        <input
-                            type="number"
-                            id="bloodSuger"
-                            value={bloodSuger}
-                            onChange={(e) => handleInputChange(e, 'bloodSuger')}
-                            className={`retro-input w-full ${errors.bloodSuger ? 'border-red-500' : ''}`}
-                            min="0"
-                            max="100"
-                            placeholder="e.g., 35"
-                        />
-                        {errors.bloodSuger && <p className="mt-1 text-xs text-red-500">{errors.bloodSuger}</p>}
-                    </div>
+                        <div className="">
+                            <label className="block text-sm font-medium text-black" htmlFor="painScale">bloodSuger</label>
+                            <input
+                                type="number"
+                                id="bloodSuger"
+                                value={bloodSuger}
+                                onChange={(e) => handleInputChange(e, 'bloodSuger')}
+                                className={`retro-input w-full ${errors.bloodSuger ? 'border-red-500' : ''}`}
+                                min="0"
+                                max="100"
+                                placeholder="e.g., 35"
+                            />
+                            {errors.bloodSuger && <p className="mt-1 text-xs text-red-500">{errors.bloodSuger}</p>}
+                        </div>
 
+                    </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
@@ -4128,14 +4160,48 @@ export const Emar = ({ selectedDateStr }) => {
 
 export const PocVitals = () => {
     // Sample data to display in the table
-    const vitalsEntries = [
-        { id: 1,date:'10/10/2025', time: '10:00 AM', bloodPressure: '120/80', pulse: 72, temp: '98.6°F', o2: '98%', pain: '2/10',bloodSuger:'34' },
-        { id: 2,date:'10/10/2025', time: '12:30 PM', bloodPressure: '125/82', pulse: 75, temp: '98.4°F', o2: '97%', pain: '1/10',bloodSuger:'33' },
-        { id: 3,date:'10/10/2025', time: '02:00 PM', bloodPressure: '118/78', pulse: 70, temp: '98.7°F', o2: '99%', pain: '0/10',bloodSuger:'41' },
-        { id: 4,date:'10/10/2025', time: '04:45 PM', bloodPressure: '130/85', pulse: 80, temp: '98.9°F', o2: '96%', pain: '3/10',bloodSuger:'34' },
-        { id: 5,date:'10/10/2025', time: '06:15 PM', bloodPressure: '122/81', pulse: 73, temp: '98.5°F', o2: '98%', pain: '1/10',bloodSuger:'41' },
-        { id: 6,date:'10/10/2025', time: '08:00 PM', bloodPressure: '128/84', pulse: 76, temp: '99.0°F', o2: '97%', pain: '2/10',bloodSuger:'38' },
-    ];
+    const [vitalsEntries, setVitalsEntries] = useState([]);
+
+    const { clientId } = useParams();
+    const { fetchClientDetails, loading } = useContext(VisitsContext);
+    const [reload, setReload] = useState(false);
+
+    useEffect(() => {
+        fetchClientDetails();
+    },[clientId,reload])
+
+    const allClientDetails = getGlobalClientDetails();
+
+    const [selectedClient, setSelectedClient] = useState({});
+
+    useEffect(() => {
+        const Client = allClientDetails?.find(
+            (c) => String(c.clientId) === String(clientId)
+        );
+
+        if (Client?.clientVitals) {
+            const formattedVitals = Client?.clientVitals.map((vital, index) => ({
+                id: index + 1,
+                date: vital.date || 'N/A',  
+                time: vital.time || 'N/A',
+                bloodPressure: vital.bloodPressure ? `${vital.bloodPressure}` : 'N/A',
+                pulse: vital.pulse || vital.heartRate || 'N/A',
+                temp: vital.temperature ? `${vital.temperature}°F` : 'N/A',
+                o2: vital.o2 ? `${vital.o2}%` : 'N/A',
+                pain: vital.pain ? `${vital.pain}/10` : 'N/A', 
+                bloodSuger: vital.bloodSuger || vital.weight || 'N/A' 
+            }));
+
+            setVitalsEntries(formattedVitals);
+        } else {
+            setVitalsEntries([]);
+        }
+
+        setSelectedClient(Client || {});
+    }, [clientId, allClientDetails, reload]);
+
+
+    console.log('selectedClient',JSON.stringify(selectedClient, null, 4));
 
     const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
     const [showModal, setShowModal] = useState(false);
@@ -4147,81 +4213,86 @@ export const PocVitals = () => {
     };
 
     return (
-        <div className="bg-gray-100 p-2 font-sans antialiased">
-            <div className="mx-auto">
-                {/* Recent Vitals Table */}
-                <div className="border border-gray-200 ">
-                    <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
-                        <h2 className="text-[16px] font-bold text-gray-800">Recent Vitals</h2>
-                        <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
-                    </div>
-                    <div className="overflow-x-auto border border-gray-200">
-                        <table className="min-w-full border border-black divide-y divide-black">
-                            <thead className="table-background-color">
-                                <tr>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            Date/Time
-                                            <ArrowDownUp size={12} onClick={() => requestSort('time')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            BP
-                                            <ArrowDownUp size={12} onClick={() => requestSort('bloodPressure')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            Pulse
-                                            <ArrowDownUp size={12} onClick={() => requestSort('pulse')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            Temp
-                                            <ArrowDownUp size={12} onClick={() => requestSort('temp')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            O₂
-                                            <ArrowDownUp size={12} onClick={() => requestSort('o2')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            Pain
-                                            <ArrowDownUp size={12} onClick={() => requestSort('pain')} />
-                                        </div>
-                                    </th>
-                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
-                                        <div className='flex gap-2 items-center'>
-                                            bloodSuger
-                                            <ArrowDownUp size={12} onClick={() => requestSort('bloodSuger')} />
-                                        </div>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="background-color divide-y divide-gray-400">
-                                {sortedItems.map(entry => (
-                                    <tr key={entry.id}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm dark-blue-text">{entry.date}, {entry.time}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodPressure}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pulse}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.o2}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pain}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodSuger}</td>
+        <>  
+            {loading ? <div className="w-full h-[70vh] flex items-center justify-between">
+                <Loader />
+            </div>:
+            <div className="bg-gray-100 p-2 font-sans antialiased">
+                <div className="mx-auto">
+                    {/* Recent Vitals Table */}
+                    <div className="border border-gray-200 ">
+                        <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
+                            <h2 className="text-[16px] font-bold text-gray-800">Recent Vitals</h2>
+                            <button onClick={() => setShowModal(true)} className="retro-btn">New Vitals</button>
+                        </div>
+                        <div className="overflow-x-auto border border-gray-200">
+                            <table className="min-w-full border border-black divide-y divide-black">
+                                <thead className="table-background-color">
+                                    <tr>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                Date/Time
+                                                <ArrowDownUp size={12} onClick={() => requestSort('time')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                BP
+                                                <ArrowDownUp size={12} onClick={() => requestSort('bloodPressure')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                Pulse
+                                                <ArrowDownUp size={12} onClick={() => requestSort('pulse')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                Temp
+                                                <ArrowDownUp size={12} onClick={() => requestSort('temp')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                O₂
+                                                <ArrowDownUp size={12} onClick={() => requestSort('o2')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                Pain
+                                                <ArrowDownUp size={12} onClick={() => requestSort('pain')} />
+                                            </div>
+                                        </th>
+                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-black uppercase tracking-wider">
+                                            <div className='flex gap-2 items-center'>
+                                                bloodSuger
+                                                <ArrowDownUp size={12} onClick={() => requestSort('bloodSuger')} />
+                                            </div>
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="background-color divide-y divide-gray-400">
+                                    {sortedItems.map(entry => (
+                                        <tr key={entry.id}>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm dark-blue-text">{entry.date}, {entry.time}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodPressure}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pulse}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.temp}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.o2}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.pain}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-black">{entry.bloodSuger}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <NewPocVitalsModal showModal={showModal} setShowModal={setShowModal} />
-        </div>
+                <NewPocVitalsModal showModal={showModal} setShowModal={setShowModal} setReload={setReload} reload={reload}/>
+            </div>}
+        </>
     );
 };
 
