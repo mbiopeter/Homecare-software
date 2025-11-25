@@ -185,9 +185,15 @@ const ClientCaregiverDetailsUpBar = () => {
                                     <span >Code: Full</span> •
                                     <span >Dx: Dementia • HTN</span>
                                 </div>}
-                                {category === 'caregiver' && <div className='flex flex-row gap-2 items-center'>
-                                    <span className='text-sm'>Certified nurse • Certified caregiver</span>
-                                </div>}
+                                {selectedEntity?.caregiverCertifications?.length > 0 && (
+                                    <div className="flex flex-row gap-2 items-center">
+                                        <span className="text-sm">
+                                            {selectedEntity.caregiverCertifications
+                                                .map(cert => cert.certification)
+                                                .join(' • ')}
+                                        </span>
+                                    </div>
+                                )}
                             </div>
                             {category === 'caregiver' &&
                                 <div className=' h-8 px-2 flex items-center justify-center rounded bg-green-700 border border-green-900'>

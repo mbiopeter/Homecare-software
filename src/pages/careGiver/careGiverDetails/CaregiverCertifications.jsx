@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import UploadIcon from '@mui/icons-material/Upload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
 
 import { Download as DownloadIcon, Trash as DeleteIcon, FileText } from "lucide-react";
 import { RetroModal } from '../../../components/RetroModal';
+import axios from 'axios';
+import { useParams } from 'react-router-dom';
+import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchContextApi';
+
 
 // --- Main Component ---
 const CaregiverCertifications = () => {
@@ -72,6 +76,28 @@ const useListManagement = (initialValue = [{ type: '', date: '', frequency: '7 D
     return { list, setList, handleChange, addField, removeField };
 };
 
+const getFileIcon = (fileName) => {
+    const ext = fileName.split('.').pop().toLowerCase();
+    if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
+    if (['doc', 'docx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-blue-500" />;
+    if (['csv', 'xls', 'xlsx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-lime-500" />;
+    return <DescriptionIcon fontSize="large" className="text-yellow-500" />;
+};
+
+const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') => {
+    const fileName = certResponse.fileUrl?.split('/').pop() || certResponse.certification || 'file.pdf';
+    return {
+        id: certResponse.caregiverCertificationId,
+        type: certResponse.certification,
+        date: certResponse.expiryDate?.split(' ')[0] || '', // take only date portion
+        frequency,
+        note,
+        name: fileName,
+        icon: getFileIcon(fileName),
+        fileUrl: certResponse.fileUrl
+    };
+};
+
 const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [uploadedDocuments, setUploadedDocuments] = useState([]);
     const [showUploadModal, setShowUploadModal] = useState(false);
@@ -84,10 +110,45 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         setUploadedDocuments(dummyData);
     }, []);
 
-    const handleNewCertSave = useCallback((newCert) => {
-        setUploadedDocuments(prev => [...prev, newCert]);
+
+    const { clientId } = useParams();
+
+    const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
+
+        useEffect(() => {
+            fetchCaregiversDetails();
+        },[clientId])
+
+    const allCaregiverDetails = getGlobalCaregiverDetails();
+
+    const [selectedCaregiver, setSelectedCaregiver] = useState({});
+
+    useEffect(() => {
+        const Caregiver = allCaregiverDetails?.find(
+            (c) => String(c.caregiverId) === String(clientId)
+        );
+        setSelectedCaregiver(Caregiver || {});
+    }, [clientId, allCaregiverDetails]);
+
+
+    useEffect(() => {
+        if (selectedCaregiver?.caregiverCertifications?.length > 0) {
+            const mappedCerts = selectedCaregiver.caregiverCertifications.map(cert =>
+                mapBackendToFrontEnd(cert)
+            );
+            setUploadedDocuments(mappedCerts);
+        } else {
+            setUploadedDocuments([]);
+        }
+    }, [selectedCaregiver]);
+
+
+    // Example usage in handleSave callback
+    const handleNewCertSave = (certResponse) => {
+        const formattedCert = mapBackendToFrontEnd(certResponse, 'Optional note', '30 Days');
+        setUploadedDocuments(prev => [...prev, formattedCert]);
         setShowUploadModal(false);
-    }, []);
+    };
 
     const handleDelete = (id) => {
         setUploadedDocuments(prev => {
@@ -320,7 +381,10 @@ const EvaluateCertifications = () => {
     );
 };
 
-const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, setShowUploadModal }) => {
+
+const apiBaseUrl = "https://api.clockincare.com";
+
+export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, setShowUploadModal, onSave }) => {
     const initialCertState = {
         type: '',
         date: '',
@@ -332,18 +396,16 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
     };
     const [certDetails, setCertDetails] = useState(initialCertState);
     const [selectedFile, setSelectedFile] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const {clientId} = useParams();
+    const caregiverId =  clientId;
 
     const getFileIcon = (fileName) => {
         const ext = fileName.split('.').pop().toLowerCase();
-        if (ext === 'pdf') {
-            return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
-        } else if (['doc', 'docx'].includes(ext)) {
-            return <DescriptionIcon fontSize="large" className="text-blue-500" />;
-        } else if (['csv', 'xls', 'xlsx'].includes(ext)) {
-            return <DescriptionIcon fontSize="large" className="text-lime-500" />;
-        } else {
-            return <DescriptionIcon fontSize="large" className="text-yellow-500" />;
-        }
+        if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
+        if (['doc', 'docx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-blue-500" />;
+        if (['csv', 'xls', 'xlsx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-lime-500" />;
+        return <DescriptionIcon fontSize="large" className="text-yellow-500" />;
     };
 
     const handleFileChange = (event) => {
@@ -358,12 +420,7 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
             }));
         } else {
             setSelectedFile(null);
-            setCertDetails(prev => ({
-                ...prev,
-                file: null,
-                name: '',
-                icon: null,
-            }));
+            setCertDetails(prev => ({ ...prev, file: null, name: '', icon: null }));
         }
     };
 
@@ -371,23 +428,84 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
         setCertDetails(prev => ({ ...prev, [field]: value }));
     };
 
-    const handleSave = () => {
-        if (certDetails.type && certDetails.date && certDetails.file) {
-            const newCert = {
-                ...certDetails,
-                id: Date.now().toString(),
-                fileUrl: URL.createObjectURL(certDetails.file),
-            };
-            onSave(newCert);
+    const toBase64 = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = (error) => reject(error);
+    });
+
+    const handleSave = async () => {
+        if (!certDetails.type || !certDetails.date || !certDetails.file) {
+            alert("Please fill in Certification Name, Expiry Date, and upload a file.");
+            return;
+        }
+
+        setLoading(true);
+
+        const formatLocalDateTime = (date) => {
+            const d = new Date(date);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        };
+
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) throw new Error("Authorization token not found.");
+            const fileBase64 = await toBase64(certDetails.file);
+
+            // Step 1: Upload file
+            const fileUploadResponse = await axios.post(
+                `${apiBaseUrl}/CaregiverAttachment`,
+                {
+                    fileName: certDetails.file.name,
+                    fileExtension: certDetails.file.name.split('.').pop(),
+                    fileData: fileBase64.split(',')[1],
+                    fileType: certDetails.file.type,
+                    fileSizeInBytes: certDetails.file.size.toString(),
+                    tag: "certification",
+                    description: certDetails.note || "",
+                    caregiver: { caregiverId }
+                },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            console.log('fileUploadResponse', JSON.stringify(fileUploadResponse, null, 4));
+            const caregiverAttachmentId = fileUploadResponse.data?.caregiverAttachmentId;
+            if (!caregiverAttachmentId) throw new Error("File upload failed: No ID returned.");
+            // Step 2: Save certification
+            const certResponse = await axios.post(
+                `${apiBaseUrl}/CaregiverCertification`,
+                {
+                    certification: certDetails.type,
+                    expiryDate: formatLocalDateTime(certDetails.date),
+                    issuedDate: formatLocalDateTime(new Date()),
+                    fileUrl: `/attachmentBytes/CaregiverAttachment/${caregiverAttachmentId}`,
+                    caregiver: { caregiverId }
+                },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            onSave(certResponse.data); // callback to parent to update UI/list
             setCertDetails(initialCertState);
             setSelectedFile(null);
-        } else {
-            alert("Please fill in all required fields (Certification Type, Expiry Date) and upload a file.");
+            setShowUploadModal(false);
+            console.log('certResponse', JSON.stringify(certResponse.data, null, 4));
+        } catch (err) {
+            console.log(err)
+            alert(err.response?.data?.message || err.message || "An error occurred during upload.");
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <RetroModal open={showUploadModal} onSave={handleSave} onClose={() => setShowUploadModal(false)} title="Upload New Certification">
+        <RetroModal
+            open={showUploadModal}
+            onSave={handleSave}
+            onClose={() => setShowUploadModal(false)}
+            title="Upload New Certification"
+            loading={loading}
+        >
             <div className="space-y-4">
                 {/* File Upload */}
                 <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
@@ -401,7 +519,7 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
                         accept="application/*"
                         className="hidden"
                         onChange={handleFileChange}
-                        key={selectedFile ? selectedFile.name : 'no-file'} // key trick to reset file input
+                        key={selectedFile ? selectedFile.name : 'no-file'}
                     />
                 </label>
 
@@ -411,7 +529,8 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
                     <select
                         value={certDetails.type}
                         onChange={(e) => handleChange('type', e.target.value)}
-                        className="retro-input w-full p-2 border">
+                        className="retro-input w-full p-2 border"
+                    >
                         <option value="">Select a Certification...</option>
                         {Mapcertifications.map((cert, certIndex) => (
                             <option key={certIndex} value={cert.name}>{cert.name}</option>
@@ -426,7 +545,8 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
                         className='retro-input w-full p-2 border'
                         type="date"
                         value={certDetails.date}
-                        onChange={(e) => handleChange('date', e.target.value)}/>
+                        onChange={(e) => handleChange('date', e.target.value)}
+                    />
                 </div>
 
                 {/* Reminder Frequency */}
@@ -435,7 +555,8 @@ const UploadCertificationModal = ({ Mapcertifications, onSave, showUploadModal, 
                     <select
                         className='retro-input w-full p-2 border'
                         value={certDetails.frequency}
-                        onChange={(e) => handleChange('frequency', e.target.value)}>
+                        onChange={(e) => handleChange('frequency', e.target.value)}
+                    >
                         <option>7 Days</option>
                         <option>14 Days</option>
                         <option>30 Days</option>
