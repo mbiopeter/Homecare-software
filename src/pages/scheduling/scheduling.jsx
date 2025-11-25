@@ -742,25 +742,25 @@ const SchedulingCalender = ({ type, data, name }) => {
                 {/**Calender week navigations */}
                 <div className='flex flex-row items-center mt-2 gap-2 '>
                   <div
-                    className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                    className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} px-2 text-[12px] py-1 border rounded disabled:opacity-40`}
                     onClick={() => {
                       if (defaultSettings.enableWeekNav) {
                         setWeekOffset((prev) => prev - 1);
                       }
                     }}>
-                    <ArrowBackIosIcon fontSize='small' className='p-[2px]' />
+                    ◀ Prev
                   </div>
                   <span className='text-[12px] font-normal dark-blue-text'>
                     {format(weekDates[0], 'dd MMM yyyy')} – {format(weekDates[6], 'dd MMM yyyy')}
                   </span>
                   <div
-                    className={`${defaultSettings.enableWeekNav ? '' : 'cursor-not-allowed'} flex items-center justify-center  retro-shadow bg-slate-400 p-1 dark-blue-text`}
+                    className={`${defaultSettings.enableWeekNav ? 'cursor-pointer' : 'cursor-not-allowed'} px-2 text-[12px] py-1 border rounded disabled:opacity-40`}
                     onClick={() => {
                       if (defaultSettings.enableWeekNav) {
                         setWeekOffset((prev) => prev + 1);
                       }
-                    }}>
-                    <ArrowForwardIosIcon fontSize='small' className='p-[2px]' />
+                    }}> 
+                    Next ▶
                   </div>
                 </div>
 

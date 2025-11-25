@@ -628,54 +628,108 @@ export const DateCell = ({
   );
 };
 
-export const Filters = ({ title, desc, active, handleFilterChange, visitDates, visits, setVisits, initialVisits }) => {
+
+
+export const Filters = ({
+  title,
+  desc,
+  visitDates,
+  visits,
+  setVisits,
+  initialVisits
+}) => {
   const keyMap = {
-    'Clients': 'client',
-    'Caregiver': 'caregiver',
-    'Status': 'status',
-    'Clients Clases': 'clientClass',
-    'Clients Admin': 'clientAdmin',
-    'Clients Region': 'clientRegion',
-    'Care Note status': 'careType',
-    'Caregiver Admin': 'caregiverAdmin',
-    'Caregiver Region': 'caregiverRegion',
-    'Caregiver Clases': 'caregiverClass',
-    'Millage': 'usedMillage'
+    Clients: "client",
+    Caregiver: "caregiver",
+    Status: "status",
+    "Clients Clases": "clientClass",
+    "Clients Admin": "clientAdmin",
+    "Clients Region": "clientRegion",
+    "Care Note status": "careType",
+    "Caregiver Admin": "caregiverAdmin",
+    "Caregiver Region": "caregiverRegion",
+    "Caregiver Clases": "caregiverClass",
+    Millage: "usedMillage"
   };
 
   const filterKey = keyMap[title];
 
   const filterOptions = filterKey
-    ? Array.from(new Set((visits || []).map(v => v[filterKey]).filter(Boolean)))
+    ? Array.from(
+        new Set((initialVisits || []).map((v) => v[filterKey]).filter(Boolean))
+      )
     : [];
-;
+
+  // Manage pinned state
+  const [pinned, setPinned] = useState(false);
+
+  useEffect(() => {
+    const savedPinned = localStorage.getItem(`filterPinned_${title}`);
+    if (savedPinned === "true") setPinned(true);
+  }, [title]);
+
+  const togglePin = () => {
+    const newPinned = !pinned;
+    setPinned(newPinned);
+    localStorage.setItem(`filterPinned_${title}`, newPinned);
+  };
+
+  const handleSelectChange = (e) => {
+    const value = e.target.value;
+    if (value === "") {
+      setVisits(initialVisits);
+    } else {
+      setVisits(
+        (initialVisits || []).filter((v) => v[filterKey] === value)
+      );
+    }
+  };
+
   return (
-    <div className={`relative flex flex-col pr-6 border p-1  ${active ? 'bg-[#240CFF2D] border' : 'border'}`}>
-      <span className='text-[10px] font-semibold dark-blue-text capitalize text-nowrap'>{title}</span>
-      <span className='text-[11px] text-gray-700 text-nowrap'>
-        {title == 'Visit Date' ? visitDates :
-        filterOptions.length === 0 ? desc:
-        <SearchableSelect
-        options={filterOptions}
-        setVisits={setVisits}
-        visits={visits}
-        initialVisits={initialVisits}
-        filterKey={filterKey}/>}
+    <div
+      className={`relative flex flex-col pr-6 border p-1 ${
+        pinned ? "bg-[#240CFF2D] border" : "border"
+      }`}
+    >
+      <span className="text-[10px] font-semibold dark-blue-text capitalize text-nowrap">
+        {title}
+      </span>
+      <span className="text-[11px] text-gray-700 text-nowrap">
+        {title === "Visit Date" ? (
+          visitDates
+        ) : filterOptions.length === 0 ? (
+          desc
+        ) : (
+          <select
+            className="w-full text-[11px] p-[1px] outline-none border border-gray-300"
+            onChange={handleSelectChange}
+            defaultValue=""
+          >
+            <option value="">{desc}</option>
+            {filterOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        )}
       </span>
       <div
-        onClick={() => handleFilterChange(title)}
+        onClick={togglePin}
         className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center justify-center border -right-2 -top-2 rounded-full dark-blue-text ${
-          active ? 'bg-[#240CFF2D] border-blue-300' : 'bg-white border-gray-300'
-        }`}>
-        {active ? (
-          <PushPinIcon fontSize='small' className='p-[3px]' />
+          pinned ? "bg-[#240CFF2D] border-blue-300" : "bg-white border-gray-300"
+        }`}
+      >
+        {pinned ? (
+          <PushPinIcon fontSize="small" className="p-[3px]" />
         ) : (
-          <PushPinOutlinedIcon fontSize='small' className='p-[3px]' />
+          <PushPinOutlinedIcon fontSize="small" className="p-[3px]" />
         )}
       </div>
     </div>
   );
 };
+
 
 const SearchableSelect = ({ options, setVisits, visits,initialVisits, filterKey }) => {
   const [searchTerm, setSearchTerm] = useState("");

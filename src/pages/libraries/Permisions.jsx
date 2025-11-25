@@ -1,6 +1,6 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchPermissions, handleFetchRoles, handleFetchUsers, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchAudits, handleFetchGroups, handleFetchPermissions, handleFetchRoles, handleFetchUsers, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
@@ -209,22 +209,24 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
     const fetchGroups = async () => {
         setLoading(true);
         try {
-            const response = await fetchAdminDetails('AccessGroup/Size1/list');
+            const response = await handleFetchGroups();
 
-
+            console.log('response:',response)
             // Format groups into required structure
-            const formattedGroups = response.map(g => ({
+            const formattedGroups = response?.map(g => ({
                 id: g.accessGroupId,
                 name: g.name,
-                description: g.description,
-                members: [] 
+                description: g?.description || 'N/A',
+                members: g.users.map(u => ({
+                    id:u.user.userId,
+                    name:u.user.userName,
+                }))
             }));
 
             setStore(prev => ({
                 ...prev,
                 groups: formattedGroups
             }));
-
         } catch (error) {
             console.log('error fetching groups:', error);
         } finally {
@@ -269,7 +271,29 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
             setLoading(false);
         }
     };
-    console.log('Apps:',JSON.stringify(store.apps, null, 4));
+
+    const fetchAudit = async (date) => {
+        setLoading(true);
+        try {
+            const response = await handleFetchAudits(date);
+            
+            const formattedAudit = response?.map(item => ({
+                ts: item.ts,
+                actor: item.actor,
+                action: item.action,
+                entityName: item.entityName,
+                reason:item.reason
+            }));
+            console.log('formattedAudit',formattedAudit)
+            setAudit(formattedAudit);
+        } catch (error) {
+            console.error('Error fetching audit:', error);
+            setAudit([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     useEffect(() => {
         let isMounted = true;
@@ -345,6 +369,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                 
                 const next = [auditEvent, ...audit];
                 setAudit(next);    
+                console.log(JSON.stringify(next, null, 4));
             }        
         }catch(error){
             console.log(error);
@@ -1517,7 +1542,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                         {/* AUDIT TAB */}
                         <div
                             id="tab-audit"
-                            className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} md:max-h-[85vh] min-h-[85vh] border`}>
+                            className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} md:max-h-[85vh] overflow-auto min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
                                 <div>
                                     <h2 className="text-base font-semibold">Audit Log</h2>
@@ -1605,6 +1630,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     return matchesSearch && matchesDate;
                                 })}
                                 loading={loading}
+                                fetchAudit={fetchAudit}
+                                setAudit={setAudit}
                             />
 
                         </div>

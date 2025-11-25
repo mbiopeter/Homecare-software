@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useRef } from 'react';
+import React, { useEffect, useState,useRef, useMemo } from 'react';
 import { RetroModal } from '../../components/RetroModal';
 import {
     Puzzle,
@@ -25,6 +25,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from "framer-motion"; 
 import Tooltip from '@mui/material/Tooltip';
 import maleAvatar from "../../assets/male.jpg";
+import dayjs from "dayjs";
 
 export const handleFetchPermissions = async (setLoading) => {
     setLoading(true);
@@ -69,7 +70,6 @@ export const handleFetchPermissions = async (setLoading) => {
         setLoading(false);
     }
 };
-
 
 export const handleFetchRoles = async (setLoading) => {
     setLoading(true);
@@ -148,6 +148,7 @@ export const handleFetchApps = async () => {
         return [];
     } 
 };
+
 export const handleFetchUsers = async () => {
     try {
         const response = await axios.get(
@@ -169,6 +170,49 @@ export const handleFetchUsers = async () => {
     } 
 };
 
+export const handleFetchAudits = async (date) => {
+    console.log('Data:',date)
+    try {
+        const response = await axios.get(
+            `https://api.clockincare.com/SYS/sys?date=${date}&desc=fetchingAuditLogsByDate&token=r7Xl4BKI4dL7nTRz%2F4sJds7OOcJp6eSAPFiXRVSMFnvFtlOtVH1APCa9W9uDSWbcLDU%2FjZxJ4jl2tYXKiE8P3nJBDGCapKzFxB0jdONLnSil5KE1bnk1cxbv5erPZAceocfc%2BgIwzXEfzUDBG6goKUZg%2BTehUmIbuCs9x6bLkVF0RbdrXrhd6WKxaFFcf5sXUBR5ilytSZtnnxInQBYKgi5EPezD3lCQX%2BEYcVBcfJkoQdPcAUrvSycRpWcc28LCDhn0MmLzND6lqqXyNTm40yAuslZ8F13NpfBtuSA4iMGsTQQw7hN3ejA4Z8TjPIeKLm74MNyAGbbmwfQm2cEsl64xRxc7kLqS3%2FX%2FeTcRzvVXB2lEuYAMFsSbD6Kq0wglwKb%2BsEumrgBU2nYvS2ar%2BC%2FQDLibdQZHXfILu1FOrwBwVIP3DYjOIcf4ClVYUZnJkzcwMlky4LIEfw%3D%3D`,
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        const rawAudits = response.data;
+        
+        return rawAudits;
+
+    } catch (error) {
+        console.log(error);
+        return [];
+    } 
+};
+
+export const handleFetchGroups = async (date) => {
+    console.log('Data:',date)
+    try {
+        const response = await axios.get(
+            `https://api.clockincare.com/SYS/sys?desc=gettingAllAccessGroupsWithTheirDeepDetails&token=%2FR%2FJdrfHhnimKlpCokwxF4huB3SYf2mHl%2F%2Fwl53D1ABcLkgs%2BoObbBt608tGEE2oIo3Tb3WJ8Rc2Kwwj%2FFrvyMC0QoHkc%2BQdazz5SChCj4%2F2O2bYO0BhEMv07QvtdfAaiJPjAYlLdEFf0HZ1fDdEJ7pjj2txUc52HBoSybup80Wj6VTvl3AKjQjDlAmcuX1N5GuAcD35m5zZ0ZcKCuP0T9%2FhN37CRdbd7B2c26tUiWUZQIGmECYDdwoxgkv9pC4myT6%2BODJKtoICMMixDQJ%2FcCgpE4JoX7SvjBbS3sbjuhtp58iwXpCm3VvTdo33EcGTwBz4mGwj5DJUF38NocNdOi4kNwDA4YF4yalaryen904Entewqg8Jr8VdXTzNO%2BocbQC2ENxDKGfLwIwida35K%2B5OZ4A1mQLYnXtvW3Wpg69Mmjvr6KeafsC%2FJGlw1qDSWZ9irQPzg33ffiXqL68za3gqsZTbu2TKVbC7NMQ%2ByUN%2FfEGEJSsbpuPYtjn0I99Nv41nbCcw3QHyk81Mzr13ChsJ8YnyU7ap%2BXsd6YQre7C1ZT%2ByRVOHXVzy%2FrAjmBJJPysVMqiUB8Qclw8REeeIfLf1178PEQ771CYkPn1IeJMWI1ec67AE%2BwAmYLtWkBifqLN%2FC%2B4zDU%2BeGlD%2BU%2BU%2FRKuc`,
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        const rawGroups = response.data;
+        
+        return rawGroups;
+
+    } catch (error) {
+        console.log(error);
+        return [];
+    } 
+};
 
 
 
@@ -457,42 +501,155 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal, loading }
     );
 };
 
-export const AuditTable = ({ audit, onDownload, onClear,loading }) => {
+export const DateNavigator = ({ currentDate, onPrevDate, onNextDate }) => {
     return (
-        <div className="mt-4 overflow-auto max-h-[28rem] scroll-slim">
-            {loading ? (
-                <div className="w-full min-h-[50vh] flex items-center justify-center">
-                    <Loader type="blue" />
-                </div>
-            ) :(
-            <table className="w-full text-sm border">
-                <thead className='table-background-color '>
-                    <tr className="text-left text-slate-500 border-b">
-                        <th className="p-2">When</th>
-                        <th className="p-2">Actor</th>
-                        <th className="p-2">Action</th>
-                        <th className="p-2">Entity</th>
-                        <th className="p-2">Details</th>
-                    </tr>
-                </thead>
-                <tbody className='background-color'>
-                    {audit.length === 0 && <tr><td className="py-6 text-center text-slate-500" colSpan={5}>No audit events yet.</td></tr>}
-                    {audit.map((a, idx) => (
-                        <tr className="border-b last:border-0" key={idx}>
-                            <td className="p-2">{new Date(a.ts).toLocaleString()}</td>
-                            <td className="p-2">{a.actor}</td>
-                            <td className="p-2">{a.action}</td>
-                            <td className="p-2">{a.entityName || '—'}</td>
-                            <td className="p-2 text-slate-600">{a.reason || '—'}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>)}
+        <div className="flex justify-end items-center mb-2 gap-2">
+            <button
+                className="px-3 py-1 border rounded disabled:opacity-40"
+                onClick={onPrevDate}>
+                ◀ Prev
+            </button>
+
+            <div className="font-semibold">{currentDate.format("MMM D, YYYY")}</div>
+
+            <button
+                className="px-3 py-1 border rounded disabled:opacity-40"
+                onClick={onNextDate}>
+                Next ▶
+            </button>
         </div>
     );
 };
 
 
+export const AuditTable = ({ fetchAudit, loading,audit }) => {
+    const ITEMS_PER_PAGE = 25;
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const [currentDate, setCurrentDate] = useState(dayjs());
+
+    const loadAudit = async (date) => {
+        try {
+            const data = await fetchAudit(date.format("YYYY-MM-DD"));
+            setCurrentPage(1);
+        } catch (err) {
+            console.error("Failed to fetch audit:", err);
+        }
+    };
+
+    useEffect(() => {
+        loadAudit(currentDate);
+    }, [currentDate]);
+
+    const totalPages = Math.ceil(audit.length / ITEMS_PER_PAGE);
+
+    const paginatedData = useMemo(() => {
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
+        return audit.slice(start, end);
+    }, [audit, currentPage]);
+
+    const goToPage = (page) => {
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        setCurrentPage(page);
+    };
+
+    return (
+        <div className="mt-2 relative">
+
+            <DateNavigator
+                currentDate={currentDate}
+                onPrevDate={() => setCurrentDate(currentDate.subtract(1, "day"))}
+                onNextDate={() => setCurrentDate(currentDate.add(1, "day"))}
+            />                
+
+            <div className="overflow-auto">
+                {loading ? (
+                    <div className="w-full min-h-[50vh] flex items-center justify-center">
+                        <Loader type="blue" />
+                    </div>
+                ) : (
+                    <table className="w-full text-sm border">
+                        <thead className="table-background-color">
+                            <tr className="text-left text-slate-500 border-b">
+                                <th className="p-2">When</th>
+                                <th className="p-2">Actor</th>
+                                <th className="p-2">Action</th>
+                                <th className="p-2">Entity</th>
+                                <th className="p-2">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody className="background-color">
+                            {paginatedData.length === 0 ? (
+                                <tr>
+                                    <td
+                                        className="py-6 text-center text-slate-500"
+                                        colSpan={5}
+                                    >
+                                        No audit events yet.
+                                    </td>
+                                </tr>
+                            ) : (
+                                paginatedData.map((a, idx) => (
+                                    <tr
+                                        className="border-b last:border-0"
+                                        key={idx + (currentPage - 1) * ITEMS_PER_PAGE}
+                                    >
+                                        <td className="p-2">
+                                            {new Date(a.ts).toLocaleString()}
+                                        </td>
+                                        <td className="p-2">{a.actor}</td>
+                                        <td className="p-2">{a.action}</td>
+                                        <td className="p-2">{a.entityName || "—"}</td>
+                                        <td className="p-2 text-slate-600">
+                                            {a.reason || "—"}
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                )}
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+                <div className="flex justify-center items-center gap-2 mt-3">
+                    <button
+                        className="px-3 py-1 border rounded disabled:opacity-50"
+                        onClick={() => goToPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                    >
+                        Prev
+                    </button>
+
+                    {[...Array(totalPages)].map((_, i) => (
+                        <button
+                            key={i}
+                            className={`px-3 py-1 border rounded ${
+                                currentPage === i + 1
+                                    ? "bg-blue-500 text-white"
+                                    : ""
+                            }`}
+                            onClick={() => goToPage(i + 1)}
+                        >
+                            {i + 1}
+                        </button>
+                    ))}
+
+                    <button
+                        className="px-3 py-1 border rounded disabled:opacity-50"
+                        onClick={() => goToPage(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                    >
+                        Next
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+};
 export const RoleModal = ({ loading, setLoading, show, title, roleData, onChange, onSave, onClose }) => {
     const [AllAppPermissions, setAllPermisions] = useState([]);
     
