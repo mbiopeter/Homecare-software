@@ -1,11 +1,11 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchPermissions, handleFetchRoles, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchPermissions, handleFetchRoles, handleFetchUsers, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
 import axios from 'axios';
-import { ConfirmationModal } from '../../components/ConfirmationModal';
+import { ConfirmationModal, DeleteConfirmationModal } from '../../components/ConfirmationModal';
 import { fetchAdminDetails } from '../../api/admin';
 import {
     UserPlus,
@@ -88,7 +88,7 @@ const seedDemo = async () => {
 };
 
 
-const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
+const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
     const [modalLoading, setModalLoading] = useState(false);
     const [AllAppPermissions, setAllPermisions] = useState([]);
     // store + audit + sessions
@@ -107,6 +107,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const[showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const[deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
     const[deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
+    const[deleteWarns,setDeleteWarns] = useState(['This action can noot be undone']);
+    const[deleteKeyword, setDeleteKeyWord] = useState();
 
     //user group/ role /Apps
     const [userGroupsModalOpen, setUserGroupsModalOpen] = useState(false);
@@ -152,23 +154,48 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     const fetchUsers = async () => {
         try {
             setLoading(true);
-            const users = await handleFetchUser();
+            const users = await handleFetchUsers();
 
-            const formattedUsers = users.map(user => ({
-                id: user.id || null,
-                name: user.name,
-                firstName:user.firstName,
-                lastName:user.lastName,
-                middleName:user.middleName,
-                username: user.username || '',
-                email: user.email || '',
-                phone: '',    
-                dept: '',    
-                title: '', 
-                employmentType: 'Full-time', 
-                start: '', 
-                status: 'ACTIVE'  
-            }));
+            const formattedUsers = users.map(user => {
+                // Map roles to { id, name }
+                const roles = (user.roles || []).map(r => ({
+                    id: r.role?.roleId || null,
+                    name: r.role?.name || ''
+                }));
+
+                // Map apps to { id, name }
+                const appAccess = (user.apps || []).map(app => ({
+                    id: app.app?.appId || null,
+                    name: app.app?.name || ''
+                }));
+
+                // Map groups to { id, name }
+                const groups = (user.groups || []).map(g => ({
+                    id: g.group?.groupId || null,
+                    name: g.group?.name || ''
+                }));
+
+                return {
+                    id: user.userId || null,
+                    name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+                    username: user.userName || '',
+                    email: user.email || '',
+                    status: user.employeeStatus || 'Active',
+
+                    // required structure
+                    groups,
+                    roles,
+                    appAccess,
+
+                    // optional data
+                    auth: {
+                        mfaEnabled: user.mfaEnabled,
+                        mfaEnrolled: user.mfaEnrolled,
+                        mustChangePassword: user.mustChangePassword
+                    }
+                };
+            });
+
             setStore(prev => ({ ...prev, users: formattedUsers }));
 
         } catch (error) {
@@ -177,6 +204,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             setLoading(false);
         }
     };
+
 
     const fetchGroups = async () => {
         setLoading(true);
@@ -241,7 +269,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
             setLoading(false);
         }
     };
-
+    console.log('Apps:',JSON.stringify(store.apps, null, 4));
 
     useEffect(() => {
         let isMounted = true;
@@ -296,17 +324,32 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         return flat;
     }, [AllAppPermissions]);
 
-    const pushAudit = (evt) => {
-        const auditEvent = {
-            ts: Date.now(),
-            actor: 'admin',
-            ...evt
-        };
+    const pushAudit = async(evt) => {
+        try{
+            const auditEvent = {
+                ts: Date.now(),
+                actor: user?.fullName,
+                ...evt
+            };
+            const response = await axios.post(
+                `https://api.clockincare.com/AuditLog`,auditEvent,
 
-        console.log('CREATE AUDIT REQUEST',JSON.stringify(auditEvent, null, 4));
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                console.log('CREATE AUDIT REQUEST',JSON.stringify(auditEvent, null, 4));
+                
+                const next = [auditEvent, ...audit];
+                setAudit(next);    
+            }        
+        }catch(error){
+            console.log(error);
+        }
 
-        const next = [auditEvent, ...audit];
-        setAudit(next);
     };
 
     const openCreateRole = () => {
@@ -397,8 +440,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                 pushAudit({
                     action: 'role.update',
-                    entity: roleId,
-                    details: name
+                    entityName: roleId,
+                    reason: name
                 });
 
                 // Update store
@@ -460,8 +503,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                     pushAudit({
                         action: 'role.create',
-                        entity: roleId,
-                        details: name
+                        entityName: roleId,
+                        reason: name
                     });
 
                     setShowPopUp(true);
@@ -484,13 +527,21 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
 
     const[selectedRoleId, setSelectedRoleId] = useState()
-    const deleteRole = (roleId) => {
+    const deleteRole = (roleId,roleName, userCount) => {
         console.log('RoleId:',roleId)
-        setShowDeleteConfirmation(true);
-        setDeleteConfirmationTitle('delete');
-        setDeleteConfirmationMessage('Confirm you want to delete the Role')
+        
+        setDeleteConfirmationTitle('Delete Role');
+        setDeleteConfirmationMessage('Confirm you want to delete the Role');
+        setDeleteKeyWord(roleName ? roleName.toUpperCase() : 'DELETE');
+        setDeleteWarns([
+            `${userCount} users ${userCount > 1 ? 'are':'is'} currently assigned to this role.`,
+            "Permissions mapped only to this role will no longer be applied.",
+            "This operation will be logged.",
+            "This action cannot be undone."
+        ]);
         setSelectedRoleId(roleId);
         setDeletionItem(() => () => handleDeleteRole());
+        setShowDeleteConfirmation(true);
     };
 
     const handleDeleteRole = async () => {
@@ -514,7 +565,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     return { ...prev, roles: prev.roles.filter(r => r.id !== selectedRoleId), users };
 
                 });
-                pushAudit({ action: 'role.delete', entity: selectedRoleId });
+                pushAudit({ action: 'role.delete', entityName: selectedRoleId });
                 setShowPopUp(true); 
                 setPopUpTitle('Delete!');
                 setPopUpMessage('Role deleted successfully!');   
@@ -604,8 +655,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                     pushAudit({
                         action: 'user.update',
-                        entity: userModalData.id,
-                        details: username
+                        entityName: userModalData.id,
+                        reason: username
                     });  
                     setShowPopUp(true);
                     setPopUpTitle('User!');
@@ -679,8 +730,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                     pushAudit({
                         action: 'user.create',
-                        entity: id,
-                        details: username
+                        entityName: id,
+                        reason: username
                     });
                     setShowPopUp(true);
                     setPopUpTitle('User!');
@@ -703,11 +754,21 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
     
     const deleteUser = (user) => {
         console.log('user:',user)
-        setShowDeleteConfirmation(true);
+        const deleteWarns = [
+            user.roles?.length ? `${user.roles.length} role${user.roles.length > 1 ? 's' : ''} assigned to this user.` : null,
+            user.appAccess?.length ? `${user.appAccess.length} app${user.appAccess.length > 1 ? 's' : ''} accessible by this user.` : null,
+            user.groups?.length ? `${user.groups.length} group${user.groups.length > 1 ? 's' : ''} accessible by this user.` : null,
+            "This operation will be logged.",
+            "This action cannot be undone."
+        ].filter(Boolean);
+
+        setDeleteWarns(deleteWarns);
+        setDeleteKeyWord(user.username ? user.username.toUpperCase() : 'DELETE');
         setDeleteConfirmationTitle('delete');
         setDeleteConfirmationMessage('Confirm you want to delete the Profile')
         setSelectedUser(user);
         setDeletionItem(() => () => handleActualDeleteUser());
+        setShowDeleteConfirmation(true);
     };
 
     const handleActualDeleteUser = async() => {
@@ -725,7 +786,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
             if(response){
                 setStore(prev => ({ ...prev, users: prev.users.filter(u => u.id !== selectedUser.id), groups: prev.groups.map(g => ({ ...g, members: (g.members || []).filter(m => m !== selectedUser.id) })) }));
-                pushAudit({ action: 'user.delete', entity: selectedUser.id });
+                pushAudit({ action: 'user.delete', entityName: selectedUser.id });
 
                 setShowPopUp(true); 
                 setPopUpTitle('Delete!');
@@ -827,8 +888,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     }));
                     pushAudit({
                         action: 'group.update',
-                        entity: groupModalData.id,
-                        details: name
+                        entityName: groupModalData.id,
+                        reason: name
                     });
                 }
             }catch(error){
@@ -868,8 +929,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     }));
                     pushAudit({
                         action: 'group.create',
-                        entity: responsedata.accessGroupId,
-                        details: name
+                        entityName: responsedata.accessGroupId,
+                        reason: name
                     });
                 }
             }catch(error){
@@ -954,7 +1015,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 setPopUpTitle('Group!');
                 setPopUpMessage('Group successfully deleted!');
                 setStore(prev => ({ ...prev, groups: prev.groups.filter(g => g.id !== selectedGroup?.id), users: prev.users.map(u => ({ ...u, groups: (u.groups || []).filter(gid => gid !== selectedGroup?.id) })) }));
-                pushAudit({ action: 'group.delete', entity: selectedGroup?.id });                
+                pushAudit({ action: 'group.delete', entityName: selectedGroup?.id });                
             }
         }catch(error){
             console.log(error);
@@ -1040,8 +1101,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                 pushAudit({
                     action: 'app.update',
-                    entity: appId,
-                    details: name
+                    entityName: appId,
+                    reason: name
                 });
 
                 setShowPopUp(true);
@@ -1070,8 +1131,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
 
                     pushAudit({
                         action: 'app.create',
-                        entity: appId,
-                        details: name
+                        entityName: appId,
+                        reason: name
                     });
 
                     setShowPopUp(true);
@@ -1096,10 +1157,18 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         setDeleteConfirmationTitle('Delete App!');
         setDeleteConfirmationMessage('Are you sure you want to delete this app?');
         setSelectedApp(app);
-        //console.log('app',JSON.stringify(app, null, 4));
-
-
+        setDeleteKeyWord(app.name ? app.name.toUpperCase() : 'DELETE');
+        const appWarnings = [
+            app.users?.length ? `${app.users.length} user${app.users.length > 1 ? 's' : ''} assigned to this app.` : null,
+            app.roles?.length ? `${app.roles.length} role${app.roles.length > 1 ? 's' : ''} mapped to this app.` : null,
+            app.seatsLimit ? `Seat limit: ${app.seatsLimit}` : null,
+            app.ssoEnabled ? `SSO Enabled (${app.ssoProtocol})` : null,
+            "This operation will be logged.",
+            "This action cannot be undone."
+        ].filter(Boolean);
+        setDeleteWarns(appWarnings);
     };
+
 
     const actualAppDeletion = async() => {
         try{
@@ -1124,7 +1193,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     return { ...prev, apps: prev.apps.filter(a => a.id !== selectedApp.id), users };
                 });
                 setSessions(prev => prev.filter(s => s.appId !== selectedApp.id));
-                pushAudit({ action: 'app.delete', entity: selectedApp.id });           
+                pushAudit({ action: 'app.delete', entityName: selectedApp.id });           
             }
         }catch(error){
             console.log(error);
@@ -1153,7 +1222,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 const data = JSON.parse(e.target.result);
                 if (!data.users || !data.groups || !data.roles || !data.permissions || !data.apps) throw new Error('Invalid schema');
                 setStore(data);
-                pushAudit({ action: 'import', details: 'Imported JSON' });
+                pushAudit({ action: 'import', reason: 'Imported JSON' });
                 //toast('Imported');
             } catch (err) {
                 alert('Import failed: ' + err.message);
@@ -1167,6 +1236,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
         if (!filteredRoles || filteredRoles.length === 0) {
             return <tr><td colSpan={3} className="py-6 text-center text-slate-500">No roles found.</td></tr>;
         }
+        const roleUserCountMap = {};
+
+        store.users.forEach(user => {
+            (user.roles || []).forEach(role => {
+                roleUserCountMap[role.id] = (roleUserCountMap[role.id] || 0) + 1;
+            });
+        });
 
         return filteredRoles.map(r => (
             <React.Fragment key={r.id}>
@@ -1176,7 +1252,15 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                     <td className="p-2 text-right">
                         <div className="inline-flex gap-1">
                             <button className="retro-btn text-white" onClick={() => openEditRole(r.id)}>Edit</button>
-                            <button className="retro-btn text-white" onClick={() => deleteRole(r.id)}>Delete</button>
+                            <button
+                                className="retro-btn text-white"
+                                onClick={() => deleteRole(
+                                    r.id, 
+                                    r.name, 
+                                    roleUserCountMap[r.id] || 0
+                                )}>
+                                Delete
+                    </button>
                         </div>
                     </td>
                 </tr>
@@ -1194,11 +1278,16 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                 message={popUpMessage}
                 onClose={() => setShowPopUp(false)}
             />}
-            {showDeleteConfirmation &&<ConfirmationModal
-                title={deleteConfirmationTitle}
-                message={deleteConfirmationMessage}
-                onClose={() => setShowDeleteConfirmation(false)}
-                onSave={() => deletionItem()}/>}
+            {showDeleteConfirmation && (
+                <DeleteConfirmationModal
+                    title={deleteConfirmationTitle}
+                    description={deleteConfirmationMessage}
+                    warnings={deleteWarns}
+                    confirmWord={deleteKeyword}
+                    onClose={() => setShowDeleteConfirmation(false)}
+                    onConfirm={() => deletionItem()}
+                />
+            )}
             <div className="bg-slate-50 p-2 text-slate-800 ">
 
                 <main className="flex flex-col md:flex-row w-full pt-2 gap-1">
@@ -1584,18 +1673,22 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             })); 
                             console.log('ASSIGN USER GROUP REQUEST:',JSON.stringify(requestBody, null, 4))
                             const response = await axios.post(
-                                "https://api.clockincare.com/AccessGroupUser/addAll",
+                                "https://api.clockincare.com/AccessGroupUser/addAll",requestBody,
                                 {
                                     headers: {
-                                        Authorization: `Bearer ${localStorage.getItem("token")}`,requestBody,
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`,
                                     },
                                 }
                             );
                             if(response){
-                                console.log(response.data)
+                                pushAudit({
+                                    action: 'user.asign',
+                                    entityName: selectedUser.id,
+                                    reason: 'asign groups'
+                                }); 
                                 setShowPopUp(true); 
                                 setPopUpTitle('Group!');
-                                setPopUpMessage('Unser assigned roles successfully!');
+                                setPopUpMessage('user assigned groups successfully!');
                             }
                         }catch(error){
                             console.log('error assigning groups to user:',error);
@@ -1606,12 +1699,9 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             setModalLoading(false);
                         }
 
-                        setStore((prev) => ({
-                            ...prev,
-                            users: prev.users.map((u) =>
-                                u.id === selectedUser.id ? { ...u, groups: selectedUser.groups } : u
-                            ),
-                        }));
+                        setStore((prev) => ({ 
+                            ...prev, 
+                            users: prev.users.map((u) => u.id === selectedUser.id ? { ...u, groups: selectedUser.groups } : u ), }));
 
                         setUserGroupsModalOpen(false);
                     }}
@@ -1645,6 +1735,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             );
 
                             if (response) {
+                                pushAudit({
+                                    action: 'user.asign',
+                                    entityName: selectedUser.id,
+                                    reason: `asign roles`
+                                }); 
                                 setShowPopUp(true);
                                 setPopUpTitle("Roles");
                                 setPopUpMessage("User roles updated successfully!");
@@ -1699,6 +1794,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             );
 
                             if (response) {
+                                pushAudit({
+                                    action: 'user.asign',
+                                    entityName: selectedUser.id,
+                                    reason: `asign apps`
+                                }); 
                                 setShowPopUp(true);
                                 setPopUpTitle("Apps");
                                 setPopUpMessage("User apps updated successfully!");
@@ -1755,6 +1855,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             );
 
                             if (response) {
+                                pushAudit({
+                                    action: 'user.asign',
+                                    entityName: selectedGroup.id,
+                                    reason: `asign group apps`
+                                }); 
                                 setShowPopUp(true);
                                 setPopUpTitle("Apps");
                                 setPopUpMessage("Group apps updated successfully!");
@@ -1811,6 +1916,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                             );
 
                             if (response) {
+                                pushAudit({
+                                    action: 'user.asign',
+                                    entityName: selectedApp.id,
+                                    reason: `asign app roles`
+                                }); 
                                 setShowPopUp(true);
                                 setPopUpTitle("Roles");
                                 setPopUpMessage("App roles updated successfully!");
@@ -1869,6 +1979,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee}) => {
                                             u.id === selectedUser.id ? { ...u, ...selectedUser } : u
                                         ),
                                     }));
+                                    pushAudit({
+                                        action: 'user.auth',
+                                        entityName: selectedUser.id,
+                                        reason: `security`
+                                    }); 
                                     setUserSecurityModalOpen(false);
                                     setShowPopUp(true);
                                     setPopUpTitle("Security options");

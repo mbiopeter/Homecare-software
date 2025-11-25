@@ -148,6 +148,26 @@ export const handleFetchApps = async () => {
         return [];
     } 
 };
+export const handleFetchUsers = async () => {
+    try {
+        const response = await axios.get(
+            "https://api.clockincare.com/SYS/sys?desc=fetchingUsersWithTheirDeepDtls&token=aGz3stvKA4zBJZtlZBNsVEdEs%2B5vYCvgAcjUdp%2B3MVKo6F%2FCAtpjPXWF56Aa6JNUpLyEHJJZh6zwENxdI0%2FLvvrICTiQKg%2FPKK%2BIQVBCJ3A2cF9eL%2FE6ra4YDeajjD4JpkbTCsMsjg%2BB4zNYvb8fVtT7EQNFDXC2dh486EUH%2FLJy7DvQiSz%2B4z0VIWLdGSP9g%2Bej7lWwyJeCC844zZxOQtQ70V100gwm7R20pJb3ErCw3CGpmiLDomR9DqFeFlu3l5BoqLSXLXnbNQkXphONhtTm5KwazafZ5ru3ap5UKWdZ7KkHoorrJCGmx5nHo%2FfyajJq%2BLGQXTo6xkM9o2YEQbbnAM09PjVgyTUzmVE0imErhpgDFExlYzf3W6mqMY6oSTBzvy47hoE%2FxIlUWC4ViaYGAs%2B7%2BcATG%2BNhNTC9o23zjwMCCoXwY5XJSLniXlxH1pkKH1jy0ntesJMuPOmhyhbKBgA2UvHIqtsjci3Q6DFLxwZFBEK%2BHjXb8u8HxB4%2BolbGjekWJel8WQWnpXJYu2aKZLJqhaW8oo4JGoxAnPGToF4buywaN1mFxJMy7yoscRAnMEIu7NzIsSA%2BzHQdw3axnnRX9mVJYFEpf4TXucxNyIik2%2Fgjs5EC8sxE7t2BKpo1uFIAPU7mp%2FcwKbzoFUaVmzULNRYavu%2FsnLcjLJp9On9kHWGhmKHXIU49hX0%2Byz9I82zOZRBoa75q8S6ZspReDYbZuk8bafW%2FdpIAL%2BczlRCg%2FJrDBM8hz08jgxPWIAUl7JxjqN6uG7MuPfBsNwgtMQdYG%2BMUWfrO221sNS5PV4tpFm%2Bx1e0yxqVke%2Frqk71x4ErJQl4FZbF7QPIv8v2m7yHdb%2BkC0f9%2BUbcq%2BLybqnu2VdgC9PXZTytlOq9FWnRzKNXExYGDGFJd1M%2FMYDj76lFMictcahwooUhtmcYZNz6UrHxg51l8U0BHGcbEgEHe9HmIw%2BTtMk24rLBLZXhPFwVCrAmR7g%3D%3D",
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        const rawUsers = response.data;
+
+        return rawUsers;
+
+    } catch (error) {
+        console.log(error);
+        return [];
+    } 
+};
 
 
 
@@ -283,7 +303,6 @@ export const UsersTable = ({
                     {users.map(u => {
                         const isOpen = openDropdownId === u.id;
                         const randomColor = colors[Math.floor(Math.random() * colors.length)];
-                        const name = u.firstName + ' '+ u.lastName;
                         const image = u.image || maleAvatar;
                         return (
                             <div key={u.id} className="relative table-background-color border rounded shadow-sm p-3 hover:shadow-md transition">
@@ -291,7 +310,7 @@ export const UsersTable = ({
                                 <div className="flex gap-3">
                                     <img src={image} alt={name} className="w-14 h-14 rounded-full object-cover" />
                                     <div className="flex-1">
-                                        <h3 className="font-semibold text-lg text-gray-900">{name || "Not Added"}</h3>
+                                        <h3 className="font-semibold text-lg text-gray-900">{u.name || "Not Added"}</h3>
                                         <p className="text-sm text-gray-900">{u.username || "Not Added"}</p>
 
                                         {/* MINIMAL INFO LIST */}
@@ -303,7 +322,7 @@ export const UsersTable = ({
 
                                             <div className="flex items-center gap-1">
                                                 <UsersIcon className="w-4 h-4 text-gray-500" />
-                                                <span>{(u.groups || []).length > 0 ? u.groups.map(g => g.name || g).join(", ") : "Not Added"} ({(u.groups || []).length})</span>
+                                                <span>{(u.groups || []).length} groups</span>
                                             </div>
 
                                             <div className="flex items-center gap-1">
@@ -463,8 +482,8 @@ export const AuditTable = ({ audit, onDownload, onClear,loading }) => {
                             <td className="p-2">{new Date(a.ts).toLocaleString()}</td>
                             <td className="p-2">{a.actor}</td>
                             <td className="p-2">{a.action}</td>
-                            <td className="p-2">{a.entity || '—'}</td>
-                            <td className="p-2 text-slate-600">{a.details || '—'}</td>
+                            <td className="p-2">{a.entityName || '—'}</td>
+                            <td className="p-2 text-slate-600">{a.reason || '—'}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -924,7 +943,7 @@ export const UserGroupsModal = ({ show, title, userData, allGroups, onChange, on
                                 className={`flex items-center gap-3 p-3  border ${assignedGroups.includes(grp.id) ? ' bg-blue-50' : 'background-color'}`}>
                                 <input
                                     type="checkbox"
-                                    checked={assignedGroups.includes(grp.id)}
+                                    checked={assignedGroups.some(g => g.id === grp.id)}
                                     onChange={(e) => handleToggleGroup(grp.id, e.target.checked)}
                                     className="h-4 w-4"
                                 />
@@ -958,7 +977,7 @@ export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSa
     // Toggle a role assignment
     const handleToggleRole = (roleId, checked) => {
         const nextRoles = checked
-            ? Array.from(new Set([...assignedRoles, roleId]))
+            ? Array.from(new Set([...assignedRoles, {id:roleId,}]))
             : assignedRoles.filter((id) => id !== roleId);
         onChange({ ...userData, roles: nextRoles });
     };
@@ -979,7 +998,7 @@ export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSa
                                 }`}>
                                 <input
                                     type="checkbox"
-                                    checked={assignedRoles.includes(role.id)}
+                                    checked={assignedRoles.some(r => r.id === role.id)}
                                     onChange={(e) => handleToggleRole(role.id, e.target.checked)}
                                     className="h-4 w-4"
                                 />
@@ -1009,7 +1028,7 @@ export const UserRolesModal = ({ show, title, userData, allRoles, onChange, onSa
 };
 
 export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave, onClose, loading }) => {
-    const assignedApps = userData.apps || [];
+    const assignedApps = userData.appAccess || [];
 
     // Toggle an app assignment
     const handleToggleApp = (appId, checked) => {
@@ -1023,7 +1042,7 @@ export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave
         <RetroModal title={title} open={show} onSave={onSave} onClose={onClose} loading={loading}>
             <div>
                 {/* Apps list */}
-                <div className="max-h-[24rem] overflow-auto scroll-slim grid  gap-3 text-sm">
+                <div className=" scroll-slim grid  gap-3 text-sm">
                     {allApps && allApps.length > 0 ? (
                         allApps.map((app) => (
                             <label
@@ -1035,7 +1054,7 @@ export const UserAppsModal = ({ show, title, userData, allApps, onChange, onSave
                                 }`}>
                                 <input
                                     type="checkbox"
-                                    checked={assignedApps.includes(app.id)}
+                                    checked={assignedApps.some(a => a.id === app.id)}
                                     onChange={(e) => handleToggleApp(app.id, e.target.checked)}
                                     className="h-4 w-4"
                                 />

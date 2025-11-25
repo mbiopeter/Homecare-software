@@ -24,7 +24,7 @@ import SettingsPage from './SettingsPage';
 import AdminProfile from '../adminProfile/AdminProfile';
 import PermissionsManager from '../libraries/Permisions';
 
-const HrMain = () => {
+const HrMain = ({user}) => {
     const [activePage, setActivePage] = useState(localStorage.getItem('adminPage') || 'Dashboard');
     const [activeEmployee, setActiveEmployee] = useState({});
     const [menuOpen, setMenuOpen] = useState(false);
@@ -44,7 +44,7 @@ const HrMain = () => {
     const renderPage = () => {
         switch (activePage) {
             case 'Dashboard': return <Dashboard setActivePage={setActivePage} />;
-            case 'Employees': return <PermissionsManager setActivePage={setActivePage} setActiveEmployee={setActiveEmployee}/> ;
+            case 'Employees': return <PermissionsManager setActivePage={setActivePage} setActiveEmployee={setActiveEmployee} user={user}/> ;
             case 'Employee Details': return <AdminProfile setActivePage={setActivePage} activeEmployee={activeEmployee}/>;
             case 'Time Off': return <TimeOff />;
             case 'Payroll': return <PayrollPage />;
