@@ -85,7 +85,14 @@ const allFilters = [
 //On-shift
 //icon
 const SchedulingCalender = ({ type, data, name }) => {
-  const { loading, setInitialVisits,initialVisits, manualRefresh } = useContext(VisitsContext);
+  const { loading, setInitialVisits,initialVisits,connectWebSocket, manualRefresh } = useContext(VisitsContext);
+
+  useEffect(() => {
+    const cleanup = connectWebSocket();
+    return () => {
+      if (cleanup) cleanup();
+    };
+  }, []);
 
   const allCaregivers = getGlobalCaregivers();
   const allClients = getGlobalClients();

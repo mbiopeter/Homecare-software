@@ -1898,7 +1898,7 @@ export const LoginSimulator = ({apps, users}) => {
 
                         <div className="flex flex-col">
                             <label className="text-[12px] text-slate-600 mb-1">Password</label>
-                            <input value={loginPass} onChange={e => setLoginPass(e.target.value)} type="password" className="mt-1 w-full retro-input" placeholder="Enter seeded password" aria-label="Password" />
+                            <input value={loginPass} onChange={e => setLoginPass(e.target.value)} type="password" className="mt-1 w-1/2 retro-input" placeholder="Enter seeded password" aria-label="Password" />
                         </div>
 
                         <div className="grid sm:grid-cols-2 gap-2">
