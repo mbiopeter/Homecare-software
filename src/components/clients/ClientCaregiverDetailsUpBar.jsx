@@ -174,18 +174,27 @@ const ClientCaregiverDetailsUpBar = () => {
                             <div className='flex flex-col gap-1 text-xs'>
                                 <h2 className='text-sm text-black font-bold'>
                                     {selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})
-                                    (<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)
+                                    {category === 'allClients' &&(<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)}
                                 </h2>
-                                <div className='flex items-center gap-4'>
+                                {category === 'allClients' && <div className='flex items-center gap-4'>
                                     <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
-                                </div>
+                                </div>}
                                 {category === 'allClients' && <div className="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •
                                     <span >Fall Risk: <span className='text-red-600'>High</span></span> •
                                     <span >Code: Full</span> •
                                     <span >Dx: Dementia • HTN</span>
                                 </div>}
+                                {category === 'caregiver' && <div className='flex flex-row gap-2 items-center'>
+                                    <span className='text-sm'>Certified nurse • Certified caregiver</span>
+                                </div>}
                             </div>
+                            {category === 'caregiver' &&
+                                <div className=' h-8 px-2 flex items-center justify-center rounded bg-green-700 border border-green-900'>
+                                    <span className='uppercase text-[12px] font-semibold text-white'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>
+                                </div>
+                            }
+
                         </div>
                     </div>
                     {category === 'allClients' && (
