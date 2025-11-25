@@ -12,7 +12,7 @@ import SendIcon from '@mui/icons-material/Send';
 import PrintIcon from '@mui/icons-material/Print';
 import BackupIcon from '@mui/icons-material/Backup';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { AssignCaregiverModal, OpenVisits, StandaloneDetailsModal, StandaloneVisitModal, VisitDetailsModal, VisitsModification } from './CalenderPop';
+import { AssignCaregiverModal, OpenVisits, StandaloneDetailsModal, StandaloneModification, StandaloneVisitModal, VisitDetailsModal, VisitsModification } from './CalenderPop';
 import { DateCell, Filters, SearchInputFilter } from './SchedulingComponents';
 import Settings from './Settings';
 import { ToastContainer } from 'react-toastify';
@@ -158,6 +158,7 @@ const SchedulingCalender = ({ type, data, name }) => {
   const [activeBtn, setActiveBtn] = useState('');
   const [showOpenVisits, setShowOpenVisits] = useState(false);
   const [showVisitsModification, setShowVisitsModification] = useState(false);
+  const [showStandaloneVisitsModification, setShowStandaloneVisitsModification] = useState(false);
   const [activeVisit, setActiveVisit] = useState();
   const [standAloneDetails,setStandAloneDetails] = useState(false);
 
@@ -174,6 +175,11 @@ const SchedulingCalender = ({ type, data, name }) => {
         allClients={allClients}
         setInitialVisits={setInitialVisits}
         shiftTemplates={shiftTemplates}
+      />
+      <StandaloneModification
+        data={activeVisit} 
+        open={showStandaloneVisitsModification} 
+        onClose={() => setShowStandaloneVisitsModification(false)}
       />
       <VisitDetailsModal
         data={activeVisit}
@@ -274,7 +280,11 @@ const SchedulingCalender = ({ type, data, name }) => {
 
   const handleModifyCell = (visit) => {
     setActiveVisit(visit);
-    setShowVisitsModification(true);
+    if(visit.status === 'Standalone'){
+      setShowStandaloneVisitsModification(true)
+    }else{
+      setShowVisitsModification(true);
+    }
   };
 
   const [showVerifyModal, setShowVerifiedModal] = useState(false);

@@ -396,7 +396,7 @@ export const VisitCard = ({ visit, setVisits, calenderType, handleModifyCell, ha
               </Tooltip>
 
               {/* Edit */}
-              {visit.status !== 'Completed' && visit.status !== 'Verified' && visit.status !== 'Inprogress' && (
+              {visit.status !== 'Completed' && visit.status !== 'Verified' && visit.status !== 'Inprogress' && visit.status !== 'Missed' &&(
                 <Tooltip title="Edit visit" arrow>
                   <div onClick={() => handleModifyCell(visit)} className="hover:bg-gray-200 rounded-sm cursor-pointer">
                     <EditIcon className="p-[5px] text-gray-500" />
@@ -630,11 +630,11 @@ export const DateCell = ({
 
 
 
+
 export const Filters = ({
   title,
   desc,
   visitDates,
-  visits,
   setVisits,
   initialVisits
 }) => {
@@ -654,13 +654,53 @@ export const Filters = ({
 
   const filterKey = keyMap[title];
 
-  const filterOptions = filterKey
-    ? Array.from(
-        new Set((initialVisits || []).map((v) => v[filterKey]).filter(Boolean))
-      )
+  // -------------------------------
+  // NORMALIZE FILTER OPTION VALUES
+  // -------------------------------
+  const normalizeFilterOption = (value, key) => {
+    if (!value) return null;
+
+    // Admin objects
+    if (key === "clientAdmin" || key === "caregiverAdmin") {
+      const a = value.admin;
+      if (!a) return null;
+      return `${a.firstName || ""} ${a.lastName || ""}`.trim();
+    }
+
+    // Region objects
+    if (key === "clientRegion" || key === "caregiverRegion") {
+      return value.regionName || value.name || null;
+    }
+
+    // Classes (arrays or objects)
+    if (key === "clientClass" || key === "caregiverClass") {
+      if (typeof value === "string") return value;
+      if (Array.isArray(value)) return value.join(", ");
+      return value.name || JSON.stringify(value);
+    }
+
+    // Default – primitive strings/numbers
+    if (typeof value === "object") {
+      return JSON.stringify(value);
+    }
+
+    return value;
+  };
+
+  // -------------------------------
+  // BUILD OPTIONS SAFELY
+  // -------------------------------
+  const rawOptions = filterKey
+    ? (initialVisits || [])
+        .map((v) => normalizeFilterOption(v[filterKey], filterKey))
+        .filter(Boolean)
     : [];
 
-  // Manage pinned state
+  const filterOptions = Array.from(new Set(rawOptions));
+
+  // -------------------------------
+  // PIN STATE
+  // -------------------------------
   const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
@@ -674,15 +714,23 @@ export const Filters = ({
     localStorage.setItem(`filterPinned_${title}`, newPinned);
   };
 
+  // -------------------------------
+  // FILTER LOGIC
+  // -------------------------------
   const handleSelectChange = (e) => {
     const value = e.target.value;
+
     if (value === "") {
       setVisits(initialVisits);
-    } else {
-      setVisits(
-        (initialVisits || []).filter((v) => v[filterKey] === value)
-      );
+      return;
     }
+
+    setVisits(
+      (initialVisits || []).filter((v) => {
+        const normalized = normalizeFilterOption(v[filterKey], filterKey);
+        return normalized === value;
+      })
+    );
   };
 
   return (
@@ -694,6 +742,7 @@ export const Filters = ({
       <span className="text-[10px] font-semibold dark-blue-text capitalize text-nowrap">
         {title}
       </span>
+
       <span className="text-[11px] text-gray-700 text-nowrap">
         {title === "Visit Date" ? (
           visitDates
@@ -714,6 +763,8 @@ export const Filters = ({
           </select>
         )}
       </span>
+
+      {/* PIN BUTTON */}
       <div
         onClick={togglePin}
         className={`absolute cursor-pointer z-2 h-5 w-5 flex items-center justify-center border -right-2 -top-2 rounded-full dark-blue-text ${
@@ -729,7 +780,6 @@ export const Filters = ({
     </div>
   );
 };
-
 
 const SearchableSelect = ({ options, setVisits, visits,initialVisits, filterKey }) => {
   const [searchTerm, setSearchTerm] = useState("");

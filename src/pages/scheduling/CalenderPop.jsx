@@ -1016,6 +1016,278 @@ export const  VisitsModification = ({
     );
 }
 
+export const StandaloneModification = ({ data, open, onClose }) => {
+    const visitTypes = getGlobalVisitTypes();
+    const allClients = getGlobalClients();
+    const shiftTemplates = getGlobalShifts();
+
+    const [loading, setLoading] = useState(false);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupTitle, setPopupTitle] = useState("");
+    const [popupMessage, setPopupMessage] = useState("");
+
+    const [formData, setFormData] = useState({
+        visitId: "",
+        title: "",
+        client: "",
+        visitTypeId: "",
+        date: "",
+        shift: "",
+        visitShiftId: "",
+        startTime: "",
+        endTime: "",
+        location: "",
+        participants: "",
+        notes: ""
+    });
+
+    const formatTime = (timeString) => {
+        if (!timeString) return "";
+        const str = String(timeString);
+        if (str.includes("T")) return str.split("T")[1].slice(0, 5);
+        if (/^\d{2}:\d{2}/.test(str)) return str.slice(0, 5);
+        return "";
+    };
+
+    useEffect(() => {
+        if (!data) return;
+
+        setFormData({
+            visitId: data.visitCode,
+            title: data.title || "",
+            client: data.clientId || "",
+            visitTypeId: data?.visitType?.visitTypeId,
+            date: data.date || "",
+            shift: data?.shiftType?.code,
+            visitShiftId: data?.shiftType?.visitShiftTypeId,
+            startTime: formatTime(data.startingTime),
+            endTime: formatTime(data.endingTime),
+            location: data.location || "",
+            participants: data.participants || "",
+            notes: data.notes || ""
+        });
+    }, [data]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        if (name === "shift") {
+            const selectedShift = shiftTemplates.find((s) => s.code === value);
+            let start = "";
+            let end = "";
+            let visitShiftTypeId = "";
+
+            if (selectedShift) {
+                start = selectedShift.start;
+                end = selectedShift.end;
+                visitShiftTypeId = selectedShift.visitShiftTypeId;
+            }
+
+            setFormData((prev) => ({
+                ...prev,
+                shift: value,
+                startTime: start,
+                endTime: end,
+                visitShiftId: visitShiftTypeId
+            }));
+        } else {
+            setFormData((prev) => ({ ...prev, [name]: value }));
+        }
+    };
+
+    const requestBody = {
+        title: formData.title,
+        visitId: formData.visitId,
+        visitDate: formData.date,
+        startingTime: `${formData.date}T${formData.startTime}:00`,
+        endingTime: `${formData.date}T${formData.endTime}:00`,
+        location: formData.location,
+        participants: formData.participants,
+        notes: formData.notes,
+        client: { clientId: formData.client },
+        visitType: { visitTypeId: formData.visitTypeId },
+        visitShiftType: { visitShiftTypeId: formData.visitShiftId },
+        visitStatus: "Standalone"
+    };
+
+    const handleSave = async () => {
+        if (!formData.visitId) return;
+
+        setLoading(true);
+        try {
+            const response = await axios.put(
+                `https://api.clockincare.com/Custom/Visit/${formData.visitId}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            if (response) {
+                setPopupTitle("Standalone Visit");
+                setPopupMessage("Visit updated successfully!");
+                setShowPopup(true);
+                onClose();
+            }
+        } catch (error) {
+            setPopupTitle("Standalone Visit");
+            setPopupMessage("Failed to update visit!");
+            setShowPopup(true);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <>
+            {showPopup && (
+                <ToastModal
+                    title={popupTitle}
+                    message={popupMessage}
+                    onClose={() => setShowPopup(false)}
+                />
+            )}
+
+            <RetroModal
+                open={open}
+                onClose={onClose}
+                onSave={handleSave}
+                title="Modify Standalone Visit"
+                loading={loading}
+            >
+                <div className="p-4 flex flex-col gap-4 text-[14px]">
+
+                    <label>
+                        <div className="mb-1 font-semibold">Title</div>
+                        <input
+                            type="text"
+                            name="title"
+                            value={formData.title}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        />
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Client</div>
+                        <select
+                            name="client"
+                            value={formData.client}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        >
+                            {allClients.map((c) => (
+                                <option key={c.clientId} value={c.clientId}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Visit Type</div>
+                        <select
+                            name="visitTypeId"
+                            value={formData.visitTypeId}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        >
+                            {(visitTypes || []).map((t) => (
+                                <option key={t.visitTypeId} value={t.visitTypeId}>
+                                    {t.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Date</div>
+                        <input
+                            type="date"
+                            name="date"
+                            value={formData.date}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        />
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Shift</div>
+                        <select
+                            name="shift"
+                            value={formData.shift}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        >
+                            {shiftTemplates.map((s) => (
+                                <option key={s.code} value={s.code}>
+                                    {s.code} ({s.start} - {s.end})
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <div className="flex gap-2">
+                        <label className="w-1/2">
+                            <div className="mb-1 font-semibold">Start Time</div>
+                            <input
+                                type="time"
+                                name="startTime"
+                                value={formData.startTime}
+                                onChange={handleChange}
+                                className="retro-input w-full"
+                            />
+                        </label>
+                        <label className="w-1/2">
+                            <div className="mb-1 font-semibold">End Time</div>
+                            <input
+                                type="time"
+                                name="endTime"
+                                value={formData.endTime}
+                                onChange={handleChange}
+                                className="retro-input w-full"
+                            />
+                        </label>
+                    </div>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Location</div>
+                        <input
+                            type="text"
+                            name="location"
+                            value={formData.location}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        />
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Participants</div>
+                        <textarea
+                            name="participants"
+                            value={formData.participants}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        />
+                    </label>
+
+                    <label>
+                        <div className="mb-1 font-semibold">Notes</div>
+                        <textarea
+                            name="notes"
+                            value={formData.notes}
+                            onChange={handleChange}
+                            className="retro-input w-full"
+                        />
+                    </label>
+                </div>
+            </RetroModal>
+        </>
+    );
+};
+
 
 export const StandaloneDetailsModal = ({ data, standAloneDetails, setStandAloneDetails }) => {
     const [showPopup, setShowPopup] = useState(false);
