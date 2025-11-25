@@ -282,3 +282,232 @@ export const RetroLargeModal = ({open,onClose,title = "Large Window", onPrint,lo
         </>
     );
 };
+
+
+export const RetroMultiStepModal = ({
+    open,
+    onClose,
+    steps = [],
+    title = "Window",
+    large,
+    onSave,
+    onSkip,
+    loading = false,
+    children 
+}) => {
+    const modalRef = useRef(null);
+    const dragBarRef = useRef(null);
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [dragging, setDragging] = useState(false);
+    const [offset, setOffset] = useState({ x: 0, y: 0 });
+    const [currentStep, setCurrentStep] = useState(0);
+
+    // Center modal on open
+    useEffect(() => {
+        if (open && modalRef.current) {
+            const rect = modalRef.current.getBoundingClientRect();
+            const centerX = window.innerWidth / 2 - rect.width / 2;
+            const centerY = window.innerHeight * 0.18;
+            setPosition({ x: centerX, y: centerY });
+        }
+    }, [open]);
+
+    // Close on Escape
+    useEffect(() => {
+        const handler = (e) => {
+            if (e.key === "Escape" && open) onClose();
+        };
+        window.addEventListener("keydown", handler);
+        return () => window.removeEventListener("keydown", handler);
+    }, [open, onClose]);
+
+    // Dragging logic
+    useEffect(() => {
+        const handleMouseMove = (e) => {
+            if (!dragging) return;
+            setPosition({ x: e.clientX - offset.x, y: e.clientY - offset.y });
+        };
+        const handleMouseUp = () => setDragging(false);
+
+        window.addEventListener("mousemove", handleMouseMove);
+        window.addEventListener("mouseup", handleMouseUp);
+
+        return () => {
+            window.removeEventListener("mousemove", handleMouseMove);
+            window.removeEventListener("mouseup", handleMouseUp);
+        };
+    }, [dragging, offset]);
+
+    const startDrag = (e) => {
+        if (!modalRef.current) return;
+        const rect = modalRef.current.getBoundingClientRect();
+        setDragging(true);
+        setOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    };
+
+    const nextStep = () => {
+        if (currentStep < steps.length - 1) setCurrentStep((prev) => prev + 1);
+    };
+
+    const prevStep = () => {
+        if (currentStep > 0) setCurrentStep((prev) => prev - 1);
+    };
+
+    const skipStep = () => {
+        if (onSkip) onSkip(currentStep);
+        nextStep();
+    };
+
+    const handleSave = () => {
+        if (onSave) onSave();
+    };
+
+    if (!open) return null;
+
+    return (
+        <>
+            {/* Backdrop */}
+            <div className="fixed inset-0 z-40 bg-black/25" onClick={onClose} />
+
+            {/* Modal */}
+            <section
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="retroTitle"
+                style={{ left: position.x, top: position.y }}
+                className={`z-50 fixed ${large ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]': 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'}`}>
+                <div className="background-color border border-black rounded">
+                    <div className="m-1 border border-black">
+                        {/* Title bar */}
+                        <div
+                            ref={dragBarRef}
+                            onMouseDown={startDrag}
+                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 header-color shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                            <span className="inline-block w-4 h-4 bg-white shadow-[inset_0_0_0_1px_#000]" />
+                            <h2
+                                id="retroTitle"
+                                className="font-bold text-sm tracking-[0.2px] drop-shadow-[1px_1px_0_rgba(0,0,0,0.35)]">
+                                {title}
+                            </h2>
+                            <button
+                                onClick={onClose}
+                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#d4d0c8] border border-black text-black font-bold leading-none"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* Steps indicator – polished */}
+                        <div className="p-4 table-background-color border-b border-black">
+                            <div className="relative flex flex-col items-center">
+                                {/* horizontal line */}
+                                <div className="absolute inset-0 bottom-4 flex items-center justify-center" aria-hidden="true">
+                                    <div className={` border h-2 back-color border-black opacity-50`} style={{
+                                        width: `${Math.min(steps.length * 15, 100)}%`
+                                    }}></div>
+                                </div>
+
+                                {/* steps */}
+                                <div className="relative flex items-center gap-5">
+                                    {steps.map((step, index) => {
+                                        const isActive = index === currentStep;
+                                        const isDone = index < currentStep;
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="flex flex-col items-center text-center">
+                                                {/* circle */}
+                                                <div
+                                                    className={`z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 border-black
+                                                        ${
+                                                            isActive
+                                                                ? 'bg-[#0a84ff] text-white'
+                                                                : isDone
+                                                                ? 'bg-[#00c851] text-white'
+                                                                : 'bg-[#e0e0e0] text-black'
+                                                        }
+                                                    `}
+                                                >
+                                                    {index + 1}
+                                                </div>
+
+                                                {/* label */}
+                                                <div className="mt-1 text-xs font-bold select-none leading-tight">
+                                                    {step}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {/* Content wrapper */}
+                        <div className="p-3 relative">
+                            {loading && (
+                                <div className="w-full h-full absolute top-0 left-0 z-50 bg-[#94a3b8c2] flex justify-center items-center">
+                                    Loading...
+                                </div>
+                            )}
+                            <div className="bg-slate-300 border border-black max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
+                                {children[currentStep]}
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex justify-end gap-3 mt-3">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="min-w-24 px-4 py-1 schedule-btn">
+                                    Cancel
+                                </button>
+
+                                {/* New previous button */}
+                                {currentStep > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={prevStep}
+                                        className="min-w-24 px-4 py-1 schedule-btn">
+                                        Previous
+                                    </button>
+                                )}
+
+                                {currentStep < steps.length - 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={skipStep}
+                                            className="min-w-24 px-4 py-1 schedule-btn">
+                                            Skip
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={nextStep}
+                                            className="min-w-24 px-4 py-1 schedule-btn">
+                                            Next
+                                        </button>
+                                    </>
+                                )}
+
+                                {currentStep === steps.length - 1 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleSave}
+                                        disabled={loading}
+                                        className={`min-w-24 px-4 py-1 schedule-btn ${
+                                            loading ? "opacity-50" : "opacity-100"
+                                        }`}>
+                                        Save
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+};
+

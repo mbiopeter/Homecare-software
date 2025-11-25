@@ -1,29 +1,121 @@
-//import RetroModal from "../../components/RetroModal";
 import { useState } from "react";
-
-export default function TestingComponents() {
+import { RetroMultiStepModal } from "../../components/RetroModal";
+export default function MultiStepFormDemo() {
   const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    age: "",
+    address: "",
+    city: "",
+    country: ""
+  });
+
+  const steps = ["Personal Info", "Contact Info", "Address"];
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSave = () => {
+    console.log("Form Submitted:", formData);
+    setOpen(false);
+  };
+
+  const handleSkip = (step) => {
+    console.log(`Skipped step ${step + 1}`);
+  };
+
+  const stepContents = [
+    // Step 1
+    <div key={0} className="flex flex-col gap-2">
+      <label>Name:</label>
+      <input
+        type="text"
+        name="name"
+        value={formData.name}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+      <label>Email:</label>
+      <input
+        type="email"
+        name="email"
+        value={formData.email}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+    </div>,
+
+    // Step 2
+    <div key={1} className="flex flex-col gap-2">
+      <label>Age:</label>
+      <input
+        type="number"
+        name="age"
+        value={formData.age}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+      <label>Phone:</label>
+      <input
+        type="text"
+        name="phone"
+        value={formData.phone || ""}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+    </div>,
+
+    // Step 3
+    <div key={2} className="flex flex-col gap-2">
+      <label>Address:</label>
+      <input
+        type="text"
+        name="address"
+        value={formData.address}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+      <label>City:</label>
+      <input
+        type="text"
+        name="city"
+        value={formData.city}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+      <label>Country:</label>
+      <input
+        type="text"
+        name="country"
+        value={formData.country}
+        onChange={handleChange}
+        className="border border-black px-2 py-1"
+      />
+    </div>
+  ];
 
   return (
-    <div className="h-screen flex items-center justify-center bg-slate-100">
+    <div className="p-4">
       <button
         onClick={() => setOpen(true)}
-        className="px-4 py-2 min-w-28 bg-[#d4d0c8] border border-black shadow-[inset_-1px_-1px_0_0_#000,inset_1px_1px_0_0_#fff,inset_-2px_-2px_0_0_#808080,inset_2px_2px_0_0_#dfdfdf]"
+        className="px-4 py-2 border border-black bg-[#c0c0c0] font-bold"
       >
-        Open Modal
+        Open Multi-Step Form
       </button>
 
-{/*<RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
-{/* 
-      <RetroModal open={open} onClose={() => setOpen(false)} title="Task Details">
-        <div>
-            <p>This is a test of the RetroModal component.</p>
-            <p>You can drag the modal by its title bar and close it using the 'X' button or the Cancel/OK buttons.</p>
-            <input type="text" placeholder="Type something..." className="w-full mt-2 p-1 border border-gray-300" />
-            <textarea placeholder="More details..." className="w-full mt-2 p-1 border border-gray-300" rows="4"></textarea>
-            <p className="mt-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-        </div>
-      </RetroModal> */}
+      <RetroMultiStepModal
+        open={open}
+        onClose={() => setOpen(false)}
+        steps={steps}
+        title="User Registration"
+        large
+        onSave={handleSave}
+        onSkip={handleSkip}
+        children={stepContents}
+      />
     </div>
   );
 }

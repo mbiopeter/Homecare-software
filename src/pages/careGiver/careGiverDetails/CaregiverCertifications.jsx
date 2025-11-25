@@ -35,12 +35,12 @@ const CaregiverCertifications = () => {
         <div className='flex flex-col'>
             <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div 
-                    className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active' : 'retro-tab-inactive'}`} 
+                    className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
                     onClick={() => setActiveTab('Certifications')}>
                     Certifications
                 </div>
                 <div 
-                    className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Evaluation' ? 'retro-tab-active' : 'retro-tab-inactive'}`} 
+                    className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Evaluation' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
                     onClick={() => setActiveTab('Evaluation')}>
                     Evaluation
                 </div>

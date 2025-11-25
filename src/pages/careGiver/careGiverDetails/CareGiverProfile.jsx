@@ -48,13 +48,13 @@ const CareGiverProfile = () => {
 
         <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
           <div className='relative' onClick={() => setActive('Personal')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Personal Information</span>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>Personal Information</span>
           </div>
           <div className='relative' onClick={() => setActive('ClockInCare')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
           </div>
           <div className='relative' onClick={() => setActive('Account')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active' : 'retro-tab-inactive'}`}>Account Information</span>
+              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>Account Information</span>
           </div>
         </div>
 

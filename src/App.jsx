@@ -76,6 +76,7 @@ import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
 import Settings from "./pages/settings/Settings";
 import HrMain from "./pages/Hr/HrMain";
 import CaregiverTimeline from "./pages/careGiver/careGiverDetails/CaregiverTimeline";
+import MultiStepFormDemo from "./pages/TestingComponents/TestingComponents";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -203,7 +204,7 @@ function App() {
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/publicAccess/form/:token" element={<ClientForm />} />
-            <Route path="/mapbox" element={<MapBoxApi />} />
+            <Route path="/testing" element={<MultiStepFormDemo />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             
             <Route element={<MainLayout user={user !== undefined && user} />}>
