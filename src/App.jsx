@@ -204,7 +204,7 @@ function App() {
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/publicAccess/form/:token" element={<ClientForm />} />
-            <Route path="/testing" element={<MultiStepFormDemo />} />
+            <Route path="/testiing" element={<MultiStepFormDemo />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             
             <Route element={<MainLayout user={user !== undefined && user} />}>

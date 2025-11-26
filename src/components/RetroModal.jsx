@@ -93,7 +93,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                             </h2>
                             <button
                                 onClick={onClose}
-                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#d4d0c8] border border-black  text-black font-bold leading-none">
+                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black  text-black font-bold leading-none">
                                 ✕
                             </button>
                         </div>
