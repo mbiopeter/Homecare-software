@@ -1,13 +1,15 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
+import React, { useState, useEffect, useCallback,useMemo, useContext } from 'react';
 import UploadIcon from '@mui/icons-material/Upload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
-
+import { FileDown, Trash  } from 'lucide-react';
 import { Download as DownloadIcon, Trash as DeleteIcon, FileText } from "lucide-react";
 import { RetroModal } from '../../../components/RetroModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchContextApi';
+import { ToastModal } from '../../../components/ToastModal';
+import { ConfirmationModal } from '../../../components/ConfirmationModal';
 
 
 // --- Main Component ---
@@ -79,9 +81,9 @@ const useListManagement = (initialValue = [{ type: '', date: '', frequency: '7 D
 const getFileIcon = (fileName) => {
     const ext = fileName.split('.').pop().toLowerCase();
     if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
-    if (['doc', 'docx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-blue-500" />;
-    if (['csv', 'xls', 'xlsx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-lime-500" />;
-    return <DescriptionIcon fontSize="large" className="text-yellow-500" />;
+    if (['doc', 'docx'].includes(ext)) return <FileDown fontSize="large" className="text-blue-500" />;
+    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown fontSize="large" className="text-lime-500" />;
+    return <FileDown fontSize="large" className="text-amber-600" />;
 };
 
 const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') => {
@@ -94,7 +96,7 @@ const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') =>
         note,
         name: fileName,
         icon: getFileIcon(fileName),
-        fileUrl: certResponse.fileUrl
+        fileUrl: `https://api.clockincare.com${certResponse.fileUrl}`
     };
 };
 
@@ -102,15 +104,13 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [uploadedDocuments, setUploadedDocuments] = useState([]);
     const [showUploadModal, setShowUploadModal] = useState(false);
 
-    useEffect(() => {
-        const dummyData = [
-            { id: '1', type: 'Nursing Certificate', date: '2026-05-20', frequency: '30 Days', note: 'Essential', name: 'Nursing_Certificate.pdf', icon: <PictureAsPdfIcon fontSize="large" className="text-red-500" />, fileUrl: '/path/to/Nursing_Certificate.pdf' },
-            { id: '2', type: 'CPR Certification', date: '2025-12-01', frequency: '14 Days', note: 'Upcoming expiry', name: 'CPR_Training.docx', icon: <DescriptionIcon fontSize="large" className="text-blue-500" />, fileUrl: '/path/to/CPR_Training.docx' }
-        ];
-        setUploadedDocuments(dummyData);
-    }, []);
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
-
+    const[showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const[deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
+    const[deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     const { clientId } = useParams();
 
     const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
@@ -149,16 +149,45 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         setUploadedDocuments(prev => [...prev, formattedCert]);
         setShowUploadModal(false);
     };
+    const [selectedCert, setSelectedCert] = useState('');
+    const handleDelete = async (id) => {
+        setSelectedCert(id);
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('delete');
+        setDeleteConfirmationMessage('Confirm you want to delete the Profile')
+    }
+    const handleActualDelete = async () => {
+        try{
+            const response = await axios.delete(
+                `https://api.clockincare.com/CaregiverCertification/${selectedCert}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                }
+            );
+            if(response){
+                setUploadedDocuments(prev => {
+                    const certToDelete = prev.find(cert => cert.id === selectedCert);
+                    if (certToDelete && certToDelete.fileUrl && certToDelete.fileUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(certToDelete.fileUrl); 
+                    }
+                    return prev.filter(cert => cert.id !== selectedCert);
+                });   
 
-    const handleDelete = (id) => {
-        setUploadedDocuments(prev => {
-            const certToDelete = prev.find(cert => cert.id === id);
-            if (certToDelete && certToDelete.fileUrl && certToDelete.fileUrl.startsWith('blob:')) {
-                URL.revokeObjectURL(certToDelete.fileUrl); // Clean up the temporary URL
+                setShowPopUp(true);
+                setPopUpTitle('Certifications');
+                setPopUpMessage('Certifications deleted successfully!');
             }
-            return prev.filter(cert => cert.id !== id);
-        });
+        }catch(error){
+            console.log(error);
+            setShowPopUp(true);
+            setPopUpTitle('Certifications');
+            setPopUpMessage('Unable to delete certifications at the moment');
+        }
     };
+
+    
 
     const handleDownload = (cert) => {
         const url = cert.file ? URL.createObjectURL(cert.file) : cert.fileUrl;
@@ -194,189 +223,572 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     };
 
     return (
-        <div className="w-full mx-auto">
-            {/* --- Certification Management Section --- */}
-            <section className='border'>
-                <div className='border-b mb-4 background-color p-2 flex justify-between items-center'>
-                    <h2 className="text-[16px] font-semibold text-black">Uploaded Certifications</h2>
-                    <button
-                        onClick={() => setShowUploadModal(true)}
-                        className="retro-btn bg-[#2d21ce] text-white flex items-center gap-1">
-                        <UploadIcon fontSize="small" /> Upload New Certificate
-                    </button>
-                </div>
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            {showDeleteConfirmation &&<ConfirmationModal
+                title={deleteConfirmationTitle}
+                message={deleteConfirmationMessage}
+                onClose={() => setShowDeleteConfirmation(false)}
+                onSave={ () =>{
+                handleActualDelete();
+                setShowDeleteConfirmation(false);
+                }}
+            />}
+            <div className="w-full mx-auto">
 
-                {/* Certification Cards Grid */}
-                <div className="grid grid-cols-1 p-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 text-center">
-                    {uploadedDocuments.map(cert => (
-                        <CertificationCard
-                            key={cert.id}
-                            cert={cert}
-                            onDownload={handleDownload}
-                            onDelete={handleDelete}
-                        />
-                    ))}
-                    {uploadedDocuments.length === 0 && (
-                        <p className="col-span-full text-gray-500 italic">No certifications uploaded yet.</p>
-                    )}
-                </div>
-            </section>
+                {/* ===========================
+                    PRIMARY LICENSE SECTION
+                ============================ */}
+                <section className="border bg-white mb-6">
+                    <div className="border-b px-4 py-2 background-color">
+                        <h2 className="text-[15px] font-semibold">
+                            Primary License (State Registry)
+                        </h2>
+                    </div>
 
-            <UploadCertificationModal
-                Mapcertifications={Mapcertifications}
-                onSave={handleNewCertSave}
-                showUploadModal={showUploadModal}
-                setShowUploadModal={setShowUploadModal}
-            />
-        </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4 px-4 py-4">
+
+                        {/* License Type */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">License type</label>
+                            <input
+                                type="text"
+                                className="retro-input w-1/2"
+                                value={selectedCaregiver?.licenseType || ''}/>
+                        </div>
+
+                        {/* License Number */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">License #</label>
+                            <input
+                                type="text"
+                                className="retro-input w-1/2"
+                                value={selectedCaregiver?.licenseNumber || ''}/>
+                        </div>
+
+                        {/* Issued On */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">Issued on</label>
+                            <input
+                                type="date"
+                                className="retro-input w-1/2"
+                                value={selectedCaregiver?.licenseIssuedOn || ''}/>
+                        </div>
+
+                        {/* Expires On */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">Expires on</label>
+                            <input
+                                type="date"
+                                className="retro-input w-1/2"
+                                value={selectedCaregiver?.licenseExpiresOn || ''}/>
+                        </div>
+
+                        {/* Issuing State */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">Issuing state</label>
+                            <select className="retro-input w-1/2">
+                                <option>{selectedCaregiver?.issuingState || 'WA - Washington'}</option>
+                            </select>
+                        </div>
+
+                        {/* Status */}
+                        <div className='flex items-center justify-between'>
+                            <label className="block text-sm font-medium mb-1">Status</label>
+                            <select className="retro-input w-1/2">
+                                <option>Active / In Good Standing</option>
+                            </select>
+                        </div>
+
+                        {/* Verification URL */}
+                        <div className="flex items-center justify-between">
+                            <label className="block text-sm font-medium mb-1">Verification URL</label>
+                            <input
+                                type="text"
+                                className="retro-input w-1/2"
+                                value={selectedCaregiver?.verificationUrl || ''}/>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ===========================
+                    OTHER CERTIFICATIONS TABLE
+                ============================ */}
+                <section className="border bg-white">
+
+                    <div className="border-b px-4 py-2 background-color flex justify-between items-center">
+                        <h2 className="text-[15px] font-semibold">Other Certifications & Training</h2>
+                        <button
+                            onClick={() => setShowUploadModal(true)}
+                            className="retro-btn bg-[#2d21ce] text-white px-3 py-1 rounded flex items-center gap-1">
+                            <UploadIcon fontSize="small" />
+                            Add Certification
+                        </button>
+                    </div>
+
+                    {/* Table */}
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead className="bg-gray-50 border-b">
+                                <tr>
+                                    <th className="p-3 text-left">Certification</th>
+                                    <th className="p-3 text-left">Type</th>
+                                    <th className="p-3 text-left">Credential ID</th>
+                                    <th className="p-3 text-left">Issued</th>
+                                    <th className="p-3 text-left">Expires</th>
+                                    <th className="p-3 text-left">Status</th>
+                                    <th className="p-3 text-left">File</th>
+                                    <th className="p-3 text-left">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {uploadedDocuments.map((cert) => {
+                                    const isExpired = new Date(cert.date) < new Date();
+                                    const expiringSoon =
+                                        !isExpired &&
+                                        (new Date(cert.date) - new Date()) / (1000 * 60 * 60 * 24) <= 60;
+
+                                    return (
+                                        <tr key={cert.id} className="border-b hover:bg-gray-50">
+                                            <td className="p-3">{cert.type}</td>
+                                            <td className="p-3">{cert.frequency}</td>
+                                            <td className="p-3">{cert.id}</td>
+                                            <td className="p-3">{cert.issued || '--'}</td>
+                                            <td className="p-3">{cert.date}</td>
+
+                                            <td className="p-3">
+                                                {isExpired ? (
+                                                    <span className="px-2 py-1 text-xs bg-red-100 text-red-700">
+                                                        Expired
+                                                    </span>
+                                                ) : expiringSoon ? (
+                                                    <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700">
+                                                        Expiring Soon
+                                                    </span>
+                                                ) : (
+                                                    <span className="px-2 py-1 text-xs bg-green-100 text-green-700">
+                                                        Active
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            {/* File Icon */}
+                                            <td className="p-3">
+                                                <button onClick={() => handleDownload(cert)}>
+                                                    {cert.icon}
+                                                </button>
+                                            </td>
+
+                                            {/* Delete Action */}
+                                            <td className="p-3">
+                                                <Trash   className='text-red-600' onClick={() => handleDelete(cert.id)}/>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+
+                                {uploadedDocuments.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={8}
+                                            className="text-center py-4 text-gray-500 italic">
+                                            No certifications added yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                {/* Upload Modal */}
+                <UploadCertificationModal
+                    Mapcertifications={Mapcertifications}
+                    onSave={handleNewCertSave}
+                    showUploadModal={showUploadModal}
+                    setShowUploadModal={setShowUploadModal}
+                />
+            </div>
+        </>
     );
+
 };
 
+// --- Helper Functions (ported from original JS) ---
+const ratingLabel = (value) => {
+    const v = Number(value);
+    switch (v) {
+        case 1: return "1 - Needs Improvement";
+        case 2: return "2 - Meets Some Expectations";
+        case 3: return "3 - Meets Expectations";
+        case 4: return "4 - Exceeds Expectations";
+        case 5: return "5 - Outstanding";
+        default: return value;
+    }
+};
+
+const typeLabel = (type) => {
+    if (type === "90_day") return "90-day";
+    if (type === "annual") return "Annual";
+    if (type === "corrective") return "Corrective Action";
+    return type || "";
+};
+
+// --- Initial Data (ported from original JS) ---
+const initialEvaluations = [
+    {
+        id: "EVAL-2024-ANNUAL",
+        period: "2024 Annual",
+        type: "annual",
+        overallRating: 4,
+        reviewer: "Nurse Supervisor - J. Smith, RN",
+        completedDate: "2024-12-01",
+        nextReviewDate: "2025-12-01"
+    },
+    {
+        id: "EVAL-2023-90D",
+        period: "2023 90-Day",
+        type: "90_day",
+        overallRating: 3,
+        reviewer: "Scheduler - D. Miller",
+        completedDate: "2023-11-15",
+        nextReviewDate: "2024-11-15"
+    }
+];
+
+// --- React Component ---
+
 const EvaluateCertifications = () => {
-    const [isEvalModalOpen, setIsEvalModalOpen] = useState(false);
-    const { 
-        list: evaluations, 
-        setList: setEvaluations, 
-    } = useListManagement([
-        { id: 1, type: 'Quarterly Review', date: '2025-03-01', frequency: '30 Days', note: 'Next review in 3 months' },
-        { id: 2, type: 'Annual Evaluation', date: '2025-06-15', frequency: '60 Days', note: 'Full annual review scheduled' },
-    ]);
-    
-    const evaluationTypes = [
-        { name: 'Quarterly Review' }, 
-        { name: 'Annual Evaluation' }, 
-        { name: 'Ad-Hoc Review' }
+    const [evaluations, setEvaluations] = useState(initialEvaluations);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+
+    const customStyles = {
+        '--tw-legacy-header': '#e5edf7',
+        '--tw-legacy-border': '#c7c7c7',
+        '--tw-legacy-borderDark': '#9a9a9a',
+        '--tw-legacy-panel': '#ffffff',
+        '--tw-legacy-bg': '#f3f3f3',
+        '--tw-shadow-legacy': '0 1px 0 #ffffff inset, 0 0 0 1px #f8f8f8 inset'
+    };
+
+    // Handler to update an evaluation field when an input/select changes
+    const handleEvaluationChange = useCallback((index, field, value) => {
+        setEvaluations(prevEvals => {
+            const newEvals = [...prevEvals];
+            const evalToUpdate = { ...newEvals[index] };
+            evalToUpdate[field] = (field === 'overallRating') ? Number(value) : value;
+            newEvals[index] = evalToUpdate;
+            return newEvals;
+        });
+    }, []);
+
+    // Handler to add a new evaluation
+    const handleAddEvaluation = useCallback(() => {
+        const newId = "EVAL-NEW-" + Date.now();
+        const today = new Date().toISOString().slice(0, 10);
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        const nextDate = nextYear.toISOString().slice(0, 10);
+
+        const newEvaluation = {
+            id: newId,
+            period: "New Evaluation",
+            type: "annual",
+            overallRating: 3,
+            reviewer: "",
+            completedDate: today,
+            nextReviewDate: nextDate
+        };
+
+        setEvaluations(prevEvals => [...prevEvals, newEvaluation]);
+    }, []);
+
+    // Handler to open the delete confirmation modal
+    const openDeleteModal = useCallback((evalId, periodLabel) => {
+        setDeleteTarget({ id: evalId, periodLabel });
+        setIsDeleteModalOpen(true);
+    }, []);
+
+    // Handler to close the delete confirmation modal
+    const closeDeleteModal = useCallback(() => {
+        setDeleteTarget(null);
+        setIsDeleteModalOpen(false);
+    }, []);
+
+    // Handler to confirm and delete the evaluation
+    const confirmDeleteEvaluation = useCallback(() => {
+        if (!deleteTarget) return;
+        setEvaluations(prevEvals => prevEvals.filter(ev => ev.id !== deleteTarget.id));
+        closeDeleteModal();
+    }, [deleteTarget, closeDeleteModal]);
+
+    // Save Handler
+    const handleSaveAllChanges = () => {
+        console.log("Saving evaluations payload:", evaluations);
+        alert("Demo: evaluations JSON logged in console.");
+    };
+
+    // Calculate Summary data (using useMemo for optimization)
+    const summaryData = useMemo(() => {
+        if (evaluations.length === 0) {
+            return { latestEval: 'N/A', rating: 'N/A', nextReview: 'N/A', competency: 'N/A' };
+        }
+        const sortedEvals = [...evaluations].sort((a, b) => {
+            return new Date(b.completedDate) - new Date(a.completedDate);
+        });
+        const latest = sortedEvals[0];
+        const competencyRating = '3–4 (Competent–Advanced)';
+
+        return {
+            latestEval: `${latest.completedDate.slice(0, 4)} ${typeLabel(latest.type)}`,
+            rating: ratingLabel(latest.overallRating),
+            nextReview: latest.nextReviewDate,
+            competency: competencyRating
+        };
+    }, [evaluations]);
+
+    const selectOptions = [
+        { value: 1, label: "1 - Not yet competent" },
+        { value: 2, label: "2 - Needs supervision" },
+        { value: 3, label: "3 - Competent" },
+        { value: 4, label: "4 - Advanced" },
+        { value: 5, label: "5 - Trainer" },
     ];
 
-    const saveEvaluation = (newEntry) => {
-        setEvaluations(prev => [...prev, { ...newEntry, id: Date.now() }]);
-    };
+    const evaluationTypeOptions = [
+        { value: 1, label: "1 - Needs Improvement" },
+        { value: 2, label: "2 - Meets Some Expectations" },
+        { value: 3, label: "3 - Meets Expectations" },
+        { value: 4, label: "4 - Exceeds Expectations" },
+        { value: 5, label: "5 - Outstanding" },
+    ];
 
-    const removeEvaluation = (id) => {
-        setEvaluations(prev => prev.filter(item => item.id !== id));
-    };
+    const competencyFields = [
+        { name: 'adls', label: 'ADLs & personal care', defaultValue: 4 },
+        { name: 'meds', label: 'Medication assistance', defaultValue: 3 },
+        { name: 'dementia', label: 'Dementia / behaviors', defaultValue: 4 },
+        { name: 'documentation', label: 'Documentation & EMAR', defaultValue: 3 },
+    ];
 
-    const [isCAModalOpen, setIsCAModalOpen] = useState(false);
-    const [careAcademy, setCareAcademy] = useState({
-        status: 'In Progress', location: 'Online', enrolledDate: '2024-12-01', lastActivity: '2025-06-10'
-    });
-
-    const saveCareAcademy = (updatedData) => {
-        setCareAcademy(updatedData);
-    };
-
-    const collectData = () => {
-        const payload = {
-            evaluations,
-            careAcademy,
-        };
-        console.log('Evaluation Data to Submit:', payload);
-    };
+    // --- Component JSX Render ---
 
     return (
-        <div className="w-full mx-auto space-y-6">
-            <EvaluationModal 
-                onSave={saveEvaluation}
-                isOpen={isEvalModalOpen}
-                onClose={() => setIsEvalModalOpen(false)}
-                evaluationTypes={evaluationTypes}
-            />
-            <CareAcademyStatusModal
-                data={careAcademy}
-                onSave={saveCareAcademy}
-                isOpen={isCAModalOpen}
-                onClose={() => setIsCAModalOpen(false)}
-            />
+        <div style={customStyles} className="bg-[color:var(--tw-legacy-bg,#f3f3f3)] text-slate-800 text-[13px]">
+            <div className="mx-auto px-z pb-8">
 
-            {/* Caregiver Evaluations Section */}
-            <section className='border'>
-                <div className='flex p-2 justify-between items-center background-color border-b'>
-                    <h2 className="text-[16px] font-semibold text-black">Caregiver Evaluations</h2>
-                    <button
-                        onClick={() => setIsEvalModalOpen(true)}
-                        className="bg-[#2d21ce] text-white retro-btn text-sm py-1 px-3">
-                        + Add Evaluation
-                    </button>
-                </div>
-                
-                {evaluations.length === 0 ? (
-                    <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
-                        No evaluations recorded.
+                {/* PAGE HEADER */}
+                <header
+                    className="flex items-center justify-end background-color border p-2 mb-2">
+
+                    {/* Toolbar */}
+                    <div className="flex items-center gap-2">
+                        <button
+                            className="retro-btn"
+                            type="button"
+                            onClick={handleSaveAllChanges}>
+                            Save All Changes
+                        </button>
                     </div>
-                ) : (
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="table-background-color">
-                            <tr>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Type</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Date</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Reminder</th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-black uppercase tracking-wider">Note</th>
-                                <th className="px-3 py-2 text-center text-xs font-medium text-black uppercase tracking-wider">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="background-color divide-y divide-gray-200">
-                            {evaluations.map((item) => (
-                                <tr key={item.id}>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.type}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.date}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{item.frequency}</td>
-                                    <td className="px-3 py-2 text-sm text-gray-900 max-w-xs truncate">{item.note}</td>
-                                    <td className="px-3 py-2 whitespace-nowrap text-center text-sm font-medium">
-                                        <DeleteIcon
-                                            onClick={() => removeEvaluation(item.id)}
-                                            className="text-red-500 cursor-pointer hover:text-red-700 inline-block h-5 w-5"
-                                        />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
-            </section>
-            
-            {/* Care Plan Signatures (Unchanged) */}
-            <section className='border'>
-                <div className='border-b background-color p-2'>
-                    <h2 className="text-[16px] font-semibold text-black">Care Plan Signatures</h2>
-                </div>
-                <div className="border border-gray-300 p-3 text-center rounded-md text-black text-[14px] italic">
-                    No signatures stored (or no care plans found)
-                </div>
-            </section>
+                </header>
 
-            {/* CareAcademy Section (Display Table) */}
-            <section className='border background-color'>
-                <div className='flex justify-between items-center border-b p-2'>
-                    <h2 className="text-[16px] font-semibold text-black">CareAcademy Status</h2>
-                    <button
-                        onClick={() => setIsCAModalOpen(true)}
-                        className="bg-[#2d21ce] text-white retro-btn text-sm py-1 px-3">
-                        Edit Details
-                    </button>
+                {/* FORM WRAPPER */}
+                <div
+                    id="evaluationsForm"
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-3"
+                    data-caregiver-id="CG-10293"
+                    data-agency-id="AG-4410">
+                    <input type="hidden" name="caregiverId" value="CG-10293" />
+                    <input type="hidden" name="agencyId" value="AG-4410" />
+
+                    {/* LEFT: PERFORMANCE EVALUATIONS CRUD */}
+                    <section className="md:col-span-2 border  ">
+                        {/* Panel header */}
+                        <div className="flex items-center justify-between background-color border-b p-2">
+                            <div className="text-[14px] font-semibold text-slate-900">
+                                Performance Evaluations
+                                <span className="ml-1 text-[13px] font-normal text-slate-700">
+                                    (90-day, annual, corrective)
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleAddEvaluation}
+                                className="retro-btn">
+                                + Add Evaluation
+                            </button>
+                        </div>
+
+                        {/* Panel body */}
+                        <div className="p-2 space-y-2 text-[12px]">
+
+                            <p className="text-[13px] text-slate-700 mb-1">
+                                Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
+                            </p>
+
+                            {/* Evaluations CRUD table */}
+                            <div className="overflow-x-auto border">
+                                <table className="min-w-full border-collapse text-[11px]">
+                                    <thead className="bg-slate-100">
+                                        <tr>
+                                            <th className="border-b px-2 py-1 text-left w-28">Period</th>
+                                            <th className="border-b px-2 py-1 text-left w-28">Type</th>
+                                            <th className="border-b px-2 py-1 text-left w-24">Overall</th>
+                                            <th className="border-b px-2 py-1 text-left w-32">Reviewer</th>
+                                            <th className="border-b px-2 py-1 text-left w-28">Completed</th>
+                                            <th className="border-b px-2 py-1 text-left w-28">Next review</th>
+                                            <th className="border-b px-2 py-1 text-left w-24">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {evaluations.map((ev, index) => (
+                                            <tr key={ev.id} className="odd:bg-white even:bg-slate-100" data-eval-id={ev.id}>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <input
+                                                        type="text"
+                                                        name={`evaluations[${index}].period`}
+                                                        value={ev.period || ""}
+                                                        onChange={(e) => handleEvaluationChange(index, 'period', e.target.value)}
+                                                        className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
+                                                    <input type="hidden" name={`evaluations[${index}].id`} value={ev.id} />
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <select
+                                                        name={`evaluations[${index}].type`}
+                                                        value={ev.type}
+                                                        onChange={(e) => handleEvaluationChange(index, 'type', e.target.value)}
+                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
+                                                        <option value="90_day">90-day</option>
+                                                        <option value="annual">Annual</option>
+                                                        <option value="corrective">Corrective Action</option>
+                                                    </select>
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <select
+                                                        name={`evaluations[${index}].overallRating`}
+                                                        value={ev.overallRating}
+                                                        onChange={(e) => handleEvaluationChange(index, 'overallRating', e.target.value)}
+                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
+                                                        {evaluationTypeOptions.map(option => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <input
+                                                        type="text"
+                                                        name={`evaluations[${index}].reviewer`}
+                                                        value={ev.reviewer || ""}
+                                                        onChange={(e) => handleEvaluationChange(index, 'reviewer', e.target.value)}
+                                                        className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <input
+                                                        type="date"
+                                                        name={`evaluations[${index}].completedDate`}
+                                                        value={ev.completedDate || ""}
+                                                        onChange={(e) => handleEvaluationChange(index, 'completedDate', e.target.value)}
+                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <input
+                                                        type="date"
+                                                        name={`evaluations[${index}].nextReviewDate`}
+                                                        value={ev.nextReviewDate || ""}
+                                                        onChange={(e) => handleEvaluationChange(index, 'nextReviewDate', e.target.value)}
+                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
+                                                </td>
+                                                <td className="border-b border-slate-400 px-2 py-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openDeleteModal(ev.id, ev.period || typeLabel(ev.type))}
+                                                        className="border border-slate-300 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200">
+                                                        Del
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* RIGHT: QUICK COMPETENCIES + NOTES */}
+                    <aside className="border">
+                        <div className="background-color p-2 border-b text-[13px] font-semibold text-slate-800">
+                            Competencies &amp; Manager Notes
+                        </div>
+
+                        <div className="p-2 space-y-2 text-[13px]">
+                            {/* Competencies */}
+                            <fieldset className="border px-3 pb-3 pt-2">
+                                <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
+                                    Skills &amp; Competency Matrix (Quick View)
+                                </legend>
+
+                                <div className="space-y-2">
+                                    {competencyFields.map(field => (
+                                        <div key={field.name} className="flex items-center gap-2">
+                                            <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
+                                            <select
+                                                name={`competencies.${field.name}.rating`}
+                                                defaultValue={field.defaultValue} 
+                                                className="flex-1text-[11px] retro-input">
+                                                {selectOptions.map(option => (
+                                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <p className="mt-2 text-[13px] text-slate-900">
+                                    Store as numeric values to trend competency over time alongside evaluation scores.
+                                </p>
+                            </fieldset>
+
+                            {/* Manager notes */}
+                            <fieldset className="border px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[11px] font-semibold text-slate-700">
+                                    Manager Notes (Internal Only)
+                                </legend>
+
+                                <textarea
+                                    name="notes.manager"
+                                    rows="5"
+                                    defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
+                                    className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                ></textarea>
+
+                                <p className="mt-1 text-[11px] text-slate-900">
+                                    Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
+                                </p>
+                            </fieldset>
+
+                            {/* Summary */}
+                            <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+                                <div className="font-semibold mb-1">
+                                    Evaluation Snapshot (demo):
+                                </div>
+                                <ul className="list-disc pl-4 space-y-0.5">
+                                    <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
+                                    <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
+                                    <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </aside>
                 </div>
-                
-                {/* Display as a small table/key-value list */}
-                <table className="min-w-full divide-y divide-gray-200 text-sm">
-                    <tbody className='background-color'>
-                        <tr className="bg-white">
-                            <td className="px-3 py-2 font-medium text-gray-500 w-1/3">Status:</td>
-                            <td className="px-3 py-2 text-gray-900 w-2/3">{careAcademy.status}</td>
-                        </tr>
-                        <tr className="bg-gray-50">
-                            <td className="px-3 py-2 font-medium text-gray-500">Location:</td>
-                            <td className="px-3 py-2 text-gray-900">{careAcademy.location}</td>
-                        </tr>
-                        <tr className="bg-white">
-                            <td className="px-3 py-2 font-medium text-gray-500">Enrolled Date:</td>
-                            <td className="px-3 py-2 text-gray-900">{careAcademy.enrolledDate}</td>
-                        </tr>
-                        <tr className="bg-gray-50">
-                            <td className="px-3 py-2 font-medium text-gray-500">Last Activity:</td>
-                            <td className="px-3 py-2 text-gray-900">{careAcademy.lastActivity}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+            </div>
         </div>
     );
 };
@@ -399,6 +811,10 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
     const [loading, setLoading] = useState(false);
     const {clientId} = useParams();
     const caregiverId =  clientId;
+
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
     const getFileIcon = (fileName) => {
         const ext = fileName.split('.').pop().toLowerCase();
@@ -437,7 +853,9 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
 
     const handleSave = async () => {
         if (!certDetails.type || !certDetails.date || !certDetails.file) {
-            alert("Please fill in Certification Name, Expiry Date, and upload a file.");
+            setShowPopUp(true);
+            setPopUpTitle('Certifications');
+            setPopUpMessage('Please fill in Certification Name, Expiry Date, and upload a file');
             return;
         }
 
@@ -469,7 +887,6 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                 },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
-            console.log('fileUploadResponse', JSON.stringify(fileUploadResponse, null, 4));
             const caregiverAttachmentId = fileUploadResponse.data?.caregiverAttachmentId;
             if (!caregiverAttachmentId) throw new Error("File upload failed: No ID returned.");
             // Step 2: Save certification
@@ -485,152 +902,111 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
-            onSave(certResponse.data); // callback to parent to update UI/list
+            onSave(certResponse.data);
             setCertDetails(initialCertState);
             setSelectedFile(null);
             setShowUploadModal(false);
-            console.log('certResponse', JSON.stringify(certResponse.data, null, 4));
+            setShowPopUp(true);
+            setPopUpTitle('Certifications');
+            setPopUpMessage('Certification Added successfully');
         } catch (err) {
             console.log(err)
-            alert(err.response?.data?.message || err.message || "An error occurred during upload.");
+            setShowPopUp(true);
+            setPopUpTitle('Certifications');
+            setPopUpMessage('Unable to add certification at the moment');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <RetroModal
-            open={showUploadModal}
-            onSave={handleSave}
-            onClose={() => setShowUploadModal(false)}
-            title="Upload New Certification"
-            loading={loading}
-        >
-            <div className="space-y-4">
-                {/* File Upload */}
-                <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
-                    <UploadIcon className="text-black" fontSize="large" />
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <RetroModal
+                open={showUploadModal}
+                onSave={handleSave}
+                onClose={() => setShowUploadModal(false)}
+                title="Upload New Certification"
+                loading={loading}
+            >
+                <div className="space-y-4">
+                    {/* File Upload */}
+                    <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
+                        <UploadIcon className="text-black" fontSize="large" />
+                        <div>
+                            <p className="font-semibold text-gray-800">{selectedFile ? selectedFile.name : 'Select Here To Upload (PDF, DOCX, etc.)'}</p>
+                            <p className="text-sm text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
+                        </div>
+                        <input
+                            type="file"
+                            accept="application/*"
+                            className="hidden"
+                            onChange={handleFileChange}
+                            key={selectedFile ? selectedFile.name : 'no-file'}
+                        />
+                    </label>
+
+                    {/* Certification Type */}
                     <div>
-                        <p className="font-semibold text-gray-800">{selectedFile ? selectedFile.name : 'Select Here To Upload (PDF, DOCX, etc.)'}</p>
-                        <p className="text-sm text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
+                        <label className='block text-[14px] text-black mb-1'>Certification Name</label>
+                        <select
+                            value={certDetails.type}
+                            onChange={(e) => handleChange('type', e.target.value)}
+                            className="retro-input w-full p-2 border"
+                        >
+                            <option value="">Select a Certification...</option>
+                            {Mapcertifications.map((cert, certIndex) => (
+                                <option key={certIndex} value={cert.name}>{cert.name}</option>
+                            ))}
+                        </select>
                     </div>
-                    <input
-                        type="file"
-                        accept="application/*"
-                        className="hidden"
-                        onChange={handleFileChange}
-                        key={selectedFile ? selectedFile.name : 'no-file'}
-                    />
-                </label>
 
-                {/* Certification Type */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Certification Name</label>
-                    <select
-                        value={certDetails.type}
-                        onChange={(e) => handleChange('type', e.target.value)}
-                        className="retro-input w-full p-2 border"
-                    >
-                        <option value="">Select a Certification...</option>
-                        {Mapcertifications.map((cert, certIndex) => (
-                            <option key={certIndex} value={cert.name}>{cert.name}</option>
-                        ))}
-                    </select>
-                </div>
+                    {/* Expiry Date */}
+                    <div>
+                        <label className='block text-[14px] text-black mb-1'>Expiry Date</label>
+                        <input
+                            className='retro-input w-full p-2 border'
+                            type="date"
+                            value={certDetails.date}
+                            onChange={(e) => handleChange('date', e.target.value)}
+                        />
+                    </div>
 
-                {/* Expiry Date */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Expiry Date</label>
-                    <input
-                        className='retro-input w-full p-2 border'
-                        type="date"
-                        value={certDetails.date}
-                        onChange={(e) => handleChange('date', e.target.value)}
-                    />
-                </div>
+                    {/* Reminder Frequency */}
+                    <div>
+                        <label className='block text-[14px] text-black mb-1'>Reminder</label>
+                        <select
+                            className='retro-input w-full p-2 border'
+                            value={certDetails.frequency}
+                            onChange={(e) => handleChange('frequency', e.target.value)}
+                        >
+                            <option>7 Days</option>
+                            <option>14 Days</option>
+                            <option>30 Days</option>
+                        </select>
+                    </div>
 
-                {/* Reminder Frequency */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Reminder</label>
-                    <select
-                        className='retro-input w-full p-2 border'
-                        value={certDetails.frequency}
-                        onChange={(e) => handleChange('frequency', e.target.value)}
-                    >
-                        <option>7 Days</option>
-                        <option>14 Days</option>
-                        <option>30 Days</option>
-                    </select>
+                    {/* Note */}
+                    <div>
+                        <label className='block text-[14px] text-black mb-1'>Note</label>
+                        <input
+                            type="text"
+                            value={certDetails.note}
+                            placeholder="Optional Note"
+                            onChange={(e) => handleChange('note', e.target.value)}
+                            className="retro-input w-full p-2 border"
+                        />
+                    </div>
                 </div>
-
-                {/* Note */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Note</label>
-                    <input
-                        type="text"
-                        value={certDetails.note}
-                        placeholder="Optional Note"
-                        onChange={(e) => handleChange('note', e.target.value)}
-                        className="retro-input w-full p-2 border"
-                    />
-                </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 };
 
-
-const CertificationCard = ({ cert, onDownload, onDelete }) => {
-    return (
-        <div className="flex flex-col background-color  shadow-md border  transition hover:shadow-lg">
-            {/* Header */}
-            <div className="flex flex-col items-center p-2 mb-4">
-                <div className="w-12 h-12 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-2">
-                    {cert.icon || <FileText size={24} />}
-                </div>
-                <h3 className="text-lg font-semibold text-gray-800 text-center truncate w-full">
-                    {cert.type || cert.name}
-                </h3>
-            </div>
-
-            {/* Details */}
-            <div className="text-sm text-gray-700 p-2 space-y-2">
-                <p>
-                    <span className="font-medium text-gray-600">File:</span>{" "}
-                    <span className="truncate block text-gray-800">{cert.name}</span>
-                </p>
-                <p>
-                    <span className="font-medium text-gray-600">Expires:</span>{" "}
-                    <span className="text-gray-800">{cert.date}</span>
-                </p>
-                <p>
-                    <span className="font-medium text-gray-600">Reminder:</span>{" "}
-                    <span className="text-gray-800">{cert.frequency}</span>
-                </p>
-                {cert.note && (
-                    <p>
-                        <span className="font-medium text-gray-600">Note:</span>{" "}
-                        <span className="text-gray-800">{cert.note}</span>
-                    </p>
-                )}
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-between p-2 border-t pt-3">
-                <button
-                    onClick={() => onDownload(cert)}
-                    className="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium transition">
-                    <DownloadIcon size={16} /> Download
-                </button>
-                <button
-                    onClick={() => onDelete(cert.id)}
-                    className="flex items-center gap-1 text-red-600 hover:text-red-800 text-sm font-medium transition">
-                    <DeleteIcon size={16} /> Delete
-                </button>
-            </div>
-        </div>
-    );
-};
 
 const EvaluationModal = ({ onSave, isOpen, onClose, evaluationTypes }) => {
     const initialEvalState = {

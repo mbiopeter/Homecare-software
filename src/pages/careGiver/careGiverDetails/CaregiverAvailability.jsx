@@ -1,332 +1,647 @@
-import React, { useState, useEffect } from 'react';
-import {RetroModal} from '../../../components/RetroModal';
+import React, { useContext, useEffect, useState } from 'react';
+import { getGlobalShifts, VisitsContext } from '../../../api/FetchContextApi';
+const getInitialAvailabilityState = () => {
+    const defaultDay = { enabled: false, start: '', end: '', maxHours: '' };
+    const defaultShifts = { day: false, eve: false, noc: false };
 
-const AvailabilityModal = ({ slot, onSave, showModal, setShowModal }) => {
+    return {
+        monday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
+        tuesday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
+        wednesday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true, noc: true } }, // Example with multiple shifts
+        thursday: { ...defaultDay, enabled: true, start: '09:00', end: '17:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
+        friday: { ...defaultDay, enabled: true, start: '08:00', end: '14:00', maxHours: '6', shifts: { ...defaultShifts, day: true } },
+        saturday: { ...defaultDay, shifts: defaultShifts },
+        sunday: { ...defaultDay, shifts: defaultShifts },
+    };
+};
 
-    const [dayDetails, setDayDetails] = useState(slot);
+const getInitialPreferencesState = () => ({
+    travelRadiusMiles: 25,
+    clientTypes: {
+        geriatric: true,
+        postAcute: false,
+        memoryCare: true,
+        behavioral: false,
+    },
+    clinicalComfort: 'standard',
+    notifications: {
+        schedule: { sms: true, email: true, inApp: false },
+        openShifts: { daytime: true, overnight: false },
+    },
+    reminderLeadTime: '4h',
+    allowDoubleShifts: true,
+    avoidClassDays: false,
+    internalNotes: 'Prefers Yakima/East Valley clients. Avoid >30mi winter night shifts. Excellent with dementia and redirecting behaviors.',
+});
+
+const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' }) => {
+    // 1. STATE MANAGEMENT
+    const [availability, setAvailability] = useState();
+    const [preferences, setPreferences] = useState(getInitialPreferencesState());
+    const [pattern, setPattern] = useState({
+        defaultWorkDays: 'Mon–Fri',
+        defaultStart: '08:00',
+        defaultEnd: '16:00',
+    });
+
+    const { fetchVisits } = useContext(VisitsContext);
+    const [shifts, setShifts] = useState([]);
 
     useEffect(() => {
-        setDayDetails(slot);
-    }, [slot]);
+        fetchVisits();
+        const allShifts = getGlobalShifts();
+        setShifts(allShifts);
+    }, [])
 
-    const handleChange = (field, value) => {
-        setDayDetails(prev => ({ ...prev, [field]: value }));
+    useEffect(() => {
+        console.log('shifts:', JSON.stringify(shifts, null, 4));
+    }, [shifts])
+
+
+
+    // Assuming this ID is static for the current form instance
+    const WEEK_TEMPLATE_ID = 'WEEKDAY-STD-001';
+
+    // --- State Handlers (Unchanged from previous version for brevity) ---
+
+    const handlePatternChange = (e) => {
+        const { name, value } = e.target;
+        setPattern(prev => ({ ...prev, [name.split('.')[1]]: value }));
     };
 
-    const handleSave = () => {
-        if (dayDetails.available && (!dayDetails.start || !dayDetails.end)) {
-            alert("Please provide start and end times if the caregiver is available.");
-            return;
+    const handleAvailabilityChange = (day, field) => (e) => {
+        const { type, checked, value } = e.target;
+        const isCheckbox = type === 'checkbox';
+
+        setAvailability(prev => ({
+            ...prev,
+            [day]: {
+                ...prev[day],
+                // Handle nested 'shifts' or top-level fields
+                ...(field.startsWith('shifts.') ?
+                    { shifts: { ...prev[day].shifts, [field.split('.')[1]]: checked } } :
+                    { [field]: isCheckbox ? checked : value })
+            },
+        }));
+    };
+
+    const handlePreferencesChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        const parts = name.split('.'); // e.g., ['preferences', 'clientTypes', 'geriatric']
+
+        if (parts.length === 2) {
+            setPreferences(prev => ({
+                ...prev,
+                [parts[1]]: type === 'checkbox' ? checked : value
+            }));
+        } else if (parts.length === 3) {
+            setPreferences(prev => ({
+                ...prev,
+                [parts[1]]: {
+                    ...prev[parts[1]],
+                    [parts[2]]: type === 'checkbox' ? checked : value,
+                },
+            }));
+        } else if (parts.length === 4) {
+            setPreferences(prev => ({
+                ...prev,
+                [parts[1]]: {
+                    ...prev[parts[1]],
+                    [parts[2]]: {
+                        ...prev[parts[1]][parts[2]],
+                        [parts[3]]: checked,
+                    },
+                },
+            }));
         }
-        onSave(dayDetails);
     };
 
-    return (
-        <RetroModal open={showModal} onSave={handleSave} onClose={() => setShowModal(false)} title={`Edit ${slot.day} Availability`}>
-            <div className="space-y-4 p-2">
-                {/* Availability Checkbox */}
-                <div className='flex items-center gap-4'>
-                    <label className="w-32 font-medium text-black">Available?</label>
-                    <input
-                        type="checkbox"
-                        checked={dayDetails.available}
-                        onChange={(e) => handleChange('available', e.target.checked)}
-                        className="h-5 w-5"
-                    />
-                </div>
+    // --- Finalized Submission Logic ---
 
-                {/* Time Inputs */}
-                {dayDetails.available && (
-                    <>
-                        <div className='flex items-center gap-4'>
-                            <label className="w-32 text-black">Start Time</label>
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const requestBody = {
+            caregiverId: caregiverId,
+            agencyId: agencyId,
+            weekTemplateId: WEEK_TEMPLATE_ID,
+            pattern: pattern,
+            availability: availability,
+            preferences: preferences
+        };
+
+        console.log('--- Submitting Caregiver Availability Data ---');
+        console.log('Payload/Request Body:');
+        console.log(JSON.stringify(requestBody, null, 4));
+
+        alert('Data collected! Check console (F12) for the 4-space indented JSON payload/Request Body.');
+    };
+
+    const normalizedShifts = shifts.map(s => ({
+        key: s.code.toLowerCase(),
+        code: s.code,
+        label: `${s.label} (${s.start}–${s.end})`
+    }));
+
+    const getShiftNamesForDay = () => {
+        if (!shifts) return [];
+
+        return shifts.map(s => ({
+            key: s.code.toLowerCase(),
+            code: s.code,
+            start: s.start,
+            end: s.end
+        }));
+    };
+
+    useEffect(() => {
+        if (!shifts || shifts.length === 0) return;
+
+        // Build default availability structure for each day
+        const defaultDay = () => ({
+            enabled: false,
+            start: "",
+            end: "",
+            maxHours: "",
+            shifts: {},      // Will be filled below
+            shiftTimes: {},  // Will be filled below
+        });
+
+        const allDays = [
+            "monday","tuesday","wednesday","thursday","friday","saturday","sunday"
+        ];
+
+        setAvailability(prev => {
+            const base = prev || {}; // if null, start fresh
+
+            const updated = { ...base };
+
+            allDays.forEach(day => {
+                if (!updated[day]) updated[day] = defaultDay();
+
+                shifts.forEach(s => {
+                    const key = s.code.toLowerCase();
+
+                    // checkbox flag
+                    if (updated[day].shifts[key] === undefined) {
+                        updated[day].shifts[key] = false;
+                    }
+
+                    // time store
+                    if (!updated[day].shiftTimes[key]) {
+                        updated[day].shiftTimes[key] = {
+                            start: s.start,
+                            end: s.end
+                        };
+                    }
+                });
+            });
+
+            return updated;
+        });
+    }, [shifts]);
+
+
+
+
+    // Helper function for rendering table rows (for clean JSX)
+    const renderAvailabilityRow = (day) => {
+        const dayData = availability[day];
+        const shiftNames = getShiftNamesForDay(day);
+
+        const selectedShiftKeys = shiftNames
+            .filter(s => dayData.shifts[s.key])
+            .map(s => s.key);
+
+        const hasSelectedShifts = selectedShiftKeys.length > 0;
+
+        // ---------------------------------------------
+        // Render shift time rows ONLY for selected shifts
+        // ---------------------------------------------
+        const renderShiftTimeInputs = () => {
+            return selectedShiftKeys.map((shiftKey) => {
+                const shift = shiftNames.find((s) => s.key === shiftKey);
+                const shiftTimes = dayData.shiftTimes?.[shiftKey] || { start: "", end: "" };
+
+                return (
+                    <tr key={`${day}-${shiftKey}-times`} className="bg-blue-50">
+                        <td className="border-b border-slate-200 px-2 py-1"></td>
+
+                        <td className="border-b border-slate-200 px-2 py-1 text-[12px] font-medium">
+                            {shift.code} Shift
+                        </td>
+
+                        {/* Shift Start */}
+                        <td className="border-b border-slate-200 px-2 py-1">
                             <input
                                 type="time"
-                                value={dayDetails.start}
-                                onChange={(e) => handleChange('start', e.target.value)}
-                                className="retro-input w-full"
+                                value={shiftTimes.start}
+                                disabled={!dayData.enabled}
+                                onChange={(e) =>
+                                    handleAvailabilityChange(day, `shiftTimes.${shiftKey}.start`)(e)
+                                }
+                                className="w-full border border-slate-500 px-1 py-0.5 focus:outline-none 
+                                    focus:border-blue-600 focus:ring-1 focus:ring-blue-300 disabled:bg-slate-100"
                             />
-                        </div>
-                        <div className='flex items-center gap-4'>
-                            <label className="w-32 text-black">End Time</label>
+                        </td>
+
+                        {/* Shift End */}
+                        <td className="border-b border-slate-200 px-2 py-1">
                             <input
                                 type="time"
-                                value={dayDetails.end}
-                                onChange={(e) => handleChange('end', e.target.value)}
-                                className="retro-input w-full"
+                                value={shiftTimes.end}
+                                disabled={!dayData.enabled}
+                                onChange={(e) =>
+                                    handleAvailabilityChange(day, `shiftTimes.${shiftKey}.end`)(e)
+                                }
+                                className="w-full border border-slate-500 px-1 py-0.5 focus:outline-none 
+                                    focus:border-blue-600 focus:ring-1 focus:ring-blue-300 disabled:bg-slate-100"
                             />
-                        </div>
+                        </td>
 
-                        {/* Overnight Checkbox */}
-                        <div className='flex items-center gap-4'>
-                            <label className="w-32 text-black">Overnight Shift</label>
+                        <td className="border-b border-slate-200 px-2 py-1"></td>
+                        <td className="border-b border-slate-200 px-2 py-1"></td>
+                    </tr>
+                );
+            });
+        };
+
+        // ---------------------------------------------
+        // Main Row
+        // hide global start/end when shifts are selected
+        // ---------------------------------------------
+        return (
+            <>
+                <tr key={day} className="odd:bg-white even:bg-slate-100" data-day={day}>
+                    {/* Day label */}
+                    <td className="border-b border-slate-200 px-2 py-1 font-medium text-slate-900 capitalize">
+                        {day}
+                    </td>
+
+                    {/* Enabled checkbox */}
+                    <td className="border-b border-slate-200 px-2 py-1">
+                        <label className="inline-flex items-center gap-1 text-[12px]">
                             <input
                                 type="checkbox"
-                                checked={dayDetails.overnight}
-                                onChange={(e) => handleChange('overnight', e.target.checked)}
-                                className="h-5 w-5"
+                                name={`availability.${day}.enabled`}
+                                className="h-3.5 w-3.5 border-slate-500"
+                                checked={dayData.enabled}
+                                onChange={handleAvailabilityChange(day, 'enabled')}
                             />
-                        </div>
-                        
-                        {/* Travel Distance */}
-                        <div className='flex items-center gap-4'>
-                            <label className="w-32 text-black">Max Distance (mi)</label>
+                            <span>Available</span>
+                        </label>
+                    </td>
+
+                    {/* Global Start (HIDE if shift selected) */}
+                    <td className="border-b border-slate-200 px-2 py-1">
+                        {!hasSelectedShifts && (
                             <input
-                                type="number"
-                                value={dayDetails.travelDistance}
-                                onChange={(e) => handleChange('travelDistance', e.target.value)}
-                                className="retro-input w-full"
+                                type="time"
+                                name={`availability.${day}.start`}
+                                value={dayData.start}
+                                onChange={handleAvailabilityChange(day, 'start')}
+                                disabled={!dayData.enabled}
+                                className="w-full border border-slate-500 px-1 py-0.5 focus:outline-none 
+                                    focus:border-blue-600 focus:ring-1 focus:ring-blue-300 disabled:bg-slate-100"
                             />
+                        )}
+                    </td>
+
+                    {/* Global End (HIDE if shift selected) */}
+                    <td className="border-b border-slate-200 px-2 py-1">
+                        {!hasSelectedShifts && (
+                            <input
+                                type="time"
+                                name={`availability.${day}.end`}
+                                value={dayData.end}
+                                onChange={handleAvailabilityChange(day, 'end')}
+                                disabled={!dayData.enabled}
+                                className="w-full border border-slate-500 px-1 py-0.5 focus:outline-none 
+                                    focus:border-blue-600 focus:ring-1 focus:ring-blue-300 disabled:bg-slate-100"
+                            />
+                        )}
+                    </td>
+
+                    {/* Preferred Shifts */}
+                    <td className="border-b border-slate-200 px-2 py-1">
+                        <div className="flex flex-wrap gap-2">
+                            {shiftNames.map((shift) => (
+                                <label
+                                    key={`${day}-${shift.key}`}
+                                    className="inline-flex items-center gap-1"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        className="h-3.5 w-3.5 border-slate-500"
+                                        checked={dayData.shifts[shift.key] || false}
+                                        disabled={!dayData.enabled}
+                                        onChange={(e) => {
+                                            const checked = e.target.checked;
+                                            handleAvailabilityChange(day, `shifts.${shift.key}`)(e);
+
+                                            if (checked) {
+                                                // Auto-fill shift start & end
+                                                handleAvailabilityChange(
+                                                    day,
+                                                    `shiftTimes.${shift.key}.start`
+                                                )({ target: { value: shift.start } });
+
+                                                handleAvailabilityChange(
+                                                    day,
+                                                    `shiftTimes.${shift.key}.end`
+                                                )({ target: { value: shift.end } });
+                                            }
+                                        }}
+                                    />
+                                    <span className="text-[11px]">{shift.code}</span>
+                                </label>
+                            ))}
                         </div>
-                    </>
-                )}
-                {!dayDetails.available && <p className="text-sm text-gray-500 italic">Toggle 'Available' to enter time slots.</p>}
-            </div>
-        </RetroModal>
-    );
-};
+                    </td>
 
-
-const PreferencesModal = ({ data, onSave, setShowModal, showModal }) => {
-    const [prefDetails, setPrefDetails] = useState(data);
-    useEffect(() => {
-        setPrefDetails(data);
-    }, [data, showModal]);
-
-    const handleChange = (field, value) => {
-        setPrefDetails(prev => ({ ...prev, [field]: value }));
-    };
-
-    const handleSave = () => {
-        onSave(prefDetails);
-    };
-
-    return (
-        <RetroModal open={showModal} onSave={handleSave} onClose={() => setShowModal(false)} title="Edit Caregiver Preferences">
-            <div className="space-y-4 p-2">
-                {/* Preferred Shift */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Preferred Shift</label>
-                    <select
-                        value={prefDetails.preferredShift}
-                        onChange={(e) => handleChange('preferredShift', e.target.value)}
-                        className="retro-input w-full">
-                        <option value="">Select Shift</option>
-                        <option value="Morning">Morning (AM)</option>
-                        <option value="Afternoon">Afternoon (PM)</option>
-                        <option value="Night">Night</option>
-                        <option value="Overnight">Overnight</option>
-                    </select>
-                </div>
-
-                {/* Max Weekly Hours */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Max Weekly Hours</label>
-                    <input
-                        type="number"
-                        value={prefDetails.maxWeeklyHours}
-                        onChange={(e) => handleChange('maxWeeklyHours', e.target.value)}
-                        className="retro-input w-full"/>
-                </div>
-
-                {/* Preferred Clients/Region */}
-                <div className='flex gap-4'>
-                    <div className='w-1/2'>
-                        <label className='block text-[14px] text-black mb-1'>Preferred Region/Zone</label>
-                        <input
-                            type="text"
-                            value={prefDetails.region}
-                            onChange={(e) => handleChange('region', e.target.value)}
-                            placeholder="e.g. North Side"
-                            className="retro-input w-full"/>
-                    </div>
-                    <div className='w-1/2'>
-                        <label className='block text-[14px] text-black mb-1'>Max Travel Distance (mi)</label>
+                    {/* Max hours */}
+                    <td className="border-b border-slate-200 px-2 py-1">
                         <input
                             type="number"
-                            value={prefDetails.maxDistance}
-                            onChange={(e) => handleChange('maxDistance', e.target.value)}
-                            className="retro-input w-full"/>
-                    </div>
-                </div>
+                            min="0" step="0.5"
+                            name={`availability.${day}.maxHours`}
+                            value={dayData.maxHours}
+                            onChange={handleAvailabilityChange(day, 'maxHours')}
+                            disabled={!dayData.enabled}
+                            className="w-full border border-slate-400 px-1 py-0.5 text-right focus:outline-none 
+                                focus:border-blue-600 focus:ring-1 focus:ring-blue-300 disabled:bg-slate-100"
+                        />
+                    </td>
+                </tr>
 
-                {/* Weekend Only Checkbox */}
-                <div className="flex items-center gap-2 pt-2">
-                    <input
-                        type="checkbox"
-                        checked={prefDetails.weekendOnly}
-                        onChange={(e) => handleChange('weekendOnly', e.target.checked)}
-                    />
-                    <label className="text-sm text-black">Weekend Only Availability</label>
-                </div>
-
-                {/* Notes */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Additional Notes</label>
-                    <textarea
-                        rows={3}
-                        value={prefDetails.notes}
-                        onChange={(e) => handleChange('notes', e.target.value)}
-                        className="retro-input w-full"
-                        placeholder="Any constraints, language preferences, etc."/>
-                </div>
-            </div>
-        </RetroModal>
-    );
-};
-
-
-const CaregiverAvailability = () => {
-    const initialAvailability = [
-        { day: 'Monday', available: true, start: '08:00', end: '17:00', overnight: false, travelDistance: '15' },
-        { day: 'Tuesday', available: false, start: '', end: '', overnight: false, travelDistance: '' },
-        { day: 'Wednesday', available: true, start: '09:00', end: '13:00', overnight: false, travelDistance: '10' },
-        { day: 'Thursday', available: false, start: '', end: '', overnight: false, travelDistance: '' },
-        { day: 'Friday', available: true, start: '18:00', end: '06:00', overnight: true, travelDistance: '20' },
-        { day: 'Saturday', available: false, start: '', end: '', overnight: false, travelDistance: '' },
-        { day: 'Sunday', available: true, start: '09:00', end: '17:00', overnight: false, travelDistance: '15' },
-    ];
-    const [availability, setAvailability] = useState(initialAvailability);
-    const [isAvailModalOpen, setIsAvailModalOpen] = useState(false);
-    const [currentSlot, setCurrentSlot] = useState(initialAvailability[0]);
-    const [currentSlotIndex, setCurrentSlotIndex] = useState(0);
-
-    const openAvailModal = (slot, index) => {
-        setCurrentSlot(slot);
-        setCurrentSlotIndex(index);
-        setIsAvailModalOpen(true);
+                {/* Dynamically rendered shift rows */}
+                {renderShiftTimeInputs()}
+            </>
+        );
     };
 
-    const saveAvailability = (updatedSlot) => {
-        const updated = [...availability];
-        updated[currentSlotIndex] = updatedSlot;
-        setAvailability(updated);
-        setIsAvailModalOpen(false);
-    };
 
-    // --- PREFERENCES STATE ---
-    const initialPreferences = {
-        preferredShift: 'Afternoon',
-        maxWeeklyHours: '40',
-        preferredClients: 'Seniors',
-        region: 'North Side',
-        maxDistance: '20',
-        weekendOnly: false,
-        notes: 'Available for short notice shifts.',
-    };
-    const [preferences, setPreferences] = useState(initialPreferences);
-    const [isPrefModalOpen, setIsPrefModalOpen] = useState(false);
-
-    const savePreferences = (updatedData) => {
-        setPreferences(updatedData);
-        setIsPrefModalOpen(false);
-    };
-
-    const collectData = () => {
-        const payload = {
-            availability,
-            preferences,
-        };
-        console.log('Caregiver Data to Submit:', payload);
-    };
-
-    const getAvailabilityStatus = (slot) => {
-        if (!slot.available) {
-            return { status: 'Unavailable', detail: 'Not available this day.', style: 'bg-red-100 border-red-400 text-red-700' };
-        }
-        let time = `${slot.start} - ${slot.end}`;
-        let notes = [];
-        if (slot.overnight) notes.push('Overnight');
-        if (slot.travelDistance) notes.push(`${slot.travelDistance} mi max`);
-        
-        return { 
-            status: 'Available', 
-            detail: `${time} (${notes.join(', ')})`, 
-            style: 'bg-green-100 border-green-400 text-green-700' 
-        };
-    };
-
+    // 3. JSX RENDER
     return (
-        <div className="p-2 w-full h-[72vh] overflow-auto mx-auto space-y-6">
-            
-            {/* Modals */}
-            <AvailabilityModal 
-                slot={currentSlot}
-                onSave={saveAvailability}
-                showModal={isAvailModalOpen}
-                setShowModal={setIsAvailModalOpen}/>
-            <PreferencesModal
-                data={preferences}
-                onSave={savePreferences}
-                showModal={isPrefModalOpen}
-                setShowModal={setIsPrefModalOpen}/>
+        <div className=" bg-slate-100 text-slate-800 text-[13px]">
+            <div className="mx-auto p-2">
 
-
-            {/* Weekly Availability Section (Cards) */}
-            <section className="border w-full">
-                <div className='flex background-color justify-between items-center border-b p-2'>
-                    <h2 className="text-[16px] font-semibold text-black">Weekly Availability</h2>
-                </div>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-2">
-                    {availability.map((slot, index) => {
-                        const status = getAvailabilityStatus(slot);
-                        return (
-                            <div 
-                                key={slot.day} 
-                                className={`border p-4 shadow-sm cursor-pointer ${status.style}`}
-                                onClick={() => openAvailModal(slot, index)}>
-                                <h3 className="font-bold text-lg mb-1">{slot.day}</h3>
-                                <p className="text-sm font-semibold">{status.status}</p>
-                                <p className="text-xs truncate">{status.detail}</p>
-                                <p className="text-xs mt-2 italic text-blue-600">Click to Edit</p>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
-
-            {/* Preferences Section (Single Card Display) */}
-            <section className="border ">
-                <div className='flex justify-between items-center border-b background-color p-2'>
-                    <h2 className="text-[16px] font-semibold text-black">General Preferences</h2>
-                    <button
-                        onClick={() => setIsPrefModalOpen(true)}
-                        className="bg-[#2d21ce] text-white retro-btn text-sm py-1 px-3">
-                        Edit Preferences
-                    </button>
-                </div>
-                
-                {/* Single, detailed Card for Preferences */}
-                <div className="border border-gray-300 rounded-lg shadow-md ">
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div className=" p-2 font-semibold text-gray-700">Preferred Shift:</div>
-                        <div className=" p-2 text-gray-900">{preferences.preferredShift || 'Any'}</div>
-                        
-                        <div className=" p-2 font-semibold text-gray-700">Max Weekly Hours:</div>
-                        <div className=" p-2 text-gray-900">{preferences.maxWeeklyHours || 'N/A'} hrs</div>
-
-                        <div className=" p-2 font-semibold text-gray-700">Max Distance:</div>
-                        <div className=" p-2 text-gray-900">{preferences.maxDistance || 'N/A'} miles</div>
-                        
-                        <div className=" p-2 font-semibold text-gray-700">Preferred Region:</div>
-                        <div className=" p-2 text-gray-900">{preferences.region || 'Any'}</div>
-                        
-                        <div className=" p-2 font-semibold text-gray-700">Weekend Only:</div>
-                        <div className=" p-2 text-gray-900">
-                            <span className={`font-bold ${preferences.weekendOnly ? 'text-red-500' : 'text-green-500'}`}>
-                                {preferences.weekendOnly ? 'Yes' : 'No'}
-                            </span>
-                        </div>
-                        
-                        <div className="font-semibold p-2 text-gray-700">Preferred Clients:</div>
-                        <div className="text-gray-900 p-2">{preferences.preferredClients || 'Any'}</div>
-
-                        <div className="font-semibold p-2 text-gray-700 col-span-2 mt-2 border-t pt-2">Notes:</div>
-                        <div className="text-gray-900 p-2 italic col-span-2 break-words">{preferences.notes || 'No additional notes provided.'}</div>
+                {/* Page Header */}
+                <header
+                    className={`flex items-center justify-end border p-2 background-color mb-2`}    >
+                    {/* Toolbar */}
+                    <div className="flex items-center gap-2">
+                        <button
+                            className="retro-btn"
+                            type="button">
+                            Cancel
+                        </button>
+                        <button
+                            className="retro-btn"
+                            type="submit"
+                            onClick={handleSubmit}>
+                            Save Changes
+                        </button>
                     </div>
-                </div>
-            </section>
+                </header>
+
+                {/* FORM WRAPPER */}
+                <form onSubmit={handleSubmit} id="caregiverAvailabilityForm" className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {/* Hidden IDs for backend */}
+                    <input type="hidden" name="caregiverId" value={caregiverId} />
+                    <input type="hidden" name="agencyId" value={agencyId} />
+                    <input type="hidden" name="weekTemplateId" value={WEEK_TEMPLATE_ID} />
+
+                    {/* Left: Weekly Availability */}
+                    <section className={`md:col-span-2 border `}>
+                        {/* Panel header */}
+                        <div className={`flex items-center justify-between  border-b p-2 background-color`}>
+                            <div className="text-[14px] font-semibold text-slate-8900">
+                                Weekly Availability
+                                <span className="ml-1 text-[13px] font-normal text-slate-800">
+                                    (Drives auto-matching, open shifts &amp; overtime rules)
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                                <span className="inline-flex items-center gap-1">
+                                    <span className="w-3 h-3 border border-slate-400 bg-slate-100 inline-block"></span>
+                                    Unavailable
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                    <span className="w-3 h-3 border border-blue-600 bg-blue-400 inline-block"></span>
+                                    Available
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Body */}
+                        <div className="p-3 space-y-3">
+                            {/* General pattern */}
+                            <fieldset className="border  px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[11px] font-semibold text-slate-900">
+                                    General Pattern
+                                </legend>
+                                <div className="grid gap-2 md:grid-cols-3 text-[13px]">
+                                    <div className="flex items-center gap-2">
+                                        <label htmlFor="defaultWorkDays" className="w-32 text-[11px] text-slate-900">Default work days</label>
+                                        <input type="text" id="defaultWorkDays" name="pattern.defaultWorkDays"
+                                            className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={pattern.defaultWorkDays} onChange={handlePatternChange} placeholder="Mon–Fri, Weekends, Custom" readOnly />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <label htmlFor="defaultStart" className="w-28 text-[11px] text-slate-900">Default start</label>
+                                        <input type="time" id="defaultStart" name="pattern.defaultStart"
+                                            className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={pattern.defaultStart} onChange={handlePatternChange} readOnly />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <label htmlFor="defaultEnd" className="w-28 text-[11px] text-slate-900">Default end</label>
+                                        <input type="time" id="defaultEnd" name="pattern.defaultEnd"
+                                            className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={pattern.defaultEnd} onChange={handlePatternChange} readOnly />
+                                    </div>
+                                </div>
+                                <p className="mt-1 text-[13px] text-slate-900">
+                                    Demo: Clementine is available weekdays 8am–4pm by default. Day-specific overrides below.
+                                </p>
+                            </fieldset>
+
+                            {/* Weekly table */}
+                            <fieldset className="border px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[11px] font-semibold text-slate-900">
+                                    Day-by-Day Availability (Demo)
+                                </legend>
+
+                                <div className="overflow-x-auto border " data-week-template="standard-week">
+                                    <table className="min-w-full border-collapse text-[12px]">
+                                        <thead className="background-color">
+                                            <tr>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left w-28">Day</th>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left w-28">Available?</th>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left w-28">Start</th>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left w-28">End</th>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left">Preferred shifts</th>
+                                                <th className="border-b border-slate-500 px-2 py-1 text-left w-32">Max hrs</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {availability ? Object.keys(availability).map(renderAvailabilityRow) :
+                                                <tr>
+                                                    <td colSpan={6} className='text-[12px] text-slate-900 p-2'>No shift available at the moment</td>
+                                                </tr>}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div className="mt-2 flex items-center justify-between text-[11px] text-slate-900" data-demo-weekly-summary data-configured-hours="38" data-target-hours="40">
+                                    <span>
+                                        Demo: Configured hours Mon–Fri ≈ <span className="font-semibold">38h</span> of a target 40h/week for Clementine.
+                                    </span>
+                                    <span>
+                                        Last updated: <span className="font-mono">2025-11-24 09:12</span> by <span className="font-semibold">Admin (DM)</span>
+                                    </span>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </section>
+
+                    {/* Right: General Preferences */}
+                    <aside className={`border`}>
+                        <div className={`p-2 background-color border-b text-[13px] font-semibold text-slate-900`}>
+                            General Preferences
+                        </div>
+
+                        {/* Body */}
+                        <div className="p-3 space-y-3 text-[13px]">
+                            {/* Assignment preferences */}
+                            <fieldset className="border px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[12px] font-semibold text-slate-900">
+                                    Assignment Preferences
+                                </legend>
+
+                                <div className="space-y-2">
+                                    <div className="flex items-center gap-2">
+                                        <label htmlFor="travelRadius" className="w-32 text-[13px] text-slate-900">Max travel radius</label>
+                                        <input type="number" id="travelRadius" name="preferences.travelRadiusMiles"
+                                            className="w-20 border border-slate-500 px-2 py-1  text-right focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={preferences.travelRadiusMiles} onChange={handlePreferencesChange} />
+                                        <span className="text-[i3px] text-slate-690">miles</span>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[12px] text-slate-900 mb-1">Preferred client types</p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {Object.keys(preferences.clientTypes).map(type => (
+                                                <label key={type} className="inline-flex items-center gap-1">
+                                                    <input type="checkbox" name={`preferences.clientTypes.${type}`} className="h-3.5 w-3.5 border-slate-400"
+                                                        value="true" checked={preferences.clientTypes[type]} onChange={handlePreferencesChange} />
+                                                    <span className="text-[11px] capitalize">{type.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[13px] text-slate-900 mb-1">Clinical comfort level</p>
+                                        <select name="preferences.clinicalComfort"
+                                            className="w-full border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={preferences.clinicalComfort} onChange={handlePreferencesChange} >
+                                            <option value="standard">Standard ADLs, med reminders</option>
+                                            <option value="advanced">Advanced skills (wounds, catheters, vents)</option>
+                                            <option value="nonClinical">Non-clinical support only</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            {/* Notification preferences */}
+                            <fieldset className="border px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[13px] font-semibold text-slate-900">
+                                    Notification Preferences
+                                </legend>
+
+                                <div className="space-y-2">
+                                    <div>
+                                        <p className="text-[13px] text-slate-900 mb-1">Schedule changes</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {Object.keys(preferences.notifications.schedule).map(channel => (
+                                                <label key={channel} className="inline-flex items-center gap-1">
+                                                    <input type="checkbox" name={`preferences.notifications.schedule.${channel}`}
+                                                        className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.schedule[channel]} onChange={handlePreferencesChange} />
+                                                    <span className="text-[12px] uppercase">{channel}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[13px] text-slate-900 mb-1">Open shift offers</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            <label className="inline-flex items-center gap-1">
+                                                <input type="checkbox" name="preferences.notifications.openShifts.daytime"
+                                                    className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.openShifts.daytime} onChange={handlePreferencesChange} />
+                                                <span className="text-[12px]">Send during day (7a–9p)</span>
+                                            </label>
+                                            <label className="inline-flex items-center gap-1">
+                                                <input type="checkbox" name="preferences.notifications.openShifts.overnight"
+                                                    className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.openShifts.overnight} onChange={handlePreferencesChange} />
+                                                <span className="text-[12px]">Allow overnight alerts</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[12px] text-slate-900 mb-1">Reminder lead time</p>
+                                        <select name="preferences.reminderLeadTime"
+                                            className="w-full border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            value={preferences.reminderLeadTime} onChange={handlePreferencesChange} >
+                                            <option value="2h">2 hours before visit</option>
+                                            <option value="4h">4 hours before visit</option>
+                                            <option value="1d">1 day before visit</option>
+                                            <option value="custom">Custom (set per visit)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            {/* Misc preferences */}
+                            <fieldset className="border px-2 pb-2 pt-2">
+                                <legend className="px-1 text-[13px] font-semibold text-slate-900">
+                                    Miscellaneous
+                                </legend>
+
+                                <div className="space-y-2">
+                                    <div>
+                                        <label className="inline-flex items-center gap-2 text-[12px] text-slate-900">
+                                            <input type="checkbox" name="preferences.allowDoubleShifts" className="h-3.5 w-3.5 border-slate-400"
+                                                checked={preferences.allowDoubleShifts} onChange={handlePreferencesChange} />
+                                            <span>Allow double shifts when under weekly hour cap</span>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label className="inline-flex items-center gap-2 text-[12px] text-slate-900">
+                                            <input type="checkbox" name="preferences.avoidClassDays" className="h-3.5 w-3.5 border-slate-400"
+                                                checked={preferences.avoidClassDays} onChange={handlePreferencesChange} />
+                                            <span>Avoid scheduling on academic class days</span>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <p className="text-[12px] text-slate-900 mb-1">Internal notes (scheduler only)</p>
+                                        <textarea name="preferences.internalNotes" rows="3"
+                                            className="w-full border border-slate-400 px-2 py-1  text-[12px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                            placeholder="e.g. Prefers Yakima area, avoid long-distance winter driving, strong with dementia care."
+                                            value={preferences.internalNotes} onChange={handlePreferencesChange}
+                                        ></textarea>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <p className="text-[11px] text-slate-900">
+                                Data from the form is managed by **React State** and compiled into a single JSON object on submission.
+                            </p>
+                        </div>
+                    </aside>
+                </form>
+            </div>
         </div>
     );
 };
