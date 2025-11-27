@@ -289,7 +289,7 @@ export const RetroMultiStepModal = ({
     onClose,
     steps = [],
     title = "Window",
-    large,
+    large = false,
     onSave,
     onSkip,
     loading = false,
@@ -387,62 +387,69 @@ export const RetroMultiStepModal = ({
                             <span className="inline-block w-4 h-4 bg-white shadow-[inset_0_0_0_1px_#000]" />
                             <h2
                                 id="retroTitle"
-                                className="font-bold text-sm tracking-[0.2px] drop-shadow-[1px_1px_0_rgba(0,0,0,0.35)]">
+                                className="font-bold text-sm text-nowrap tracking-[0.2px] drop-shadow-[1px_1px_0_rgba(0,0,0,0.35)]">
                                 {title}
                             </h2>
+                            <div className="sm:flex hidden  items-center ml-4 overflow-x-hidden max-w-[70%] gap-2">
+                                {steps.map((step, index) => {
+                                    const isActive = index === currentStep;
+                                    const isDone = index < currentStep;
+
+                                    // COLORS
+                                    const borderColor = isActive 
+                                        ? "border-[#12B1B1]" 
+                                        : isDone 
+                                        ? "border-[#4EAA74FF]" 
+                                        : "border-slate-500";
+
+                                    const circleBg = isActive 
+                                        ? "bg-[#0FA7A7]" 
+                                        : isDone 
+                                        ? "bg-[#4EAA74FF]" 
+                                        : "bg-slate-400";
+
+                                    const textColor = isActive || isDone 
+                                        ? "text-white" 
+                                        : "text-slate-500";
+
+                                    const labelColor = isActive 
+                                        ? "text-[#0FA7A7]" 
+                                        : isDone 
+                                        ? "text-[#4EAA74FF]" 
+                                        : "text-slate-500";
+
+                                    const connectorColor = isActive || isDone 
+                                        ? "bg-[#0FA7A7]" 
+                                        : "bg-slate-300";
+
+                                    return (
+                                        <div
+                                            key={step}
+                                            className={`relative max-w-22  flex flex-row p-[1px] items-center rounded-full border ${borderColor} bg-white`}>
+                                            <div
+                                                className={`min-h-6 min-w-6 font-semibold rounded-full ${circleBg} ${textColor} text-[10px] flex items-center justify-center`}>
+                                                {index + 1}
+                                            </div>
+                                            <span className={`text-[11px] text-nowrap truncate font-semibold px-1 ${labelColor}`}>
+                                                {step}
+                                            </span>
+                                            {index !== steps.length - 1 && (
+                                                <div
+                                                    className={`absolute top-3 -right-2.5 w-2.5 h-1 ${connectorColor}`}
+                                                ></div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
                             <button
                                 onClick={onClose}
-                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#d4d0c8] border border-black text-black font-bold leading-none"
-                            >
+                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black text-black font-bold leading-none">
                                 ✕
                             </button>
                         </div>
 
-                        {/* Steps indicator – polished */}
-                        <div className="p-4 table-background-color border-b border-black">
-                            <div className="relative flex flex-col items-center">
-                                {/* horizontal line */}
-                                <div className="absolute inset-0 bottom-4 flex items-center justify-center" aria-hidden="true">
-                                    <div className={` border h-2 back-color border-black opacity-50`} style={{
-                                        width: `${Math.min(steps.length * 15, 100)}%`
-                                    }}></div>
-                                </div>
-
-                                {/* steps */}
-                                <div className="relative flex items-center gap-5">
-                                    {steps.map((step, index) => {
-                                        const isActive = index === currentStep;
-                                        const isDone = index < currentStep;
-                                        return (
-                                            <div
-                                                key={index}
-                                                className="flex flex-col items-center text-center">
-                                                {/* circle */}
-                                                <div
-                                                    className={`z-10 flex items-center justify-center w-10 h-10 rounded-full border-2 border-black
-                                                        ${
-                                                            isActive
-                                                                ? 'bg-[#0a84ff] text-white'
-                                                                : isDone
-                                                                ? 'bg-[#00c851] text-white'
-                                                                : 'bg-[#e0e0e0] text-black'
-                                                        }
-                                                    `}
-                                                >
-                                                    {index + 1}
-                                                </div>
-
-                                                {/* label */}
-                                                <div className="mt-1 text-xs font-bold select-none leading-tight">
-                                                    {step}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                        </div>
 
                         {/* Content wrapper */}
                         <div className="p-3 relative">

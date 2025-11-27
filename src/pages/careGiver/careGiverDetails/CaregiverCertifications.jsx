@@ -37,12 +37,12 @@ const CaregiverCertifications = () => {
         <div className='flex flex-col'>
             <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div 
-                    className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Certifications' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
+                    className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-[12px] ${activeTab === 'Certifications' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
                     onClick={() => setActiveTab('Certifications')}>
                     Certifications
                 </div>
                 <div 
-                    className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-sm ${activeTab === 'Evaluation' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
+                    className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-[12px] ${activeTab === 'Evaluation' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
                     onClick={() => setActiveTab('Evaluation')}>
                     Evaluation
                 </div>
@@ -57,33 +57,12 @@ const CaregiverCertifications = () => {
 
 export default CaregiverCertifications;
 
-const useListManagement = (initialValue = [{ type: '', date: '', frequency: '7 Days', note: '' }]) => {
-    const [list, setList] = useState(initialValue);
-
-    const handleChange = (index, field, value) => {
-        const updated = [...list];
-        updated[index][field] = value;
-        setList(updated);
-    };
-
-    const addField = () => {
-        setList([...list, { type: '', date: '', frequency: '7 Days', note: '' }]);
-    };
-
-    const removeField = (index) => {
-        const updated = list.filter((_, i) => i !== index);
-        setList(updated);
-    };
-
-    return { list, setList, handleChange, addField, removeField };
-};
-
 const getFileIcon = (fileName) => {
     const ext = fileName.split('.').pop().toLowerCase();
-    if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
-    if (['doc', 'docx'].includes(ext)) return <FileDown fontSize="large" className="text-blue-500" />;
-    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown fontSize="large" className="text-lime-500" />;
-    return <FileDown fontSize="large" className="text-amber-600" />;
+    if (ext === 'pdf') return <PictureAsPdfIcon fontSize="small" className="text-red-500" />;
+    if (['doc', 'docx'].includes(ext)) return <FileDown fontSize="small" className="text-blue-500" />;
+    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown fontSize="small" className="text-lime-500" />;
+    return <FileDown fontSize="small" className="text-amber-600" />;
 };
 
 const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') => {
@@ -206,22 +185,6 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         }
     };
 
-    const collectData = () => {
-        // Logic to submit all uploaded and detailed certifications
-        const payload = {
-            uploadedDocuments: uploadedDocuments.map(doc => ({
-                id: doc.id,
-                type: doc.type,
-                date: doc.date,
-                frequency: doc.frequency,
-                note: doc.note,
-                name: doc.name,
-                filePath: doc.fileUrl || '/api/files/' + doc.id 
-            })),
-        };
-        console.log('Certifications Data to Submit:', payload);
-    };
-
     return (
         <>
             {showPopUp && <ToastModal
@@ -240,172 +203,186 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             />}
             <div className="w-full mx-auto">
 
+
                 {/* ===========================
                     PRIMARY LICENSE SECTION
                 ============================ */}
-                <section className="border bg-white mb-6">
-                    <div className="border-b px-4 py-2 background-color">
-                        <h2 className="text-[15px] font-semibold">
-                            Primary License (State Registry)
+                <div className='flex flex-col border'>
+                    <div className="border-b p-2 flex items-center justify-between background-color">
+                        <h2 className="text-[13px] font-semibold">
+                            Certifications & Licenses (CPR, First Aid, TB, trainings, state requirements)
                         </h2>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4 px-4 py-4">
-
-                        {/* License Type */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">License type</label>
-                            <input
-                                type="text"
-                                className="retro-input w-1/2"
-                                value={selectedCaregiver?.licenseType || ''}/>
-                        </div>
-
-                        {/* License Number */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">License #</label>
-                            <input
-                                type="text"
-                                className="retro-input w-1/2"
-                                value={selectedCaregiver?.licenseNumber || ''}/>
-                        </div>
-
-                        {/* Issued On */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">Issued on</label>
-                            <input
-                                type="date"
-                                className="retro-input w-1/2"
-                                value={selectedCaregiver?.licenseIssuedOn || ''}/>
-                        </div>
-
-                        {/* Expires On */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">Expires on</label>
-                            <input
-                                type="date"
-                                className="retro-input w-1/2"
-                                value={selectedCaregiver?.licenseExpiresOn || ''}/>
-                        </div>
-
-                        {/* Issuing State */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">Issuing state</label>
-                            <select className="retro-input w-1/2">
-                                <option>{selectedCaregiver?.issuingState || 'WA - Washington'}</option>
-                            </select>
-                        </div>
-
-                        {/* Status */}
-                        <div className='flex items-center justify-between'>
-                            <label className="block text-sm font-medium mb-1">Status</label>
-                            <select className="retro-input w-1/2">
-                                <option>Active / In Good Standing</option>
-                            </select>
-                        </div>
-
-                        {/* Verification URL */}
-                        <div className="flex items-center justify-between">
-                            <label className="block text-sm font-medium mb-1">Verification URL</label>
-                            <input
-                                type="text"
-                                className="retro-input w-1/2"
-                                value={selectedCaregiver?.verificationUrl || ''}/>
+                        <div className='flex flex-row items-center gap-2'>
+                            <button
+                                onClick={() => setShowUploadModal(true)}
+                                className="retro-btn bg-[#2d21ce] text-white text-[12px] flex items-center gap-1">
+                                Save all changes
+                            </button>
+                            <button
+                                onClick={() => setShowUploadModal(true)}
+                                className="retro-btn bg-[#2d21ce] text-white text-[12px] flex items-center gap-1">
+                                <UploadIcon fontSize="small" />
+                                Add Certification
+                            </button>
                         </div>
                     </div>
-                </section>
 
-                {/* ===========================
-                    OTHER CERTIFICATIONS TABLE
-                ============================ */}
-                <section className="border bg-white">
+                    <fieldset className="border m-2 p-2 ">
+                        <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                            Primary License (State Registry)
+                        </legend>
 
-                    <div className="border-b px-4 py-2 background-color flex justify-between items-center">
-                        <h2 className="text-[15px] font-semibold">Other Certifications & Training</h2>
-                        <button
-                            onClick={() => setShowUploadModal(true)}
-                            className="retro-btn bg-[#2d21ce] text-white px-3 py-1 rounded flex items-center gap-1">
-                            <UploadIcon fontSize="small" />
-                            Add Certification
-                        </button>
-                    </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4">
 
-                    {/* Table */}
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead className="bg-gray-50 border-b">
-                                <tr>
-                                    <th className="p-3 text-left">Certification</th>
-                                    <th className="p-3 text-left">Type</th>
-                                    <th className="p-3 text-left">Credential ID</th>
-                                    <th className="p-3 text-left">Issued</th>
-                                    <th className="p-3 text-left">Expires</th>
-                                    <th className="p-3 text-left">Status</th>
-                                    <th className="p-3 text-left">File</th>
-                                    <th className="p-3 text-left">Actions</th>
-                                </tr>
-                            </thead>
+                            {/* License Type */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">License type</label>
+                                <input
+                                    type="text"
+                                    className="retro-input w-1/2"
+                                    value={selectedCaregiver?.licenseType || ''}/>
+                            </div>
 
-                            <tbody>
-                                {uploadedDocuments.map((cert) => {
-                                    const isExpired = new Date(cert.date) < new Date();
-                                    const expiringSoon =
-                                        !isExpired &&
-                                        (new Date(cert.date) - new Date()) / (1000 * 60 * 60 * 24) <= 60;
+                            {/* License Number */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">License #</label>
+                                <input
+                                    type="text"
+                                    className="retro-input w-1/2"
+                                    value={selectedCaregiver?.licenseNumber || ''}/>
+                            </div>
 
-                                    return (
-                                        <tr key={cert.id} className="border-b hover:bg-gray-50">
-                                            <td className="p-3">{cert.type}</td>
-                                            <td className="p-3">{cert.frequency}</td>
-                                            <td className="p-3">{cert.id}</td>
-                                            <td className="p-3">{cert.issued || '--'}</td>
-                                            <td className="p-3">{cert.date}</td>
+                            {/* Issued On */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">Issued on</label>
+                                <input
+                                    type="date"
+                                    className="retro-input w-1/2"
+                                    value={selectedCaregiver?.licenseIssuedOn || ''}/>
+                            </div>
 
-                                            <td className="p-3">
-                                                {isExpired ? (
-                                                    <span className="px-2 py-1 text-xs bg-red-100 text-red-700">
-                                                        Expired
-                                                    </span>
-                                                ) : expiringSoon ? (
-                                                    <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700">
-                                                        Expiring Soon
-                                                    </span>
-                                                ) : (
-                                                    <span className="px-2 py-1 text-xs bg-green-100 text-green-700">
-                                                        Active
-                                                    </span>
-                                                )}
-                                            </td>
+                            {/* Expires On */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">Expires on</label>
+                                <input
+                                    type="date"
+                                    className="retro-input w-1/2"
+                                    value={selectedCaregiver?.licenseExpiresOn || ''}/>
+                            </div>
 
-                                            {/* File Icon */}
-                                            <td className="p-3">
-                                                <button onClick={() => handleDownload(cert)}>
-                                                    {cert.icon}
-                                                </button>
-                                            </td>
+                            {/* Issuing State */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">Issuing state</label>
+                                <select className="retro-input w-1/2">
+                                    <option>{selectedCaregiver?.issuingState || 'WA - Washington'}</option>
+                                </select>
+                            </div>
 
-                                            {/* Delete Action */}
-                                            <td className="p-3">
-                                                <Trash   className='text-red-600' onClick={() => handleDelete(cert.id)}/>
+                            {/* Status */}
+                            <div className='flex items-center justify-between'>
+                                <label className="block text-[12px] font-medium mb-1">Status</label>
+                                <select className="retro-input w-1/2">
+                                    <option>Active / In Good Standing</option>
+                                </select>
+                            </div>
+
+                            {/* Verification URL */}
+                            <div className="flex items-center justify-between">
+                                <label className="block text-[12px] font-medium mb-1">Verification URL</label>
+                                <input
+                                    type="text"
+                                    className="retro-input w-1/2"
+                                    value={selectedCaregiver?.verificationUrl || ''}/>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    {/* ===========================
+                        OTHER CERTIFICATIONS TABLE
+                    ============================ */}
+
+                    <fieldset className="border m-2 p-2 ">
+                        <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                            Other Certifications & Training
+                        </legend>
+
+                        {/* Table */}
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm border">
+                                <thead className="bg-slate-200 border-b">
+                                    <tr>
+                                        <th className="p-3 text-left">Certification</th>
+                                        <th className="p-3 text-left">Type</th>
+                                        <th className="p-3 text-left">Credential ID</th>
+                                        <th className="p-3 text-left">Issued</th>
+                                        <th className="p-3 text-left">Expires</th>
+                                        <th className="p-3 text-left">Status</th>
+                                        <th className="p-3 text-left">File</th>
+                                        <th className="p-3 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {uploadedDocuments.map((cert) => {
+                                        const isExpired = new Date(cert.date) < new Date();
+                                        const expiringSoon =
+                                            !isExpired &&
+                                            (new Date(cert.date) - new Date()) / (1000 * 60 * 60 * 24) <= 60;
+
+                                        return (
+                                            <tr key={cert.id} className="border-b border-slate-200 odd:bg-white even:bg-slate-100">
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.type}</td>
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.frequency}</td>
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.id}</td>
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.issued || '--'}</td>
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.date}</td>
+
+                                                <td className="px-2 py-1.5 text-[12px]">
+                                                    {isExpired ? (
+                                                        <span className="px-2 py-1 text-xs bg-red-100 text-red-700">
+                                                            Expired
+                                                        </span>
+                                                    ) : expiringSoon ? (
+                                                        <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700">
+                                                            Expiring Soon
+                                                        </span>
+                                                    ) : (
+                                                        <span className="px-2 py-1 text-xs bg-green-100 text-green-700">
+                                                            Active
+                                                        </span>
+                                                    )}
+                                                </td>
+
+                                                {/* File Icon */}
+                                                <td className="p-3">
+                                                    <button onClick={() => handleDownload(cert)}>
+                                                        {cert.icon}
+                                                    </button>
+                                                </td>
+
+                                                {/* Delete Action */}
+                                                <td className="p-3">
+                                                    <Trash   className='text-red-600' onClick={() => handleDelete(cert.id)}/>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+
+                                    {uploadedDocuments.length === 0 && (
+                                        <tr>
+                                            <td
+                                                colSpan={8}
+                                                className="text-center py-4 text-gray-500 italic">
+                                                No certifications added yet.
                                             </td>
                                         </tr>
-                                    );
-                                })}
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
 
-                                {uploadedDocuments.length === 0 && (
-                                    <tr>
-                                        <td
-                                            colSpan={8}
-                                            className="text-center py-4 text-gray-500 italic">
-                                            No certifications added yet.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                </section>
+                    </fieldset>
+                </div>
 
                 {/* Upload Modal */}
                 <UploadCertificationModal
@@ -939,7 +916,7 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                         <UploadIcon className="text-black" fontSize="large" />
                         <div>
                             <p className="font-semibold text-gray-800">{selectedFile ? selectedFile.name : 'Select Here To Upload (PDF, DOCX, etc.)'}</p>
-                            <p className="text-sm text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
+                            <p className="text-[12px] text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
                         </div>
                         <input
                             type="file"

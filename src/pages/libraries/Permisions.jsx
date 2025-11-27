@@ -1544,30 +1544,34 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                             id="tab-audit"
                             className={`card p-2 ${activeTab !== 'audit' ? 'hidden' : ''} md:max-h-[85vh] overflow-auto min-h-[85vh] border`}>
                             <div className="flex flex-col md:flex-row md:items-center background-color border p-2 md:justify-between gap-3 flex-wrap">
-                                <div>
-                                    <h2 className="text-base font-semibold">Audit Log</h2>
-                                    <p className="text-xs text-slate-500">
-                                        Immutable-style log of administrative & login actions.
-                                    </p>
+                                <div className='flex flex-row items-center justify-between w-full'>
+                                    <div>
+                                        <h2 className="text-base font-semibold">Audit Log</h2>
+                                        <p className="text-xs text-slate-500">
+                                            Immutable-style log of administrative & login actions.
+                                        </p>
+                                    </div>
+                                    <div className='flex flex-row gap-2 items-center'>
+                                        <div className="relative">
+                                            <input
+                                                id="auditSearch"
+                                                type="text"
+                                                placeholder="Search audit log…"
+                                                value={auditSearch}
+                                                onChange={(e) => setAuditSearch(e.target.value)}
+                                                className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
+                                            <Search className="absolute left-2 top-1.5 text-black" />
+                                        </div>
+                                        <input
+                                            id="auditDate"
+                                            type="Date"
+                                            value={auditDate}
+                                            onChange={(e) => setAuditDate(e.target.value)}
+                                            className="retro-input w-64"/>                                    
+                                    </div>
                                 </div>
 
-                                <div className='flex flex-row items-center gap-2'>
-                                    <div className="relative">
-                                        <input
-                                            id="auditSearch"
-                                            type="text"
-                                            placeholder="Search audit log…"
-                                            value={auditSearch}
-                                            onChange={(e) => setAuditSearch(e.target.value)}
-                                            className="pl-9 retro-input flex flex-row items-center rounded-full w-64"/>
-                                        <Search className="absolute left-2 top-1.5 text-black" />
-                                    </div>
-                                    <input
-                                        id="auditDate"
-                                        type="Date"
-                                        value={auditDate}
-                                        onChange={(e) => setAuditDate(e.target.value)}
-                                        className="retro-input w-64"/>
+                                <div className='flex flex-row justify-end items-center gap-2'>
                                     {/* Action Buttons */}
                                     <div className="flex items-center gap-2 text-sm">
                                         <button
@@ -1593,12 +1597,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                             Clear
                                         </button>
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-                                        <label className="retro-btn text-sm">
-                                            Import JSON
-                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
-                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
-                                            }} />
-                                        </label>
                                     </div>
                                 </div>
                             </div>

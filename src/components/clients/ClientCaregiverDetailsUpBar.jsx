@@ -63,7 +63,7 @@ const ClientCaregiverDetailsUpBar = () => {
     const baseCaregiverNavLinks = [
         { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile', roles: ['Admin', 'Case Manager', 'Billing Specialist', 'IT Support'] },
         { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar', roles: ['Admin', 'Case Manager'] },
-        { name: 'TIME SHIFT', link: `/caregiver/timeline/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
+        { name: 'TIME SHEET', link: `/caregiver/timeline/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
         { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications', roles: ['Admin', 'Case Manager'] },
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
         { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },

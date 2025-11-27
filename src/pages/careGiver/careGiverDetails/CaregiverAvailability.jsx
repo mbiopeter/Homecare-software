@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { getGlobalShifts, VisitsContext } from '../../../api/FetchContextApi';
+import { useParams } from 'react-router-dom';
 const getInitialAvailabilityState = () => {
     const defaultDay = { enabled: false, start: '', end: '', maxHours: '' };
     const defaultShifts = { day: false, eve: false, noc: false };
@@ -34,8 +35,9 @@ const getInitialPreferencesState = () => ({
     internalNotes: 'Prefers Yakima/East Valley clients. Avoid >30mi winter night shifts. Excellent with dementia and redirecting behaviors.',
 });
 
-const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' }) => {
+const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     // 1. STATE MANAGEMENT
+    const {clientId} = useParams();
     const [availability, setAvailability] = useState();
     const [preferences, setPreferences] = useState(getInitialPreferencesState());
     const [pattern, setPattern] = useState({
@@ -117,24 +119,49 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
     };
 
     // --- Finalized Submission Logic ---
+const handleSubmit = (e) => {
+    e.preventDefault();
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        const requestBody = {
-            caregiverId: caregiverId,
-            agencyId: agencyId,
-            weekTemplateId: WEEK_TEMPLATE_ID,
-            pattern: pattern,
-            availability: availability,
-            preferences: preferences
-        };
+    const cleanedAvailability = Object.fromEntries(
+        Object.entries(availability)
+            .filter(([_, day]) => day.enabled === true)
+            .map(([dayName, day]) => {
 
-        console.log('--- Submitting Caregiver Availability Data ---');
-        console.log('Payload/Request Body:');
-        console.log(JSON.stringify(requestBody, null, 4));
+                // Build array of selected shifts
+                const shiftArray = Object.entries(day.shifts)
+                    .filter(([_, value]) => value === true)   // only checked shifts
+                    .map(([shiftName]) => {
+                        const shiftTimes = day.shiftTimes?.[shiftName] || {};
 
-        alert('Data collected! Check console (F12) for the 4-space indented JSON payload/Request Body.');
+                        return {
+                            name: shiftName,
+                            start: shiftTimes.start || "",
+                            end: shiftTimes.end || "",
+                            visitShiftId: shiftTimes.visitShiftId || ""  // ← ADDED
+                        };
+                    });
+
+                return [
+                    dayName,
+                    {
+                        maxHours: day.maxHours || null,
+                        shifts: shiftArray
+                    }
+                ];
+            })
+    );
+
+    const requestBody = {
+        caregiverId: clientId,
+        availability: cleanedAvailability,
+        preferences
     };
+
+    console.log("--- Cleaned Caregiver Availability Payload ---");
+    console.log(JSON.stringify(requestBody, null, 4));
+
+    alert("Cleaned data generated! Check console for the 4-space-indented JSON output.");
+};
 
     const normalizedShifts = shifts.map(s => ({
         key: s.code.toLowerCase(),
@@ -156,14 +183,15 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
     useEffect(() => {
         if (!shifts || shifts.length === 0) return;
 
-        // Build default availability structure for each day
+        // Build default availability structure
         const defaultDay = () => ({
+            shiftId: "",
             enabled: false,
             start: "",
             end: "",
             maxHours: "",
-            shifts: {},      // Will be filled below
-            shiftTimes: {},  // Will be filled below
+            shifts: {},     
+            shiftTimes: {}, 
         });
 
         const allDays = [
@@ -171,8 +199,7 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
         ];
 
         setAvailability(prev => {
-            const base = prev || {}; // if null, start fresh
-
+            const base = prev || {}; 
             const updated = { ...base };
 
             allDays.forEach(day => {
@@ -181,17 +208,23 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
                 shifts.forEach(s => {
                     const key = s.code.toLowerCase();
 
-                    // checkbox flag
+                    // checkbox flag (always ensure it exists)
                     if (updated[day].shifts[key] === undefined) {
                         updated[day].shifts[key] = false;
                     }
 
-                    // time store
+                    // shiftTimes: now also includes visitShiftId
                     if (!updated[day].shiftTimes[key]) {
                         updated[day].shiftTimes[key] = {
                             start: s.start,
-                            end: s.end
+                            end: s.end,
+                            visitShiftId: s.visitShiftTypeId   // ⬅️ ADDED HERE
                         };
+                    } else {
+                        // ensure visitShiftId always exists even if day existed before
+                        if (!updated[day].shiftTimes[key].visitShiftId) {
+                            updated[day].shiftTimes[key].visitShiftId = s.visitShiftTypeId;
+                        }
                     }
                 });
             });
@@ -382,7 +415,7 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
 
     // 3. JSX RENDER
     return (
-        <div className=" bg-slate-100 text-slate-800 text-[13px]">
+        <div className=" bg-slate-100 max-h-[70vh] overflow-auto text-slate-800 text-[13px]">
             <div className="mx-auto p-2">
 
                 {/* Page Header */}
@@ -407,7 +440,7 @@ const CaregiverAvailability = ({ caregiverId = 'CG-10293', agencyId = 'AG-4410' 
                 {/* FORM WRAPPER */}
                 <form onSubmit={handleSubmit} id="caregiverAvailabilityForm" className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {/* Hidden IDs for backend */}
-                    <input type="hidden" name="caregiverId" value={caregiverId} />
+                    <input type="hidden" name="caregiverId" value={clientId} />
                     <input type="hidden" name="agencyId" value={agencyId} />
                     <input type="hidden" name="weekTemplateId" value={WEEK_TEMPLATE_ID} />
 
