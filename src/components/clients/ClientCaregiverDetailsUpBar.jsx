@@ -146,6 +146,28 @@ const ClientCaregiverDetailsUpBar = () => {
     useEffect(() => {
         setActiveBar(pathSegments[1]); 
     },[pathSegments])
+
+    const [primaryLicense, setPrimaryLicense] = useState({});
+    useEffect(() => {
+        if (selectedEntity?.caregiverCertifications?.length > 0) {
+
+            const primary = selectedEntity.caregiverCertifications.find(
+                (cert) => !cert.fileUrl
+            );
+
+            if (primary) {
+                setPrimaryLicense({
+                    licenseType: primary.certification || "",
+                    licenseNumber: primary.licenseNumber || "",
+                    licenseIssuedOn: primary.issuedDate,
+                    licenseExpiresOn: primary.expiryDate,
+                    issuingState: primary.issuingState || "WA",
+                    status: primary.status || "Active / In Good Standing",
+                    verificationUrl: primary.verificationUrl || "https://demo.clockincare.com/license/verification",
+                });
+            }
+        }
+    }, [selectedEntity]);
     
 
     return (
@@ -172,8 +194,8 @@ const ClientCaregiverDetailsUpBar = () => {
                         </div>
                         <div className='flex flex-row gap-5'>
                             <div className='flex flex-col gap-1 text-xs'>
-                                <h2 className='text-sm text-black font-bold'>
-                                    {selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'})
+                                <h2 className={`text-sm text-black font-bold ${category === 'caregiver' && 'text-xl font-semibold'}`}>
+                                    {category === 'caregiver'&& 'Caregiver:' }{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'}) {category === 'caregiver'&& `• Employee ID: ${selectedEntity.id}`}
                                     {category === 'allClients' &&(<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)}
                                 </h2>
                                 {category === 'allClients' && <div className='flex items-center gap-4'>
@@ -188,9 +210,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                 {selectedEntity?.caregiverCertifications?.length > 0 && (
                                     <div className="flex flex-row gap-2 items-center">
                                         <span className="text-sm">
-                                            {selectedEntity.caregiverCertifications
-                                                .map(cert => cert.certification)
-                                                .join(' • ')}
+                                            Primary License: {primaryLicense?.licenseType}
                                         </span>
                                     </div>
                                 )}

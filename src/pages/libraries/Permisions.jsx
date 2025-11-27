@@ -1,12 +1,13 @@
 // PermissionsManager.jsx
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import Components, { AppRolesModal, GroupAppsModal, handleFetchApps, handleFetchAudits, handleFetchGroups, handleFetchPermissions, handleFetchRoles, handleFetchUsers, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
+import Components, { AppRolesModal, DateNavigator, GroupAppsModal, handleFetchApps, handleFetchAudits, handleFetchGroups, handleFetchPermissions, handleFetchRoles, handleFetchUsers, LoginSimulator, UserAppsModal, UserRolesModal } from './PermissionsManagerComponents';
 import { Search } from 'lucide-react';
 import { handleFetchUser } from '../../components/charts/ChartComponents';
 import {ToastModal} from '../../components/ToastModal';
 import axios from 'axios';
-import { ConfirmationModal, DeleteConfirmationModal } from '../../components/ConfirmationModal';
-import { fetchAdminDetails } from '../../api/admin';
+import { DeleteConfirmationModal } from '../../components/ConfirmationModal';
+import dayjs from "dayjs";
+
 import {
     UserPlus,
     PackagePlus,
@@ -89,6 +90,11 @@ const seedDemo = async () => {
 
 
 const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
+
+    const [currentDate, setCurrentDate] = useState(dayjs());
+
+
+
     const [modalLoading, setModalLoading] = useState(false);
     const [AllAppPermissions, setAllPermisions] = useState([]);
     // store + audit + sessions
@@ -1345,12 +1351,12 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </select>
                                     <div className="flex items-center gap-2">
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-                                        <label className="retro-btn text-sm">
+{/*                                         <label className="retro-btn text-sm">
                                             Import JSON
                                             <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
                                                 if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
                                             }} />
-                                        </label>
+                                        </label> */}
                                     </div>
                                     <button id="btnNewUser" onClick={() => openUserForm(null)} className="retro-btn text-sm py-1 bg-indigo-600 text-white flex items-center justify-center gap-1">
                                         <UserPlus className="w-4 h-4" /> New User
@@ -1374,12 +1380,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-                                        <label className="retro-btn text-sm">
-                                            Import JSON
-                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
-                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
-                                            }} />
-                                        </label>
                                     </div>
                                     <button id="btnNewGroup" onClick={() => openGroupForm(null)} className="retro-btn text-sm py-1 bg-teal-600 text-white flex items-center justify-center gap-1">
                                         <PackagePlus className="w-4 h-4" /> New Group
@@ -1403,12 +1403,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-                                        <label className="retro-btn text-sm">
-                                            Import JSON
-                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
-                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
-                                            }} />
-                                        </label>
                                     </div>
                                     <button id="btnNewRole" onClick={() => openAppForm(null)} className="retro-btn text-sm py-1 bg-amber-600 text-white flex items-center justify-center gap-1">
                                         <AppWindow className="w-4 h-4" /> New App
@@ -1432,12 +1426,6 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-                                        <label className="retro-btn text-sm">
-                                            Import JSON
-                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
-                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
-                                            }} />
-                                        </label>
                                     </div>
                                     <button id="btnNewRole" onClick={() => openCreateRole()} className="retro-btn text-sm py-1 bg-amber-600 text-white flex items-center justify-center gap-1">
                                         <ShieldPlus className="w-4 h-4" /> New Role
@@ -1571,9 +1559,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </div>
                                 </div>
 
-                                <div className='flex flex-row justify-end items-center gap-2'>
+                                <div className='flex w-full flex-row justify-end items-center gap-2'>
                                     {/* Action Buttons */}
                                     <div className="flex items-center gap-2 text-sm">
+                                        <DateNavigator
+                                            currentDate={currentDate}
+                                            onPrevDate={() => setCurrentDate(currentDate.subtract(1, "day"))}
+                                            onNextDate={() => setCurrentDate(currentDate.add(1, "day"))}/> 
                                         <button
                                             onClick={() => {
                                                 const data = JSON.stringify(audit, null, 2);
@@ -1585,18 +1577,10 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                                 a.click();
                                                 URL.revokeObjectURL(url);
                                             }}
-                                            className="retro-btn">
+                                            className="retro-btn text-sm">
                                             Download
                                         </button>
-                                        <button
-                                            onClick={() => {
-                                                if (!window.confirm('Clear audit log?')) return;
-                                                setAudit([]);
-                                            }}
-                                            className="bg-rose-700 retro-btn">
-                                            Clear
-                                        </button>
-                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
+                                        <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>   
                                     </div>
                                 </div>
                             </div>
@@ -1630,6 +1614,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                 loading={loading}
                                 fetchAudit={fetchAudit}
                                 setAudit={setAudit}
+                                currentDate={currentDate}
+                                setCurrentDate={setCurrentDate}
                             />
 
                         </div>

@@ -11,6 +11,18 @@ import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchCont
 import { ToastModal } from '../../../components/ToastModal';
 import { ConfirmationModal } from '../../../components/ConfirmationModal';
 
+const formatLocalDateTime = (date) => {
+    const d = new Date(date);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+const formatDateForInput = (value) => {
+    if (!value) return "";
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return ""; 
+    return date.toISOString().slice(0, 10); 
+};
 
 // --- Main Component ---
 const CaregiverCertifications = () => {
@@ -92,11 +104,22 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const[deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     const { clientId } = useParams();
 
+    const [primaryLicense, setPrimaryLicense] = useState({
+        licenseType: "",
+        licenseNumber: "",
+        licenseIssuedOn: "",
+        licenseExpiresOn: "",
+        issuingState: "",
+        status: "Active / In Good Standing",
+        verificationUrl: "https://demo.clockincare.com/license/verification"
+    });
+
+
     const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
 
-        useEffect(() => {
-            fetchCaregiversDetails();
-        },[clientId])
+    useEffect(() => {
+        fetchCaregiversDetails();
+    },[clientId])
 
     const allCaregiverDetails = getGlobalCaregiverDetails();
 
@@ -109,8 +132,31 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         setSelectedCaregiver(Caregiver || {});
     }, [clientId, allCaregiverDetails]);
 
+    useEffect(() => {
+        if (selectedCaregiver?.caregiverCertifications?.length > 0) {
+
+            const primary = selectedCaregiver.caregiverCertifications.find(
+                (cert) => !cert.fileUrl
+            );
+
+            if (primary) {
+                setPrimaryLicense({
+                    licenseType: primary.certification || "",
+                    licenseNumber: primary.licenseNumber || "",
+                    licenseIssuedOn: formatDateForInput(primary.issuedDate),
+                    licenseExpiresOn: formatDateForInput(primary.expiryDate),
+                    issuingState: primary.issuingState || "WA",
+                    status: primary.status || "Active / In Good Standing",
+                    verificationUrl: primary.verificationUrl || "https://demo.clockincare.com/license/verification",
+                });
+            }
+        }
+    }, [selectedCaregiver]);
+
+
 
     useEffect(() => {
+        console.log('primaryLicense:', JSON.stringify(primaryLicense, null, 4))
         if (selectedCaregiver?.caregiverCertifications?.length > 0) {
             const mappedCerts = selectedCaregiver.caregiverCertifications.map(cert =>
                 mapBackendToFrontEnd(cert)
@@ -165,8 +211,50 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             setPopUpMessage('Unable to delete certifications at the moment');
         }
     };
+    const [primaryLoading, setPrimaryLoading] = useState(false);
 
-    
+    const handleSavePrimaryLicense = async () => {
+        setPrimaryLoading(true);
+        try {
+            const requestBody = {
+                certification: primaryLicense.licenseType,
+                licenseNumber: primaryLicense.licenseNumber,
+                expiryDate: formatLocalDateTime(primaryLicense.licenseExpiresOn),
+                issuedDate: formatLocalDateTime(primaryLicense.licenseIssuedOn),
+                fileUrl: null,
+                caregiver: { caregiverId:clientId },
+                status: primaryLicense.status, 
+                issuingState: primaryLicense.issuingState,
+                verificationUrl: primaryLicense.verificationUrl
+            }
+            const response = await axios.post(
+                "https://api.clockincare.com/CaregiverCertification",
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+            if(response.data){
+                console.log(response);
+                setShowPopUp(true);
+                setPopUpTitle("Primary License");
+                setPopUpMessage("Primary license saved successfully!");
+            }
+
+        } catch (error) {
+            console.error(error);
+
+            setShowPopUp(true);
+            setPopUpTitle("Primary License");
+            setPopUpMessage("Unable to save primary license at the moment");
+        } finally{
+            setPrimaryLoading(false);
+        }
+    };
+
 
     const handleDownload = (cert) => {
         const url = cert.file ? URL.createObjectURL(cert.file) : cert.fileUrl;
@@ -214,9 +302,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                         </h2>
                         <div className='flex flex-row items-center gap-2'>
                             <button
-                                onClick={() => setShowUploadModal(true)}
+                                onClick={handleSavePrimaryLicense}
                                 className="retro-btn bg-[#2d21ce] text-white text-[12px] flex items-center gap-1">
-                                Save all changes
+                                {primaryLoading ? 'Submitting....': 'Save all changes'}
                             </button>
                             <button
                                 onClick={() => setShowUploadModal(true)}
@@ -239,8 +327,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                 <label className="block text-[12px] font-medium mb-1">License type</label>
                                 <input
                                     type="text"
-                                    className="retro-input w-1/2"
-                                    value={selectedCaregiver?.licenseType || ''}/>
+                                    className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.licenseType}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseType: e.target.value}))}/>
                             </div>
 
                             {/* License Number */}
@@ -248,8 +337,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                 <label className="block text-[12px] font-medium mb-1">License #</label>
                                 <input
                                     type="text"
-                                    className="retro-input w-1/2"
-                                    value={selectedCaregiver?.licenseNumber || ''}/>
+                                    className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.licenseNumber}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseNumber: e.target.value}))}/>
                             </div>
 
                             {/* Issued On */}
@@ -257,8 +347,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                 <label className="block text-[12px] font-medium mb-1">Issued on</label>
                                 <input
                                     type="date"
-                                    className="retro-input w-1/2"
-                                    value={selectedCaregiver?.licenseIssuedOn || ''}/>
+                                    className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.licenseIssuedOn}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseIssuedOn: e.target.value}))}/>
                             </div>
 
                             {/* Expires On */}
@@ -266,14 +357,17 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                 <label className="block text-[12px] font-medium mb-1">Expires on</label>
                                 <input
                                     type="date"
-                                    className="retro-input w-1/2"
-                                    value={selectedCaregiver?.licenseExpiresOn || ''}/>
+                                    className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.licenseExpiresOn}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseExpiresOn: e.target.value}))}/>
                             </div>
 
                             {/* Issuing State */}
                             <div className='flex items-center justify-between'>
                                 <label className="block text-[12px] font-medium mb-1">Issuing state</label>
-                                <select className="retro-input w-1/2">
+                                <select className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.issuingState}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, issuingState: e.target.value}))}>
                                     <option>{selectedCaregiver?.issuingState || 'WA - Washington'}</option>
                                 </select>
                             </div>
@@ -281,7 +375,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                             {/* Status */}
                             <div className='flex items-center justify-between'>
                                 <label className="block text-[12px] font-medium mb-1">Status</label>
-                                <select className="retro-input w-1/2">
+                                <select className="retro-input text-[12px]  w-1/2"
+                                    value={primaryLicense.status}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, status: e.target.value}))}>
                                     <option>Active / In Good Standing</option>
                                 </select>
                             </div>
@@ -291,8 +387,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                 <label className="block text-[12px] font-medium mb-1">Verification URL</label>
                                 <input
                                     type="text"
-                                    className="retro-input w-1/2"
-                                    value={selectedCaregiver?.verificationUrl || ''}/>
+                                    className="retro-input text-[12px] w-1/2"
+                                    value={primaryLicense.verificationUrl}
+                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, verificationUrl: e.target.value}))}/>
                             </div>
                         </div>
                     </fieldset>
@@ -334,7 +431,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                 <td className="px-2 py-1.5 text-[12px]">{cert.type}</td>
                                                 <td className="px-2 py-1.5 text-[12px]">{cert.frequency}</td>
                                                 <td className="px-2 py-1.5 text-[12px]">{cert.id}</td>
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.issued || '--'}</td>
+                                                <td className="px-2 py-1.5 text-[12px]">{cert.issuedDate || '--'}</td>
                                                 <td className="px-2 py-1.5 text-[12px]">{cert.date}</td>
 
                                                 <td className="px-2 py-1.5 text-[12px]">
@@ -838,12 +935,6 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
 
         setLoading(true);
 
-        const formatLocalDateTime = (date) => {
-            const d = new Date(date);
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-        };
-
         try {
             const token = localStorage.getItem('token');
             if (!token) throw new Error("Authorization token not found.");
@@ -981,167 +1072,5 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                 </div>
             </RetroModal>
         </>
-    );
-};
-
-
-const EvaluationModal = ({ onSave, isOpen, onClose, evaluationTypes }) => {
-    const initialEvalState = {
-        type: '',
-        date: '',
-        frequency: '30 Days',
-        note: '',
-    };
-    const [evalDetails, setEvalDetails] = useState(initialEvalState);
-
-    // Reset state when modal opens/closes
-    useEffect(() => {
-        if (isOpen) {
-            setEvalDetails(initialEvalState);
-        }
-    }, [isOpen]);
-
-    const handleChange = (field, value) => {
-        setEvalDetails(prev => ({ ...prev, [field]: value }));
-    };
-
-    const handleSave = () => {
-        if (evalDetails.type && evalDetails.date) {
-            // Pass the data up to the parent component
-            onSave(evalDetails); 
-            onClose(); // Close the modal
-        } else {
-            alert("Please fill in both Evaluation Type and Expiration/Due Date.");
-        }
-    };
-
-    // Assuming RetroModal has Save/Close buttons built-in
-    return (
-        <RetroModal open={isOpen} onSave={handleSave} onClose={onClose} title="Add New Caregiver Evaluation">
-            <div className="space-y-4">
-                {/* Evaluation Type */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Evaluation Name</label>
-                    <select
-                        value={evalDetails.type}
-                        onChange={(e) => handleChange('type', e.target.value)}
-                        className="retro-input w-full p-2 border">
-                        <option value="">Select an Evaluation...</option>
-                        {(evaluationTypes || []).map((evalType, index) => (
-                            <option key={index} value={evalType.name || evalType}>
-                                {evalType.name || evalType}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-
-                {/* Expiry Date */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Expiration/Due Date</label>
-                    <input
-                        className='retro-input w-full p-2 border'
-                        type="date"
-                        value={evalDetails.date}
-                        onChange={(e) => handleChange('date', e.target.value)}/>
-                </div>
-
-                {/* Reminder Frequency */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Reminder</label>
-                    <select
-                        className='retro-input w-full p-2 border'
-                        value={evalDetails.frequency}
-                        onChange={(e) => handleChange('frequency', e.target.value)}>
-                        <option>7 Days</option>
-                        <option>14 Days</option>
-                        <option>30 Days</option>
-                        <option>60 Days</option>
-                    </select>
-                </div>
-
-                {/* Note */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Note</label>
-                    <input
-                        type="text"
-                        value={evalDetails.note}
-                        placeholder="Optional Note"
-                        onChange={(e) => handleChange('note', e.target.value)}
-                        className="retro-input w-full p-2 border"
-                    />
-                </div>
-            </div>
-        </RetroModal>
-    );
-};
-
-const CareAcademyStatusModal = ({ data, onSave, isOpen, onClose }) => {
-    // Use an internal state initialized with the prop data for local editing
-    const [caDetails, setCaDetails] = useState(data);
-
-    // Update internal state whenever the parent data prop changes (e.g., when modal is opened)
-    useEffect(() => {
-        setCaDetails(data);
-    }, [data, isOpen]);
-
-    const handleChange = (field, value) => {
-        setCaDetails(prev => ({ ...prev, [field]: value }));
-    };
-
-    const handleSave = () => {
-        // Pass the locally edited data back to the parent component
-        onSave(caDetails);
-        onClose();
-    };
-
-    return (
-        <RetroModal open={isOpen} onSave={handleSave} onClose={onClose} title="Edit CareAcademy Status">
-            <div className="space-y-4">
-                {/* Status */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>STATUS</label>
-                    <select
-                        value={caDetails.status || ''}
-                        onChange={(e) => handleChange('status', e.target.value)}
-                        className="retro-input w-full p-2 border">
-                        <option value="">Select status</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Not Started">Not Started</option>
-                    </select>
-                </div>
-
-                {/* Location */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>LOCATION</label>
-                    <input
-                        type="text"
-                        value={caDetails.location || ''}
-                        onChange={(e) => handleChange('location', e.target.value)}
-                        placeholder="e.g. Online"
-                        className="retro-input w-full p-2 border"/>
-                </div>
-
-                {/* Enrolled Date */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>ENROLLED</label>
-                    <input
-                        type="date"
-                        value={caDetails.enrolledDate || ''}
-                        onChange={(e) => handleChange('enrolledDate', e.target.value)}
-                        className="retro-input w-full p-2 border"/>
-                </div>
-
-                {/* Last Activity Date */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>LAST ACTIVITY</label>
-                    <input
-                        type="date"
-                        value={caDetails.lastActivity || ''}
-                        onChange={(e) => handleChange('lastActivity', e.target.value)}
-                        className="retro-input w-full p-2 border"/>
-                </div>
-            </div>
-        </RetroModal>
     );
 };

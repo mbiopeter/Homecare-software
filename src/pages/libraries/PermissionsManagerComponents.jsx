@@ -503,7 +503,7 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal, loading }
 
 export const DateNavigator = ({ currentDate, onPrevDate, onNextDate }) => {
     return (
-        <div className="flex justify-end items-center mb-2 gap-2">
+        <div className="flex justify-end items-center gap-2">
             <button
                 className="px-3 py-1 border rounded disabled:opacity-40"
                 onClick={onPrevDate}>
@@ -522,11 +522,11 @@ export const DateNavigator = ({ currentDate, onPrevDate, onNextDate }) => {
 };
 
 
-export const AuditTable = ({ fetchAudit, loading,audit }) => {
+export const AuditTable = ({ fetchAudit, loading,audit,currentDate, setCurrentDate }) => {
     const ITEMS_PER_PAGE = 25;
     const [currentPage, setCurrentPage] = useState(1);
 
-    const [currentDate, setCurrentDate] = useState(dayjs());
+/*     const [currentDate, setCurrentDate] = useState(dayjs()); */
 
     const loadAudit = async (date) => {
         try {
@@ -558,11 +558,10 @@ export const AuditTable = ({ fetchAudit, loading,audit }) => {
     return (
         <div className="mt-2 relative">
 
-            <DateNavigator
+{/*             <DateNavigator
                 currentDate={currentDate}
                 onPrevDate={() => setCurrentDate(currentDate.subtract(1, "day"))}
-                onNextDate={() => setCurrentDate(currentDate.add(1, "day"))}
-            />                
+                onNextDate={() => setCurrentDate(currentDate.add(1, "day"))}/>    */}             
 
             <div className="overflow-auto">
                 {loading ? (
@@ -1872,7 +1871,7 @@ export const LoginSimulator = ({apps, users}) => {
 
 
     return (
-        <div className="grid lg:grid-cols-1 gap-6">
+        <div className="grid lg:grid-cols-2 gap-6">
             {/* LEFT: Sign-in + Device Signals */}
             <div className="space-y-4">
                 {/* Sign-in */}
@@ -1898,7 +1897,7 @@ export const LoginSimulator = ({apps, users}) => {
 
                         <div className="flex flex-col">
                             <label className="text-[12px] text-slate-600 mb-1">Password</label>
-                            <input value={loginPass} onChange={e => setLoginPass(e.target.value)} type="password" className="mt-1 w-1/2 retro-input" placeholder="Enter seeded password" aria-label="Password" />
+                            <input value={loginPass} onChange={e => setLoginPass(e.target.value)} type="password" className="mt-1 w-full retro-input" placeholder="Enter seeded password" aria-label="Password" />
                         </div>
 
                         <div className="grid sm:grid-cols-2 gap-2">
