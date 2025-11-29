@@ -2,8 +2,7 @@ import React, { useState, useEffect, useCallback,useMemo, useContext } from 'rea
 import UploadIcon from '@mui/icons-material/Upload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
-import { FileDown, Trash  } from 'lucide-react';
-import { Download as DownloadIcon, Trash as DeleteIcon, FileText } from "lucide-react";
+import { Upload, Trash2, FileText, FileDown } from 'lucide-react';
 import { RetroModal } from '../../../components/RetroModal';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
@@ -126,18 +125,26 @@ export default CaregiverCertifications;
 
 const getFileIcon = (fileName) => {
     const ext = fileName.split('.').pop().toLowerCase();
-    if (ext === 'pdf') return <PictureAsPdfIcon fontSize="small" className="text-red-500" />;
-    if (['doc', 'docx'].includes(ext)) return <FileDown fontSize="small" className="text-blue-500" />;
-    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown fontSize="small" className="text-lime-500" />;
-    return <FileDown fontSize="small" className="text-amber-600" />;
+    if (ext === 'pdf') return <FileText size={16} className="text-red-500" />;
+    if (['doc', 'docx'].includes(ext)) return <FileDown size={16} className="text-blue-500" />;
+    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown size={16} className="text-lime-500" />;
+    return <FileDown size={16} className="text-amber-600" />;
 };
 
-const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') => {
+const mapBackendToFrontEnd = (certResponse, note = '', frequency = 'Training') => {
     const fileName = certResponse.fileUrl?.split('/').pop() || certResponse.certification || 'file.pdf';
+
+    const expirationDate = certResponse.expiryDate?.split(' ')[0] || '';
+    const issuedDate = certResponse.issuedDate?.split(' ')[0] || '';
+
+    if (!certResponse.fileUrl) return null;
+
     return {
         id: certResponse.caregiverCertificationId,
         type: certResponse.certification,
-        date: certResponse.expiryDate?.split(' ')[0] || '', // take only date portion
+        credentialNumber: certResponse.licenseNumber || certResponse.caregiverCertificationId,
+        issuedDate: issuedDate,
+        expirationDate: expirationDate,
         frequency,
         note,
         name: fileName,
@@ -146,17 +153,62 @@ const mapBackendToFrontEnd = (certResponse, note = '', frequency = '30 Days') =>
     };
 };
 
+const computeStatus = (expirationDateStr) => {
+    if (!expirationDateStr) return "active";
+    const today = new Date();
+    const exp = new Date(expirationDateStr + "T00:00:00");
+    const diffDays = (exp - today) / (1000 * 60 * 60 * 24);
+
+    if (diffDays < 0) return "expired";
+    if (diffDays <= 60) return "expiringSoon";
+    return "active";
+}
+
+const statusLabel = (status) => {
+    switch (status) {
+        case "expired": return "Expired";
+        case "expiringSoon": return "Expiring Soon";
+        default: return "Active";
+    }
+}
+
+const statusClasses = (status) => {
+    if (status === "expired") {
+        return "px-1.5 py-0.5 text-[11px] bg-red-100 text-red-700 border border-red-700";
+    }
+    if (status === "expiringSoon") {
+        return "px-1.5 py-0.5 text-[11px] bg-yellow-100 text-yellow-700 border border-amber-700";
+    }
+    return "px-1.5 py-0.5 text-[11px] bg-green-100 text-green-700 border border-green-700";
+}
+
+// --- Custom Tailwind Classes to Replicate "Retro" Look ---
+const retroClasses = {
+    btnPrimary: 'retro-btn bg-[#2d21ce] text-white text-[12px] px-3 py-1.5 rounded-sm flex items-center gap-1 hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed',
+    input: 'retro-input text-[10px] border border-gray-400 px-1 py-o.5 w-1/2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500',
+    containerBorder: 'border border-gray-300',
+    headerBg: 'bg-gray-100',
+    fieldsetBorder: 'border border-gray-400',
+    tableHeader: 'bg-slate-200 border-b border-gray-400',
+    tableRowEven: 'bg-slate-100',
+    tableRowOdd: 'bg-white',
+    stickyHeaderCell: 'p-2 text-left text-[11px] border-gray-400 sticky top-0 z-10 bg-slate-200',
+};
+
+
+// --- Main Component ---
+
 const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [uploadedDocuments, setUploadedDocuments] = useState([]);
     const [showUploadModal, setShowUploadModal] = useState(false);
 
-    const[showPopUp, setShowPopUp] = useState(false);
-    const[popUpTitle, setPopUpTitle] = useState('');
-    const[popUpMessage, setPopUpMessage] = useState('');
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState('');
+    const [popUpMessage, setPopUpMessage] = useState('');
 
-    const[showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
-    const[deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
-    const[deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
+    const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const [deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
+    const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     const { clientId } = useParams();
 
     const [primaryLicense, setPrimaryLicense] = useState({
@@ -169,16 +221,13 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         verificationUrl: "https://demo.clockincare.com/license/verification"
     });
 
-
     const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
+    const allCaregiverDetails = getGlobalCaregiverDetails();
+    const [selectedCaregiver, setSelectedCaregiver] = useState({});
 
     useEffect(() => {
         fetchCaregiversDetails();
-    },[clientId])
-
-    const allCaregiverDetails = getGlobalCaregiverDetails();
-
-    const [selectedCaregiver, setSelectedCaregiver] = useState({});
+    }, [clientId])
 
     useEffect(() => {
         const Caregiver = allCaregiverDetails?.find(
@@ -187,9 +236,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         setSelectedCaregiver(Caregiver || {});
     }, [clientId, allCaregiverDetails]);
 
+
     useEffect(() => {
         if (selectedCaregiver?.caregiverCertifications?.length > 0) {
-
             const primary = selectedCaregiver.caregiverCertifications.find(
                 (cert) => !cert.fileUrl
             );
@@ -209,13 +258,12 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     }, [selectedCaregiver]);
 
 
-
     useEffect(() => {
-        console.log('primaryLicense:', JSON.stringify(primaryLicense, null, 4))
         if (selectedCaregiver?.caregiverCertifications?.length > 0) {
-            const mappedCerts = selectedCaregiver.caregiverCertifications.map(cert =>
-                mapBackendToFrontEnd(cert)
-            );
+            const mappedCerts = selectedCaregiver.caregiverCertifications
+                .map(cert => mapBackendToFrontEnd(cert))
+                .filter(cert => cert !== null);
+
             setUploadedDocuments(mappedCerts);
         } else {
             setUploadedDocuments([]);
@@ -223,21 +271,25 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     }, [selectedCaregiver]);
 
 
-    // Example usage in handleSave callback
     const handleNewCertSave = (certResponse) => {
-        const formattedCert = mapBackendToFrontEnd(certResponse, 'Optional note', '30 Days');
-        setUploadedDocuments(prev => [...prev, formattedCert]);
+        const formattedCert = mapBackendToFrontEnd(certResponse, 'Optional note', 'Training');
+        if (formattedCert) {
+            setUploadedDocuments(prev => [...prev, formattedCert]);
+        }
         setShowUploadModal(false);
     };
+
     const [selectedCert, setSelectedCert] = useState('');
+
     const handleDelete = async (id) => {
         setSelectedCert(id);
         setShowDeleteConfirmation(true);
-        setDeleteConfirmationTitle('delete');
-        setDeleteConfirmationMessage('Confirm you want to delete the Profile')
+        setDeleteConfirmationTitle('Confirm Delete');
+        setDeleteConfirmationMessage('Confirm you want to delete this certification?');
     }
+
     const handleActualDelete = async () => {
-        try{
+        try {
             const response = await axios.delete(
                 `https://api.clockincare.com/CaregiverCertification/${selectedCert}`,
                 {
@@ -246,26 +298,29 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                     },
                 }
             );
-            if(response){
+            if (response) {
                 setUploadedDocuments(prev => {
                     const certToDelete = prev.find(cert => cert.id === selectedCert);
                     if (certToDelete && certToDelete.fileUrl && certToDelete.fileUrl.startsWith('blob:')) {
-                        URL.revokeObjectURL(certToDelete.fileUrl); 
+                        URL.revokeObjectURL(certToDelete.fileUrl);
                     }
                     return prev.filter(cert => cert.id !== selectedCert);
-                });   
+                });
 
                 setShowPopUp(true);
                 setPopUpTitle('Certifications');
                 setPopUpMessage('Certifications deleted successfully!');
             }
-        }catch(error){
+        } catch (error) {
             console.log(error);
             setShowPopUp(true);
             setPopUpTitle('Certifications');
             setPopUpMessage('Unable to delete certifications at the moment');
+        } finally {
+            setShowDeleteConfirmation(false);
         }
     };
+
     const [primaryLoading, setPrimaryLoading] = useState(false);
 
     const handleSavePrimaryLicense = async () => {
@@ -277,8 +332,8 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                 expiryDate: formatLocalDateTime(primaryLicense.licenseExpiresOn),
                 issuedDate: formatLocalDateTime(primaryLicense.licenseIssuedOn),
                 fileUrl: null,
-                caregiver: { caregiverId:clientId },
-                status: primaryLicense.status, 
+                caregiver: { caregiverId: clientId },
+                status: primaryLicense.status,
                 issuingState: primaryLicense.issuingState,
                 verificationUrl: primaryLicense.verificationUrl
             }
@@ -292,7 +347,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                     }
                 }
             );
-            if(response.data){
+            if (response.data) {
                 console.log(response);
                 setShowPopUp(true);
                 setPopUpTitle("Primary License");
@@ -305,7 +360,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             setShowPopUp(true);
             setPopUpTitle("Primary License");
             setPopUpMessage("Unable to save primary license at the moment");
-        } finally{
+        } finally {
             setPrimaryLoading(false);
         }
     };
@@ -313,7 +368,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
 
     const handleDownload = (cert) => {
         const url = cert.file ? URL.createObjectURL(cert.file) : cert.fileUrl;
-        
+
         if (url) {
             const link = document.createElement('a');
             link.href = url;
@@ -321,113 +376,112 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            
+
             if (cert.file) {
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
             }
         }
     };
 
     return (
         <>
+            {/* Modals */}
             {showPopUp && <ToastModal
                 title={popUpTitle}
                 message={popUpMessage}
                 onClose={() => setShowPopUp(false)}
             />}
-            {showDeleteConfirmation &&<ConfirmationModal
+            {showDeleteConfirmation && <ConfirmationModal
                 title={deleteConfirmationTitle}
                 message={deleteConfirmationMessage}
                 onClose={() => setShowDeleteConfirmation(false)}
-                onSave={ () =>{
-                handleActualDelete();
-                setShowDeleteConfirmation(false);
-                }}
+                onSave={handleActualDelete}
             />}
-            <div className="w-full mx-auto">
 
+            {/* Main Container */}
+            <div className="w-full mx-auto text-[13px] font-sans">
+                <div className={`flex flex-col border`}>
 
-                {/* ===========================
-                    PRIMARY LICENSE SECTION
-                ============================ */}
-                <div className='flex flex-col border'>
-                    <div className="border-b p-2 flex items-center justify-between background-color">
-                        <h2 className="text-[13px] font-semibold">
-                            Certifications & Licenses (CPR, First Aid, TB, trainings, state requirements)
+                    <div className={`border-b p-2 flex items-center justify-between background-color`}>
+                        <h2 className="text-[13px] font-semibold text-gray-900">
+                            Certifications & Licenses <span className="text-gray-700 font-normal text-[11px]">(CPR, First Aid, TB, trainings, state requirements)</span>
                         </h2>
                         <div className='flex flex-row items-center gap-2'>
                             <button
                                 onClick={handleSavePrimaryLicense}
-                                className="retro-btn bg-[#2d21ce] text-white text-[12px] flex items-center gap-1">
-                                {primaryLoading ? 'Submitting....': 'Save all changes'}
+                                className={retroClasses.btnPrimary}
+                                disabled={primaryLoading}>
+                                {primaryLoading ? 'Submitting....' : 'Save all changes'}
                             </button>
                             <button
                                 onClick={() => setShowUploadModal(true)}
-                                className="retro-btn bg-[#2d21ce] text-white text-[12px] flex items-center gap-1">
-                                <UploadIcon fontSize="small" />
+                                className={retroClasses.btnPrimary}>
+                                <Upload size={16} />
                                 Add Certification
                             </button>
                         </div>
                     </div>
 
-                    <fieldset className="border m-2 p-2 ">
+                    {/* ===========================
+                        PRIMARY LICENSE SECTION
+                    ============================ */}
+                    <fieldset className="border m-2 p-2">
                         <legend className="px-1 text-[12px] font-semibold text-slate-800">
                             Primary License (State Registry)
                         </legend>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-[12px] pt-1">
 
                             {/* License Type */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">License type</label>
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">License type</label>
                                 <input
                                     type="text"
-                                    className="retro-input text-[12px]  w-1/2"
+                                    className={retroClasses.input}
                                     value={primaryLicense.licenseType}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseType: e.target.value}))}/>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, licenseType: e.target.value }))} />
                             </div>
 
                             {/* License Number */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">License #</label>
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">License #</label>
                                 <input
                                     type="text"
-                                    className="retro-input text-[12px]  w-1/2"
+                                    className={retroClasses.input}
                                     value={primaryLicense.licenseNumber}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseNumber: e.target.value}))}/>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, licenseNumber: e.target.value }))} />
                             </div>
 
                             {/* Issued On */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">Issued on</label>
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">Issued on</label>
                                 <input
                                     type="date"
-                                    className="retro-input text-[12px]  w-1/2"
+                                    className={retroClasses.input}
                                     value={primaryLicense.licenseIssuedOn}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseIssuedOn: e.target.value}))}/>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, licenseIssuedOn: e.target.value }))} />
                             </div>
 
                             {/* Expires On */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">Expires on</label>
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">Expires on</label>
                                 <input
                                     type="date"
-                                    className="retro-input text-[12px]  w-1/2"
+                                    className={retroClasses.input}
                                     value={primaryLicense.licenseExpiresOn}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, licenseExpiresOn: e.target.value}))}/>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, licenseExpiresOn: e.target.value }))} />
                             </div>
 
                             {/* Issuing State */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">Issuing state</label>
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">Issuing state</label>
                                 <select
-                                    className="retro-input text-[12px] w-1/2"
+                                    className={retroClasses.input}
                                     value={primaryLicense.issuingState}
                                     onChange={(e) =>
                                         setPrimaryLicense(prev => ({ ...prev, issuingState: e.target.value }))
                                     }>
                                     <option value="">Select State</option>
-
                                     {US_STATES.map((state) => (
                                         <option key={state.code} value={state.code}>
                                             {state.code} - {state.name}
@@ -437,115 +491,129 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                             </div>
 
                             {/* Status */}
-                            <div className='flex items-center justify-between'>
-                                <label className="block text-[12px] font-medium mb-1">Status</label>
-                                <select className="retro-input text-[12px]  w-1/2"
+                            <div className='flex flex-row items-center gap-5'>
+                                <label className="block font-medium w-[20%] text-gray-700">Status</label>
+                                <select className={retroClasses.input}
                                     value={primaryLicense.status}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, status: e.target.value}))}>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, status: e.target.value }))}>
                                     <option>Active / In Good Standing</option>
+                                    <option>Pending Renewal</option>
+                                    <option>Expired</option>
+                                    <option>Suspended</option>
                                 </select>
                             </div>
 
-                            {/* Verification URL */}
-                            <div className="flex items-center justify-between">
-                                <label className="block text-[12px] font-medium mb-1">Verification URL</label>
+                            {/* Verification URL (Full width span for better URL visibility) */}
+                            <div className="md:col-span-2 lg:col-span-1 flex gap-5 items-center flex-row">
+                                <label className="block font-medium w-[20%] text-gray-700">Verification URL</label>
                                 <input
                                     type="text"
-                                    className="retro-input text-[12px] w-1/2"
+                                    className={`${retroClasses.input}`}
                                     value={primaryLicense.verificationUrl}
-                                    onChange={(e)=>setPrimaryLicense(prev=>({...prev, verificationUrl: e.target.value}))}/>
+                                    onChange={(e) => setPrimaryLicense(prev => ({ ...prev, verificationUrl: e.target.value }))} />
                             </div>
                         </div>
                     </fieldset>
 
                     {/* ===========================
-                        OTHER CERTIFICATIONS TABLE
+                        OTHER CERTIFICATIONS TABLE (SCROLLABLE CONTENT)
                     ============================ */}
 
-                    <fieldset className="border m-2 p-2 ">
+                    <fieldset className={`border m-2 p-2`}>
                         <legend className="px-1 text-[12px] font-semibold text-slate-800">
                             Other Certifications & Training
                         </legend>
+                        <p className="text-[11px] text-gray-700 mb-2">
+                            CPR/BLS, First Aid, TB, HIPAA, dementia training, annual in-services, etc. Status auto-updates from expiration date.
+                        </p>
 
-                        {/* Table */}
+                        {/* Table Container - This wrapper ensures horizontal scroll is possible */}
                         <div className="overflow-x-auto">
-                            <table className="w-full text-sm border">
-                                <thead className="bg-slate-200 border-b">
-                                    <tr>
-                                        <th className="p-3 text-left">Certification</th>
-                                        <th className="p-3 text-left">Type</th>
-                                        <th className="p-3 text-left">Credential ID</th>
-                                        <th className="p-3 text-left">Issued</th>
-                                        <th className="p-3 text-left">Expires</th>
-                                        <th className="p-3 text-left">Status</th>
-                                        <th className="p-3 text-left">File</th>
-                                        <th className="p-3 text-left">Actions</th>
-                                    </tr>
-                                </thead>
+                            {/* Fixed Height Container for Vertical Scroll of Body */}
+                            <div className="max-h-80 overflow-y-auto border border-gray-400">
+                                <table className="w-full text-sm border-collapse">
+                                    <thead className={retroClasses.tableHeader}>
+                                        <tr>
+                                            {/* Applying sticky property to TH elements */}
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[120px]`}>Certification</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Type</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[120px]`}>Credential ID</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Issued</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Expires</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[100px]`}>Status</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[60px] text-center`}>File</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[60px] border-r-0`}>Actions</th>
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
-                                    {uploadedDocuments.map((cert) => {
-                                        const isExpired = new Date(cert.date) < new Date();
-                                        const expiringSoon =
-                                            !isExpired &&
-                                            (new Date(cert.date) - new Date()) / (1000 * 60 * 60 * 24) <= 60;
+                                    <tbody>
+                                        {uploadedDocuments.map((cert, index) => {
+                                            const status = computeStatus(cert.expirationDate);
+                                            const statusChipClasses = statusClasses(status);
+                                            const rowClass = index % 2 === 0 ? retroClasses.tableRowOdd : retroClasses.tableRowEven;
 
-                                        return (
-                                            <tr key={cert.id} className="border-b border-slate-200 odd:bg-white even:bg-slate-100">
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.type}</td>
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.frequency}</td>
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.id}</td>
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.issuedDate || '--'}</td>
-                                                <td className="px-2 py-1.5 text-[12px]">{cert.date}</td>
+                                            return (
+                                                <tr key={cert.id} className={`${rowClass} border-b border-gray-300`}>
+                                                    <td className="px-2 py-1.5 text-[11px] border-gray-300">{cert.type}</td>
+                                                    <td className="px-2 py-1.5 text-[11px] border-gray-300">{cert.frequency}</td>
+                                                    <td className="px-2 py-1.5 text-[11px] font-mono border-gray-300">
+                                                        <input type="text" value={cert.credentialNumber} className={`${retroClasses.input} text-[10px]`} />
+                                                    </td>
+                                                    <td className="px-2 py-1.5 text-[9px] border-gray-300">
+                                                        <input type="date" value={cert.issuedDate} className={`${retroClasses.input} text-[10px]`} />
+                                                    </td>
+                                                    <td className="px-2 py-1.5 text-[11px] border-gray-300">
+                                                        <input type="date" value={cert.expirationDate} className={`${retroClasses.input} text-[10px]`} />
+                                                    </td>
 
-                                                <td className="px-2 py-1.5 text-[12px]">
-                                                    {isExpired ? (
-                                                        <span className="px-2 py-1 text-xs bg-red-100 text-red-700">
-                                                            Expired
+                                                    <td className="px-2 py-1.5 text-[11px] border-gray-300">
+                                                        <span className={statusChipClasses}>
+                                                            {statusLabel(status)}
                                                         </span>
-                                                    ) : expiringSoon ? (
-                                                        <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-700">
-                                                            Expiring Soon
-                                                        </span>
-                                                    ) : (
-                                                        <span className="px-2 py-1 text-xs bg-green-100 text-green-700">
-                                                            Active
-                                                        </span>
-                                                    )}
-                                                </td>
+                                                    </td>
 
-                                                {/* File Icon */}
-                                                <td className="p-3">
-                                                    <button onClick={() => handleDownload(cert)}>
-                                                        {cert.icon}
-                                                    </button>
-                                                </td>
+                                                    {/* File Icon/Download Button */}
+                                                    <td className="px-2 py-1.5 text-center border-gray-300">
+                                                        <button
+                                                            onClick={() => handleDownload(cert)} 
+                                                            type="button"
+                                                            class="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                            data-role="deleteCert">
+                                                                {cert.type}
+                                                        </button>
+                                                    </td>
 
-                                                {/* Delete Action */}
-                                                <td className="p-3">
-                                                    <Trash   className='text-red-600' onClick={() => handleDelete(cert.id)}/>
+                                                    {/* Delete Action (Lucide Trash2 Icon) */}
+                                                    <td className="px-2 py-1.5">
+                                                        <button
+                                                            onClick={() => handleDelete(cert.id)}
+                                                            type="button"
+                                                            class="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                            data-role="deleteCert">
+                                                                Del
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+
+                                        {uploadedDocuments.length === 0 && (
+                                            <tr>
+                                                <td
+                                                    colSpan={8}
+                                                    className="text-center py-4 text-gray-500 italic">
+                                                    No certifications added yet.
                                                 </td>
                                             </tr>
-                                        );
-                                    })}
-
-                                    {uploadedDocuments.length === 0 && (
-                                        <tr>
-                                            <td
-                                                colSpan={8}
-                                                className="text-center py-4 text-gray-500 italic">
-                                                No certifications added yet.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div> {/* End max-h-80 overflow-y-auto */}
+                        </div> {/* End overflow-x-auto */}
                     </fieldset>
                 </div>
 
-                {/* Upload Modal */}
+                {/* Upload Modal (as in original component) */}
                 <UploadCertificationModal
                     Mapcertifications={Mapcertifications}
                     onSave={handleNewCertSave}
@@ -555,7 +623,6 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             </div>
         </>
     );
-
 };
 
 // --- Helper Functions (ported from original JS) ---
@@ -784,7 +851,7 @@ const EvaluateCertifications = () => {
                         </div>
 
                         {/* Panel body */}
-                        <div className="p-2 space-y-2 text-[12px]">
+                        <div className="p-2 space-y-2 text-[11px]">
 
                             <p className="text-[13px] text-slate-700 mb-1">
                                 Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
@@ -958,10 +1025,12 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
     const initialCertState = {
         type: '',
         date: '',
+        issued: '',
         frequency: '30 Days',
         note: '',
         file: null,
         name: '',
+        type:'',
         icon: null,
     };
     const [certDetails, setCertDetails] = useState(initialCertState);
@@ -1083,8 +1152,7 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                 onSave={handleSave}
                 onClose={() => setShowUploadModal(false)}
                 title="Upload New Certification"
-                loading={loading}
-            >
+                loading={loading}>
                 <div className="space-y-4">
                     {/* File Upload */}
                     <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
@@ -1098,8 +1166,7 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                             accept="application/*"
                             className="hidden"
                             onChange={handleFileChange}
-                            key={selectedFile ? selectedFile.name : 'no-file'}
-                        />
+                            key={selectedFile ? selectedFile.name : 'no-file'}/>
                     </label>
 
                     {/* Certification Type */}
@@ -1108,8 +1175,7 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                         <select
                             value={certDetails.type}
                             onChange={(e) => handleChange('type', e.target.value)}
-                            className="retro-input w-full p-2 border"
-                        >
+                            className="retro-input w-full p-2 border">
                             <option value="">Select a Certification...</option>
                             {Mapcertifications.map((cert, certIndex) => (
                                 <option key={certIndex} value={cert.name}>{cert.name}</option>
@@ -1124,8 +1190,17 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                             className='retro-input w-full p-2 border'
                             type="date"
                             value={certDetails.date}
-                            onChange={(e) => handleChange('date', e.target.value)}
-                        />
+                            onChange={(e) => handleChange('date', e.target.value)}/>
+                    </div>
+
+                    {/* issue Date */}
+                    <div>
+                        <label className='block text-[14px] text-black mb-1'>Issued Date</label>
+                        <input
+                            className='retro-input w-full p-2 border'
+                            type="date"
+                            value={certDetails.issued}
+                            onChange={(e) => handleChange('date', e.target.value)}/>
                     </div>
 
                     {/* Reminder Frequency */}
@@ -1134,8 +1209,7 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                         <select
                             className='retro-input w-full p-2 border'
                             value={certDetails.frequency}
-                            onChange={(e) => handleChange('frequency', e.target.value)}
-                        >
+                            onChange={(e) => handleChange('frequency', e.target.value)}>
                             <option>7 Days</option>
                             <option>14 Days</option>
                             <option>30 Days</option>
@@ -1148,6 +1222,18 @@ export const UploadCertificationModal = ({ Mapcertifications, showUploadModal, s
                         <input
                             type="text"
                             value={certDetails.note}
+                            placeholder="Optional Note"
+                            onChange={(e) => handleChange('note', e.target.value)}
+                            className="retro-input w-full p-2 border"
+                        />
+                    </div>
+
+                    {/* Note */}
+                    <div>
+                        <label className='block text-[14px] text-black mb-1'>Type</label>
+                        <input
+                            type="text"
+                            value={certDetails.type}
                             placeholder="Optional Note"
                             onChange={(e) => handleChange('note', e.target.value)}
                             className="retro-input w-full p-2 border"

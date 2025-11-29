@@ -6,6 +6,7 @@ import { suggestAddress, detectUserCountry } from "../../../../../utils/mapBox";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { ToastModal } from "../../../../../components/ToastModal";
+import Loader from "../../../../../components/Loader";
 
 const sectionLabels = {
     bio: "Basics",
@@ -127,10 +128,114 @@ export default function ProfileSubPage({ selectedClient }) {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = (event) => setProfileImage(event.target.result);
-            reader.readAsDataURL(file);
+            reader.onload = async (event) => {
+                setProfileImage(event.target.result);
+                await handleSave(file,reader.result);
+            };
+            reader.readAsDataURL(file );
         }
     };
+
+
+    const [ImageLoading, setImageLoading] = useState(false);
+
+    const handleSave = async (file, base64) => {
+        if (!file) {
+            console.log("No image uploaded");
+            return;
+        }
+
+        try {
+            setImageLoading(true);
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("Authorization token not found.");
+
+            const fileName = file.name;
+            const fileExtension = file.name.split(".").pop();
+            const fileType = file.type;
+            const fileSize = file.size;
+
+            // clean base64
+            const fileBase64 = base64.split(",")[1];
+
+            const requestBody ={
+                fileName,
+                fileExtension:fileExtension,
+                fileData: fileBase64,
+                fileType,
+                fileSizeInBytes: fileSize.toString(),
+                tag: "ProfilePhoto",
+                description: "",
+                user: { clientId }
+            }
+            console.log('requestBody:', JSON.stringify(requestBody, null, 4));
+
+            const upload = await axios.post(
+                "https://api.clockincare.com/UserAttachment",
+                requestBody,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const id = upload.data?.userAttachmentId;
+            if (!id) throw new Error("No userAttachmentId returned");
+            console.log('id:',id)
+            await axios.patch(
+                `https://api.clockincare.com/User/${clientId}`,
+                { profilePath: `/attachmentBytes/UserAttachment/${id}` },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setImageLoading(false);
+        }
+    };
+
+
+    const handleFetchImage = async () => {
+        try {
+            const response = await axios.get(
+                'https://api.clockincare.com/SYS/sys?desc=gettingCurrentLoggedInUserProfilePath&token=kjX097htDfv8t%2BNlq4jbhAxPMJob5REOxq81CMrSRQ%2ByAqYTcOhnzYR63qxi7RYHICtIvYGi3bPhR6q9I1FU9fHm0NDGlWHgF5%2B%2FV%2B0x3j0%2FEVD6nIeUuaMz2WCVsXX5J0u7lQOuo1iJK%2FNLAHSUGtzzcfwnRZT1KeMqEdUW%2FcQ2u%2FKIQUv%2FWPOBeEAyCwA3cz%2BTpq%2BbY6r7M0T6TAspLmnFUG5rimvDF3G79tyxn1c4Ux1cJA%3D%3D',
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                }
+            );
+            if (!response.data || response.data.length === 0 || !response.data[0].profilePath) {
+                return null;
+            }
+
+            const userImagePath = response.data[0].profilePath;
+            const imageResponse = await axios.get(
+                `https://api.clockincare.com${userImagePath}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    },
+                    responseType: 'blob' 
+                }
+            );
+            const imageUrl = URL.createObjectURL(imageResponse.data);
+            return imageUrl;
+
+        } catch (error) {
+            console.error('Failed to fetch image:', error);
+            return null;
+        }
+    };
+
+    useEffect(() => {
+
+        const fetchImageData  = async () => {
+            const imageUrl = await handleFetchImage();
+            if (imageUrl) {
+                setProfileImage(imageUrl);
+            }
+        };
+        
+        fetchImageData();
+    }, []);
 
     const handleChange = (section, field, value) => {
         setProfileData((prev) => ({
@@ -354,8 +459,8 @@ export default function ProfileSubPage({ selectedClient }) {
             />}
             <div className="mx-auto">
                 <section className="win-window animate-pop p-4 flex gap-6 items-start relative">
-                    <div className="w-[120px] h-[150px] relative border-2 border-gray-500 overflow-hidden">
-                        <img
+                    <div className="w-[120px] h-[150px] flex items-center justify-center relative border-2 border-gray-500 overflow-hidden">
+                        {ImageLoading ? <Loader type="blue" />:<img
                             src={
                                 profileImage ||
                                 (profileData.bio.gender?.toLowerCase() === "female"
@@ -364,7 +469,7 @@ export default function ProfileSubPage({ selectedClient }) {
                             }
                             alt="Profile"
                             className="w-full h-full object-cover"
-                        />
+                        />}
                         <div className="flex flex-col absolute left-0 w-full bottom-0 ">
                             <label className="text-center text-xs cursor-pointer bg-black/60 hover:bg-black/80 transition duration-600 text-white w-full py-1">
                                 Upload from Files

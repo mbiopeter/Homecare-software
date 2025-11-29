@@ -264,8 +264,6 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         ...activeEmployee
     };
     const [userId, setUserId] = useState();
-
-    const [file, setFile] = useState(null);
     const [image, setImage] = useState(null);
     const handleFetchUserId = async () => {
         try {
@@ -402,7 +400,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                 description: "",
                 user: { userId }
             }
-
+            console.log('requestBody:', JSON.stringify(requestBody, null, 4));
 
             const upload = await axios.post(
                 "https://api.clockincare.com/UserAttachment",
@@ -424,7 +422,6 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
             setLoading(false);
         }
     };
-
 
 
     return (
