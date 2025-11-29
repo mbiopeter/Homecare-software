@@ -283,7 +283,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
     const handleFetchImage = async () => {
         try {
             const response = await axios.get(
-                'https://api.clockincare.com/SYS/sys?desc=gettingCurrentLoggedInUserProfilePath&token=kjX097htDfv8t%2BNlq4jbhAxPMJob5REOxq81CMrSRQ%2ByAqYTcOhnzYR63qxi7RYHICtIvYGi3bPhR6q9I1FU9fHm0NDGlWHgF5%2B%2FV%2B0x3j0%2FEVD6nIeUuaMz2WCVsXX5J0u7lQOuo1iJK%2FNLAHSUGtzzcfwnRZT1KeMqEdUW%2FcQ2u%2FKIQUv%2FWPOBeEAyCwA3cz%2BTpq%2BbY6r7M0T6TAspLmnFUG5rimvDF3G79tyxn1c4Ux1cJA%3D%3D',
+                `https://api.clockincare.com/SYS/sys?userIdFlt=${userId}&desc=gettingUserProfilePathByUserId&token=MhLoxqAbjwyU5Cdagg15kPdYNCOslawP8QTtsXyiRg0FPbAfS93eQK4JBjPnPtJ%2BKx%2BTby05ytDFlGJOb9y0w3MULD6MBq3te7cJTUJjq0kKh0%2BdgnrkTO0KFYG%2BMeEfGcPArPSJD7UvMUzPsd8%2BotrPtDtTRnrgfCTeMtDXlIFChkGeJXAICY%2FMqOcYtzg01cnXydV6g5LKaFebvQp9DHQYX%2Bw597Xn2LrFMs4Z0E6kPmCqNUim7llYmCwTpgn1p%2FS8Bt5z0uM%3D`,
                 {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem('token')}`
@@ -313,7 +313,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         }
     };
 
-
+    console.log('userId:',userId);
 
     const [activeTab, setActiveTab] = useState('Contact');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -323,28 +323,34 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
 
     const toggleMenu = () => setIsMenuOpen(s => !s);
 
+
     useEffect(() => {
         const load = async () => {
-            const currentId = await handleFetchUserId(); 
+            const currentId = await handleFetchUserId();
+            
             if (activeEmployee) {
                 setUserId(user.Id);
             } else {
                 setUserId(currentId);
             }
-
         };
 
-        const fetchImageData  = async () => {
+        load();
+    }, []);
+
+
+    useEffect(() => {
+        if (!userId) return; 
+
+        const fetchImageData = async () => {
             const imageUrl = await handleFetchImage();
             if (imageUrl) {
                 setImage(imageUrl);
             }
         };
-        
-        fetchImageData();
-        load();
 
-    }, []);
+        fetchImageData();
+    }, [userId]);
 
 
     const renderContent = () => {
