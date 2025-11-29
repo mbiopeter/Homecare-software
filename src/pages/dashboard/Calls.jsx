@@ -51,8 +51,8 @@ import { ReusableDataTable } from '../../components/datatable/Datatable';
         <div className="w-full flex items-center justify-center p-2">
             <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
                 {/* Header */}
-                <div className="flex back-color items-center justify-between px-6 py-1 ">
-                <span className="text-white text-[16px] font-semibold">All Calls</span>
+                <div className="flex border-t border-r border-l background-color items-center justify-between px-6 py-1 ">
+                <span className="text-black text-[16px] font-semibold">All Calls</span>
                 <div className="relative">
                     <input
                     type="text"

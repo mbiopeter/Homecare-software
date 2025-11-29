@@ -97,7 +97,7 @@
 }
 .back-color {
 /*     @apply bg-gradient-to-r from-[#000080] to-[#1084d0] border border-black; */
-    @apply bg-[#2770df];
+    @apply bg-[#5c83bf];
 }
 .background-color {
     @apply bg-slate-300;

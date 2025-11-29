@@ -66,7 +66,7 @@ import { getGlobalCaregivers, getGlobalClients, VisitsContext } from '../../api/
 
 export const ClientsModal = ({ showClientsModal, setShowClientsModal }) => {
     const { loading, initialVisits } = useContext(VisitsContext);
-    const allClients = getGlobalClients;
+    const allClients = getGlobalClients();
     const [dummyClients, setDummyClients] = useState([]);
 
     useEffect(() => {

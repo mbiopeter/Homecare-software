@@ -58,8 +58,8 @@ const AllClients = () => {
     ) : (
         <div className="w-full flex items-center justify-center p-2">
             <div className="flex w-full flex-col shadow-lg rounded-[3px] border-[1px] border-gray-300">
-                <div className="flex back-color items-center justify-between px-6 py-1">
-                    <span className="text-white text-[16px] font-semibold">All Clients</span>
+                <div className="flex background-color border-t border-r border-l items-center justify-between px-6 py-1">
+                    <span className="text-black text-[16px] font-semibold">All Clients</span>
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <input

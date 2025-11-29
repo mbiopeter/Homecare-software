@@ -669,9 +669,29 @@ const EvaluateCertifications = () => {
 
     // Save Handler
     const handleSaveAllChanges = () => {
-        console.log("Saving evaluations payload:", evaluations);
-        alert("Demo: evaluations JSON logged in console.");
+        const competencyPayload = {};
+        competencyFields.forEach(field => {
+            const el = document.querySelector(`select[name="competencies.${field.name}.rating"]`);
+            competencyPayload[field.name] = Number(el?.value || field.defaultValue);
+        });
+
+        // ---- GET MANAGER NOTES ----
+        const notesEl = document.querySelector('textarea[name="notes.manager"]');
+        const managerNotes = notesEl?.value || "";
+
+        // ---- FINAL PAYLOAD ----
+        const payload = {
+            evaluations, 
+            summary: summaryData, 
+            competencies: competencyPayload,  
+            notes: {
+                manager: managerNotes
+            }
+        };
+
+        console.log("FINAL SAVE PAYLOAD:", JSON.stringify(payload, null, 4));
     };
+
 
     // Calculate Summary data (using useMemo for optimization)
     const summaryData = useMemo(() => {

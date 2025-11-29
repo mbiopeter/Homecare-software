@@ -20,7 +20,7 @@ export const Dashboard = ({setActivePage}) => (
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div className="background-color border">
+            <div className="table-background-color border">
                 <div className="flex justify-between items-center p-2 mb-3 back-color">
                     <h2 className="font-semibold text-white">Recent Activity</h2>
                     <a href="#" onClick={() => setActivePage('Audit')} className="text-white text-sm">View all</a>
@@ -31,7 +31,7 @@ export const Dashboard = ({setActivePage}) => (
                 </ul>
             </div>
 
-            <div className="background-color border">
+            <div className="table-background-color border">
                 <div className="flex justify-between items-center p-2 back-color mb-3">
                     <h2 className="font-semibold text-white">Approvals</h2>
                     <a href="#" onClick={() => setActivePage('Time Off')} className="text-white text-sm">Manage</a>

@@ -15,8 +15,11 @@ import Emergency from './Emergency';
 import Compliance from './Compliance';
 import ActivityLogs from './ActivityLogs';
 import Notes from './Notes';
-import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu,ArrowLeft,CalendarCheck,Clock,FileChartColumnIncreasing,ChartBarStacked,MapPin  } from 'lucide-react';
+import { ArrowLeftFromLine, Pencil, Mail, Phone, Calendar, Plus,X, Menu,ArrowLeft,CalendarCheck,Clock,FileChartColumnIncreasing,ChartBarStacked,MapPin, UserRoundIcon  } from 'lucide-react';
 import { RetroModal } from '../../components/RetroModal';
+import axios from 'axios';
+import Loader from '../../components/Loader';
+import userAvotor from "../../assets/user.png";
 
 const tabs = [
     "Contact",
@@ -110,6 +113,7 @@ const ManageDevicesModalContent = () => {
 export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     const [image, setImage] = useState(activeEmployee?.image || "https://images.unsplash.com/photo-1761522001036-dc4a66722464?ixlib=rb-4.1.0&auto=format&fit=crop&q=80&w=387");
 
+
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -119,6 +123,8 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
         }
     };
 
+
+
     const employee = activeEmployee ?? {
         name: "Jemima Awiti",
         title: "System Administrator",
@@ -126,7 +132,7 @@ export const ProfileCard = ({ activeEmployee, setActivePage }) => {
     };
 
     return (
-        <div className="background-color relative border h-auto w-full md:w-80 flex flex-col items-center sticky top-0">
+        <div className="background-color relative border h-auto w-full md:w-80 flex flex-col items-center  top-0">
             <div className='flex justify-between w-full p-2 back-color'>
                 {activeEmployee && (
                     <ArrowLeftFromLine
@@ -254,18 +260,94 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         hireDate: "Aug 28, 2009",
         department: "Engineering",
         location: "Seattle, WA",
-        image: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg",
+        image:{user},
         ...activeEmployee
     };
+    const [userId, setUserId] = useState();
+
+    const [file, setFile] = useState(null);
+    const [image, setImage] = useState(null);
+    const handleFetchUserId = async () => {
+        try {
+            const response = await axios.get('https://api.clockincare.com/SYS/sys?desc=gettingCurrentLoggedInUserId&token=wpUxZq090%2BvDHui4oKxu2V%2BGSmTRL5ilIS6MOSaZ5WzvuVv3JP785jr%2Bmtx44zzQOCcSTDvJzYgrvwFbKvyIsvvyOhCx6mDmb4dbTuECS3pukR%2F82Niw%2BNAXZ8vp6slOfML2Kfm5G5nzAVoKVbda42PdYhhN4tju%2F0%2BklBVmlONzUQSO7MP3D55EpW2UQFd197%2F9dEEh4IYU0POX4dleft%2By8dDf0DcpqO72I8xsaA%3D%3D', {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            const currentId = response.data[0].userId;
+            return currentId;
+
+        } catch (error) {
+            console.error('Failed to fetch Caregiver Details:', error);
+        }
+    };
+
+    const handleFetchImage = async () => {
+        try {
+            const response = await axios.get(
+                'https://api.clockincare.com/SYS/sys?desc=gettingCurrentLoggedInUserProfilePath&token=kjX097htDfv8t%2BNlq4jbhAxPMJob5REOxq81CMrSRQ%2ByAqYTcOhnzYR63qxi7RYHICtIvYGi3bPhR6q9I1FU9fHm0NDGlWHgF5%2B%2FV%2B0x3j0%2FEVD6nIeUuaMz2WCVsXX5J0u7lQOuo1iJK%2FNLAHSUGtzzcfwnRZT1KeMqEdUW%2FcQ2u%2FKIQUv%2FWPOBeEAyCwA3cz%2BTpq%2BbY6r7M0T6TAspLmnFUG5rimvDF3G79tyxn1c4Ux1cJA%3D%3D',
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                }
+            );
+            if (!response.data || response.data.length === 0 || !response.data[0].profilePath) {
+                return null;
+            }
+
+            const userImagePath = response.data[0].profilePath;
+            const imageResponse = await axios.get(
+                `https://api.clockincare.com${userImagePath}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    },
+                    responseType: 'blob' 
+                }
+            );
+            const imageUrl = URL.createObjectURL(imageResponse.data);
+            return imageUrl;
+
+        } catch (error) {
+            console.error('Failed to fetch image:', error);
+            return null;
+        }
+    };
+
 
 
     const [activeTab, setActiveTab] = useState('Contact');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
-    const [image, setImage] = useState();
+
 
     const toggleMenu = () => setIsMenuOpen(s => !s);
+
+    useEffect(() => {
+        const load = async () => {
+            const currentId = await handleFetchUserId(); 
+            if (activeEmployee) {
+                setUserId(user.Id);
+            } else {
+                setUserId(currentId);
+            }
+
+        };
+
+        const fetchImageData  = async () => {
+            const imageUrl = await handleFetchImage();
+            if (imageUrl) {
+                setImage(imageUrl);
+            }
+        };
+        
+        fetchImageData();
+        load();
+
+    }, []);
+
 
     const renderContent = () => {
         switch (activeTab) {
@@ -289,13 +371,69 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         }
     };
 
+    const [loading, setLoading] = useState(false);
+
+    const handleSave = async (file, base64Image) => {
+        if (!file) {
+            console.log("No image uploaded");
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("Authorization token not found.");
+
+            const fileName = file.name;
+            const fileExtension = file.name.split(".").pop();
+            const fileType = file.type;
+            const fileSize = file.size;
+
+            // clean base64
+            const fileBase64 = base64Image.split(",")[1];
+
+            const requestBody ={
+                fileName,
+                fileExtension:fileExtension,
+                fileData: fileBase64,
+                fileType,
+                fileSizeInBytes: fileSize.toString(),
+                tag: "ProfilePhoto",
+                description: "",
+                user: { userId }
+            }
+
+
+            const upload = await axios.post(
+                "https://api.clockincare.com/UserAttachment",
+                requestBody,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const id = upload.data?.userAttachmentId;
+            if (!id) throw new Error("No userAttachmentId returned");
+            console.log('id:',id)
+            await axios.patch(
+                `https://api.clockincare.com/User/${userId}`,
+                { profilePath: `/attachmentBytes/UserAttachment/${id}` },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
     return (
         <div className="min-h-screen bg-white flex flex-col">
             {/* Profile Header */}
             <div className="w-full bg-[#0096D6] px-8 py-6 shadow-md sticky top-0 z-20 flex flex-col md:flex-row items-center md:items-start">
                 <div className="relative">
-                    <div className="absolute -bottom-28 left-14 w-32 h-32 rounded-full overflow-hidden border-4 border-white">
-                        <img src={image || person.image} alt="avatar" className="w-full h-full object-cover" />
+                    <div className="absolute -bottom-28 left-14 w-32 h-32 rounded-full overflow-hidden border-4 border-white flex items-center justify-center">
+                        {loading ? <Loader type='white'/> :<img src={image || userAvotor} alt="avatar" className="w-full h-full object-cover" />}
                     </div>
 
                     {/* Edit Icon */}
@@ -311,15 +449,20 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         id="profileUpload"
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
-                            const file = e.target.files[0];
-                            if (file) {
-                                const reader = new FileReader();
-                                reader.onload = () => setImage(reader.result);
-                                reader.readAsDataURL(file);
-                            }
+                        onChange={async (e) => {
+                            const selectedFile = e.target.files[0];
+                            if (!selectedFile) return;
+
+                            const reader = new FileReader();
+                            reader.onload = async () => {
+                                setImage(reader.result);
+                                await handleSave(selectedFile, reader.result);
+                            };
+
+                            reader.readAsDataURL(selectedFile);
                         }}
-                        className="hidden"/>
+                        className="hidden"
+                    />
                 </div>
                 <div className='flex items-center gap-2 ml-0 md:ml-65 mt-32 md:mt-0'>
                     {activeEmployee &&<button 
@@ -329,8 +472,8 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         <ArrowLeft className="w-5 h-5 text-[#0096D6]" />
                     </button>}
                     <div className=" text-white ">
-                        <div className="text-2xl font-semibold">{person.name || user.fullName}</div>
-                        <div className="text-sm opacity-90">{person.jobTitle}</div>
+                        <div className="text-2xl font-semibold">{person?.name || user.fullName}</div>
+                        <div className="text-sm opacity-90">{person?.jobTitle}</div>
                     </div>
                 </div>
                 <div className="ml-auto flex flex-col md:flex-row items-center gap-2 mt-4 md:mt-0">
@@ -353,7 +496,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                             <Phone className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Phone</div>
-                                <div className="text-sm">{person.phone}</div>
+                                <div className="text-sm">{person?.phone}</div>
                             </div>
                         </div>
 
@@ -362,7 +505,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                             <Mail className='w-5' /> 
                             <div>
                                 <div className="text-xs text-gray-500">Email</div>
-                                <div className="text-sm">{person.email}</div>
+                                <div className="text-sm">{person?.email}</div>
                             </div>
                         </div>
 
@@ -372,7 +515,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                                 <CalendarCheck  className='w-5' /> 
                                 <div>
                                     <div className="text-xs text-[#0096D6] font-bold">Hire Date</div>
-                                    <div className="text-sm ">{person.hireDate}</div>
+                                    <div className="text-sm ">{person?.hireDate}</div>
                                 </div>
                             </div>
 
@@ -396,7 +539,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                                 <ChartBarStacked  className='w-5' /> 
                                 <div>
                                     <div className="text-xs text-[#0096D6] font-bold">Department</div>
-                                    <div className="text-sm ">{person.department}</div>
+                                    <div className="text-sm ">{person?.department}</div>
                                 </div>
                             </div>
 
@@ -404,7 +547,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                                 <MapPin  className='w-5' /> 
                                 <div>
                                     <div className="text-xs text-[#0096D6] font-bold">Location</div>
-                                    <div className="text-sm ">{person.location}</div>
+                                    <div className="text-sm ">{person?.location}</div>
                                 </div>
                             </div>
                         </div>

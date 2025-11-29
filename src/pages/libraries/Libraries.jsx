@@ -34,8 +34,8 @@ const DataTable = ({ columns, rows, enableSelection = false, selected, setSelect
         <div className="w-full">
             <div className="overflow-auto h-[60vh] ">
                 <table className="min-w-full text-sm border text-left">
-                    <thead className="font-semibold table-background-color sticky top-0 left-0 z-2 text-gray-600">
-                        <tr className=" capitalize">
+                    <thead className="font-semibold back-color  sticky top-0 left-0 z-2 text-white">
+                        <tr className="border-b capitalize">
                             {enableSelection && (
                                 <th className="p-2">
                                     <input
@@ -53,13 +53,13 @@ const DataTable = ({ columns, rows, enableSelection = false, selected, setSelect
                             ))}
                         </tr>
                     </thead>
-                    <tbody className='background-color '>
+                    <tbody className='table-background-color '>
                         {rows.map((row) => {
                             const selectedRow = isRowSelected(row);
                             return (
                                 <tr
                                     key={row.id}
-                                    className={`border-t border-gray-700 hover:bg-blue-50 ${selectedRow ? 'bg-purple-100' : ''}`}
+                                    className={`border-t border-gray-400 hover:bg-blue-50 ${selectedRow ? 'bg-purple-100' : ''}`}
                                     onClick={() => enableSelection && handleRowClick(row)}>
                                     {enableSelection && (
                                         <td className="p-2">
@@ -631,7 +631,7 @@ const Libraries = () => {
                                     onClick={() => handleChangeLibrary(item.name)}
                                     className={`px-3 py-1 flex items-center gap-2 font-medium dark-blue-text whitespace-nowrap text-xs ${
                                         activeTab === item.name
-                                            ? "retro-tab-active"
+                                            ? "retro-tab-active text-white"
                                             : "retro-tab-inactive"
                                     }`}>
                                     <span>{item.icon}</span>

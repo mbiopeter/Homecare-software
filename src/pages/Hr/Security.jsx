@@ -22,8 +22,8 @@ const Security = () => {
     return (
         <div className="background-color border m-2 text-gray-700">
             
-            <div className="flex justify-between border-b table-background-color p-2 items-center mb-4">
-                <h2 className="text-[18px] font-bold text-gray-800">Security</h2>
+            <div className="flex justify-between border-b back-color p-2 items-center mb-4">
+                <h2 className="text-[18px] font-bold text-white">Security</h2>
             </div>
 
             <div className="space-y-1">

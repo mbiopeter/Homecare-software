@@ -66,22 +66,22 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
         <div className="w-full">
             <div className="overflow-auto h-[82vh] border">
                 <table className="min-w-full text-[14px] text-left">
-                    <thead className="table-background-color font-semibold sticky top-0 left-0 z-2 text-gray-600">
+                    <thead className="back-color font-semibold sticky top-0 left-0 z-2 text-gray-600">
                         <tr className="capitalize">
                             {columns.map((col) => (
-                                <th key={col.key} className="p-2 flexitems-cent er gap-2 text-[13px] whitespace-nowrap border-r border">
+                                <th key={col.key} className="p-2 text-white er gap-2 text-[13px] whitespace-nowrap border-r border border-black">
                                     <div className='flex gap-2 items-center'>
                                         {col.label}
                                         <ArrowDownUp size={12} onClick={() => requestSort(col.key)} />
                                     </div>
                                 </th>
                             ))}
-                            <th className="border-r border-t">
+                            <th className="border-r text-white pl-2  border-t-1">
                                 Action
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="background-color">
+                    <tbody className="table-background-color">
                         {sortedItems && sortedItems.length > 0 ? (
                             sortedItems.map((row, index) => {
                                 const rowKey = row[idKey] || index;

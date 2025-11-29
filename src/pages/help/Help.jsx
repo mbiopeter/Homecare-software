@@ -77,13 +77,13 @@ const Help = () => {
     ];
 
     return (
-        <div className="flex justify-center items-start bg-gray-100 p-2">
+        <div className="flex justify-center items-start p-2">
             <div className="w-full">
 
                 {/* Contact Form Card */}
                 <div className="shadow-lg border w-full">
-                    <h2 className="text-xl p-4 font-bold text-gray-800 mb-6 border-b background-color pb-2 flex items-center">
-                        <HelpCircle className="mr-2" size={24} />
+                    <h2 className="text-xl p-4 font-bold text-white border-b mb-6 back-color pb-2 flex items-center">
+                        <HelpCircle className="mr-2 text-white" size={24} />
                         Submit a Ticket
                     </h2>
 
@@ -230,8 +230,7 @@ const Help = () => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold p-3 flex items-center justify-center mt-4 transition-colors"
-                        >
+                            className="retro-btn">
                             <Send className="mr-2" size={18} />
                             {isSubmitting ? 'Submitting...' : 'Submit Ticket'}
                         </button>

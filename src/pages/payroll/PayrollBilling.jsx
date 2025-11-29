@@ -178,26 +178,26 @@ const Dashboard = () => {
             </div>
             <div className="grid grid-col-1 md:grid-cols-4 gap-2 ">
                 {/* Chart 1: Revenue & Hours */}
-                <div className=" background-color  border ">
-                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue & Hours Billed Over Time</h2>
+                <div className=" table-background-color  border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 ">Revenue & Hours Billed Over Time</h2>
                     <Bar data={revenueAndHoursData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 2: Gross Profit & Margin */}
-                <div className=" background-color border ">
-                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Gross Profit & Margin Over Time</h2>
+                <div className=" table-background-color border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 ">Gross Profit & Margin Over Time</h2>
                     <Line data={profitAndMarginData} options={dualAxisOptions} />
                 </div>
         
                 {/* Chart 3: Revenue Change % */}
-                <div className=" background-color border ">
-                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Revenue Change from Previous Month</h2>
+                <div className=" table-background-color border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 ">Revenue Change from Previous Month</h2>
                     <Bar data={revenueChangeData} options={{ responsive: true }} />
                 </div>
         
                 {/* Chart 4: Profit Change % */}
-                <div className=" background-color  border ">
-                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 text-gray-700">Profit Change from Previous Month</h2>
+                <div className=" table-background-color  border ">
+                    <h2 className=" p-2 back-color text-white text-[14px] font-semibold mb-2 ">Profit Change from Previous Month</h2>
                     <Bar data={profitChangeData} options={{ responsive: true }} />
                 </div>
             </div>

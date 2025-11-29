@@ -230,21 +230,21 @@ export default function ServicesPage() {
                 ) : (
                     services.map((service) => (
                         <motion.div key={service.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                            <div className="border background-color hover:shadow-md transition">
+                            <div className="border table-background-color  hover:shadow-md transition">
                                 <div className="flex flex-col">
-                                    <div className="w-full flex justify-between items-center py-1 px-2 back-color">
-                                        <h3 className="text-[16px] text-white font-semibold">{service.type}</h3>
+                                    <div className="w-full flex justify-between items-center py-1 px-2 background-color border-b">
+                                        <h3 className="text-[16px] text-black font-semibold">{service.type}</h3>
                                         <div className="flex flex-row items-end gap-2">
                                             <button
                                                 onClick={() => openEdit(service)}
-                                                className="flex text-sm items-center gap-2 bg-gray-100 retro-btn">
-                                                <Edit3 size={14} /> Edit
+                                                className="flex text-[12px] items-center gap-2  retro-btn">
+                                                <Edit3 size={12} /> Edit
                                             </button>
 
                                             <button
                                                 onClick={() => handleDelete(service.id)}
-                                                className="flex text-sm items-center gap-2 bg-red-600 retro-btn text-white">
-                                                <Trash2 size={14} /> Delete
+                                                className="flex text-[12px] items-center gap-2 bg-red-600 retro-btn text-white">
+                                                <Trash2 size={12} /> Delete
                                             </button>
                                         </div>
                                     </div>

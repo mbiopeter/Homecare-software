@@ -54,14 +54,14 @@ const BillingTab = ({handleSingleBill}) => {
             {/* Search bar */}
             <div className='flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color'>
                 <span className='text-[18px] text-gray-700 font-bold'>Clients Billing</span>
-                <div className="relative w-full max-w-md rounded-[30px] border">
+                <div className="relative w-3/4 max-w-md border bg-white">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <SearchIcon className="text-gray-400" />
                     </div>
                     <input
                         type="text"
                         placeholder="Search by any field..."
-                        className="pl-10 pr-4 py-1 w-full border border-gray-300 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
+                        className="pl-10 pr-4 py-1 w-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}/>
                 </div>
@@ -69,21 +69,21 @@ const BillingTab = ({handleSingleBill}) => {
 
             {/* Scrollable table with sticky header */}
             <div className="overflow-x-auto max-h-[500px] overflow-y-auto  shadow-lg border">
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="table-background-color sticky top-0 z-10">
+                <table className="min-w-full divide-y divide-gray-400">
+                    <thead className="back-color sticky top-0 z-10">
                         <tr>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">First Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Last Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Hourly Rate/Salary</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Payment Method</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Bank Details</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Tax ID/SSN</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Overtime Pay Rate</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Payment Frequency</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-gray-700">Action</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">First Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Last Name</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Hourly Rate/Salary</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Payment Method</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Bank Details</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Tax ID/SSN</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Overtime Pay Rate</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Payment Frequency</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y background-color">
+                    <tbody className="divide-y divide-gray-400 table-background-color">
                         {filteredData.map((client, index) => (
                             <tr key={index}>
                                 <td className="px-4 py-3 text-sm text-gray-800">{client.firstName}</td>

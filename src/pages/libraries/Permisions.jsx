@@ -161,8 +161,8 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
         try {
             setLoading(true);
             const users = await handleFetchUsers();
-
-            const formattedUsers = users.map(user => {
+            console.log('users:', JSON.stringify(users, null, 4));
+            const formattedUsers = users?.map(user => {
                 // Map roles to { id, name }
                 const roles = (user.roles || []).map(r => ({
                     id: r.role?.roleId || null,
