@@ -45,6 +45,8 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
         defaultStart: '08:00',
         defaultEnd: '16:00',
     });
+    const [isDirty, setIsDirty] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const { fetchVisits } = useContext(VisitsContext);
     const [shifts, setShifts] = useState([]);
@@ -59,19 +61,21 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
         console.log('shifts:', JSON.stringify(shifts, null, 4));
     }, [shifts])
 
-
-
-    // Assuming this ID is static for the current form instance
     const WEEK_TEMPLATE_ID = 'WEEKDAY-STD-001';
 
-    // --- State Handlers (Unchanged from previous version for brevity) ---
 
     const handlePatternChange = (e) => {
+        if(!isDirty){
+            setIsDirty(true);
+        }
         const { name, value } = e.target;
         setPattern(prev => ({ ...prev, [name.split('.')[1]]: value }));
     };
 
     const handleAvailabilityChange = (day, field) => (e) => {
+        if(!isDirty){
+            setIsDirty(true);
+        }
         const { type, checked, value } = e.target;
         const isCheckbox = type === 'checkbox';
 
@@ -88,8 +92,11 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     };
 
     const handlePreferencesChange = (e) => {
+        if(!isDirty){
+            setIsDirty(true);
+        }
         const { name, value, type, checked } = e.target;
-        const parts = name.split('.'); // e.g., ['preferences', 'clientTypes', 'geriatric']
+        const parts = name.split('.');
 
         if (parts.length === 2) {
             setPreferences(prev => ({
@@ -119,55 +126,55 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     };
 
     // --- Finalized Submission Logic ---
-const handleSubmit = (e) => {
-    e.preventDefault();
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setIsSaving(true);
+        try{
+            const cleanedAvailability = Object.fromEntries(
+                Object.entries(availability)
+                    .filter(([_, day]) => day.enabled === true)
+                    .map(([dayName, day]) => {
 
-    const cleanedAvailability = Object.fromEntries(
-        Object.entries(availability)
-            .filter(([_, day]) => day.enabled === true)
-            .map(([dayName, day]) => {
+                        // Build array of selected shifts
+                        const shiftArray = Object.entries(day.shifts)
+                            .filter(([_, value]) => value === true)   // only checked shifts
+                            .map(([shiftName]) => {
+                                const shiftTimes = day.shiftTimes?.[shiftName] || {};
 
-                // Build array of selected shifts
-                const shiftArray = Object.entries(day.shifts)
-                    .filter(([_, value]) => value === true)   // only checked shifts
-                    .map(([shiftName]) => {
-                        const shiftTimes = day.shiftTimes?.[shiftName] || {};
+                                return {
+                                    name: shiftName,
+                                    start: shiftTimes.start || "",
+                                    end: shiftTimes.end || "",
+                                    visitShiftId: shiftTimes.visitShiftId || ""  // ← ADDED
+                                };
+                            });
 
-                        return {
-                            name: shiftName,
-                            start: shiftTimes.start || "",
-                            end: shiftTimes.end || "",
-                            visitShiftId: shiftTimes.visitShiftId || ""  // ← ADDED
-                        };
-                    });
+                        return [
+                            dayName,
+                            {
+                                maxHours: day.maxHours || null,
+                                shifts: shiftArray
+                            }
+                        ];
+                    })
+            );
 
-                return [
-                    dayName,
-                    {
-                        maxHours: day.maxHours || null,
-                        shifts: shiftArray
-                    }
-                ];
-            })
-    );
+            const requestBody = {
+                caregiverId: clientId,
+                availability: cleanedAvailability,
+                preferences
+            };
 
-    const requestBody = {
-        caregiverId: clientId,
-        availability: cleanedAvailability,
-        preferences
+            console.log("--- Cleaned Caregiver Availability Payload ---");
+            console.log(JSON.stringify(requestBody, null, 4));
+            setIsDirty(false);
+            alert("Cleaned data generated! Check console for the 4-space-indented JSON output.");
+        }catch(error){
+
+        }finally{
+            setIsSaving(false);
+        }
     };
-
-    console.log("--- Cleaned Caregiver Availability Payload ---");
-    console.log(JSON.stringify(requestBody, null, 4));
-
-    alert("Cleaned data generated! Check console for the 4-space-indented JSON output.");
-};
-
-    const normalizedShifts = shifts.map(s => ({
-        key: s.code.toLowerCase(),
-        code: s.code,
-        label: `${s.label} (${s.start}–${s.end})`
-    }));
 
     const getShiftNamesForDay = () => {
         if (!shifts) return [];
@@ -420,19 +427,27 @@ const handleSubmit = (e) => {
 
                 {/* Page Header */}
                 <header
-                    className={`flex items-center justify-end border p-2 background-color mb-2`}    >
+                    className={`flex items-center justify-end border p-2 background-color mb-2
+                    ${isDirty ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full absolute pointer-events-none'}`}>
                     {/* Toolbar */}
                     <div className="flex items-center gap-2">
+                        {isDirty && (
+                            <span className="text-orange-600 text-[12px] font-semibold italic animate-pulse">Unsaved Changes...</span>
+                        )}
                         <button
                             className="retro-btn"
-                            type="button">
+                            type="button"
+                            onClick={() => {
+                                setPreferences(getInitialPreferencesState()); 
+                                setIsDirty(false); 
+                            }}>
                             Cancel
                         </button>
                         <button
                             className="retro-btn"
                             type="submit"
                             onClick={handleSubmit}>
-                            Save Changes
+                            {isSaving ? 'Saving...' : 'Save All Changes'}
                         </button>
                     </div>
                 </header>

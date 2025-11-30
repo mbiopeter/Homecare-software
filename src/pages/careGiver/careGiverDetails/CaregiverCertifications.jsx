@@ -673,6 +673,7 @@ const EvaluateCertifications = () => {
     const [evaluations, setEvaluations] = useState(initialEvaluations);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState(null);
+    const { clientId } = useParams();
 
     const customStyles = {
         '--tw-legacy-header': '#e5edf7',
@@ -735,28 +736,81 @@ const EvaluateCertifications = () => {
     }, [deleteTarget, closeDeleteModal]);
 
     // Save Handler
-    const handleSaveAllChanges = () => {
-        const competencyPayload = {};
-        competencyFields.forEach(field => {
-            const el = document.querySelector(`select[name="competencies.${field.name}.rating"]`);
-            competencyPayload[field.name] = Number(el?.value || field.defaultValue);
-        });
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
-        // ---- GET MANAGER NOTES ----
-        const notesEl = document.querySelector('textarea[name="notes.manager"]');
-        const managerNotes = notesEl?.value || "";
+    const handleSaveAllChanges = async () => {
+        try {
+            const competencyPayload = {};
+            competencyFields.forEach(field => {
+                const el = document.querySelector(
+                    `select[name="competencies.${field.name}.rating"]`
+                );
+                competencyPayload[field.name] = Number(el?.value || field.defaultValue);
+            });
+            const notesEl = document.querySelector('textarea[name="notes.manager"]');
+            const managerNotes = notesEl?.value || "";
 
-        // ---- FINAL PAYLOAD ----
-        const payload = {
-            evaluations, 
-            summary: summaryData, 
-            competencies: competencyPayload,  
-            notes: {
-                manager: managerNotes
+            const payload = {
+                evaluations,
+                summary: summaryData,
+                competencies: competencyPayload,
+                notes: {
+                    manager: managerNotes
+                }
+            };
+
+            const headers = {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${localStorage.getItem('token')}`
+            };
+
+            const caregiverId = clientId;
+
+            const evaluationsArray = [];
+            for (const ev of payload.evaluations) {
+                evaluationsArray.push({
+                    period: ev.period,
+                    type: ev.type,
+                    overallRating: String(ev.overallRating),
+                    reviewer: ev.reviewer || "",
+                    completedDate: ev.completedDate,
+                    nextReviewDate: ev.nextReviewDate,
+                    notes: payload.notes.manager,
+                    notedBy: ev.reviewer || "",
+                    caregiver: {
+                        caregiverId
+                    }
+                });
             }
-        };
 
-        console.log("FINAL SAVE PAYLOAD:", JSON.stringify(payload, null, 4));
+            const summaryArray = [
+                {
+                    latestEval: payload.summary.latestEval,
+                    rating: payload.summary.rating,
+                    nextReview: payload.summary.nextReview,
+                    competency: payload.summary.competency,
+                    caregiver: {
+                        caregiverId
+                    }
+                }
+            ];
+            const evResponse = await axios.post("https://api.clockincare.com/CaregiverEvaluation/addAll", evaluationsArray, { headers });
+            if(evResponse.data){
+                    const sumResponse = await axios.post("https://api.clockincare.com/CaregiverEvaluationSummary/addAll", summaryArray, { headers });
+                    if(sumResponse.data){
+                        setShowPopUp(true);
+                        setPopUpTitle('Evaluation');
+                        setPopUpMessage('Evaluation created successfully');
+                    }
+            }
+        } catch (err) {
+            console.log(err)
+            setShowPopUp(true);
+            setPopUpTitle('Evaluation');
+            setPopUpMessage('Evaluation creation failed, please try again latter');
+        }
     };
 
 
@@ -805,216 +859,223 @@ const EvaluateCertifications = () => {
     // --- Component JSX Render ---
 
     return (
-        <div style={customStyles} className="bg-[color:var(--tw-legacy-bg,#f3f3f3)] text-slate-800 text-[13px]">
-            <div className="mx-auto px-z pb-8">
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <div style={customStyles} className="bg-[color:var(--tw-legacy-bg,#f3f3f3)] text-slate-800 text-[13px]">
+                <div className="mx-auto px-z pb-8">
 
-                {/* PAGE HEADER */}
-                <header
-                    className="flex items-center justify-end background-color border p-2 mb-2">
+                    {/* PAGE HEADER */}
+                    <header
+                        className="flex items-center justify-end background-color border p-2 mb-2">
 
-                    {/* Toolbar */}
-                    <div className="flex items-center gap-2">
-                        <button
-                            className="retro-btn"
-                            type="button"
-                            onClick={handleSaveAllChanges}>
-                            Save All Changes
-                        </button>
-                    </div>
-                </header>
-
-                {/* FORM WRAPPER */}
-                <div
-                    id="evaluationsForm"
-                    className="grid grid-cols-1 lg:grid-cols-3 gap-3"
-                    data-caregiver-id="CG-10293"
-                    data-agency-id="AG-4410">
-                    <input type="hidden" name="caregiverId" value="CG-10293" />
-                    <input type="hidden" name="agencyId" value="AG-4410" />
-
-                    {/* LEFT: PERFORMANCE EVALUATIONS CRUD */}
-                    <section className="md:col-span-2 border  ">
-                        {/* Panel header */}
-                        <div className="flex items-center justify-between background-color border-b p-2">
-                            <div className="text-[14px] font-semibold text-slate-900">
-                                Performance Evaluations
-                                <span className="ml-1 text-[13px] font-normal text-slate-700">
-                                    (90-day, annual, corrective)
-                                </span>
-                            </div>
+                        {/* Toolbar */}
+                        <div className="flex items-center gap-2">
                             <button
+                                className="retro-btn"
                                 type="button"
-                                onClick={handleAddEvaluation}
-                                className="retro-btn">
-                                + Add Evaluation
+                                onClick={handleSaveAllChanges}>
+                                Save All Changes
                             </button>
                         </div>
+                    </header>
 
-                        {/* Panel body */}
-                        <div className="p-2 space-y-2 text-[11px]">
+                    {/* FORM WRAPPER */}
+                    <div
+                        id="evaluationsForm"
+                        className="grid grid-cols-1 lg:grid-cols-3 gap-3"
+                        data-caregiver-id="CG-10293"
+                        data-agency-id="AG-4410">
+                        <input type="hidden" name="caregiverId" value="CG-10293" />
+                        <input type="hidden" name="agencyId" value="AG-4410" />
 
-                            <p className="text-[13px] text-slate-700 mb-1">
-                                Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
-                            </p>
+                        {/* LEFT: PERFORMANCE EVALUATIONS CRUD */}
+                        <section className="md:col-span-2 border  ">
+                            {/* Panel header */}
+                            <div className="flex items-center justify-between background-color border-b p-2">
+                                <div className="text-[14px] font-semibold text-slate-900">
+                                    Performance Evaluations
+                                    <span className="ml-1 text-[13px] font-normal text-slate-700">
+                                        (90-day, annual, corrective)
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleAddEvaluation}
+                                    className="retro-btn">
+                                    + Add Evaluation
+                                </button>
+                            </div>
 
-                            {/* Evaluations CRUD table */}
-                            <div className="overflow-x-auto border">
-                                <table className="min-w-full border-collapse text-[11px]">
-                                    <thead className="bg-slate-100">
-                                        <tr>
-                                            <th className="border-b px-2 py-1 text-left w-28">Period</th>
-                                            <th className="border-b px-2 py-1 text-left w-28">Type</th>
-                                            <th className="border-b px-2 py-1 text-left w-24">Overall</th>
-                                            <th className="border-b px-2 py-1 text-left w-32">Reviewer</th>
-                                            <th className="border-b px-2 py-1 text-left w-28">Completed</th>
-                                            <th className="border-b px-2 py-1 text-left w-28">Next review</th>
-                                            <th className="border-b px-2 py-1 text-left w-24">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {evaluations.map((ev, index) => (
-                                            <tr key={ev.id} className="odd:bg-white even:bg-slate-100" data-eval-id={ev.id}>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <input
-                                                        type="text"
-                                                        name={`evaluations[${index}].period`}
-                                                        value={ev.period || ""}
-                                                        onChange={(e) => handleEvaluationChange(index, 'period', e.target.value)}
-                                                        className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
-                                                    <input type="hidden" name={`evaluations[${index}].id`} value={ev.id} />
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <select
-                                                        name={`evaluations[${index}].type`}
-                                                        value={ev.type}
-                                                        onChange={(e) => handleEvaluationChange(index, 'type', e.target.value)}
-                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
-                                                        <option value="90_day">90-day</option>
-                                                        <option value="annual">Annual</option>
-                                                        <option value="corrective">Corrective Action</option>
-                                                    </select>
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <select
-                                                        name={`evaluations[${index}].overallRating`}
-                                                        value={ev.overallRating}
-                                                        onChange={(e) => handleEvaluationChange(index, 'overallRating', e.target.value)}
-                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
-                                                        {evaluationTypeOptions.map(option => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <input
-                                                        type="text"
-                                                        name={`evaluations[${index}].reviewer`}
-                                                        value={ev.reviewer || ""}
-                                                        onChange={(e) => handleEvaluationChange(index, 'reviewer', e.target.value)}
-                                                        className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <input
-                                                        type="date"
-                                                        name={`evaluations[${index}].completedDate`}
-                                                        value={ev.completedDate || ""}
-                                                        onChange={(e) => handleEvaluationChange(index, 'completedDate', e.target.value)}
-                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <input
-                                                        type="date"
-                                                        name={`evaluations[${index}].nextReviewDate`}
-                                                        value={ev.nextReviewDate || ""}
-                                                        onChange={(e) => handleEvaluationChange(index, 'nextReviewDate', e.target.value)}
-                                                        className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
-                                                </td>
-                                                <td className="border-b border-slate-400 px-2 py-1">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openDeleteModal(ev.id, ev.period || typeLabel(ev.type))}
-                                                        className="border border-slate-300 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200">
-                                                        Del
-                                                    </button>
-                                                </td>
+                            {/* Panel body */}
+                            <div className="p-2 space-y-2 text-[11px]">
+
+                                <p className="text-[13px] text-slate-700 mb-1">
+                                    Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
+                                </p>
+
+                                {/* Evaluations CRUD table */}
+                                <div className="overflow-x-auto border">
+                                    <table className="min-w-full border-collapse text-[11px]">
+                                        <thead className="bg-slate-100">
+                                            <tr>
+                                                <th className="border-b px-2 py-1 text-left w-28">Period</th>
+                                                <th className="border-b px-2 py-1 text-left w-28">Type</th>
+                                                <th className="border-b px-2 py-1 text-left w-24">Overall</th>
+                                                <th className="border-b px-2 py-1 text-left w-32">Reviewer</th>
+                                                <th className="border-b px-2 py-1 text-left w-28">Completed</th>
+                                                <th className="border-b px-2 py-1 text-left w-28">Next review</th>
+                                                <th className="border-b px-2 py-1 text-left w-24">Actions</th>
                                             </tr>
+                                        </thead>
+                                        <tbody>
+                                            {evaluations.map((ev, index) => (
+                                                <tr key={ev.id} className="odd:bg-white even:bg-slate-100" data-eval-id={ev.id}>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <input
+                                                            type="text"
+                                                            name={`evaluations[${index}].period`}
+                                                            value={ev.period || ""}
+                                                            onChange={(e) => handleEvaluationChange(index, 'period', e.target.value)}
+                                                            className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
+                                                        <input type="hidden" name={`evaluations[${index}].id`} value={ev.id} />
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <select
+                                                            name={`evaluations[${index}].type`}
+                                                            value={ev.type}
+                                                            onChange={(e) => handleEvaluationChange(index, 'type', e.target.value)}
+                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
+                                                            <option value="90_day">90-day</option>
+                                                            <option value="annual">Annual</option>
+                                                            <option value="corrective">Corrective Action</option>
+                                                        </select>
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <select
+                                                            name={`evaluations[${index}].overallRating`}
+                                                            value={ev.overallRating}
+                                                            onChange={(e) => handleEvaluationChange(index, 'overallRating', e.target.value)}
+                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
+                                                            {evaluationTypeOptions.map(option => (
+                                                                <option key={option.value} value={option.value}>
+                                                                    {option.label}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <input
+                                                            type="text"
+                                                            name={`evaluations[${index}].reviewer`}
+                                                            value={ev.reviewer || ""}
+                                                            onChange={(e) => handleEvaluationChange(index, 'reviewer', e.target.value)}
+                                                            className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <input
+                                                            type="date"
+                                                            name={`evaluations[${index}].completedDate`}
+                                                            value={ev.completedDate || ""}
+                                                            onChange={(e) => handleEvaluationChange(index, 'completedDate', e.target.value)}
+                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <input
+                                                            type="date"
+                                                            name={`evaluations[${index}].nextReviewDate`}
+                                                            value={ev.nextReviewDate || ""}
+                                                            onChange={(e) => handleEvaluationChange(index, 'nextReviewDate', e.target.value)}
+                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
+                                                    </td>
+                                                    <td className="border-b border-slate-400 px-2 py-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openDeleteModal(ev.id, ev.period || typeLabel(ev.type))}
+                                                            className="border border-slate-300 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200">
+                                                            Del
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* RIGHT: QUICK COMPETENCIES + NOTES */}
+                        <aside className="border">
+                            <div className="background-color p-2 border-b text-[13px] font-semibold text-slate-800">
+                                Competencies &amp; Manager Notes
+                            </div>
+
+                            <div className="p-2 space-y-2 text-[13px]">
+                                {/* Competencies */}
+                                <fieldset className="border px-3 pb-3 pt-2">
+                                    <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
+                                        Skills &amp; Competency Matrix (Quick View)
+                                    </legend>
+
+                                    <div className="space-y-2">
+                                        {competencyFields.map(field => (
+                                            <div key={field.name} className="flex items-center gap-2">
+                                                <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
+                                                <select
+                                                    name={`competencies.${field.name}.rating`}
+                                                    defaultValue={field.defaultValue} 
+                                                    className="flex-1text-[11px] retro-input">
+                                                    {selectOptions.map(option => (
+                                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                                    ))}
+                                                </select>
+                                            </div>
                                         ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </section>
+                                    </div>
 
-                    {/* RIGHT: QUICK COMPETENCIES + NOTES */}
-                    <aside className="border">
-                        <div className="background-color p-2 border-b text-[13px] font-semibold text-slate-800">
-                            Competencies &amp; Manager Notes
-                        </div>
+                                    <p className="mt-2 text-[13px] text-slate-900">
+                                        Store as numeric values to trend competency over time alongside evaluation scores.
+                                    </p>
+                                </fieldset>
 
-                        <div className="p-2 space-y-2 text-[13px]">
-                            {/* Competencies */}
-                            <fieldset className="border px-3 pb-3 pt-2">
-                                <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
-                                    Skills &amp; Competency Matrix (Quick View)
-                                </legend>
+                                {/* Manager notes */}
+                                <fieldset className="border px-2 pb-2 pt-2">
+                                    <legend className="px-1 text-[11px] font-semibold text-slate-700">
+                                        Manager Notes (Internal Only)
+                                    </legend>
 
-                                <div className="space-y-2">
-                                    {competencyFields.map(field => (
-                                        <div key={field.name} className="flex items-center gap-2">
-                                            <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
-                                            <select
-                                                name={`competencies.${field.name}.rating`}
-                                                defaultValue={field.defaultValue} 
-                                                className="flex-1text-[11px] retro-input">
-                                                {selectOptions.map(option => (
-                                                    <option key={option.value} value={option.value}>{option.label}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    ))}
+                                    <textarea
+                                        name="notes.manager"
+                                        rows="5"
+                                        defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
+                                        className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                    ></textarea>
+
+                                    <p className="mt-1 text-[11px] text-slate-900">
+                                        Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
+                                    </p>
+                                </fieldset>
+
+                                {/* Summary */}
+                                <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+                                    <div className="font-semibold mb-1">
+                                        Evaluation Snapshot (demo):
+                                    </div>
+                                    <ul className="list-disc pl-4 space-y-0.5">
+                                        <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
+                                        <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
+                                        <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
+                                    </ul>
                                 </div>
-
-                                <p className="mt-2 text-[13px] text-slate-900">
-                                    Store as numeric values to trend competency over time alongside evaluation scores.
-                                </p>
-                            </fieldset>
-
-                            {/* Manager notes */}
-                            <fieldset className="border px-2 pb-2 pt-2">
-                                <legend className="px-1 text-[11px] font-semibold text-slate-700">
-                                    Manager Notes (Internal Only)
-                                </legend>
-
-                                <textarea
-                                    name="notes.manager"
-                                    rows="5"
-                                    defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
-                                    className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                ></textarea>
-
-                                <p className="mt-1 text-[11px] text-slate-900">
-                                    Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
-                                </p>
-                            </fieldset>
-
-                            {/* Summary */}
-                            <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-                                <div className="font-semibold mb-1">
-                                    Evaluation Snapshot (demo):
-                                </div>
-                                <ul className="list-disc pl-4 space-y-0.5">
-                                    <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
-                                    <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
-                                    <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
-                                </ul>
                             </div>
-                        </div>
-                    </aside>
+                        </aside>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
