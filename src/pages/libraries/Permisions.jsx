@@ -1351,12 +1351,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </select>
                                     <div className="flex items-center gap-2">
                                         <button id="btnExportJSON" onClick={exportJSON} className="retro-btn text-sm">Export JSON</button>
-{/*                                         <label className="retro-btn text-sm">
-                                            Import JSON
-                                            <input type="file" accept="application/json" style={{ display: 'none' }} onChange={(e) => {
-                                                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]); 
-                                            }} />
-                                        </label> */}
+
                                     </div>
                                     <button id="btnNewUser" onClick={() => openUserForm(null)} className="retro-btn text-sm py-1 bg-indigo-600 text-white flex items-center justify-center gap-1">
                                         <UserPlus className="w-4 h-4" /> New User

@@ -80,7 +80,7 @@ const formatDateForInput = (value) => {
 
 // --- Main Component ---
 const CaregiverCertifications = () => {
-    const [activeTab, setActiveTab] = useState('Certifications');
+    const [activeTab, setActiveTab] = useState(localStorage.getItem('certification') || 'Certifications');
     // certifications state is moved down to the CertificationsManagement component
     // since both the list and form are managed there now.
     
@@ -104,12 +104,18 @@ const CaregiverCertifications = () => {
             <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
                 <div 
                     className={`px-2 py-1 font-medium dark-blue-text whitespace-nowrap text-[12px] ${activeTab === 'Certifications' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
-                    onClick={() => setActiveTab('Certifications')}>
+                    onClick={() => {
+                        localStorage.setItem('certification', 'Certifications');
+                        setActiveTab('Certifications')
+                    }}>
                     Certifications
                 </div>
                 <div 
                     className={`px-3 py-1 font-medium dark-blue-text whitespace-nowrap text-[12px] ${activeTab === 'Evaluation' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`} 
-                    onClick={() => setActiveTab('Evaluation')}>
+                    onClick={() =>{ 
+                        localStorage.setItem('certification', 'Evaluation');
+                        setActiveTab('Evaluation')
+                    }}>
                     Evaluation
                 </div>
             </div>
