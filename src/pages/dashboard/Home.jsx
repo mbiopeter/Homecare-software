@@ -21,6 +21,8 @@ import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import { VisitsContext, getGlobalCaregivers, getGlobalClients, useUserRoles } from '../../api/FetchContextApi';
+import { handleFetchUserId } from '../../api/admin';
+import { AllAlerts } from '../../api/Alert';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
@@ -135,7 +137,8 @@ const GridWrapper = ({ children, defaultColumnsLg = 3 }) => {
     );
 };
 
-const Home = () => {
+const Home = ({user}) => {
+
 
     const [selectedClient, setSelectedClient] = useState(null);
     const [selectedCaregiver, setSelectedCaregiver] = useState(null);
@@ -193,7 +196,67 @@ const Home = () => {
             localStorage.setItem('UserId', currentUser);
         }
     }, [currentUser]);
-    const [alerts, setAlerts] = useState(initialAlerts);
+    const [alerts, setAlerts] = useState([]);
+    const [userId, setUserId] = useState();
+    useEffect(() => {
+        const load = async () => {
+            const currentId = await handleFetchUserId();
+            setUserId(currentId);
+        };
+
+        load();
+    }, []);
+
+    function getType(item) {
+        const title = item.title.toLowerCase();
+
+        if (title.includes("late") || title.includes("missed")) return "urgent";
+        if (title.includes("shift") || title.includes("clock")) return "warning";
+        return "info";
+    }
+
+    useEffect(() => {
+        const fetchAlerts = async () => {
+            try {
+                const data = await AllAlerts(userId);
+
+                const notifications = data?.[0]?.userNotifications ?? [];
+
+                // Sort by datetime descending (newest first)
+                const sorted = [...notifications].sort(
+                    (a, b) => new Date(b.sentDateTime) - new Date(a.sentDateTime)
+                );
+
+                // Keep ONLY the latest 2
+                const latestTwo = sorted.slice(0, 2);
+
+                const formatted = latestTwo.map((item, index) => {
+                    const [date, timeWithMs] = item.sentDateTime.split(" ");
+                    const time = timeWithMs.split(".")[0];
+
+                    return {
+                        id: index + 1,
+                        type: getType(item),
+                        title: item.title,
+                        description: item.details,
+                        date,
+                        time,
+                        status: item.isSeen ? "read" : "unread",
+                        name: user?.fullName,
+                    };
+                });
+                setAlerts(formatted);
+            } catch (error) {
+                console.error("Error formatting alerts:", error);
+            }
+        };
+
+        fetchAlerts();
+    }, [userId]);
+
+
+
+
     const markAsRead = (id) => {
         setAlerts((prev) =>
         prev.map((a) =>
@@ -362,7 +425,7 @@ const Home = () => {
                             ))}
                         </ul>
                         <div className="pt-3 text-sm">
-                            <button className="dark-blue-text hover:underline">View All Alerts</button>
+                            <Link to={'/alerts'} className="dark-blue-text hover:underline">View All Alerts</Link>
                         </div>
                     </Panel>
                 )}

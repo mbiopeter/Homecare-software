@@ -208,7 +208,7 @@ function App() {
             <Route path="/apply-online" element={<MultiStepForm />} />
             
             <Route element={<MainLayout user={user !== undefined && user} />}>
-              <Route path="/" element={<ProtectedElement hasAccess={homeRoles} element={<Home />} />} />
+              <Route path="/" element={<ProtectedElement hasAccess={homeRoles} element={<Home user={user}/>} />} />
               <Route path="/clients" element={<ProtectedElement hasAccess={ClientsRoles} element={<AllClients />} />} />
               <Route path="/admin/profile" element={<AdminProfile user={user} />} />
               {/* === Client/Caregiver Details Routes === */}

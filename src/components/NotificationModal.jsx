@@ -1,14 +1,45 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, X } from "lucide-react";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import { handleFetchUserId } from "../api/admin";
+import { AllAlerts } from "../api/Alert";
 
-const NotificationModal = ({ isOpen, onClose }) => {
+function formatTime(sentDateTime) {
+    if (!sentDateTime) return "";
+
+    const timePart = sentDateTime.split(" ")[1]?.split(".")[0];
+    if (!timePart) return "";
+
+    const [hour, minute] = timePart.split(":");
+    const date = new Date();
+    date.setHours(hour);
+    date.setMinutes(minute);
+
+    return date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+    });
+}
+
+function formatDate(isoDate) {
+    const date = new Date(isoDate);
+    const day = date.getDate();
+    const year = date.getFullYear();
+
+    const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const month = monthNames[date.getMonth()];
+
+    return `${day} ${month} ${year}`;
+}
+
+
+const NotificationModal = ({ isOpen, onClose, user }) => {
     const [selectedNotification, setSelectedNotification] = useState(null);
-    const [visibleGroups, setVisibleGroups] = useState(1); // show one date group initially
+    const [visibleGroups, setVisibleGroups] = useState(1);
 
     // Notification data: 12 today, 20 older (10 + 10)
-    const notifications = [
+/*     const notifications = [
         {
             date: "19 OCT 2025", // today
             items: Array.from({ length: 12 }).map((_, i) => ({
@@ -33,7 +64,56 @@ const NotificationModal = ({ isOpen, onClose }) => {
                 details: `This is the detail for older notification number ${i + 1}.`,
             })),
         },
-    ];
+    ]; */
+    const[notifications, setNotifications] = useState([]);
+    const[userId, setUserId] = useState();
+    useEffect(() => {
+        const load = async () => {
+            const currentId = await handleFetchUserId();
+            setUserId(currentId);
+        };
+
+        load();
+    }, []);
+
+    useEffect(() => {
+        const fetchAlerts = async () => {
+            try {
+                const data = await AllAlerts(userId);
+                const notifications = data?.[0]?.userNotifications ?? [];
+
+                // Group by ISO date (YYYY-MM-DD)
+                const grouped = notifications.reduce((acc, item) => {
+                    const iso = item.sentDateTime.split(" ")[0]; // "2025-11-30"
+
+                    if (!acc[iso]) acc[iso] = [];
+
+                    acc[iso].push({
+                        title: item.title,
+                        time: `Sent at ${formatTime(item.sentDateTime)}`,
+                        details: item.details,
+                    });
+
+                    return acc;
+                }, {});
+
+                // Convert grouped object → formatted final array
+                const finalFormatted = Object.keys(grouped)
+                    .sort((a, b) => new Date(b) - new Date(a)) // newest first
+                    .map((isoDate) => ({
+                        date: formatDate(isoDate),
+                        items: grouped[isoDate],
+                    }));
+
+                setNotifications(finalFormatted);
+            } catch (e) {
+                console.error("Error formatting alerts", e);
+            }
+        };
+
+        fetchAlerts();
+    }, [userId]);
+
 
     // Limit visible date groups
     const visibleNotifications = notifications.slice(0, visibleGroups);

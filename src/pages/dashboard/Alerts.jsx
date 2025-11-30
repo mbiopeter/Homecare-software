@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SearchIcon from "@mui/icons-material/Search";
+import { AllAlerts } from "../../api/Alert";
+import { handleFetchUserId } from "../../api/admin";
 
-const notifications = [
+/* const notifications = [
     {
         date: "2024-06-01",
         items: [
@@ -49,7 +51,7 @@ const notifications = [
             },
         ],
     },
-];
+]; */
 
 const typeColors = {
     Alert: "bg-red-100 text-red-700 border-red-300",
@@ -61,15 +63,34 @@ const typeColors = {
     "Early Clock In": "bg-green-100 text-green-700 border-green-300",
 };
 
+function formatTime(sentDateTime) {
+    if (!sentDateTime) return "";
+    const timePart = sentDateTime.split(" ")[1]?.split(".")[0];
+    if (!timePart) return "";
+
+    const [hour, minute] = timePart.split(":");
+    const date = new Date();
+    date.setHours(hour);
+    date.setMinutes(minute);
+
+    return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+
 const Alerts = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedType, setSelectedType] = useState("All");
+    const [notifications, setNotifications] = useState([]);
+    const [userId, setUserId] = useState();
     const [currentDate, setCurrentDate] = useState(() => {
+        if (!notifications || notifications.length === 0) {
+            return new Date();
+        }
         const dates = notifications.map((n) => new Date(n.date));
         return new Date(Math.max(...dates));
     });
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
-    const [direction, setDirection] = useState(0); // -1 for left, +1 for right
+    const [direction, setDirection] = useState(0); 
 
     // Live clock
     useEffect(() => {
@@ -78,6 +99,54 @@ const Alerts = () => {
         }, 1000);
         return () => clearInterval(timer);
     }, []);
+
+
+    useEffect(() => {
+        const load = async () => {
+            const currentId = await handleFetchUserId();
+            setUserId(currentId);
+        };
+
+        load();
+    }, []);
+
+
+    useEffect(() => {
+        const fetchAlerts = async () => {
+            try {
+                const data = await AllAlerts(userId);
+                if (!data || data.length === 0) return;
+                const notifications = data[0].userNotifications || [];
+                // Group by date
+                const grouped = notifications.reduce((acc, item) => {
+                    const dateOnly = item.sentDateTime.split(" ")[0];
+                    if (!acc[dateOnly]) {
+                        acc[dateOnly] = [];
+                    }
+                    acc[dateOnly].push({
+                        title: item.title,
+                        time: `Sent at ${formatTime(item.sentDateTime)}`,
+                        details: item.details,
+                    });
+                    return acc;
+                }, {});
+
+                // Convert grouped object → array format
+                const finalFormatted = Object.keys(grouped).map((date) => ({
+                    date,
+                    items: grouped[date],
+                }));
+                console.log('finalFormatted:', JSON.stringify(finalFormatted, null, 4));
+                setNotifications(finalFormatted);
+
+            } catch (err) {
+                console.error("Error formatting alerts", err);
+            }
+        };
+
+        fetchAlerts();
+    }, [userId]);
+
 
     // Extract all alert types dynamically
     const allTypes = useMemo(() => {
@@ -95,8 +164,8 @@ const Alerts = () => {
 
     // Filter notifications for current date
     const filteredNotifications = useMemo(() => {
-        const targetDateStr = currentDate.toISOString().split("T")[0];
-        const matchedGroup = notifications.find((n) => n.date === targetDateStr);
+        const targetDateStr = currentDate?.toISOString().split("T")[0];
+        const matchedGroup = notifications?.find((n) => n.date === targetDateStr);
 
         if (!matchedGroup) return [];
 
@@ -247,7 +316,7 @@ const Alerts = () => {
             </header>
 
             {/* Main Content */}
-            <main className="flex-grow w-full h-[80vh] py-2 overflow-hidden">
+            <main className="flex-grow w-full h-[80vh] py-2 overflow-y-auto">
                 <div className="relative w-full h-full">
                     <AnimatePresence custom={direction} mode="wait">
                         <motion.div

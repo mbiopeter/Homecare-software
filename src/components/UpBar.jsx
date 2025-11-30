@@ -318,7 +318,7 @@ const UpBar = ({ user }) => {
                                     {unreadCount}
                                 </div>
                             )}
-                            <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
+                            <NotificationModal isOpen={showNotifications} onClose={() => setShowNotifications(false)} user={user} />
                         </div>
 
                         <HelpOutlineOutlinedIcon className="text-[#ccc] cursor-pointer hover:text-white" onClick={handleHelpClick} />
