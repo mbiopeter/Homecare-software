@@ -23,6 +23,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import { VisitsContext, getGlobalCaregivers, getGlobalClients, useUserRoles } from '../../api/FetchContextApi';
 import { handleFetchUserId } from '../../api/admin';
 import { AllAlerts } from '../../api/Alert';
+import axios from 'axios';
 
 const alertIcons = {
     info: <InfoIcon className="text-blue-500" />,
@@ -235,7 +236,7 @@ const Home = ({user}) => {
                     const time = timeWithMs.split(".")[0];
 
                     return {
-                        id: index + 1,
+                        id: item.userNotificationId,
                         type: getType(item),
                         title: item.title,
                         description: item.details,
@@ -257,12 +258,26 @@ const Home = ({user}) => {
 
 
 
-    const markAsRead = (id) => {
-        setAlerts((prev) =>
-        prev.map((a) =>
-            a.id === id && a.status === 'unread' ? { ...a, status: 'read' } : a
-        )
+    const markAsRead = async(id) => {
+        try{
+        const response = await axios.patch(
+            `https://api.clockincare.com/UserNotification/${id}`,{isSeen:true},
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
         );
+        if(response.data){
+            setAlerts((prev) =>
+                prev.map((a) =>
+                    a.id === id && a.status === 'unread' ? { ...a, status: 'read' } : a
+                )
+            );              
+        }
+        }catch(error){
+            console.log(error);
+        }
     };
     const allCaregivers = getGlobalCaregivers();
     const allClients = getGlobalClients();

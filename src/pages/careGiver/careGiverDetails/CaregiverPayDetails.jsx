@@ -462,7 +462,7 @@ function CaregiverPayDetails() {
                                     {/* EXISTING RULES TABLE (READ/UPDATE/DELETE) */}
                                     <div className="overflow-x-auto border border-slate-400">
                                         <table className="min-w-full border-collapse text-[12px]">
-                                            <thead className="bg-slate-100">
+                                            <thead className="back-color text-white">
                                                 <tr>
                                                     <th className="border-b border-slate-400 px-2 py-1 text-left w-40">Rule name</th>
                                                     <th className="border-b border-slate-400 px-2 py-1 text-left w-40">Visit type</th>
@@ -543,8 +543,7 @@ function CaregiverPayDetails() {
                                                                     type="button"
                                                                     className="border border-slate-400 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                                                     title="Delete rule"
-                                                                    onClick={() => handleDeletePayRule(rule.id)}
-                                                                >
+                                                                    onClick={() => handleDeletePayRule(rule.id)}>
                                                                     <TrashIcon />
                                                                 </button>
                                                             </div>
@@ -562,7 +561,7 @@ function CaregiverPayDetails() {
                         <aside className="border border-[color:var(--tw-legacy-borderDark,#9a9a9a)] bg-[color:var(--tw-legacy-panel,#ffffff)] shadow-legacy">
 
                             {/* HOLIDAY PAY PANEL */}
-                            <div className="bg-gradient-to-b from-white to-[color:var(--tw-legacy-header,#e5edf7)] border-b border-[color:var(--tw-legacy-border,#c7c7c7)] px-3 py-1.5 text-[12px] font-semibold text-slate-900">
+                            <div className="back-color text-white border-b border-[color:var(--tw-legacy-border,#c7c7c7)] px-3 py-1.5 text-[12px] font-semibold ">
                                 Holiday & Special Pay
                             </div>
 
@@ -625,10 +624,10 @@ function CaregiverPayDetails() {
                                     </div>
                                     <div className="border border-slate-200 max-h-40 overflow-auto">
                                         <table className="w-full border-collapse text-[11px]">
-                                            <thead className="bg-slate-100">
+                                            <thead className="back-color text-white">
                                                 <tr>
                                                     <th className="border-b border-slate-300 px-2 py-1 text-left">Holiday</th>
-                                                    <th className="border-b border-slate-300 px-2 py-1 text-left w-24">Date (demo)</th>
+                                                    <th className="border-b border-slate-300 px-2 py-1 text-left w-24">Date</th>
                                                     <th className="border-b border-slate-300 px-2 py-1 text-left w-24">Rate</th>
                                                     <th className="border-b border-slate-300 px-2 py-1 text-left w-16">Actions</th>
                                                 </tr>

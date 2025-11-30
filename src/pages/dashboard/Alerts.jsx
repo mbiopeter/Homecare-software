@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import SearchIcon from "@mui/icons-material/Search";
 import { AllAlerts } from "../../api/Alert";
 import { handleFetchUserId } from "../../api/admin";
+import axios from "axios";
 
 /* const notifications = [
     {
@@ -109,7 +110,7 @@ const Alerts = () => {
 
         load();
     }, []);
-
+    const [markAsRead, setMarkasread] = useState(false);
 
     useEffect(() => {
         const fetchAlerts = async () => {
@@ -124,7 +125,9 @@ const Alerts = () => {
                         acc[dateOnly] = [];
                     }
                     acc[dateOnly].push({
+                        id:item.userNotificationId,
                         title: item.title,
+                        isSeen: item.isSeen,
                         time: `Sent at ${formatTime(item.sentDateTime)}`,
                         details: item.details,
                     });
@@ -136,7 +139,7 @@ const Alerts = () => {
                     date,
                     items: grouped[date],
                 }));
-                console.log('finalFormatted:', JSON.stringify(finalFormatted, null, 4));
+                setMarkasread(!markAsRead);
                 setNotifications(finalFormatted);
 
             } catch (err) {
@@ -147,6 +150,45 @@ const Alerts = () => {
         fetchAlerts();
     }, [userId]);
 
+    const markAllAsRead = async () => {
+        
+        try {
+            const unreadIds = notifications
+                .flatMap(group => group.items)
+                .filter(item => !item.isSeen) 
+                .map(item => item.id);
+            console.log('func called', unreadIds)
+            if (unreadIds.length === 0) return;
+            await Promise.all(
+                unreadIds.map(id =>
+                    axios.patch(
+                        `https://api.clockincare.com/UserNotification/${id}`,
+                        { isSeen: true },
+                        {
+                            headers: {
+                                Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            },
+                        }
+                    )
+                )
+            );
+            setNotifications(prev =>
+                prev.map(group => ({
+                    ...group,
+                    items: group.items.map(item =>
+                        unreadIds.includes(item.id) ? { ...item, isSeen: true } : item
+                    ),
+                }))
+            );
+            console.log('marked as read')
+        } catch (error) {
+            console.error("Error marking all as read:", error);
+        }
+    };
+
+    useEffect(() => {
+        markAllAsRead();
+    },[markAsRead])
 
     // Extract all alert types dynamically
     const allTypes = useMemo(() => {

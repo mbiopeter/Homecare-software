@@ -189,10 +189,10 @@ const retroClasses = {
     containerBorder: 'border border-gray-300',
     headerBg: 'bg-gray-100',
     fieldsetBorder: 'border border-gray-400',
-    tableHeader: 'bg-slate-200 border-b border-gray-400',
+    tableHeader: 'back-color text-white border-b border-gray-400',
     tableRowEven: 'bg-slate-100',
     tableRowOdd: 'bg-white',
-    stickyHeaderCell: 'p-2 text-left text-[11px] border-gray-400 sticky top-0 z-10 bg-slate-200',
+    stickyHeaderCell: 'p-2 text-left text-[11px] border-gray-400 sticky top-0 z-10',
 };
 
 
@@ -531,8 +531,8 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                         <div className="overflow-x-auto">
                             {/* Fixed Height Container for Vertical Scroll of Body */}
                             <div className="max-h-80 overflow-y-auto border border-gray-400">
-                                <table className="w-full text-sm border-collapse">
-                                    <thead className={retroClasses.tableHeader}>
+                                <table className="w-full min-h-[40vh] text-sm border-collapse">
+                                    <thead className={`back-color text-white border-b border-gray-400 `}>
                                         <tr>
                                             {/* Applying sticky property to TH elements */}
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[120px]`}>Certification</th>
@@ -1009,7 +1009,7 @@ const EvaluateCertifications = () => {
 
                         {/* RIGHT: QUICK COMPETENCIES + NOTES */}
                         <aside className="border">
-                            <div className="background-color p-2 border-b text-[13px] font-semibold text-slate-800">
+                            <div className="back-color text-white p-2 border-b text-[13px] font-semibold ">
                                 Competencies &amp; Manager Notes
                             </div>
 
@@ -1062,7 +1062,7 @@ const EvaluateCertifications = () => {
                                 {/* Summary */}
                                 <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
                                     <div className="font-semibold mb-1">
-                                        Evaluation Snapshot (demo):
+                                        Evaluation Snapshot:
                                     </div>
                                     <ul className="list-disc pl-4 space-y-0.5">
                                         <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>

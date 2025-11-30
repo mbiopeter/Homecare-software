@@ -462,14 +462,14 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                     {/* Left: Weekly Availability */}
                     <section className={`md:col-span-2 border `}>
                         {/* Panel header */}
-                        <div className={`flex items-center justify-between  border-b p-2 background-color`}>
+                        <div className={`flex items-center justify-between  border-b p-2 back-color text-white`}>
                             <div className="text-[14px] font-semibold text-slate-8900">
                                 Weekly Availability
-                                <span className="ml-1 text-[13px] font-normal text-slate-800">
+                                <span className="ml-1 text-[13px] font-normal text-white">
                                     (Drives auto-matching, open shifts &amp; overtime rules)
                                 </span>
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                            <div className="flex items-center gap-2 text-[11px] text-white">
                                 <span className="inline-flex items-center gap-1">
                                     <span className="w-3 h-3 border border-slate-400 bg-slate-100 inline-block"></span>
                                     Unavailable
@@ -509,7 +509,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                     </div>
                                 </div>
                                 <p className="mt-1 text-[13px] text-slate-900">
-                                    Demo: Clementine is available weekdays 8am–4pm by default. Day-specific overrides below.
+                                    Clementine is available weekdays 8am–4pm by default. Day-specific overrides below.
                                 </p>
                             </fieldset>
 
@@ -521,7 +521,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                                 <div className="overflow-x-auto border " data-week-template="standard-week">
                                     <table className="min-w-full border-collapse text-[12px]">
-                                        <thead className="background-color">
+                                        <thead className="back-color text-white">
                                             <tr>
                                                 <th className="border-b border-slate-500 px-2 py-1 text-left w-28">Day</th>
                                                 <th className="border-b border-slate-500 px-2 py-1 text-left w-28">Available?</th>
@@ -542,7 +542,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                                 <div className="mt-2 flex items-center justify-between text-[11px] text-slate-900" data-demo-weekly-summary data-configured-hours="38" data-target-hours="40">
                                     <span>
-                                        Demo: Configured hours Mon–Fri ≈ <span className="font-semibold">38h</span> of a target 40h/week for Clementine.
+                                        Configured hours Mon–Fri ≈ <span className="font-semibold">38h</span> of a target 40h/week for Clementine.
                                     </span>
                                     <span>
                                         Last updated: <span className="font-mono">2025-11-24 09:12</span> by <span className="font-semibold">Admin (DM)</span>
@@ -554,7 +554,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                     {/* Right: General Preferences */}
                     <aside className={`border`}>
-                        <div className={`p-2 background-color border-b text-[13px] font-semibold text-slate-900`}>
+                        <div className={`p-2 back-color border-b text-[13px] font-semibold text-white`}>
                             General Preferences
                         </div>
 
@@ -683,9 +683,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                 </div>
                             </fieldset>
 
-                            <p className="text-[11px] text-slate-900">
-                                Data from the form is managed by **React State** and compiled into a single JSON object on submission.
-                            </p>
+
                         </div>
                     </aside>
                 </form>
