@@ -279,6 +279,7 @@ const Home = ({user}) => {
             console.log(error);
         }
     };
+    
     const allCaregivers = getGlobalCaregivers();
     const allClients = getGlobalClients();
     const {loading, initialVisits, fetchVisits} = useContext(VisitsContext);

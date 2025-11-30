@@ -530,8 +530,8 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                         {/* Table Container - This wrapper ensures horizontal scroll is possible */}
                         <div className="overflow-x-auto">
                             {/* Fixed Height Container for Vertical Scroll of Body */}
-                            <div className="max-h-80 overflow-y-auto border border-gray-400">
-                                <table className="w-full min-h-[40vh] text-sm border-collapse">
+                            <div className="max-h-80 min-h-[40vh] overflow-y-auto border border-gray-400">
+                                <table className="w-full  text-sm border-collapse">
                                     <thead className={`back-color text-white border-b border-gray-400 `}>
                                         <tr>
                                             {/* Applying sticky property to TH elements */}
