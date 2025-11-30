@@ -920,7 +920,7 @@ const EvaluateCertifications = () => {
                                 {/* Evaluations CRUD table */}
                                 <div className="overflow-x-auto border">
                                     <table className="min-w-full border-collapse text-[11px]">
-                                        <thead className="back-color">
+                                        <thead className="back-color text-white">
                                             <tr>
                                                 <th className="border-b px-2 py-1 text-left w-28">Period</th>
                                                 <th className="border-b px-2 py-1 text-left w-28">Type</th>
