@@ -1,416 +1,599 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import PropTypes from 'prop-types';
-import { useParams } from 'react-router-dom';
-import {
-    MagnifyingGlassIcon,
-    ArrowPathIcon,
-    PlusIcon
-} from '@heroicons/react/24/outline';
-import {
-    AttachFile as AttachFileIcon,
-    Delete as DeleteIcon,
-    Download as DownloadIcon,
-    PictureAsPdf as PictureAsPdfIcon,
-    Description as DescriptionIcon,
-    InsertDriveFile as InsertDriveFileIcon,
-    Upload as UploadIcon,
-} from '@mui/icons-material';
-import CircularProgress from '@mui/material/CircularProgress';
-import { ToastContainer } from 'react-toastify'; 
-import { ToastModal } from '../../../components/ToastModal';
-import { RetroModal } from '../../../components/RetroModal';
+import React, { useEffect, useMemo, useState } from "react";
 
+export default function Documents() {
+    // ---------- Demo data (kept from the original HTML/JS) ----------
+    const today = new Date("2025-11-30T00:00:00");
 
-const UserDocumentsApi = async (category, clientId) => {
-    await new Promise(resolve => setTimeout(resolve, 500)); 
-    return [
-        { docId: 'doc1', name: 'Contract_2025.pdf', url: '#', uploadedBy: 'Admin', date: '2025-09-01', verificationStatus: 'Verified', type: 'Contract' },
-        { docId: 'doc2', name: 'ID_Scan.docx', url: '#', uploadedBy: 'User', date: '2025-08-15', verificationStatus: 'Pending', type: 'Identity' },
-        { docId: 'doc3', name: 'Invoice_Q2.xlsx', url: '#', uploadedBy: 'User', date: '2025-07-20', verificationStatus: 'Rejected', type: 'Finance' },
+    const initialDocuments = [
+        {
+            id: 1,
+            name: "WA HCA Certificate",
+            category: "License",
+            required: true,
+            expires: "2026-03-15",
+            uploadedAt: "2024-03-20",
+            uploadedBy: "Emily Davis, RN",
+            status: "Current"
+        },
+        {
+            id: 2,
+            name: "TB Test / Chest X-ray",
+            category: "Medical",
+            required: true,
+            expires: "2025-12-10",
+            uploadedAt: "2025-06-01",
+            uploadedBy: "HR Admin",
+            status: "ExpiringSoon"
+        },
+        {
+            id: 3,
+            name: "CPR / First Aid Card",
+            category: "Training",
+            required: true,
+            expires: "2025-08-01",
+            uploadedAt: "2023-08-01",
+            uploadedBy: "Training Coordinator",
+            status: "Expired"
+        },
+        {
+            id: 4,
+            name: "Background Check Clearance",
+            category: "Onboarding",
+            required: true,
+            expires: "2027-04-01",
+            uploadedAt: "2023-04-01",
+            uploadedBy: "HR Admin",
+            status: "Current"
+        },
+        {
+            id: 5,
+            name: "COVID-19 Vaccination Card",
+            category: "Medical",
+            required: true,
+            expires: "2026-01-01",
+            uploadedAt: "2022-01-15",
+            uploadedBy: "Clinic Upload",
+            status: "Current"
+        },
+        {
+            id: 6,
+            name: "Signed Handbook Acknowledgement",
+            category: "Onboarding",
+            required: false,
+            expires: null,
+            uploadedAt: "2023-04-10",
+            uploadedBy: "HR Admin",
+            status: "Current"
+        },
+        {
+            id: 7,
+            name: "HIPAA Training Certificate",
+            category: "Training",
+            required: true,
+            expires: "2025-12-05",
+            uploadedAt: "2025-01-15",
+            uploadedBy: "Training Coordinator",
+            status: "ExpiringSoon"
+        },
+        {
+            id: 8,
+            name: "Driver's License",
+            category: "License",
+            required: false,
+            expires: "2025-09-20",
+            uploadedAt: "2021-09-20",
+            uploadedBy: "Alice Johnson",
+            status: "Expired"
+        },
+        {
+            id: 9,
+            name: "Auto Insurance Proof",
+            category: "Other",
+            required: false,
+            expires: "2025-12-30",
+            uploadedAt: "2025-01-05",
+            uploadedBy: "Alice Johnson",
+            status: "ExpiringSoon"
+        },
+        {
+            id: 10,
+            name: "Annual In-service Training Log",
+            category: "Training",
+            required: true,
+            expires: null,
+            uploadedAt: "2025-10-10",
+            uploadedBy: "Training Coordinator",
+            status: "Current"
+        },
+        {
+            id: 11,
+            name: "Proof of Eligibility to Work (I-9)",
+            category: "Onboarding",
+            required: true,
+            expires: null,
+            uploadedAt: "2023-04-10",
+            uploadedBy: "HR Admin",
+            status: "Current"
+        },
+        {
+            id: 12,
+            name: "Flu Shot Documentation",
+            category: "Medical",
+            required: false,
+            expires: "2024-12-01",
+            uploadedAt: "2023-12-01",
+            uploadedBy: "Clinic Upload",
+            status: "Expired"
+        },
+        {
+            id: 13,
+            name: "Caregiver Code of Conduct",
+            category: "Onboarding",
+            required: true,
+            expires: null,
+            uploadedAt: "2023-04-12",
+            uploadedBy: "HR Admin",
+            status: "Current"
+        },
+        {
+            id: 14,
+            name: "Non-disclosure Agreement",
+            category: "Onboarding",
+            required: true,
+            expires: null,
+            uploadedAt: "2023-04-12",
+            uploadedBy: "HR Admin",
+            status: "Current"
+        },
+        {
+            id: 15,
+            name: "Hepatitis B Vaccination Declination",
+            category: "Medical",
+            required: false,
+            expires: null,
+            uploadedAt: "2023-07-05",
+            uploadedBy: "Clinic Upload",
+            status: "Current"
+        }
     ];
-};
 
-const DeleteDocumentrApi = async (category, docId) => {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    console.log(`API called to delete ${docId} in ${category}`);
-    return { success: true };
-};
+    // ---------- State ----------
+    const [documents, setDocuments] = useState(initialDocuments);
+    const [filteredDocs, setFilteredDocs] = useState([...initialDocuments]);
 
-const StatusBadge = ({ status }) => {
-    if (!status) return null;
-    const styles = {
-        Verified: 'bg-lime-400 text-green-700',
-        Pending: 'bg-yellow-400 text-yellow-700',
-        Rejected: 'bg-red-400 text-red-700'
-    };
-    return (
-        <span className={`px-2 py-1 text-[12px] font-medium rounded-[2px] ${styles[status]}`}>
-            {status}
-        </span>
-    );
-};
+    const [filterCategory, setFilterCategory] = useState("all");
+    const [filterStatus, setFilterStatus] = useState("all");
+    const [filterRequired, setFilterRequired] = useState("all");
+    const [filterExpiryWindow, setFilterExpiryWindow] = useState("any");
 
-StatusBadge.propTypes = { status: PropTypes.string.isRequired };
+    const [currentPage, setCurrentPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage] = useState(5);
 
+    const [uploadPanelVisible, setUploadPanelVisible] = useState(false);
+    const [uploadName, setUploadName] = useState("");
+    const [uploadCategory, setUploadCategory] = useState("License");
+    const [uploadExpires, setUploadExpires] = useState("");
+    const [uploadRequired, setUploadRequired] = useState(false);
+    const [uploadMessage, setUploadMessage] = useState("");
 
-// --- DocumentCard Component ---
-const DocumentCard = ({ doc, onDownload, onDelete }) => {
-    const getFileIcon = (fileName) => {
-        const ext = fileName ? fileName.split('.').pop().toLowerCase() : '';
-        if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
-        if (['doc', 'docx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-blue-500" />;
-        return <AttachFileIcon fontSize="large" className="text-gray-500" />;
-    };
+    // ---------- Helpers ----------
+    function parseDate(str) {
+        if (!str) return null;
+        return new Date(str + "T00:00:00");
+    }
 
-    return (
-        <div className="flex flex-col background-color shadow-md border transition hover:shadow-lg p-2">
-            <div className="flex flex-col items-center mb-4">
-                <div className="w-12 h-12 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-2">
-                    {getFileIcon(doc.name)}
-                </div>
-                <h3 className="text-lg font-semibold text-gray-800 text-center truncate w-full px-1">
-                    {doc.name}
-                </h3>
-            </div>
-            <div className="text-sm text-gray-700 space-y-2 flex-grow">
-                <p className="flex justify-between items-center">
-                    <span className="font-medium text-gray-600">Type:</span>{" "}
-                    <span className="text-gray-800">{doc.type || 'N/A'}</span>
-                </p>
-                <p className="flex justify-between items-center">
-                    <span className="font-medium text-gray-600">Date:</span>{" "}
-                    <span className="text-gray-800">{doc.date}</span>
-                </p>
-                <p className="flex justify-between items-center">
-                    <span className="font-medium text-gray-600">Status:</span>{" "}
-                    <StatusBadge status={doc.verificationStatus} />
-                </p>
-            </div>
-            <div className="flex justify-around p-2 border-t mt-3 pt-3">
-                <button
-                    onClick={() => onDownload(doc)}
-                    className="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium transition">
-                    <DownloadIcon fontSize="small" /> Download
-                </button>
-                <button
-                    onClick={() => onDelete(doc.docId)}
-                    className="flex items-center gap-1 text-red-600 hover:text-red-800 text-sm font-medium transition">
-                    <DeleteIcon fontSize="small" /> Delete
-                </button>
-            </div>
-        </div>
-    );
-};
+    function daysBetween(a, b) {
+        const ms = b - a;
+        return Math.round(ms / (1000 * 60 * 60 * 24));
+    }
 
-DocumentCard.propTypes = {
-    doc: PropTypes.object.isRequired,
-    onDownload: PropTypes.func.isRequired,
-    onDelete: PropTypes.func.isRequired,
-};
-
-const UploadDocumentModal = ({ onSave, showUploadModal, setShowUploadModal, documentTypes = [] }) => {
-    const initialDocState = {
-        type: '', 
-        date: new Date().toISOString().slice(0, 10),
-        note: '',
-        file: null,
-        name: '',
-        icon: null,
-    };
-    const [docDetails, setDocDetails] = useState(initialDocState);
-    const [selectedFile, setSelectedFile] = useState(null);
-
-    const getFileIcon = (fileName) => {
-        const ext = fileName.split('.').pop().toLowerCase();
-        if (ext === 'pdf') return <PictureAsPdfIcon fontSize="large" className="text-red-500" />;
-        if (['doc', 'docx'].includes(ext)) return <DescriptionIcon fontSize="large" className="text-blue-500" />;
-        return <InsertDriveFileIcon fontSize="large" className="text-gray-500" />;
-    };
-
-    const handleFileChange = (event) => {
-        const file = event.target.files[0];
-        if (file) {
-            setSelectedFile(file);
-            setDocDetails(prev => ({
-                ...prev,
-                file: file,
-                name: file.name,
-                icon: getFileIcon(file.name),
-            }));
-        } else {
-            setSelectedFile(null);
-            setDocDetails(prev => ({ ...prev, file: null, name: '', icon: null }));
+    function getStatusBadge(doc) {
+        const status = doc.status;
+        const base = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ";
+        if (status === "Current") {
+            return (
+                <span className={base + "bg-green-50 text-green-800 border border-green-300"}>
+                    Current
+                </span>
+            );
+        } else if (status === "ExpiringSoon") {
+            return (
+                <span className={base + "bg-yellow-50 text-yellow-800 border border-yellow-300"}>
+                    Expiring soon
+                </span>
+            );
+        } else if (status === "Expired") {
+            return (
+                <span className={base + "bg-red-50 text-red-800 border border-red-300"}>
+                    Expired
+                </span>
+            );
+        } else if (status === "Missing") {
+            return (
+                <span className={base + "bg-gray-50 text-gray-700 border border-gray-300"}>
+                    Missing
+                </span>
+            );
         }
-    };
+        return null;
+    }
 
-    const handleChange = (field, value) => {
-        setDocDetails(prev => ({ ...prev, [field]: value }));
-    };
+    function computeMetrics(docs) {
+        const totalDocs = docs.length;
+        const expSoon = docs.filter(d => d.status === "ExpiringSoon").length;
+        const missingRequired = docs.filter(d => d.required && (d.status === "Missing" || d.status === "Expired")).length;
 
-    const handleSave = () => {
-        if (docDetails.type && docDetails.file) {
-            const newDoc = {
-                ...docDetails,
-                docId: Date.now().toString(),
-                uploadedBy: "You", 
-                verificationStatus: "Pending",
-                url: URL.createObjectURL(docDetails.file), 
-            };
-            
-            onSave(newDoc);
-            setDocDetails(initialDocState);
-            setSelectedFile(null);
-        } else {
-            alert("Please select a Document Type and upload a File.");
-        }
-    };
+        let lastUpdate = null;
+        documents.forEach(d => {
+            const dt = parseDate(d.uploadedAt);
+            if (dt && (!lastUpdate || dt > lastUpdate)) lastUpdate = dt;
+        });
 
-    return (
-        <RetroModal open={showUploadModal} onSave={handleSave} onClose={() => setShowUploadModal(false)} title="Upload New Document">
-            <div className="space-y-4">
-                {/* File Upload */}
-                <label className="w-full border-2 border-dashed p-4 flex items-center gap-4 cursor-pointer hover:border-blue-600 transition-all">
-                    <UploadIcon className="text-black" fontSize="large" />
-                    <div>
-                        <p className="font-semibold text-gray-800">{selectedFile ? selectedFile.name : 'Click to Upload Document (PDF, DOCX, etc.)'}</p>
-                        <p className="text-sm text-black">{selectedFile ? 'File selected' : 'No file chosen'}</p>
-                    </div>
-                    <input
-                        type="file"
-                        accept="application/*"
-                        className="hidden"
-                        onChange={handleFileChange}
-                        key={selectedFile ? selectedFile.name : 'no-file'}
-                    />
-                </label>
+        return {
+            totalDocs,
+            expSoon,
+            missingRequired,
+            lastUpdate: lastUpdate ? lastUpdate.toISOString().slice(0, 10) : "—"
+        };
+    }
 
-                {/* Document Type */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Document Type</label>
-                    <select
-                        value={docDetails.type}
-                        onChange={(e) => handleChange('type', e.target.value)}
-                        className="retro-input w-full p-2 border">
-                        <option value="">Select Document Type...</option>
-                        {documentTypes.map((docType, docIndex) => (
-                            <option key={docIndex} value={docType.name || docType}>{docType.name || docType}</option>
-                        ))}
-                    </select>
-                </div>
+    const metrics = useMemo(() => computeMetrics(filteredDocs), [filteredDocs]);
 
-                {/* Date Issued/Expiry */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Date Issued/Expiry</label>
-                    <input
-                        className='retro-input w-full p-2 border'
-                        type="date"
-                        value={docDetails.date}
-                        onChange={(e) => handleChange('date', e.target.value)}/>
-                </div>
+    // ---------- Filtering logic ----------
+    function applyFilters() {
+        const cat = filterCategory;
+        const status = filterStatus;
+        const req = filterRequired;
+        const expiryWindow = filterExpiryWindow;
 
-                {/* Optional Note */}
-                <div>
-                    <label className='block text-[14px] text-black mb-1'>Note</label>
-                    <input
-                        type="text"
-                        value={docDetails.note}
-                        placeholder="Optional Note/Reference ID"
-                        onChange={(e) => handleChange('note', e.target.value)}
-                        className="retro-input w-full p-2 border"
-                    />
-                </div>
-            </div>
-        </RetroModal>
-    );
-};
+        const next = documents.filter(doc => {
+            let ok = true;
 
-UploadDocumentModal.propTypes = {
-    onSave: PropTypes.func.isRequired,
-    showUploadModal: PropTypes.bool.isRequired,
-    setShowUploadModal: PropTypes.func.isRequired,
-    documentTypes: PropTypes.array,
-};
+            if (cat !== "all" && doc.category !== cat) ok = false;
+            if (status !== "all" && doc.status !== status) ok = false;
 
+            if (req === "required" && !doc.required) ok = false;
+            if (req === "optional" && doc.required) ok = false;
 
-// --- Documents Main Component ---
-const Documents = () => {
-    const { category, clientId } = useParams() || { category: 'general', clientId: '123' }; 
+            const exp = parseDate(doc.expires);
+            if (expiryWindow === "30") {
+                if (!exp) ok = false;
+                else {
+                    const diff = daysBetween(today, exp);
+                    if (diff < 0 || diff > 30) ok = false;
+                }
+            } else if (expiryWindow === "60") {
+                if (!exp) ok = false;
+                else {
+                    const diff = daysBetween(today, exp);
+                    if (diff < 0 || diff > 60) ok = false;
+                }
+            } else if (expiryWindow === "expired") {
+                if (!exp || exp >= today) ok = false;
+            }
 
-    const [documents, setDocuments] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedStatus, setSelectedStatus] = useState('All');
-    const [showUploadModal, setShowUploadModal] = useState(false); 
-    const [showPopup, setShowPopup] = useState(false);
-    const [popupTitle, setPopupTitle] = useState('');
-    const [popupMessage, setPopupMessage] = useState('');
-    
-    // Placeholder list of document types
-    const availableDocumentTypes = useMemo(() => ([
-        { name: 'Identity Card' }, 
-        { name: 'Employment Contract' }, 
-        { name: 'Tax Document' },
-        { name: 'Medical Clearance' },
-    ]), []);
+            return ok;
+        });
 
-    const fetchDocuments = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            const apiDocs = await UserDocumentsApi(category, clientId);
-            setDocuments(apiDocs);
-        } catch (error) {
-            console.error('Error fetching documents:', error);
-            setDocuments([]);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [category, clientId]);
+        setFilteredDocs(next);
+        setCurrentPage(1);
+    }
 
     useEffect(() => {
-        fetchDocuments();
-    }, [fetchDocuments]);
+        applyFilters();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filterCategory, filterStatus, filterRequired, filterExpiryWindow, documents]);
 
-    const allStatuses = useMemo(() => ['All', ...new Set(documents.map(doc => doc.verificationStatus).filter(Boolean))], [documents]);
+    // ---------- Pagination helpers ----------
+    function getTotalPages() {
+        return Math.max(1, Math.ceil(filteredDocs.length / rowsPerPage));
+    }
 
-    const filteredDocuments = documents.filter((doc) => {
-        const matchesSearch = Object.values(doc).some((val) =>
-            String(val).toLowerCase().includes(searchTerm.toLowerCase())
-        );
-        const matchesStatus = selectedStatus === 'All' || doc.verificationStatus === selectedStatus;
-        return matchesSearch && matchesStatus;
-    });
+    function currentPageSlice() {
+        const totalRows = filteredDocs.length;
+        const totalPages = getTotalPages();
+        let page = currentPage;
+        if (page > totalPages) page = totalPages;
+        if (page < 1) page = 1;
 
-    const resetFilters = () => {
-        setSearchTerm('');
-        setSelectedStatus('All');
-    };
-    
-    const handleNewDocumentSave = useCallback((newDoc) => {
+        const startIndex = (page - 1) * rowsPerPage;
+        const endIndex = Math.min(startIndex + rowsPerPage, totalRows);
+        const slice = filteredDocs.slice(startIndex, endIndex);
+
+        return { slice, startIndex, endIndex, totalRows, totalPages };
+    }
+
+    // ---------- Upload (demo only) ----------
+    function handleUploadSubmit(e) {
+        e.preventDefault();
+
+        if (!uploadName.trim()) {
+            setUploadMessage("Please enter a document name.");
+            return;
+        }
+
+        const newDoc = {
+            id: documents.length + 1,
+            name: uploadName.trim(),
+            category: uploadCategory,
+            required: uploadRequired,
+            expires: uploadExpires || null,
+            uploadedAt: today.toISOString().slice(0, 10),
+            uploadedBy: "You (demo)",
+            status: uploadExpires
+                ? (parseDate(uploadExpires) < today
+                    ? "Expired"
+                    : daysBetween(today, parseDate(uploadExpires)) <= 30
+                        ? "ExpiringSoon"
+                        : "Current")
+                : "Current"
+        };
+
         setDocuments(prev => [...prev, newDoc]);
-        setShowUploadModal(false);
-        setPopupTitle('Success! 🎉');
-        setPopupMessage(`${newDoc.name} uploaded successfully and is pending verification.`);
-        setShowPopup(true);
-    }, []);
+        setUploadMessage("Document added locally for demo purposes.");
 
-    const handleDelete = async (docId) => {
-        try {
-            await DeleteDocumentrApi(category, docId); 
-            setDocuments((prev) => prev.filter((item) => item.docId !== docId));
-            setPopupTitle('Success! 🎉');
-            setPopupMessage('Document deleted successfully.');
-            setShowPopup(true);
-        } catch (error) {
-            setPopupTitle('Error! 🚧');
-            setPopupMessage('Document deletion unsuccessful.');
-            setShowPopup(true);
-        }
-    };
+        // reset form
+        setUploadName("");
+        setUploadExpires("");
+        setUploadRequired(false);
+    }
 
-    const handleDownload = (doc) => {
-        const url = doc.url;
-        if (url) {
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', doc.name);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setPopupTitle('Download! ⬇️');
-            setPopupMessage(`${doc.name} downloaded successfully.`);
-            setShowPopup(true);
-        } else {
-            setPopupTitle('Download! 🚧');
-            setPopupMessage('No file available for download.');
-            setShowPopup(true);
-        }
-    };
+    // ---------- Render ----------
+    const { slice, startIndex, endIndex, totalRows, totalPages } = currentPageSlice();
 
     return (
-        <>
-            {showPopup && <ToastModal
-                title={popupTitle}
-                message={popupMessage}
-                onClose={() => setShowPopup(false)}
-            />}
-            
-            <UploadDocumentModal 
-                showUploadModal={showUploadModal}
-                setShowUploadModal={setShowUploadModal}
-                onSave={handleNewDocumentSave}
-                documentTypes={availableDocumentTypes}
-            />
-            
-            <div className="p-2 font-sans bg-slate-50">
+        <div className="">
+            <main className="max mx-auto p-2 space-y-2">
 
-                <div className="w-full border-2 border-black flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-6 background-color">
-                    <div className="flex flex-wrap gap-4 items-center mb-4 md:mb-0">
-                        {/* Search Input */}
+                <section className="grid gap-2 md:grid-cols-4">
+                    <div className="bg-white border  shadow-legacy p-2">
+                        <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Total Documents</div>
+                        <div className="text-lg font-semibold text-legacy-header">{metrics.totalDocs}</div>
+                        <div className="text-[11px] text-legacy-muted mt-1">Includes active & archived files</div>
+                    </div>
+
+                    <div className="bg-white border  shadow-legacy px-3 py-2.5">
+                        <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Expiring in 30 Days</div>
+                        <div className="text-lg font-semibold text-legacy-header">{metrics.expSoon}</div>
+                        <div className="text-[11px] text-legacy-muted mt-1">Licenses & credentials close to expiry</div>
+                    </div>
+
+                    <div className="bg-white border  shadow-legacy px-3 py-2.5">
+                        <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Missing Required</div>
+                        <div className="text-lg font-semibold text-legacy-header">{metrics.missingRequired}</div>
+                        <div className="text-[11px] text-legacy-muted mt-1">Required docs not on file or expired</div>
+                    </div>
+
+                    <div className="bg-white border  shadow-legacy px-3 py-2.5">
+                        <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Last Update</div>
+                        <div className="text-sm font-semibold text-legacy-header">{metrics.lastUpdate}</div>
+                        <div className="text-[11px] text-legacy-muted mt-1">Last document uploaded or modified</div>
+                    </div>
+                </section>
+
+                <section className="bg-legacy-surface border  shadow-legacy">
+                    <div className="p-2 border-b flex flex-col sm:flex-row sm:items-center background-color justify-between gap-3">
                         <div>
-                            <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="Search all..."
-                                    className="retro-input pl-8 w-35 text-[12px]"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                                <MagnifyingGlassIcon className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                            </div>
+                            <h2 className="text-sm font-semibold text-legacy-header tracking-tight">Documents</h2>
+                            <p className="text-[11px] text-legacy-muted">Manage licenses, training certificates, onboarding forms, and other compliance documents.</p>
                         </div>
-                        {/* Status Filter */}
-                        <div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <button
+                                onClick={() => setUploadPanelVisible(v => !v)}
+                                className="inline-flex items-center gap-1 retro-btn">
+                                <svg className="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Upload Document
+                            </button>
+                            <button className="retro-btn">Print Summary</button>
+                        </div>
+                    </div>
+
+                    <div className="px-4 py-3 border-b grid gap-3 md:grid-cols-4">
+                        <div className="space-y-1">
+                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Category</label>
                             <select
-                                className="retro-input w-35 text-[12px]"
-                                value={selectedStatus}
-                                onChange={(e) => setSelectedStatus(e.target.value)}>
-                                {allStatuses.map((status) => (<option value={status} key={status}>{status}</option>))}
+                                value={filterCategory}
+                                onChange={e => setFilterCategory(e.target.value)}
+                                className="w-full retro-input text-[12px]">
+                                <option value="all">All categories</option>
+                                <option value="License">Licenses & Credentials</option>
+                                <option value="Training">Training & Education</option>
+                                <option value="Onboarding">Onboarding & HR</option>
+                                <option value="Medical">Medical & Immunizations</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Status</label>
+                            <select
+                                value={filterStatus}
+                                onChange={e => setFilterStatus(e.target.value)}
+                                className="w-full retro-input text-[12px]">
+                                <option value="all">All statuses</option>
+                                <option value="Current">Current</option>
+                                <option value="ExpiringSoon">Expiring soon</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Missing">Missing</option>
+                            </select>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Required / Optional</label>
+                            <select
+                                value={filterRequired}
+                                onChange={e => setFilterRequired(e.target.value)}
+                                className="w-full retro-input text-[12px]">
+                                <option value="all">All</option>
+                                <option value="required">Required only</option>
+                                <option value="optional">Optional only</option>
+                            </select>
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Expiry Window</label>
+                            <select
+                                value={filterExpiryWindow}
+                                onChange={e => setFilterExpiryWindow(e.target.value)}
+                                className="w-full retro-input text-[12px]">
+                                <option value="any">Any time</option>
+                                <option value="30">Expires in 30 days</option>
+                                <option value="60">Expires in 60 days</option>
+                                <option value="expired">Already expired</option>
                             </select>
                         </div>
                     </div>
-                    <div className="flex flex-row gap-4 items-center mt-4 md:mt-0">
-                        <button className="flex items-center retro-btn text-[12px]" onClick={resetFilters}>
-                            <ArrowPathIcon className="h-4 w-4 mr-1" />
-                            Reset Filters
-                        </button>
-                        <button
-                            onClick={() => setShowUploadModal(true)}
-                            className="flex items-center retro-btn bg-[#2d21ce] text-white text-[12px]">
-                            <PlusIcon className="h-4 w-4 mr-1" />
-                            New Document
-                        </button>
-                    </div>
-                </div>
 
-                {/* --- Document Cards Grid --- */}
-                <section className='border border-black '>
-                    <h2 className="text-[16px] font-semibold text-black background-color p-2 border-b">Uploaded Documents</h2>
-                    
-                    {isLoading ? (
-                        <div className='flex h-[60vh] w-full items-center justify-center'>
-                            <CircularProgress sx={{ color: '#0516FF' }} size={40} />
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 text-center p-2">
-                            {filteredDocuments.length > 0 ? (
-                                filteredDocuments.map(doc => (
-                                    <DocumentCard
-                                        key={doc.docId}
-                                        doc={doc}
-                                        onDownload={handleDownload}
-                                        onDelete={handleDelete}
-                                    />
-                                ))
-                            ) : (
-                                <p className="col-span-full text-gray-500 italic py-10">No documents found matching your criteria. 📂</p>
-                            )}
+                    {uploadPanelVisible && (
+                        <div className="px-4 py-3 border-b bg-white">
+                            <form onSubmit={handleUploadSubmit} className="flex items-start gap-3">
+                                <div className="mt-1">
+                                    <svg className="w-4 h-4 text-legacy-accent" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8-4-4m0 0L8 8m4-4v12" />
+                                    </svg>
+                                </div>
+                                <div className="flex-1 space-y-2">
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <div className="text-xs font-semibold text-legacy-header">Upload new document</div>
+                                        </div>
+                                        <button type="button" onClick={() => setUploadPanelVisible(false)} className="text-[11px] text-legacy-muted hover:text-legacy-header">Hide</button>
+                                    </div>
+
+                                    <div className="grid gap-2 md:grid-cols-3 text-xs">
+                                        <div className="space-y-1">
+                                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Document Name</label>
+                                            <input value={uploadName} onChange={e => setUploadName(e.target.value)} type="text" placeholder="e.g. WA HCA License" className="w-full retro-input text-[12px]" />
+                                        </div>
+
+                                        <div className="space-y-1">
+                                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Category</label>
+                                            <select value={uploadCategory} onChange={e => setUploadCategory(e.target.value)} className="w-full retro-input text-[12px]">
+                                                <option value="License">Licenses & Credentials</option>
+                                                <option value="Training">Training & Education</option>
+                                                <option value="Onboarding">Onboarding & HR</option>
+                                                <option value="Medical">Medical & Immunizations</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-1">
+                                            <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">Expiration Date</label>
+                                            <input value={uploadExpires} onChange={e => setUploadExpires(e.target.value)} type="date" className="w-full retro-input text-[12px]" />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                        <div className="flex items-center gap-2">
+                                            <label className="inline-flex items-center gap-1">
+                                                <input checked={uploadRequired} onChange={e => setUploadRequired(e.target.checked)} type="checkbox" className="rounded" />
+                                                <span className="text-[11px] text-legacy-muted">Required for compliance</span>
+                                            </label>
+                                            <span className="text-[11px] text-legacy-muted">Accepted formats: PDF, JPG, PNG</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <input type="file" className="text-[11px]" />
+                                            <button type="submit" className="retro-btn">Save Document</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
                     )}
-                </section>
-                <ToastContainer />
-            </div>
-        </>
-    );
-};
 
-export default Documents;
+                    <div className="p-0">
+                        <div className="border-t bg-white">
+{/*                             <div className="px-4 py-2 flex items-center justify-between text-[11px] text-legacy-muted border-b">
+                                <div className="flex items-center gap-2">
+                                    <span className="uppercase tracking-wide font-semibold text-legacy-header">Document List</span>
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded border bg-gray-50 font-mono">{totalRows} rows</span>
+                                </div>
+                                <span>Sorted by <span className="font-medium text-legacy-header">Expiry Date</span></span>
+                            </div> */}
+
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full text-xs">
+                                    <thead className="back-color text-white border-b">
+                                        <tr className="text-[11px] uppercase tracking-wide text-legacy-muted">
+                                            <th className="px-4 py-2 text-left font-semibold">Document</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Category</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Required</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Status</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Expires</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Uploaded</th>
+                                            <th className="px-4 py-2 text-left font-semibold">Uploaded By</th>
+                                            <th className="px-4 py-2 text-right font-semibold">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-400">
+                                        {slice.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={8} className="px-4 py-6 text-center text-xs text-legacy-muted">No documents found for the selected filters.</td>
+                                            </tr>
+                                        ) : (
+                                            slice.map(doc => {
+                                                const expDate = doc.expires ? doc.expires : "N/A";
+                                                const expObj = parseDate(doc.expires);
+                                                const expInfo = expObj ? `(${daysBetween(today, expObj)} days)` : "";
+
+                                                const requiredBadge = doc.required
+                                                    ? <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-300">Required</span>
+                                                    : <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-50 text-gray-700 border border-gray-300">Optional</span>;
+
+                                                return (
+                                                    <tr key={doc.id} className="odd:bg-white even:bg-slate-100">
+                                                        <td className="px-4 py-2">
+                                                            <div className="flex flex-col">
+                                                                <span className="text-[13px] font-medium">{doc.name}</span>
+                                                                <span className="text-[11px] text-legacy-muted">ID: DOC-{String(doc.id).padStart(4, "0")}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-2 text-[12px]">{doc.category}</td>
+                                                        <td className="px-4 py-2 text-[12px]">{requiredBadge}</td>
+                                                        <td className="px-4 py-2">{getStatusBadge(doc)}</td>
+                                                        <td className="px-4 py-2 text-[12px]">{expDate} {expInfo ? <span className="ml-1 text-[11px] text-legacy-muted">{expInfo}</span> : null}</td>
+                                                        <td className="px-4 py-2 text-[12px]">{doc.uploadedAt || "—"}</td>
+                                                        <td className="px-4 py-2 text-[12px]">{doc.uploadedBy || "—"}</td>
+                                                        <td className="px-4 py-2 text-right">
+                                                            <div className="inline-flex items-center gap-1">
+                                                                <button className="px-2 py-1 rounded border bg-white text-[10px] text-legacy-muted hover:bg-gray-50">View</button>
+                                                                <button className="px-2 py-1 rounded border bg-white text-[10px] text-legacy-muted hover:bg-gray-50">Download</button>
+                                                                <button className="px-2 py-1 rounded border bg-white text-[10px] text-legacy-muted hover:bg-gray-50">Replace</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="px-4 py-2 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div className="text-[11px] text-legacy-muted flex items-center gap-2">
+{/*                                     <span>Rows per page</span>
+                                    <select value={rowsPerPage} onChange={e => setRowsPerPage(Number(e.target.value))} className="border rounded px-2 py-1 bg-white text-[11px] focus:outline-none focus:ring-1 focus:ring-legacy-accent">
+                                        <option value={10}>10</option>
+                                        <option value={25}>25</option>
+                                        <option value={50}>50</option>
+                                    </select>
+                                    <span className="ml-2">{totalRows === 0 ? "Showing 0–0 of 0" : `Showing ${startIndex + 1}–${endIndex} of ${totalRows}`}</span> */}
+                                </div>
+
+                                <div className="flex items-center gap-1 text-[11px]">
+{/*                                     <button onClick={() => { setCurrentPage(1); }} disabled={currentPage === 1} className="px-2 py-1 border rounded back-color text-white disabled:opacity-40 disabled:cursor-not-allowed">«</button> */}
+                                    <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} className="px-2 py-1 border rounded back-color text-white disabled:opacity-40 disabled:cursor-not-allowed">Previous</button>
+                                    <span className="mx-2 text-legacy-muted">Page <span className="font-semibold text-legacy-header">{currentPage}</span> of <span className="font-semibold text-legacy-header">{totalPages}</span></span>
+                                    <button onClick={() => setCurrentPage(p => Math.min(getTotalPages(), p + 1))} disabled={currentPage === totalPages} className="px-2 py-1 border rounded back-color text-white disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
+{/*                                     <button onClick={() => setCurrentPage(getTotalPages())} disabled={currentPage === totalPages} className="px-2 py-1 border rounded back-color text-white disabled:opacity-40 disabled:cursor-not-allowed">»</button> */}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    );
+}

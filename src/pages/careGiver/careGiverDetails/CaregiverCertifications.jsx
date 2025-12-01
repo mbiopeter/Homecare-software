@@ -81,6 +81,9 @@ const formatDateForInput = (value) => {
     return date.toISOString().slice(0, 10); 
 };
 
+
+
+
 // --- Main Component ---
 const CaregiverCertifications = () => {
     const [activeTab, setActiveTab] = useState(localStorage.getItem('certification') || 'Certifications');
@@ -131,13 +134,30 @@ const CaregiverCertifications = () => {
 
 
 export default CaregiverCertifications;
-
 const getFileIcon = (fileName) => {
     const ext = fileName.split('.').pop().toLowerCase();
-    if (ext === 'pdf') return <FileText size={16} className="text-red-500" />;
-    if (['doc', 'docx'].includes(ext)) return <FileDown size={16} className="text-blue-500" />;
-    if (['csv', 'xls', 'xlsx'].includes(ext)) return <FileDown size={16} className="text-lime-500" />;
-    return <FileDown size={16} className="text-amber-600" />;
+    if (ext === 'pdf') return(
+        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+            PDF
+            <FileText size={16} className="text-red-500" />
+        </button>);
+    if (['doc', 'docx'].includes(ext)) return( 
+        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+            DOC
+            <FileDown size={16} className="text-blue-500" />
+        </button>);
+    if (['csv', 'xls', 'xlsx'].includes(ext)) return(
+            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+                CSV
+                <FileDown size={16} className="text-lime-500" />
+            </button>
+    );
+    return(
+            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+                PDF
+                <FileDown size={16} className="text-amber-600" />
+            </button>
+        );
 };
 
 const mapBackendToFrontEnd = (certResponse, note = '', frequency = 'Training') => {
@@ -194,7 +214,7 @@ const statusClasses = (status) => {
 // --- Custom Tailwind Classes to Replicate "Retro" Look ---
 const retroClasses = {
     btnPrimary: 'retro-btn bg-[#2d21ce] text-white text-[12px] px-3 py-1.5 rounded-sm flex items-center gap-1 hover:opacity-85 disabled:opacity-50 disabled:cursor-not-allowed',
-    input: 'retro-input text-[10px] border border-gray-400 px-1 py-o.5 w-1/2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500',
+    input: 'retro-input text-[10px] border border-gray-400 px-1 py-o.5 w-full focus:ring-1 focus:ring-blue-500 focus:border-blue-500',
     containerBorder: 'border border-gray-300',
     headerBg: 'bg-gray-100',
     fieldsetBorder: 'border border-gray-400',
@@ -210,16 +230,13 @@ const retroClasses = {
 const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [uploadedDocuments, setUploadedDocuments] = useState([]);
     const [showUploadModal, setShowUploadModal] = useState(false);
-
     const [showPopUp, setShowPopUp] = useState(false);
     const [popUpTitle, setPopUpTitle] = useState('');
     const [popUpMessage, setPopUpMessage] = useState('');
-
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
     const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     const { clientId } = useParams();
-
     const [primaryLicense, setPrimaryLicense] = useState({
         licenseType: "",
         licenseNumber: "",
@@ -229,6 +246,10 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
         status: "Active / In Good Standing",
         verificationUrl: "https://demo.clockincare.com/license/verification"
     });
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 2;
 
     const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
     const allCaregiverDetails = getGlobalCaregiverDetails();
@@ -283,7 +304,13 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const handleNewCertSave = (certResponse) => {
         const formattedCert = mapBackendToFrontEnd(certResponse, 'Optional note', 'Training');
         if (formattedCert) {
-            setUploadedDocuments(prev => [...prev, formattedCert]);
+            setUploadedDocuments(prev => {
+                const newCerts = [...prev, formattedCert];
+                // Go to the last page when a new item is added
+                const totalPages = Math.ceil(newCerts.length / itemsPerPage);
+                setCurrentPage(totalPages);
+                return newCerts;
+            });
         }
         setShowUploadModal(false);
     };
@@ -309,11 +336,17 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             );
             if (response) {
                 setUploadedDocuments(prev => {
-                    const certToDelete = prev.find(cert => cert.id === selectedCert);
-                    if (certToDelete && certToDelete.fileUrl && certToDelete.fileUrl.startsWith('blob:')) {
-                        URL.revokeObjectURL(certToDelete.fileUrl);
+                    const filteredCerts = prev.filter(cert => cert.id !== selectedCert);
+                    
+                    // Recalculate pagination after deletion
+                    const totalPages = Math.ceil(filteredCerts.length / itemsPerPage);
+                    if (currentPage > totalPages && totalPages > 0) {
+                        setCurrentPage(totalPages);
+                    } else if (totalPages === 0) {
+                        setCurrentPage(1);
                     }
-                    return prev.filter(cert => cert.id !== selectedCert);
+                    
+                    return filteredCerts;
                 });
 
                 setShowPopUp(true);
@@ -385,12 +418,20 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-
-            if (cert.file) {
-                URL.revokeObjectURL(url);
-            }
         }
     };
+    
+    // Pagination Calculations
+    const totalItems = uploadedDocuments.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    
+    // Get the current page of items
+    const currentDocuments = uploadedDocuments.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
 
     return (
         <>
@@ -525,7 +566,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                     </fieldset>
 
                     {/* ===========================
-                        OTHER CERTIFICATIONS TABLE (SCROLLABLE CONTENT)
+                        OTHER CERTIFICATIONS TABLE (PAGINATED CONTENT)
                     ============================ */}
 
                     <fieldset className={`border m-2 p-2`}>
@@ -538,25 +579,25 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
 
                         {/* Table Container - This wrapper ensures horizontal scroll is possible */}
                         <div className="overflow-x-auto">
-                            {/* Fixed Height Container for Vertical Scroll of Body */}
-                            <div className="max-h-80 min-h-[40vh] overflow-y-auto border border-gray-400">
-                                <table className="w-full  text-sm border-collapse">
+                            {/* The inner div max-h-80 for vertical scroll is removed, as pagination handles long lists */}
+                            <div className="border border-gray-400"> 
+                                <table className="w-full text-sm border-collapse">
                                     <thead className={`back-color text-white border-b border-gray-400 `}>
                                         <tr>
-                                            {/* Applying sticky property to TH elements */}
+                                            {/* We keep the stickyHeaderCell class, but the fixed-height container is gone */}
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[120px]`}>Certification</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Type</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[120px]`}>Credential ID</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Issued</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[80px]`}>Expires</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[100px]`}>Status</th>
-                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[60px] text-center`}>File</th>
+                                            <th className={`${retroClasses.stickyHeaderCell} min-w-[60px]`}>File</th>
                                             <th className={`${retroClasses.stickyHeaderCell} min-w-[60px] border-r-0`}>Actions</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
-                                        {uploadedDocuments.map((cert, index) => {
+                                        {currentDocuments.map((cert, index) => {
                                             const status = computeStatus(cert.expirationDate);
                                             const statusChipClasses = statusClasses(status);
                                             const rowClass = index % 2 === 0 ? retroClasses.tableRowOdd : retroClasses.tableRowEven;
@@ -566,13 +607,13 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                     <td className="px-2 py-1.5 text-[11px] border-gray-300">{cert.type}</td>
                                                     <td className="px-2 py-1.5 text-[11px] border-gray-300">{cert.frequency}</td>
                                                     <td className="px-2 py-1.5 text-[11px] font-mono border-gray-300">
-                                                        <input type="text" value={cert.credentialNumber} className={`${retroClasses.input} text-[10px]`} />
+                                                        <input type="text" defaultValue={cert.credentialNumber} className={`${retroClasses.input} text-[10px]`} />
                                                     </td>
                                                     <td className="px-2 py-1.5 text-[9px] border-gray-300">
-                                                        <input type="date" value={cert.issuedDate} className={`${retroClasses.input} text-[10px]`} />
+                                                        <input type="date" defaultValue={cert.issuedDate} className={`${retroClasses.input} text-[10px]`} />
                                                     </td>
                                                     <td className="px-2 py-1.5 text-[11px] border-gray-300">
-                                                        <input type="date" value={cert.expirationDate} className={`${retroClasses.input} text-[10px]`} />
+                                                        <input type="date" defaultValue={cert.expirationDate} className={`${retroClasses.input} text-[10px`} />
                                                     </td>
 
                                                     <td className="px-2 py-1.5 text-[11px] border-gray-300">
@@ -582,13 +623,13 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                     </td>
 
                                                     {/* File Icon/Download Button */}
-                                                    <td className="px-2 py-1.5 text-center border-gray-300">
+                                                    <td className="px-2 py-1.5 border-gray-300">
                                                         <button
                                                             onClick={() => handleDownload(cert)} 
                                                             type="button"
-                                                            class="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
-                                                            data-role="deleteCert">
-                                                                {cert.type}
+                                                            className="text-[11px]"
+                                                            data-role="downloadCert">
+                                                                {cert.icon}
                                                         </button>
                                                     </td>
 
@@ -597,7 +638,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                         <button
                                                             onClick={() => handleDelete(cert.id)}
                                                             type="button"
-                                                            class="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                            className="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                                             data-role="deleteCert">
                                                                 Del
                                                         </button>
@@ -606,19 +647,45 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                             );
                                         })}
 
-                                        {uploadedDocuments.length === 0 && (
+                                        {currentDocuments.length === 0 && (
                                             <tr>
                                                 <td
                                                     colSpan={8}
                                                     className="text-center py-4 text-gray-500 italic">
-                                                    No certifications added yet.
+                                                    No certifications found for this page.
                                                 </td>
                                             </tr>
                                         )}
                                     </tbody>
                                 </table>
-                            </div> {/* End max-h-80 overflow-y-auto */}
-                        </div> {/* End overflow-x-auto */}
+                            </div> 
+                        </div>
+                        
+                        {/* Pagination Controls */}
+                        {totalPages > 1 && (
+                            <div className="flex w-full flex-row justify-end items-center pt-2 text-[12px]">
+                                <button
+                                    onClick={() => paginate(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                    className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-2 py-1 mx-1 rounded disabled:opacity-50">
+                                    &larr; Previous
+                                </button>
+                                {[...Array(totalPages).keys()].map(index => (
+                                    <button
+                                        key={index + 1}
+                                        onClick={() => paginate(index + 1)}
+                                        className={`px-3 py-1 mx-1 text-xs border rounded ${currentPage === index + 1 ? 'back-color text-white border-blue-600': 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'}`}>
+                                        {index + 1}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => paginate(currentPage + 1)}
+                                    disabled={currentPage === totalPages}
+                                    className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-2 py-1 mx-1 rounded disabled:opacity-50">
+                                    Next &rarr;
+                                </button>
+                            </div>
+                        )}
                     </fieldset>
                 </div>
 

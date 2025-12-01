@@ -68,7 +68,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },
         { name: 'PAY DETAILS', link: `/caregiver/payDetails/${clientName}/${clientId}`,linkName:'payDetails', roles: ['Admin', 'Billing Specialist'] },
         { name: 'DOCUMENTS', link: `/caregiver/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
-        {
+/*         {
             name: 'REPORTS',
             link: `/${category}/reports/monthly/${clientName}/${clientId}`,linkName:'monthly',
             roles: ['Admin', 'Case Manager', 'Billing Specialist'],
@@ -78,7 +78,7 @@ const ClientCaregiverDetailsUpBar = () => {
                 { name: 'MISSED VISITS', link: `/${category}/reports/missed/${clientName}/${clientId}` },
                 { name: 'PATIENT SATISFACTION', link: `/${category}/reports/patient/${clientName}/${clientId}` }
             ]
-        }
+        } */
     ];
 
     // 👇 Filter the links based on the user's role
