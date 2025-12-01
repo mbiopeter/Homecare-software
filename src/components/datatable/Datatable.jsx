@@ -89,7 +89,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                 return (
                                     <tr
                                         key={rowKey}
-                                        className={`border-t ${isLastRow ? 'border-b border' : ''} odd:bg-white even:bg-slate-100 hover:table-background-color ${isRowSelected(row) ? 'bg-purple-100' : ''}`}>
+                                        className={`border-t ${isLastRow ? 'border-b border' : ''} odd:bg-slate-100 even:bg-slate-200 hover:table-background-color ${isRowSelected(row) ? 'bg-purple-100' : ''}`}>
                                         {columns.map((col) => (
                                             <td key={col.key} className="p-2 border-r border text-[12px]">
                                                 {routeColumn === col.key ? (
