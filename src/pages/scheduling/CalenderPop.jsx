@@ -1178,7 +1178,7 @@ export const StandaloneModification = ({ data, open, onClose }) => {
                             onChange={handleChange}
                             className="retro-input w-full"
                         >
-                            {allClients.map((c) => (
+                            {allClients?.map((c) => (
                                 <option key={c.clientId} value={c.clientId}>
                                     {c.name}
                                 </option>
@@ -1221,7 +1221,7 @@ export const StandaloneModification = ({ data, open, onClose }) => {
                             onChange={handleChange}
                             className="retro-input w-full"
                         >
-                            {shiftTemplates.map((s) => (
+                            {shiftTemplates?.map((s) => (
                                 <option key={s.code} value={s.code}>
                                     {s.code} ({s.start} - {s.end})
                                 </option>

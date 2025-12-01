@@ -18,6 +18,8 @@ import {useUserRoles, VisitsContext } from '../api/FetchContextApi';
 import { connect, subscribeToNotification, unsubscribe } from '../api/useWebSocket'; 
 import NotificationModal from './NotificationModal';
 import LinearIndeterminate from './LinearIndeterminate';
+import { handleFetchUserId } from '../api/admin';
+import { AllAlerts } from '../api/Alert';
 
 const dummyNotifications = [
     { id: 1, title: 'new message', message: 'you have a new unread message', read: false },
@@ -91,6 +93,9 @@ const UpBar = ({ user }) => {
     const {loading} = useContext(VisitsContext);
     const { hidden, toggle } = usePrivacyOverlay();
 
+
+
+
     const [activeNav, setActiveNav] = useState('AxisCare');
     const [openDropdown, setOpenDropdown] = useState(null);
     const [showCharts, setShowCharts] = useState(false);
@@ -99,10 +104,32 @@ const UpBar = ({ user }) => {
     const [userInnitials, setUserInnitials] = useState('MB');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
-    const [notifications, setNotifications] = useState(dummyNotifications);
+    const [notifications, setNotifications] = useState();
     const [expandedId, setExpandedId] = useState(null);
+    const [userId, setUserId] = useState();
 
     const navigate = useNavigate();
+    useEffect(() => {
+        const load = async () => {
+            const currentId = await handleFetchUserId();
+            setUserId(currentId);
+        };
+
+        load();
+    }, []);
+    useEffect(() => {
+        const fetchAlerts = async () => {
+            try {
+                const data = await AllAlerts(userId);
+                const notifications = data?.[0]?.userNotifications ?? [];
+                setNotifications(notifications);
+            } catch (e) {
+                console.error("Error formatting alerts", e);
+            }
+        };
+
+        fetchAlerts();
+    }, [userId]);
 
     // 👇 Calculate filtered nav links based on user roles
     const navLinks = baseNavLinks.filter(item => hasRole(item.roles));
@@ -151,7 +178,7 @@ const UpBar = ({ user }) => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // ✅ WebSocket Notification integration
+    // WebSocket Notification integration
     useEffect(() => {
         if (!user?.id) return;
         let notifSub = null;
@@ -175,14 +202,7 @@ const UpBar = ({ user }) => {
         };
     }, [user?.id]);
 
-    const toggleExpand = (id) => {
-        setExpandedId(prev => (prev === id ? null : id));
-        setNotifications(prev =>
-            prev.map(n => (n.id === id ? { ...n, read: true } : n))
-        );
-    };
-
-    const unreadCount = notifications.filter(n => !n.read).length;
+    const unreadCount = notifications?.filter(n => !n.isSeen).length;
     const darkBorder = 'border border-[#444] hover:border-[#888]';
 
     return (
@@ -314,7 +334,7 @@ const UpBar = ({ user }) => {
                                 onClick={() => setShowNotifications(prev => !prev)}
                             />
                             {unreadCount > 0 && (
-                                <div className="absolute bottom-0 rounded-full right-0 w-3 h-3 bg-red-500 text-white text-[7px] flex items-center justify-center font-bold">
+                                <div className="absolute bottom-0 rounded-full right-0 w-3 h-3 bg-red-700 text-white text-[9px] flex items-center justify-center font-bold">
                                     {unreadCount}
                                 </div>
                             )}

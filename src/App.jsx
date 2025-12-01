@@ -199,7 +199,7 @@ function App() {
           <footer className="bg-gray-200 p-1 fixed w-full bottom-0 left-0 z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
               <div>ClockInCare • Copyright © 2025</div>
           </footer>
-        {/*   <AppInitializer setUser={setUser} /> */}
+          <AppInitializer setUser={setUser} />
           <Routes>
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />

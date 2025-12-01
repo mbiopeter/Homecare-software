@@ -4,6 +4,7 @@ import { ArrowLeft, X } from "lucide-react";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { handleFetchUserId } from "../api/admin";
 import { AllAlerts } from "../api/Alert";
+import axios from "axios";
 
 function formatTime(sentDateTime) {
     if (!sentDateTime) return "";
@@ -89,6 +90,7 @@ const NotificationModal = ({ isOpen, onClose, user }) => {
                     if (!acc[iso]) acc[iso] = [];
 
                     acc[iso].push({
+                        id:item.userNotificationId,
                         title: item.title,
                         time: `Sent at ${formatTime(item.sentDateTime)}`,
                         details: item.details,
@@ -128,10 +130,35 @@ const NotificationModal = ({ isOpen, onClose, user }) => {
         }
     };
 
+    const markAsRead = async(id) => {
+        try{
+            console.log('ID:',id);
+        const response = await axios.patch(
+            `https://api.clockincare.com/UserNotification/${id}`,{isSeen:true},
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+        if(response.data){
+            console.log(response.data);            
+        }
+        }catch(error){
+            console.log(error);
+        }
+    };
+
     // Determine button label
     const isShowingAllToday = visibleGroups === 1;
     const hasMore = visibleGroups < notifications.length;
     const buttonLabel = isShowingAllToday ? "Load Previous" : hasMore ? "Load Previous" : "";
+
+    useEffect(() => {
+        if (selectedNotification) {
+            markAsRead(selectedNotification.id);
+        }
+    }, [selectedNotification]);
 
     return (
         <AnimatePresence>
@@ -239,25 +266,26 @@ const NotificationModal = ({ isOpen, onClose, user }) => {
                                         )}
                                     </motion.div>
                                 ) : (
-                                    <motion.div
-                                        key="details-view"
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -20 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="space-y-4">
-                                        <div className="border border-black p-4 ">
-                                            <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                                                {selectedNotification.title}
-                                            </h3>
-                                            <p className="text-sm text-gray-500 mb-4">
-                                                {selectedNotification.time}
-                                            </p>
-                                            <p className="text-gray-700 leading-relaxed">
-                                                {selectedNotification.details}
-                                            </p>
-                                        </div>
-                                    </motion.div>
+
+                                        <motion.div
+                                            key="details-view"
+                                            initial={{ opacity: 0, x: 20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: -20 }}
+                                            transition={{ duration: 0.3 }}
+                                            className="space-y-4">
+                                            <div className="border border-black p-4 ">
+                                                <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                                                    {selectedNotification.title}
+                                                </h3>
+                                                <p className="text-sm text-gray-500 mb-4">
+                                                    {selectedNotification.time}
+                                                </p>
+                                                <p className="text-gray-700 leading-relaxed">
+                                                    {selectedNotification.details}
+                                                </p>
+                                            </div>
+                                        </motion.div>
                                 )}
                             </AnimatePresence>
                         </div>

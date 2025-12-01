@@ -430,8 +430,8 @@ export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal, load
                 </div>
             ) :(
             <table className="w-full text-sm border">
-                <thead className='table-background-color'>
-                    <tr className="text-left text-black border-b">
+                <thead className='text-white back-color'>
+                    <tr className="text-left text-white border-b">
                         <th className="p-2">Group</th>
                         <th className="p-2">Description</th>
                         <th className="p-2">Members</th>
@@ -469,8 +469,8 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal, loading }
                 </div>
             ) :(
             <table className="w-full text-sm border">
-                <thead className='table-background-color'>
-                    <tr className="text-left text-black border-b">
+                <thead className='back-color'>
+                    <tr className="text-left text-white border-b">
                         <th className="p-2">App</th>
                         <th className="p-2">Seats</th>
                         <th className="p-2">Assignments</th>
@@ -570,8 +570,8 @@ export const AuditTable = ({ fetchAudit, loading,audit,currentDate, setCurrentDa
                     </div>
                 ) : (
                     <table className="w-full text-sm border">
-                        <thead className="table-background-color">
-                            <tr className="text-left text-slate-500 border-b">
+                        <thead className="back-color">
+                            <tr className="text-left text-white border-b">
                                 <th className="p-2">When</th>
                                 <th className="p-2">Actor</th>
                                 <th className="p-2">Action</th>
