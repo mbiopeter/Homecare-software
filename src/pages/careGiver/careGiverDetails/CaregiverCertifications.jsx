@@ -1377,7 +1377,7 @@ const EvaluateCertifications = () => {
                                         ></textarea>
 
                                         <p className="mt-1 text-[11px] text-slate-900">
-                                            Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
+                                            Not visible to caregivers in the app. Include dates and initials in the text or author.
                                         </p>
                                     </fieldset>
 
