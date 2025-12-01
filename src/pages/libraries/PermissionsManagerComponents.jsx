@@ -246,43 +246,43 @@ export const Sidebar = ({ activeTab, setTab}) => {
                 <button
                     data-tab="users"
                     onClick={() => setTab('users')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'users' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'users' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Users className="w-5 h-5" /> Employees/Users
                 </button>
                 <button
                     data-tab="groups"
                     onClick={() => setTab('groups')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'groups' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'groups' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Puzzle className="w-5 h-5" /> Groups
                 </button>
                 <button
                     data-tab="apps"
                     onClick={() => setTab('apps')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'apps' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'apps' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Folder className="w-5 h-5" /> Apps & Access
                 </button>
                 <button
                     data-tab="roles"
                     onClick={() => setTab('roles')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'roles' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'roles' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Lock className="w-5 h-5" /> Roles & Permissions
                 </button>
                 <button
                     data-tab="policies"
                     onClick={() => setTab('policies')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'policies' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'policies' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Settings className="w-5 h-5" /> Policies
                 </button>
                 <button
                     data-tab="login"
                     onClick={() => setTab('login')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'login' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'login' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <Key className="w-5 h-5" /> Login Simulator
                 </button>
                 <button
                     data-tab="audit"
                     onClick={() => setTab('audit')}
-                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'audit' ? 'background-color border-t border-b font-medium' : ''}`}>
+                    className={`navlink w-full text-left flex items-center gap-2 px-3 py-2 ${activeTab === 'audit' ? 'back-color text-white border-t border-b font-medium' : ''}`}>
                     <ScrollText className="w-5 h-5" /> Audit Log
                 </button>
             </nav>
@@ -1876,7 +1876,7 @@ export const LoginSimulator = ({apps, users}) => {
             <div className="space-y-4">
                 {/* Sign-in */}
                 <div className="card border shadow-sm">
-                    <h3 className="font-semibold mb-3 text-sm p-2 background-color border-b ">Sign In</h3>
+                    <h3 className="font-semibold mb-3 text-sm p-2 text-white back-color border-b ">Sign In</h3>
 
                     <div className="grid gap-3 text-sm p-2">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">

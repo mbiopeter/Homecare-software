@@ -2,6 +2,7 @@ import axios from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ToastModal } from '../../../components/ToastModal';
+import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
 
 
 const TrashIcon = (props) => (
@@ -89,6 +90,25 @@ function CaregiverPayDetails() {
     const [isSaving, setIsSaving] = useState(false);
     const {clientName, clientId} = useParams();
 
+    const [loading, setLoading] = useState(false);
+
+    const [caregiverPayDetailsItem, setCaregiverPayDetailsItem] = useState(null);
+    const [caregiverPayRulesItems, setCaregiverPayRulesItems] = useState([]);
+
+    useEffect(() => {
+        const fetchCaregiverPayDetails = async () => {
+            setLoading(true);
+            try {
+                const res = await handleFetchSpecificDetails(clientId, "caregiverPayDetails");
+                setCaregiverPayDetailsItem(res[0].caregiverPayDetails);
+            } catch (err) {
+                console.error('Error fetching caregiver pay details:', err);
+            } finally{
+                setLoading(false);
+            }
+        };
+        fetchCaregiverPayDetails();
+    }, [clientId]);
     const handleAddPayRule = () => {
         const tempId = `TEMP-PR-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
         const newRule = {
@@ -247,15 +267,25 @@ function CaregiverPayDetails() {
             console.log('holidayConfigBody:', JSON.stringify(holidayConfigBody, null, 4));
             console.log('activeHolidayArray:', JSON.stringify(activeHolidayArray, null, 4));
             console.log('mileageBody:', JSON.stringify(mileageBody, null, 4));
-            await axios.post("https://api.clockincare.com/CaregiverPayDetails", payDetailsBody, { headers });
 
-            await axios.post("https://api.clockincare.com/CaregiverPayRules/addAll", payRulesArray, { headers });
+            if(caregiverPayDetailsItem === null){
+                await axios.post("https://api.clockincare.com/CaregiverPayDetails", payDetailsBody, { headers });
+            }else{
+                console.log('caregiverPayDetailsItem:', caregiverPayDetailsItem)
+                const res = await axios.patch(`https://api.clockincare.com/CaregiverPayDetails/${caregiverPayDetailsItem?.caregiverPayDetailsId}`, payDetailsBody, { headers });
+                if(res.data){
+                    await axios.post("https://api.clockincare.com/CaregiverPayRules/addAll", payRulesArray, { headers });
 
-            await axios.post("https://api.clockincare.com/CaregiverHolidayConfig", holidayConfigBody, { headers });
+                    await axios.post("https://api.clockincare.com/CaregiverHolidayConfig", holidayConfigBody, { headers });
 
-            await axios.post("https://api.clockincare.com/CaregiverActiveHoliday/addAll", activeHolidayArray, { headers });
+                    await axios.post("https://api.clockincare.com/CaregiverActiveHoliday/addAll", activeHolidayArray, { headers });
 
-            await axios.post("https://api.clockincare.com/CaregiverMileagePayDetails", mileageBody, { headers });
+                    await axios.post("https://api.clockincare.com/CaregiverMileagePayDetails", mileageBody, { headers });                    
+                }
+            }
+            
+
+
 
             // -----------------------------------
             // SUCCESS UI

@@ -1430,13 +1430,13 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
 
                             <div className="mt-4 grid h-full md:grid-cols-2 gap-4">
                                 <div className="card  border ">
-                                    <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
+                                    <div className="flex p-2 items-center text-white back-color border-b justify-between gap-3 flex-wrap">
                                         <h3 className="font-semibold">Directory Roles</h3>
                                     </div>
-                                    <div className="mt-3 overflow-auto max-h-[22rem] scroll-slim">
+                                    <div className="overflow-auto max-h-[22rem] scroll-slim">
                                         <table className="w-full text-sm">
-                                            <thead className='table-backround-color'>
-                                                <tr className="text-left text-black border-b">
+                                            <thead className='text-white back-color'>
+                                                <tr className="text-left text-white border-b">
                                                     <th className="p-2">Role</th>
                                                     <th className="p-2"># Perms</th>
                                                     <th className="p-2 text-right">Actions</th>
@@ -1450,7 +1450,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                 </div>
 
                                 <div className="card border ">
-                                    <div className="flex p-2 items-center background-color border-b justify-between gap-3 flex-wrap">
+                                    <div className="flex p-2 items-center text-white back-color border-b justify-between gap-3 flex-wrap">
                                         <h3 className="font-semibold">Permissions Catalog</h3>
                                     </div>
 
@@ -1492,7 +1492,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                             </div>
                             <div className="mt-4 grid md:grid-cols-2 gap-4">
                                 <div className="card   border ">
-                                    <h3 className="font-semibold mb-2 border-b background-color p-2">Password Policy</h3>
+                                    <h3 className="font-semibold mb-2 border-b text-white back-color p-2">Password Policy</h3>
                                     <div className="grid p-2 gap-3 text-sm">
                                         <label>Min Length
                                             <input id="pol_minLen" defaultValue={store.policies?.minLen || 8} className="mt-1 w-full retro-input"/>
@@ -1503,7 +1503,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                                     </div>
                                 </div>
                                 <div className="card  border">
-                                    <h3 className="font-semibold mb-2 p-2 background-color border-b">Lockout & Sessions</h3>
+                                    <h3 className="font-semibold mb-2 p-2 text-white back-color border-b">Lockout & Sessions</h3>
                                     <div className="grid p-2 gap-3 text-sm">
                                         <label>Max Failed Attempts
                                             <input id="pol_maxFails" type="number" defaultValue={store.policies?.maxFails || 5} className="mt-1 w-full retro-input"/>
