@@ -1382,7 +1382,7 @@ const EvaluateCertifications = () => {
                                     </fieldset>
 
                                     {/* Summary */}
-                                    <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+{/*                                     <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
                                         <div className="font-semibold mb-1">
                                             Evaluation Snapshot:
                                         </div>
@@ -1391,7 +1391,7 @@ const EvaluateCertifications = () => {
                                             <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
                                             <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
                                         </ul>
-                                    </div>
+                                    </div> */}
                                 </div>
                             </aside>
                         </div>
