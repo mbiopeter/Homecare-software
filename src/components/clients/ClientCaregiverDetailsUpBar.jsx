@@ -195,7 +195,7 @@ const ClientCaregiverDetailsUpBar = () => {
                         <div className='flex flex-row gap-5'>
                             <div className='flex flex-col gap-1 text-xs'>
                                 <h2 className={`text-sm text-black font-bold ${category === 'caregiver' && 'text-xl font-semibold'}`}>
-                                    {category === 'caregiver'&& 'Caregiver:' }{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'}) {category === 'caregiver'&& `• Employee ID: ${selectedEntity.id}`}
+                                    {category === 'caregiver'&& '' }{selectedEntity?.name || 'N/A'} ({selectedEntity?.zip || 'N/A'}) {category === 'caregiver'&& `• ${selectedEntity.id}`}
                                     {category === 'allClients' &&(<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)}
                                 </h2>
                                 {category === 'allClients' && <div className='flex items-center gap-4'>
