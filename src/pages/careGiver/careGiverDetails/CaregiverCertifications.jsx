@@ -9,6 +9,9 @@ import { useParams } from 'react-router-dom';
 import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchContextApi';
 import { ToastModal } from '../../../components/ToastModal';
 import { ConfirmationModal } from '../../../components/ConfirmationModal';
+import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
+import { TramRounded } from '@mui/icons-material';
+import Loader from '../../../components/Loader';
 
 const US_STATES = [
     { code: "AL", name: "Alabama" },
@@ -119,7 +122,7 @@ const CaregiverCertifications = () => {
                     Evaluation
                 </div>
             </div>
-            <div className='p-2 max-h-[67vh] overflow-auto'>
+            <div className='p-2 max-h-[70vh] overflow-auto'>
                 {renderComponents()}
             </div>
         </div>
@@ -650,36 +653,124 @@ const typeLabel = (type) => {
     if (type === "corrective") return "Corrective Action";
     return type || "";
 };
-
-// --- Initial Data (ported from original JS) ---
-const initialEvaluations = [
-    {
-        id: "EVAL-2024-ANNUAL",
-        period: "2024 Annual",
-        type: "annual",
-        overallRating: 4,
-        reviewer: "Nurse Supervisor - J. Smith, RN",
-        completedDate: "2024-12-01",
-        nextReviewDate: "2025-12-01"
-    },
-    {
-        id: "EVAL-2023-90D",
-        period: "2023 90-Day",
-        type: "90_day",
-        overallRating: 3,
-        reviewer: "Scheduler - D. Miller",
-        completedDate: "2023-11-15",
-        nextReviewDate: "2024-11-15"
-    }
-];
-
 // --- React Component ---
 
+const EvaluationsTable = ({
+    evaluations,
+    handleEvaluationChange,
+    openDeleteModal,
+    evaluationTypeOptions
+}) => {
+    return (
+        <>
+            <table className="min-w-full border-collapse text-[11px]">
+                <thead className="back-color text-white">
+                    <tr>
+                        <th className="border-b px-2 py-1 text-left w-28">Period</th>
+                        <th className="border-b px-2 py-1 text-left w-28">Type</th>
+                        <th className="border-b px-2 py-1 text-left w-24">Overall</th>
+                        <th className="border-b px-2 py-1 text-left w-32">Reviewer</th>
+                        <th className="border-b px-2 py-1 text-left w-28">Completed</th>
+                        <th className="border-b px-2 py-1 text-left w-28">Next review</th>
+                        <th className="border-b px-2 py-1 text-left w-24">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {evaluations.map(ev => (
+                        <tr key={ev.caregiverEvaluationId} className="odd:bg-white even:bg-slate-100">
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <input
+                                    type="text"
+                                    value={ev.period || ""}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'period', e.target.value)}
+                                    className="w-full border border-transparent px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                />
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <select
+                                    value={ev.type}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'type', e.target.value)}
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                >
+                                    {/* You should ideally map over evaluationTypeOptions for this select as well for consistency */}
+                                    {/* Using hardcoded options for now based on your original code */}
+                                    <option value="90_day">90-day</option>
+                                    <option value="annual">Annual</option>
+                                    <option value="corrective">Corrective Action</option>
+                                </select>
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <select
+                                    value={ev.overallRating}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'overallRating', e.target.value)}
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                >
+                                    {evaluationTypeOptions.map(option => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </select>
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <input
+                                    type="text"
+                                    value={ev.reviewer || ""}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'reviewer', e.target.value)}
+                                    className="w-full border border-transparent px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                />
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <input
+                                    type="date"
+                                    value={ev.completedDate || ""}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'completedDate', e.target.value)}
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                />
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <input
+                                    type="date"
+                                    value={ev.nextReviewDate || ""}
+                                    onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'nextReviewDate', e.target.value)}
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                />
+                            </td>
+                            <td className="border-b border-slate-400 px-2 py-1">
+                                <button
+                                    type="button"
+                                    onClick={() => openDeleteModal(ev.caregiverEvaluationId, ev.period || ev.type)}
+                                    className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                >
+                                    Del
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </>
+    );
+};
+
+
 const EvaluateCertifications = () => {
-    const [evaluations, setEvaluations] = useState(initialEvaluations);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [evaluations, setEvaluations] = useState([]);
+    const [evaluationSammaryItem, setEvaluationSammaryItem] = useState(null);
+    const [fetchedEvaluations, setFetchedEvaluations] = useState([]);
+
+    const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const [deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
+    const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
+    
     const [deleteTarget, setDeleteTarget] = useState(null);
     const { clientId } = useParams();
+    const [loading, setLoading] = useState(false);
+
+    const [isDirty, setIsDirty] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10; 
+
 
     const customStyles = {
         '--tw-legacy-header': '#e5edf7',
@@ -690,19 +781,79 @@ const EvaluateCertifications = () => {
         '--tw-shadow-legacy': '0 1px 0 #ffffff inset, 0 0 0 1px #f8f8f8 inset'
     };
 
+    useEffect(() => {
+        const fetchEvaluation = async () => {
+            setLoading(true);
+            try{
+                const res = await handleFetchSpecificDetails(clientId, "caregiverEvaluations");
+
+                if (!res || !Array.isArray(res) || res.length === 0) return;
+
+                const evaluations = res[0]?.caregiverEvaluations ?? [];
+
+                const formatted = evaluations.map(ev => {
+                    const year = ev.completedDate?.split("-")[0] ?? "0000";
+                    const typeCode = ev.type === "annual" ? "ANNUAL" : ev.type === "90_day" ? "90D" : ev.type.toUpperCase();
+
+                    return {
+                        caregiverEvaluationId:ev.caregiverEvaluationId,
+                        id: `EVAL-${year}-${typeCode}`,
+                        period: ev.period,
+                        type: ev.type,
+                        overallRating: Number(ev.overallRating),
+                        reviewer: ev.reviewer,
+                        completedDate: ev.completedDate,
+                        nextReviewDate: ev.nextReviewDate
+                    };
+                });
+                setFetchedEvaluations(formatted);
+                setEvaluations(formatted);
+            } catch(error){
+                console.log(error);
+            } finally{
+                setLoading(false);
+            }
+        };
+
+        fetchEvaluation();
+    }, [clientId]);
+
+    useEffect(() => {
+        const fetchEvaluationSammary = async () => {
+            setLoading(true);
+            try {
+                const res = await handleFetchSpecificDetails(clientId, "caregiverEvaluationSummary");
+                console.log('Fetched evaluationSammaryItem:', JSON.stringify(res[0].caregiverEvaluationSummary, null, 4));
+                setEvaluationSammaryItem(res[0].caregiverEvaluationSummary);
+            } catch (err) {
+                console.error('Error fetching evaluation summary:', err);
+            } finally{
+                setLoading(false);
+            }
+        };
+        fetchEvaluationSammary();
+    }, [clientId]);
+    
     // Handler to update an evaluation field when an input/select changes
-    const handleEvaluationChange = useCallback((index, field, value) => {
-        setEvaluations(prevEvals => {
-            const newEvals = [...prevEvals];
-            const evalToUpdate = { ...newEvals[index] };
-            evalToUpdate[field] = (field === 'overallRating') ? Number(value) : value;
-            newEvals[index] = evalToUpdate;
-            return newEvals;
+    const handleEvaluationChange = useCallback((id, field, value) => {
+        if(!isDirty){
+            setIsDirty(true);
+        }
+        setEvaluations(prev => {
+            return prev.map(ev => 
+                ev.caregiverEvaluationId === id ? { ...ev, [field]: field === 'overallRating' ? Number(value) : value } : ev
+            );
         });
     }, []);
 
+
+
     // Handler to add a new evaluation
     const handleAddEvaluation = useCallback(() => {
+        if(!isDirty){
+            setIsDirty(true);
+        }
+
         const newId = "EVAL-NEW-" + Date.now();
         const today = new Date().toISOString().slice(0, 10);
         const nextYear = new Date();
@@ -719,106 +870,240 @@ const EvaluateCertifications = () => {
             nextReviewDate: nextDate
         };
 
-        setEvaluations(prevEvals => [...prevEvals, newEvaluation]);
-    }, []);
+        setEvaluations(prevEvals => {
+            const newEvals = [...prevEvals, newEvaluation];
+            const totalPages = Math.ceil(newEvals.length / itemsPerPage);
+            setCurrentPage(totalPages);
+            return newEvals;
+        });
+    }, [itemsPerPage]);
 
     // Handler to open the delete confirmation modal
+    const[selectedDeleteItem, setSelectedDeleteItem] = useState()
     const openDeleteModal = useCallback((evalId, periodLabel) => {
-        setDeleteTarget({ id: evalId, periodLabel });
-        setIsDeleteModalOpen(true);
+        setSelectedDeleteItem(evalId)
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('Delete!')
+        setDeleteConfirmationMessage('Do you want to delete this Evaluation?')
     }, []);
-
-    // Handler to close the delete confirmation modal
-    const closeDeleteModal = useCallback(() => {
-        setDeleteTarget(null);
-        setIsDeleteModalOpen(false);
-    }, []);
-
-    // Handler to confirm and delete the evaluation
-    const confirmDeleteEvaluation = useCallback(() => {
-        if (!deleteTarget) return;
-        setEvaluations(prevEvals => prevEvals.filter(ev => ev.id !== deleteTarget.id));
-        closeDeleteModal();
-    }, [deleteTarget, closeDeleteModal]);
 
     // Save Handler
     const[showPopUp, setShowPopUp] = useState(false);
     const[popUpTitle, setPopUpTitle] = useState('');
     const[popUpMessage, setPopUpMessage] = useState('');
 
+    const confirmDeleteEvaluation = async() => {
+        if (!selectedDeleteItem) return;
+        try{
+            const response = await axios.delete(`https://api.clockincare.com/CaregiverEvaluation/${selectedDeleteItem}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                setEvaluations(prevEvals => prevEvals.filter(ev => ev.caregiverEvaluationId !== selectedDeleteItem));
+                setShowDeleteConfirmation(false);
+                setShowPopUp(true);
+                setPopUpTitle("Delete");
+                setPopUpMessage("Evaluation deleted sucessafully!");
+            }
+
+        }catch(error){
+            console.log(error);
+            setShowDeleteConfirmation(false);
+            setShowPopUp(true);
+            setPopUpTitle("Delete");
+            setPopUpMessage("Evaluation deletion failed!");
+        }
+        
+    }
+
     const handleSaveAllChanges = async () => {
+        setIsSaving(true);
+        const normalizeString = val => {
+            if (val === null || val === undefined) return "";
+            return String(val).trim();
+        };
+        const normalizeDate = val => {
+            if (!val) return "";
+            return String(val).split("T")[0];
+        };
         try {
+            /* -----------------------------------------
+            * Build competencies & notes
+            * ----------------------------------------- */
             const competencyPayload = {};
             competencyFields.forEach(field => {
-                const el = document.querySelector(
-                    `select[name="competencies.${field.name}.rating"]`
-                );
+                const el = document.querySelector(`select[name="competencies.${field.name}.rating"]`);
                 competencyPayload[field.name] = Number(el?.value || field.defaultValue);
             });
             const notesEl = document.querySelector('textarea[name="notes.manager"]');
             const managerNotes = notesEl?.value || "";
-
             const payload = {
                 evaluations,
                 summary: summaryData,
                 competencies: competencyPayload,
-                notes: {
-                    manager: managerNotes
-                }
+                notes: { manager: managerNotes }
             };
-
+            const caregiverId = clientId;
             const headers = {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem('token')}`
+                "Authorization": `Bearer ${localStorage.getItem("token")}`
             };
+            /* -----------------------------------------
+            * 1. FILTER OUT EXISTING ITEMS → NEW ITEMS
+            * ----------------------------------------- */
+            const newEvaluations = payload.evaluations.filter(ev => {
+                const exists = fetchedEvaluations?.some(ex =>
+                    ex.period === ev.period &&
+                    ex.type === ev.type &&
+                    ex.completedDate === ev.completedDate
+                );
+                return !exists;
+            });
+            /* -----------------------------------------
+            * Build array for NEW evaluation POST
+            * ----------------------------------------- */
+            const evaluationsArray = newEvaluations.map(ev => ({
+                period: ev.period,
+                type: ev.type,
+                overallRating: String(ev.overallRating),
+                reviewer: ev.reviewer || "",
+                completedDate: ev.completedDate,
+                nextReviewDate: ev.nextReviewDate,
+                notes: payload.notes.manager,
+                notedBy: ev.reviewer || "",
+                caregiver: { caregiverId }
+            }));
+            /* --------------------------------------------------------
+            * 2. FIND CHANGED ITEMS → MAP TO PATCH UPDATE PAYLOAD
+            * -------------------------------------------------------- */
+            const updatedEvaluations = payload.evaluations
+                .map(ev => {
+                    const existing = fetchedEvaluations?.find(ex =>
+                        normalizeString(ex.period) === normalizeString(ev.period) &&
+                        normalizeString(ex.type) === normalizeString(ev.type) &&
+                        normalizeDate(ex.completedDate) === normalizeDate(ev.completedDate)
+                    );
 
-            const caregiverId = clientId;
+                    if (!existing) return null; // skip new ones
 
-            const evaluationsArray = [];
-            for (const ev of payload.evaluations) {
-                evaluationsArray.push({
-                    period: ev.period,
-                    type: ev.type,
-                    overallRating: String(ev.overallRating),
-                    reviewer: ev.reviewer || "",
-                    completedDate: ev.completedDate,
-                    nextReviewDate: ev.nextReviewDate,
-                    notes: payload.notes.manager,
-                    notedBy: ev.reviewer || "",
-                    caregiver: {
-                        caregiverId
-                    }
-                });
+                    // Check if any field actually changed
+                    const changed =
+                        normalizeString(existing.overallRating) !== String(ev.overallRating) ||
+                        normalizeString(existing.reviewer) !== normalizeString(ev.reviewer) ||
+                        normalizeDate(existing.nextReviewDate) !== normalizeDate(ev.nextReviewDate) ||
+                        normalizeDate(existing.completedDate) !== normalizeDate(ev.completedDate) ||
+                        normalizeString(existing.period) !== normalizeString(ev.period) ||
+                        normalizeString(existing.type) !== normalizeString(ev.type);
+
+                    if (!changed) return null;
+
+                    return {
+                        caregiverEvaluationId: existing.caregiverEvaluationId,
+                        period: ev.period,
+                        type: ev.type,
+                        overallRating: String(ev.overallRating),
+                        reviewer: ev.reviewer,
+                        completedDate: ev.completedDate,
+                        nextReviewDate: ev.nextReviewDate,
+                        notes: payload.notes.manager,
+                        notedBy: ev.reviewer,
+                        caregiver: { caregiverId }
+                    };
+                })
+                .filter(Boolean);
+            /* -----------------------------------------
+            * Run POST for new evaluations
+            * ----------------------------------------- */
+            if (evaluationsArray.length > 0) {
+
+                await axios.post(
+                    "https://api.clockincare.com/CaregiverEvaluation/addAll",
+                    evaluationsArray,
+                    { headers }
+                );
+            }        
+            /* -----------------------------------------
+            * Run PATCH for modified evaluations
+            * ----------------------------------------- */
+            if (updatedEvaluations.length > 0) {
+                for (const ev of updatedEvaluations) {
+                    await axios.patch(
+                        `https://api.clockincare.com/CaregiverEvaluation/${ev.caregiverEvaluationId}`,
+                        ev,
+                        { headers }
+                    );
+                }
             }
-
+            /* -----------------------------------------
+            * Post Summary (unchanged)
+            * ----------------------------------------- */
             const summaryArray = [
                 {
                     latestEval: payload.summary.latestEval,
                     rating: payload.summary.rating,
                     nextReview: payload.summary.nextReview,
                     competency: payload.summary.competency,
-                    caregiver: {
-                        caregiverId
-                    }
+                    caregiver: { caregiverId }
                 }
             ];
-            const evResponse = await axios.post("https://api.clockincare.com/CaregiverEvaluation/addAll", evaluationsArray, { headers });
-            if(evResponse.data){
-                    const sumResponse = await axios.post("https://api.clockincare.com/CaregiverEvaluationSummary/addAll", summaryArray, { headers });
-                    if(sumResponse.data){
-                        setShowPopUp(true);
-                        setPopUpTitle('Evaluation');
-                        setPopUpMessage('Evaluation created successfully');
-                    }
+            console.log('summaryArray:', JSON.stringify(summaryArray, null, 4));
+            if(evaluationSammaryItem === null){
+                const sumResponse = await axios.post(
+                    "https://api.clockincare.com/CaregiverEvaluationSummary/addAll",
+                    summaryArray,
+                    { headers }
+                );    
+                if (sumResponse.data) {
+                    setShowPopUp(true);
+                    setPopUpTitle("Evaluation");
+
+                    const msg =
+                        evaluationsArray.length === 0 && updatedEvaluations.length === 0
+                            ? "No changes detected."
+                            : "Evaluations saved successfully";
+
+                    setPopUpMessage(msg);
+                }
+                
             }
-        } catch (err) {
-            console.log(err)
+            setIsDirty(false);
             setShowPopUp(true);
-            setPopUpTitle('Evaluation');
-            setPopUpMessage('Evaluation creation failed, please try again latter');
+            setPopUpTitle("Evaluation");
+            setPopUpMessage("Evaluation save sucessafully!");
+        } catch (err) {
+            console.error(`Error during evaluation save at endpoint: ${err.config?.url}`, {
+                message: err.message,
+                stack: err.stack,
+                response: err.response?.data,
+                status: err.response?.status,
+                headers: err.response?.headers,
+                method: err.config?.method,
+                dataSent: err.config?.data
+            });
+            setShowPopUp(true);
+            setPopUpTitle("Evaluation");
+            setPopUpMessage("Evaluation save failed. Please try again later.");
+        } finally {
+            setIsSaving(false);
         }
     };
 
+    const totalItems = evaluations.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+
+    const currentEvaluations = useMemo(() => 
+        evaluations.slice(indexOfFirstItem, indexOfLastItem), 
+        [evaluations, indexOfFirstItem, indexOfLastItem]
+    );
+
+    const paginate = useCallback((pageNumber) => {
+        setCurrentPage(pageNumber);
+    }, []);
 
     // Calculate Summary data (using useMemo for optimization)
     const summaryData = useMemo(() => {
@@ -871,216 +1156,181 @@ const EvaluateCertifications = () => {
                 message={popUpMessage}
                 onClose={() => setShowPopUp(false)}
             />}
-            <div style={customStyles} className="bg-[color:var(--tw-legacy-bg,#f3f3f3)] text-slate-800 text-[13px]">
-                <div className="mx-auto px-z pb-8">
+            {showDeleteConfirmation && <ConfirmationModal
+                title={deleteConfirmationTitle}
+                message={deleteConfirmationMessage}
+                onClose={() => setShowDeleteConfirmation(false)}
+                onSave={confirmDeleteEvaluation}
+            />}
 
-                    {/* PAGE HEADER */}
-                    <header
-                        className="flex items-center justify-end background-color border p-2 mb-2">
+            {loading ? <div className="w-full h-[70vh] flex items-center justify-center">
+                    <Loader />
+                </div>:
+                <div style={customStyles} className="bg-[color:var(--tw-legacy-bg,#f3f3f3)] text-slate-800 text-[13px]">
+                    <div className="mx-auto px-z pb-8">
 
-                        {/* Toolbar */}
-                        <div className="flex items-center gap-2">
-                            <button
-                                className="retro-btn"
-                                type="button"
-                                onClick={handleSaveAllChanges}>
-                                Save All Changes
-                            </button>
-                        </div>
-                    </header>
+                        {/* PAGE HEADER */}
+                        <header
+                            className={`flex items-center justify-end background-color border p-2 mb-2
+                            ${isDirty ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full absolute pointer-events-none'}`}>
 
-                    {/* FORM WRAPPER */}
-                    <div
-                        id="evaluationsForm"
-                        className="grid grid-cols-1 lg:grid-cols-3 gap-3"
-                        data-caregiver-id="CG-10293"
-                        data-agency-id="AG-4410">
-                        <input type="hidden" name="caregiverId" value="CG-10293" />
-                        <input type="hidden" name="agencyId" value="AG-4410" />
-
-                        {/* LEFT: PERFORMANCE EVALUATIONS CRUD */}
-                        <section className="md:col-span-2 border  ">
-                            {/* Panel header */}
-                            <div className="flex items-center justify-between background-color border-b p-2">
-                                <div className="text-[14px] font-semibold text-slate-900">
-                                    Performance Evaluations
-                                    <span className="ml-1 text-[13px] font-normal text-slate-700">
-                                        (90-day, annual, corrective)
-                                    </span>
-                                </div>
+                            {/* Toolbar */}
+                            <div className="flex items-center gap-2">
+                                {isDirty && (
+                                    <span className="text-orange-600 text-[12px] font-semibold italic animate-pulse">Unsaved Changes...</span>
+                                )}
                                 <button
+                                    className="retro-btn"
                                     type="button"
-                                    onClick={handleAddEvaluation}
-                                    className="retro-btn">
-                                    + Add Evaluation
+                                    onClick={handleSaveAllChanges}>
+                                    {isSaving ? 'Saving...' : 'Save All Changes'}
                                 </button>
                             </div>
+                        </header>
 
-                            {/* Panel body */}
-                            <div className="p-2 space-y-2 text-[11px]">
+                        {/* FORM WRAPPER */}
+                        <div
+                            id="evaluationsForm"
+                            className="grid grid-cols-1 lg:grid-cols-3 gap-3"
+                            data-caregiver-id="CG-10293"
+                            data-agency-id="AG-4410">
+                            <input type="hidden" name="caregiverId" value="CG-10293" />
+                            <input type="hidden" name="agencyId" value="AG-4410" />
 
-                                <p className="text-[13px] text-slate-700 mb-1">
-                                    Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
-                                </p>
+                            {/* LEFT: PERFORMANCE EVALUATIONS CRUD */}
+                            <section className="md:col-span-2 border  ">
+                                {/* Panel header */}
+                                <div className="flex items-center justify-between background-color border-b p-2">
+                                    <div className="text-[14px] font-semibold text-slate-900">
+                                        Performance Evaluations
+                                        <span className="ml-1 text-[13px] font-normal text-slate-700">
+                                            (90-day, annual, corrective)
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleAddEvaluation}
+                                        className="retro-btn">
+                                        + Add Evaluation
+                                    </button>
+                                </div>
 
-                                {/* Evaluations CRUD table */}
-                                <div className="overflow-x-auto border">
-                                    <table className="min-w-full border-collapse text-[11px]">
-                                        <thead className="back-color text-white">
-                                            <tr>
-                                                <th className="border-b px-2 py-1 text-left w-28">Period</th>
-                                                <th className="border-b px-2 py-1 text-left w-28">Type</th>
-                                                <th className="border-b px-2 py-1 text-left w-24">Overall</th>
-                                                <th className="border-b px-2 py-1 text-left w-32">Reviewer</th>
-                                                <th className="border-b px-2 py-1 text-left w-28">Completed</th>
-                                                <th className="border-b px-2 py-1 text-left w-28">Next review</th>
-                                                <th className="border-b px-2 py-1 text-left w-24">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {evaluations.map((ev, index) => (
-                                                <tr key={ev.id} className="odd:bg-white even:bg-slate-100" data-eval-id={ev.id}>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <input
-                                                            type="text"
-                                                            name={`evaluations[${index}].period`}
-                                                            value={ev.period || ""}
-                                                            onChange={(e) => handleEvaluationChange(index, 'period', e.target.value)}
-                                                            className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
-                                                        <input type="hidden" name={`evaluations[${index}].id`} value={ev.id} />
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <select
-                                                            name={`evaluations[${index}].type`}
-                                                            value={ev.type}
-                                                            onChange={(e) => handleEvaluationChange(index, 'type', e.target.value)}
-                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
-                                                            <option value="90_day">90-day</option>
-                                                            <option value="annual">Annual</option>
-                                                            <option value="corrective">Corrective Action</option>
-                                                        </select>
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <select
-                                                            name={`evaluations[${index}].overallRating`}
-                                                            value={ev.overallRating}
-                                                            onChange={(e) => handleEvaluationChange(index, 'overallRating', e.target.value)}
-                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
-                                                            {evaluationTypeOptions.map(option => (
-                                                                <option key={option.value} value={option.value}>
-                                                                    {option.label}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <input
-                                                            type="text"
-                                                            name={`evaluations[${index}].reviewer`}
-                                                            value={ev.reviewer || ""}
-                                                            onChange={(e) => handleEvaluationChange(index, 'reviewer', e.target.value)}
-                                                            className="w-full border border-transparent px-1 py-0.5  hover:border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"/>
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <input
-                                                            type="date"
-                                                            name={`evaluations[${index}].completedDate`}
-                                                            value={ev.completedDate || ""}
-                                                            onChange={(e) => handleEvaluationChange(index, 'completedDate', e.target.value)}
-                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <input
-                                                            type="date"
-                                                            name={`evaluations[${index}].nextReviewDate`}
-                                                            value={ev.nextReviewDate || ""}
-                                                            onChange={(e) => handleEvaluationChange(index, 'nextReviewDate', e.target.value)}
-                                                            className="w-full border border-slate-300 px-1 py-0.5  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
-                                                    </td>
-                                                    <td className="border-b border-slate-400 px-2 py-1">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openDeleteModal(ev.id, ev.period || typeLabel(ev.type))}
-                                                            className="border border-slate-300 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200">
-                                                            Del
-                                                        </button>
-                                                    </td>
-                                                </tr>
+                                {/* Panel body */}
+                                <div className="p-2 space-y-2 text-[11px]">
+
+                                    <p className="text-[13px] text-slate-700 mb-1">
+                                        Store formal HR evaluations with scoring, reviewer, and follow-up dates. Use for merit increases and compliance.
+                                    </p>
+
+                                    {/* Evaluations CRUD table */}
+                                    <div className="overflow-x-auto border">
+                                        <EvaluationsTable
+                                            evaluations={currentEvaluations} 
+                                            handleEvaluationChange={handleEvaluationChange}
+                                            openDeleteModal={openDeleteModal}
+                                            evaluationTypeOptions={evaluationTypeOptions}/>
+                                    </div>
+                                    {totalPages > 1 && (
+                                        <div className="flex flex-row justify-end items-center mt-4 text-[11px] pb-2">
+                                            <button
+                                                onClick={() => paginate(currentPage - 1)}
+                                                disabled={currentPage === 1}
+                                                className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-2 py-1 mx-1 rounded disabled:opacity-50">
+                                                Previous
+                                            </button>
+                                            {[...Array(totalPages).keys()].map(index => (
+                                                <button
+                                                    key={index + 1}
+                                                    onClick={() => paginate(index + 1)}
+                                                    className={`px-2 py-1 mx-1 border rounded ${
+                                                        currentPage === index + 1
+                                                            ? 'back-color text-white border-blue-600'
+                                                            : 'border-slate-300 bg-gradient-to-b from-white to-slate-200 hover:from-slate-100 hover:to-slate-300'
+                                                    }`}>
+                                                    {index + 1}
+                                                </button>
                                             ))}
-                                        </tbody>
-                                    </table>
+                                            <button
+                                                onClick={() => paginate(currentPage + 1)}
+                                                disabled={currentPage === totalPages}
+                                                className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-2 py-1 mx-1 rounded disabled:opacity-50"
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        </section>
+                            </section>
 
-                        {/* RIGHT: QUICK COMPETENCIES + NOTES */}
-                        <aside className="border">
-                            <div className="back-color text-white p-2 border-b text-[13px] font-semibold ">
-                                Competencies &amp; Manager Notes
-                            </div>
-
-                            <div className="p-2 space-y-2 text-[13px]">
-                                {/* Competencies */}
-                                <fieldset className="border px-3 pb-3 pt-2">
-                                    <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
-                                        Skills &amp; Competency Matrix (Quick View)
-                                    </legend>
-
-                                    <div className="space-y-2">
-                                        {competencyFields.map(field => (
-                                            <div key={field.name} className="flex items-center gap-2">
-                                                <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
-                                                <select
-                                                    name={`competencies.${field.name}.rating`}
-                                                    defaultValue={field.defaultValue} 
-                                                    className="flex-1text-[11px] retro-input">
-                                                    {selectOptions.map(option => (
-                                                        <option key={option.value} value={option.value}>{option.label}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    <p className="mt-2 text-[13px] text-slate-900">
-                                        Store as numeric values to trend competency over time alongside evaluation scores.
-                                    </p>
-                                </fieldset>
-
-                                {/* Manager notes */}
-                                <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[11px] font-semibold text-slate-700">
-                                        Manager Notes (Internal Only)
-                                    </legend>
-
-                                    <textarea
-                                        name="notes.manager"
-                                        rows="5"
-                                        defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
-                                        className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                    ></textarea>
-
-                                    <p className="mt-1 text-[11px] text-slate-900">
-                                        Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
-                                    </p>
-                                </fieldset>
-
-                                {/* Summary */}
-                                <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-                                    <div className="font-semibold mb-1">
-                                        Evaluation Snapshot:
-                                    </div>
-                                    <ul className="list-disc pl-4 space-y-0.5">
-                                        <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
-                                        <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
-                                        <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
-                                    </ul>
+                            {/* RIGHT: QUICK COMPETENCIES + NOTES */}
+                            <aside className="border">
+                                <div className="back-color text-white p-2 border-b text-[13px] font-semibold ">
+                                    Competencies &amp; Manager Notes
                                 </div>
-                            </div>
-                        </aside>
+
+                                <div className="p-2 space-y-2 text-[13px]">
+                                    {/* Competencies */}
+                                    <fieldset className="border px-3 pb-3 pt-2">
+                                        <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
+                                            Skills &amp; Competency Matrix (Quick View)
+                                        </legend>
+
+                                        <div className="space-y-2">
+                                            {competencyFields.map(field => (
+                                                <div key={field.name} className="flex items-center gap-2">
+                                                    <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
+                                                    <select
+                                                        name={`competencies.${field.name}.rating`}
+                                                        defaultValue={field.defaultValue} 
+                                                        className="flex-1text-[11px] retro-input">
+                                                        {selectOptions.map(option => (
+                                                            <option key={option.value} value={option.value}>{option.label}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <p className="mt-2 text-[13px] text-slate-900">
+                                            Store as numeric values to trend competency over time alongside evaluation scores.
+                                        </p>
+                                    </fieldset>
+
+                                    {/* Manager notes */}
+                                    <fieldset className="border px-2 pb-2 pt-2">
+                                        <legend className="px-1 text-[11px] font-semibold text-slate-700">
+                                            Manager Notes (Internal Only)
+                                        </legend>
+
+                                        <textarea
+                                            name="notes.manager"
+                                            rows="5"
+                                            defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
+                                            className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                        ></textarea>
+
+                                        <p className="mt-1 text-[11px] text-slate-900">
+                                            Not visible to caregivers in the app. Include dates and initials in the text or capture author on backend.
+                                        </p>
+                                    </fieldset>
+
+                                    {/* Summary */}
+                                    <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+                                        <div className="font-semibold mb-1">
+                                            Evaluation Snapshot:
+                                        </div>
+                                        <ul className="list-disc pl-4 space-y-0.5">
+                                            <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
+                                            <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
+                                            <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
                     </div>
                 </div>
-            </div>
+            }
         </>
     );
 };
