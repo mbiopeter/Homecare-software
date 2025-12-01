@@ -780,7 +780,7 @@ function CaregiverPayDetails() {
                                 </fieldset>
 
                                 {/* PAY SUMMARY HINT */}
-                                <div className="border border-dashed border-slate-400 bg-slate-50 px-3 py-2 text-[12px] text-slate-900">
+{/*                                 <div className="border border-dashed border-slate-400 bg-slate-50 px-3 py-2 text-[12px] text-slate-900">
                                     <div className="font-semibold mb-1">
                                         Summary:
                                     </div>
@@ -793,7 +793,7 @@ function CaregiverPayDetails() {
                                         <li>Holiday: {formData.holiday.standardMultiplier}x or {formData.holiday.premiumMultiplier}x depending on holiday, plus OT if applicable.</li>
                                         <li>Mileage: <span className="font-semibold">${formData.mileage.ratePerMile}/mile</span> when conditions met.</li>
                                     </ul>
-                                </div>
+                                </div> */}
                             </div>
                         </aside>
                     </form>
