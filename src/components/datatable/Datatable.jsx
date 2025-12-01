@@ -36,13 +36,13 @@ const ActionLayout = ({ route,name, id }) => {
                     className="text-[#0909af] cursor-pointer"
                     fontSize="small"/>
             </Link>
-            <Link
+{/*             <Link
                 to={`${route}/care-notes/${name}/${id}`}
                 onClick={(e) => e.stopPropagation()}>
                 <MedicalServicesOutlinedIcon
                     className="text-[#0909af] cursor-pointer"
                     fontSize="small"/>
-            </Link>
+            </Link> */}
         </div>
     );
 };
@@ -89,8 +89,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                 return (
                                     <tr
                                         key={rowKey}
-                                        className={`border-t ${isLastRow ? 'border-b border' : ''} hover:table-background-color ${isRowSelected(row) ? 'bg-purple-100' : ''}`}
-                                    >
+                                        className={`border-t ${isLastRow ? 'border-b border' : ''} odd:bg-white even:bg-slate-100 hover:table-background-color ${isRowSelected(row) ? 'bg-purple-100' : ''}`}>
                                         {columns.map((col) => (
                                             <td key={col.key} className="p-2 border-r border text-[12px]">
                                                 {routeColumn === col.key ? (
@@ -109,7 +108,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                     </tr>
                                 );
                             })
-                        ) : (
+                        ) :(
                             <tr>
                                 <td colSpan={columns.length + 1} className="p-4 text-center text-gray-500">
                                     No data available

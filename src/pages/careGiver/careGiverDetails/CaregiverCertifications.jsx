@@ -805,7 +805,7 @@ const EvaluationsTable = ({
                                 <button
                                     type="button"
                                     onClick={() => openDeleteModal(ev.caregiverEvaluationId, ev.period || ev.type)}
-                                    className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                    className="border border-slate-300 back-color px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                 >
                                     Del
                                 </button>
@@ -818,7 +818,7 @@ const EvaluationsTable = ({
     );
 };
 
-
+/*  bg-gradient-to-b from-white to-slate-100 */
 const EvaluateCertifications = () => {
     const [evaluations, setEvaluations] = useState([]);
     const [evaluationSammaryItem, setEvaluationSammaryItem] = useState(null);
