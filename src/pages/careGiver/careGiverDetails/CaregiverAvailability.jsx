@@ -37,6 +37,7 @@ const getInitialPreferencesState = () => ({
 
 const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     // 1. STATE MANAGEMENT
+    
     const {clientId} = useParams();
     const [availability, setAvailability] = useState();
     const [preferences, setPreferences] = useState(getInitialPreferencesState());
@@ -50,6 +51,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
     const { fetchVisits } = useContext(VisitsContext);
     const [shifts, setShifts] = useState([]);
+
 
     useEffect(() => {
         fetchVisits();

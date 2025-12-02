@@ -137,25 +137,25 @@ export default CaregiverCertifications;
 const getFileIcon = (fileName) => {
     const ext = fileName.split('.').pop().toLowerCase();
     if (ext === 'pdf') return(
-        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 back-color rounded text-white px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
             PDF
-            <FileText size={16} className="text-red-500" />
+            <FileText size={14} className="text-white" />
         </button>);
     if (['doc', 'docx'].includes(ext)) return( 
-        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+        <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 back-color rounded text-white px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
             DOC
-            <FileDown size={16} className="text-blue-500" />
+            <FileDown size={14} className="text-white" />
         </button>);
     if (['csv', 'xls', 'xlsx'].includes(ext)) return(
-            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 back-color rounded text-white px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
                 CSV
-                <FileDown size={16} className="text-lime-500" />
+                <FileDown size={14} className="text-white" />
             </button>
     );
     return(
-            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
+            <button className='border flex flex-row items-center gap-1 text-[11px] border-slate-300 back-color rounded text-white px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200'>
                 PDF
-                <FileDown size={16} className="text-amber-600" />
+                <FileDown size={14} className="text-white" />
             </button>
         );
 };
@@ -652,7 +652,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                         <button
                                                             onClick={() => handleDelete(cert.id)}
                                                             type="button"
-                                                            className="border text-[11px] border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                            className="border text-[11px] border-slate-300 back-color rounded text-white px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                                             data-role="deleteCert">
                                                                 Del
                                                         </button>
@@ -758,7 +758,7 @@ const EvaluationsTable = ({
                 </thead>
                 <tbody>
                     {evaluations.map(ev => (
-                        <tr key={ev.caregiverEvaluationId} className="odd:bg-white even:bg-slate-100">
+                        <tr key={ev.caregiverEvaluationId} className={`odd:bg-white even:bg-slate-100 ${ev.justAdded ? "row-added-highlight" : ""}`}>
                             <td className="border-b border-slate-400 px-2 py-1">
                                 <input
                                     type="text"
@@ -771,8 +771,7 @@ const EvaluationsTable = ({
                                 <select
                                     value={ev.type}
                                     onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'type', e.target.value)}
-                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                >
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                     {/* You should ideally map over evaluationTypeOptions for this select as well for consistency */}
                                     {/* Using hardcoded options for now based on your original code */}
                                     <option value="90_day">90-day</option>
@@ -784,8 +783,7 @@ const EvaluationsTable = ({
                                 <select
                                     value={ev.overallRating}
                                     onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'overallRating', e.target.value)}
-                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                >
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                     {evaluationTypeOptions.map(option => (
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     ))}
@@ -796,24 +794,21 @@ const EvaluationsTable = ({
                                     type="text"
                                     value={ev.reviewer || ""}
                                     onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'reviewer', e.target.value)}
-                                    className="w-full border border-transparent px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                />
+                                    className="w-full border border-transparent px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
                             </td>
                             <td className="border-b border-slate-400 px-2 py-1">
                                 <input
                                     type="date"
                                     value={ev.completedDate || ""}
                                     onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'completedDate', e.target.value)}
-                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                />
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
                             </td>
                             <td className="border-b border-slate-400 px-2 py-1">
                                 <input
                                     type="date"
                                     value={ev.nextReviewDate || ""}
                                     onChange={e => handleEvaluationChange(ev.caregiverEvaluationId, 'nextReviewDate', e.target.value)}
-                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                />
+                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"/>
                             </td>
                             <td className="border-b border-slate-400 px-2 py-1">
                                 <button
@@ -887,7 +882,7 @@ const EvaluateCertifications = () => {
                     };
                 });
                 setFetchedEvaluations(formatted);
-                setEvaluations(formatted);
+                setEvaluations(JSON.parse(JSON.stringify(formatted)));
             } catch(error){
                 console.log(error);
             } finally{
@@ -947,7 +942,8 @@ const EvaluateCertifications = () => {
             overallRating: 3,
             reviewer: "",
             completedDate: today,
-            nextReviewDate: nextDate
+            nextReviewDate: nextDate,
+            justAdded: true,
         };
 
         setEvaluations(prevEvals => {
@@ -957,6 +953,18 @@ const EvaluateCertifications = () => {
             return newEvals;
         });
     }, [itemsPerPage]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setEvaluations(prev =>
+                prev.map(item =>
+                    item.justAdded ? { ...item, justAdded: false } : item
+                )
+            );
+        }, 10000); 
+
+        return () => clearTimeout(timer);
+    }, [evaluations]);
 
     // Handler to open the delete confirmation modal
     const[selectedDeleteItem, setSelectedDeleteItem] = useState()
@@ -1204,6 +1212,17 @@ const EvaluateCertifications = () => {
         };
     }, [evaluations]);
 
+
+    const handleCancelChanges = () => {
+        setEvaluations(JSON.parse(JSON.stringify(fetchedEvaluations)));
+        setIsDirty(false);
+
+        setShowPopUp(true);
+        setPopUpTitle("Cancelled");
+        setPopUpMessage("All unsaved changes have been reverted.");
+    };
+
+
     const selectOptions = [
         { value: 1, label: "1 - Not yet competent" },
         { value: 2, label: "2 - Needs supervision" },
@@ -1259,6 +1278,13 @@ const EvaluateCertifications = () => {
                                 {isDirty && (
                                     <span className="text-orange-600 text-[12px] font-semibold italic animate-pulse">Unsaved Changes...</span>
                                 )}
+                                <button
+                                    className="retro-btn bg-red-500 text-white"
+                                    type="button"
+                                    onClick={handleCancelChanges}
+                                >
+                                    Cancel
+                                </button>
                                 <button
                                     className="retro-btn"
                                     type="button"
