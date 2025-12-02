@@ -160,8 +160,8 @@ const Compliance = ({activeEmployee}) => {
     return (
         <>
             <div className="bg-white shadow-md border text-gray-700">
-                <div className='border-b background-color'>
-                    <h2 className="text-lg p-2 font-bold text-black ">Training & Compliance</h2>
+                <div className={`border-b ${!activeEmployee ? 'back-color text-white': 'background-color text-black'}`}>
+                    <h2 className="text-lg p-2 font-bold ">Training & Compliance</h2>
                 </div>
 
                 {trainingModules.length > 0 ? (

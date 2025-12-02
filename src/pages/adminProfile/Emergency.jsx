@@ -140,8 +140,8 @@ const Emergency = ({ activeEmployee }) => {
     return (
         <>
             <div className="bg-white shadow-md border text-gray-700">
-                <div className="flex justify-between items-center p-2 background-color">
-                    <h2 className="text-[16px] font-bold text-black">Emergency Contacts</h2>
+                <div className={`flex justify-between items-center p-2 ${!activeEmployee ? 'back-color text-white': 'background-color text-black'}`}>
+                    <h2 className="text-[16px] font-bold">Emergency Contacts</h2>
                     {activeEmployee && (
                         <button onClick={handleEditClick} className="retro-btn text-sm">
                             Add / Edit

@@ -65,8 +65,8 @@ const Employment = ({ activeEmployee }) => {
 
             {/* Employment Section */}
             <div className="bg-white shadow-md border text-gray-700">
-                <div className='p-2 border-b background-color flex items-center justify-between'>
-                    <h2 className="text-lg font-bold text-black">Employment</h2>
+                <div className={`p-2 border-b ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} flex items-center justify-between`}>
+                    <h2 className="text-lg font-bold">Employment</h2>
                     {activeEmployee && (
                         <button onClick={openEmploymentModal} className="retro-btn text-sm">
                             Edit
@@ -85,8 +85,8 @@ const Employment = ({ activeEmployee }) => {
 
             {/* Team & Org Section */}
             <div className="bg-white shadow-md border text-gray-700">
-                <div className='p-2 border-b background-color flex items-center justify-between'>
-                    <h2 className="text-lg font-bold text-black">Team & Org</h2>
+                <div className={`p-2 border-b ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} flex items-center justify-between`}>
+                    <h2 className="text-lg font-bold">Team & Org</h2>
                     {activeEmployee && (
                         <button onClick={openTeamModal} className="retro-btn text-sm">
                             Add

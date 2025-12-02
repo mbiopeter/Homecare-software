@@ -98,8 +98,8 @@ const Compensation = ({ activeEmployee }) => {
 
             {/* COMPENSATION SECTION */}
             <div className="bg-white shadow-md border text-gray-900">
-                <div className="flex justify-between background-color border-b p-2 background-color items-center">
-                    <h2 className="text-[18px] font-bold text-black">Compensation</h2>
+                <div className={`flex justify-between ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} border-b p-2  items-center`}>
+                    <h2 className="text-[18px] font-bold">Compensation</h2>
 
                     {activeEmployee && (
                         <button onClick={openCompModal} className="retro-btn text-sm">
@@ -119,8 +119,8 @@ const Compensation = ({ activeEmployee }) => {
 
             {/* PAYROLL + BANKING SECTION */}
             <div className="bg-white shadow-md border text-gray-900">
-                <div className="flex justify-between background-color border-b p-2 table-background-color items-center">
-                    <h2 className="text-[18px] font-bold text-black">Payroll & Banking</h2>
+                <div className={`flex justify-between ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} border-b p-2  items-center`}>
+                    <h2 className="text-[18px] font-bold">Payroll & Banking</h2>
 
                     {activeEmployee && (
                         <button onClick={openBankModal} className="retro-btn text-sm">

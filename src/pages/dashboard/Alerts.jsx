@@ -1,427 +1,562 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import SearchIcon from "@mui/icons-material/Search";
-import { AllAlerts } from "../../api/Alert";
-import { handleFetchUserId } from "../../api/admin";
-import axios from "axios";
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { RetroModal } from '../../components/RetroModal';
+import {
+    AlertTriangle,
+    Info,
+    ClipboardList,
+    User,
+    Calendar,
+    Tag,
+    FileText,
+    Layers
+} from "lucide-react";
 
-/* const notifications = [
-    {
-        date: "2024-06-01",
-        items: [
-            {
-                title:
-                    "Clock Out Alert – you are late clocking out for your shift ending 3:00 pm",
-                time: "Sent at 2:58 PM",
-                details:
-                    "You were late clocking out for your scheduled shift which ended at 3:00 PM. Please ensure to clock out on time to avoid future discrepancies.",
-            },
-            {
-                title: "Break Alert – you missed your scheduled break at 11:00 am",
-                time: "Sent at 11:15 AM",
-                details:
-                    "You missed your scheduled break at 11:00 AM. Regular breaks are important for your health and productivity.",
-            },
-        ],
-    },
-    {
-        date: "2024-06-02",
-        items: [
-            {
-                title: "Shift Reminder – your shift starts at 9:00 am tomorrow",
-                time: "Sent at 4:30 PM",
-                details:
-                    "This is a reminder that your next shift begins at 9:00 AM tomorrow. Please ensure you are logged in and ready before your shift starts.",
-            },
-            {
-                title: "Overtime Alert – you have been working overtime today",
-                time: "Sent at 5:45 PM",
-                details:
-                    "You have exceeded your scheduled working hours for today. Please review your time logs to confirm accuracy.",
-            },
-        ],
-    },
-    {
-        date: "2024-06-03",
-        items: [
-            {
-                title: "Early Clock In Alert – you clocked in 30 minutes early",
-                time: "Sent at 8:05 AM",
-                details:
-                    "You clocked in 30 minutes earlier than your scheduled start time. Adjustments may be applied automatically depending on your shift policy.",
-            },
-        ],
-    },
-]; */
+const initialAlerts = [
+    { id: "ALRT-001", date: "2025-12-01", title: "Missed Visit – Clock-in Not Detected", type: "Visit", severity: "Critical", affects: "Client: Mary Johnson · Caregiver: A. Lopez", raised: "09:15 AM", status: "Open", assignedTo: "me" },
+    { id: "ALRT-002", date: "2025-12-01", title: "Medication Pass Late by 45 Minutes", type: "Clinical", severity: "High", affects: "Client: Robert Young · Caregiver: K. Patel", raised: "08:30 AM", status: "In Progress", assignedTo: "team" },
+    { id: "ALRT-003", date: "2025-12-01", title: "Payroll Export Failed – Missing Rates", type: "Payroll", severity: "High", affects: "Week ending 11/30 · 3 caregivers", raised: "07:45 AM", status: "In Progress", assignedTo: "me" },
+    { id: "ALRT-004", date: "2025-11-30", title: "Timesheet Missing Signature", type: "Payroll", severity: "Medium", affects: "Caregiver: S. Greene · Pay Period: 11/01–11/15", raised: "04:10 PM", status: "Open", assignedTo: "me" },
+    { id: "ALRT-005", date: "2025-11-30", title: "Multiple Late Clock-outs in Last 7 Days", type: "Visit", severity: "Medium", affects: "Caregiver: B. Alvarez", raised: "01:22 PM", status: "Open", assignedTo: "team" },
+    { id: "ALRT-006", date: "2025-11-29", title: "Caregiver License Expires in 10 Days", type: "Compliance", severity: "High", affects: "Caregiver: L. Chen · CNA License", raised: "11:18 AM", status: "Open", assignedTo: "team" },
+    { id: "ALRT-007", date: "2025-11-29", title: "System: EVV Integration Connection Error", type: "System", severity: "Critical", affects: "Agency EVV Connector · WA Medicaid", raised: "06:05 AM", status: "Resolved", assignedTo: "team" },
+    { id: "ALRT-010", date: "2025-11-27", title: "System: New App Version Available", type: "System", severity: "Low", affects: "All mobile caregivers", raised: "08:05 AM", status: "Open", assignedTo: "team" }
+];
 
-const typeColors = {
-    Alert: "bg-red-100 text-red-700 border-red-300",
-    Reminder: "bg-blue-100 text-blue-700 border-blue-300",
-    Warning: "bg-yellow-100 text-yellow-700 border-yellow-300",
-    Overtime: "bg-orange-100 text-orange-700 border-orange-300",
-    "Clock Out": "bg-purple-100 text-purple-700 border-purple-300",
-    Break: "bg-pink-100 text-pink-700 border-pink-300",
-    "Early Clock In": "bg-green-100 text-green-700 border-green-300",
+const alertTypes = ["Clinical", "Visit", "Payroll", "Compliance", "System"];
+const alertSeverities = ["Critical", "High", "Medium", "Low"];
+const alertStatuses = ["Open", "In Progress", "Resolved", "Snoozed"];
+const rowsPerPageOptions = [5, 10, 20];
+
+// ====================================================================
+// 2. HELPER FUNCTIONS
+// ====================================================================
+
+const toISODate = (d) => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 };
 
-function formatTime(sentDateTime) {
-    if (!sentDateTime) return "";
-    const timePart = sentDateTime.split(" ")[1]?.split(".")[0];
-    if (!timePart) return "";
-
-    const [hour, minute] = timePart.split(":");
-    const date = new Date();
-    date.setHours(hour);
-    date.setMinutes(minute);
-
-    return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-
-const Alerts = () => {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedType, setSelectedType] = useState("All");
-    const [notifications, setNotifications] = useState([]);
-    const [userId, setUserId] = useState();
-    const [currentDate, setCurrentDate] = useState(() => {
-        if (!notifications || notifications.length === 0) {
-            return new Date();
-        }
-        const dates = notifications.map((n) => new Date(n.date));
-        return new Date(Math.max(...dates));
+const formatDateLabel = (dateStr) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + "T00:00:00");
+    return d.toLocaleDateString("en-US", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
     });
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
-    const [direction, setDirection] = useState(0); 
+};
 
-    // Live clock
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString());
-        }, 1000);
-        return () => clearInterval(timer);
+const getSeverityBadge = (severity) => {
+    const base = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ";
+    switch (severity) {
+        case "Critical": return base + "border-red-300 bg-red-50 text-red-800";
+        case "High": return base + "border-orange-300 bg-orange-50 text-orange-800";
+        case "Medium": return base + "border-yellow-300 bg-yellow-50 text-yellow-800";
+        case "Low":
+        default: return base + "border-legacy-border bg-legacy-surface text-legacy-muted";
+    }
+};
+
+const getStatusBadge = (status) => {
+    const base = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ";
+    switch (status) {
+        case "Open": return base + "border-blue-300 bg-blue-50 text-blue-800";
+        case "In Progress": return base + "border-amber-300 bg-amber-50 text-amber-800";
+        case "Resolved": return base + "border-emerald-300 bg-emerald-50 text-emerald-800";
+        case "Snoozed": return base + "border-slate-300 bg-slate-50 text-slate-800";
+        default: return base + "border-legacy-border bg-legacy-surface text-legacy-muted";
+    }
+};
+
+// ====================================================================
+// 3. MAIN COMPONENT
+// ====================================================================
+
+export default function DailyAlertsDashboard() {
+
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [selectedAlert, setSelectedAlert] = useState(null); 
+    
+    const handleViewAlert = useCallback((alert) => {
+        setSelectedAlert(alert);
+        setIsViewModalOpen(true);
     }, []);
 
-
-    useEffect(() => {
-        const load = async () => {
-            const currentId = await handleFetchUserId();
-            setUserId(currentId);
-        };
-
-        load();
+    const closeViewModal = useCallback(() => {
+        setIsViewModalOpen(false);
+        setSelectedAlert(null); 
     }, []);
-    const [markAsRead, setMarkasread] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(null);
+    const [filters, setFilters] = useState({
+        search: '',
+        type: '',
+        severity: '',
+        status: '',
+        mineOnly: false
+    });
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        rowsPerPage: 10,
+    });
+    const [selectedAlertIds, setSelectedAlertIds] = useState([]);
 
     useEffect(() => {
-        const fetchAlerts = async () => {
-            try {
-                const data = await AllAlerts(userId);
-                if (!data || data.length === 0) return;
-                const notifications = data[0].userNotifications || [];
-                // Group by date
-                const grouped = notifications.reduce((acc, item) => {
-                    const dateOnly = item.sentDateTime.split(" ")[0];
-                    if (!acc[dateOnly]) {
-                        acc[dateOnly] = [];
-                    }
-                    acc[dateOnly].push({
-                        id:item.userNotificationId,
-                        title: item.title,
-                        isSeen: item.isSeen,
-                        time: `Sent at ${formatTime(item.sentDateTime)}`,
-                        details: item.details,
-                    });
-                    return acc;
-                }, {});
-
-                // Convert grouped object → array format
-                const finalFormatted = Object.keys(grouped).map((date) => ({
-                    date,
-                    items: grouped[date],
-                }));
-                setMarkasread(!markAsRead);
-                setNotifications(finalFormatted);
-
-            } catch (err) {
-                console.error("Error formatting alerts", err);
-            }
-        };
-
-        fetchAlerts();
-    }, [userId]);
-
-    const markAllAsRead = async () => {
+        const today = toISODate(new Date());
+        const datesInData = [...new Set(initialAlerts.map(a => a.date))].sort();
+        const initialDate = datesInData.includes(today) 
+            ? today 
+            : datesInData[datesInData.length - 1] || today;
         
-        try {
-            const unreadIds = notifications
-                .flatMap(group => group.items)
-                .filter(item => !item.isSeen) 
-                .map(item => item.id);
-            console.log('func called', unreadIds)
-            if (unreadIds.length === 0) return;
-            await Promise.all(
-                unreadIds.map(id =>
-                    axios.patch(
-                        `https://api.clockincare.com/UserNotification/${id}`,
-                        { isSeen: true },
-                        {
-                            headers: {
-                                Authorization: `Bearer ${localStorage.getItem("token")}`,
-                            },
-                        }
-                    )
-                )
-            );
-            setNotifications(prev =>
-                prev.map(group => ({
-                    ...group,
-                    items: group.items.map(item =>
-                        unreadIds.includes(item.id) ? { ...item, isSeen: true } : item
-                    ),
-                }))
-            );
-            console.log('marked as read')
-        } catch (error) {
-            console.error("Error marking all as read:", error);
-        }
-    };
-
-    useEffect(() => {
-        markAllAsRead();
-    },[markAsRead])
-
-    // Extract all alert types dynamically
-    const allTypes = useMemo(() => {
-        const types = new Set();
-        notifications.forEach((group) => {
-            group.items.forEach((item) => {
-                const match = item.title.match(
-                    /\b(Alert|Reminder|Warning|Overtime|Clock Out|Break|Shift|Early Clock In)\b/i
-                );
-                if (match) types.add(match[0]);
-            });
-        });
-        return ["All", ...Array.from(types)];
+        setSelectedDate(initialDate);
     }, []);
 
-    // Filter notifications for current date
-    const filteredNotifications = useMemo(() => {
-        const targetDateStr = currentDate?.toISOString().split("T")[0];
-        const matchedGroup = notifications?.find((n) => n.date === targetDateStr);
+    const { dayAlerts, filteredAlerts, summaryData } = useMemo(() => {
+        if (!selectedDate) return { dayAlerts: [], filteredAlerts: [], summaryData: {} };
+        const currentDayAlerts = initialAlerts.filter(a => a.date === selectedDate);
+        const term = filters.search.toLowerCase();
+        const filtered = currentDayAlerts.filter(alert => {
+            if (filters.type && alert.type !== filters.type) return false;
+            if (filters.severity && alert.severity !== filters.severity) return false;
+            if (filters.status && alert.status !== filters.status) return false;
+            if (filters.mineOnly && alert.assignedTo !== "me") return false;
 
-        if (!matchedGroup) return [];
-
-        const filteredItems = matchedGroup.items.filter((item) => {
-            const lower = searchTerm.toLowerCase();
-            const matchesSearch =
-                !searchTerm ||
-                item.title.toLowerCase().includes(lower) ||
-                item.details.toLowerCase().includes(lower) ||
-                item.time.toLowerCase().includes(lower);
-
-            const matchesType =
-                selectedType === "All" ||
-                item.title.toLowerCase().includes(selectedType.toLowerCase());
-
-            return matchesSearch && matchesType;
+            if (term) {
+                const blob = (alert.id + alert.title + alert.type + alert.severity + alert.affects + alert.status).toLowerCase();
+                if (!blob.includes(term)) return false;
+            }
+            return true;
         });
 
-        return filteredItems.length > 0 ? [{ ...matchedGroup, items: filteredItems }] : [];
-    }, [currentDate, searchTerm, selectedType]);
+        const totalDay = currentDayAlerts.length;
+        const criticalHigh = currentDayAlerts.filter(a => (a.severity === "Critical" || a.severity === "High")).length;
+        const active = currentDayAlerts.filter(a => a.status === "Open" || a.status === "In Progress").length;
+        const assignedMe = currentDayAlerts.filter(a => a.assignedTo === "me" && (a.status === "Open" || a.status === "In Progress")).length;
 
-    // Change date and set animation direction
-    const changeDate = (unit, delta) => {
-        const newDate = new Date(currentDate);
-        if (unit === "day") newDate.setDate(newDate.getDate() + delta);
-        if (unit === "month") newDate.setMonth(newDate.getMonth() + delta);
-        if (unit === "year") newDate.setFullYear(newDate.getFullYear() + delta);
-        setDirection(delta); // +1 => slide from right, -1 => slide from left
-        setCurrentDate(newDate);
+        return {
+            dayAlerts: currentDayAlerts,
+            filteredAlerts: filtered,
+            summaryData: { totalDay, criticalHigh, active, assignedMe }
+        };
+    }, [selectedDate, filters]);
+
+    const totalAlerts = filteredAlerts.length;
+    const { currentPage, rowsPerPage } = pagination;
+    const totalPages = Math.max(1, Math.ceil(totalAlerts / rowsPerPage));
+
+    useEffect(() => {
+        setPagination(prev => ({ 
+            ...prev, 
+            currentPage: Math.min(prev.currentPage, totalPages) 
+        }));
+    }, [totalAlerts, totalPages]);
+
+
+    const startIndex = (currentPage - 1) * rowsPerPage;
+    const endIndex = Math.min(startIndex + rowsPerPage, totalAlerts);
+    const paginatedAlerts = filteredAlerts.slice(startIndex, endIndex);
+
+    const handleDateChange = useCallback((offset) => {
+        if (!selectedDate) return;
+        const d = new Date(selectedDate + "T00:00:00");
+        d.setDate(d.getDate() + offset);
+        setSelectedDate(toISODate(d));
+        setPagination(prev => ({ ...prev, currentPage: 1 }));
+    }, [selectedDate]);
+
+    const handleFilterChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setFilters(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+        setPagination(prev => ({ ...prev, currentPage: 1 }));
+    };
+    
+    const handlePaginationChange = (e) => {
+        setPagination(prev => ({ ...prev, rowsPerPage: parseInt(e.target.value, 10), currentPage: 1 }));
     };
 
-    const formatDateLabel = (dateStr) => {
-        const date = new Date(dateStr);
-        return date.toLocaleDateString("en-US", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
+    const handlePageNavigation = (direction) => {
+        setPagination(prev => ({ 
+            ...prev, 
+            currentPage: direction === 'prev' ? Math.max(1, prev.currentPage - 1) : Math.min(totalPages, prev.currentPage + 1)
+        }));
     };
 
-    const extractType = (title) => {
-        const match = title.match(
-            /\b(Alert|Reminder|Warning|Overtime|Clock Out|Break|Shift|Early Clock In)\b/i
+    const handleSelectAll = (e) => {
+        const checked = e.target.checked;
+        const ids = checked ? paginatedAlerts.map(a => a.id) : [];
+        setSelectedAlertIds(ids);
+    };
+
+    const handleRowSelect = (id) => {
+        setSelectedAlertIds(prev =>
+            prev.includes(id) ? prev.filter(alertId => alertId !== id) : [...prev, id]
         );
-        return match ? match[0] : "General";
     };
 
-    // Variants for directional slide animation
-    const variants = {
-        enter: (direction) => ({
-            x: direction > 0 ? 100 : -100,
-            opacity: 0,
-        }),
-        center: {
-            x: 0,
-            opacity: 1,
-        },
-        exit: (direction) => ({
-            x: direction > 0 ? -100 : 100,
-            opacity: 0,
-        }),
+    const handleSearchInput = (e) => {
+        const { value } = e.target;
+        setFilters(prev => ({ ...prev, search: value }));
     };
+
+    const renderAlertRow = (alert) => (
+        <tr key={alert.id} className="odd:bg-white even:bg-slate-100">
+            <td className="p-1">
+                <input
+                    type="checkbox"
+                    checked={selectedAlertIds.includes(alert.id)}
+                    onChange={() => handleRowSelect(alert.id)}
+                    className="rowCheckbox rounded border-legacy-border"
+                />
+            </td>
+            <td className="p-1">
+                <div className="flex flex-col gap-0.5">
+                    <div className="text-[12px] font-semibold text-legacy-header">{alert.title}</div>
+                    <div className="text-[10px] text-legacy-muted">{alert.id}</div>
+                </div>
+            </td>
+            <td className="p-1 whitespace-nowrap">
+                <span className="text-[11px] text-legacy-text">{alert.type}</span>
+            </td>
+            <td className="p-1 whitespace-nowrap">
+                <span className={getSeverityBadge(alert.severity)}>{alert.severity}</span>
+            </td>
+            <td className="p-1">
+                <div className="text-[11px] text-legacy-text">{alert.affects}</div>
+            </td>
+            <td className="p-1 whitespace-nowrap">
+                <div className="text-[11px] text-legacy-text">{alert.raised}</div>
+            </td>
+            <td className="p-1 whitespace-nowrap">
+                <span className={getStatusBadge(alert.status)}>{alert.status}</span>
+            </td>
+            <td className="p-1 text-right whitespace-nowrap">
+                <button className="p-1 text-white rounded text-[11px] back-color"
+                onClick={(e) => {
+                    e.stopPropagation(); 
+                    handleViewAlert(alert);
+                }}>
+                    View
+                </button>
+            </td>
+        </tr>
+    );
+
+    // --- Component JSX ---
 
     return (
-        <div className="w-full bg-gray-50 flex flex-col px-2">
-            {/* Header */}
-            <header className="w-full shadow-sm border-b border-r border-l sticky top-10 z-10 background-color">
-                <div className="flex flex-wrap items-center justify-between px-2 py-2">
-                    <div className="flex flex-row gap-1 items-center">
-                        <h2 className="text-lg font-semibold text-gray-800 tracking-wide uppercase">
-                            Alerts
-                        </h2>
-                        <span className="text-blue-600 text-sm font-medium">
-                            ({currentTime})
-                        </span>
-                    </div>
+        <div className="bg-legacy-bg text-legacy-text antialiased">
+            <div className="flex items-center justify-center p-2">
+                <div className="w-full flex flex-col gap-4">
 
-                    <div className="flex flex-wrap items-center gap-3 justify-end">
-                        {/* Search Input */}
-                        <div className="relative w-64">
-                            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                            <input
-                                type="text"
-                                placeholder="Search alerts..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 text-sm border border-gray-400 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-gray-50"
-                            />
-                        </div>
-
-                        {/* Date Navigation */}
-                        <div className="flex items-center gap-3 text-sm">
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => changeDate("day", -1)}
-                                    className="retro-btn px-2">
-                                    ◀
-                                </button>
-                                <span>Day: {currentDate.getDate()}</span>
-                                <button
-                                    onClick={() => changeDate("day", 1)}
-                                    className="retro-btn px-2">
-                                    ▶
-                                </button>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => changeDate("month", -1)}
-                                    className="retro-btn px-2">
-                                    ◀
-                                </button>
-                                <span>Month: {currentDate.getMonth() + 1}</span>
-                                <button
-                                    onClick={() => changeDate("month", 1)}
-                                    className="retro-btn px-2">
-                                    ▶
-                                </button>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => changeDate("year", -1)}
-                                    className="retro-btn px-2">
-                                    ◀
-                                </button>
-                                <span>Year: {currentDate.getFullYear()}</span>
-                                <button
-                                    onClick={() => changeDate("year", 1)}
-                                    className="retro-btn px-2">
-                                    ▶
-                                </button>
+                    {/* DATE NAVIGATION BAR */}
+                    <section className="background-color border p-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide">Alerts for</div>
+                            <div id="selectedDateLabel" className="text-sm font-semibold text-legacy-header">
+                                {formatDateLabel(selectedDate)}
                             </div>
                         </div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                            <button onClick={() => handleDateChange(-1)} className="retro-btn">
+                                ‹ Previous day
+                            </button>
+                            <button onClick={() => handleDateChange(1)} className="retro-btn">
+                                Next day ›
+                            </button>
+                            <div className="flex items-center gap-1">
+                                <span className="text-legacy-muted">Jump to</span>
+                                <input
+                                    type="date"
+                                    value={selectedDate || ''}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="border px-2 py-1 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-legacy-accent"
+                                />
+                            </div>
+                        </div>
+                    </section>
 
-                        {/* Type Filter */}
-                        <select
-                            value={selectedType}
-                            onChange={(e) => setSelectedType(e.target.value)}
-                            className="px-3 py-2 text-sm border border-gray-400 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        >
-                            {allTypes.map((type, idx) => (
-                                <option key={idx} value={type}>
-                                    {type}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-            </header>
+                    {/* SUMMARY CARDS */}
+                    <section className="grid gap-3 md:grid-cols-4">
+                        <div className="table-background-color border p-2">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Total Alerts (Day)</div>
+                            <div className="text-lg font-semibold text-legacy-header">{summaryData.totalDay || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1">All severities · all types</div>
+                        </div>
+                        <div className="table-background-color border p-2">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Critical / High</div>
+                            <div className="text-lg font-semibold text-red-700">{summaryData.criticalHigh || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1">Requires same-day action</div>
+                        </div>
+                        <div className="table-background-color border p-2">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Open / In Progress</div>
+                            <div className="text-lg font-semibold text-legacy-header">{summaryData.active || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1">Still unresolved today</div>
+                        </div>
+                        <div className="table-background-color border p-2">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Assigned to Me</div>
+                            <div className="text-lg font-semibold text-legacy-header">{summaryData.assignedMe || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1">Where you are the owner</div>
+                        </div>
+                    </section>
 
-            {/* Main Content */}
-            <main className="flex-grow w-full h-[80vh] py-2 overflow-y-auto">
-                <div className="relative w-full h-full">
-                    <AnimatePresence custom={direction} mode="wait">
-                        <motion.div
-                            key={currentDate.toISOString()}
-                            custom={direction}
-                            variants={variants}
-                            initial="enter"
-                            animate="center"
-                            exit="exit"
-                            transition={{ duration: 0.4, ease: "easeInOut" }}
-                            className="absolute w-full space-y-10">
-                            {filteredNotifications.length > 0 ? (
-                                filteredNotifications.map((group) => (
-                                    <section key={group.date}>
-                                        <h3 className="text-gray-700 text-sm font-medium mb-3 border-l-4 border-blue-600 pl-3 uppercase tracking-wide">
-                                            {formatDateLabel(group.date)}
-                                        </h3>
-
-                                        <div className="space-y-3">
-                                            {group.items.map((item, index) => {
-                                                const type = extractType(item.title);
-                                                return (
-                                                    <div
-                                                        key={index}
-                                                        className="p-4 bg-white border border-gray-300 transition-all duration-200">
-                                                        <div className="flex justify-between items-start">
-                                                            <h4 className="font-semibold text-gray-800 text-[15px] leading-snug">
-                                                                {item.title}
-                                                            </h4>
-                                                            <span className="text-xs text-blue-600">
-                                                                {item.time}
-                                                            </span>
-                                                        </div>
-                                                        <div className="mt-2 mb-2">
-                                                            <span
-                                                                className={`inline-block text-xs font-medium px-2 py-1 border ${
-                                                                    typeColors[type] ||
-                                                                    "bg-gray-100 text-gray-700 border-gray-300"
-                                                                }`}
-                                                            >
-                                                                {type}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-sm text-gray-600 leading-relaxed">
-                                                            {item.details}
-                                                        </p>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </section>
-                                ))
-                            ) : (
-                                <div className="text-center text-gray-500 mt-20">
-                                    No alerts found for {formatDateLabel(currentDate)}.
+                    {/* FILTER BAR */}
+                    <section className="table-background-color border p-2">
+                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                            {/* Left: search */}
+                            <div className="flex-1 flex items-center gap-2">
+                                <div className="flex-1">
+                                    <label className="block text-[11px] font-semibold text-legacy-muted uppercase tracking-wide">
+                                        Search alerts
+                                    </label>
+                                    <div className="flex gap-2 mt-1">
+                                        <input
+                                            type="text"
+                                            name="search"
+                                            value={filters.search}
+                                            onChange={handleSearchInput}
+                                            placeholder="Client, caregiver, alert text, ID..."
+                                            className="flex-1 retro-input"
+                                        />
+                                    </div>
                                 </div>
-                            )}
-                        </motion.div>
-                    </AnimatePresence>
+                            </div>
+
+                            {/* Right: filters */}
+                            <div className="flex flex-wrap gap-2 justify-end text-[11px]">
+                                <div>
+                                    <label className="block text-[10px] font-semibold text-legacy-muted uppercase tracking-wide">Type</label>
+                                    <select name="type" value={filters.type} onChange={handleFilterChange} className="mt-1 border outline-none  px-2 py-1.5 text-xs bg-white">
+                                        <option value="">All</option>
+                                        {alertTypes.map(type => <option key={type}>{type}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-semibold text-legacy-muted uppercase tracking-wide">Severity</label>
+                                    <select name="severity" value={filters.severity} onChange={handleFilterChange} className="mt-1 border outline-none  px-2 py-1.5 text-xs bg-white">
+                                        <option value="">All</option>
+                                        {alertSeverities.map(sev => <option key={sev}>{sev}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-semibold text-legacy-muted uppercase tracking-wide">Status</label>
+                                    <select name="status" value={filters.status} onChange={handleFilterChange} className="mt-1 border outline-none  px-2 py-1.5 text-xs bg-white">
+                                        <option value="">All</option>
+                                        {alertStatuses.map(status => <option key={status}>{status}</option>)}
+                                    </select>
+                                </div>
+                                <label className="mt-5 inline-flex items-center gap-1">
+                                    <input type="checkbox" name="mineOnly" checked={filters.mineOnly} onChange={handleFilterChange} className="rounded border-legacy-border"/>
+                                    <span className="text-legacy-muted">My alerts only</span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* ALERTS TABLE */}
+                    <section className="bg-white border overflow-hidden">
+                        <div className="px-3 py-2 border-b border-legacy-border flex items-center justify-between text-[11px]">
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold text-legacy-header">Alerts</span>
+                                <span id="filteredCount" className="px-2 py-0.5 rounded-full border border-legacy-border bg-legacy-surface">
+                                    {totalAlerts} matching
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button disabled={selectedAlertIds.length === 0} className="retro-btn">
+                                    Mark selected as Resolved
+                                </button>
+                                <button disabled={selectedAlertIds.length === 0} className="retro-btn">
+                                    Snooze selected
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs">
+                                <thead className="back-color border-b border-slate-400 text-white">
+                                    <tr className="text-[11px] uppercase tracking-wide text-legacy-muted">
+                                        <th className="p-1 text-left">
+                                            <input type="checkbox" checked={selectedAlertIds.length > 0 && selectedAlertIds.length === paginatedAlerts.length} onChange={handleSelectAll} className="rounded border-legacy-border"/>
+                                        </th>
+                                        <th className="p-1 text-left font-semibold">Alert</th>
+                                        <th className="p-1 text-left font-semibold">Type</th>
+                                        <th className="p-1 text-left font-semibold">Severity</th>
+                                        <th className="p-1 text-left font-semibold">Affects</th>
+                                        <th className="p-1 text-left font-semibold">Raised</th>
+                                        <th className="p-1 text-left font-semibold">Status</th>
+                                        <th className="p-1 text-right font-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alertsBody" className="divide-y divide-slate-400">
+                                    {paginatedAlerts.length > 0 ? (
+                                        paginatedAlerts.map(renderAlertRow)
+                                    ) : (
+                                        <tr>
+                                            <td colSpan="8" className="px-4 py-6 text-center text-xs text-legacy-muted">
+                                                No alerts for this day match the current filters.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* TABLE FOOTER / PAGINATION */}
+                        <div className="px-3 py-2 border-t border-legacy-border flex flex-col gap-2 md:flex-row md:items-center md:justify-between text-[11px] text-legacy-muted">
+                            <div className="flex items-center gap-2">
+                                <span>Rows per page</span>
+                                <select value={pagination.rowsPerPage} onChange={handlePaginationChange} className="border border-legacy-border rounded px-1.5 py-0.5 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-legacy-accent">
+                                    {rowsPerPageOptions.map(num => <option key={num} value={num}>{num}</option>)}
+                                </select>
+                                <span id="pageInfo" className="ml-2">
+                                    {totalAlerts === 0 ? "0–0 of 0" : `${startIndex + 1}–${endIndex} of ${totalAlerts}`}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button onClick={() => handlePageNavigation('prev')} disabled={currentPage === 1} className="px-2 py-1 rounded border border-legacy-border bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    ‹ Prev
+                                </button>
+                                <button onClick={() => handlePageNavigation('next')} disabled={currentPage === totalPages || totalAlerts === 0} className="px-2 py-1 rounded border border-legacy-border bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Next ›
+                                </button>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-            </main>
+            </div>
+            <AlertViewModal
+                open={isViewModalOpen}
+                onClose={closeViewModal}
+                alert={selectedAlert}
+            />
         </div>
     );
-};
+}
 
-export default Alerts;
+const fieldContainerStyle = "col-span-1 flex flex-col p-2 border";
+const labelStyle = "text-[10px] font-semibold text-gray-900 uppercase tracking-wider mb-0.5 flex items-center gap-1";
+const valueStyle = "text-sm font-medium text-gray-900 truncate";
+
+const renderField = (label, value, Icon) => (
+    <div className={fieldContainerStyle}>
+        <span className={labelStyle}>
+            {Icon && <Icon className="w-3.5 h-3.5 text-gray-900" />}
+            {label}
+        </span>
+        <span className={valueStyle}>{value || "N/A"}</span>
+    </div>
+);
+
+export function AlertViewModal({ open, onClose, alert }) {
+    if (!alert) return null;
+    const [isEditing, setIsEditing] = useState(false);
+    useEffect(() => {
+        if (open) setIsEditing(false);
+    }, [open]);
+    const handleSave = () => {
+        alert("Alert details saved! (If editing was enabled)");
+        onClose();
+    };
+    const handleEditToggle = () => {
+        alert("Edit functionality not available for alerts yet.");
+    };
+    const SectionHeader = ({ icon: Icon, title }) => (
+        <h3 className="flex items-center gap-2 text-md font-bold text-gray-900 border-b border-gray-300 pb-1.5 mb-3">
+            <Icon className="w-3 h-3 text-black" />
+            {title}
+        </h3>
+    );
+    const renderContent = (alertData) => (
+        <div className="space-y-2">
+            <section>
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2">
+                    {renderField("Alert ID", alertData.id, Tag)}
+                    {renderField("Alert Type", alertData.type, Layers)}
+                    {renderField("Title", alertData.title, Info)}
+                    {renderField("Severity", alertData.severity, AlertTriangle)}
+                </div>
+            </section>
+            <section>
+                <SectionHeader icon={ClipboardList} title="Context & Status" />
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2">
+                    {renderField("Affected Entity", alertData.affects, User)}
+                    {renderField("Raised On", alertData.raised, Calendar)}
+                    {renderField("Status", alertData.status, Info)}
+                    {renderField(
+                        "Assigned To",
+                        alertData.assignedTo === "me" ? "ME (User)" : "Team",
+                        User
+                    )}
+                </div>
+            </section>
+            <section>
+                <SectionHeader icon={FileText} title="Detailed Notes" />
+                <div className="text-sm border p-2">
+                    <p className="whitespace-pre-wrap text-gray-800 leading-relaxed">
+                        Detailed context or action notes would load here.
+                        Caregiver A. Lopez called and confirmed clock-in was missed due to poor signal.
+                        Visit was verified and manually logged in the system.
+                        Follow-up required in 24 hours.
+                    </p>
+                </div>
+            </section>
+        </div>
+    );
+
+    return (
+        <RetroModal
+            open={open}
+            onClose={onClose}
+            onSaveName="RESOLVE"
+            title={`Alert Details: ${alert.id}`}
+            onSave={handleSave}>
+            {renderContent(alert)}
+        </RetroModal>
+    );
+}
+
+/* MARK ALL AS READ */
+const markAllAsRead = async () => {
+    try {
+        const unreadIds = notifications
+            .flatMap(group => group.items)
+            .filter(item => !item.isSeen)
+            .map(item => item.id);
+
+        if (unreadIds.length === 0) return;
+
+        await Promise.all(
+            unreadIds.map(id =>
+                axios.patch(
+                    `https://api.clockincare.com/UserNotification/${id}`,
+                    { isSeen: true },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        }
+                    }
+                )
+            )
+        );
+
+        setNotifications(prev =>
+            prev.map(group => ({
+                ...group,
+                items: group.items.map(item =>
+                    unreadIds.includes(item.id)
+                        ? { ...item, isSeen: true }
+                        : item
+                )
+            }))
+        );
+
+        console.log("Marked all as read");
+    } catch (error) {
+        console.error("Error marking all as read:", error);
+    }
+};

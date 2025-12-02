@@ -82,8 +82,8 @@ export const Benefits = ({activeEmployee}) => {
     return (
         <>
             <div className="bg-white shadow-md border text-black">
-                <div className="flex justify-between p-2 items-center mb-2 background-color">
-                    <h2 className="text-sm font-bold text-black">My Benefits</h2>
+                <div className={`flex justify-between p-2 items-center mb-2 ${activeEmployee ? 'back-color text-white': 'background-color text-black'}`}>
+                    <h2 className="text-sm font-bold ">My Benefits</h2>
                     {!activeEmployee &&<button 
                         onClick={openModal}
                         className="retro-btn text-sm">

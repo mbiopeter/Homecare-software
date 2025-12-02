@@ -93,8 +93,8 @@ const SkillsCertifications = ({ activeEmployee }) => {
 
             {/* SKILLS SECTION */}
             <div className="bg-white shadow-md border text-gray-700">
-                <div className="flex background-color justify-between items-center p-2 border-b background-color">
-                    <h2 className="text-lg font-bold text-black">Skills</h2>
+                <div className={`flex ${activeEmployee ? 'back-color text-white': 'background-color text-black'} justify-between items-center p-2 border-b`}>
+                    <h2 className="text-lg font-bold">Skills</h2>
 
                     {!activeEmployee && (
                         <button className="retro-btn text-sm" onClick={openSkillsModal}>
@@ -116,8 +116,8 @@ const SkillsCertifications = ({ activeEmployee }) => {
 
             {/* CERTIFICATIONS SECTION */}
             <div className="bg-white shadow-md border text-gray-900">
-                <div className="flex items-center justify-between background-color p-2  border-b">
-                    <h2 className="text-lg font-bold text-black">
+                <div className={`flex items-center justify-between ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} p-2  border-b`}>
+                    <h2 className="text-lg font-bold ">
                         Certifications
                     </h2>
 

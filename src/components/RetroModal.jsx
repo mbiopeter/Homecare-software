@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Loader from "./Loader";
 
 
-export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCliear,onEdit,onPrint,isEditing,loading=false, children }) => {
+export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onCliear, onEdit, onPrint, isEditing, loading=false, children, onSaveName = "SAVE", type }) => {
     const modalRef = useRef(null);
     const dragBarRef = useRef(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -99,11 +99,11 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                         </div>
 
                         {/* Content wrapper */}
-                        <div className="p-3 relative">
+                        <div className={` relative`}>
                             {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#94a3b8c2] flex justify-center items-center">
                                 <Loader type="white"/>
                             </div>}
-                            <div className="bg-slate-300 border border-black  max-h-[min(70vh,520px)] h-[400px] overflow-auto p-3 space-y-3">
+                            <div className={`bg-slate-300 border border-black ${type !== 'file' ? 'p-3 space-y-3': 'p-0'} max-h-[min(70vh,520px)] h-[400px] overflow-auto `}>
                                 {children}
                             </div>
 
@@ -127,7 +127,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                     </button>}
                                 </div>
 
-                                <div className="flex items-center mt-2 gap-3">
+                                <div className="flex items-center m-2 gap-3">
                                     <button
                                         type="button"
                                         onClick={onClose}
@@ -146,7 +146,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large,onSave,onCli
                                         disabled={loading}
                                         onClick={handleOk}
                                         className={`min-w-24 px-4 py-1 schedule-btn ${loading ? 'opacity-50' : 'opacity-100'}`}>
-                                        {onSave ? 'SAVE':'OK'}
+                                        {onSave ?onSaveName:'OK'}
                                     </button>
                                 </div>
                             </div>

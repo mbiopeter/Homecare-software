@@ -238,6 +238,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
     const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     const { clientId } = useParams();
     const [primaryLicense, setPrimaryLicense] = useState({
+        caregiverCertificationId:null,
         licenseType: "",
         licenseNumber: "",
         licenseIssuedOn: "",
@@ -272,9 +273,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
             const primary = selectedCaregiver.caregiverCertifications.find(
                 (cert) => !cert.fileUrl
             );
-
             if (primary) {
                 setPrimaryLicense({
+                    caregiverCertificationId: primary.caregiverCertificationId || null,
                     licenseType: primary.certification || "",
                     licenseNumber: primary.licenseNumber || "",
                     licenseIssuedOn: formatDateForInput(primary.issuedDate),
@@ -379,23 +380,41 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                 issuingState: primaryLicense.issuingState,
                 verificationUrl: primaryLicense.verificationUrl
             }
-            const response = await axios.post(
-                "https://api.clockincare.com/CaregiverCertification",
-                requestBody,
-                {
-                    headers: {
-                        Authorization: `Bearer ${localStorage.getItem("token")}`,
-                        "Content-Type": "application/json"
+            if(primaryLicense?.caregiverCertificationId){
+                const response = await axios.patch(
+                    `https://api.clockincare.com/CaregiverCertification/${primaryLicense?.caregiverCertificationId}`,
+                    requestBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            "Content-Type": "application/json"
+                        }
                     }
+                );
+                if (response.data) {
+                    console.log(response);
+                    setShowPopUp(true);
+                    setPopUpTitle("Primary License");
+                    setPopUpMessage("Primary license saved successfully!");
                 }
-            );
-            if (response.data) {
-                console.log(response);
-                setShowPopUp(true);
-                setPopUpTitle("Primary License");
-                setPopUpMessage("Primary license saved successfully!");
+            }else{
+                const response = await axios.post(
+                    "https://api.clockincare.com/CaregiverCertification",
+                    requestBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
+                if (response.data) {
+                    console.log(response);
+                    setShowPopUp(true);
+                    setPopUpTitle("Primary License");
+                    setPopUpMessage("Primary license saved successfully!");
+                }
             }
-
         } catch (error) {
             console.error(error);
 
@@ -623,14 +642,9 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                                                     </td>
 
                                                     {/* File Icon/Download Button */}
-                                                    <td className="px-2 py-1.5 border-gray-300">
-                                                        <button
-                                                            onClick={() => handleDownload(cert)} 
-                                                            type="button"
-                                                            className="text-[11px]"
-                                                            data-role="downloadCert">
-                                                                {cert.icon}
-                                                        </button>
+                                                    <td className="px-2 py-1.5 border-gray-300"
+                                                        onClick={() => handleDownload(cert)}>
+                                                        {cert.icon}
                                                     </td>
 
                                                     {/* Delete Action (Lucide Trash2 Icon) */}

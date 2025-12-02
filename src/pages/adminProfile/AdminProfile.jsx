@@ -457,7 +457,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                 <div className='flex items-center gap-2 ml-0 md:ml-65 mt-32 md:mt-0'>
                     {activeEmployee &&<button 
                         onClick={() => setActivePage('Employees')} 
-                        className=" bg-white absolute top-2 p-2 rounded-full shadow hover:bg-gray-100 transition flex items-center justify-center"
+                        className=" bg-white absolute top-8 left-4 p-2 rounded-full shadow hover:bg-gray-100 transition flex items-center justify-center"
                         title="Go Back">
                         <ArrowLeft className="w-5 h-5 text-[#0096D6]" />
                     </button>}
