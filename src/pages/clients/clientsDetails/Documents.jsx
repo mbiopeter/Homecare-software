@@ -46,7 +46,7 @@ export default function Documents() {
     };
 
     const handleOpenReplaceModal = (doc) => {
-        setDocToReplace(doc); 
+        setDocToReplace(doc);
         setIsModalOpen(true);
     };
 
@@ -83,15 +83,15 @@ export default function Documents() {
                         : "Current")
                 : "Current"
         };
-        
+
         let nextDocuments;
 
         if (originalDoc) {
             // REPLACE LOGIC
-            nextDocuments = documents.map(doc => 
-                doc.id === originalDoc.id 
-                ? { ...doc, ...newDocDetails, id: doc.id }
-                : doc
+            nextDocuments = documents.map(doc =>
+                doc.id === originalDoc.id
+                    ? { ...doc, ...newDocDetails, id: doc.id }
+                    : doc
             );
             alert(`Document ${originalDoc.id} replaced with new file: ${formData.file.name}`);
         } else {
@@ -100,11 +100,11 @@ export default function Documents() {
             nextDocuments = [...documents, { ...newDocDetails, id: newId }];
             alert(`New document added: ${newDocDetails.name}`);
         }
-        
+
         setDocuments(nextDocuments);
         handleCloseModal();
     }
-    
+
     // --- EXISTING HELPERS (Unchanged) ---
     function parseDate(str) {
         if (!str) return null;
@@ -115,7 +115,7 @@ export default function Documents() {
         const ms = b - a;
         return Math.round(ms / (1000 * 60 * 60 * 24));
     }
-    
+
     // ... (rest of getStatusBadge, computeMetrics, applyFilters, useEffect, pagination helpers - Unchanged) ...
     function getStatusBadge(doc) {
         const status = doc.status;
@@ -377,21 +377,21 @@ export default function Documents() {
                                                         <td className="px-4 py-2 text-[12px]">{doc.uploadedBy || "—"}</td>
                                                         <td className="px-4 py-2 text-right">
                                                             <div className="inline-flex items-center gap-1">
-                                                                <button 
-                                                                    onClick={() => handleOpenViewModal(doc)} 
-                                                                    className="px-2 py-1 rounded border bg-white text-[10px] hover:bg-gray-50">
+                                                                <button
+                                                                    onClick={() => handleOpenViewModal(doc)}
+                                                                    className="px-2 py-1 rounded border  text-[10px] back-color text-white">
                                                                     View
                                                                 </button>
-                                                                <a 
-                                                                    href={doc.fileUrl || '#'} 
-                                                                    target="_blank" 
+                                                                <a
+                                                                    href={doc.fileUrl || '#'}
+                                                                    target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="px-2 py-1 rounded border bg-white text-[10px] hover:bg-gray-50">
+                                                                    className="px-2 py-1 rounded border  text-[10px] back-color text-white">
                                                                     Download
                                                                 </a>
-                                                                <button 
+                                                                <button
                                                                     onClick={() => handleOpenReplaceModal(doc)}
-                                                                    className="px-2 py-1 rounded border bg-white text-[10px] hover:bg-gray-50">
+                                                                    className="px-2 py-1 rounded border  text-[10px] back-color text-white">
                                                                     Replace
                                                                 </button>
                                                             </div>
@@ -437,15 +437,15 @@ const initialFormState = {
     category: "License",
     expires: "",
     required: false,
-    file: null, 
+    file: null,
 };
 
 function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
     const [formData, setFormData] = useState(initialFormState);
     const [message, setMessage] = useState("");
-    
-    const [fileName, setFileName] = useState(""); 
-    
+
+    const [fileName, setFileName] = useState("");
+
     useEffect(() => {
         if (open) {
             setMessage("");
@@ -454,7 +454,7 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
                 setFormData({
                     name: documentToReplace.name,
                     category: documentToReplace.category,
-                    expires: documentToReplace.expires || "", 
+                    expires: documentToReplace.expires || "",
                     required: documentToReplace.required,
                     file: null,
                 });
@@ -468,7 +468,7 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
 
     const handleFormChange = (e) => {
         const { name, value, type, checked, files } = e.target;
-        
+
         if (type === 'checkbox') {
             setFormData(prev => ({ ...prev, [name]: checked }));
         } else if (type === 'file') {
@@ -495,7 +495,7 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
         setFormData(prev => ({ ...prev, file: null }));
         setFileName("");
     };
-    
+
     const handleSubmit = () => {
         if (!formData.name.trim()) {
             setMessage("Document name is required.");
@@ -506,9 +506,9 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
             return;
         }
         onSubmit(formData, documentToReplace);
-        onClose(); 
+        onClose();
     };
-    
+
 
     const modalTitle = isReplaceMode ? `Replace Document: ${documentToReplace.name}` : "Upload New Document";
 
@@ -528,23 +528,23 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
                         <div className="grid gap-4 md:grid-cols-2 text-sm">
                             <div className="space-y-1 col-span-2">
                                 <label className="block text-[11px] font-semibold uppercase tracking-wide">Document Name</label>
-                                <input 
+                                <input
                                     name="name"
-                                    value={formData.name} 
-                                    onChange={handleFormChange} 
-                                    type="text" 
-                                    placeholder="e.g. WA HCA License" 
-                                    className="w-full retro-input text-sm" 
+                                    value={formData.name}
+                                    onChange={handleFormChange}
+                                    type="text"
+                                    placeholder="e.g. WA HCA License"
+                                    className="w-full retro-input text-sm"
                                     disabled={isReplaceMode}
                                 />
                             </div>
 
                             <div className="space-y-1 col-span-2">
                                 <label className="block text-[11px] font-semibold uppercase tracking-wide">Category</label>
-                                <select 
+                                <select
                                     name="category"
-                                    value={formData.category} 
-                                    onChange={handleFormChange} 
+                                    value={formData.category}
+                                    onChange={handleFormChange}
                                     className="w-full retro-input text-sm"
                                     disabled={isReplaceMode}>
                                     <option value="License">Licenses & Credentials</option>
@@ -556,25 +556,25 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
                             </div>
 
                             <div className="space-y-1 col-span-2">
-                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Expiration Date</label>
-                                <input 
+                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Expiration Date(Where applicable)</label>
+                                <input
                                     name="expires"
-                                    value={formData.expires} 
-                                    onChange={handleFormChange} 
-                                    type="date" 
-                                    className="w-full retro-input text-sm"/>
+                                    value={formData.expires}
+                                    onChange={handleFormChange}
+                                    type="date"
+                                    className="w-full retro-input text-sm" />
                             </div>
                             <div className="space-y-1 col-span-2 pt-2">
                                 <label className="block text-[11px] font-semibold uppercase tracking-wide">Document File</label>
-                                
+
                                 <div className="flex items-center gap-2 border border-dashed p-2">
                                     <label className="flex-shrink-0 cursor-pointer bg-legacy-accent text-white hover:bg-legacy-accent-dark py-1 px-3 rounded-full text-xs font-semibold transition-colors">
-                                        <input 
+                                        <input
                                             name="file"
-                                            onChange={handleFormChange} 
-                                            type="file" 
+                                            onChange={handleFormChange}
+                                            type="file"
                                             accept=".pdf, .jpg, .jpeg, .png"
-                                            className="hidden" 
+                                            className="hidden"
                                             key={fileName} />
                                         <div className="flex items-center text-black gap-1">
                                             <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -598,9 +598,9 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
                                         )}
                                     </div>
                                     {fileName && (
-                                        <button 
+                                        <button
                                             type="button"
-                                            onClick={handleClearFile} 
+                                            onClick={handleClearFile}
                                             className="text-red-500 hover:text-red-700 p-1 rounded-full flex-shrink-0 transition-colors"
                                             title="Clear selected file">
                                             <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -617,13 +617,13 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
 
                         <div className="pt-2 flex flex-wrap items-center justify-start gap-4 text-xs border-t border-slate-300">
                             <label className="inline-flex items-center gap-1">
-                                <input 
+                                <input
                                     name="required"
-                                    checked={formData.required} 
-                                    onChange={handleFormChange} 
-                                    type="checkbox" 
-                                    className="rounded" 
-                                    disabled={isReplaceMode}/>
+                                    checked={formData.required}
+                                    onChange={handleFormChange}
+                                    type="checkbox"
+                                    className="rounded"
+                                    disabled={isReplaceMode} />
                                 <span className="text-[11px]">Required for compliance</span>
                             </label>
                         </div>
@@ -659,13 +659,13 @@ function DocumentViewModal({ open, onClose, documentToView }) {
     const finalFileUrl = fileUrl
         ? fileUrl
         : isImage
-        ? DUMMY_IMAGE_URL
-        : MULTIPAGE_PDF_URL;
+            ? DUMMY_IMAGE_URL
+            : MULTIPAGE_PDF_URL;
 
     const DocumentViewer = () => {
         return (
             <div className="relative h-full">
-                
+
                 {/* IMAGE VIEW */}
                 {isImage && (
                     <div className="flex justify-center items-center bg-slate-100 ">
@@ -709,7 +709,7 @@ function DocumentViewModal({ open, onClose, documentToView }) {
             large
             type="file"
             title={`Preview: ${name || "N/A"}`}>
-            <div className="p-3 h-full"> 
+            <div className="p-3 h-full">
                 <DocumentViewer />
             </div>
         </RetroModal>

@@ -571,10 +571,10 @@ function CaregiverPayDetails() {
                                                             <div className="flex items-center gap-1">
                                                                 <button
                                                                     type="button"
-                                                                    className="border border-slate-400 bg-gradient-to-b from-white to-slate-100  px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                                    className="border border-slate-400 back-color text-white rounded px-1.5 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                                                     title="Delete rule"
                                                                     onClick={() => handleDeletePayRule(rule.id)}>
-                                                                    <TrashIcon />
+                                                                    Del
                                                                 </button>
                                                             </div>
                                                         </td>
@@ -714,7 +714,7 @@ function CaregiverPayDetails() {
                                                         <td className={index < formData.holidays.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
                                                             <button
                                                                 type="button"
-                                                                className="border border-slate-300 bg-gradient-to-b from-white to-slate-100 rounded-sm px-1 py-0.5 hover:from-slate-50 hover:to-slate-200"
+                                                                className="border border-slate-300 back-color text-white rounded-sm px-1 py-0.5 hover:from-slate-50 hover:to-slate-200"
                                                                 onClick={() => handleDeleteHoliday(holiday.id)}>
                                                                 Del
                                                             </button>
@@ -778,22 +778,6 @@ function CaregiverPayDetails() {
                                         Mileage claims are usually entered from visit timeline or payroll audit screens. This config only sets reimbursement rules.
                                     </p>
                                 </fieldset>
-
-                                {/* PAY SUMMARY HINT */}
-{/*                                 <div className="border border-dashed border-slate-400 bg-slate-50 px-3 py-2 text-[12px] text-slate-900">
-                                    <div className="font-semibold mb-1">
-                                        Summary:
-                                    </div>
-                                    <ul className="list-disc pl-4 space-y-0.5">
-                                        <li>Regular: <span className="font-semibold">${formData.baseRate}/hr</span> up to {formData.overtime.thresholdHoursPerWeek} hrs/week.</li>
-                                        <li>Overtime: <span className="font-semibold">{formData.overtime.multiplier}x</span> above {formData.overtime.thresholdHoursPerWeek} hrs/week.</li>
-                                        {formData.payRules.map(rule => (
-                                            <li key={rule.id}>{rule.name}: <span className="font-semibold">${rule.rate}/hr</span> ({rule.id}).</li>
-                                        ))}
-                                        <li>Holiday: {formData.holiday.standardMultiplier}x or {formData.holiday.premiumMultiplier}x depending on holiday, plus OT if applicable.</li>
-                                        <li>Mileage: <span className="font-semibold">${formData.mileage.ratePerMile}/mile</span> when conditions met.</li>
-                                    </ul>
-                                </div> */}
                             </div>
                         </aside>
                     </form>

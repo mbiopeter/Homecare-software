@@ -298,6 +298,7 @@ const PersonalInformation = ({ selectedCaregiver }) => {
             loading={loading}
             onSave={() => {
               handleSaveEdits();
+              toggleEdit();
               /* toggleEdit() */
             }}>
             <div className="space-y-4">
@@ -451,7 +452,7 @@ const ClockInCareInformation = ({ selectedCaregiver }) => {
 
   const generateRequestBody = (data) => {
     const reqBody = {
-      firstName: data.status,
+      firstName: data.firstName,
       caregiver: {
         race: data.ethnicity,
         hiredDate:data.hireDate,
