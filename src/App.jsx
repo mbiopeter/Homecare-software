@@ -45,7 +45,6 @@ import CareGiverNoteLogs from "./pages/careGiver/careGiverDetails/CareGiverNoteL
 import CareGiverSchedule from "./pages/careGiver/careGiverDetails/CareGiverSchedule";
 
 import CareGiver from "./pages/careGiver/CareGiver";
-import CareGiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
 import Wallet from "./pages/clients/clientsDetails/Wallet";
 import Healthcare from "./pages/clients/Healthcare";
 import Incidents from "./pages/clients/Incidents";
@@ -60,7 +59,6 @@ import ClientCaregiverDetailsUpBar from "./components/clients/ClientCaregiverDet
 import CaregiverCertifications from "./pages/careGiver/careGiverDetails/CaregiverCertifications";
 import CaregiverPayDetails from "./pages/careGiver/careGiverDetails/CaregiverPayDetails";
 import CaregiverAvailability from "./pages/careGiver/careGiverDetails/CaregiverAvailability";
-import CaregiverForm from "./pages/careGiver/careGiverDetails/CaregiverForm";
 import PayrollBilling from "./pages/payroll/PayrollBilling";
 import ShedulingCalender from "./pages/scheduling/scheduling";
 import Libraries from "./pages/libraries/Libraries";
@@ -68,8 +66,6 @@ import Communication from "./pages/dashboard/Communication";
 import ClientAlertPage from "./pages/clients/Alerts";
 import ServicesPage from "./pages/service/ServicesPage";
 import ClientServicesPage from "./pages/clients/ClientServicesPage";
-import TestingComponents from "./pages/TestingComponents/TestingComponents";
-import MapBoxApi from "./pages/TestingComponents/MapBox";
 import { useUserRoles, VisitsContext } from './api/FetchContextApi';
 import { PrivacyOverlayProvider } from "./components/PrivacyOverlayProvider";
 import ClientForm from "./pages/clients/clientsDetails/clientForms/ClientForm";
@@ -77,6 +73,7 @@ import Settings from "./pages/settings/Settings";
 import HrMain from "./pages/Hr/HrMain";
 import CaregiverTimeline from "./pages/careGiver/careGiverDetails/CaregiverTimeline";
 import MultiStepFormDemo from "./pages/TestingComponents/TestingComponents";
+import CaregiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -93,7 +90,7 @@ const NotFound = () => {
 // Router components (Unchanged)
 const ProfileRouter = () => {
   const { category } = useParams();
-  return category === "caregiver" ? <CareGiverProfile /> : <ClientProfile />;
+  return category === "caregiver" ? <CaregiverProfile /> : <ClientProfile />;
 }
 
 const NoteLogsRouter = () => {
@@ -199,7 +196,7 @@ function App() {
           <footer className="bg-gray-200 p-1 fixed w-full bottom-0 left-0 z-10000 text-center text-xs text-gray-600 border-t border-gray-300">
               <div>ClockInCare • Copyright © 2025</div>
           </footer>
-          {/* <AppInitializer setUser={setUser} /> */}
+          <AppInitializer setUser={setUser} />
           <Routes>
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />

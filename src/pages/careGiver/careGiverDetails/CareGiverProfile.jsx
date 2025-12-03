@@ -1,661 +1,1558 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Edit as EditIcon, Save as SaveIcon, Shield as ShieldIcon } from '@mui/icons-material';
-import InfoIcon from '@mui/icons-material/Info';
-import { useParams } from 'react-router-dom';
-
-import MobileLogin from '../../clients/MobileLogin';
+import React, { useState, useCallback,useMemo, useEffect, useContext } from 'react';
 import { getGlobalCaregiverDetails, VisitsContext } from '../../../api/FetchContextApi';
-import { RetroModal } from '../../../components/RetroModal';
-import { ToastModal } from '../../../components/ToastModal';
-import axios from 'axios';
-import Loader from '../../../components/Loader';
+import { useParams } from 'react-router-dom';
+import dayjs from "dayjs";
+import duration from "dayjs/plugin/duration";
+import isBetween from "dayjs/plugin/isBetween";
 
-const CareGiverProfile = () => {
-  const [active,setActive] = useState('Personal');
-  const { clientId } = useParams();
+dayjs.extend(duration);
+dayjs.extend(isBetween);
 
-  const { fetchCaregiversDetails, loading } = useContext(VisitsContext);
+const DataField = ({ label, value }) => (
+    <div>
+        <div className="uppercase tracking-wide text-legacy-muted font-semibold mb-0.5">
+            {label}
+        </div>
+        <div className="text-legacy-text">
+            {value || 'N/A'}
+        </div>
+    </div>
+);
+
+const DataFieldInput = ({ label, id, type = 'text', value, onChange, options = [], ...props }) => {
+    const inputClasses = "w-full retro-input";
+    let InputElement;
+    if (options.length > 0 && type === 'select') {
+        InputElement = (
+            <select
+                id={id}
+                name={id}
+                value={value}
+                onChange={onChange}
+                className={inputClasses}>
+                <option value="">Select...</option>
+                {options.map(option => (
+                    <option key={option} value={option}>{option}</option>
+                ))}
+            </select>
+        );
+    } else {
+        InputElement = (
+            <input
+                id={id}
+                name={id}
+                type={type}
+                value={value || ''}
+                onChange={onChange}
+                className={inputClasses}
+                {...props}
+            />
+        );
+    }
+
+    return (
+        <div>
+            <label htmlFor={id} className="block uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                {label}
+            </label>
+            {InputElement}
+        </div>
+    );
+};
+
+
+const OverviewTab = ({selectedEntity}) => (
+    <section id="tab-overview" className="tab-panel space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
+            {/* Clinical & skills */}
+            <div className="border ">
+                <div className="flex items-center background-color px-2 py-1 border-b justify-between mb-2">
+                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                        Clinical Summary
+                    </h3>
+                </div>
+                <div className="grid grid-cols-2 gap-2 p-2">
+                    <DataField label="Primary Role" value="Home Care Aide (HCA)" />
+                    <DataField label="Years of Experience" value="3–5 years" />
+                    <div className="col-span-2">
+                        <DataField
+                            label="Key Skills"
+                            value="ADLs, dementia care, mobility assistance, medication reminders (non-licensed), companionship."/>
+                    </div>
+                    <div className="col-span-2">
+                        <DataField
+                            label="Service Areas"
+                            value="Yakima, Union Gap, Terrace Heights (15–20 mile radius)."/>
+                    </div>
+                </div>
+            </div>
+
+            {/* Scheduling summary */}
+            <div className="border ">
+                <div className="flex items-center background-color px-2 py-1 border-b justify-between">
+                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                        Schedule & Availability
+                    </h3>
+                </div>
+                <div className="grid grid-cols-2 gap-2 p-2">
+                    <DataField label="Standard Availability" value="Mon–Fri · 7:00 AM – 5:00 PM" />
+                    <DataField label="Max Weekly Hours" value="40 (non-OT)" />
+                </div>
+                <div className="border-t p-2">
+                    <div className="uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                        This Week’s Visits
+                    </div>
+                    <ul className="space-y-1">
+                        <li>• Mon 9–12 · Mary Johnson · Personal care & meds reminder</li>
+                        <li>• Tue 1–4 · Robert Young · Mobility & exercises</li>
+                        <li>• Thu 10–2 · James Martin · ADLs & meal prep</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Compliance summary */}
+        <div className="border ">
+            <div className="flex items-center background-color px-2 py-1 border-b justify-between mb-2">
+                <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                    Compliance Status
+                </h3>
+            </div>
+            <div className="grid gap-3 md:grid-cols-4 p-2">
+                <DataField label="Background Check" value="Cleared · Expires 04/2027" />
+                <DataField label="TB Test" value="Current · Due 02/2026" />
+                <DataField label="CPR / First Aid" value="Current · Due 09/2026" />
+                <DataField label="HCA Credential" value="Active · License #HCA123456" />
+            </div>
+        </div>
+    </section>
+);
+
+const DemographicsTab = ({selectedEntity}) => {
+    const calculateAge = (dob) => {
+        if (!dob) return "-";
+        const birth = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+            age--;
+        }
+        return age;
+    };
+
+
+    const initialDemographics = {
+        firstName: selectedEntity?.user?.firstName || "-",
+        middleInitial: selectedEntity?.middleName || "-",
+        lastName: selectedEntity?.lastName || "-",
+        goesBy: selectedEntity?.nickName || "-",
+        gender:selectedEntity?.gender || "-",
+        ethnicity: selectedEntity?.race || "-",
+        dob: selectedEntity?.dateOfBirth || "-", 
+        age: calculateAge(selectedEntity?.dateOfBirth),
+        ssn: 'XXX-XX-4321',
+    };
+
+    const initialIdentification = {
+        dlNumber: 'XXXXXXX',
+        dlIssueDate: '2022-03-10',
+        dlExpiration: '2028-03-10',
+    };
+
+    // State for demographics section
+    const [demographics, setDemographics] = useState(initialDemographics);
+    const [tempDemographics, setTempDemographics] = useState(initialDemographics);
+    const [isDemoEditing, setIsDemoEditing] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    // State for identification section
+    const [identification, setIdentification] = useState(initialIdentification);
+    const [tempIdentification, setTempIdentification] = useState(initialIdentification);
+    const [isIdEditing, setIsIdEditing] = useState(false);
+
+    // Handler for all temp input changes
+    const handleDemoChange = useCallback((e) => {
+        setTempDemographics(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    }, []);
+
+    const handleIdChange = useCallback((e) => {
+        setTempIdentification(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    }, []);
+
+    const handleEditDemo = () => {
+        setTempDemographics(demographics); 
+        setIsDemoEditing(true);
+    };
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+    const handleSaveDemo = async () => {
+        setLoading(true);
+
+        try {
+            // Build PATCH body from tempDemographics
+            const reqBody = {
+                user: {
+                    firstName: tempDemographics.firstName !== "-" ? tempDemographics.firstName : null,
+                    lastName: tempDemographics.lastName !== "-" ? tempDemographics.lastName : null,
+                },
+                middleName: tempDemographics.middleInitial || null,
+                nickName: tempDemographics.goesBy || null,
+                gender: tempDemographics.gender || null,
+                race: tempDemographics.ethnicity || null,
+                dateOfBirth: tempDemographics.dob || null
+            };
+
+            console.log("requestBody:", JSON.stringify(reqBody, null, 4));
+
+            const response = await axios.patch(
+                `https://api.clockincare.com/Caregiver/${clientId}`,
+                reqBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            if (response) {
+                setDemographics(tempDemographics);
+                setIsDemoEditing(false);
+
+                setShowPopUp(true);
+                setPopUpTitle("Caregiver Form");
+                setPopUpMessage("Caregiver information updated successfully!");
+            }
+
+        } catch (error) {
+            console.log("error updating caregiver", error);
+
+            setShowPopUp(true);
+            setPopUpTitle("Caregiver Form");
+            setPopUpMessage("Unable to update client information!");
+
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const handleCancelDemo = () => {
+        setTempDemographics(demographics);
+        setIsDemoEditing(false);
+    };
+
+    const handleEditId = () => {
+        setTempIdentification(identification); 
+        setIsIdEditing(true);
+    };
+
+    const handleSaveId = () => {
+        setIdentification(tempIdentification);
+        setIsIdEditing(false);
+    };
+
+    const handleCancelId = () => {
+        setTempIdentification(identification);
+        setIsIdEditing(false);
+    };
+
+    const formatDate = (isoDate) => {
+        if (!isoDate) return 'N/A';
+        const date = new Date(isoDate + "T00:00:00");
+        return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    };
+
+    return (
+        <>
+            {showPopUp &&<ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <section id="tab-demographics" className="tab-panel space-y-4">
+                {/* Demographics Section */}
+                <div className="border">
+                    <div className="flex px-2 py-2 items-center background-color border-b justify-between mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Demographics
+                        </h3>
+                        {!isDemoEditing ? (
+                            <button
+                                onClick={handleEditDemo}
+                                className="text-[10px] retro-btn py-1">
+                                Edit
+                            </button>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                <button
+                                    onClick={handleCancelDemo}
+                                    className="text-[10px] retro-btn py-1">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSaveDemo}
+                                    className="text-[10px] retro-btn py-1">
+                                    {loading ? 'Saving...': 'Save Changes'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Demographics View Mode */}
+                    {!isDemoEditing ? (
+                        <div className="grid p-2 gap-3 md:grid-cols-3">
+                            <DataField label="First Name" value={demographics.firstName} />
+                            <DataField label="Middle Initial" value={demographics.middleInitial} />
+                            <DataField label="Last Name" value={demographics.lastName} />
+                            <DataField label="Goes By" value={demographics.goesBy} />
+                            <DataField label="Gender" value={demographics.gender} />
+                            <DataField label="Ethnicity" value={demographics.ethnicity} />
+                            <DataField label="Date of Birth" value={formatDate(demographics.dob)} />
+                            <DataField label="Age (System)" value={demographics.age} />
+                            <DataField label="SSN (Masked)" value={demographics.ssn} />
+                        </div>
+                    ) : (
+                        /* Demographics Edit Mode */
+                        <div className="grid p-2 gap-3 md:grid-cols-3">
+                            <DataFieldInput label="First Name" id="firstName" value={tempDemographics.firstName} onChange={handleDemoChange} />
+                            <DataFieldInput label="Middle Initial" id="middleInitial" value={tempDemographics.middleInitial} onChange={handleDemoChange} maxLength="2" />
+                            <DataFieldInput label="Last Name" id="lastName" value={tempDemographics.lastName} onChange={handleDemoChange} />
+                            <DataFieldInput label="Goes By" id="goesBy" value={tempDemographics.goesBy} onChange={handleDemoChange} placeholder="Preferred name" />
+                            <DataFieldInput
+                                label="Gender" id="gender" type="select"
+                                value={tempDemographics.gender}
+                                onChange={handleDemoChange}
+                                options={['Male', 'Female', 'Non-binary', 'Prefer not to say', 'Other']}
+                            />
+                            <DataFieldInput label="Ethnicity" id="ethnicity" value={tempDemographics.ethnicity} onChange={handleDemoChange} />
+                            <DataFieldInput label="Date of Birth" id="dob" type="date" value={tempDemographics.dob} onChange={handleDemoChange} />
+                            <DataFieldInput label="Age (System)" id="age" type="number" min="16" max="120" value={tempDemographics.age} onChange={handleDemoChange} />
+                            <DataField label="SSN (Masked)" value={demographics.ssn} />
+                        </div>
+                    )}
+                </div>
+
+                {/* Identification Section */}
+                <div className="border ">
+                    <div className="flex items-center background-color border-b justify-between px-2 py-1 mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Identification
+                        </h3>
+                        {!isIdEditing ? (
+                            <button
+                                onClick={handleEditId}
+                                className="text-[10px] retro-btn py-1">
+                                Edit
+                            </button>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                <button
+                                    onClick={handleCancelId}
+                                    className="text-[10px] retro-btn py-1">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSaveId}
+                                    className="text-[10px] retro-btn py-1">
+                                    Save Changes
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Identification View Mode */}
+                    {!isIdEditing ? (
+                        <div className="grid p-2 gap-3 md:grid-cols-3">
+                            <DataField label="Driver License #" value={identification.dlNumber} />
+                            <DataField label="DL Issue Date" value={formatDate(identification.dlIssueDate)} />
+                            <DataField label="DL Expiration" value={formatDate(identification.dlExpiration)} />
+                        </div>
+                    ) : (
+                        /* Identification Edit Mode */
+                        <div className="grid p-2 gap-3 md:grid-cols-3">
+                            <DataFieldInput label="Driver License #" id="dlNumber" value={tempIdentification.dlNumber} onChange={handleIdChange} />
+                            <DataFieldInput label="DL Issue Date" id="dlIssueDate" type="date" value={tempIdentification.dlIssueDate} onChange={handleIdChange} />
+                            <DataFieldInput label="DL Expiration" id="dlExpiration" type="date" value={tempIdentification.dlExpiration} onChange={handleIdChange} />
+                        </div>
+                    )}
+                </div>
+            </section>
+        </>
+    );
+};
+
+const EmploymentTab = ({selectedEntity}) => {
+    const initialEmployment = {
+        employeeId: selectedEntity?.id,
+        hireDate: selectedEntity?.hireDate || '-',
+        status: selectedEntity?.user?.chatStatus || '-',
+        primaryBranch: 'Yakima — HomeCare',
+        supervisor: `${selectedEntity?.caregiverAdmin?.user?.firstName} ${selectedEntity?.caregiverAdmin?.user?.lastName}` || '-',
+        unionStatus: 'Non-union',
+    };
+
+    const initialPay = {
+        baseHourly: selectedEntity?.caregiverPayRules?.rate || '-',
+        overtime: '1.5x (>40 hrs/week)',
+        holidayRate: '2.0x',
+        travelRate: '$0.65',
+        payCycle: 'Bi-weekly · Friday',
+    };
+
+    // State for employment details section
+    const [employment, setEmployment] = useState(initialEmployment);
+    const [tempEmployment, setTempEmployment] = useState(initialEmployment);
+    const [isEmploymentEditing, setIsEmploymentEditing] = useState(false);
+
+    // State for pay and rates section
+    const [pay, setPay] = useState(initialPay);
+    const [tempPay, setTempPay] = useState(initialPay);
+    const [isPayEditing, setIsPayEditing] = useState(false);
+
+    // Handler for all temp input changes
+    const handleEmploymentChange = useCallback((e) => {
+        setTempEmployment(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    }, []);
+
+    const handlePayChange = useCallback((e) => {
+        setTempPay(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    }, []);
+
+    // Edit/Save/Cancel handlers for Employment section
+    const handleEditEmployment = () => {
+        setTempEmployment(employment);
+        setIsEmploymentEditing(true);
+    };
+
+    const handleSaveEmployment = () => {
+        setEmployment(tempEmployment);
+        setIsEmploymentEditing(false);
+    };
+
+    const handleCancelEmployment = () => {
+        setTempEmployment(employment);
+        setIsEmploymentEditing(false);
+    };
+
+    // Edit/Save/Cancel handlers for Pay section
+    const handleEditPay = () => {
+        setTempPay(pay);
+        setIsPayEditing(true);
+    };
+
+    const handleSavePay = () => {
+        setPay(tempPay);
+        setIsPayEditing(false);
+    };
+
+    const handleCancelPay = () => {
+        setTempPay(pay);
+        setIsPayEditing(false);
+    };
+
+    /** Helper to format ISO date string to readable format */
+    const formatDate = (isoDate) => {
+        if (!isoDate) return 'N/A';
+        const date = new Date(isoDate + "T00:00:00");
+        return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    };
+
+    return (
+        <section id="tab-employment" className="tab-panel space-y-4">
+            {/* Employment Details Section */}
+            <div className="border">
+                <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
+                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                        Employment Details
+                    </h3>
+                    {!isEmploymentEditing ? (
+                        <button
+                            onClick={handleEditEmployment}
+                            className="text-[`10px] retro-btn py-1">
+                            Edit
+                        </button>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                            <button
+                                onClick={handleCancelEmployment}
+                                className="text-[10px] retro-btn py-1">
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSaveEmployment}
+                                className="text-[10px] retro-btn py-1">
+                                Save Changes
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                {/* Employment View Mode */}
+                {!isEmploymentEditing ? (
+                    <div className="grid gap-3 md:grid-cols-3 p-2">
+                        <DataField label="Employee ID" value={employment.employeeId} />
+                        <DataField label="Hire Date" value={formatDate(employment.hireDate)} />
+                        <DataField label="Status" value={employment.status} />
+                        <DataField label="Primary Branch" value={employment.primaryBranch} />
+                        <DataField label="Supervisor" value={employment.supervisor} />
+                        <DataField label="Union / Non-union" value={employment.unionStatus} />
+                    </div>
+                ) : (
+                    /* Employment Edit Mode */
+                    <div className="grid gap-3 md:grid-cols-3 p-2">
+                        <DataField label="Employee ID" value={employment.employeeId} /> 
+                        <DataFieldInput label="Hire Date" id="hireDate" type="date" value={tempEmployment.hireDate} onChange={handleEmploymentChange} />
+                        <DataFieldInput label="Status" id="status" value={tempEmployment.status} onChange={handleEmploymentChange} />
+                        <DataFieldInput label="Primary Branch" id="primaryBranch" value={tempEmployment.primaryBranch} onChange={handleEmploymentChange} />
+                        <DataFieldInput label="Supervisor" id="supervisor" value={tempEmployment.supervisor} onChange={handleEmploymentChange} />
+                        <DataFieldInput label="Union / Non-union" id="unionStatus" type="select" value={tempEmployment.unionStatus} onChange={handleEmploymentChange} options={['Union', 'Non-union']} />
+                    </div>
+                )}
+            </div>
+
+            {/* Pay & Rates Section */}
+            <div className="border">
+                <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
+                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                        Pay & Rates (Summary)
+                    </h3>
+                    {!isPayEditing ? (
+                        <button
+                            onClick={handleEditPay}
+                            className="text-[10px] retro-btn py-1">
+                            Edit
+                        </button>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                            <button
+                                onClick={handleCancelPay}
+                                className="text-[10px] retro-btn py-1">
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSavePay}
+                                className="text-[10px] retro-btn py-1">
+                                Save Changes
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                {/* Pay View Mode */}
+                {!isPayEditing ? (
+                    <div className="grid gap-3 md:grid-cols-3 p-2">
+                        <DataField label="Base Hourly" value={pay.baseHourly} />
+                        <DataField label="Overtime" value={pay.overtime} />
+                        <DataField label="Holiday Rate" value={pay.holidayRate} />
+                        <DataField label="Travel / Mileage" value={pay.travelRate + ' / mile'} />
+                        <DataField label="Pay Cycle" value={pay.payCycle} />
+                    </div>
+                ) : (
+                    /* Pay Edit Mode */
+                    <div className="grid gap-3 p-2 md:grid-cols-3">
+                        <DataFieldInput label="Base Hourly ($)" id="baseHourly" value={tempPay.baseHourly.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 21.50" />
+                        <DataFieldInput label="Overtime" id="overtime" value={tempPay.overtime} onChange={handlePayChange} />
+                        <DataFieldInput label="Holiday Rate" id="holidayRate" value={tempPay.holidayRate} onChange={handlePayChange} />
+                        <DataFieldInput label="Travel Rate ($/mile)" id="travelRate" value={tempPay.travelRate.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 0.65" />
+                        <DataFieldInput label="Pay Cycle" id="payCycle" value={tempPay.payCycle} onChange={handlePayChange} />
+                    </div>
+                )}
+            </div>
+        </section>
+    );
+};
+
+const activityData = [
+    { id: 1, date: "2025-12-02", time: "09:18 AM", type: "visit", icon: "🩺", title: "Completed visit for Mary Johnson", detail: "Clock-out recorded: 09:18 AM · 3.0 hours billed.", meta: "Client: Mary Johnson · Shift: 06:15–09:15" },
+    { id: 2, date: "2025-12-02", time: "08:45 AM", type: "note", icon: "📝", title: "Supervisor note added", detail: "“Arrived early and assisted with extra meal prep at client request.”", meta: "By: Jane Smith (RN)" },
+    { id: 3, date: "2025-12-02", time: "07:55 AM", type: "schedule", icon: "📅", title: "Schedule updated for Thursday", detail: "Visit with James Martin extended by 1 hour (extra ADL support).", meta: "Effective: Thu, 10:00 AM – 3:00 PM" },
+    { id: 4, date: "2025-12-01", time: "04:05 PM", type: "payroll", icon: "💵", title: "Timesheet approved for pay period 11/16–11/30", detail: "32.0 regular hours · 0.0 overtime · 2.5 travel hours.", meta: "Approved by Payroll: R. Turner" },
+    { id: 5, date: "2025-12-01", time: "02:32 PM", type: "visit", icon: "🕒", title: "Late clock-in flagged", detail: "Visit with Robert Young – 14 minutes late.", meta: "Exception cleared by Scheduler · No further action." },
+    { id: 6, date: "2025-12-01", time: "10:08 AM", type: "compliance", icon: "✅", title: "Infection Control training completed", detail: "Online module via LMS · Score: 96%.", meta: "Renewal due: 12/01/2026" },
+    { id: 7, date: "2025-11-29", time: "03:11 PM", type: "profile", icon: "👤", title: "Preferred service radius updated", detail: "Max miles adjusted from 25 to 20.", meta: "Updated by: Scheduler Team" },
+    { id: 8, date: "2025-11-29", time: "11:45 AM", type: "compliance", icon: "📄", title: "TB test recorded", detail: "Result: Negative · Next due: 11/29/2026.", meta: "Recorded by: HR/Compliance" },
+    { id: 9, date: "2025-11-28", time: "05:20 PM", type: "visit", icon: "🩺", title: "Completed visit for James Martin", detail: "Clock-out: 05:20 PM · 4.0 hours billed.", meta: "Client: James Martin · Shift: 1:15–5:15" },
+    { id: 10, date: "2025-11-26", time: "09:05 AM", type: "note", icon: "📝", title: "Internal note: Strong client feedback", detail: "“Hallison consistently arrives on time and communicates changes.”", meta: "By: Client Services" },
+    { id: 11, date: "2025-11-24", time: "03:30 PM", type: "schedule", icon: "📅", title: "New recurring schedule created", detail: "Mon/Wed/Fri · 9:00 AM–12:00 PM for Mary Johnson.", meta: "Effective starting 11/25/2025" },
+    { id: 12, date: "2025-11-23", time: "01:15 PM", type: "payroll", icon: "💵", title: "Mileage payout processed", detail: "12.4 miles @ $0.65/mile.", meta: "Included in pay period 11/01–11/15" },
+];
+
+// Helper hook for debouncing search input
+function useDebounce(value, delay) {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+    React.useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedValue(value);
+        }, delay);
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [value, delay]);
+    return debouncedValue;
+}
+
+const ActivityTab = ({selectedEntity}) => {
+    const [timeframe, setTimeframe] = useState('30');
+    const [typeFilter, setTypeFilter] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [visibleLimit, setVisibleLimit] = useState(10);
+
+    const debouncedSearchTerm = useDebounce(searchTerm, 200);
+
+    const filteredActivity = useMemo(() => {
+        let list = [...activityData];
+
+        const days = parseInt(timeframe, 10);
+        if (timeframe !== 'all' && !isNaN(days)) {
+            const today = new Date();
+            const cutoff = new Date(today);
+            cutoff.setDate(today.getDate() - days);
+            cutoff.setHours(0, 0, 0, 0);
+
+            list = list.filter(item => {
+                const itemDate = new Date(item.date + "T00:00:00");
+                return itemDate >= cutoff;
+            });
+        }
+
+        if (typeFilter) {
+            list = list.filter(item => item.type === typeFilter);
+        }
+
+        const term = debouncedSearchTerm.trim().toLowerCase();
+        if (term) {
+            list = list.filter(item => {
+                const blob = (item.title + item.detail + item.meta).toLowerCase();
+                return blob.includes(term);
+            });
+        }
+
+        list.sort((a, b) => {
+            if (a.date !== b.date) {
+                return b.date.localeCompare(a.date);
+            }
+            return b.time.localeCompare(a.time);
+        });
+
+        return list;
+    }, [timeframe, typeFilter, debouncedSearchTerm]);
+
+    const loadMore = () => {
+        setVisibleLimit(prev => prev + 10);
+    };
+
+    const handleFilterChange = (setter) => (e) => {
+        setter(e.target.value);
+    };
+
+    React.useEffect(() => {
+        setVisibleLimit(10);
+    }, [timeframe, typeFilter, debouncedSearchTerm]);
+
+    const groupedActivity = useMemo(() => {
+        const map = new Map();
+        const slice = filteredActivity.slice(0, visibleLimit);
+
+        slice.forEach(item => {
+            if (!map.has(item.date)) map.set(item.date, []);
+            map.get(item.date).push(item);
+        });
+
+        return Array.from(map.entries());
+    }, [filteredActivity, visibleLimit]);
+
+    const formatDateLabel = (iso) => {
+        const d = new Date(iso + "T00:00:00");
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+
+        const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
+
+        if (isSameDay(d, today)) return "Today";
+        if (isSameDay(d, yesterday)) return "Yesterday";
+
+        return d.toLocaleDateString("en-US", {
+            weekday: "short",
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    };
+
+    return (
+        <section id="tab-activity" className="tab-panel space-y-4">
+            <div className="bg-white border  px-4 py-3 text-[11px]">
+
+                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-3">
+                    <div>
+                        <h2 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Recent Activity
+                        </h2>
+                        <p className="text-[10px] text-legacy-muted">
+                            Stream of visits, schedules, payroll, compliance, and profile changes.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        {/* Timeframe Filter */}
+                        <div>
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
+                                Timeframe
+                            </label>
+                            <select
+                                id="timeframeFilter"
+                                value={timeframe}
+                                onChange={handleFilterChange(setTimeframe)}
+                                className="retro-input">
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="all">All</option>
+                            </select>
+                        </div>
+                        {/* Type Filter */}
+                        <div>
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
+                                Type
+                            </label>
+                            <select
+                                id="typeFilter"
+                                value={typeFilter}
+                                onChange={handleFilterChange(setTypeFilter)}
+                                className="retro-input">
+                                <option value="">All</option>
+                                <option value="visit">Visits</option>
+                                <option value="schedule">Schedule</option>
+                                <option value="payroll">Payroll</option>
+                                <option value="compliance">Compliance</option>
+                                <option value="profile">Profile/Admin</option>
+                                <option value="note">Notes</option>
+                            </select>
+                        </div>
+                        {/* Search Input */}
+                        <div>
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
+                                Search
+                            </label>
+                            <input
+                                id="activitySearch"
+                                type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Client, action, keyword..."
+                                className="retro-input"/>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Scrollable list */}
+                <div className="border  max-h-[420px] overflow-y-auto">
+                    <div id="activityList" className="divide-y divide-legacy-border">
+                        {groupedActivity.length === 0 ? (
+                            <div className="px-4 py-6 text-center text-[11px] text-legacy-muted">
+                                No activity matches the current filters.
+                            </div>
+                        ) : (
+                            groupedActivity.map(([date, items]) => (
+                                <div key={date} className="">
+                                    {/* Date Group Header */}
+                                    <div className="sticky top-0 background-color  px-3 py-1.5 border-b flex items-center justify-between z-10">
+                                        <div className="text-[10px] font-semibold uppercase tracking-wide text-legacy-muted">
+                                            {formatDateLabel(date)}
+                                        </div>
+                                        <div className="text-[10px] text-legacy-muted">
+                                            {items.length} entr{items.length === 1 ? "y" : "ies"}
+                                        </div>
+                                    </div>
+
+                                    {/* Activity Items */}
+                                    {items.map(item => (
+                                        <div key={item.id} className="flex gap-3 py-2 p-2 border-b last:border-b-0">
+                                            <div className="pt-0.5">
+                                                <div className="h-6 w-6 rounded border bg-white flex items-center justify-center text-[12px]">
+                                                    {item.icon}
+                                                </div>
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <div className="font-semibold text-legacy-header truncate">
+                                                            {item.title}
+                                                        </div>
+                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border bg-white text-[10px] text-legacy-muted">
+                                                            {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-[10px] text-legacy-muted whitespace-nowrap">
+                                                        {item.time}
+                                                    </div>
+                                                </div>
+                                                <div className="mt-0.5 text-legacy-text">
+                                                    {item.detail}
+                                                </div>
+                                                <div className="mt-0.5 text-[10px] text-legacy-muted">
+                                                    {item.meta}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+
+                {/* Footer and Load More */}
+                <div className="mt-2 flex items-center justify-between text-[10px] text-legacy-muted">
+                    <div>
+                        Older items are retained in the audit log and may be archived per policy.
+                    </div>
+                    <button
+                        id="loadMoreBtn"
+                        onClick={loadMore}
+                        disabled={visibleLimit >= filteredActivity.length}
+                        className="text-[10px] retro-btn py-1 disabled:opacity-50">
+                        {visibleLimit >= filteredActivity.length ? 'All Activity Loaded' : 'Load older activity'}
+                    </button>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const NotesTab = ({selectedEntity}) => {
+    const initialNotes = [
+        {
+            id: 1,
+            title: "Consistent positive feedback from clients",
+            body: "Multiple clients have commented on his calm demeanor and ability to redirect anxious situations. Suitable for higher-acuity dementia cases with supervision.",
+            category: "performance",
+            visibility: "internal",
+            author: "Jane Smith (RN)",
+            createdAt: "2025-11-30T10:05:00Z",
+            pinned: true
+        },
+        {
+            id: 2,
+            title: "Prefers Yakima core service area",
+            body: "Requests to remain within ~20 miles of Yakima center when possible. Will occasionally accept longer drives if scheduled in advance and mileage is clear.",
+            category: "scheduling",
+            visibility: "internal",
+            author: "Scheduler Team",
+            createdAt: "2025-11-29T15:20:00Z",
+            pinned: false
+        },
+        {
+            id: 3,
+            title: "Strong with dementia clients",
+            body: "Has completed dementia in-service training. Shows strong patience and uses validation techniques consistently. Consider for clients with moderate cognitive impairment. This is a very long note body designed to test the 'Show more' and 'Show less' functionality exactly as demonstrated in the vanilla HTML example provided, ensuring that the truncation occurs properly and the toggle button appears only when the text exceeds the visual limit of 220 characters.",
+            category: "clinical",
+            visibility: "shareable",
+            author: "Clinical Lead",
+            createdAt: "2025-11-25T09:40:00Z",
+            pinned: true
+        },
+        {
+            id: 4,
+            title: "Boundary reminder – no non-care tasks",
+            body: "Clarified that tasks like deep cleaning garages and heavy lifting outside care plan are not appropriate. Caregiver acknowledged and verbalized understanding.",
+            category: "behavior",
+            visibility: "internal",
+            author: "Jane Smith (RN)",
+            createdAt: "2025-11-20T14:12:00Z",
+            pinned: false
+        },
+        {
+            id: 5,
+            title: "Great with short-notice fills",
+            body: "Frequently accepts last-minute coverage when available. Use for short-notice visits when within service radius.",
+            category: "scheduling",
+            visibility: "internal",
+            author: "Scheduler Team",
+            createdAt: "2025-11-15T11:35:00Z",
+            pinned: false
+        }
+    ];
+
+    const categoryOptions = [
+        { value: "general", label: "General" },
+        { value: "performance", label: "Performance" },
+        { value: "scheduling", label: "Scheduling" },
+        { value: "clinical", label: "Clinical" },
+        { value: "behavior", label: "Behavior / Risk" },
+    ];
+
+    const visibilityOptions = [
+        { value: "internal", label: "Internal only" },
+        { value: "shareable", label: "Shareable with client-facing team (non-client)" },
+    ];
+
+
+    const formatDateTime = (iso) => {
+        const d = new Date(iso);
+        return d.toLocaleString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    };
+
+    const getCategoryLabel = (category) => {
+        return categoryOptions.find(o => o.value === category)?.label || 'General';
+    };
+
+    const getVisibilityLabel = (visibility) => {
+        return visibilityOptions.find(o => o.value === visibility)?.label || 'Internal only';
+    };
+
+    // Custom hook for debouncing search input
+    const useDebounce = (value, delay) => {
+        const [debouncedValue, setDebouncedValue] = useState(value);
+        React.useEffect(() => {
+            const handler = setTimeout(() => {
+                setDebouncedValue(value);
+            }, delay);
+            return () => {
+                clearTimeout(handler);
+            };
+        }, [value, delay]);
+        return debouncedValue;
+    };
+
+
+    // --- State Management ---
+    const [notes, setNotes] = useState(initialNotes);
+    const [isComposerOpen, setIsComposerOpen] = useState(false);
+
+    const [categoryFilter, setCategoryFilter] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [pinnedOnly, setPinnedOnly] = useState(false);
+
+    const [newNote, setNewNote] = useState({
+        title: '',
+        body: '',
+        category: 'general',
+        visibility: 'internal'
+    });
+
+    const debouncedSearchTerm = useDebounce(searchTerm, 200);
+
+    // --- Handlers (Memoized for use in sub-components) ---
+
+    const handleNewNoteChange = (e) => {
+        setNewNote(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const handleCancelComposer = () => {
+        setNewNote({
+            title: '',
+            body: '',
+            category: 'general',
+            visibility: 'internal'
+        });
+        setIsComposerOpen(false);
+    };
+
+    const handleSaveNewNote = () => {
+        if (!newNote.title.trim() || !newNote.body.trim()) {
+            alert("Please enter a title and note body.");
+            return;
+        }
+
+        const newId = notes.length ? Math.max(...notes.map(n => n.id)) + 1 : 1;
+
+        const savedNote = {
+            id: newId,
+            title: newNote.title.trim(),
+            body: newNote.body.trim(),
+            category: newNote.category,
+            visibility: newNote.visibility,
+            author: 'Current User (Demo)',
+            createdAt: new Date().toISOString(),
+            pinned: false,
+        };
+
+        setNotes([savedNote, ...notes]);
+        handleCancelComposer();
+    };
+
+    const handleTogglePin = useCallback((id) => {
+        setNotes(prevNotes =>
+            prevNotes.map(note =>
+                note.id === id ? { ...note, pinned: !note.pinned } : note
+            )
+        );
+    }, []);
+
+    const handleFilterChange = (setter) => (e) => {
+        setter(e.target.value);
+    };
+    const handlePinnedToggle = (e) => {
+        setPinnedOnly(e.target.checked);
+    };
+
+    // --- Logic: Filtering and Sorting ---
+    const filteredAndSortedNotes = useMemo(() => {
+        let list = [...notes];
+        const term = debouncedSearchTerm.toLowerCase();
+
+        // 1. Filtering
+        list = list.filter(note => {
+            const matchesCategory = !categoryFilter || note.category === categoryFilter;
+            const matchesPinned = !pinnedOnly || note.pinned;
+
+            const matchesSearch = !term || (
+                note.title.toLowerCase().includes(term) ||
+                note.body.toLowerCase().includes(term) ||
+                note.author.toLowerCase().includes(term) ||
+                getCategoryLabel(note.category).toLowerCase().includes(term)
+            );
+
+            return matchesCategory && matchesPinned && matchesSearch;
+        });
+
+        // 2. Sorting (Pinned first, then newest by createdAt)
+        list.sort((a, b) => {
+            if (a.pinned !== b.pinned) {
+                return a.pinned ? -1 : 1;
+            }
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        return list;
+    }, [notes, categoryFilter, debouncedSearchTerm, pinnedOnly]);
+
+
+    // --- Nested Component: NoteItem (Handles expand/collapse and Pin) ---
+    const NoteItem = React.memo(({ note }) => {
+        const [isExpanded, setIsExpanded] = useState(false);
+        const textLimit = 220;
+        const requiresToggle = note.body.length > textLimit;
+
+        const displayedBody = useMemo(() => {
+            if (isExpanded || !requiresToggle) {
+                return note.body;
+            }
+            return note.body.slice(0, textLimit) + "…";
+        }, [note.body, isExpanded, requiresToggle]);
+
+        const pinClasses = note.pinned ? "text-amber-500" : "text-legacy-muted";
+        const pinTitle = note.pinned ? "Unpin note" : "Pin note";
+        const pinSymbol = note.pinned ? "★" : "☆";
+
+        return (
+            <div className="px-3 py-3 border-b last:border-b-0 flex gap-3">
+                <div className="pt-0.5">
+                    <button
+                        className={`h-6 w-6 rounded border bg-white flex items-center justify-center text-[12px] ${pinClasses}`}
+                        title={pinTitle}
+                        onClick={() => handleTogglePin(note.id)}>
+                        {pinSymbol}
+                    </button>
+                </div>
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="font-semibold text-legacy-header truncate">
+                                    {note.title}
+                                </div>
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border bg-white text-[10px] text-legacy-muted">
+                                    {getCategoryLabel(note.category)}
+                                </span>
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border bg-white text-[10px] text-legacy-muted">
+                                    {getVisibilityLabel(note.visibility)}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="text-[10px] text-legacy-muted whitespace-nowrap">
+                            {formatDateTime(note.createdAt)}
+                        </div>
+                    </div>
+                    <div className="mt-1 text-legacy-text note-body">
+                        {displayedBody}
+                    </div>
+                    {requiresToggle && (
+                        <button
+                            className="mt-1 text-[10px] text-legacy-accent hover:underline"
+                            onClick={() => setIsExpanded(prev => !prev)}
+                        >
+                            {isExpanded ? 'Show less' : 'Show more'}
+                        </button>
+                    )}
+                    <div className="mt-1 text-[10px] text-legacy-muted">
+                        By: {note.author}
+                    </div>
+                </div>
+            </div>
+        );
+    });
+
+    // --- Render ---
+    return (
+        <section id="tab-notes" className="tab-panel space-y-4">
+            <div className="bg-white border  px-4 py-3 text-[11px]">
+
+                {/* Card header + “Add note” toggle */}
+                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-3">
+                    <div>
+                        <h2 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Internal Notes
+                        </h2>
+                        <p className="text-[10px] text-legacy-muted">
+                            Notes here are visible to supervisors, schedulers, and admin staff only (unless marked as shareable).
+                        </p>
+                    </div>
+                    <button
+                        id="toggleComposerBtn"
+                        onClick={() => setIsComposerOpen(prev => !prev)}
+                        className="text-[10px] flex flex-row gap-1 items-center retro-btn py-1">
+                        <span className="text-xs">＋</span>
+                        <span>New Note</span>
+                    </button>
+                </div>
+
+                {/* New note composer */}
+                {isComposerOpen && (
+                    <div
+                        id="composer"
+                        className="mb-3 border  p-2">
+                        <div className="grid grid-cols-2 gap-2">
+                            <div className=" mr-0 md:mr-3">
+                                <label className="block text-[10px] uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                    Note Title
+                                </label>
+                                <input
+                                    name="title"
+                                    type="text"
+                                    value={newNote.title}
+                                    onChange={handleNewNoteChange}
+                                    className="w-full retro-input"
+                                    placeholder="Brief summary, e.g. 'Strong with dementia clients'"
+                                />
+                            </div>
+                            <div className="flex flex-row gap-2">
+                                <div className='w-1/2'>
+                                    <label className="block text-[10px] uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                        Category
+                                    </label>
+                                    <select
+                                        name="category"
+                                        value={newNote.category}
+                                        onChange={handleNewNoteChange}
+                                        className="w-full retro-input">
+                                        {categoryOptions.map(opt => (
+                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div  className='w-1/2'>
+                                    <label className="block text-[10px] uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                        Visibility
+                                    </label>
+                                    <select
+                                        name="visibility"
+                                        value={newNote.visibility}
+                                        onChange={handleNewNoteChange}
+                                        className="w-full retro-input">
+                                        {visibilityOptions.map(opt => (
+                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-3">
+                            <label className="block text-[10px] uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                Note Body
+                            </label>
+                            <textarea
+                                name="body"
+                                rows="3"
+                                value={newNote.body}
+                                onChange={handleNewNoteChange}
+                                className="w-full retro-input resize-y"
+                                placeholder="Enter details. Avoid PHI unless required by policy; use client initials if needed."></textarea>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-[10px] text-legacy-muted">
+                                Notes are timestamped and attributed to the current user in the audit log.
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px]">
+                                <button
+                                    onClick={handleCancelComposer}
+                                    type="button"
+                                    className="text-[10px] retro-btn py-1">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSaveNewNote}
+                                    type="button"
+                                    className="text-[10px] retro-btn py-1">
+                                    Save Note
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Filters row */}
+                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <div>
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
+                                Category
+                            </label>
+                            <select
+                                id="categoryFilter"
+                                value={categoryFilter}
+                                onChange={handleFilterChange(setCategoryFilter)}
+                                className="retro-input">
+                                <option value="">All</option>
+                                {categoryOptions.map(opt => (
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
+                                Search
+                            </label>
+                            <input
+                                id="notesSearch"
+                                type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Keyword, author, tag..."
+                                className="retro-input"/>
+                        </div>
+                        <label className="mt-1 inline-flex items-center gap-1 text-[10px] text-legacy-muted">
+                            <input
+                                id="pinnedOnly"
+                                type="checkbox"
+                                checked={pinnedOnly}
+                                onChange={handlePinnedToggle}
+                                className="rounded"/>
+                            <span>Show pinned only</span>
+                        </label>
+                    </div>
+                    <div className="text-[10px] text-legacy-muted">
+                        <span id="notesCount" className="font-semibold text-legacy-header">{filteredAndSortedNotes.length}</span> notes · latest first
+                    </div>
+                </div>
+
+                {/* Notes list (scrollable) */}
+                <div className="border  max-h-[360px] overflow-y-auto" id="notesContainer">
+                    {filteredAndSortedNotes.length === 0 ? (
+                        <div className="px-4 py-6 text-center text-[11px] text-legacy-muted">
+                            No notes match the current filters.
+                        </div>
+                    ) : (
+                        filteredAndSortedNotes.map(note => (
+                            <NoteItem
+                                key={note.id}
+                                note={note}
+                            />
+                        ))
+                    )}
+                </div>
+
+                {/* Footer hint */}
+                <div className="mt-2 text-[10px] text-legacy-muted">
+                    Older notes remain in the full audit log and may be exported as needed.
+                </div>
+            </div>
+        </section>
+    );
+};
+// --- Main Application Component ---
+
+const tabComponents = {
+    overview: OverviewTab,
+    demographics: DemographicsTab,
+    employment: EmploymentTab,
+    activity: ActivityTab,
+    notes: NotesTab,
+};
+
+const CaregiverProfile = () => {
+    const [activeTab, setActiveTab] = useState('overview');
+    const ActiveComponent = tabComponents[activeTab];
+    const {clientId } = useParams();
+    const {fetchCaregiversDetails, initialVisits} = useContext(VisitsContext);
+
+    
+    const VALID_STATUSES = ["Scheduled", "Completed", "Inprogress", "Verified"];
+
+    const tabs = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'demographics', label: 'Demographics' },
+        { id: 'employment', label: 'Employment & Pay' },
+        { id: 'activity', label: 'Activity' },
+        { id: 'notes', label: 'Notes' },
+    ];
+    const [allCaregiverDetails, setAllCaregiverDetails] = useState();
+    const [selectedEntity, setSelectedEntity] = useState({});
 
     useEffect(() => {
-        fetchCaregiversDetails();
+        const fetcDetails = async () => {
+            await fetchCaregiversDetails();
+
+            const caregiverDetails = getGlobalCaregiverDetails();      
+            setAllCaregiverDetails(caregiverDetails);
+        }
+        fetcDetails();
     },[clientId])
 
-  const allCaregiverDetails = getGlobalCaregiverDetails();
-
-  const [selectedCaregiver, setSelectedCaregiver] = useState({});
-
-  useEffect(() => {
-      const Caregiver = allCaregiverDetails?.find(
-          (c) => String(c.caregiverId) === String(clientId)
-      );
-      setSelectedCaregiver(Caregiver || {});
-  }, [clientId, allCaregiverDetails]);
-
-  const renderComponent =() => {
-    return(
-      active === 'Personal' ? <PersonalInformation selectedCaregiver={selectedCaregiver} />:
-      active === 'ClockInCare' ? <ClockInCareInformation selectedCaregiver={selectedCaregiver} />:
-      active === 'Account' ? <MobileLogin selectedCaregiver={selectedCaregiver} />:
-      null
-    )
-  }
-  return (
-    loading ? 
-      <div className='w-full h-[70vh] flex items-center justify-center'>
-        <Loader/>
-      </div>:
-      <div className='flex flex-col w-full'>
-
-        <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row'>
-          <div className='relative' onClick={() => setActive('Personal')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Personal' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>Personal Information</span>
-          </div>
-          <div className='relative' onClick={() => setActive('ClockInCare')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'ClockInCare' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>ClockInCare Information</span>
-          </div>
-          <div className='relative' onClick={() => setActive('Account')}>
-              <span className={`px-3 py-1 font-medium cursor-pointer dark-blue-text whitespace-nowrap text-xs ${ active === 'Account' ? 'retro-tab-active text-white' : 'retro-tab-inactive'}`}>Account Information</span>
-          </div>
-        </div>
-
-        <div className='p-2'>
-          {renderComponent()}
-        </div>
-
-      </div>
-  )
-}
-
-export default CareGiverProfile
 
 
-const PersonalInformation = ({ selectedCaregiver }) => {
-  const {clientId} = useParams();
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+    useEffect(() => {
+        const entity =  allCaregiverDetails?.find(c => String(c.caregiverId) === String(clientId))
+        setSelectedEntity(entity || {});
+    }, [clientId, allCaregiverDetails]);
 
-  const parseDOB = (dobString) => {
-    if (!dobString) {
-      return { age: "N/A", dobMonth: "N/A", dobDay: "N/A", dobYear: "N/A" }
-    }
+    useEffect(() => {
+        console.log('selectedEntity', JSON.stringify(selectedEntity, null, 4));
+    },[selectedEntity]);
 
-    const dob = new Date(dobString)
-    if (isNaN(dob)) {
-      console.error("Invalid DOB:", dobString)
-      return { age: "N/A", dobMonth: "N/A", dobDay: "N/A", dobYear: "N/A" }
-    }
 
-    const now = new Date()
-    let age = now.getFullYear() - dob.getFullYear()
-    const hasHadBirthdayThisYear =
-      now.getMonth() > dob.getMonth() ||
-      (now.getMonth() === dob.getMonth() && now.getDate() >= dob.getDate())
-    if (!hasHadBirthdayThisYear) age--
+    const calculateWeeklyVisitStats = (data, caregiverId, setStats) => {
+        if (!Array.isArray(data) || !caregiverId) {
+            setStats({ numberOfVisitsThisWeek: 0, hoursScheduledThisWeek: 0 });
+            return;
+        }
 
-    const dobMonth = months[dob.getMonth()]
-    const dobDay = dob.getDate()
-    const dobYear = dob.getFullYear()
+        const startOfWeek = dayjs().startOf("week");
+        const endOfWeek = dayjs().endOf("week");
 
-    return { age, dobMonth, dobDay, dobYear }
-  }
+        const caregiverVisits = data.filter(v => v.caregiverId === caregiverId);
 
-  const [editing, setEditing] = useState(false)
-  const [data, setData] = useState({})
-  const [profileImage, setProfileImage] = useState(null)
+        const thisWeekVisits = caregiverVisits.filter(visit =>
+            dayjs(visit.startingTime).isBetween(startOfWeek, endOfWeek, null, "[]")
+        );
 
-  useEffect(() => {
-    const { age, dobMonth, dobDay, dobYear } = parseDOB(selectedCaregiver?.dateOfBirth)
+        const numberOfVisitsThisWeek = thisWeekVisits.length;
 
-    setData({
-      firstName: selectedCaregiver?.firstName || "N/A",
-      middleInitial: selectedCaregiver?.middleName || "N/A",
-      lastName: selectedCaregiver?.lastName || "N/A",
-      goesBy: selectedCaregiver?.userName || "N/A",
-      gender: selectedCaregiver?.gender || "N/A",
-      dob:selectedCaregiver?.dateOfBirth,
-      dobMonth,
-      dobDay,
-      dobYear,
-      age,
-      ethnicity: selectedCaregiver?.race || "N/A",
-      licenseNumber: "xxxxxxx",
-      dlIssueMonth: "",
-      dlIssueDay: "",
-      dlIssueYear: ""
-    })
-  }, [selectedCaregiver])
+        const hoursScheduledThisWeek = thisWeekVisits
+            .filter(v => VALID_STATUSES.includes(v.status))
+            .reduce((sum, visit) => {
+            const start = dayjs(visit.startingTime);
+            const end = dayjs(visit.endingTime);
+            const diffHours = dayjs.duration(end.diff(start)).asHours();
+            return sum + diffHours;
+            }, 0);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setData(prev => ({ ...prev, [name]: value }))
-  }
-
-  const toggleEdit = () => {
-    setEditing(!editing)
-  }
-
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0]
-    if (file) setProfileImage(URL.createObjectURL(file))
-  }
-
-  const cleanObject = (obj) => {
-    if (!obj || typeof obj !== 'object') return obj;
-
-    return Object.entries(obj).reduce((acc, [key, value]) => {
-      if (Array.isArray(value)) {
-        const cleanedArray = value
-          .map(item => (typeof item === 'object' ? cleanObject(item) : item))
-          .filter(item => item !== null && item !== undefined && item !== '' && item !== 'N/A');
-
-        if (cleanedArray.length) acc[key] = cleanedArray;
-      } else if (typeof value === 'object') {
-        const cleanedValue = cleanObject(value);
-        if (cleanedValue && Object.keys(cleanedValue).length) acc[key] = cleanedValue;
-      } else if (value !== null && value !== undefined && value !== '' && value !== 'N/A') {
-        acc[key] = value;
-      }
-
-      return acc;
-    }, {});
-  };
-
-  const generateRequestBody = (data) => {
-    const reqBody = {
-      firstName: data.firstName,
-      middleName: data.middleInitial,
-      lastName: data.lastName,
-      userName: data.goesBy,
-      dateOfBirth: data.dob,
-      gender: data.gender,
-      caregiver: {
-        race: data.ethnicity
-      }
+        setStats({
+            numberOfVisitsThisWeek,
+            hoursScheduledThisWeek,
+        });
     };
 
-    return cleanObject(reqBody);
-  };
 
-  const[loading, setLoading] = useState(false);
-  const[showPopUp, setShowPopUp] = useState(false);
-  const[popUpTitle, setPopUpTitle] = useState('');
-  const[popUpMessage, setPopUpMessage] = useState('');
+    const [stats, setStats] = useState({
+        numberOfVisitsThisWeek: 0,
+        hoursScheduledThisWeek: 0,
+    });
 
-  const handleSaveEdits = async(e) => {
-      setLoading(true);
-      try{
-          const reqBody = generateRequestBody(data);
-          console.log('requestBody:',JSON.stringify(reqBody, null, 4));
-
-          const response = await axios.patch(`https://api.clockincare.com/Caregiver/${clientId}`,reqBody, {
-              headers: {
-                  Authorization: `Bearer ${localStorage.getItem('token')}`
-              }
-          });
-          if(response){
-              setShowPopUp(true);
-              setPopUpTitle('Caregiver Form');
-              setPopUpMessage('Caregiver information updated successfully!');
-          }
-      }catch(error){
-          console.log('error updating caregiver',error);
-          setShowPopUp(true);
-          setPopUpTitle('Caregiver Form');
-          setPopUpMessage('Unable to update client information!');
-      }finally{
-          setLoading(false);
-      }
-      
-  };
-
-  return (
-    <>
-      {showPopUp &&<ToastModal
-          title={popUpTitle}
-          message={popUpMessage}
-          onClose={() => setShowPopUp(false)}
-      />}
-      <div className="w-full mx-auto h-[65vh] overflow-auto border relative">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border-b background-color">
-          <h2 className="text-lg font-semibold text-gray-800">Personal Information</h2>
-          <button onClick={toggleEdit} className="retro-btn text-sm">
-            EDIT
-          </button>
-        </div>
-
-        <div className="flex gap-6 p-2">
-          <div className="flex-1 space-y-4 text-sm text-gray-800">
-            {/* First, Middle, Last, Goes By */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>First Name</label>
-              <div className="col-span-3">{data.firstName}</div>
-
-              <label>Middle Initial</label>
-              <div className="col-span-3">{data.middleInitial || "-"}</div>
-
-              <label>Last Name</label>
-              <div className="col-span-3">{data.lastName}</div>
-
-              <label>Goes By</label>
-              <div className="col-span-3">{data.goesBy || "-"}</div>
-            </div>
-
-            {/* Gender */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>Gender</label>
-              <div className="col-span-3">{data.gender}</div>
-            </div>
-
-            {/* DOB */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>Date of Birth</label>
-              <div className="col-span-3">
-                {`${data.dobMonth} ${data.dobDay}, ${data.dobYear}`}
-              </div>
-            </div>
-
-            {/* Age */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>Entered Age</label>
-              <div className="col-span-3">{data.age}</div>
-            </div>
-
-            {/* Ethnicity */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>Ethnicity</label>
-              <div className="col-span-3">{data.ethnicity || "-"}</div>
-            </div>
-
-            {/* DL Number */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>Driver License Number</label>
-              <div className="col-span-3 flex items-center gap-2">
-                <span>{data.licenseNumber}</span>
-                <ShieldIcon className="text-green-500" />
-              </div>
-            </div>
-
-            {/* DL Issue Date */}
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <label>DL Issue Date</label>
-              <div className="col-span-3">
-                {data.dlIssueMonth && data.dlIssueDay && data.dlIssueYear
-                  ? `${data.dlIssueMonth} ${data.dlIssueDay}, ${data.dlIssueYear}`
-                  : "-"}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {editing && (
-          <RetroModal
-            open={editing}
-            overlay={true}
-            title="Edit Personal Information"
-            onClose={toggleEdit}
-            loading={loading}
-            onSave={() => {
-              handleSaveEdits();
-              toggleEdit();
-              /* toggleEdit() */
-            }}>
-            <div className="space-y-4">
-              {/* First, Middle, Last, Goes By */}
-              <div className="grid grid-cols-1 gap-4 items-center">
-                <label>First Name</label>
-                <input name="firstName" value={data.firstName} onChange={handleChange} className="retro-input" />
-
-                <label>Middle Initial</label>
-                <input name="middleInitial" value={data.middleInitial} onChange={handleChange} className="retro-input" />
-
-                <label>Last Name</label>
-                <input name="lastName" value={data.lastName} onChange={handleChange} className="retro-input" />
-
-                <label>Goes By</label>
-                <input name="goesBy" value={data.goesBy} onChange={handleChange} className="retro-input" />
-              </div>
-
-              {/* Gender */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Gender</label>
-                <div className="col-span-3 flex gap-4 items-center">
-                  <label className="flex items-center gap-1">
-                    <input type="radio" name="gender" value="Female" checked={data.gender === "Female"} onChange={handleChange} className="retro-input" /> Female
-                  </label>
-                  <label className="flex items-center gap-1">
-                    <input type="radio" name="gender" value="Male" checked={data.gender === "Male"} onChange={handleChange} className="retro-input" /> Male
-                  </label>
-                </div>
-              </div>
-
-              {/* DOB */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Date of Birth</label>
-                <div className="col-span-3 flex gap-2 items-center">
-                  <select name="dobMonth" value={data.dobMonth} onChange={handleChange} className="retro-input">
-                    {months.map(m => <option key={m}>{m}</option>)}
-                  </select>
-                  <input name="dobDay" value={data.dobDay} onChange={handleChange} className="retro-input" />
-                  <input name="dobYear" value={data.dobYear} onChange={handleChange} className="retro-input w-22" />
-                </div>
-              </div>
-
-              {/* Age */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Entered Age</label>
-                <input name="age" value={data.age} onChange={handleChange} className="retro-input col-span-3" />
-              </div>
-
-              {/* Ethnicity */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Ethnicity</label>
-                <input name="ethnicity" value={data.ethnicity} onChange={handleChange} className="retro-input col-span-3" />
-              </div>
-
-              {/* DL Number */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Driver License Number</label>
-                <input name="licenseNumber" value={data.licenseNumber} onChange={handleChange} className="retro-input col-span-3" />
-              </div>
-
-              {/* DL Issue Date */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>DL Issue Date</label>
-                <div className="col-span-3 flex gap-2 items-center">
-                  <select name="dlIssueMonth" value={data.dlIssueMonth} onChange={handleChange} className="retro-input">
-                    <option value="">Month</option>
-                    {months.map(m => <option key={m}>{m}</option>)}
-                  </select>
-                  <input name="dlIssueDay" value={data.dlIssueDay} onChange={handleChange} className="w-14 retro-input" />
-                  <input name="dlIssueYear" value={data.dlIssueYear} onChange={handleChange} className="w-20 retro-input" />
-                </div>
-              </div>
-            </div>
-          </RetroModal>
-        )}
-      </div>
-    </>
-  )
-}
+    useEffect(() => {
+        calculateWeeklyVisitStats(initialVisits,clientId, setStats);
+    }, [initialVisits]);
 
 
+    const getLast3ClientsServed = (data, caregiverId) => {
+        if (!Array.isArray(data) || !caregiverId) return [];
+        const caregiverVisits = data.filter(v => v.caregiverId === caregiverId);
 
-const ClockInCareInformation = ({ selectedCaregiver }) => {
-  const {clientId} = useParams();
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+        if (caregiverVisits.length === 0) return [];
+        const sorted = caregiverVisits.sort(
+            (a, b) => dayjs(b.startingTime).valueOf() - dayjs(a.startingTime).valueOf()
+        );
+        const uniqueClients = [];
+        const seen = new Set();
 
-  const caregiverOptions = ["Companion", "Homemaker", "Personal Care", "Skilled Nurse"]
+        for (const visit of sorted) {
+            if (!seen.has(visit.clientId)) {
+            seen.add(visit.clientId);
+            uniqueClients.push({
+                clientId: visit.clientId,
+                clientName: visit.client,
+            });
+            }
+            if (uniqueClients.length === 3) break;
+        }
+        return uniqueClients.map(client => {
+            const totalVisits = caregiverVisits.filter(
+            v => v.clientId === client.clientId
+            ).length;
 
-  const defaultData = {
-    status: "N/A",
-    caregiverClass: "Companion",
-    applicationDate: { month: "January", day: "26", year: "2020" },
-    interviewDate: { month: "February", day: "3", year: "2020" },
-    hireDate: { month: "March", day: "7", year: "2020" },
-    terminationDate: { month: "", day: "", year: "" },
-    administrator: "Randy Scheduler",
-    region: "N/A",
-    referredBy: ""
-  }
-
-  const [editing, setEditing] = useState(false)
-  const [data, setData] = useState(defaultData)
-
-  useEffect(() => {
-    if (selectedCaregiver) {
-      setData(prev => ({
-        ...prev,
-        status: selectedCaregiver?.user?.chatStatus || prev?.status,
-        region: selectedCaregiver.region || prev.region,
-        referredBy: selectedCaregiver.user.referredBy || prev.referredBy
-      }))
-    }
-  }, [selectedCaregiver])
-
-  const handleChange = (field, value) => {
-    setData(prev => ({ ...prev, [field]: value }))
-  }
-
-  const handleDateChange = (field, part, value) => {
-    setData(prev => ({
-      ...prev,
-      [field]: { ...prev[field], [part]: value }
-    }))
-  }
-
-  const toggleEdit = () => {
-    setEditing(!editing)
-  }
-
-  const cleanObject = (obj) => {
-    if (!obj || typeof obj !== 'object') return obj;
-    return Object.entries(obj).reduce((acc, [key, value]) => {
-      if (Array.isArray(value)) {
-        const cleanedArray = value
-          .map(item => (typeof item === 'object' ? cleanObject(item) : item))
-          .filter(item => item !== null && item !== undefined && item !== '' && item !== 'N/A');
-        if (cleanedArray.length) acc[key] = cleanedArray;
-      } else if (typeof value === 'object') {
-        const cleanedValue = cleanObject(value);
-        if (cleanedValue && Object.keys(cleanedValue).length) acc[key] = cleanedValue;
-      } else if (value !== null && value !== undefined && value !== '' && value !== 'N/A') {
-        acc[key] = value;
-      }
-      return acc;
-    }, {});
-  };
-
-  const generateRequestBody = (data) => {
-    const reqBody = {
-      firstName: data.firstName,
-      caregiver: {
-        race: data.ethnicity,
-        hiredDate:data.hireDate,
-        class:data.caregiverClass,
-        applicationDate:data.createdAt,
-      }
+            return {
+                ...client,
+                totalVisits,
+            };
+        });
     };
 
-    return cleanObject(reqBody);
-  };
+    const [recentClients, setRecentClients] = useState([]);
+        useEffect(() => {
+        if (!initialVisits || initialVisits.length === 0) return;
 
-  const[loading, setLoading] = useState(false);
-  const[showPopUp, setShowPopUp] = useState(false);
-  const[popUpTitle, setPopUpTitle] = useState('');
-  const[popUpMessage, setPopUpMessage] = useState('');
+        const last3 = getLast3ClientsServed(initialVisits, clientId);
+        setRecentClients(last3);
 
-  const handleSaveEdits = async(e) => {
-      setLoading(true);
-      try{
-          const reqBody = generateRequestBody(data);
-          console.log('requestBody:',JSON.stringify(reqBody, null, 4));
+    }, [initialVisits]);
 
-          const response = await axios.patch(`https://api.clockincare.com/Caregiver/${clientId}`,reqBody, {
-              headers: {
-                  Authorization: `Bearer ${localStorage.getItem('token')}`
-              }
-          });
-          if(response){
-              setShowPopUp(true);
-              setPopUpTitle('Caregiver Form');
-              setPopUpMessage('Caregiver information updated successfully!');
-          }
-      }catch(error){
-          console.log('error updating caregiver',error);
-          setShowPopUp(true);
-          setPopUpTitle('Caregiver Form');
-          setPopUpMessage('Unable to update client information!');
-      }finally{
-          setLoading(false);
-      }
-      
-  };
 
-  const renderDateFields = (field) => (
-    <>
-      <select
-        value={data[field].month}
-        onChange={e => handleDateChange(field, "month", e.target.value)}
-        className="retro-input">
-        <option value="">Month</option>
-        {months.map(m => (
-          <option key={m} value={m}>{m}</option>
-        ))}
-      </select>
-      <input
-        value={data[field].day}
-        onChange={e => handleDateChange(field, "day", e.target.value)}
-        className="w-14 retro-input"/>
-      <input
-        value={data[field].year}
-        onChange={e => handleDateChange(field, "year", e.target.value)}
-        className="w-20 retro-input"/>
-    </>
-  )
+    return (
+        <div className="antialiased">
+            <div className="flex items-center justify-center p-2">
+                <div className="w-full flex flex-col gap-4">
+                    {/* MAIN LAYOUT */}
+                    <div className="grid gap-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
+                        {/* LEFT COLUMN: PROFILE SUMMARY (UNCHANGED) */}
+                        <aside className="space-y-2 border p-1">
+                            <section className="bg-white border  p-2">
+                                <div className="flex items-start gap-3">
+                                    <div className="h-16 w-16 rounded-full bg-legacy-surface border flex items-center justify-center text-xs font-semibold text-legacy-muted">
+                                        Photo
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-2">
+                                            <h2 className="text-sm font-semibold text-legacy-header">
+                                                {selectedEntity?.name}
+                                            </h2>
+                                            <span className="px-2 py-0.5 text-[10px] rounded-full border bg-slate-200 font-semibold">
+                                                Caregiver · {selectedEntity?.caregiverAdmin?.user?.userName}
+                                            </span>
+                                        </div>
+                                        <div className="text-[11px] text-legacy-muted mt-1">
+                                            ID: <span className="font-mono">{selectedEntity?.id}</span> · Hired: {selectedEntity?.hiredDate || '-'}
+                                        </div>
+                                        <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                                            <DataField label="Primary Branch" value="Yakima — HomeCare" />
+                                            <DataField label="Status" value={selectedEntity?.user?.chatStatus} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section className="bg-white border  p-2 text-[11px]">
+                                <div className="flex items-center justify-between mb-2">
+                                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                                        Contact & Preferences
+                                    </h3>
+                                </div>
+                                <div className="space-y-2">
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <DataField label="Mobile" value={selectedEntity?.phone || '-'}/>
+                                        <div className="col-span-1">
+                                            <DataField label="Email" value={selectedEntity?.email || '-'} />
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <DataField label="Home Address" value={selectedEntity?.street || '-'} />
+                                        </div>
+                                        <div>
+                                            <DataField label="Preferred Contact" value={[selectedEntity?.phone && "Phone",selectedEntity?.email && "Email",].filter(Boolean).join(" · ")}/>
+                                        </div>
+                                    </div>
+                                    <div className="grid col-span-3 grid-cols-2 gap-2">
+                                        <DataField label="Time Preferences" value="Days · Evenings · No NOC" />
+                                        <DataField label="Client Preference" value="Adults · Seniors" />
+                                    </div>
+                                </div>
+                            </section>
+                            <section className="bg-white border py-2 text-[11px]">
+                                <div className="flex px-2 items-center justify-between mb-2">
+                                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                                        Workload Snapshot
+                                    </h3>
+                                </div>
+                                <div className="grid px-2 grid-cols-3 gap-3">
+                                    <div>
+                                        <div className="text-[10px] text-legacy-muted uppercase tracking-wide">
+                                            Visits This Week
+                                        </div>
+                                        <div className="mt-1 text-lg font-semibold text-legacy-header">
+                                            {stats?.numberOfVisitsThisWeek}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] text-legacy-muted uppercase tracking-wide">
+                                            Hours Scheduled
+                                        </div>
+                                        <div className="mt-1 text-lg font-semibold text-legacy-header">
+                                            {stats?.hoursScheduledThisWeek}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[10px] text-legacy-muted uppercase tracking-wide">
+                                            Rating (Last 90d)
+                                        </div>
+                                        <div className="mt-1 text-lg font-semibold text-legacy-header">
+                                            4.7
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="mt-3 border-t px-2 pt-2">
+                                    <div className="text-[10px] text-legacy-muted mb-1">
+                                        Last 3 Clients Served
+                                    </div>
+                                    <ul className="space-y-0.5">
+                                        {recentClients.map((client) => (
+                                            <li key={client.clientId}>
+                                                • {client.clientName} · {client.totalVisits} visits
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </section>
+                        </aside>
 
-  const renderDateDisplay = (field) => {
-    const { month, day, year } = data[field]
-    return month && day && year ? `${month} ${day}, ${year}` : "-"
-  }
+                        {/* RIGHT COLUMN: TABBED DETAILS */}
+                        <main className="bg-white border  flex flex-col">
 
-  return (
-    <>
-      {showPopUp &&<ToastModal
-          title={popUpTitle}
-          message={popUpMessage}
-          onClose={() => setShowPopUp(false)}
-      />}
-      <div className="w-full mx-auto border h-[65vh] overflow-auto relative">
-        <div className="flex justify-between items-center p-2 border-b background-color">
-          <h2 className="text-[16px] font-semibold text-gray-800">
-            ClockInCare Information
-          </h2>
-          <button onClick={toggleEdit} className="retro-btn text-sm">
-            EDIT
-          </button>
-        </div>
+                            {/* Tabs header */}
+                            <div className="border-b px-2 table-background-color">
+                                <nav className="flex flex-wrap gap-1 text-[11px]" aria-label="Profile sections">
+                                    {tabs.map((tab) => (
+                                        <button
+                                            key={tab.id}
+                                            data-tab={tab.id}
+                                            onClick={() => setActiveTab(tab.id)}
+                                            className={`
+                                                tab-btn px-3 py-2 border-b-2
+                                                ${activeTab === tab.id
+                                                    ? 'border-legacy-accent text-legacy-header font-semibold'
+                                                    : 'border-transparent text-legacy-muted hover:text-legacy-header'
+                                                }
+                                            `}>
+                                            {tab.label}
+                                        </button>
+                                    ))}
+                                </nav>
+                            </div>
 
-        <div className="space-y-4 p-2 text-sm text-gray-800">
-          {/* Status */}
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <label>Status</label>
-            <div className="col-span-3">{data?.status}</div>
-          </div>
-
-          {/* Caregiver Class */}
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <label>Caregiver Class</label>
-            <div className="col-span-3 flex items-center gap-2">
-              <span>{data?.caregiverClass}</span>
-            </div>
-          </div>
-
-          {/* Dates */}
-          {[
-            { label: "Application Date", key: "applicationDate", info: true },
-            { label: "Interview Date", key: "interviewDate" },
-            { label: "Hire Date", key: "hireDate", info: true },
-            { label: "Termination Date", key: "terminationDate", info: true }
-          ].map(({ label, key, info }) => (
-            <div key={key} className="grid grid-cols-4 gap-4 items-center">
-              <label className="flex items-center gap-1">
-                {label} {info && <InfoIcon fontSize="small" className="text-blue-500" />}
-              </label>
-              <div className="col-span-3 flex gap-2 items-center">
-                <span>{renderDateDisplay(key)}</span>
-              </div>
-            </div>
-          ))}
-
-          {/* Other Fields */}
-          {[
-            { label: "Administrator", key: "administrator" },
-            { label: "Region", key: "region" },
-            { label: "Referred By", key: "referredBy" }
-          ].map(({ label, key }) => (
-            <div key={key} className="grid grid-cols-4 gap-4 items-center">
-              <label>{label}</label>
-              <div className="col-span-3">{data[key] || "-"}</div>
-            </div>
-          ))}
-        </div>
-
-        {editing && (
-          <RetroModal
-            open={editing}
-            onClose={toggleEdit}
-            title="Edit ClockInCare Information"
-            loading={loading}
-            onSave={() => {
-              handleSaveEdits();
-            }}
-            overlay={true}>
-            <div className="space-y-4">
-              {/* Status */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Status</label>
-                <input
-                  value={data.status}
-                  onChange={e => handleChange("status", e.target.value)}
-                  className="col-span-3 retro-input"/>
-              </div>
-
-              {/* Caregiver Class - single select */}
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <label>Caregiver Class</label>
-                <select
-                  value={data.caregiverClass}
-                  onChange={e => handleChange("caregiverClass", e.target.value)}
-                  className="col-span-3 retro-input">
-                  {caregiverOptions.map(name => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Dates */}
-              {[
-                { label: "Application Date", key: "applicationDate", info: true },
-                { label: "Interview Date", key: "interviewDate" },
-                { label: "Hire Date", key: "hireDate", info: true },
-                { label: "Termination Date", key: "terminationDate", info: true }
-              ].map(({ label, key, info }) => (
-                <div key={key} className="grid grid-cols-4 gap-4 items-center">
-                  <label className="flex items-center gap-1">
-                    {label} {info && <InfoIcon fontSize="small" className="text-blue-500" />}
-                  </label>
-                  <div className="col-span-3 flex gap-2 items-center">
-                    {renderDateFields(key)}
-                  </div>
+                            {/* Tab content wrapper */}
+                            <div className="flex-1 overflow-y-auto p-2 text-[11px] max-h-[70vh]">
+                                <ActiveComponent selectedEntity={selectedEntity}/>
+                            </div>
+                        </main>
+                    </div>
                 </div>
-              ))}
-
-              {/* Other Fields */}
-              {[
-                { label: "Administrator", key: "administrator" },
-                { label: "Region", key: "region" },
-                { label: "Referred By", key: "referredBy" }
-              ].map(({ label, key }) => (
-                <div key={key} className="grid grid-cols-4 gap-4 items-center">
-                  <label>{label}</label>
-                  <input
-                    value={data[key]}
-                    onChange={e => handleChange(key, e.target.value)}
-                    className="col-span-3 max-w-[500px] retro-input"
-                  />
-                </div>
-              ))}
             </div>
-          </RetroModal>
-        )}
-      </div>
-    </>
-  )
-}
+        </div>
+    );
+};
+
+export default CaregiverProfile;

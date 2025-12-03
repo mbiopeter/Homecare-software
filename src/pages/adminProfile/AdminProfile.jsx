@@ -462,7 +462,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
                         <ArrowLeft className="w-5 h-5 text-[#0096D6]" />
                     </button>}
                     <div className=" text-white ">
-                        <div className="text-2xl font-semibold">{person?.name || user.fullName}</div>
+                        <div className="text-2xl font-semibold">{person?.name || user?.fullName}</div>
                         <div className="text-sm opacity-90">{person?.jobTitle}</div>
                     </div>
                 </div>

@@ -140,6 +140,7 @@ const Equipments = ({ activeEmployee }) => {
                 alert("Please fill all fields for the asset.");
                 return;
             }
+            console.log("Added Asset:", JSON.stringify(formData, null, 4));
             const newAsset = { id: Date.now(), ...formData };
             setAssets((prev) => [...prev, newAsset]);
         }

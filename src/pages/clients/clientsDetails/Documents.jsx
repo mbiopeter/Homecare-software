@@ -93,12 +93,12 @@ export default function Documents() {
                     ? { ...doc, ...newDocDetails, id: doc.id }
                     : doc
             );
-            alert(`Document ${originalDoc.id} replaced with new file: ${formData.file.name}`);
+            
         } else {
             // CREATE LOGIC
             const newId = documents.length > 0 ? Math.max(...documents.map(d => d.id)) + 1 : 1;
             nextDocuments = [...documents, { ...newDocDetails, id: newId }];
-            alert(`New document added: ${newDocDetails.name}`);
+            console.log('newDocDetails', JSON.stringify(newDocDetails, null, 4));
         }
 
         setDocuments(nextDocuments);

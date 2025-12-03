@@ -192,7 +192,7 @@ const Timeoff = ({activeEmployee}) => {
             ...formData,
             status: 'Pending',
         };
-
+        console.log('New Request:', JSON.stringify(newRequest, null, 4));
         setRequests(prev => [newRequest, ...prev]); 
         closeModal();
     };
