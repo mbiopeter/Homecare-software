@@ -9,6 +9,10 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
     const [dragging, setDragging] = useState(false);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
 
+    const [isFullScreen, setIsFullScreen] = useState(false);
+    const [prevPosition, setPrevPosition] = useState({ x: 0, y: 0 });
+    const [prevSize, setPrevSize] = useState({ width: 0, height: 0 });
+
     // Center modal on open
     useEffect(() => {
         if (open && modalRef.current) {
@@ -18,6 +22,20 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
             setPosition({ x: centerX, y: centerY });
         }
     }, [open]);
+
+
+    const toggleFullScreen = () => {
+        if (!modalRef.current) return;
+        if (!isFullScreen) {
+            const rect = modalRef.current.getBoundingClientRect();
+            setPrevPosition(position);
+            setPrevSize({ width: rect.width, height: rect.height });
+            setPosition({ x: 0, y: 0 });
+        } else {
+            setPosition(prevPosition);
+        }
+        setIsFullScreen(!isFullScreen);
+    };
 
     // Close on Escape
     useEffect(() => {
@@ -47,6 +65,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
 
     const startDrag = (e) => {
         if (!modalRef.current) return;
+        //if (!dragging || isFullScreen) return; 
         const rect = modalRef.current.getBoundingClientRect();
         setDragging(true);
         setOffset({ x: e.clientX - rect.left, y: e.clientY - rect.top });
@@ -73,11 +92,18 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="retroTitle"
-                style={{ left: position.x, top: position.y }}
+                style={{ 
+                    left: position.x, 
+                    top: position.y,
+                    width: isFullScreen ? "100vw" : "75vw",
+                    height: isFullScreen ? "100vh" : "75vh",
+                }}
                 className={`z-50 fixed ${
-                large 
-                    ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]' 
-                    : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
+                    isFullScreen
+                        ? "" 
+                        : large 
+                            ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]' 
+                            : 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'
                 }`}>
                 <div className="background-color border border-black rounded ">
                     
@@ -86,16 +112,23 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
                         <div
                             ref={dragBarRef}
                             onMouseDown={startDrag}
-                            className="h-[30px] cursor-move select-none flex items-center gap-2 px-2 header-color shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
+                            className="h-[30px] relative cursor-move select-none flex items-center gap-2 px-2 header-color shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]">
                             <span className="inline-block w-4 h-4 bg-white shadow-[inset_0_0_0_1px_#000]" />
                             <h2 id="retroTitle" className="font-bold text-sm tracking-[0.2px] drop-shadow-[1px_1px_0_rgba(0,0,0,0.35)]">
                                 {title}
                             </h2>
-                            <button
-                                onClick={onClose}
-                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black  text-black font-bold leading-none">
-                                ✕
-                            </button>
+                            <div className="flex flex-row absolute top-[4px] right-2 gap-2 items-center">
+                                <button
+                                    onClick={toggleFullScreen}
+                                    className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black text-black font-bold leading-none">
+                                    {isFullScreen ? "🗗" : "🗖"} 
+                                </button>
+                                <button
+                                    onClick={onClose}
+                                    className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black text-black font-bold leading-none">
+                                    ✕
+                                </button>                                
+                            </div>
                         </div>
 
                         {/* Content wrapper */}
@@ -103,7 +136,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
                             {loading &&<div className="w-full h-full absolute top-0 left-0 z-50 bg-[#94a3b8c2] flex justify-center items-center">
                                 <Loader type="white"/>
                             </div>}
-                            <div className={`bg-slate-300 border border-black ${type !== 'file' ? 'p-3 space-y-3': 'p-0'} max-h-[min(70vh,520px)] h-[400px] overflow-auto `}>
+                            <div className={`bg-slate-300 border border-black ${type !== 'file' ? 'p-3 space-y-3': 'p-0'} ${isFullScreen ? "max-h-[96vh] h-[calc(96vh-60px)]" : "max-h-[min(70vh,520px)] h-[400px]"} overflow-auto `}>
                                 {children}
                             </div>
 
@@ -302,6 +335,7 @@ export const RetroMultiStepModal = ({
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [currentStep, setCurrentStep] = useState(0);
 
+
     // Center modal on open
     useEffect(() => {
         if (open && modalRef.current) {
@@ -375,7 +409,10 @@ export const RetroMultiStepModal = ({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="retroTitle"
-                style={{ left: position.x, top: position.y }}
+                style={{ 
+                    left: position.x, 
+                    top: position.y,
+                }}
                 className={`z-50 fixed ${large ? 'min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]': 'min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]'}`}>
                 <div className="background-color border border-black rounded">
                     <div className="m-1 border border-black">
@@ -442,12 +479,14 @@ export const RetroMultiStepModal = ({
                                     );
                                 })}
                             </div>
+                            <div className="flex flex-row gap-4 items-center">
+                                <button
+                                    onClick={onClose}
+                                    className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black text-black font-bold leading-none">
+                                    ✕
+                                </button>                                
+                            </div>
 
-                            <button
-                                onClick={onClose}
-                                className="ml-auto w-[22px] h-5 grid place-items-center bg-[#ffffff] border border-black text-black font-bold leading-none">
-                                ✕
-                            </button>
                         </div>
 
 

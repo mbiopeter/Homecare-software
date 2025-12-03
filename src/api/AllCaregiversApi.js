@@ -33,6 +33,7 @@ export const AllCaregiverDetailsApi = async () => {
                     ? response.data.data
                     : [];
 
+        console.log('Caregiver Details Raw Data:', JSON.stringify(rawData, null, 4)); // Debugging log
         return rawData;
 
 
