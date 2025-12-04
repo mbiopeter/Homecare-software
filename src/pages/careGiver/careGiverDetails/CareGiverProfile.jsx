@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom';
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import isBetween from "dayjs/plugin/isBetween";
+import {ToastModal} from '../../../components/ToastModal';
+import axios from 'axios';
 
 dayjs.extend(duration);
 dayjs.extend(isBetween);
@@ -129,6 +131,8 @@ const OverviewTab = ({selectedEntity}) => (
 );
 
 const DemographicsTab = ({selectedEntity}) => {
+    const {clientId } = useParams();
+
     const calculateAge = (dob) => {
         if (!dob) return "-";
         const birth = new Date(dob);
@@ -204,6 +208,7 @@ const DemographicsTab = ({selectedEntity}) => {
                 dateOfBirth: tempDemographics.dob || null
             };
 
+            console.log("endpoint:", `https://api.clockincare.com/Caregiver/${clientId}`);
             console.log("requestBody:", JSON.stringify(reqBody, null, 4));
 
             const response = await axios.patch(
@@ -269,8 +274,7 @@ const DemographicsTab = ({selectedEntity}) => {
             {showPopUp &&<ToastModal
                 title={popUpTitle}
                 message={popUpMessage}
-                onClose={() => setShowPopUp(false)}
-            />}
+                onClose={() => setShowPopUp(false)}/>}
             <section id="tab-demographics" className="tab-panel space-y-4">
                 {/* Demographics Section */}
                 <div className="border">
@@ -403,17 +407,15 @@ const EmploymentTab = ({selectedEntity}) => {
         payCycle: 'Bi-weekly · Friday',
     };
 
-    // State for employment details section
     const [employment, setEmployment] = useState(initialEmployment);
     const [tempEmployment, setTempEmployment] = useState(initialEmployment);
     const [isEmploymentEditing, setIsEmploymentEditing] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    // State for pay and rates section
     const [pay, setPay] = useState(initialPay);
     const [tempPay, setTempPay] = useState(initialPay);
     const [isPayEditing, setIsPayEditing] = useState(false);
 
-    // Handler for all temp input changes
     const handleEmploymentChange = useCallback((e) => {
         setTempEmployment(prev => ({ ...prev, [e.target.name]: e.target.value }));
     }, []);
@@ -422,15 +424,61 @@ const EmploymentTab = ({selectedEntity}) => {
         setTempPay(prev => ({ ...prev, [e.target.name]: e.target.value }));
     }, []);
 
-    // Edit/Save/Cancel handlers for Employment section
     const handleEditEmployment = () => {
         setTempEmployment(employment);
         setIsEmploymentEditing(true);
     };
 
-    const handleSaveEmployment = () => {
-        setEmployment(tempEmployment);
-        setIsEmploymentEditing(false);
+    const buildEmploymentRequestBody = (employment) => {
+        return {
+            hireDate: employment.hireDate !== '-' ? employment.hireDate : null,
+            chatStatus: employment.status !== '-' ? employment.status : null,
+            primaryBranch: employment.primaryBranch || null,
+            supervisor: employment.supervisor || null,
+            unionStatus: employment.unionStatus || null,
+        };
+    };
+
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+    
+    const handleSaveEmployment = async () => {
+        setLoading(true);
+
+        try {
+            const reqBody = buildEmploymentRequestBody(tempEmployment);
+
+            console.log("employment requestBody:", JSON.stringify(reqBody, null, 4));
+
+            const response = await axios.patch(
+                `https://api.clockincare.com/Caregiver/${clientId}`,
+                reqBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            if (response) {
+                setEmployment(tempEmployment);
+                setIsEmploymentEditing(false);
+
+                setShowPopUp(true);
+                setPopUpTitle("Caregiver Employment");
+                setPopUpMessage("Employment information updated successfully!");
+            }
+
+        } catch (error) {
+            console.error("Error updating employment", error);
+
+            setShowPopUp(true);
+            setPopUpTitle("Caregiver Employment");
+            setPopUpMessage("Unable to update employment information!");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleCancelEmployment = () => {
@@ -438,15 +486,59 @@ const EmploymentTab = ({selectedEntity}) => {
         setIsEmploymentEditing(false);
     };
 
-    // Edit/Save/Cancel handlers for Pay section
     const handleEditPay = () => {
         setTempPay(pay);
         setIsPayEditing(true);
     };
 
-    const handleSavePay = () => {
-        setPay(tempPay);
-        setIsPayEditing(false);
+    const buildPayRequestBody = (pay) => {
+        return {
+            caregiverPayRules: {
+                rate: pay.baseHourly !== '-' ? pay.baseHourly : null,
+                overtimeRate: pay.overtime || null,
+                holidayRate: pay.holidayRate || null,
+                travelRate: pay.travelRate || null,
+                payCycle: pay.payCycle || null,
+            }
+        };
+    };
+
+    const handleSavePay = async () => {
+        setLoading(true);
+
+        try {
+            const reqBody = buildPayRequestBody(tempPay);
+
+            console.log("pay requestBody:", JSON.stringify(reqBody, null, 4));
+
+            const response = await axios.patch(
+                `https://api.clockincare.com/Caregiver/${clientId}`,
+                reqBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+
+            if (response) {
+                setPay(tempPay);
+                setIsPayEditing(false);
+
+                setShowPopUp(true);
+                setPopUpTitle("Caregiver Pay");
+                setPopUpMessage("Pay information updated successfully!");
+            }
+
+        } catch (error) {
+            console.error("Error updating pay info:", error);
+
+            setShowPopUp(true);
+            setPopUpTitle("Caregiver Pay");
+            setPopUpMessage("Unable to update pay information!");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleCancelPay = () => {
@@ -454,7 +546,6 @@ const EmploymentTab = ({selectedEntity}) => {
         setIsPayEditing(false);
     };
 
-    /** Helper to format ISO date string to readable format */
     const formatDate = (isoDate) => {
         if (!isoDate) return 'N/A';
         const date = new Date(isoDate + "T00:00:00");
@@ -462,109 +553,116 @@ const EmploymentTab = ({selectedEntity}) => {
     };
 
     return (
-        <section id="tab-employment" className="tab-panel space-y-4">
-            {/* Employment Details Section */}
-            <div className="border">
-                <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
-                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
-                        Employment Details
-                    </h3>
+        <>
+            {showPopUp &&<ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <section id="tab-employment" className="tab-panel space-y-4">
+                {/* Employment Details Section */}
+                <div className="border">
+                    <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Employment Details
+                        </h3>
+                        {!isEmploymentEditing ? (
+                            <button
+                                onClick={handleEditEmployment}
+                                className="text-[`10px] retro-btn py-1">
+                                Edit
+                            </button>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                <button
+                                    onClick={handleCancelEmployment}
+                                    className="text-[10px] retro-btn py-1">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSaveEmployment}
+                                    className="text-[10px] retro-btn py-1">
+                                    Save Changes
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Employment View Mode */}
                     {!isEmploymentEditing ? (
-                        <button
-                            onClick={handleEditEmployment}
-                            className="text-[`10px] retro-btn py-1">
-                            Edit
-                        </button>
+                        <div className="grid gap-3 md:grid-cols-3 p-2">
+                            <DataField label="Employee ID" value={employment.employeeId} />
+                            <DataField label="Hire Date" value={formatDate(employment.hireDate)} />
+                            <DataField label="Status" value={employment.status} />
+                            <DataField label="Primary Branch" value={employment.primaryBranch} />
+                            <DataField label="Supervisor" value={employment.supervisor} />
+                            <DataField label="Union / Non-union" value={employment.unionStatus} />
+                        </div>
                     ) : (
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
-                            <button
-                                onClick={handleCancelEmployment}
-                                className="text-[10px] retro-btn py-1">
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleSaveEmployment}
-                                className="text-[10px] retro-btn py-1">
-                                Save Changes
-                            </button>
+                        /* Employment Edit Mode */
+                        <div className="grid gap-3 md:grid-cols-3 p-2">
+                            <DataField label="Employee ID" value={employment.employeeId} /> 
+                            <DataFieldInput label="Hire Date" id="hireDate" type="date" value={tempEmployment.hireDate} onChange={handleEmploymentChange} />
+                            <DataField label="Status" value={employment.status} />
+                            <DataFieldInput label="Primary Branch" id="primaryBranch" value={tempEmployment.primaryBranch} onChange={handleEmploymentChange} />
+                            <DataFieldInput label="Supervisor" id="supervisor" value={tempEmployment.supervisor} onChange={handleEmploymentChange} />
+                            <DataFieldInput label="Union / Non-union" id="unionStatus" type="select" value={tempEmployment.unionStatus} onChange={handleEmploymentChange} options={['Union', 'Non-union']} />
                         </div>
                     )}
                 </div>
 
-                {/* Employment View Mode */}
-                {!isEmploymentEditing ? (
-                    <div className="grid gap-3 md:grid-cols-3 p-2">
-                        <DataField label="Employee ID" value={employment.employeeId} />
-                        <DataField label="Hire Date" value={formatDate(employment.hireDate)} />
-                        <DataField label="Status" value={employment.status} />
-                        <DataField label="Primary Branch" value={employment.primaryBranch} />
-                        <DataField label="Supervisor" value={employment.supervisor} />
-                        <DataField label="Union / Non-union" value={employment.unionStatus} />
+                {/* Pay & Rates Section */}
+                <div className="border">
+                    <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Pay & Rates (Summary)
+                        </h3>
+                        {!isPayEditing ? (
+                            <button
+                                onClick={handleEditPay}
+                                className="text-[10px] retro-btn py-1">
+                                Edit
+                            </button>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                <button
+                                    onClick={handleCancelPay}
+                                    className="text-[10px] retro-btn py-1">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSavePay}
+                                    className="text-[10px] retro-btn py-1">
+                                    Save Changes
+                                </button>
+                            </div>
+                        )}
                     </div>
-                ) : (
-                    /* Employment Edit Mode */
-                    <div className="grid gap-3 md:grid-cols-3 p-2">
-                        <DataField label="Employee ID" value={employment.employeeId} /> 
-                        <DataFieldInput label="Hire Date" id="hireDate" type="date" value={tempEmployment.hireDate} onChange={handleEmploymentChange} />
-                        <DataFieldInput label="Status" id="status" value={tempEmployment.status} onChange={handleEmploymentChange} />
-                        <DataFieldInput label="Primary Branch" id="primaryBranch" value={tempEmployment.primaryBranch} onChange={handleEmploymentChange} />
-                        <DataFieldInput label="Supervisor" id="supervisor" value={tempEmployment.supervisor} onChange={handleEmploymentChange} />
-                        <DataFieldInput label="Union / Non-union" id="unionStatus" type="select" value={tempEmployment.unionStatus} onChange={handleEmploymentChange} options={['Union', 'Non-union']} />
-                    </div>
-                )}
-            </div>
 
-            {/* Pay & Rates Section */}
-            <div className="border">
-                <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
-                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
-                        Pay & Rates (Summary)
-                    </h3>
+                    {/* Pay View Mode */}
                     {!isPayEditing ? (
-                        <button
-                            onClick={handleEditPay}
-                            className="text-[10px] retro-btn py-1">
-                            Edit
-                        </button>
+                        <div className="grid gap-3 md:grid-cols-3 p-2">
+                            <DataField label="Base Hourly" value={pay.baseHourly} />
+                            <DataField label="Overtime" value={pay.overtime} />
+                            <DataField label="Holiday Rate" value={pay.holidayRate} />
+                            <DataField label="Travel / Mileage" value={pay.travelRate + ' / mile'} />
+                            <DataField label="Pay Cycle" value={pay.payCycle} />
+                        </div>
                     ) : (
-                        <div className="flex items-center gap-2">
-                            <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
-                            <button
-                                onClick={handleCancelPay}
-                                className="text-[10px] retro-btn py-1">
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleSavePay}
-                                className="text-[10px] retro-btn py-1">
-                                Save Changes
-                            </button>
+                        /* Pay Edit Mode */
+                        <div className="grid gap-3 p-2 md:grid-cols-3">
+                            <DataFieldInput label="Base Hourly ($)" id="baseHourly" value={tempPay.baseHourly.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 21.50" />
+                            <DataFieldInput label="Overtime" id="overtime" value={tempPay.overtime} onChange={handlePayChange} />
+                            <DataFieldInput label="Holiday Rate" id="holidayRate" value={tempPay.holidayRate} onChange={handlePayChange} />
+                            <DataFieldInput label="Travel Rate ($/mile)" id="travelRate" value={tempPay.travelRate.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 0.65" />
+                            <DataFieldInput label="Pay Cycle" id="payCycle" value={tempPay.payCycle} onChange={handlePayChange} />
                         </div>
                     )}
                 </div>
-
-                {/* Pay View Mode */}
-                {!isPayEditing ? (
-                    <div className="grid gap-3 md:grid-cols-3 p-2">
-                        <DataField label="Base Hourly" value={pay.baseHourly} />
-                        <DataField label="Overtime" value={pay.overtime} />
-                        <DataField label="Holiday Rate" value={pay.holidayRate} />
-                        <DataField label="Travel / Mileage" value={pay.travelRate + ' / mile'} />
-                        <DataField label="Pay Cycle" value={pay.payCycle} />
-                    </div>
-                ) : (
-                    /* Pay Edit Mode */
-                    <div className="grid gap-3 p-2 md:grid-cols-3">
-                        <DataFieldInput label="Base Hourly ($)" id="baseHourly" value={tempPay.baseHourly.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 21.50" />
-                        <DataFieldInput label="Overtime" id="overtime" value={tempPay.overtime} onChange={handlePayChange} />
-                        <DataFieldInput label="Holiday Rate" id="holidayRate" value={tempPay.holidayRate} onChange={handlePayChange} />
-                        <DataFieldInput label="Travel Rate ($/mile)" id="travelRate" value={tempPay.travelRate.replace('$', '')} onChange={handlePayChange} type="text" placeholder="e.g., 0.65" />
-                        <DataFieldInput label="Pay Cycle" id="payCycle" value={tempPay.payCycle} onChange={handlePayChange} />
-                    </div>
-                )}
-            </div>
-        </section>
+            </section>
+        </>
     );
 };
 
@@ -1322,9 +1420,6 @@ const CaregiverProfile = () => {
         setSelectedEntity(entity || {});
     }, [clientId, allCaregiverDetails]);
 
-    useEffect(() => {
-        console.log('selectedEntity', JSON.stringify(selectedEntity, null, 4));
-    },[selectedEntity]);
 
 
     const calculateWeeklyVisitStats = (data, caregiverId, setStats) => {

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { RetroModal } from '../../components/RetroModal';
+import { ToastModal } from '../../components/ToastModal';
+import axios from 'axios';
 const initialRequests = [
     { 
         id: 1, 
@@ -104,7 +106,7 @@ const RequestTimeoffModalContent = ({ formData, handleChange, balanceTypes }) =>
                     name={name}
                     value={value}
                     onChange={handleChange}
-                    className="p-2 border border-gray-400 bg-white shadow-inner focus:outline-none focus:border-blue-500 transition duration-150">
+                    className="w-full retro-input">
                     {options.map(opt => (
                         <option key={opt} value={opt}>{opt}</option>
                     ))}
@@ -116,7 +118,7 @@ const RequestTimeoffModalContent = ({ formData, handleChange, balanceTypes }) =>
                     name={name}
                     value={value}
                     onChange={handleChange}
-                    className="p-2 border border-gray-400 bg-white shadow-inner focus:outline-none focus:border-blue-500 transition duration-150"
+                    className="w-full retro-input"
                 />
             )}
         </div>
@@ -132,22 +134,20 @@ const RequestTimeoffModalContent = ({ formData, handleChange, balanceTypes }) =>
                 type="select"
                 options={balanceTypes} 
             />
-            <div className="flex gap-4">
-                <FormField 
-                    label="From" 
-                    name="from" 
-                    value={formData.from} 
-                    handleChange={handleChange} 
-                    type="date"
-                />
-                <FormField 
-                    label="To" 
-                    name="to" 
-                    value={formData.to} 
-                    handleChange={handleChange} 
-                    type="date"
-                />
-            </div>
+            <FormField 
+                label="From" 
+                name="from" 
+                value={formData.from} 
+                handleChange={handleChange} 
+                type="date"
+            />
+            <FormField 
+                label="To" 
+                name="to" 
+                value={formData.to} 
+                handleChange={handleChange} 
+                type="date"
+            />
             <FormField 
                 label="Reason" 
                 name="reason" 
@@ -158,7 +158,7 @@ const RequestTimeoffModalContent = ({ formData, handleChange, balanceTypes }) =>
     );
 };
 
-const Timeoff = ({activeEmployee}) => {
+const Timeoff = ({activeEmployee, userId}) => {
     const [requests, setRequests] = useState(initialRequests);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState(initialFormState);
@@ -166,6 +166,10 @@ const Timeoff = ({activeEmployee}) => {
 
     const [selectedRequest, setSelectedRequest] = useState(null);
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
+
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState("");
+    const [popUpMessage, setPopUpMessage] = useState("");
 
     const openModal = () => {
         setFormData(initialFormState);
@@ -181,124 +185,168 @@ const Timeoff = ({activeEmployee}) => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSave = () => {
+    const [loading, setLoading] = useState(false);
+    const handleSave = async () => {
         if (!formData.from || !formData.to || !formData.reason) {
             alert("Please fill in all fields.");
             return;
         }
+        setLoading(true);
+        try{
+            const requestBody ={
+                type: formData?.type,
+                from: formData?.from,
+                to: formData?.to,
+                reason: formData?.reason,
+                status: 'pending',
+                user: {
+                    userId
+                }
+            }
+            console.log('requestBody:', JSON.stringify(requestBody, null, 4));
+            const response = await axios.post('https://api.clockincare.com/RequestTimeOff', requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
 
-        const newRequest = {
-            id: Date.now(),
-            ...formData,
-            status: 'Pending',
-        };
-        console.log('New Request:', JSON.stringify(newRequest, null, 4));
-        setRequests(prev => [newRequest, ...prev]); 
-        closeModal();
+            if(response){
+                const newRequest = {
+                    id: Date.now(),
+                    ...formData,
+                    status: 'Pending',
+                };
+                console.error("response:", response);
+                setPopUpTitle("Time Off");
+                setPopUpMessage("Time Off requested successfully!.");
+                setShowPopUp(true);
+                setRequests(prev => [newRequest, ...prev]); 
+                closeModal();                
+            }
+        }catch(error){
+            console.error("Skill save error:", error);
+            setPopUpTitle("Time Off");
+            setPopUpMessage("Unable to equest time off at the moment.");
+            setShowPopUp(true);
+        }finally{
+            setLoading(false);
+        }
+
+
     };
 
     return (
-        <div className="space-y-6">
-            
-            <div className="bg-white shadow-md border text-black">
-                <div className={`flex ${activeEmployee ? 'back-color text-white': 'background-color text-black'} justify-between items-center border-b p-2`}>
-                    <h2 className="text-lg font-bold">Balances</h2>
-                    {!activeEmployee &&<button 
-                        onClick={openModal}
-                        className="retro-btn text-sm">
-                        Request
-                    </button>}
-                </div>
-                
-                {/* Balance Cards Grid */}
-                <div className="grid grid-cols-1 p-2 md:grid-cols-3 gap-4">
-                    {initialBalances.map(balance => (
-                        <BalanceCard 
-                            key={balance.type} 
-                            type={balance.type} 
-                            days={balance.days} 
-                            color={balance.color} 
-                            bgColor={balance.bgColor} 
-                        />
-                    ))}
-                </div>
-            </div>
-
-            {/* My Requests Section */}
-            <div className="bg-white shadow-md border text-black">
-                <div className='back-color p-2 border-b flex items-center justify-between'>
-                    <h2 className="text-lg font-bold text-white ">{activeEmployee? 'Requests': 'My Requests'}</h2>
-                </div>
-                
-                <div className="space-y-1">
-                    <table className="w-full table-fixed">
-                        <tbody>
-                            {requests.length > 0 ? (
-                                requests.map(request => (
-                                    <>
-                                        <RequestRow
-                                            key={request.id}
-                                            id={request.id}
-                                            from={request.from}
-                                            to={request.to}
-                                            reason={request.reason}
-                                            status={request.status}
-                                            onClick={() => {
-                                                if (request.status === 'Pending' && activeEmployee) {
-                                                    setSelectedRequest(request);
-                                                    setIsApproveModalOpen(true);
-                                                }
-                                            }}
-                                        />
-                                    </>
-                                ))
-                            ) : (
-                                <p className="text-gray-500 italic">No time off requests found.</p>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Retro Modal for New Request */}
-            <RetroModal
-                open={isModalOpen}
-                onClose={closeModal}
-                title="Request Time Off"
-                onSave={handleSave}>
-                <RequestTimeoffModalContent
-                    formData={formData}
-                    handleChange={handleFormChange}
-                    balanceTypes={balanceTypes}
+        <>
+            {showPopUp && (
+                <ToastModal
+                    title={popUpTitle}
+                    loading={loading}
+                    message={popUpMessage}
+                    onClose={() => setShowPopUp(false)}
                 />
-            </RetroModal>
-            <RetroModal
-                open={isApproveModalOpen}
-                onClose={() => setIsApproveModalOpen(false)}
-                title="Approve Request"
-                onSave={() => {
-                    setRequests(prev =>
-                        prev.map(req =>
-                            req.id === selectedRequest.id
-                                ? { ...req, status: 'Approved' }
-                                : req
-                        )
-                    );
-                    setIsApproveModalOpen(false);
-                }}>
-                <div className="p-3 space-y-2">
-                    <p><strong>Type:</strong> {selectedRequest?.type}</p>
-                    <p><strong>From:</strong> {selectedRequest?.from}</p>
-                    <p><strong>To:</strong> {selectedRequest?.to}</p>
-                    <p><strong>Reason:</strong> {selectedRequest?.reason}</p>
-
-                    <p className="text-yellow-700 text-sm mt-2">
-                        Are you sure you want to approve this request?
-                    </p>
+            )}
+            <div className="space-y-6">
+                
+                <div className="bg-white shadow-md border text-black">
+                    <div className={`flex ${activeEmployee ? 'back-color text-white': 'background-color text-black'} justify-between items-center border-b p-2`}>
+                        <h2 className="text-lg font-bold">Balances</h2>
+                        {!activeEmployee &&<button 
+                            onClick={openModal}
+                            className="retro-btn text-sm">
+                            Request
+                        </button>}
+                    </div>
+                    
+                    {/* Balance Cards Grid */}
+                    <div className="grid grid-cols-1 p-2 md:grid-cols-3 gap-4">
+                        {initialBalances.map(balance => (
+                            <BalanceCard 
+                                key={balance.type} 
+                                type={balance.type} 
+                                days={balance.days} 
+                                color={balance.color} 
+                                bgColor={balance.bgColor} 
+                            />
+                        ))}
+                    </div>
                 </div>
-            </RetroModal>
 
-        </div>
+                {/* My Requests Section */}
+                <div className="bg-white shadow-md border text-black">
+                    <div className='back-color p-2 border-b flex items-center justify-between'>
+                        <h2 className="text-lg font-bold text-white ">{activeEmployee? 'Requests': 'My Requests'}</h2>
+                    </div>
+                    
+                    <div className="space-y-1">
+                        <table className="w-full table-fixed">
+                            <tbody>
+                                {requests.length > 0 ? (
+                                    requests.map(request => (
+                                        <>
+                                            <RequestRow
+                                                key={request.id}
+                                                id={request.id}
+                                                from={request.from}
+                                                to={request.to}
+                                                reason={request.reason}
+                                                status={request.status}
+                                                onClick={() => {
+                                                    if (request.status === 'Pending' && activeEmployee) {
+                                                        setSelectedRequest(request);
+                                                        setIsApproveModalOpen(true);
+                                                    }
+                                                }}
+                                            />
+                                        </>
+                                    ))
+                                ) : (
+                                    <p className="text-gray-500 italic">No time off requests found.</p>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {/* Retro Modal for New Request */}
+                <RetroModal
+                    open={isModalOpen}
+                    onClose={closeModal}
+                    title="Request Time Off"
+                    onSave={handleSave}>
+                    <RequestTimeoffModalContent
+                        formData={formData}
+                        handleChange={handleFormChange}
+                        balanceTypes={balanceTypes}
+                    />
+                </RetroModal>
+                <RetroModal
+                    open={isApproveModalOpen}
+                    onClose={() => setIsApproveModalOpen(false)}
+                    title="Approve Request"
+                    onSave={() => {
+                        setRequests(prev =>
+                            prev.map(req =>
+                                req.id === selectedRequest.id
+                                    ? { ...req, status: 'Approved' }
+                                    : req
+                            )
+                        );
+                        setIsApproveModalOpen(false);
+                    }}>
+                    <div className="p-3 space-y-2">
+                        <p><strong>Type:</strong> {selectedRequest?.type}</p>
+                        <p><strong>From:</strong> {selectedRequest?.from}</p>
+                        <p><strong>To:</strong> {selectedRequest?.to}</p>
+                        <p><strong>Reason:</strong> {selectedRequest?.reason}</p>
+
+                        <p className="text-yellow-700 text-sm mt-2">
+                            Are you sure you want to approve this request?
+                        </p>
+                    </div>
+                </RetroModal>
+
+            </div>
+        </>
     );
 }
 

@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { RetroModal } from "../../../components/RetroModal";
+import { ToastModal } from "../../../components/ToastModal";
+import axios from "axios";
+import { useParams } from "react-router-dom";
 
 export default function Documents() {
     // --- EXISTING DEMO DATA (Unchanged) ---
@@ -443,8 +446,16 @@ const initialFormState = {
 function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
     const [formData, setFormData] = useState(initialFormState);
     const [message, setMessage] = useState("");
-
+    const [loading, setLoading] = useState(false);
     const [fileName, setFileName] = useState("");
+
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+
+    const {clientId} = useParams();
+
+    const caregiverId = clientId;
 
     useEffect(() => {
         if (open) {
@@ -496,144 +507,277 @@ function DocumentUploadModal({ open, onClose, onSubmit, documentToReplace }) {
         setFileName("");
     };
 
-    const handleSubmit = () => {
-        if (!formData.name.trim()) {
-            setMessage("Document name is required.");
+    const apiBaseUrl = "https://api.clockincare.com";
+    const handleSubmit = async () => {
+        if (!formData.name || !formData.category || !formData.file) {
+            setShowPopUp(true);
+            setPopUpMessage("Please provide Document Name, Category, and upload a file.");
+            setPopUpTitle("Document Upload Error");
             return;
         }
-        if (!formData.file) {
-            setMessage("Please select a file to upload.");
-            return;
+
+        setLoading(true);
+        setMessage("");
+
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("Authorization token not found.");
+
+            // Convert file to base64
+            const fileBase64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(formData.file);
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = reject;
+            });
+
+            // --------------------------
+            // Upload Attachment
+            // --------------------------
+            const filePayload = {
+                fileName: formData.file.name,
+                fileExtension: formData.file.name.split(".").pop(),
+                fileData: fileBase64,
+                fileType: formData.file.type,
+                fileSizeInBytes: formData.file.size.toString(),
+                tag: "document",
+                description: formData.note || "",
+                caregiver: { caregiverId }
+            };
+
+            const uploadResponse = await axios.post(
+                `${apiBaseUrl}/CaregiverAttachment`,
+                filePayload,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const caregiverAttachmentId = uploadResponse.data?.caregiverAttachmentId;
+            if (!caregiverAttachmentId)
+                throw new Error("File upload failed: No attachment ID returned.");
+
+
+            // --------------------------
+            // Create payload for CaregiverDocument
+            // --------------------------
+            const documentPayload = {
+                name: formData.name,
+                category: formData.category,
+                required: formData.required,
+                expires: formData.expires || null,
+                uploadedAt: new Date().toISOString(),
+                uploadedBy: "ME",
+                status: "Active",
+                caregiver: { caregiverId },
+                fileUrl: `/attachmentBytes/CaregiverAttachment/${caregiverAttachmentId}`
+            };
+
+
+            // --------------------------
+            // POST (new) or PATCH (replace)
+            // --------------------------
+            let savedDocResponse;
+
+            if (isReplaceMode && documentToReplace?.id) {
+                savedDocResponse = await axios.patch(
+                    `${apiBaseUrl}/CaregiverDocument/${documentToReplace.id}`,
+                    documentPayload,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+            } else {
+                savedDocResponse = await axios.post(
+                    `${apiBaseUrl}/CaregiverDocument`,
+                    documentPayload,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+            }
+
+            const savedDoc = savedDocResponse.data;
+
+
+            // --------------------------
+            // Send formatted object back to parent
+            // --------------------------
+            const today = new Date();
+            const parsedExpire = formData.expires ? new Date(formData.expires) : null;
+
+            const submitPayload = {
+                name: formData.name.trim(),
+                category: formData.category,
+                required: formData.required,
+                expires: formData.expires || null,
+                uploadedAt: today.toISOString().slice(0, 10),
+                uploadedBy: isReplaceMode ? "You (Replaced)" : "You (New)",
+                status: !parsedExpire
+                    ? "Current"
+                    : parsedExpire < today
+                    ? "Expired"
+                    : (parsedExpire - today) / (1000 * 60 * 60 * 24) <= 30
+                    ? "ExpiringSoon"
+                    : "Current",
+                fileUrls: [`/attachmentBytes/CaregiverAttachment/${caregiverAttachmentId}`],
+                id: savedDoc?.caregiverDocumentId ?? documentToReplace?.id
+            };
+
+            onSubmit(submitPayload, documentToReplace);
+
+
+            // --------------------------
+            // UI cleanup + success popup
+            // --------------------------
+            setShowPopUp(true);
+            setPopUpMessage("Document uploaded successfully!");
+            setPopUpTitle("Success");
+
+            setFormData(initialFormState);
+            setFileName("");
+            onClose();
+
+        } catch (err) {
+            console.error(err);
+
+            setShowPopUp(true);
+            setPopUpMessage("Failed to upload document. Please try again.");
+            setPopUpTitle("Upload Error");
+
+        } finally {
+            setLoading(false);
         }
-        onSubmit(formData, documentToReplace);
-        onClose();
     };
+
 
 
     const modalTitle = isReplaceMode ? `Replace Document: ${documentToReplace.name}` : "Upload New Document";
 
     return (
-        <RetroModal
-            open={open}
-            onClose={onClose}
-            title={modalTitle}
-            large={false}
-            showPrint={false}
-            showEdit={false}
-            onSave={handleSubmit}
-            saveLabel={isReplaceMode ? "Replace File" : "Upload & Save"}>
-            <div className="p-2 space-y-2">
-                <div className="flex items-start gap-3">
-                    <div className="flex-1 space-y-3">
-                        <div className="grid gap-4 md:grid-cols-2 text-sm">
-                            <div className="space-y-1 col-span-2">
-                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Document Name</label>
-                                <input
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleFormChange}
-                                    type="text"
-                                    placeholder="e.g. WA HCA License"
-                                    className="w-full retro-input text-sm"
-                                    disabled={isReplaceMode}
-                                />
-                            </div>
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+            <RetroModal
+                open={open}
+                loading={loading}
+                onClose={onClose}
+                title={modalTitle}
+                large={false}
+                showPrint={false}
+                showEdit={false}
+                onSave={handleSubmit}
+                saveLabel={isReplaceMode ? "Replace File" : "Upload & Save"}>
+                <div className="p-2 space-y-2">
+                    <div className="flex items-start gap-3">
+                        <div className="flex-1 space-y-3">
+                            <div className="grid gap-4 md:grid-cols-2 text-sm">
+                                <div className="space-y-1 col-span-2">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wide">Document Name</label>
+                                    <input
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleFormChange}
+                                        type="text"
+                                        placeholder="e.g. WA HCA License"
+                                        className="w-full retro-input text-sm"
+                                        disabled={isReplaceMode}
+                                    />
+                                </div>
 
-                            <div className="space-y-1 col-span-2">
-                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Category</label>
-                                <select
-                                    name="category"
-                                    value={formData.category}
-                                    onChange={handleFormChange}
-                                    className="w-full retro-input text-sm"
-                                    disabled={isReplaceMode}>
-                                    <option value="License">Licenses & Credentials</option>
-                                    <option value="Training">Training & Education</option>
-                                    <option value="Onboarding">Onboarding & HR</option>
-                                    <option value="Medical">Medical & Immunizations</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
+                                <div className="space-y-1 col-span-2">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wide">Category</label>
+                                    <select
+                                        name="category"
+                                        value={formData.category}
+                                        onChange={handleFormChange}
+                                        className="w-full retro-input text-sm"
+                                        disabled={isReplaceMode}>
+                                        <option value="License">Licenses & Credentials</option>
+                                        <option value="Training">Training & Education</option>
+                                        <option value="Onboarding">Onboarding & HR</option>
+                                        <option value="Medical">Medical & Immunizations</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
 
-                            <div className="space-y-1 col-span-2">
-                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Expiration Date(Where applicable)</label>
-                                <input
-                                    name="expires"
-                                    value={formData.expires}
-                                    onChange={handleFormChange}
-                                    type="date"
-                                    className="w-full retro-input text-sm" />
-                            </div>
-                            <div className="space-y-1 col-span-2 pt-2">
-                                <label className="block text-[11px] font-semibold uppercase tracking-wide">Document File</label>
+                                <div className="space-y-1 col-span-2">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wide">Expiration Date(Where applicable)</label>
+                                    <input
+                                        name="expires"
+                                        value={formData.expires}
+                                        onChange={handleFormChange}
+                                        type="date"
+                                        className="w-full retro-input text-sm" />
+                                </div>
+                                <div className="space-y-1 col-span-2 pt-2">
+                                    <label className="block text-[11px] font-semibold uppercase tracking-wide">Document File</label>
 
-                                <div className="flex items-center gap-2 border border-dashed p-2">
-                                    <label className="flex-shrink-0 cursor-pointer bg-legacy-accent text-white hover:bg-legacy-accent-dark py-1 px-3 rounded-full text-xs font-semibold transition-colors">
-                                        <input
-                                            name="file"
-                                            onChange={handleFormChange}
-                                            type="file"
-                                            accept=".pdf, .jpg, .jpeg, .png"
-                                            className="hidden"
-                                            key={fileName} />
-                                        <div className="flex items-center text-black gap-1">
-                                            <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                            </svg>
-                                            {fileName ? 'Change File' : 'Select File'}
-                                        </div>
-                                    </label>
-                                    <div className="flex-1 text-xs truncate">
-                                        {fileName ? (
-                                            <span className="font-medium text-slate-800 flex items-center gap-2">
-                                                <svg className="w-4 h-4 text-green-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                    <div className="flex items-center gap-2 border border-dashed p-2">
+                                        <label className="flex-shrink-0 cursor-pointer bg-legacy-accent text-white hover:bg-legacy-accent-dark py-1 px-3 rounded-full text-xs font-semibold transition-colors">
+                                            <input
+                                                name="file"
+                                                onChange={handleFormChange}
+                                                type="file"
+                                                accept=".pdf, .jpg, .jpeg, .png"
+                                                className="hidden"
+                                                key={fileName} />
+                                            <div className="flex items-center text-black gap-1">
+                                                <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                                 </svg>
-                                                {fileName}
-                                            </span>
-                                        ) : (
-                                            <span className="text-slate-500">
-                                                No file selected. (PDF, JPG, PNG)
-                                            </span>
+                                                {fileName ? 'Change File' : 'Select File'}
+                                            </div>
+                                        </label>
+                                        <div className="flex-1 text-xs truncate">
+                                            {fileName ? (
+                                                <span className="font-medium text-slate-800 flex items-center gap-2">
+                                                    <svg className="w-4 h-4 text-green-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                                    </svg>
+                                                    {fileName}
+                                                </span>
+                                            ) : (
+                                                <span className="text-slate-500">
+                                                    No file selected. (PDF, JPG, PNG)
+                                                </span>
+                                            )}
+                                        </div>
+                                        {fileName && (
+                                            <button
+                                                type="button"
+                                                onClick={handleClearFile}
+                                                className="text-red-500 hover:text-red-700 p-1 rounded-full flex-shrink-0 transition-colors"
+                                                title="Clear selected file">
+                                                <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
                                         )}
                                     </div>
-                                    {fileName && (
-                                        <button
-                                            type="button"
-                                            onClick={handleClearFile}
-                                            className="text-red-500 hover:text-red-700 p-1 rounded-full flex-shrink-0 transition-colors"
-                                            title="Clear selected file">
-                                            <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    )}
+                                </div>
+
+                                <div className="space-y-1 col-span-2">
                                 </div>
                             </div>
 
-                            <div className="space-y-1 col-span-2">
+                            <div className="pt-2 flex flex-wrap items-center justify-start gap-4 text-xs border-t border-slate-300">
+                                <label className="inline-flex items-center gap-1">
+                                    <input
+                                        name="required"
+                                        checked={formData.required}
+                                        onChange={handleFormChange}
+                                        type="checkbox"
+                                        className="rounded"
+                                        disabled={isReplaceMode} />
+                                    <span className="text-[11px]">Required for compliance</span>
+                                </label>
                             </div>
+                            {message && (
+                                <p className="text-red-500 text-xs font-medium mt-2">{message}</p>
+                            )}
                         </div>
-
-                        <div className="pt-2 flex flex-wrap items-center justify-start gap-4 text-xs border-t border-slate-300">
-                            <label className="inline-flex items-center gap-1">
-                                <input
-                                    name="required"
-                                    checked={formData.required}
-                                    onChange={handleFormChange}
-                                    type="checkbox"
-                                    className="rounded"
-                                    disabled={isReplaceMode} />
-                                <span className="text-[11px]">Required for compliance</span>
-                            </label>
-                        </div>
-                        {message && (
-                            <p className="text-red-500 text-xs font-medium mt-2">{message}</p>
-                        )}
                     </div>
                 </div>
-            </div>
-        </RetroModal>
+            </RetroModal>
+        </>
     );
 }
 

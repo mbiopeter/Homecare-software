@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { RetroModal } from "../../components/RetroModal";
+import axios from "axios";
+import { ToastModal } from "../../components/ToastModal";
 
 const initialNotes = [
     {
@@ -59,10 +61,14 @@ const NoteModalContent = ({ formData, handleChange }) => (
     </div>
 );
 
-const Notes = () => {
+const Notes = ({userId}) => {
     const [notes, setNotes] = useState(initialNotes);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentNote, setCurrentNote] = useState({ id: null, title: "", content: "" });
+
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState("");
+    const [popUpMessage, setPopUpMessage] = useState("");
 
     const handleModalOpen = (note = null) => {
         if (note) {
@@ -80,30 +86,98 @@ const Notes = () => {
         setCurrentNote((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleSaveNote = () => {
-        if (!currentNote.title.trim()) {
-            return;
+    const [loading, setloading] = useState(false);
+
+    const handleSaveNote = async () => {
+        if (!currentNote.title.trim()) return;
+        setloading(true);
+        try {
+            const token = localStorage.getItem("token");
+            const headers = { Authorization: `Bearer ${token}` };
+
+            const requestBody = {
+                title: currentNote.title,
+                content: currentNote.content,
+                user: { userId }, 
+            };
+
+            const today = new Date().toISOString().split("T")[0];
+            let response;
+
+            /* ────────────────────────────────────────────────
+            * UPDATE EXISTING NOTE → PATCH
+            * ────────────────────────────────────────────────*/
+            if (currentNote.id) {
+                response = await axios.patch(
+                    `https://api.clockincare.com/Note/${currentNote.id}`,
+                    requestBody,
+                    { headers }
+                );
+
+                if (response) {
+                    setNotes(prev =>
+                        prev.map(note =>
+                            note.id === currentNote.id
+                                ? { ...currentNote, date: today }
+                                : note
+                        )
+                    );
+
+                    setPopUpTitle("Success");
+                    setPopUpMessage("Note updated successfully.");
+                    setShowPopUp(true);
+                    handleModalClose();
+                }
+            }
+
+            /* ────────────────────────────────────────────────
+            * CREATE NEW NOTE → POST
+            * ────────────────────────────────────────────────*/
+            else {
+                response = await axios.post(
+                    "https://api.clockincare.com/Note",
+                    requestBody,
+                    { headers }
+                );
+
+                if (response?.data) {
+                    const apiNote = response.data;
+
+                    const newNote = {
+                        id: apiNote.noteId || apiNote.id, 
+                        title: currentNote.title,
+                        content: currentNote.content,
+                        date: today,
+                    };
+
+                    setNotes(prev => [newNote, ...prev]);
+
+                    setPopUpTitle("Success");
+                    setPopUpMessage("Note added successfully.");
+                    setShowPopUp(true);
+                    handleModalClose();
+                }
+            }
+        } catch (error) {
+            console.error("Save Note error:", error);
+            setPopUpTitle("Error");
+            setPopUpMessage("An error occurred while saving the note. Please try again.");
+            setShowPopUp(true);
+        } finally {
+            setloading(false);
         }
-
-        const today = new Date().toISOString().split("T")[0];
-
-        if (currentNote.id) {
-            setNotes((prev) =>
-                prev.map((note) =>
-                    note.id === currentNote.id ? { ...currentNote, date: today } : note
-                )
-            );
-            alert(`Note "${currentNote.title}" updated successfully!`);
-        } else {
-            const newNote = { ...currentNote, id: Date.now(), date: today };
-            setNotes((prev) => [newNote, ...prev]);
-        }
-
-        handleModalClose();
     };
 
     return (
         <>
+            {showPopUp && (
+                <ToastModal
+                    title={popUpTitle}
+                    loading={loading}
+                    message={popUpMessage}
+                    onClose={() => setShowPopUp(false)}
+                />
+            )}
             <div className="shadow-xl p-2 text-gray-700">
                 <div className="flex justify-between border background-color items-center mb-6">
                     <h2 className="text-[18px] font-bold text-black p-2">My Notes</h2>

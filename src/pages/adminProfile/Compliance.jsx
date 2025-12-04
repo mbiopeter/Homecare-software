@@ -122,7 +122,7 @@ const TrainingDetailsContent = ({ training, onStart,activeEmployee, onComplete }
     );
 };
 
-const Compliance = ({activeEmployee}) => {
+const Compliance = ({activeEmployee, userId}) => {
     const [trainingModules, setTrainingModules] = useState(initialTrainingData);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedTraining, setSelectedTraining] = useState(null);

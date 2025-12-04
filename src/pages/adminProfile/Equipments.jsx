@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { RetroModal } from "../../components/RetroModal";
+import { ToastModal } from "../../components/ToastModal";
+import axios from "axios";
+import { ConfirmationModal } from "../../components/ConfirmationModal";
 
 const initialAssignedAssets = [
     {
@@ -33,7 +36,7 @@ const ReportIssueContent = ({ assetName, formData, handleChange }) => (
                 value={formData.subject}
                 onChange={handleChange}
                 placeholder="e.g., Screen won't turn on"
-                className="retro-input py-2 w-full"
+                className="retro-input w-full"
             />
         </div>
 
@@ -45,7 +48,7 @@ const ReportIssueContent = ({ assetName, formData, handleChange }) => (
                 onChange={handleChange}
                 rows="4"
                 placeholder="Describe the problem in detail."
-                className="retro-input py-2 w-full"
+                className="retro-input w-full"
             />
         </div>
     </div>
@@ -64,7 +67,7 @@ const AddAssetContent = ({ formData, handleChange }) => (
                     name={field}
                     value={formData[field]}
                     onChange={handleChange}
-                    className="retro-input py-2 w-full"
+                    className="retro-input w-full"
                 />
             </div>
         ))}
@@ -89,12 +92,12 @@ const AssetRow = ({ asset, onAction, actionLabel }) => (
     </div>
 );
 
-const Equipments = ({ activeEmployee }) => {
+const Equipments = ({ activeEmployee, userId }) => {
     const [assets, setAssets] = useState(initialAssignedAssets);
 
     // Modal state
     const [isModalOpen, setModalOpen] = useState(false);
-    const [modalType, setModalType] = useState(null); // "report" or "add"
+    const [modalType, setModalType] = useState(null); 
     const [selectedAsset, setSelectedAsset] = useState(null);
 
     const [formData, setFormData] = useState({
@@ -126,8 +129,12 @@ const Equipments = ({ activeEmployee }) => {
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState("");
+    const [popUpMessage, setPopUpMessage] = useState("");
     // Handle modal save
-    const handleSave = () => {
+    const [loading, setLoading] = useState(false);
+    const handleSave = async () => {
         if (modalType === "report") {
             if (!formData.subject || !formData.details) {
                 alert("Please fill both Subject and Details.");
@@ -137,21 +144,84 @@ const Equipments = ({ activeEmployee }) => {
             console.log("Reported Issue:", selectedAsset, formData);
         } else if (modalType === "add") {
             if (!formData.name || !formData.model || !formData.serial || !formData.assignedDate) {
-                alert("Please fill all fields for the asset.");
+                setPopUpTitle("Equipment");
+                setPopUpMessage("Please fill all fields to add an equipment.");
+                setShowPopUp(true);
                 return;
             }
-            console.log("Added Asset:", JSON.stringify(formData, null, 4));
-            const newAsset = { id: Date.now(), ...formData };
-            setAssets((prev) => [...prev, newAsset]);
+            setLoading(true)
+            try{
+                const reqBody = {
+                    name: formData?.name,
+                    model:  formData?.model,
+                    serial:  formData?.serial,
+                    assignedDate:  formData?.assignedDate,
+                    user: {
+                        userId
+                    }
+                }
+                const response = await axios.post('https://api.clockincare.com/NewEquipment',reqBody, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+
+                if(response){
+                    console.log("Added Asset:", JSON.stringify(formData, null, 4));
+                    const newAsset = { id: Date.now(), ...formData };
+                    setAssets((prev) => [...prev, newAsset]);
+                    setPopUpTitle("Equipment");
+                    setPopUpMessage("Equipment added successfully.");
+                    setShowPopUp(true);
+                }
+
+            }catch(error){
+                console.log("Add Equipment error:", error);
+                setPopUpTitle("Equipment");
+                setPopUpMessage("Unable to add equipmnt at the moment.");
+                setShowPopUp(true);
+            }finally{
+                setLoading(false);
+            }
+
         }
         handleModalClose();
     };
 
-    const handleRemoveAsset = (assetId) => {
-        if (window.confirm("Are you sure you want to remove this asset?")) {
-            setAssets((prev) => prev.filter((a) => a.id !== assetId));
+    const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+    const [deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
+    const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
+
+        // Handler to open the delete confirmation modal
+    const[selectedDeleteItem, setSelectedDeleteItem] = useState()
+    const handleRemoveAsset = useCallback((assetId) => {
+        setSelectedDeleteItem(evalId)
+        setShowDeleteConfirmation(true);
+        setDeleteConfirmationTitle('Delete!')
+        setDeleteConfirmationMessage('Do you want to delete this Equipment?')
+    }, []);
+
+    const handleActualRemoveAsset = async () => {
+        try{
+            const response = await axios.delete(`https://api.clockincare.com/NewEquipment/${selectedDeleteItem}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                setAssets((prev) => prev.filter((a) => a.id !== assetId));
+                setPopUpTitle("Equipment");
+                setPopUpMessage("Equipment removed successfully.");
+                setShowPopUp(true);
+            }
+        }catch(error){
+            setPopUpTitle("Equipment");
+            setPopUpMessage("Unable to remove equipment at the moment.");
+            setShowPopUp(true);
+        }finally{
+
         }
-    };
+    }
 
     const handleModalClose = () => {
         setModalOpen(false);
@@ -160,6 +230,20 @@ const Equipments = ({ activeEmployee }) => {
 
     return (
         <>
+            {showPopUp && (
+                <ToastModal
+                    title={popUpTitle}
+                    loading={loading}
+                    message={popUpMessage}
+                    onClose={() => setShowPopUp(false)}
+                />
+            )}
+            {showDeleteConfirmation && <ConfirmationModal
+                title={deleteConfirmationTitle}
+                message={deleteConfirmationMessage}
+                onClose={() => setShowDeleteConfirmation(false)}
+                onSave={confirmDeleteEvaluation}
+            />}
             <div className="bg-white shadow-md border text-gray-900">
                 <div className={`p-2 ${!activeEmployee ? 'back-color text-white': 'background-color text-black'} flex items-center justify-between`}>
                     <h2 className="text-lg font-bold">

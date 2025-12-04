@@ -10,18 +10,8 @@ import {
     FileText,
     Layers
 } from "lucide-react";
-
-const initialAlerts = [
-    { id: "ALRT-001", date: "2025-12-01", title: "Missed Visit – Clock-in Not Detected", type: "Visit", severity: "Critical", affects: "Client: Mary Johnson · Caregiver: A. Lopez", raised: "09:15 AM", status: "Open", assignedTo: "me" },
-    { id: "ALRT-002", date: "2025-12-01", title: "Medication Pass Late by 45 Minutes", type: "Clinical", severity: "High", affects: "Client: Robert Young · Caregiver: K. Patel", raised: "08:30 AM", status: "In Progress", assignedTo: "team" },
-    { id: "ALRT-003", date: "2025-12-01", title: "Payroll Export Failed – Missing Rates", type: "Payroll", severity: "High", affects: "Week ending 11/30 · 3 caregivers", raised: "07:45 AM", status: "In Progress", assignedTo: "me" },
-    { id: "ALRT-004", date: "2025-11-30", title: "Timesheet Missing Signature", type: "Payroll", severity: "Medium", affects: "Caregiver: S. Greene · Pay Period: 11/01–11/15", raised: "04:10 PM", status: "Open", assignedTo: "me" },
-    { id: "ALRT-005", date: "2025-11-30", title: "Multiple Late Clock-outs in Last 7 Days", type: "Visit", severity: "Medium", affects: "Caregiver: B. Alvarez", raised: "01:22 PM", status: "Open", assignedTo: "team" },
-    { id: "ALRT-006", date: "2025-11-29", title: "Caregiver License Expires in 10 Days", type: "Compliance", severity: "High", affects: "Caregiver: L. Chen · CNA License", raised: "11:18 AM", status: "Open", assignedTo: "team" },
-    { id: "ALRT-007", date: "2025-11-29", title: "System: EVV Integration Connection Error", type: "System", severity: "Critical", affects: "Agency EVV Connector · WA Medicaid", raised: "06:05 AM", status: "Resolved", assignedTo: "team" },
-    { id: "ALRT-010", date: "2025-11-27", title: "System: New App Version Available", type: "System", severity: "Low", affects: "All mobile caregivers", raised: "08:05 AM", status: "Open", assignedTo: "team" }
-];
-
+import axios from 'axios';
+import { ToastModal } from '../../components/ToastModal';
 const alertTypes = ["Clinical", "Visit", "Payroll", "Compliance", "System"];
 const alertSeverities = ["Critical", "High", "Medium", "Low"];
 const alertStatuses = ["Open", "In Progress", "Resolved", "Snoozed"];
@@ -71,6 +61,54 @@ const getStatusBadge = (status) => {
     }
 };
 
+const fetchAndFormatAlerts = async () => {
+    try {
+        const response = await axios.get("https://api.clockincare.com/SystemAlert", {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+            }
+        });
+
+        const data = response.data || [];
+
+        const formatted = data.map((item, index) => ({
+            alertId:item.systemAlertId,
+            id: `ALRT-${String(index + 1).padStart(3, '0')}`,
+            date: item.date || "",
+            title: item.title || "",
+            type: item.type || "",
+            severity: item.severity || "",
+            affects: item.affects || "",
+            raised: item.raised || "",
+            status: item.status || "",
+            assignedTo: item.assignedTo || ""
+        }));
+        return formatted;
+    } catch (error) {
+        return [];
+    }
+};
+
+export const resolveAlert = async (alertId) => {
+    if (!alertId) return false;
+    try {
+        await axios.patch(
+            `https://api.clockincare.com/SystemAlert/${alertId}`,
+            { status: "Resolved" },
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            }
+        );
+
+        return true;
+    } catch (error) {
+        return false;
+    }
+};
+
+
 // ====================================================================
 // 3. MAIN COMPONENT
 // ====================================================================
@@ -79,6 +117,19 @@ export default function DailyAlertsDashboard() {
 
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [selectedAlert, setSelectedAlert] = useState(null); 
+    const [initialAlerts, setInitialAlerts] = useState([]);
+
+    useEffect(() => {
+        const loadAlerts = async () => {
+            const formatted = await fetchAndFormatAlerts();
+            setInitialAlerts(formatted);
+        };
+        loadAlerts();
+    }, []);
+
+    useEffect(() => {
+        console.log("Initial Alerts Loaded:", JSON.stringify(initialAlerts, null, 4));
+    },[initialAlerts]);
     
     const handleViewAlert = useCallback((alert) => {
         setSelectedAlert(alert);
@@ -106,9 +157,7 @@ export default function DailyAlertsDashboard() {
     useEffect(() => {
         const today = toISODate(new Date());
         const datesInData = [...new Set(initialAlerts.map(a => a.date))].sort();
-        const initialDate = datesInData.includes(today) 
-            ? today 
-            : datesInData[datesInData.length - 1] || today;
+        const initialDate = datesInData.includes(today) ? today : datesInData[datesInData.length - 1] || today;
         
         setSelectedDate(initialDate);
     }, []);
@@ -433,6 +482,7 @@ export default function DailyAlertsDashboard() {
                 open={isViewModalOpen}
                 onClose={closeViewModal}
                 alert={selectedAlert}
+                setInitialAlerts={setInitialAlerts}
             />
         </div>
     );
@@ -452,16 +502,50 @@ const renderField = (label, value, Icon) => (
     </div>
 );
 
-export function AlertViewModal({ open, onClose, alert }) {
+export function AlertViewModal({ open, onClose, alert,setInitialAlerts }) {
     if (!alert) return null;
     const [isEditing, setIsEditing] = useState(false);
     useEffect(() => {
         if (open) setIsEditing(false);
     }, [open]);
-    const handleSave = () => {
-        alert("Alert details saved! (If editing was enabled)");
-        onClose();
+    const [modalMessage, setModalMessage] = useState("");
+    const [modalSuccess, setModalSuccess] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+
+    const handleSave = async () => {
+        if (!alert) return;
+        setLoading(true);
+        try {
+            const success = await resolveAlert(alert.alertId);
+            if (success) {
+                setInitialAlerts(prev =>
+                    prev.map(a =>
+                        a.alertId === alert.alertId ? { ...a, status: "Resolved" } : a
+                    )
+                );
+                setModalMessage("Alert resolved successfully!");
+                setModalSuccess(true);
+
+                setTimeout(() => {
+                    setModalMessage("");
+                    onClose();
+                    setSelectedAlert(null);
+                }, 5000);
+            } else {
+                setModalMessage("Failed to resolve alert. Please try again.");
+                setModalSuccess(false);
+            }
+        } catch (error) {
+            console.error("Error resolving alert:", error);
+            setModalMessage("An error occurred while resolving the alert.");
+            setModalSuccess(false);
+        } finally {
+            setLoading(false);  
+        }
     };
+
+
     const handleEditToggle = () => {
         alert("Edit functionality not available for alerts yet.");
     };
@@ -509,14 +593,20 @@ export function AlertViewModal({ open, onClose, alert }) {
     );
 
     return (
-        <RetroModal
-            open={open}
-            onClose={onClose}
-            onSaveName="RESOLVE"
-            title={`Alert Details: ${alert.id}`}
-            onSave={handleSave}>
-            {renderContent(alert)}
-        </RetroModal>
+        <>
+            {modalSuccess &&<ToastModal
+                title="Resolve Alert"
+                message={modalMessage}
+                onClose={() => setModalSuccess(false)}/>}
+            <RetroModal
+                open={open}
+                loading={loading}
+                onClose={onClose}
+                {...(alert.status !== 'Resolved' ? { onSaveName: "RESOLVE", onSave: handleSave } : {})}
+                title={`Alert Details: ${alert.id}`}>
+                {renderContent(alert)}
+            </RetroModal>
+        </>
     );
 }
 

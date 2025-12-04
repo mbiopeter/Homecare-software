@@ -561,8 +561,7 @@ function CaregiverPayDetails() {
                                                                 value={rule.status}
                                                                 onChange={handleChange}
                                                                 data-index={index}
-                                                                className="w-full border border-slate-400 px-1 py-0.5  text-[12px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                            >
+                                                                className="w-full border border-slate-400 px-1 py-0.5  text-[12px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                                                 <option value="active">Active</option>
                                                                 <option value="inactive">Inactive</option>
                                                             </select>

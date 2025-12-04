@@ -82,8 +82,6 @@ const formatDateForInput = (value) => {
 };
 
 
-
-
 // --- Main Component ---
 const CaregiverCertifications = () => {
     const [activeTab, setActiveTab] = useState(localStorage.getItem('certification') || 'Certifications');
