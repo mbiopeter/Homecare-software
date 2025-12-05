@@ -47,13 +47,13 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
     const [currentPage, setCurrentPage] = useState(1);
     const sortedItems = sortData(rows, sortConfig);
 
-    const totalItems = sortedItems.length;
+    const totalItems = sortedItems?.length;
     const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
     const paginatedItems = useMemo(() => {
         const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
         const endIndex = startIndex + ITEMS_PER_PAGE;
-        return sortedItems.slice(startIndex, endIndex);
+        return sortedItems?.slice(startIndex, endIndex);
     }, [sortedItems, currentPage]);
 
 

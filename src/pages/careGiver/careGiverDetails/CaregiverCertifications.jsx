@@ -829,12 +829,21 @@ const EvaluateCertifications = () => {
     const [evaluations, setEvaluations] = useState([]);
     const [evaluationSammaryItem, setEvaluationSammaryItem] = useState(null);
     const [fetchedEvaluations, setFetchedEvaluations] = useState([]);
+    const [competence, setCompetence] = useState({
+        adls: "",
+        meds: "",
+        dementia: "",
+        documentation: ""
+    });
+    const [fetchedCompetence, setFetchedCompetence] = useState({});
+
+    const [evalNotes, setEvalNotes] = useState('');
+    const [fetchedNotes, setfetchedNotes] = useState();
 
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [deleteConfirmationTitle, setDeleteConfirmationTitle] = useState('');
     const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('');
     
-    const [deleteTarget, setDeleteTarget] = useState(null);
     const { clientId } = useParams();
     const [loading, setLoading] = useState(false);
 
@@ -892,20 +901,54 @@ const EvaluateCertifications = () => {
     }, [clientId]);
 
     useEffect(() => {
-        const fetchEvaluationSammary = async () => {
+        const fetchCompetence = async () => {
             setLoading(true);
             try {
-                const res = await handleFetchSpecificDetails(clientId, "caregiverEvaluationSummary");
-                console.log('Fetched evaluationSammaryItem:', JSON.stringify(res[0].caregiverEvaluationSummary, null, 4));
-                setEvaluationSammaryItem(res[0].caregiverEvaluationSummary);
+                const res = await handleFetchSpecificDetails(clientId, "caregiverCompetency");
+                console.log('Fetched evaluationSammaryItem:', JSON.stringify(res[0].caregiverCompetency, null, 4));
+                setFetchedCompetence(res[0].caregiverCompetency);
             } catch (err) {
                 console.error('Error fetching evaluation summary:', err);
             } finally{
                 setLoading(false);
             }
         };
-        fetchEvaluationSammary();
+        fetchCompetence();
     }, [clientId]);
+
+    useEffect(() => {
+        const fetchCompetence = async () => {
+            setLoading(true);
+            try {
+                const res = await handleFetchSpecificDetails(clientId, "caregiverEvaluationNotes");
+                console.log('Fetched evaluationSammaryItem:', JSON.stringify(res[0].caregiverEvaluationNotes, null, 4));
+                setfetchedNotes(res[0].caregiverEvaluationNotes[0]);
+            } catch (err) {
+                console.error('Error fetching evaluation summary:', err);
+            } finally{
+                setLoading(false);
+            }
+        };
+        fetchCompetence();
+    }, [clientId]);
+
+
+
+    useEffect(() => {
+        if (fetchedCompetence) {
+            setCompetence({
+                adls: fetchedCompetence.adls || "",
+                meds: fetchedCompetence.meds || "",
+                dementia: fetchedCompetence.dementia || "",
+                documentation: fetchedCompetence.documentation || ""
+            });
+        }
+        if(fetchedNotes){
+            setEvalNotes(fetchedNotes.note || '');
+        }
+    }, [fetchedCompetence]);
+
+
     
     // Handler to update an evaluation field when an input/select changes
     const handleEvaluationChange = useCallback((id, field, value) => {
@@ -1031,6 +1074,7 @@ const EvaluateCertifications = () => {
                 competencies: competencyPayload,
                 notes: { manager: managerNotes }
             };
+            console.log('payload',JSON.stringify(payload, null, 4));
             const caregiverId = clientId;
             const headers = {
                 "Content-Type": "application/json",
@@ -1064,8 +1108,7 @@ const EvaluateCertifications = () => {
             /* --------------------------------------------------------
             * 2. FIND CHANGED ITEMS → MAP TO PATCH UPDATE PAYLOAD
             * -------------------------------------------------------- */
-            const updatedEvaluations = payload.evaluations
-                .map(ev => {
+            const updatedEvaluations = payload.evaluations.map(ev => {
                     const existing = fetchedEvaluations?.find(ex =>
                         normalizeString(ex.period) === normalizeString(ev.period) &&
                         normalizeString(ex.type) === normalizeString(ev.type) &&
@@ -1097,8 +1140,7 @@ const EvaluateCertifications = () => {
                         notedBy: ev.reviewer,
                         caregiver: { caregiverId }
                     };
-                })
-                .filter(Boolean);
+            }).filter(Boolean);
             /* -----------------------------------------
             * Run POST for new evaluations
             * ----------------------------------------- */
@@ -1123,24 +1165,26 @@ const EvaluateCertifications = () => {
                 }
             }
             /* -----------------------------------------
-            * Post Summary (unchanged)
+            * Competence (unchanged)
             * ----------------------------------------- */
-            const summaryArray = [
-                {
-                    latestEval: payload.summary.latestEval,
-                    rating: payload.summary.rating,
-                    nextReview: payload.summary.nextReview,
-                    competency: payload.summary.competency,
-                    caregiver: { caregiverId }
+            const competenceBody = {
+                adls: competence?.adls,
+                meds: competence?.meds,
+                dementia: competence?.dementia,
+                documentation: competence?.documentation,
+                caregiver: {
+                    caregiverId
                 }
-            ];
-            console.log('summaryArray:', JSON.stringify(summaryArray, null, 4));
-            if(evaluationSammaryItem === null){
+            };
+
+            if (fetchedCompetence === null) {
+                // If no existing competency, create a new one
                 const sumResponse = await axios.post(
-                    "https://api.clockincare.com/CaregiverEvaluationSummary/addAll",
-                    summaryArray,
+                    "https://api.clockincare.com/CaregiverCompetency",
+                    competenceBody,
                     { headers }
-                );    
+                );
+
                 if (sumResponse.data) {
                     setShowPopUp(true);
                     setPopUpTitle("Evaluation");
@@ -1152,8 +1196,45 @@ const EvaluateCertifications = () => {
 
                     setPopUpMessage(msg);
                 }
-                
+
+            } else {
+                // If competency exists, PATCH (update) it
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverCompetency/${fetchedCompetence.caregiverCompetencyId}`,
+                    competenceBody,
+                    { headers }
+                );
             }
+            /* -----------------------------------------
+            * notes (unchanged)
+            * ----------------------------------------- */
+            const notesBody = {
+                notedBy: 'current user',
+                title: 'Manager Notes',
+                date: new Date().toISOString().split("T")[0],
+                note: evalNotes,
+                caregiver: {
+                    caregiverId
+                }
+            }
+            console.log('Creating new notes',JSON.stringify(fetchedNotes, null, 4));
+            console.log('Creating new notes',JSON.stringify(`https://api.clockincare.com/CaregiverEvaluationNote/${fetchedNotes.caregiverEvaluationNoteId}`, null, 4));
+            if (fetchedNotes === null) {
+                
+                await axios.post(
+                    "https://api.clockincare.com/CaregiverEvaluationNote",
+                    notesBody,
+                    { headers }
+                );
+            }else{
+                
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverEvaluationNote/${fetchedNotes.caregiverEvaluationNoteId}`,
+                    notesBody,
+                    { headers }
+                );
+            }
+
             setIsDirty(false);
             setShowPopUp(true);
             setPopUpTitle("Evaluation");
@@ -1210,6 +1291,16 @@ const EvaluateCertifications = () => {
         };
     }, [evaluations]);
 
+    const handleCompetenceOnChange = (e) => {
+        setIsDirty(true);
+        const { name, value } = e.target;
+        const fieldName = name.split('.')[1];
+        setCompetence(prev => ({
+            ...prev,
+            [fieldName]: value
+        }));
+    };
+
 
     const handleCancelChanges = () => {
         setEvaluations(JSON.parse(JSON.stringify(fetchedEvaluations)));
@@ -1230,6 +1321,7 @@ const EvaluateCertifications = () => {
     ];
 
     const evaluationTypeOptions = [
+        { value: "", label: "Select" },
         { value: 1, label: "1 - Needs Improvement" },
         { value: 2, label: "2 - Meets Some Expectations" },
         { value: 3, label: "3 - Meets Expectations" },
@@ -1384,8 +1476,9 @@ const EvaluateCertifications = () => {
                                                 <div key={field.name} className="flex items-center gap-2">
                                                     <span className="w-32 text-[12px] text-slate-900">{field.label}</span>
                                                     <select
-                                                        name={`competencies.${field.name}.rating`}
-                                                        defaultValue={field.defaultValue} 
+                                                        name={`competencies.${field?.name}.rating`}
+                                                        value={competence[field?.name] || field?.defaultValue} 
+                                                        onChange={handleCompetenceOnChange} 
                                                         className="flex-1text-[11px] retro-input">
                                                         {selectOptions.map(option => (
                                                             <option key={option.value} value={option.value}>{option.label}</option>
@@ -1394,10 +1487,6 @@ const EvaluateCertifications = () => {
                                                 </div>
                                             ))}
                                         </div>
-
-                                        <p className="mt-2 text-[13px] text-slate-900">
-                                            Store as numeric values to trend competency over time alongside evaluation scores.
-                                        </p>
                                     </fieldset>
 
                                     {/* Manager notes */}
@@ -1409,7 +1498,11 @@ const EvaluateCertifications = () => {
                                         <textarea
                                             name="notes.manager"
                                             rows="5"
-                                            defaultValue="2024-12-01: Annual review completed; caregiver consistently picks up extra shifts and receives positive family feedback.&#10;2024-09-10: Noted strong de-escalation skills with dementia residents."
+                                            onChange={(e) => {
+                                                setEvalNotes(e.target.value)
+                                                setIsDirty(true)
+                                            }}
+                                            defaultValue={fetchedNotes ? fetchedNotes.note : ''}
                                             className="w-full retro-input focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                         ></textarea>
 
@@ -1418,17 +1511,6 @@ const EvaluateCertifications = () => {
                                         </p>
                                     </fieldset>
 
-                                    {/* Summary */}
-{/*                                     <div className="border border-dashed bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-                                        <div className="font-semibold mb-1">
-                                            Evaluation Snapshot:
-                                        </div>
-                                        <ul className="list-disc pl-4 space-y-0.5">
-                                            <li>Latest evaluation: <span className="font-semibold">{summaryData.latestEval}</span>, rating: <span className="font-semibold">{summaryData.rating}</span>.</li>
-                                            <li>Next review planned: <span className="font-semibold">{summaryData.nextReview}</span>.</li>
-                                            <li>Competencies trending at: <span className="font-semibold">{summaryData.competency}</span>.</li>
-                                        </ul>
-                                    </div> */}
                                 </div>
                             </aside>
                         </div>

@@ -3,32 +3,16 @@ import { RetroModal } from "../../../components/RetroModal";
 import { ToastModal } from "../../../components/ToastModal";
 import axios from "axios";
 import { useParams } from "react-router-dom";
+import { handleFetchSpecificDetails } from "../../../api/AllCaregiversApi";
 
 export default function Documents() {
     // --- EXISTING DEMO DATA (Unchanged) ---
     const today = new Date("2025-11-30T00:00:00");
-    const initialDocuments = [
-        // ... (Your original 15 document objects) ...
-        { id: 1, name: "WA HCA Certificate", category: "License", required: true, expires: "2026-03-15", uploadedAt: "2024-03-20", uploadedBy: "Emily Davis, RN", status: "Current" },
-        { id: 2, name: "TB Test / Chest X-ray", category: "Medical", required: true, expires: "2025-12-10", uploadedAt: "2025-06-01", uploadedBy: "HR Admin", status: "ExpiringSoon" },
-        { id: 3, name: "CPR / First Aid Card", category: "Training", required: true, expires: "2025-08-01", uploadedAt: "2023-08-01", uploadedBy: "Training Coordinator", status: "Expired" },
-        { id: 4, name: "Background Check Clearance", category: "Onboarding", required: true, expires: "2027-04-01", uploadedAt: "2023-04-01", uploadedBy: "HR Admin", status: "Current" },
-        { id: 5, name: "COVID-19 Vaccination Card", category: "Medical", required: true, expires: "2026-01-01", uploadedAt: "2022-01-15", uploadedBy: "Clinic Upload", status: "Current" },
-        { id: 6, name: "Signed Handbook Acknowledgement", category: "Onboarding", required: false, expires: null, uploadedAt: "2023-04-10", uploadedBy: "HR Admin", status: "Current" },
-        { id: 7, name: "HIPAA Training Certificate", category: "Training", required: true, expires: "2025-12-05", uploadedAt: "2025-01-15", uploadedBy: "Training Coordinator", status: "ExpiringSoon" },
-        { id: 8, name: "Driver's License", category: "License", required: false, expires: "2025-09-20", uploadedAt: "2021-09-20", uploadedBy: "Alice Johnson", status: "Expired" },
-        { id: 9, name: "Auto Insurance Proof", category: "Other", required: false, expires: "2025-12-30", uploadedAt: "2025-01-05", uploadedBy: "Alice Johnson", status: "ExpiringSoon" },
-        { id: 10, name: "Annual In-service Training Log", category: "Training", required: true, expires: null, uploadedAt: "2025-10-10", uploadedBy: "Training Coordinator", status: "Current" },
-        { id: 11, name: "Proof of Eligibility to Work (I-9)", category: "Onboarding", required: true, expires: null, uploadedAt: "2023-04-10", uploadedBy: "HR Admin", status: "Current" },
-        { id: 12, name: "Flu Shot Documentation", category: "Medical", required: false, expires: "2024-12-01", uploadedAt: "2023-12-01", uploadedBy: "Clinic Upload", status: "Expired" },
-        { id: 13, name: "Caregiver Code of Conduct", category: "Onboarding", required: true, expires: null, uploadedAt: "2023-04-12", uploadedBy: "HR Admin", status: "Current" },
-        { id: 14, name: "Non-disclosure Agreement", category: "Onboarding", required: true, expires: null, uploadedAt: "2023-04-12", uploadedBy: "HR Admin", status: "Current" },
-        { id: 15, name: "Hepatitis B Vaccination Declination", category: "Medical", required: false, expires: null, uploadedAt: "2023-07-05", uploadedBy: "Clinic Upload", status: "Current" }
-    ];
-
     // --- STATE CHANGES ---
-    const [documents, setDocuments] = useState(initialDocuments);
-    const [filteredDocs, setFilteredDocs] = useState([...initialDocuments]);
+    const [documents, setDocuments] = useState([]);
+    const [filteredDocs, setFilteredDocs] = useState([...documents]);
+    const [loading, setLoading] = useState(false);
+    const {clientId} = useParams();
 
     const [filterCategory, setFilterCategory] = useState("all");
     const [filterStatus, setFilterStatus] = useState("all");
@@ -42,6 +26,63 @@ export default function Documents() {
     const [docToReplace, setDocToReplace] = useState(null);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [selectedDocument, setSelectedDocument] = useState(null);
+
+    const fetchCaregiverDocuments = async () => {
+        setLoading(true);
+        try {
+            const res = await handleFetchSpecificDetails(clientId, "caregiverDocuments");
+            const documents = res[0]?.caregiverDocuments || [];
+
+            const formattedDocuments = await Promise.all(
+                documents.map(async (doc) => {
+                    let fullFileUrl = null;
+
+                    if (doc.fileUrl) {
+                        try {
+                            const fileRes = await axios.get(
+                                `https://api.clockincare.com${doc.fileUrl}`,
+                                {
+                                    responseType: 'blob',
+                                    headers: {
+                                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                                    }
+                                }
+                            );
+
+                            fullFileUrl = URL.createObjectURL(fileRes.data);
+                        } catch (err) {
+                            console.warn(`Failed to fetch file for document ${doc.name}:`, err);
+                            fullFileUrl = null;
+                        }
+                    }
+
+                    return {
+                        id: doc.caregiverDocumentId,
+                        name: doc.name || "",
+                        category: doc.category || "",
+                        required: doc.required ?? false,
+                        expires: doc.expires || null,
+                        uploadedAt: doc.uploadedAt || doc.createdDate || null,
+                        uploadedBy: doc.uploadedBy || "Unknown",
+                        status: doc.status === "Active" ? "Current" : doc.status === "ExpiringSoon" ? "ExpiringSoon" : doc.status === "Expired" ? "Expired" : "Current",
+                        fileUrl: fullFileUrl,
+                    };
+                })
+            );
+
+            setDocuments(formattedDocuments);
+            console.log("Formatted Documents with files:", JSON.stringify(formattedDocuments, null, 4));
+
+        } catch (err) {
+            console.error('Error fetching caregiver documents:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCaregiverDocuments();
+    },[clientId]);
 
     const handleOpenCreateModal = () => {
         setDocToReplace(null);

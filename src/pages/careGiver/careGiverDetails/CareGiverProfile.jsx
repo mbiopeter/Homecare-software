@@ -6,6 +6,8 @@ import duration from "dayjs/plugin/duration";
 import isBetween from "dayjs/plugin/isBetween";
 import {ToastModal} from '../../../components/ToastModal';
 import axios from 'axios';
+import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
+import Loader from '../../../components/Loader';
 
 dayjs.extend(duration);
 dayjs.extend(isBetween);
@@ -926,58 +928,12 @@ const ActivityTab = ({selectedEntity}) => {
 };
 
 const NotesTab = ({selectedEntity}) => {
-    const initialNotes = [
-        {
-            id: 1,
-            title: "Consistent positive feedback from clients",
-            body: "Multiple clients have commented on his calm demeanor and ability to redirect anxious situations. Suitable for higher-acuity dementia cases with supervision.",
-            category: "performance",
-            visibility: "internal",
-            author: "Jane Smith (RN)",
-            createdAt: "2025-11-30T10:05:00Z",
-            pinned: true
-        },
-        {
-            id: 2,
-            title: "Prefers Yakima core service area",
-            body: "Requests to remain within ~20 miles of Yakima center when possible. Will occasionally accept longer drives if scheduled in advance and mileage is clear.",
-            category: "scheduling",
-            visibility: "internal",
-            author: "Scheduler Team",
-            createdAt: "2025-11-29T15:20:00Z",
-            pinned: false
-        },
-        {
-            id: 3,
-            title: "Strong with dementia clients",
-            body: "Has completed dementia in-service training. Shows strong patience and uses validation techniques consistently. Consider for clients with moderate cognitive impairment. This is a very long note body designed to test the 'Show more' and 'Show less' functionality exactly as demonstrated in the vanilla HTML example provided, ensuring that the truncation occurs properly and the toggle button appears only when the text exceeds the visual limit of 220 characters.",
-            category: "clinical",
-            visibility: "shareable",
-            author: "Clinical Lead",
-            createdAt: "2025-11-25T09:40:00Z",
-            pinned: true
-        },
-        {
-            id: 4,
-            title: "Boundary reminder – no non-care tasks",
-            body: "Clarified that tasks like deep cleaning garages and heavy lifting outside care plan are not appropriate. Caregiver acknowledged and verbalized understanding.",
-            category: "behavior",
-            visibility: "internal",
-            author: "Jane Smith (RN)",
-            createdAt: "2025-11-20T14:12:00Z",
-            pinned: false
-        },
-        {
-            id: 5,
-            title: "Great with short-notice fills",
-            body: "Frequently accepts last-minute coverage when available. Use for short-notice visits when within service radius.",
-            category: "scheduling",
-            visibility: "internal",
-            author: "Scheduler Team",
-            createdAt: "2025-11-15T11:35:00Z",
-            pinned: false
-        }
-    ];
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+    const {clientId} = useParams();
+
+    const [loading, setLoading] = useState(false);
 
     const categoryOptions = [
         { value: "general", label: "General" },
@@ -1028,7 +984,42 @@ const NotesTab = ({selectedEntity}) => {
 
 
     // --- State Management ---
-    const [notes, setNotes] = useState(initialNotes);
+    const [notes, setNotes] = useState([]);
+
+
+    const fetchCaregiverNotes = async () => {
+        setLoading(true);
+        try {
+            const res = await handleFetchSpecificDetails(clientId, "caregiverProfileNotes");
+            const rawNotes = res[0].caregiverProfileNotes || [];
+
+            const formattedNotes = rawNotes.map(n => ({
+                id: n.caregiverProfileNoteId,
+                title: n.noteTitle,
+                body: n.noteBody,
+                category: n.category,
+                visibility: n.visibility,
+                author: n.createdBy || "Unknown",
+                createdAt: n.createdDate
+                    ? new Date(n.createdDate.replace(" ", "T") + "Z").toISOString()
+                    : null,
+                pinned: n.isPinned === true
+            }));
+
+            setNotes(formattedNotes);
+
+        } catch (err) {
+            console.error("Error fetching caregiver profile notes:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCaregiverNotes();
+    },[clientId]);
+
+
     const [isComposerOpen, setIsComposerOpen] = useState(false);
 
     const [categoryFilter, setCategoryFilter] = useState('');
@@ -1060,35 +1051,129 @@ const NotesTab = ({selectedEntity}) => {
         setIsComposerOpen(false);
     };
 
-    const handleSaveNewNote = () => {
+
+    const handleSaveNewNote = async () => {
+        // -------- VALIDATION ----------
         if (!newNote.title.trim() || !newNote.body.trim()) {
-            alert("Please enter a title and note body.");
+            console.warn("Cannot save — note requires title and body.");
             return;
         }
 
-        const newId = notes.length ? Math.max(...notes.map(n => n.id)) + 1 : 1;
+        try {
+            const caregiverId = clientId;
 
-        const savedNote = {
-            id: newId,
-            title: newNote.title.trim(),
-            body: newNote.body.trim(),
-            category: newNote.category,
-            visibility: newNote.visibility,
-            author: 'Current User (Demo)',
-            createdAt: new Date().toISOString(),
-            pinned: false,
-        };
+            // -------- BUILD REQUEST BODY ----------
+            const noteBody = {
+                noteTitle: newNote.title.trim(),
+                category: newNote.category,
+                visibility: newNote.visibility,
+                noteBody: newNote.body.trim(),
+                isPinned: false,
+                caregiver: { caregiverId }
+            };
 
-        setNotes([savedNote, ...notes]);
-        handleCancelComposer();
+            console.log("📨 Posting NEW CaregiverProfileNote:");
+            console.log(JSON.stringify(noteBody, null, 4));
+
+            // -------- HEADERS ----------
+            const headers = {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+            };
+
+            // -------- API REQUEST ----------
+            const response = await axios.post(
+                "https://api.clockincare.com/CaregiverProfileNote",
+                noteBody,
+                { headers }
+            );
+
+            // -------- UPDATE LOCAL UI LIST ----------
+            const savedNote = {
+                id: response.data?.caregiverProfileNoteId || `TEMP-NOTE-${Date.now()}`,
+                title: noteBody.noteTitle,
+                body: noteBody.noteBody,
+                category: noteBody.category,
+                visibility: noteBody.visibility,
+                author: "Current User",
+                createdAt: new Date().toISOString(),
+                pinned: false
+            };
+
+            setNotes(prev => [savedNote, ...prev]);
+
+            // -------- CLEANUP ----------
+            setNewNote({
+                title: "",
+                body: "",
+                category: "general",
+                visibility: "private"
+            });
+
+            handleCancelComposer();
+
+            // -------- POPUP FEEDBACK ----------
+            setShowPopUp(true);
+            setPopUpTitle("Notes");
+            setPopUpMessage("Note saved successfully.");
+
+        } catch (err) {
+            console.error("❌ Failed to save note:", err);
+
+            setShowPopUp(true);
+            setPopUpTitle("Notes");
+            setPopUpMessage("Failed to save note. Please try again.");
+        }
     };
 
-    const handleTogglePin = useCallback((id) => {
-        setNotes(prevNotes =>
-            prevNotes.map(note =>
-                note.id === id ? { ...note, pinned: !note.pinned } : note
-            )
-        );
+
+
+    const handleTogglePin = useCallback(async (id, pinned) => {
+        let previousPinned = null;
+
+        setNotes(prevNotes => {
+            const updated = prevNotes.map(note => {
+                if (note.id === id) {
+                    previousPinned = note.pinned;  
+                    return { ...note, pinned: !note.pinned };
+                }
+                return note;
+            });
+            return updated;
+        });
+
+        try {
+            const headers = {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            };
+
+            const body = {
+                isPinned: pinned ? false : true,
+            };
+
+
+            const res = await axios.patch(
+                `https://api.clockincare.com/CaregiverProfileNote/${id}`,
+                body,
+                { headers }
+            );
+
+
+        } catch (err) {
+            console.error("Failed to update pin:", err);
+
+            // 🔹 Restore original pinned value if PATCH failed
+            setNotes(prevNotes =>
+                prevNotes.map(note =>
+                    note.id === id ? { ...note, pinned: previousPinned } : note
+                )
+            );
+
+            setShowPopUp(true);
+            setPopUpTitle("Notes");
+            setPopUpMessage("Failed to update pin status. Please try again.");
+        }
     }, []);
 
     const handleFilterChange = (setter) => (e) => {
@@ -1148,12 +1233,18 @@ const NotesTab = ({selectedEntity}) => {
         const pinSymbol = note.pinned ? "★" : "☆";
 
         return (
+            <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
             <div className="px-3 py-3 border-b last:border-b-0 flex gap-3">
                 <div className="pt-0.5">
                     <button
                         className={`h-6 w-6 rounded border bg-white flex items-center justify-center text-[12px] ${pinClasses}`}
                         title={pinTitle}
-                        onClick={() => handleTogglePin(note.id)}>
+                        onClick={() => handleTogglePin(note.id, note.pinned)}>
                         {pinSymbol}
                     </button>
                 </div>
@@ -1192,6 +1283,7 @@ const NotesTab = ({selectedEntity}) => {
                     </div>
                 </div>
             </div>
+            </>
         );
     });
 
@@ -1352,7 +1444,10 @@ const NotesTab = ({selectedEntity}) => {
 
                 {/* Notes list (scrollable) */}
                 <div className="border  max-h-[360px] overflow-y-auto" id="notesContainer">
-                    {filteredAndSortedNotes.length === 0 ? (
+                    {loading ? <div className="w-full h-[250px] flex justify-center items-center">
+                        <Loader />
+                    </div> :
+                    filteredAndSortedNotes.length === 0 ? (
                         <div className="px-4 py-6 text-center text-[11px] text-legacy-muted">
                             No notes match the current filters.
                         </div>

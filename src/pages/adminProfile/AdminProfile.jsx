@@ -300,8 +300,6 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         }
     };
 
-    console.log('userId:',userId);
-
     const [activeTab, setActiveTab] = useState('Contact');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);

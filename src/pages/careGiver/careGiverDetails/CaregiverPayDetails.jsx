@@ -5,6 +5,7 @@ import { ToastModal } from '../../../components/ToastModal';
 import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
 
 
+
 const TrashIcon = (props) => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -57,7 +58,7 @@ const initialFormData = {
         standardMultiplier: "1.5",
         premiumMultiplier: "2.0",
     },
-holidays: [
+    holidays: [
         { id: "HOL-NEWYEAR", name: "New Year's Day", code: "NEW_YEAR", rateDisplay: "Standard (1.5x)", isFixed: true },
         { id: "HOL-THX", name: "Thanksgiving Day", code: "THANKSGIVING", rateDisplay: "Premium (2.0x)", isFixed: true },
         { id: "HOL-XMAS", name: "Christmas Day", code: "CHRISTMAS", rateDisplay: "Premium (2.0x)", isFixed: true },
@@ -85,30 +86,146 @@ const newHolidayTemplate = {
 };
 
 function CaregiverPayDetails() {
-    const [formData, setFormData] = useState(initialFormData);
+    const {clientName, clientId} = useParams();
+    const [caregiverPayDetailsItem, setCaregiverPayDetailsItem] = useState({});
+    const [caregiverPayRulesItems, setCaregiverPayRulesItems] = useState([]);
+    const [CaregiverHolidayConfig, setCaregiverHoliDayConfig] = useState({});
+    const [CaregiverActiveHolidays, setCaregiverActiveHolidays] = useState([]);
+    const [caregiverMileagePayDetails, setCaregiverMileagePayDetails] = useState({});
+
+    const getInitialFormData = () => ({
+        caregiverId: clientId || "",
+        agencyId: caregiverPayDetailsItem?.agencyId || "",
+        baseRate: caregiverPayDetailsItem?.baseRate?.toString() || "",
+        overtime: {
+            multiplier: caregiverPayDetailsItem?.overtimeMultiplier?.toString() || "1.5",
+            thresholdHoursPerWeek: caregiverPayDetailsItem?.overtimeThresholdHoursPerWeek?.toString() || "40",
+        },
+        payRules: (caregiverPayRulesItems?.length
+            ? caregiverPayRulesItems.map(pr => ({
+                id: pr?.caregiverPayRuleId || null,
+                name: pr.name || "",
+                visitType: pr.visitType || "",
+                rate: pr.rate?.toString() || "0",
+                overtimeEligible: pr.overTimeEligible ?? true,
+                status: pr.status || "active"
+            }))
+            : []),
+        holiday: {
+            standardMultiplier: CaregiverHolidayConfig?.standardMultiplier?.toString() || "1.5",
+            premiumMultiplier: CaregiverHolidayConfig?.premiumMultiplier?.toString() || "2.0"
+        },
+        holidays: (CaregiverActiveHolidays?.length
+            ? CaregiverActiveHolidays.map(h => ({
+                id: h?.caregiverActiveHolidayId || null,
+                name: h.name || "",
+                code: h.code || h.name || "",
+                rateDisplay: h.rateDisplay || "Standard (1.5x)",
+                isFixed: h.isFixed ?? true,
+                date: h.date || new Date().toISOString().split("T")[0],
+                description: h.description || ""
+            }))
+            : []),
+        mileage: {
+            ratePerMile: caregiverMileagePayDetails?.ratePerMile?.toString() || "",
+            appliesWhen: caregiverMileagePayDetails?.appliesWhen || "",
+            notes: caregiverMileagePayDetails?.notes || " "
+        }
+    });
+
+    const [formData, setFormData] = useState(getInitialFormData());
+
+
     const [isDirty, setIsDirty] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const {clientName, clientId} = useParams();
+
 
     const [loading, setLoading] = useState(false);
 
-    const [caregiverPayDetailsItem, setCaregiverPayDetailsItem] = useState(null);
-    const [caregiverPayRulesItems, setCaregiverPayRulesItems] = useState([]);
+    const fetchAll = async () => {
+        setLoading(true);
+        try {
+            const [
+                payDetailsRes,
+                payRulesRes,
+                holidayConfigRes,
+                activeHolidaysRes,
+                mileageRes
+            ] = await Promise.all([
+                handleFetchSpecificDetails(clientId, "caregiverPayDetails"),
+                handleFetchSpecificDetails(clientId, "caregiverPayRules"),
+                handleFetchSpecificDetails(clientId, "caregiverHolidayConfig"),
+                handleFetchSpecificDetails(clientId, "caregiverActiveHolidays"),
+                handleFetchSpecificDetails(clientId, "caregiverMileagePayDetails")
+            ]);
+
+            const payDetails = payDetailsRes[0].caregiverPayDetails;
+            const payRules = payRulesRes[0].caregiverPayRules;
+            const holidayConfig = holidayConfigRes[0].caregiverHolidayConfig;
+            const activeHolidays = activeHolidaysRes[0].caregiverActiveHolidays;
+            const mileage = mileageRes[0].caregiverMileagePayDetails;
+
+            setCaregiverPayDetailsItem(payDetails);
+            setCaregiverPayRulesItems(payRules);
+            setCaregiverHoliDayConfig(holidayConfig);
+            setCaregiverActiveHolidays(activeHolidays);
+            setCaregiverMileagePayDetails(mileage);
+
+            // Build formData directly from fetched responses
+            setFormData({
+                caregiverId: payDetails?.caregiverId || "",
+                agencyId: payDetails?.agencyId || "",
+                baseRate: payDetails?.baseRate?.toString() || "",
+                overtime: {
+                    multiplier: payDetails?.overtimeMultiplier?.toString() || "1.5",
+                    thresholdHoursPerWeek: payDetails?.overtimeThresholdHoursPerWeek?.toString() || "",
+                },
+                payRules: payRules?.map(pr => ({
+                    id: pr?.caregiverPayRuleId || null,
+                    name: pr.name || "",
+                    visitType: pr.visitType || "",
+                    rate: pr.rate?.toString() || "0",
+                    overtimeEligible: pr.overTimeEligible ?? true,
+                    status: pr.status || "active"
+                })) || [],
+                holiday: {
+                    standardMultiplier: holidayConfig?.standardMultiplier?.toString() || "1.5",
+                    premiumMultiplier: holidayConfig?.premiumMultiplier?.toString() || "2.0"
+                },
+                holidays: activeHolidays?.map(h => ({
+                    id: h?.caregiverActiveHolidayId || null,
+                    name: h.name || "",
+                    code: h.code || h.name || "",
+                    rateDisplay: h.rateDisplay || "Standard (1.5x)",
+                    isFixed: h.isFixed ?? true,
+                    date: h.date || new Date().toISOString().split("T")[0],
+                    description: h.description || ""
+                })) || [],
+                mileage: {
+                    ratePerMile: mileage?.ratePerMile?.toString() || "",
+                    appliesWhen: mileage?.appliesWhen || "",
+                    notes: mileage?.notes || ""
+                }
+            });
+
+        } catch (err) {
+            console.error("Error fetching caregiver pay data:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchCaregiverPayDetails = async () => {
-            setLoading(true);
-            try {
-                const res = await handleFetchSpecificDetails(clientId, "caregiverPayDetails");
-                setCaregiverPayDetailsItem(res[0].caregiverPayDetails);
-            } catch (err) {
-                console.error('Error fetching caregiver pay details:', err);
-            } finally{
-                setLoading(false);
-            }
-        };
-        fetchCaregiverPayDetails();
-    }, [clientId]);
+        fetchAll();
+    },[clientId]);
+
+
+    
+    useEffect(() => {
+        console.log('caregiverPayDetailsItem: ', JSON.stringify(caregiverPayDetailsItem, null, 4));
+        console.log('formData: ', JSON.stringify(formData, null, 4));
+    },[formData])
+
     const handleAddPayRule = () => {
         const tempId = `TEMP-PR-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
         const newRule = {
@@ -118,7 +235,7 @@ function CaregiverPayDetails() {
 
         setFormData(prevData => ({
             ...prevData,
-            payRules: [...prevData.payRules, newRule]
+            payRules: [...prevData?.payRules, newRule]
         }));
 
         setIsDirty(true); 
@@ -192,13 +309,15 @@ function CaregiverPayDetails() {
         try {
             const headers = {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("token")}`
+                Authorization: `Bearer ${localStorage.getItem("token")}`
             };
 
             const caregiverId = clientId;
 
+            console.log(" START SUBMIT");
+
             // ------------------------------
-            // 1) CAREGIVER PAY DETAILS BODY
+            // 1) PAY DETAILS BODY
             // ------------------------------
             const payDetailsBody = {
                 agencyId: formData.agencyId,
@@ -207,111 +326,220 @@ function CaregiverPayDetails() {
                 overtimeThresholdHoursPerWeek: parseInt(formData.overtime.thresholdHoursPerWeek, 10),
                 caregiver: { caregiverId }
             };
+            console.log("PayDetails body:", JSON.stringify(payDetailsBody, null, 4));
 
             // ------------------------------
-            // 2) PAY RULES (BULK /AddAll)
+            // 2) PAY RULES
             // ------------------------------
-            const payRulesArray = formData.payRules.map(rule => ({
-                caregiverPayRulesId: rule.id || null,
-                name: rule.name,
-                visitType: rule.visitType,
-                rate: parseFloat(rule.rate),
-                overTimeEligible: rule.overtimeEligible,
-                status: rule.status,
+            const formRules = formData.payRules.map(pr => ({
+                caregiverPayRuleId: pr.id || null,
+                name: pr.name,
+                visitType: pr.visitType,
+                rate: parseFloat(pr.rate),
+                overTimeEligible: pr.overtimeEligible,
+                status: pr.status,
                 caregiver: { caregiverId }
             }));
+            const existingRules = caregiverPayRulesItems || [];
+            console.log("Form PayRules:", JSON.stringify(formRules, null, 4));
+            console.log("Existing PayRules:", JSON.stringify(existingRules, null, 4));
 
             // ------------------------------
             // 3) HOLIDAY CONFIG
             // ------------------------------
             const holidayConfigBody = {
-                caregiverHolidayConfigId: null,
+                caregiverHolidayConfigId: CaregiverHolidayConfig?.caregiverHolidayConfigId || null,
                 standardMultiplier: parseFloat(formData.holiday.standardMultiplier),
                 premiumMultiplier: parseFloat(formData.holiday.premiumMultiplier),
                 caregiver: { caregiverId }
             };
+            console.log("HolidayConfig body:", JSON.stringify(holidayConfigBody, null, 4));
 
             // ------------------------------
-            // 4) ACTIVE HOLIDAYS (BULK /AddAll)
+            // 4) ACTIVE HOLIDAYS
             // ------------------------------
-            const activeHolidayArray = formData.holidays.map(h => ({
-                name: h.name || h.code,
+            const formHolidays = formData.holidays.map(h => ({
+                caregiverActiveHolidayId: h.id || null,
+                name: h.name,
                 description: h.description || "",
                 date: h.date || new Date().toISOString().split("T")[0],
                 caregiver: { caregiverId }
             }));
+            const existingHolidays = CaregiverActiveHolidays || [];
+            console.log("Form ActiveHolidays:", JSON.stringify(formHolidays, null, 4));
+            console.log("Existing ActiveHolidays:", JSON.stringify(existingHolidays, null, 4));
 
             // ------------------------------
             // 5) MILEAGE PAY DETAILS
             // ------------------------------
             const mileageBody = {
+                caregiverMileagePayDetailsId: caregiverMileagePayDetails?.caregiverMileagePayDetailsId || null,
                 ratePerMile: parseFloat(formData.mileage.ratePerMile),
                 appliesWhen: formData.mileage.appliesWhen,
                 notes: formData.mileage.notes,
                 caregiver: { caregiverId }
             };
+            console.log("Mileage body:", JSON.stringify(mileageBody, null, 4));
 
-            console.log("Submitting Payload:", {
-                payDetailsBody,
-                payRulesArray,
-                holidayConfigBody,
-                activeHolidayArray,
-                mileageBody
-            });
-
-            // -----------------------------------
-            // SEND ALL REQUESTS (In sequence)
-            // -----------------------------------
-            console.log('payDetailsBody:', JSON.stringify(payDetailsBody, null, 4));
-            console.log('payRulesArray:', JSON.stringify(payRulesArray, null, 4));
-            console.log('holidayConfigBody:', JSON.stringify(holidayConfigBody, null, 4));
-            console.log('activeHolidayArray:', JSON.stringify(activeHolidayArray, null, 4));
-            console.log('mileageBody:', JSON.stringify(mileageBody, null, 4));
-
-            if(caregiverPayDetailsItem === null){
-                await axios.post("https://api.clockincare.com/CaregiverPayDetails", payDetailsBody, { headers });
-            }else{
-                console.log('caregiverPayDetailsItem:', caregiverPayDetailsItem)
-                const res = await axios.patch(`https://api.clockincare.com/CaregiverPayDetails/${caregiverPayDetailsItem?.caregiverPayDetailsId}`, payDetailsBody, { headers });
-                if(res.data){
-                    await axios.post("https://api.clockincare.com/CaregiverPayRules/addAll", payRulesArray, { headers });
-
-                    await axios.post("https://api.clockincare.com/CaregiverHolidayConfig", holidayConfigBody, { headers });
-
-                    await axios.post("https://api.clockincare.com/CaregiverActiveHoliday/addAll", activeHolidayArray, { headers });
-
-                    await axios.post("https://api.clockincare.com/CaregiverMileagePayDetails", mileageBody, { headers });                    
-                }
+            // =======================================================
+            // PAY DETAILS: PATCH OR POST
+            // =======================================================
+            let payDetailsResponse;
+            if (!caregiverPayDetailsItem?.caregiverPayDetailsId) {
+                console.log("Creating PayDetails...");
+                payDetailsResponse = await axios.post(
+                    "https://api.clockincare.com/CaregiverPayDetails",
+                    payDetailsBody,
+                    { headers }
+                );
+            } else {
+                console.log("Updating PayDetails...");
+                payDetailsResponse = await axios.patch(
+                    `https://api.clockincare.com/CaregiverPayDetails/${caregiverPayDetailsItem.caregiverPayDetailsId}`,
+                    payDetailsBody,
+                    { headers }
+                );
             }
-            
+            console.log("PayDetails saved:", JSON.stringify(payDetailsResponse.data, null, 4));
 
+            // =======================================================
+            // PAY RULES: SYNC ADD/UPDATE/DELETE
+            // =======================================================
+            const formRuleIds = formRules.map(r => r.caregiverPayRuleId).filter(Boolean);
+            const existingRuleIds = existingRules.map(r => r.caregiverPayRuleId);
 
+            const rulesToAdd = formRules.filter(
+                r => !r.caregiverPayRuleId || r.caregiverPayRuleId.startsWith("TEMP")
+            );
+            const rulesToUpdate = formRules.filter(
+                r => r.caregiverPayRuleId &&
+                    !r.caregiverPayRuleId.startsWith("TEMP") &&
+                    existingRuleIds.includes(r.caregiverPayRuleId)
+            );
+            const rulesToDelete = existingRules.filter(
+                r => !formRuleIds.includes(r.caregiverPayRuleId)
+            );
 
-            // -----------------------------------
+            console.log("Rules to ADD:", JSON.stringify(rulesToAdd, null, 4));
+            console.log("Rules to UPDATE:", JSON.stringify(rulesToUpdate, null, 4));
+            console.log("Rules to DELETE:", JSON.stringify(rulesToDelete, null, 4));
+
+            await axios.post("https://api.clockincare.com/CaregiverPayRule/addAll", rulesToAdd, { headers });
+            for (const r of rulesToUpdate) {
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverPayRule/${r.caregiverPayRuleId}`,
+                    r,
+                    { headers }
+                );
+            }
+            for (const r of rulesToDelete) {
+                await axios.delete(
+                    `https://api.clockincare.com/CaregiverPayRule/${r.caregiverPayRuleId}`,
+                    { headers }
+                );
+            }
+
+            // =======================================================
+            // HOLIDAY CONFIG: PATCH OR POST
+            // =======================================================
+            if (!CaregiverHolidayConfig?.caregiverHolidayConfigId) {
+                console.log("Creating HolidayConfig...");
+                await axios.post(
+                    "https://api.clockincare.com/CaregiverHolidayConfig",
+                    holidayConfigBody,
+                    { headers }
+                );
+            } else {
+                console.log("Updating HolidayConfig...");
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverHolidayConfig/${CaregiverHolidayConfig.caregiverHolidayConfigId}`,
+                    holidayConfigBody,
+                    { headers }
+                );
+            }
+
+            // =======================================================
+            // ACTIVE HOLIDAYS: SYNC ADD/UPDATE/DELETE
+            // =======================================================
+            const formHolidayIds = formHolidays.map(h => h.caregiverActiveHolidayId).filter(Boolean);
+            const existingHolidayIds = existingHolidays.map(h => h.caregiverActiveHolidayId);
+
+            const holidaysToAdd = formHolidays.filter(h =>
+                !h.caregiverActiveHolidayId ||
+                h.caregiverActiveHolidayId.startsWith("TEMP")
+            );
+
+            // --- UPDATES: must exist on server & not TEMP ----
+            const holidaysToUpdate = formHolidays.filter(h =>
+                h.caregiverActiveHolidayId &&
+                !h.caregiverActiveHolidayId.startsWith("TEMP") &&
+                existingHolidayIds.includes(h.caregiverActiveHolidayId)
+            );
+
+            // --- DELETES: exist on server but removed from form ---
+            const holidaysToDelete = existingHolidays.filter(h =>
+                !formHolidayIds.includes(h.caregiverActiveHolidayId)
+            );
+
+            console.log("Holidays to ADD:", JSON.stringify(holidaysToAdd, null, 4));
+            console.log("Holidays to UPDATE:", JSON.stringify(holidaysToUpdate, null, 4));
+            console.log("Holidays to DELETE:", JSON.stringify(holidaysToDelete, null, 4));
+
+            await axios.post("https://api.clockincare.com/CaregiverActiveHoliday/addAll", holidaysToAdd, { headers });
+            for (const h of holidaysToUpdate) {
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverActiveHoliday/${h.caregiverActiveHolidayId}`,
+                    h,
+                    { headers }
+                );
+            }
+            for (const h of holidaysToDelete) {
+                await axios.delete(
+                    `https://api.clockincare.com/CaregiverActiveHoliday/${h.caregiverActiveHolidayId}`,
+                    { headers }
+                );
+            }
+
+            // =======================================================
+            // MILEAGE PAY DETAILS: PATCH OR POST
+            // =======================================================
+            if (!caregiverMileagePayDetails?.caregiverMileagePayDetailsId) {
+                console.log("Creating MileagePayDetails...");
+                await axios.post(
+                    "https://api.clockincare.com/CaregiverMileagePayDetails",
+                    mileageBody,
+                    { headers }
+                );
+            } else {
+                console.log("Updating MileagePayDetails...");
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverMileagePayDetails/${caregiverMileagePayDetails.caregiverMileagePayDetailsId}`,
+                    mileageBody,
+                    { headers }
+                );
+            }
+
+            // =======================================================
             // SUCCESS UI
-            // -----------------------------------
+            // =======================================================
+            console.log("ALL PAY SETTINGS SAVED SUCCESSFULLY!");
             setShowPopUp(true);
             setPopUpTitle("Caregiver Pay");
             setPopUpMessage("Pay settings saved successfully.");
-
+            fetchAll();
             setIsSaving(false);
             setIsDirty(false);
 
-        }catch (err) {
-            // Determine which API failed by checking err.config.url
+        } catch (err) {
             const failedEndpoint = err?.config?.url || "Unknown endpoint";
-            const status = err?.response?.status || "No status";
-            const data = err?.response?.data || "No response data";
 
             console.error("❌ API REQUEST FAILED");
             console.error("Endpoint:", failedEndpoint);
-            console.error("Status:", status);
-            console.error("Response Data:", data);
-            console.error("Full Error:", err);
+            console.error("Details:", err);
 
             setShowPopUp(true);
             setPopUpTitle("Caregiver Pay");
-            setPopUpMessage(`Failed to save pay settings. API failed: ${failedEndpoint}`);
+            setPopUpMessage(`Failed to save settings. Error at: ${failedEndpoint}`);
 
             setIsSaving(false);
         }
@@ -388,8 +616,8 @@ function CaregiverPayDetails() {
                         id="payDetailsForm"
                         className="grid grid-cols-1 md:grid-cols-3 gap-3"
                         onSubmit={handleSubmit}>
-                        <input type="hidden" name="caregiverId" value={formData.caregiverId} />
-                        <input type="hidden" name="agencyId" value={formData.agencyId} />
+                        <input type="hidden" name="caregiverId" value={formData?.caregiverId} />
+                        <input type="hidden" name="agencyId" value={formData?.agencyId} />
 
                         {/* LEFT SIDE: BASE, OVERTIME, PAY RULES CRUD */}
                         <section className="md:col-span-2 border">
@@ -429,7 +657,7 @@ function CaregiverPayDetails() {
                                                     type="number"
                                                     step="0.01"
                                                     name="baseRate"
-                                                    value={formData.baseRate}
+                                                    value={formData?.baseRate}
                                                     onChange={handleChange}
                                                     className="w-full border border-slate-400 px-2 py-1  text-right focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                 />
@@ -441,7 +669,7 @@ function CaregiverPayDetails() {
                                             <label className="w-32 text-[12px] text-slate-900">Overtime multiplier</label>
                                             <select
                                                 name="overtime.multiplier"
-                                                value={formData.overtime.multiplier}
+                                                value={formData?.overtime?.multiplier}
                                                 onChange={handleChange}
                                                 className="flex-1 border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                                 <option value="1.5">1.5x (Time & Half)</option>
@@ -455,7 +683,7 @@ function CaregiverPayDetails() {
                                                 <input
                                                     type="number"
                                                     name="overtime.thresholdHoursPerWeek"
-                                                    value={formData.overtime.thresholdHoursPerWeek}
+                                                    value={formData?.overtime?.thresholdHoursPerWeek}
                                                     onChange={handleChange}
                                                     className="w-full border border-slate-400 px-2 py-1  text-right focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                 />
@@ -465,8 +693,8 @@ function CaregiverPayDetails() {
                                     </div>
 
                                     <p className="mt-1 text-[12px] text-slate-700">
-                                        {clientName} earns <span className="font-semibold">${formData.baseRate}/hr</span> for regular hours. Hours above {formData.overtime.thresholdHoursPerWeek}/week pay
-                                        <span className="font-semibold"> {formData.overtime.multiplier}x</span> base rate.
+                                        {clientName} earns <span className="font-semibold">${formData?.baseRate}/hr</span> for regular hours. Hours above {formData?.overtime?.thresholdHoursPerWeek}/week pay
+                                        <span className="font-semibold"> {formData?.overtime?.multiplier}x</span> base rate.
                                     </p>
                                 </fieldset>
 
@@ -503,7 +731,7 @@ function CaregiverPayDetails() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {formData.payRules.map((rule, index) => (
+                                                {formData?.payRules?.map((rule, index) => (
                                                     <tr key={rule.id} className="odd:bg-white even:bg-slate-50" data-pay-rule-id={rule.id}>
                                                         <td className={index < formData.payRules.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
                                                             <input
@@ -607,7 +835,7 @@ function CaregiverPayDetails() {
                                             <label className="w-36 text-[12px] text-slate-900">Standard holiday rate</label>
                                             <select
                                                 name="holiday.standardMultiplier"
-                                                value={formData.holiday.standardMultiplier}
+                                                value={formData?.holiday?.standardMultiplier}
                                                 onChange={handleChange}
                                                 className="flex-1 border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                                 <option value="1.5">1.5x base rate</option>
@@ -620,7 +848,7 @@ function CaregiverPayDetails() {
                                             <label className="w-36 text-[12px] text-slate-900">Premium holiday rate</label>
                                             <select
                                                 name="holiday.premiumMultiplier"
-                                                value={formData.holiday.premiumMultiplier}
+                                                value={formData?.holiday?.premiumMultiplier}
                                                 onChange={handleChange}
                                                 className="flex-1 border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                                 <option value="1.5">1.5x base rate</option>
@@ -630,7 +858,7 @@ function CaregiverPayDetails() {
                                     </div>
 
                                     <p className="mt-1 text-[12px] text-slate-700">
-                                        New Year’s Day, Memorial Day, Independence Day, Labor Day = {formData.holiday.standardMultiplier}x. Thanksgiving & Christmas = {formData.holiday.premiumMultiplier}x.
+                                        New Year’s Day, Memorial Day, Independence Day, Labor Day = {formData?.holiday?.standardMultiplier}x. Thanksgiving & Christmas = {formData?.holiday?.premiumMultiplier}x.
                                     </p>
                                 </fieldset>
 
@@ -662,20 +890,20 @@ function CaregiverPayDetails() {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {formData.holidays.map((holiday, index) => (
+                                                {formData?.holidays?.map((holiday, index) => (
                                                     <tr key={holiday.id} className="odd:bg-white even:bg-slate-100" data-holiday-id={holiday.id}>
                                                         <td className={index < formData.holidays.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
                                                             {/* Renders an input field for temporary/custom holidays */}
                                                             {holiday.id.startsWith("TEMP-HOL-") ? (
                                                                 <input
                                                                     type="text"
-                                                                    name={`holidays.name`}
                                                                     value={holiday.name}
+                                                                    name={`holidays.name`}
                                                                     onChange={handleChange}
                                                                     data-index={index}
                                                                     data-array-name="holidays"
                                                                     placeholder="e.g. Juneteenth"
-                                                                    className="w-full border border-slate-300 px-1 py-0.5 rounded-sm focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
+                                                                    className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                                 />
                                                             ) : (
                                                                 holiday.name 
@@ -697,13 +925,12 @@ function CaregiverPayDetails() {
                                                             {holiday.id.startsWith("TEMP-HOL-") ? (
                                                                 <select
                                                                     name={`holidays.rateDisplay`}
-                                                                    value={holiday.rateDisplay}
                                                                     onChange={handleChange}
                                                                     data-index={index}
                                                                     data-array-name="holidays"
-                                                                    className="w-full border border-slate-300 px-1 py-0.5 rounded-sm text-[10px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
-                                                                    <option value={`Standard (${formData.holiday.standardMultiplier}x)`}>{`Standard (${formData.holiday.standardMultiplier}x)`}</option>
-                                                                    <option value={`Premium (${formData.holiday.premiumMultiplier}x)`}>{`Premium (${formData.holiday.premiumMultiplier}x)`}</option>
+                                                                    className="w-full border border-slate-300 px-1 py-0.5 text-[10px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
+                                                                    <option value={`${formData.holiday.standardMultiplier}`}>{`Standard (${formData.holiday.standardMultiplier}x)`}</option>
+                                                                    <option value={`${formData.holiday.premiumMultiplier}`}>{`Premium (${formData.holiday.premiumMultiplier}x)`}</option>
                                                                 </select>
                                                             ) : (
                                                                 // Static rate display for fixed holidays
@@ -740,7 +967,7 @@ function CaregiverPayDetails() {
                                                     type="number"
                                                     step="0.01"
                                                     name="mileage.ratePerMile"
-                                                    value={formData.mileage.ratePerMile}
+                                                    value={formData?.mileage?.ratePerMile}
                                                     onChange={handleChange}
                                                     className="w-full border border-slate-400 px-2 py-1  text-right focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                 />
@@ -752,7 +979,7 @@ function CaregiverPayDetails() {
                                             <label className="w-36 text-[12px] text-slate-900">Applies when</label>
                                             <select
                                                 name="mileage.appliesWhen"
-                                                value={formData.mileage.appliesWhen}
+                                                value={formData?.mileage?.appliesWhen}
                                                 onChange={handleChange}
                                                 className="flex-1 border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300">
                                                 <option value="clientHome">Caregiver drives to client home</option>
@@ -766,7 +993,7 @@ function CaregiverPayDetails() {
                                             <textarea
                                                 name="mileage.notes"
                                                 rows="3"
-                                                value={formData.mileage.notes}
+                                                value={formData?.mileage?.notes}
                                                 onChange={handleChange}
                                                 className="w-full border border-slate-400 px-2 py-1  text-[12px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                             />
