@@ -11,7 +11,7 @@ const getInitialAvailabilityState = () => {
     return {
         monday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
         tuesday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
-        wednesday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true, noc: true } }, // Example with multiple shifts
+        wednesday: { ...defaultDay, enabled: true, start: '08:00', end: '16:00', maxHours: '8', shifts: { ...defaultShifts, day: true, noc: true } },
         thursday: { ...defaultDay, enabled: true, start: '09:00', end: '17:00', maxHours: '8', shifts: { ...defaultShifts, day: true } },
         friday: { ...defaultDay, enabled: true, start: '08:00', end: '14:00', maxHours: '6', shifts: { ...defaultShifts, day: true } },
         saturday: { ...defaultDay, shifts: defaultShifts },
@@ -19,33 +19,41 @@ const getInitialAvailabilityState = () => {
     };
 };
 
-const getInitialPreferencesState = () => ({
-    travelRadiusMiles: 25,
+const mapPreferenceResponseToState = (data) => ({
+    travelRadiusMiles: data.travelRadiusMiles ?? 25,
     clientTypes: {
-        geriatric: true,
-        postAcute: false,
-        memoryCare: true,
-        behavioral: false,
+        geriatric: data.clientTypeGeriatric ?? true,
+        postAcute: data.clientTypePostAcute ?? false,
+        memoryCare: data.clientTypeMemoryCare ?? true,
+        behavioral: data.clientTypeBehavioral ?? false,
     },
     clinicalComfort: 'standard',
     notifications: {
-        schedule: { sms: true, email: true, inApp: false },
-        openShifts: { daytime: true, overnight: false },
+        schedule: {
+            sms: data.notificationScheduleSms ?? true,
+            email: data.notificationScheduleEmail ?? true,
+            inApp: data.notificationScheduleInApp ?? false
+        },
+        openShifts: {
+            daytime: data.notificationOpenShiftDayTime ?? true,
+            overnight: data.notificationOpenShiftOverNight ?? false
+        }
     },
-    reminderLeadTime: '4h',
-    allowDoubleShifts: true,
-    avoidClassDays: false,
-    internalNotes: 'Prefers Yakima/East Valley clients. Avoid >30mi winter night shifts. Excellent with dementia and redirecting behaviors.',
+    reminderLeadTime: data.reminderLeadTime ?? '4h',
+    allowDoubleShifts: data.allowDoubleShifts ?? true,
+    avoidClassDays: data.avoidClassDays ?? false,
+    internalNotes: data.internalNotes ?? ''
 });
+
 
 const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     // 1. STATE MANAGEMENT
     
     const {clientId, clientName} = useParams();
     const [availability, setAvailability] = useState();
-    const [preferences, setPreferences] = useState(getInitialPreferencesState());
+    const [preferences, setPreferences] = useState();
     const [pattern, setPattern] = useState({
-        defaultWorkDays: 'Mon–Fri',
+        days: 'Mon–Fri',
         defaultStart: '08:00',
         defaultEnd: '16:00',
     });
@@ -59,6 +67,8 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
     const [caregiverPreferenceItem, setCaregiverPreferenceItem] = useState(null);
     const [loading, setLoading] = useState(false);
 
+    const [caregiverDefaultHours, setCaregiverDefaultHours] = useState(null);
+
 
     useEffect(() => {
         fetchVisits();
@@ -68,6 +78,19 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
 
     const WEEK_TEMPLATE_ID = 'WEEKDAY-STD-001';
+
+    const fetchCaregiverDefaultHours = async () => {
+        setLoading(true);
+        try {
+            const res = await handleFetchSpecificDetails(clientId, "caregiverDefaultWorkingHours");
+            setCaregiverDefaultHours(res[0].caregiverDefaultWorkingHours);
+            setPattern(res[0].caregiverDefaultWorkingHours);
+        } catch (err) {
+            console.error('Error fetching caregiver pay details:', err);
+        } finally{
+            setLoading(false);
+        }
+    };
 
     const fetchCaregiverAvailabilitys = async () => {
         setLoading(true);
@@ -85,21 +108,27 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
         setLoading(true);
         try {
             const res = await handleFetchSpecificDetails(clientId, "caregiverPreference");
-            setCaregiverPreferenceItem(res[0].caregiverPreference);
+            const fetchedPreference = res[0].caregiverPreference;
+
+            if (fetchedPreference) {
+                setPreferences(mapPreferenceResponseToState(fetchedPreference));
+                setCaregiverPreferenceItem(fetchedPreference)
+            }
         } catch (err) {
-            console.error('Error fetching caregiver pay details:', err);
-        } finally{
+            console.error('Error fetching caregiver preference:', err);
+        } finally {
             setLoading(false);
         }
     };
+
+
+
     useEffect(() => {
         fetchCaregiverAvailabilitys();
         fetchCaregiverPreference();
+        fetchCaregiverDefaultHours();
     }, [clientId]);
 
-    useEffect(() => {
-        console.log('caregiverAvailabilityItems:', JSON.stringify(caregiverAvailabilityItems, null, 4));
-    }, [caregiverAvailabilityItems])
 
     const handlePatternChange = (e) => {
         if(!isDirty){
@@ -260,6 +289,38 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
             // 6. EXECUTE REQUESTS
             // ----------------------------------------------------------
 
+
+            const defaultHoursBody = {
+                days: pattern.days,
+                defaultStart: pattern.defaultStart,
+                defaultEnd: pattern.defaultEnd,
+                caregiver: {
+                    caregiverId:clientId
+                }
+            }
+            console.log('defaultHoursBody:', defaultHoursBody);
+            if(caregiverDefaultHours === null){
+                await axios.post(
+                    "https://api.clockincare.com/CaregiverDefaultWorkingHours ",
+                    defaultHoursBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+            }else{
+                await axios.patch(
+                    `https://api.clockincare.com/CaregiverDefaultWorkingHours/${caregiverDefaultHours.caregiverDefaultWorkingHoursId}`,
+                    defaultHoursBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+            }
+
             // POST (array)
             if (toCreate.length > 0) {
                 const res = await axios.post(
@@ -324,7 +385,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                 caregiver: { caregiverId: clientId }
             };
             if (caregiverPreferenceItem?.caregiverPreferenceId) {
-                prefResult = await axios.patch(
+                await axios.patch(
                     `https://api.clockincare.com/CaregiverPreference/${caregiverPreferenceItem.caregiverPreferenceId}`,
                     preferencesPayload,
                     {
@@ -334,7 +395,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                     }
                 );
             } else {
-                prefResult = await axios.post(
+                await axios.post(
                     "https://api.clockincare.com/CaregiverPreference",
                     preferencesPayload,
                     {
@@ -370,60 +431,6 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
             end: s.end
         }));
     };
-
-/*     useEffect(() => {
-        if (!shifts || shifts.length === 0) return;
-
-        // Build default availability structure
-        const defaultDay = () => ({
-            shiftId: "",
-            enabled: false,
-            start: "",
-            end: "",
-            maxHours: "",
-            shifts: {},     
-            shiftTimes: {}, 
-        });
-
-        const allDays = [
-            "monday","tuesday","wednesday","thursday","friday","saturday","sunday"
-        ];
-
-        setAvailability(prev => {
-            const base = prev || {}; 
-            const updated = { ...base };
-
-            allDays.forEach(day => {
-                if (!updated[day]) updated[day] = defaultDay();
-
-                shifts.forEach(s => {
-                    const key = s.code.toLowerCase();
-
-                    // checkbox flag (always ensure it exists)
-                    if (updated[day].shifts[key] === undefined) {
-                        updated[day].shifts[key] = false;
-                    }
-
-                    // shiftTimes: now also includes visitShiftId
-                    if (!updated[day].shiftTimes[key]) {
-                        updated[day].shiftTimes[key] = {
-                            start: s.start,
-                            end: s.end,
-                            visitShiftId: s.visitShiftTypeId   // ⬅️ ADDED HERE
-                        };
-                    } else {
-                        // ensure visitShiftId always exists even if day existed before
-                        if (!updated[day].shiftTimes[key].visitShiftId) {
-                            updated[day].shiftTimes[key].visitShiftId = s.visitShiftTypeId;
-                        }
-                    }
-                });
-            });
-
-            return updated;
-        });
-    }, [shifts]); */
-
 
     useEffect(() => {
         if (!shifts || shifts.length === 0) return;
@@ -747,19 +754,19 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <label htmlFor="defaultWorkDays" className="w-32 text-[11px] text-slate-900">Default work days</label>
                                             <input type="text" id="defaultWorkDays" name="pattern.defaultWorkDays"
                                                 className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={pattern.defaultWorkDays} onChange={handlePatternChange} placeholder="Mon–Fri, Weekends, Custom" readOnly />
+                                                value={pattern?.days} onChange={handlePatternChange} placeholder="Mon–Fri, Weekends, Custom" />
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <label htmlFor="defaultStart" className="w-28 text-[11px] text-slate-900">Default start</label>
                                             <input type="time" id="defaultStart" name="pattern.defaultStart"
                                                 className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={pattern.defaultStart} onChange={handlePatternChange} readOnly />
+                                                value={pattern?.defaultStart} onChange={handlePatternChange} />
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <label htmlFor="defaultEnd" className="w-28 text-[11px] text-slate-900">Default end</label>
                                             <input type="time" id="defaultEnd" name="pattern.defaultEnd"
                                                 className="flex-1 border border-slate-500 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={pattern.defaultEnd} onChange={handlePatternChange} readOnly />
+                                                value={pattern?.defaultEnd} onChange={handlePatternChange} />
                                         </div>
                                     </div>
                                     <p className="mt-1 text-[13px] text-slate-900">
@@ -825,20 +832,21 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <label htmlFor="travelRadius" className="w-32 text-[13px] text-slate-900">Max travel radius</label>
                                             <input type="number" id="travelRadius" name="preferences.travelRadiusMiles"
                                                 className="w-20 border border-slate-500 px-2 py-1  text-right focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={preferences.travelRadiusMiles} onChange={handlePreferencesChange} />
+                                                value={preferences?.travelRadiusMiles} onChange={handlePreferencesChange} />
                                             <span className="text-[i3px] text-slate-690">miles</span>
                                         </div>
 
                                         <div>
                                             <p className="text-[12px] text-slate-900 mb-1">Preferred client types</p>
                                             <div className="flex flex-wrap gap-1.5">
-                                                {Object.keys(preferences.clientTypes).map(type => (
-                                                    <label key={type} className="inline-flex items-center gap-1">
-                                                        <input type="checkbox" name={`preferences.clientTypes.${type}`} className="h-3.5 w-3.5 border-slate-400"
-                                                            value="true" checked={preferences.clientTypes[type]} onChange={handlePreferencesChange} />
-                                                        <span className="text-[11px] capitalize">{type.replace(/([A-Z])/g, ' $1').trim()}</span>
-                                                    </label>
-                                                ))}
+                                                {preferences?.clientTypes && Object?.keys(preferences?.clientTypes).map(type => (
+                                                        <label key={type} className="inline-flex items-center gap-1">
+                                                            <input type="checkbox" name={`preferences.clientTypes.${type}`} className="h-3.5 w-3.5 border-slate-400"
+                                                                value="true" checked={preferences?.clientTypes[type]} onChange={handlePreferencesChange} />
+                                                            <span className="text-[11px] capitalize">{type.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                                        </label>
+                                                    ))
+                                                }
                                             </div>
                                         </div>
 
@@ -846,7 +854,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <p className="text-[13px] text-slate-900 mb-1">Clinical comfort level</p>
                                             <select name="preferences.clinicalComfort"
                                                 className="w-full border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={preferences.clinicalComfort} onChange={handlePreferencesChange} >
+                                                value={preferences?.clinicalComfort} onChange={handlePreferencesChange} >
                                                 <option value="standard">Standard ADLs, med reminders</option>
                                                 <option value="advanced">Advanced skills (wounds, catheters, vents)</option>
                                                 <option value="nonClinical">Non-clinical support only</option>
@@ -865,13 +873,15 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                         <div>
                                             <p className="text-[13px] text-slate-900 mb-1">Schedule changes</p>
                                             <div className="flex flex-wrap gap-2">
-                                                {Object.keys(preferences.notifications.schedule).map(channel => (
-                                                    <label key={channel} className="inline-flex items-center gap-1">
-                                                        <input type="checkbox" name={`preferences.notifications.schedule.${channel}`}
-                                                            className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.schedule[channel]} onChange={handlePreferencesChange} />
-                                                        <span className="text-[12px] uppercase">{channel}</span>
-                                                    </label>
-                                                ))}
+                                                {preferences?.notifications?.schedule &&
+                                                    Object.keys(preferences?.notifications?.schedule).map(channel => (
+                                                        <label key={channel} className="inline-flex items-center gap-1">
+                                                            <input type="checkbox" name={`preferences.notifications.schedule.${channel}`}
+                                                                className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences?.notifications?.schedule[channel]} onChange={handlePreferencesChange} />
+                                                            <span className="text-[12px] uppercase">{channel}</span>
+                                                        </label>
+                                                    ))
+                                                }
                                             </div>
                                         </div>
 
@@ -879,13 +889,13 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <p className="text-[13px] text-slate-900 mb-1">Open shift offers</p>
                                             <div className="flex flex-wrap gap-2">
                                                 <label className="inline-flex items-center gap-1">
-                                                    <input type="checkbox" name="preferences.notifications.openShifts.daytime"
-                                                        className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.openShifts.daytime} onChange={handlePreferencesChange} />
+                                                    <input type="checkbox" name="preferences?.notifications?.openShifts.daytime"
+                                                        className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences?.notifications?.openShifts?.daytime} onChange={handlePreferencesChange} />
                                                     <span className="text-[12px]">Send during day (7a–9p)</span>
                                                 </label>
                                                 <label className="inline-flex items-center gap-1">
-                                                    <input type="checkbox" name="preferences.notifications.openShifts.overnight"
-                                                        className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences.notifications.openShifts.overnight} onChange={handlePreferencesChange} />
+                                                    <input type="checkbox" name="preferences?.notifications?.openShifts.overnight"
+                                                        className="h-3.5 w-3.5 border-slate-400" value="true" checked={preferences?.notifications?.openShifts?.overnight} onChange={handlePreferencesChange} />
                                                     <span className="text-[12px]">Allow overnight alerts</span>
                                                 </label>
                                             </div>
@@ -895,7 +905,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <p className="text-[12px] text-slate-900 mb-1">Reminder lead time</p>
                                             <select name="preferences.reminderLeadTime"
                                                 className="w-full border border-slate-400 px-2 py-1  focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
-                                                value={preferences.reminderLeadTime} onChange={handlePreferencesChange} >
+                                                value={preferences?.reminderLeadTime} onChange={handlePreferencesChange} >
                                                 <option value="2h">2 hours before visit</option>
                                                 <option value="4h">4 hours before visit</option>
                                                 <option value="1d">1 day before visit</option>
@@ -915,14 +925,14 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                         <div>
                                             <label className="inline-flex items-center gap-2 text-[12px] text-slate-900">
                                                 <input type="checkbox" name="preferences.allowDoubleShifts" className="h-3.5 w-3.5 border-slate-400"
-                                                    checked={preferences.allowDoubleShifts} onChange={handlePreferencesChange} />
+                                                    checked={preferences?.allowDoubleShifts} onChange={handlePreferencesChange} />
                                                 <span>Allow double shifts when under weekly hour cap</span>
                                             </label>
                                         </div>
                                         <div>
                                             <label className="inline-flex items-center gap-2 text-[12px] text-slate-900">
                                                 <input type="checkbox" name="preferences.avoidClassDays" className="h-3.5 w-3.5 border-slate-400"
-                                                    checked={preferences.avoidClassDays} onChange={handlePreferencesChange} />
+                                                    checked={preferences?.avoidClassDays} onChange={handlePreferencesChange} />
                                                 <span>Avoid scheduling on academic class days</span>
                                             </label>
                                         </div>
@@ -931,7 +941,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                                             <textarea name="preferences.internalNotes" rows="3"
                                                 className="w-full border border-slate-400 px-2 py-1  text-[12px] focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                 placeholder="e.g. Prefers Yakima area, avoid long-distance winter driving, strong with dementia care."
-                                                value={preferences.internalNotes} onChange={handlePreferencesChange}
+                                                value={preferences?.internalNotes} onChange={handlePreferencesChange}
                                             ></textarea>
                                         </div>
                                     </div>
