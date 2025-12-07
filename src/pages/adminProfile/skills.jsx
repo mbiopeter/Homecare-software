@@ -36,9 +36,7 @@ const SkillsCertifications = ({ activeEmployee, userId }) => {
     const [loading, setLoading] = useState(false);
     const token = localStorage.getItem("token");
 
-    /* ───────────────────────────────────────────────────────────────
-     * FETCH SKILLS ONLY (certs now have NO endpoint)
-     * ─────────────────────────────────────────────────────────────── */
+
     const fetchSkills = async () => {
         try {
             const res = await axios.get(`https://api.clockincare.com/Skill/Size1/list`, {

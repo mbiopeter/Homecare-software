@@ -341,7 +341,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
     const renderContent = () => {
         switch (activeTab) {
             case "Contact": return <Contact />;
-            case "Employment": return <Employment activeEmployee={activeEmployee} />;
+            case "Employment": return <Employment activeEmployee={activeEmployee} userId={userId} />;
             case "Compensation & Payroll": return <Compensation activeEmployee={activeEmployee} />;
             case "Skills & certs": return <SkillsCertifications activeEmployee={activeEmployee} userId={userId}/>;
             case "Equipments": return <Equipments activeEmployee={activeEmployee} userId={userId} />;
@@ -414,6 +414,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         }
     };
 
+    console.log('User ID:', userId);
 
     return (
         <div className="min-h-screen bg-white flex flex-col">

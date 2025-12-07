@@ -52,22 +52,14 @@ const TimesheetHeader = ({
                     onClose={() => setShowPopUp(false)}
                 />
             )}
-            <div className="flex w-full justify-between gap-2 items-center p-2 border-b mb-3 bg-white shadow-sm">
-                <div className="flex flex-col gap-1">
-                    <div className="flex flex-row gap-2 items-center">
-                        <h2 className="text-xl font-semibold">
-                            Caregiver: {clientName}
-                        </h2>
-                        <h2 className="text-xl font-semibold">
-                            Employee ID: {caregiverId}
-                        </h2>
-                    </div>
+            <div className="flex w-full justify-between gap-2 items-center px-2 border-b mb-3 bg-white shadow-sm">
+                <div className="flex flex-col gap-1 pb-2">
                     <span>
                         Week: Monday, {weekStart.format("MMM D")} - Sunday,{" "}
                         {weekEnd.format("MMM D, YYYY")}
                     </span>
                 </div>
-                <div className="flex flex-row items-center gap-2">
+                <div className="flex flex-row items-center pb-2 gap-2">
                     <div className="flex items-center space-x-3">
                         <button
                             className="px-3 py-1 border rounded disabled:opacity-40"

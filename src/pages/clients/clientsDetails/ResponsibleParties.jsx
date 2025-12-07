@@ -1,12 +1,16 @@
 // ResponsiblePartiesWithModals.jsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { RetroModal } from "../../../components/RetroModal";
+import maleAvatar from "../../../assets/male.jpg";
+import { useParams } from "react-router-dom";
+import { getGlobalClientDetails } from "../../../api/FetchContextApi";
+
 
 const ProfileHeader = ({ title = "Profile", subtitle = "User details" }) => (
     <div className="flex items-center gap-4 mb-4 border overflow-hidden w-full">
         <div className="p-3 bg-white border-r">
             <img
-                src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg"
+                src={maleAvatar}
                 alt="Profile"
                 className="w-24 h-24 object-cover rounded-sm"
             />
@@ -46,6 +50,19 @@ const SectionBlock = ({ title, children, actions }) => (
 const ResponsiblePartiesWithModals = () => {
     const [activeTab, setActiveTab] = useState("family");
 
+    const {clientId } = useParams();
+
+    const allClientDetails = getGlobalClientDetails();
+    const [selectedClient, setSelectedClient] = useState({});
+
+    useEffect(() => {
+        const client = allClientDetails?.find(
+            (c) => String(c.clientId) === String(clientId)
+        );
+        setSelectedClient(client || {});
+    }, [clientId, allClientDetails]);
+
+
     // modals control
     const [familyModalOpen, setFamilyModalOpen] = useState(false);
     const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
@@ -60,7 +77,7 @@ const ResponsiblePartiesWithModals = () => {
     const [data, setData] = useState({
         family: [
             {
-                "First Name": "Jane",
+                "First Name": selectedClient.firstName || "-",
                 "Middle Name": "Ann",
                 "Last Name": "Doe",
                 "Relationship": "Daughter",

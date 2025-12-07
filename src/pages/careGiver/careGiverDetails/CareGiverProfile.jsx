@@ -70,7 +70,7 @@ const OverviewTab = ({selectedEntity}) => (
         <div className="grid gap-4 md:grid-cols-2">
             {/* Clinical & skills */}
             <div className="border ">
-                <div className="flex items-center background-color px-2 py-1 border-b justify-between mb-2">
+                <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
                     <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                         Clinical Summary
                     </h3>
@@ -93,7 +93,7 @@ const OverviewTab = ({selectedEntity}) => (
 
             {/* Scheduling summary */}
             <div className="border ">
-                <div className="flex items-center background-color px-2 py-1 border-b justify-between">
+                <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between">
                     <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                         Schedule & Availability
                     </h3>
@@ -117,7 +117,7 @@ const OverviewTab = ({selectedEntity}) => (
 
         {/* Compliance summary */}
         <div className="border ">
-            <div className="flex items-center background-color px-2 py-1 border-b justify-between mb-2">
+            <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
                 <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                     Compliance Status
                 </h3>
@@ -126,7 +126,7 @@ const OverviewTab = ({selectedEntity}) => (
                 <DataField label="Background Check" value="Cleared · Expires 04/2027" />
                 <DataField label="TB Test" value="Current · Due 02/2026" />
                 <DataField label="CPR / First Aid" value="Current · Due 09/2026" />
-                <DataField label="HCA Credential" value="Active · License #HCA123456" />
+                <DataField label="PNA/HCA Credential" value="Active · License #HCA123456" />
             </div>
         </div>
     </section>
@@ -674,7 +674,7 @@ const EmploymentTab = ({selectedEntity}) => {
 
                 {/* Pay & Rates Section */}
                 <div className="border">
-                    <div className="flex px-2 py-1 background-color border-b items-center justify-between mb-2">
+                    <div className="flex px-2 py-1 back-color text-white border-b items-center justify-between mb-2">
                         <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Pay & Rates (Summary)
                         </h3>
@@ -900,7 +900,7 @@ const ActivityTab = ({selectedEntity}) => {
                             groupedActivity.map(([date, items]) => (
                                 <div key={date} className="">
                                     {/* Date Group Header */}
-                                    <div className="sticky top-0 background-color  px-3 py-1.5 border-b flex items-center justify-between z-10">
+                                    <div className="sticky top-0 back-color text-white px-3 py-1.5 border-b flex items-center justify-between z-10">
                                         <div className="text-[10px] font-semibold uppercase tracking-wide text-legacy-muted">
                                             {formatDateLabel(date)}
                                         </div>

@@ -88,6 +88,17 @@ export const Contact = () => {
 
     const handleSave = () => {
         setContactData(tempData);
+        const PersonalrequestBody = {
+            email:tempData.email,
+            phone:tempData.phone,
+
+        }
+        const addressRequestBody = {
+            street:tempData.address,
+            city:tempData.city,
+            country:tempData.country,
+        }        
+        console.log('contact Data', JSON.stringify(contactData, null , 4));
         setIsEditing(false);
         closeModal(); 
     };
