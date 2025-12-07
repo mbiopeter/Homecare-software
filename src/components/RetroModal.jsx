@@ -522,12 +522,12 @@ export const RetroMultiStepModal = ({
 
                                 {currentStep < steps.length - 1 && (
                                     <>
-                                        <button
+{/*                                         <button
                                             type="button"
                                             onClick={skipStep}
                                             className="min-w-24 px-4 py-1 schedule-btn">
                                             Skip
-                                        </button>
+                                        </button> */}
                                         <button
                                             type="button"
                                             onClick={nextStep}

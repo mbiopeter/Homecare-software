@@ -157,13 +157,13 @@ const DemographicsTab = ({selectedEntity}) => {
         ethnicity: selectedEntity?.race || "-",
         dob: selectedEntity?.dateOfBirth || "-", 
         age: calculateAge(selectedEntity?.dateOfBirth),
-        ssn: 'XXX-XX-4321',
+        ssn: selectedEntity?.ssn || '3832235289624',
     };
 
     const initialIdentification = {
-        dlNumber: 'XXXXXXX',
-        dlIssueDate: '2022-03-10',
-        dlExpiration: '2028-03-10',
+        dlNumber: selectedEntity?.drivingLicenseNumber || '-',
+        dlIssueDate: selectedEntity?.drivingLicenseNumberIssueDate ,
+        dlExpiration: selectedEntity?.drivingLicenseNumberExpirationDate ,
     };
 
     // State for demographics section
@@ -193,21 +193,21 @@ const DemographicsTab = ({selectedEntity}) => {
     const[showPopUp, setShowPopUp] = useState(false);
     const[popUpTitle, setPopUpTitle] = useState('');
     const[popUpMessage, setPopUpMessage] = useState('');
+
     const handleSaveDemo = async () => {
         setLoading(true);
 
         try {
             // Build PATCH body from tempDemographics
             const reqBody = {
-                user: {
-                    firstName: tempDemographics.firstName !== "-" ? tempDemographics.firstName : null,
-                    lastName: tempDemographics.lastName !== "-" ? tempDemographics.lastName : null,
-                },
+                firstName: tempDemographics.firstName !== "-" ? tempDemographics.firstName : null,
+                lastName: tempDemographics.lastName !== "-" ? tempDemographics.lastName : null,
                 middleName: tempDemographics.middleInitial || null,
                 nickName: tempDemographics.goesBy || null,
                 gender: tempDemographics.gender || null,
                 race: tempDemographics.ethnicity || null,
-                dateOfBirth: tempDemographics.dob || null
+                dateOfBirth: tempDemographics.dob || null,
+
             };
 
             console.log("endpoint:", `https://api.clockincare.com/Caregiver/${clientId}`);
@@ -255,9 +255,39 @@ const DemographicsTab = ({selectedEntity}) => {
         setIsIdEditing(true);
     };
 
-    const handleSaveId = () => {
-        setIdentification(tempIdentification);
-        setIsIdEditing(false);
+    const[savingId, setSavingId] = useState(false);
+    const handleSaveId = async () => {
+        setSavingId(true);
+        try{
+            const requestBody = {
+                drivingLicenseNumber: tempIdentification.dlNumber || null,
+                drivingLicenseNumberIssueDate: tempIdentification.dlIssueDate || null,
+                drivingLicenseNumberExpirationDate: tempIdentification.dlExpiration || null,
+            }
+            const response = await axios.patch(
+                `https://api.clockincare.com/Caregiver/${clientId}`,
+                requestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+            if(response){
+                setIdentification(tempIdentification);
+                setIsIdEditing(false);
+                setShowPopUp(true);
+                setPopUpTitle("Caregiver Identification");
+                setPopUpMessage("Identification information updated successfully!");
+            }
+        }catch(error){
+            console.error("Error updating identification", error); 
+            setShowPopUp(true);
+            setPopUpTitle("Caregiver Identification");
+            setPopUpMessage("Unable to update identification information!");
+        }finally{
+
+        }
     };
 
     const handleCancelId = () => {
@@ -364,7 +394,7 @@ const DemographicsTab = ({selectedEntity}) => {
                                 <button
                                     onClick={handleSaveId}
                                     className="text-[10px] retro-btn py-1">
-                                    Save Changes
+                                    {savingId ? 'Saving...': 'Save Changes'}
                                 </button>
                             </div>
                         )}
@@ -392,20 +422,21 @@ const DemographicsTab = ({selectedEntity}) => {
 };
 
 const EmploymentTab = ({selectedEntity}) => {
+    const {clientId } = useParams();
     const initialEmployment = {
         employeeId: selectedEntity?.id,
-        hireDate: selectedEntity?.hireDate || '-',
+        hireDate: selectedEntity?.hiredDate || '-',
         status: selectedEntity?.user?.chatStatus || '-',
         primaryBranch: 'Yakima — HomeCare',
         supervisor: `${selectedEntity?.caregiverAdmin?.user?.firstName} ${selectedEntity?.caregiverAdmin?.user?.lastName}` || '-',
-        unionStatus: 'Non-union',
+        unionStatus: selectedEntity?.caregiverUnion || 'Non-union',
     };
 
     const initialPay = {
-        baseHourly: selectedEntity?.caregiverPayRules?.rate || '-',
-        overtime: '1.5x (>40 hrs/week)',
-        holidayRate: '2.0x',
-        travelRate: '$0.65',
+        baseHourly: `$${selectedEntity?.caregiverPayDetails?.baseRate}` || '-',
+        overtime: `${selectedEntity?.caregiverPayDetails?.overtimeMultiplier}x (>${selectedEntity?.caregiverPayDetails?.overtimeThresholdHoursPerWeek} hrs/week)`,
+        holidayRate: `${selectedEntity?.caregiverHolidayConfig?.standardMultiplier}x`,
+        travelRate: `$${selectedEntity?.caregiverMileagePayDetails?.ratePerMile}`,
         payCycle: 'Bi-weekly · Friday',
     };
 
@@ -432,14 +463,40 @@ const EmploymentTab = ({selectedEntity}) => {
     };
 
     const buildEmploymentRequestBody = (employment) => {
+
+        let caregiverAdmin = null;
+
+        if (employment.supervisor && employment.supervisor !== '-') {
+            const parts = employment.supervisor.trim().split(/\s+/); 
+
+            if (parts.length === 3) {
+                caregiverAdmin = {
+                    firstName: parts[0],
+                    middleName: parts[1],
+                    lastName: parts[2],
+                };
+            } else if (parts.length === 2) {
+                caregiverAdmin = {
+                    firstName: parts[0],
+                    lastName: parts[1],
+                };
+            } else if (parts.length === 1) {
+                caregiverAdmin = {
+                    firstName: parts[0],
+                };
+            }
+        }
+
         return {
-            hireDate: employment.hireDate !== '-' ? employment.hireDate : null,
-            chatStatus: employment.status !== '-' ? employment.status : null,
+            hireDate: employment.hireDate || null,
+            chatStatus: employment.status || null,
             primaryBranch: employment.primaryBranch || null,
-            supervisor: employment.supervisor || null,
             unionStatus: employment.unionStatus || null,
+            caregiverAdmin: caregiverAdmin || null,
+            caregiverUnion: employment.unionStatus || null,
         };
     };
+
 
     const[showPopUp, setShowPopUp] = useState(false);
     const[popUpTitle, setPopUpTitle] = useState('');
@@ -464,6 +521,7 @@ const EmploymentTab = ({selectedEntity}) => {
             );
 
             if (response) {
+                console.log('response:', JSON.stringify(response.data, null, 4));
                 setEmployment(tempEmployment);
                 setIsEmploymentEditing(false);
 
@@ -620,27 +678,6 @@ const EmploymentTab = ({selectedEntity}) => {
                         <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Pay & Rates (Summary)
                         </h3>
-                        {!isPayEditing ? (
-                            <button
-                                onClick={handleEditPay}
-                                className="text-[10px] retro-btn py-1">
-                                Edit
-                            </button>
-                        ) : (
-                            <div className="flex items-center gap-2">
-                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
-                                <button
-                                    onClick={handleCancelPay}
-                                    className="text-[10px] retro-btn py-1">
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleSavePay}
-                                    className="text-[10px] retro-btn py-1">
-                                    Save Changes
-                                </button>
-                            </div>
-                        )}
                     </div>
 
                     {/* Pay View Mode */}

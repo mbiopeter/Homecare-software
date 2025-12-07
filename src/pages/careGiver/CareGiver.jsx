@@ -11,6 +11,7 @@ import { getGlobalCaregivers, VisitsContext } from '../../api/FetchContextApi';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { RetroModal } from '../../components/RetroModal';
 import Loader from '../../components/Loader';
+import UserCaregiverModal from '../../user/NewUserCaregiver';
 
 const ActionLayout = () => (
     <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
@@ -25,6 +26,7 @@ const ActionLayout = () => (
 const CareGiver = () => {
     const { loading  } = useContext(VisitsContext);
     const [searchTerm, setSearchTerm] = useState('');
+    const [open, setOpen] = useState(false);
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [selected, setSelected] = useState([]);
 
@@ -48,7 +50,7 @@ const CareGiver = () => {
         console.log(JSON.stringify(allCaregivers, null, 2));
     }, [searchTerm, allCaregivers]);
 
-    const handleOpenPopup = () => setIsPopupOpen(true);
+    const handleOpenPopup = () => setOpen(true);
     const handleClosePopup = () => setIsPopupOpen(false);
 
     const handleSaveCaregiver = (newData, userId) => {
@@ -144,15 +146,19 @@ const CareGiver = () => {
                         routeColumn='name'/>
 
                     {/* New Caregiver Popup */}
-                    {isPopupOpen && (
+{/*                     {isPopupOpen && (
                     <RetroModal open={isPopupOpen} large={true} onClose={handleClosePopup} onSave={handleSaveCaregiver} title="Incidents">
                         <NewCaregiverPopup
                             onClose={handleClosePopup}
                             onSubmit={handleSaveCaregiver}
                         />
                     </RetroModal>
-                    )}
+                    )} */}
                 </div>
+                <UserCaregiverModal
+                    type="Caregiver"
+                    open={open}
+                    setOpen={setOpen}/>
             </div>
         )
     );

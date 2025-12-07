@@ -14,6 +14,7 @@ import {
     ShieldPlus,
     AppWindow,
 } from 'lucide-react';
+import UserCaregiverModal from '../../user/NewUserCaregiver';
 const {
     TopNav,
     Sidebar,
@@ -143,6 +144,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
     const [roleModalData, setRoleModalData] = useState({ id: null, name: '', permissions: [] });
 
     const [userModalOpen, setUserModalOpen] = useState(false);
+    const [open, setOpen] = useState(false);
     const [userModalData, setUserModalData] = useState({
         id: null,
         firstName: '',
@@ -618,6 +620,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
             setUserModalData({ id: null, name: '', username: '', email: '', status: 'Active', auth: {} });
         }
         setUserModalOpen(true);
+        setOpen(true);
     };
 
     const saveUser = async() => {
@@ -1631,7 +1634,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                 />
 
 
-                <UserModal
+{/*                 <UserModal
                     show={userModalOpen}
                     title={userModalData?.id ? `Edit User — ${userModalData.name}` : 'New User'}
                     userData={userModalData}
@@ -1639,8 +1642,11 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
                     onSave={saveUser}
                     onClose={() => setUserModalOpen(false)}
                     modalLoading={modalLoading}
-                />
-
+                /> */}
+                <UserCaregiverModal
+                    type="User"
+                    open={open}
+                    setOpen={setOpen}/>
 
                 <GroupModal
                     show={groupModalOpen}

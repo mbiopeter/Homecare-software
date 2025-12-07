@@ -1,8 +1,12 @@
 import { useState, useMemo } from "react";
 import { RetroMultiStepModal } from "../../components/RetroModal"; 
+import { UserRequestBody } from "../careGiver/RequestBody";
+import axios from "axios";
+import { ToastModal } from "../../components/ToastModal";
 
-export default function CreateUserMultiStepModal() {
-    const [open, setOpen] = useState(false);
+export default function CreateUserMultiStepModal({type, isOpen}) {
+    const endPoint = type === 'user' ? '/User':'/Custom/User/Caregiver/add   '
+    const [open, setOpen] = useState(isOpen);
     const [formData, setFormData] = useState({
         // Step 1: Account & Login
         username: "",
@@ -11,7 +15,7 @@ export default function CreateUserMultiStepModal() {
         password: "",
         password_confirmation: "",
         primary_phone: "",
-        account_status: "Active", // Default option
+        account_status: "ONLINE", // Default option
         time_zone: "",
         locale: "en-US", // Default option
         force_password_reset: false,
@@ -96,99 +100,115 @@ export default function CreateUserMultiStepModal() {
             [name]: type === 'checkbox' ? checked : (type === 'file' ? files[0] : value),
         }));
     };
+    const data = {
+            username: formData.username,
+            work_email: formData.work_email,
+            alternate_email: formData.alternate_email,
+            password: formData.password,
+            password_confirmation: formData.password_confirmation,
+            primary_phone: formData.primary_phone,
+            account_status: formData.account_status,
+            time_zone: formData.time_zone,
+            locale: formData.locale,
+            force_password_reset: formData.force_password_reset,
+            mfa_enabled: formData.mfa_enabled,
+
+            first_name: formData.first_name,
+            middle_name: formData.middle_name,
+            last_name: formData.last_name,
+            preferred_name: formData.preferred_name,
+            date_of_birth: formData.date_of_birth,
+            gender: formData.gender,
+            mobile_phone: formData.mobile_phone,
+            street_address: formData.street_address,
+            city: formData.city,
+            state: formData.state,
+            postal_code: formData.postal_code,
+            country: formData.country,
+            profile_photo: formData.profile_photo ? formData.profile_photo.name : null, 
+
+            employee_id: formData.employee_id,
+            job_title: formData.job_title,
+            department: formData.department,
+            employment_type: formData.employment_type,
+            work_location: formData.work_location,
+            employment_status: formData.employment_status,
+            hire_date: formData.hire_date,
+            probation_end_date: formData.probation_end_date,
+            end_date: formData.end_date,
+            supervisor: formData.supervisor,
+
+            primary_role: formData.primary_role,
+            additional_roles: formData.additional_roles.split(',').map(s => s.trim()).filter(s => s),
+            access_scope: formData.access_scope,
+            can_approve_timesheets: formData.can_approve_timesheets,
+            can_view_payroll: formData.can_view_payroll,
+            can_manage_users: formData.can_manage_users,
+            work_days: formData.work_days,
+            default_start_time: formData.default_start_time,
+            default_end_time: formData.default_end_time,
+            preferred_shifts: formData.preferred_shifts,
+            max_hours_per_week: parseInt(formData.max_hours_per_week) || null,
+            min_hours_per_week: parseInt(formData.min_hours_per_week) || null,
+            overtime_allowed: formData.overtime_allowed,
+            willing_to_travel: formData.willing_to_travel,
+
+            name: formData.emergency_name,
+            relationship: formData.emergency_relationship,
+            emergency_phone: formData.emergency_phone,
+            emergency_email: formData.emergency_email,
+
+            type: formData.license_type,
+            number: formData.license_number,
+            expiry: formData.license_expiry,
+            certifications: formData.certifications.split(',').map(s => s.trim()).filter(s => s),
+
+            languages: formData.languages,
+
+            pay_type: formData.pay_type,
+            base_rate: parseFloat(formData.base_rate) || null,
+            currency: formData.currency,
+            payout_method: formData.payout_method,
+            payroll_notes: formData.payroll_notes,
+
+            notification_preferences: formData.notification_preferences,
+            tags: formData.tags.split(',').map(s => s.trim()).filter(s => s),
+            internal_notes: formData.internal_notes,
+
+    };
+    const [loading, setLoading] = useState(false);
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState("");
+    const [popUpMessage, setPopUpMessage] = useState("");
 
     // The function to collect all form data and create the request body
-    const handleSave = () => {
-        const requestBody = {
-            account: {
-                username: formData.username,
-                work_email: formData.work_email,
-                alternate_email: formData.alternate_email,
-                password: formData.password,
-                password_confirmation: formData.password_confirmation,
-                primary_phone: formData.primary_phone,
-                account_status: formData.account_status,
-                time_zone: formData.time_zone,
-                locale: formData.locale,
-                force_password_reset: formData.force_password_reset,
-                mfa_enabled: formData.mfa_enabled,
-            },
-            personal_info: {
-                first_name: formData.first_name,
-                middle_name: formData.middle_name,
-                last_name: formData.last_name,
-                preferred_name: formData.preferred_name,
-                date_of_birth: formData.date_of_birth,
-                gender: formData.gender,
-                mobile_phone: formData.mobile_phone,
-                street_address: formData.street_address,
-                city: formData.city,
-                state: formData.state,
-                postal_code: formData.postal_code,
-                country: formData.country,
-                profile_photo: formData.profile_photo ? formData.profile_photo.name : null, 
-            },
-            employment: {
-                employee_id: formData.employee_id,
-                job_title: formData.job_title,
-                department: formData.department,
-                employment_type: formData.employment_type,
-                work_location: formData.work_location,
-                employment_status: formData.employment_status,
-                hire_date: formData.hire_date,
-                probation_end_date: formData.probation_end_date,
-                end_date: formData.end_date,
-                supervisor: formData.supervisor,
-            },
-            access_schedule: {
-                primary_role: formData.primary_role,
-                additional_roles: formData.additional_roles.split(',').map(s => s.trim()).filter(s => s),
-                access_scope: formData.access_scope,
-                can_approve_timesheets: formData.can_approve_timesheets,
-                can_view_payroll: formData.can_view_payroll,
-                can_manage_users: formData.can_manage_users,
-                work_days: formData.work_days,
-                default_start_time: formData.default_start_time,
-                default_end_time: formData.default_end_time,
-                preferred_shifts: formData.preferred_shifts,
-                max_hours_per_week: parseInt(formData.max_hours_per_week) || null,
-                min_hours_per_week: parseInt(formData.min_hours_per_week) || null,
-                overtime_allowed: formData.overtime_allowed,
-                willing_to_travel: formData.willing_to_travel,
-            },
-            miscellaneous: {
-                emergency_contact: {
-                    name: formData.emergency_name,
-                    relationship: formData.emergency_relationship,
-                    phone: formData.emergency_phone,
-                    email: formData.emergency_email,
-                },
-                license: {
-                    type: formData.license_type,
-                    number: formData.license_number,
-                    expiry: formData.license_expiry,
-                    certifications: formData.certifications.split(',').map(s => s.trim()).filter(s => s),
-                },
-                languages: formData.languages,
-                payroll: {
-                    pay_type: formData.pay_type,
-                    base_rate: parseFloat(formData.base_rate) || null,
-                    currency: formData.currency,
-                    payout_method: formData.payout_method,
-                    payroll_notes: formData.payroll_notes,
-                },
-                preferences: {
-                    notification_preferences: formData.notification_preferences,
-                    tags: formData.tags.split(',').map(s => s.trim()).filter(s => s),
-                    internal_notes: formData.internal_notes,
+    const handleSave = async () => {
+        setLoading(true);
+        try{
+            const requestBody = UserRequestBody(data);
+            console.log("requestBody:", JSON.stringify(requestBody, null, 4));
+            console.log("Endpoint:", JSON.stringify(`https://api.clockincare.com${endPoint}`, null, 4));
+            const response = await axios.post(`https://api.clockincare.com${endPoint}`,requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
                 }
+            });
+            if(response){
+                console.log("Response:", JSON.stringify(response.data, null, 4));
+                
+                setPopUpTitle(type);
+                setPopUpMessage(`${type} saved successfully!`);
+                setShowPopUp(true);
+                setOpen(false);
             }
-        };
-
-        console.log("Request Body:", JSON.stringify(requestBody, null, 4));
-
-
-        setOpen(false);
+        }catch(error){
+            console.log("error", error);
+                setPopUpTitle(type);
+                setPopUpMessage(`unable to save ${type} at the moment`);
+                setShowPopUp(true);
+        }finally{
+            setLoading(false);
+        }
     };
 
     const handleSkip = (step) => {
@@ -238,10 +258,8 @@ export default function CreateUserMultiStepModal() {
                 <div>
                     <label className={labelClass}>Account status</label>
                     <select name="account_status" value={formData.account_status} onChange={handleChange} className={inputClass}>
-                        <option>Active</option>
-                        <option>Pending activation</option>
-                        <option>Suspended</option>
-                        <option>Terminated</option>
+                        <option>ONLINE</option>
+                        <option>OFFLINE</option>
                     </select>
                 </div>
                 <div>
@@ -418,53 +436,6 @@ export default function CreateUserMultiStepModal() {
 
         // Step 4: Access & Roles / Schedule & Availability
         <div key={3} className="space-y-8">
-            <section className="space-y-6">
-                <div>
-                    <h2 className={sectionTitleClass}>Access &amp; Roles</h2>
-                    <p className={sectionPClass}>Control what this user can see and do inside the system.</p>
-                </div>
-                <div className={gridClass}>
-                    <div>
-                        <label className={labelClass}>Primary role</label>
-                        <select name="primary_role" value={formData.primary_role} onChange={handleChange} className={inputClass}>
-                            <option>Caregiver</option>
-                            <option>Scheduler</option>
-                            <option>Billing</option>
-                            <option>Agency Admin</option>
-                            <option>Super Admin</option>
-                        </select>
-                    </div>
-                    <div className="md:col-span-2">
-                        <label className={labelClass}>Additional roles (comma separated)</label>
-                        <input type="text" name="additional_roles" value={formData.additional_roles} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')} placeholder="e.g. Trainer, Reports Viewer"/>
-                    </div>
-
-                    <div className="md:col-span-3">
-                        <label className={labelClass}>Access scope</label>
-                        <select name="access_scope" value={formData.access_scope} onChange={handleChange} className={inputClass}>
-                            <option>Assigned clients only</option>
-                            <option>Single branch / location</option>
-                            <option>All branches in this agency</option>
-                            <option>All agencies (global)</option>
-                        </select>
-                    </div>
-                    <div className="md:col-span-3 grid gap-3 md:grid-cols-3">
-                        <label className="flex items-center gap-2 text-xs text-black">
-                            <input type="checkbox" name="can_approve_timesheets" checked={formData.can_approve_timesheets} onChange={handleChange} className={checkboxClass}/>
-                            Can approve timesheets
-                        </label>
-                        <label className="flex items-center gap-2 text-xs text-black">
-                            <input type="checkbox" name="can_view_payroll" checked={formData.can_view_payroll} onChange={handleChange} className={checkboxClass}/>
-                            Can view payroll amounts
-                        </label>
-                        <label className="flex items-center gap-2 text-xs text-black">
-                            <input type="checkbox" name="can_manage_users" checked={formData.can_manage_users} onChange={handleChange} className={checkboxClass}/>
-                            Can manage users &amp; roles
-                        </label>
-                    </div>
-                </div>
-            </section>
-            
             <section className="space-y-6 pt-4 border-t border-slate-800">
                 <div>
                     <h2 className={sectionTitleClass}>Schedule &amp; Availability</h2>
@@ -538,35 +509,6 @@ export default function CreateUserMultiStepModal() {
 
             <section className="space-y-6 pt-4 border-t border-slate-800">
                 <div>
-                    <h2 className={sectionTitleClass}>Skills, Licenses &amp; Certifications</h2>
-                    <p className={sectionPClass}>Clinical or professional data used for client matching and compliance.</p>
-                </div>
-                <div className={gridClass}>
-                    <div>
-                        <label className={labelClass}>Professional license type</label>
-                        <input type="text" name="license_type" value={formData.license_type} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')} placeholder="RN, LPN, CNA, HCA, etc."/>
-                    </div>
-                    <div>
-                        <label className={labelClass}>License number</label>
-                        <input type="text" name="license_number" value={formData.license_number} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')}/>
-                    </div>
-                    <div>
-                        <label className={labelClass}>License expiry date</label>
-                        <input type="date" name="license_expiry" value={formData.license_expiry} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')}/>
-                    </div>
-                    <div className="md:col-span-3">
-                        <label className={labelClass}>Certifications (comma separated)</label>
-                        <input type="text" name="certifications" value={formData.certifications} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')} placeholder="BLS, ACLS, CPR, Dementia training"/>
-                    </div>
-                    <div className="md:col-span-3">
-                        <label className={labelClass}>Languages (with proficiency)</label>
-                        <input type="text" name="languages" value={formData.languages} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')} placeholder="English (Fluent), Spanish (Intermediate)"/>
-                    </div>
-                </div>
-            </section>
-
-            <section className="space-y-6 pt-4 border-t border-slate-800">
-                <div>
                     <h2 className={sectionTitleClass}>Payroll &amp; Compensation</h2>
                     <p className={sectionPClass}>Base details for pay rules. Sensitive – restrict access to HR and payroll roles.</p>
                 </div>
@@ -603,7 +545,7 @@ export default function CreateUserMultiStepModal() {
                 </div>
             </section>
 
-            <section className="space-y-6 pt-4 border-t border-slate-800">
+{/*             <section className="space-y-6 pt-4 border-t border-slate-800">
                 <div>
                     <h2 className={sectionTitleClass}>Preferences &amp; Internal Notes</h2>
                 </div>
@@ -624,27 +566,37 @@ export default function CreateUserMultiStepModal() {
                         <textarea name="internal_notes" rows="4" value={formData.internal_notes} onChange={handleChange} className={inputClass.replace('brand-600', 'slate-600')} placeholder="Add context about hiring, expectations, restrictions, etc."></textarea>
                     </div>
                 </div>
-            </section>
+            </section> */}
         </div>
     ], [formData, handleChange, inputClass, checkboxClass, labelClass, gridClass, sectionTitleClass, sectionPClass]);
 
     return (
-        <div className="p-4">
-            <button
-                onClick={() => setOpen(true)}
-                className="px-4 py-2 border border-black bg-[#c0c0c0] font-bold">
-                Open Create User Modal
-            </button>
+        <>
+            {showPopUp && (
+                <ToastModal
+                    title={popUpTitle}
+                    message={popUpMessage}
+                    onClose={() => setShowPopUp(false)}
+                />
+            )}
+            <div className="p-4">
+                <button
+                    onClick={() => setOpen(true)}
+                    className="px-4 py-2 border border-black bg-[#c0c0c0] font-bold">
+                    Open Create User Modal
+                </button>
 
-            <RetroMultiStepModal
-                open={open}
-                onClose={() => setOpen(false)}
-                steps={steps}
-                title="Create New User"
-                onSave={handleSave}
-                onSkip={handleSkip}>
-                {stepContents}
-            </RetroMultiStepModal>
-        </div>
+                <RetroMultiStepModal
+                    open={open}
+                    onClose={() => setOpen(false)}
+                    steps={steps}
+                    title="Create New User"
+                    onSave={handleSave}
+                    loading={loading}
+                    onSkip={handleSkip}>
+                    {stepContents}
+                </RetroMultiStepModal>
+            </div>
+        </>
     );
 }
