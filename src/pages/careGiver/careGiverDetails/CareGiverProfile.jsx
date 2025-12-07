@@ -310,7 +310,7 @@ const DemographicsTab = ({selectedEntity}) => {
             <section id="tab-demographics" className="tab-panel space-y-4">
                 {/* Demographics Section */}
                 <div className="border">
-                    <div className="flex px-2 py-2 items-center background-color border-b justify-between mb-2">
+                    <div className="flex px-2 py-2 items-center background-color text-blue-700  border-b border-black justify-between mb-2">
                         <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Demographics
                         </h3>
@@ -373,7 +373,7 @@ const DemographicsTab = ({selectedEntity}) => {
 
                 {/* Identification Section */}
                 <div className="border ">
-                    <div className="flex items-center background-color border-b justify-between px-2 py-1 mb-2">
+                    <div className="flex items-center background-color text-blue-700 border-b border-black justify-between px-2 py-1 mb-2">
                         <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Identification
                         </h3>
@@ -1758,10 +1758,10 @@ const CaregiverProfile = () => {
                                             data-tab={tab.id}
                                             onClick={() => setActiveTab(tab.id)}
                                             className={`
-                                                tab-btn px-3 py-2 border-b-2
+                                                tab-btn px-3 py-2 text-blue-700 border-b-2 border-black
                                                 ${activeTab === tab.id
-                                                    ? 'border-legacy-accent text-legacy-header font-semibold'
-                                                    : 'border-transparent text-legacy-muted hover:text-legacy-header'
+                                                    ? 'border-legacy-accent font-semibold'
+                                                    : 'border-transparent hover:text-blue'
                                                 }
                                             `}>
                                             {tab.label}

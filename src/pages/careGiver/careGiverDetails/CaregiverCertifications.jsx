@@ -470,8 +470,8 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                 <div className={`flex flex-col border`}>
 
                     <div className={`border-b p-2 flex items-center justify-between background-color`}>
-                        <h2 className="text-[13px] font-semibold text-blue-700">
-                            Certifications & Licenses <span className="text-blue-700 font-normal text-[11px]">(CPR, First Aid, TB, trainings, state requirements)</span>
+                        <h2 className="text-[13px] font-semibold text-[#5c83bf]">
+                            Certifications & Licenses <span className="text-[#5c83bf] font-normal text-[11px]">(CPR, First Aid, TB, trainings, state requirements)</span>
                         </h2>
                         <div className='flex flex-row items-center gap-2'>
                             <button
