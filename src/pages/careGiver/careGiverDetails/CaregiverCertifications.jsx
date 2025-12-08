@@ -493,7 +493,7 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                         PRIMARY LICENSE SECTION
                     ============================ */}
                     <fieldset className="border m-2 p-2">
-                        <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                        <legend className="px-1 text-[12px] text-black font-bold ">
                             Primary License (State Registry)
                         </legend>
 
@@ -587,10 +587,10 @@ const CertificationsManagement = ({ Mapcertifications = [] }) => {
                     ============================ */}
 
                     <fieldset className={`border m-2 p-2`}>
-                        <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                        <legend className="px-1 text-[12px] text-black font-bold ">
                             Other Certifications & Training
                         </legend>
-                        <p className="text-[11px] text-gray-700 mb-2">
+                        <p className="text-[11px] text-black font-bold  mb-2">
                             CPR/BLS, First Aid, TB, HIPAA, dementia training, annual in-services, etc. Status auto-updates from expiration date.
                         </p>
 
@@ -1397,9 +1397,9 @@ const EvaluateCertifications = () => {
                             <section className="md:col-span-2 border  ">
                                 {/* Panel header */}
                                 <div className="flex items-center justify-between background-color border-b p-2">
-                                    <div className="text-[14px] font-semibold text-slate-900">
+                                    <div className="text-[14px] text-black font-bold ">
                                         Performance Evaluations
-                                        <span className="ml-1 text-[13px] font-normal text-slate-700">
+                                        <span className="ml-1 text-[13px] text-black font-bold ">
                                             (90-day, annual, corrective)
                                         </span>
                                     </div>
@@ -1467,7 +1467,7 @@ const EvaluateCertifications = () => {
                                 <div className="p-2 space-y-2 text-[13px]">
                                     {/* Competencies */}
                                     <fieldset className="border px-3 pb-3 pt-2">
-                                        <legend className="px-1 text-[11px] font-semibold text-slate-700 ">
+                                        <legend className="px-1 text-[11px] text-black font-bold ">
                                             Skills &amp; Competency Matrix (Quick View)
                                         </legend>
 
@@ -1491,7 +1491,7 @@ const EvaluateCertifications = () => {
 
                                     {/* Manager notes */}
                                     <fieldset className="border px-2 pb-2 pt-2">
-                                        <legend className="px-1 text-[11px] font-semibold text-slate-700">
+                                        <legend className="px-1 text-[11px] text-black font-bold ">
                                             Manager Notes (Internal Only)
                                         </legend>
 

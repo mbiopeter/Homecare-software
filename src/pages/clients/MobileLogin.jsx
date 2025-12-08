@@ -1,325 +1,285 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import LockOutlined from '@mui/icons-material/LockOutlined';
-import PhoneIphone from '@mui/icons-material/PhoneIphone';
-import EmailOutlined from '@mui/icons-material/EmailOutlined';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import CircularProgress from '@mui/material/CircularProgress';
-import axios from 'axios';
-import { getGlobalCaregiverDetails } from '../../api/FetchContextApi';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Copy } from 'lucide-react';
+import { ToastModal } from "../../components/ToastModal";
 
-const MobileLoginSetup = () => {
-    const { clientId } = useParams();
-    const allCaregiverDetails = getGlobalCaregiverDetails();
+const CaregiverAppLogin = ({ caregiverId, selectedEntity }) => {
+    const [caregiverProfile, setCaregiverProfile] = useState(selectedEntity || null);
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [requireReset, setRequireReset] = useState(true);
+    const [sendInvite, setSendInvite] = useState(true);
+    const [appAccessEnabled, setAppAccessEnabled] = useState(false);
+    const [mfaRequired, setMfaRequired] = useState(true);
+    const [unsavedChanges, setUnsavedChanges] = useState(false);
+    const [passwordStrength, setPasswordStrength] = useState("—");
 
-    const [selectedCaregiver, setSelectedCaregiver] = useState({});
-    const [isResetMode, setIsResetMode] = useState(false);
-
-    const [usernameOrEmail, setUsernameOrEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [success, setSuccess] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
-
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-    const navigate = useNavigate();
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
+    const[saving, setSaving ] = useState(false);
+    const[revoking, setRevoking ] = useState(false);
 
     useEffect(() => {
-        const caregiver = allCaregiverDetails?.find(
-            (c) => String(c.caregiverId) === String(clientId)
-        );
-        setSelectedCaregiver(caregiver || {});
-    }, [clientId, allCaregiverDetails]);
+        if (caregiverProfile) {
+            const cg = caregiverProfile.user;
+            setAppAccessEnabled(cg?.enabled || false);
+            setPassword(cg?.password);
+            setUsername(cg?.userName || "");
+            setMfaRequired(cg?.mfaEnabled ?? true);
+            return;
+        }
 
-    useEffect(() => {
-        // Fetch existing login data on load
-        const fetchUser = async () => {
-            const user = await fetchUserLogins();
-            if (user) {
-                setUsernameOrEmail(user.userName || user.email || '');
-                setPassword(user.password || '');
-                setConfirmPassword(user.password || '');
+        const fetchCaregiver = async () => {
+            try {
+                const reqBody = new URLSearchParams();
+                reqBody.append(
+                    "fql",
+                    `Caregiver(caregiverId[FILTER(${caregiverId})],organization{name,admin{name,role}},caregiver{id,firstName,lastName,status,phone,role,appLogin{enabled,username,lastLogin,locked,mfaRequired}})`
+                );
+
+                const res = await axios.post("https://api.clockincare.com/FQL", reqBody.toString(), {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                });
+
+                const profile = res.data?.[0] || null;
+                if (!profile) return;
+
+                setCaregiverProfile(profile);
+                const cg = profile.caregiver;
+                setAppAccessEnabled(cg?.appLogin?.enabled || false);
+                setUsername(cg?.appLogin?.username || "");
+                setMfaRequired(cg?.appLogin?.mfaRequired ?? true);
+            } catch (err) {
+                console.error("Failed to fetch caregiver profile:", err);
             }
         };
-        fetchUser();
-    }, [clientId]);
+        fetchCaregiver();
+    }, [caregiverId, caregiverProfile]);
 
-    const handleFetchCurrentUserId = async () => {
+    const generatePassword = () => {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@$%&?";
+        let pwd = "";
+        for (let i = 0; i < 14; i++) {
+            pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        setPassword(pwd);
+        evaluateStrength(pwd);
+        setUnsavedChanges(true);
+    };
+
+    const evaluateStrength = (pwd) => {
+        if (!pwd) return setPasswordStrength("—");
+        let score = 0;
+        if (pwd.length >= 10) score++;
+        if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd)) score++;
+        if (/[^A-Za-z0-9]/.test(pwd)) score++;
+        if (score <= 1) setPasswordStrength("Weak");
+        else if (score === 2) setPasswordStrength("Fair");
+        else if (score === 3) setPasswordStrength("Good");
+        else setPasswordStrength("Strong");
+    };
+
+    const copyPassword = async () => {
+        if (!password) return;
         try {
-            const reqBody = new URLSearchParams();
-            reqBody.append('fql', `Caregiver(caregiverId[FILTER(${clientId})],user(userId))`);
+            await navigator.clipboard.writeText(password);
+            setShowPopUp(true);
+            setPopUpTitle("Password");
+            setPopUpMessage("password copied successfully.");
+        } catch {
+            setShowPopUp(true);
+            setPopUpTitle("Password");
+            setPopUpMessage("Error copying password");
+        }
+    };
 
-            const response = await axios.post(`https://api.clockincare.com/FQL`, reqBody.toString(), {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
+    const revokeAccess = async () => {
+        setRevoking(true);
+        try{
+            const userId = caregiverProfile?.user?.userId;
+            if (!userId) throw new Error("User ID not found.");
+            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`, {enabled:false}, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
             });
-
-            return response?.data[0]?.user?.userId || false;
-        } catch (error) {
-            console.error('Error fetching user ID:', error);
-            setError('Failed to fetch user ID.');
-            return false;
+            if(response){
+                setAppAccessEnabled(false);
+                setShowPopUp(true);
+                setPopUpTitle("Access");
+                setPopUpMessage("Access revorked succssfully");
+            }
+        }catch(error){
+                setShowPopUp(true);
+                setPopUpTitle("Access");
+                setPopUpMessage("Access revorked succssfully");
+        } finally{
+            setRevoking(false);
         }
     };
 
-    const validateForm = (mode) => {
-        setError('');
-        setSuccess('');
-
-        if (mode === 'setup' && (!usernameOrEmail.trim() || !password.trim() || !confirmPassword.trim())) {
-            setError('ACCESS DENIED: All fields are required to set up login.');
-            setLoading(false);
-            return false;
-        }
-
-        if (mode === 'reset' && (!password.trim() || !confirmPassword.trim())) {
-            setError('ACCESS DENIED: Both password fields are required to reset the password.');
-            setLoading(false);
-            return false;
-        }
-
-        if (password !== confirmPassword) {
-            setError('UNAUTHORIZED: Passwords do not match. Please re-enter.');
-            setLoading(false);
-            return false;
-        }
-        return true;
-    };
-
-    const handleCreateLogin = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-
-        if (!validateForm('setup')) return;
-
-        const userId = await handleFetchCurrentUserId();
-        if (!userId) {
-            setLoading(false);
-            return;
-        }
-
-        const email = selectedCaregiver?.email;
-        if (!email) {
-            setError('ERROR: Caregiver email is missing. Cannot create login.');
-            setLoading(false);
-            return;
-        }
-
+    const saveChanges = async () => {
+        setSaving(true)
         try {
-            const mobileUser = {
-                userName: usernameOrEmail,
+            const userId = caregiverProfile?.user?.userId;
+            if (!userId) throw new Error("User ID not found.");
+
+            const payload = {
+                userName: username,
                 password: password,
-                email: email,
+                mfaEnabled: mfaRequired,
             };
 
-            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`, mobileUser, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
+            await axios.patch(`https://api.clockincare.com/User/${userId}`, payload, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
             });
-
-            if (!response) throw new Error('Failed to create login. Please try again.');
-
-            setSuccess(`SUCCESS: Mobile app login successfully created for ${usernameOrEmail}.`);
+            setUnsavedChanges(false);
+                setShowPopUp(true);
+                setPopUpTitle("Changes");
+                setPopUpMessage("Changes saved succssfully");
         } catch (err) {
-            console.error('Create Login Error:', err);
-            setError(err.message || 'An error occurred during login creation. Please try again.');
-        } finally {
-            setLoading(false);
+            console.error(err);
+                setShowPopUp(true);
+                setPopUpTitle("Changes");
+                setPopUpMessage("Changes saved succssfully");
+        } finally{
+            setSaving(false);
         }
     };
 
-    const handleResetPassword = async (e) => {
-        e.preventDefault();
-        setLoading(true);
+    if (!caregiverProfile) return <div>No caregiver data available.</div>;
 
-        if (!validateForm('reset')) return;
-
-        try {
-            const email = selectedCaregiver?.email;
-            if (!email) {
-                setError('ERROR: Caregiver email is missing. Cannot reset password.');
-                setLoading(false);
-                return;
-            }
-
-            const user = { password: password.trim() };
-            const userId = await handleFetchCurrentUserId();
-
-            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`, user, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
-            });
-
-            if (response.status === 200 || response.data.success) {
-                setSuccess('SUCCESS: Mobile app password successfully reset.');
-                setPassword('');
-                setConfirmPassword('');
-            } else {
-                throw new Error(response.data.message || 'Failed to reset password.');
-            }
-        } catch (err) {
-            console.error('Reset Password Error:', err);
-            setError(err.message || 'An error occurred during password reset. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const fetchUserLogins = async () => {
-        try {
-            const reqBody = new URLSearchParams();
-            reqBody.append(
-                'fql',
-                `Caregiver(caregiverId[FILTER(${clientId})],user(userName,email,password))`
-            );
-
-            const response = await axios.post(`https://api.clockincare.com/FQL`, reqBody.toString(), {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-            });
-
-            const data = response.data;
-            if (!data || data.length === 0) return null;
-
-            return data[0].user;
-        } catch (error) {
-            console.error(error);
-            return null;
-        }
-    };
-
-    const toggleMode = () => {
-        setIsResetMode((prev) => !prev);
-        setError('');
-        setSuccess('');
-        setPassword('');
-        setConfirmPassword('');
-    };
+    const cg = caregiverProfile.user || {};
+    const appLogin = caregiverProfile.user;
 
     return (
-        <div className="flex font-sans">
-            <div className="w-full max-w-sm border-2 border-black background-color shadow-xl">
-                <div className="border-b-2 border-black mb-6 flex items-center p-3 background-color">
-                    <PhoneIphone sx={{ fontSize: 28 }} className="dark-blue-text mr-3" />
-                    <h1 className="text-xl md:text-2xl font-bold dark-blue-text">
-                        {isResetMode ? 'RESET MOBILE PASSWORD' : 'MOBILE LOGIN SETUP'}
-                    </h1>
-                </div>
+        <>
+            {showPopUp &&<ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}/>}
+            <div className="antialiased flex flex-col gap-4">
+                {/* App Credentials */}
+                <div className="bg-white border  space-y-2">
+                    <div className="flex items-center p-2 background-color border-b justify-between">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Mobile App Login Credentials
+                        </h3>
+                        <div className="flex items-center gap-2">
+                            {appAccessEnabled && (
+                                <>
+                                    <button onClick={saveChanges} className="retro-btn">{saving ? 'Saving..': 'Save Changes'}</button>
+                                    <button onClick={revokeAccess} type="button" className="retro-btn text-[10px] bg-red-700">{revoking ? 'Revoking...': 'Revoke App Access'}</button>
+                                </>
+                            )}
+                            <label className="inline-flex items-center gap-2 text-[10px]">
+                                <span className="text-legacy-muted font-semibold uppercase">Enable App Access</span>
+                                <input
+                                    type="checkbox"
+                                    checked={appAccessEnabled}
+                                    onChange={() => { setAppAccessEnabled(!appAccessEnabled); setUnsavedChanges(true); }}
+                                    className="settings-input rounded "
+                                />
+                            </label>                        
+                        </div>
 
-                {error && (
-                    <div className="mb-4 p-3 border-2 border-red-700 bg-red-300 dark-blue-text font-semibold text-sm">
-                        {error}
                     </div>
-                )}
-                {success && (
-                    <div className="mb-4 p-3 border-2 border-green-700 bg-green-300 dark-blue-text font-semibold text-sm">
-                        {success}
-                    </div>
-                )}
 
-                <form
-                    onSubmit={isResetMode ? handleResetPassword : handleCreateLogin}
-                    className="space-y-2 p-2 pt-0"
-                >
-                    {!isResetMode && (
-                        <div className="relative">
-                            <label htmlFor="userIdentifier" className="block text-sm font-medium dark-blue-text mb-1">
-                                Username / Email (Mobile ID)
-                            </label>
-                            <EmailOutlined sx={{ fontSize: 22 }} className="absolute left-2 top-9 text-gray-500" />
-                            <input
-                                type="text"
-                                id="userIdentifier"
-                                value={usernameOrEmail}
-                                onChange={(e) => setUsernameOrEmail(e.target.value)}
-                                className="retro-input pl-9 w-full h-11 text-base"
-                                placeholder="Enter caregiver’s username or email"
-                                required={!isResetMode}
-                            />
+                    {appAccessEnabled && (
+                        <div className="space-y-3 p-2">
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <div>
+                                    <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-1">Username</label>
+                                    <input
+                                        type="text"
+                                        value={username}
+                                        onChange={(e) => { setUsername(e.target.value); setUnsavedChanges(true); }}
+                                        className="retro-input w-full"
+                                        placeholder="ana.garcia@brightnest-homecare.com"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-1">Password</label>
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            value={password}
+                                            onChange={(e) => { setPassword(e.target.value); evaluateStrength(e.target.value); setUnsavedChanges(true); }}
+                                            className="retro-input w-full"
+                                            placeholder="Click Generate to create secure password"/>
+                                            <button type="button" onClick={generatePassword} className="retro-btn text-[9px]">
+                                                Generate
+                                            </button>
+                                            <Copy onClick={copyPassword} className="text-legacy-accent hover:underline" />
+                                    </div>
+                                    <div className="flex flex-row gap-1 items-center justify-between text-[10px]">
+                                        <div className="text-legacy-muted">Strength: <span className={`font-semibold ${passwordStrength === 'Strong' ? 'text-green-600':passwordStrength === 'Fair'? 'text-amber-400' :passwordStrength === 'Weak' ? 'text-red-600':'text-black'}`}>{passwordStrength}</span></div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <div className="space-y-2">
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={requireReset} onChange={() => { setRequireReset(!requireReset); setUnsavedChanges(true); }} className="settings-input rounded border-legacy-border"/>
+                                        <span>Require caregiver to set a new password on first login</span>
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={sendInvite} onChange={() => { setSendInvite(!sendInvite); setUnsavedChanges(true); }} className="settings-input rounded border-legacy-border"/>
+                                        <span>Send app invite email / SMS after saving credentials</span>
+                                    </label>
+                                </div>
+                            </div>
+
                         </div>
                     )}
+                </div>
 
-                    {/* Password Field */}
-                    <div className="relative">
-                        <label htmlFor="password" className="block text-sm font-medium dark-blue-text mb-1">
-                            New Password
+                {/* Security Summary */}
+                <div className="bg-white border  space-y-2">
+                    <h3 className="text-[11px] font-semibold text-legacy-header p-2 border-b background-color uppercase tracking-wide">Security Summary</h3>
+
+                    <div className="grid gap-2 md:grid-cols-2 p-2">
+                        <div className="border border-legacy-border p-2 text-[10px]">
+                            <div className="text-legacy-muted uppercase font-semibold">Last Login (app)</div>
+                            <div id="sec-last-login" className="mt-0.5 text-legacy-header font-semibold">
+                                {appLogin.lastLogin ? new Date(appLogin.lastLogin).toLocaleString() : "Never"}
+                            </div>
+                            <div id="sec-last-login-note" className="mt-0.5 text-legacy-muted">Most recent login activity</div>
+                        </div>
+                        <div className="border border-legacy-border p-2 text-[10px]">
+                            <div className="text-legacy-muted uppercase font-semibold">Login Status</div>
+                            <div id="sec-login-status" className="mt-0.5 text-legacy-header font-semibold">
+                                {appLogin.enabled ? "Enabled" : "Disabled"}
+                            </div>
+                            <div id="sec-login-status-note" className="mt-0.5 text-legacy-muted">App access for this caregiver</div>
+                        </div>
+                    </div>
+
+                    <div className="border m-2 border-legacy-border p-2 text-[10px] space-y-2">
+                        <div className="text-legacy-muted uppercase font-semibold">Multi-factor & Device Access</div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                id="sec-mfa-required"
+                                type="checkbox"
+                                className="settings-input rounded border-legacy-border"
+                                checked={mfaRequired}
+                                onChange={() => { setMfaRequired(!mfaRequired); setUnsavedChanges(true); }}
+                            />
+                            <span>Require SMS verification on new devices</span>
                         </label>
-                        <LockOutlined sx={{ fontSize: 22 }} className="absolute left-3 top-9 text-gray-500" />
-                        <input
-                            type={showPassword ? 'text' : 'password'}
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="retro-input pl-10 pr-10 w-full h-11 text-base"
-                            placeholder={isResetMode ? 'Enter new password' : 'Set temporary password'}
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute cursor-pointer right-3 top-9 text-gray-500 hover:text-gray-700">
-                            {showPassword ? <VisibilityOff sx={{ fontSize: 22 }} /> : <Visibility sx={{ fontSize: 22 }} />}
-                        </button>
+                        <div className="text-legacy-muted text-[10px]">
+                            For now, MFA is optional per caregiver. In a later phase, agency-level policies can enforce MFA.
+                        </div>
                     </div>
-
-                    {/* Confirm Password Field */}
-                    <div className="relative">
-                        <label htmlFor="confirmPassword" className="block text-sm font-medium dark-blue-text mb-1">
-                            Confirm New Password
-                        </label>
-                        <LockOutlined sx={{ fontSize: 22 }} className="absolute left-3 top-9 text-gray-500" />
-                        <input
-                            type={showConfirmPassword ? 'text' : 'password'}
-                            id="confirmPassword"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="retro-input pl-10 pr-10 w-full h-11 text-base"
-                            placeholder="Re-enter password"
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-9 cursor-pointer text-gray-500 hover:text-gray-700">
-                            {showConfirmPassword ? <VisibilityOff sx={{ fontSize: 22 }} /> : <Visibility sx={{ fontSize: 22 }} />}
-                        </button>
-                    </div>
-
-
-                    <div className="pt-2">
-                        <button
-                            type="button"
-                            onClick={toggleMode}
-                            className="text-sm font-medium text-[#2d21ce] hover:text-blue-700 cursor-pointer">
-                            {isResetMode ? '← Back to Setup Mobile Login' : 'Need to reset a password? Click here'}
-                        </button>
-                    </div>
-
-                    <button
-                        type="submit"
-                        className="w-full retro-btn bg-[#2d21ce] text-white py-3 mt-6 text-base font-bold">
-                        {loading ? (
-                            <CircularProgress size={18} color="inherit" />
-                        ) : isResetMode ? (
-                            'Reset Mobile Password'
-                        ) : (
-                            'Save Mobile Login'
-                        )}
-                    </button>
-                </form>
+                </div>
             </div>
-        </div>
+        </>
     );
 };
 
-export default MobileLoginSetup;
+export default CaregiverAppLogin;

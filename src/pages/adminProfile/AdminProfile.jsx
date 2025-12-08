@@ -22,6 +22,7 @@ import Loader from '../../components/Loader';
 import userAvotor from "../../assets/user.png";
 import { handleFetchUserId } from '../../api/admin';
 
+
 const tabs = [
     "Contact",
     "Employment",

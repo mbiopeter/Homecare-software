@@ -302,8 +302,8 @@ export default function Documents() {
                 <section className="bg-legacy-surface border  shadow-legacy">
                     <div className="p-2 border-b flex flex-col sm:flex-row sm:items-center background-color justify-between gap-3">
                         <div>
-                            <h2 className="text-sm font-semibold text-legacy-header tracking-tight">Documents</h2>
-                            <p className="text-[11px]">Manage licenses, training certificates, onboarding forms, and other compliance documents.</p>
+                            <h2 className="text-sm text-black font-bold  tracking-tight">Documents</h2>
+                            <p className="text-[11px] text-black font-bold ">Manage licenses, training certificates, onboarding forms, and other compliance documents.</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                             <button

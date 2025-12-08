@@ -623,9 +623,9 @@ function CaregiverPayDetails() {
                         <section className="md:col-span-2 border">
 
                             <div className="flex items-center justify-between px-2 py-1 background-color border-b">
-                                <div className="text-[13px] font-semibold text-slate-900">
+                                <div className="text-[13px] text-black font-bold ">
                                     Base & Overtime Pay
-                                    <span className="ml-1 text-[12px] font-normal text-slate-900">
+                                    <span className="ml-1 text-[12px] text-black font-bold ">
                                         (US: overtime after 40 hours/week)
                                     </span>
                                 </div>
@@ -644,7 +644,7 @@ function CaregiverPayDetails() {
 
                                 {/* BASE PAY / OT CONFIG */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Base Hourly & Overtime Configuration
                                     </legend>
 
@@ -700,13 +700,13 @@ function CaregiverPayDetails() {
 
                                 {/* PAY RULES CRUD TABLE */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Pay Rules (Visit Types, Different Rates)
                                     </legend>
 
                                     {/* CRUD HEADER */}
                                     <div className="mb-2 flex items-center justify-between">
-                                        <p className="text-[12px] text-slate-900">
+                                        <p className="text-[12px] text-black font-bold ">
                                             Manage rate exceptions by visit type or client acuity. These override base rate when matched.
                                         </p>
                                         <button
@@ -826,7 +826,7 @@ function CaregiverPayDetails() {
 
                                 {/* HOLIDAY BASE CONFIG */}
                                 <fieldset className="border  px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Holiday Multipliers 
                                     </legend>
 
@@ -864,12 +864,12 @@ function CaregiverPayDetails() {
 
                                 {/* HOLIDAY CRUD LIST */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Holiday List
                                     </legend>
 
                                     <div className="mb-2 flex items-center justify-between">
-                                        <p className="text-[12px] text-slate-900">
+                                        <p className="text-[12px] text-black font-bold ">
                                             Configure which days should trigger holiday pay for this caregiver.
                                         </p>
                                         <button
@@ -954,7 +954,7 @@ function CaregiverPayDetails() {
 
                                 {/* MILEAGE PANEL */}
                                 <fieldset className="border border-slate-400 px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-800">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Mileage Reimbursement
                                     </legend>
 

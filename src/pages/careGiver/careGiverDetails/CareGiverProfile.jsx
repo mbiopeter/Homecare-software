@@ -8,6 +8,7 @@ import {ToastModal} from '../../../components/ToastModal';
 import axios from 'axios';
 import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
 import Loader from '../../../components/Loader';
+import CaregiverAppLogin from '../../clients/MobileLogin';
 
 dayjs.extend(duration);
 dayjs.extend(isBetween);
@@ -65,72 +66,233 @@ const DataFieldInput = ({ label, id, type = 'text', value, onChange, options = [
 };
 
 
-const OverviewTab = ({selectedEntity}) => (
-    <section id="tab-overview" className="tab-panel space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
-            {/* Clinical & skills */}
-            <div className="border ">
-                <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
-                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
-                        Clinical Summary
-                    </h3>
-                </div>
-                <div className="grid grid-cols-2 gap-2 p-2">
-                    <DataField label="Primary Role" value="Home Care Aide (HCA)" />
-                    <DataField label="Years of Experience" value="3–5 years" />
-                    <div className="col-span-2">
-                        <DataField
-                            label="Key Skills"
-                            value="ADLs, dementia care, mobility assistance, medication reminders (non-licensed), companionship."/>
-                    </div>
-                    <div className="col-span-2">
-                        <DataField
-                            label="Service Areas"
-                            value="Yakima, Union Gap, Terrace Heights (15–20 mile radius)."/>
-                    </div>
-                </div>
-            </div>
+const OverviewTab = ({ selectedEntity }) => {
+    const { clientId } = useParams();
 
-            {/* Scheduling summary */}
-            <div className="border ">
-                <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between">
-                    <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
-                        Schedule & Availability
-                    </h3>
-                </div>
-                <div className="grid grid-cols-2 gap-2 p-2">
-                    <DataField label="Standard Availability" value="Mon–Fri · 7:00 AM – 5:00 PM" />
-                    <DataField label="Max Weekly Hours" value="40 (non-OT)" />
-                </div>
-                <div className="border-t p-2">
-                    <div className="uppercase tracking-wide text-legacy-muted font-semibold mb-1">
-                        This Week’s Visits
-                    </div>
-                    <ul className="space-y-1">
-                        <li>• Mon 9–12 · Mary Johnson · Personal care & meds reminder</li>
-                        <li>• Tue 1–4 · Robert Young · Mobility & exercises</li>
-                        <li>• Thu 10–2 · James Martin · ADLs & meal prep</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+    const initialClinical = {
+        primaryRole: selectedEntity?.primaryRole || "Caregiver",
+        yearsOfExperience: selectedEntity?.yearsOfExperience || 0,
+        skills: selectedEntity?.skills || "-",
+        region: selectedEntity?.region || "-",
+    };
 
-        {/* Compliance summary */}
-        <div className="border ">
-            <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
-                <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
-                    Compliance Status
-                </h3>
-            </div>
-            <div className="grid gap-3 md:grid-cols-4 p-2">
-                <DataField label="Background Check" value="Cleared · Expires 04/2027" />
-                <DataField label="TB Test" value="Current · Due 02/2026" />
-                <DataField label="CPR / First Aid" value="Current · Due 09/2026" />
-                <DataField label="PNA/HCA Credential" value="Active · License #HCA123456" />
-            </div>
-        </div>
-    </section>
-);
+    const schedule = {
+        standardAvailability: selectedEntity?.cargiver?.caregiverAvailabilitys?.dayOfWeek || "-",
+        maxWeeklyHours: selectedEntity?.cargiver?.caregiverAvailabilitys?.maxHours || "-",
+        weeklyVisits: /* selectedEntity?.visits ||  */[],
+    };
+
+    // Initial state for compliance
+    const initialCompliance = {
+        backgroundCheck: selectedEntity?.backgroundCheck || "false",
+        backgroundCheckExpiry: selectedEntity?.backgroundCheckExpiry || "false",
+        tbTest: selectedEntity?.tbTest || "-",
+        tbTestDue: selectedEntity?.tbTestDue || "-",
+        firstAid: selectedEntity?.firstAid || "-",
+        firstAidDue: selectedEntity?.firstAidDue || "-",
+        hcaCredentialsStatus: selectedEntity?.hcaCredentialsStatus || "-",
+        hcaCredentialsLicenseNumber: selectedEntity?.hcaCredentialsLicenseNumber || "-",
+    };
+
+    // States for editing
+    const [clinical, setClinical] = useState(initialClinical);
+    const [tempClinical, setTempClinical] = useState(initialClinical);
+    const [isClinicalEditing, setIsClinicalEditing] = useState(false);
+
+    const [compliance, setCompliance] = useState(initialCompliance);
+    const [tempCompliance, setTempCompliance] = useState(initialCompliance);
+    const [isComplianceEditing, setIsComplianceEditing] = useState(false);
+
+    const [loading, setLoading] = useState(false);
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState('');
+    const [popUpMessage, setPopUpMessage] = useState('');
+
+    // Handlers for input changes
+    const handleClinicalChange = (e) => {
+        const { name, value } = e.target;
+        setTempClinical(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleComplianceChange = (e) => {
+        const { name, value } = e.target;
+        setTempCompliance(prev => ({ ...prev, [name]: value }));
+    };
+
+    // Save handlers
+    const handleSave = async (section) => {
+        setLoading(true);
+        let tempData, setDataFn, endpointLabel;
+        switch (section) {
+            case 'clinical':
+                tempData = tempClinical;
+                setDataFn = setClinical;
+                endpointLabel = 'Clinical Summary';
+                break;
+            case 'compliance':
+                tempData = tempCompliance;
+                setDataFn = setCompliance;
+                endpointLabel = 'Compliance Status';
+                break;
+            default:
+                return;
+        }
+
+        try {
+            const response = await axios.patch(
+                `https://api.clockincare.com/Caregiver/${clientId}`,
+                tempData,
+                { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+            );
+
+            if (response) {
+                setDataFn(tempData);
+                if (section === 'clinical') setIsClinicalEditing(false);
+                if (section === 'compliance') setIsComplianceEditing(false);
+
+                setShowPopUp(true);
+                setPopUpTitle(endpointLabel);
+                setPopUpMessage(`${endpointLabel} updated successfully!`);
+            }
+        } catch (error) {
+            console.error(`Error updating ${section}`, error);
+            setShowPopUp(true);
+            setPopUpTitle(endpointLabel);
+            setPopUpMessage(`Unable to update ${endpointLabel.toLowerCase()}.`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCancel = (section) => {
+        switch (section) {
+            case 'clinical':
+                setTempClinical(clinical);
+                setIsClinicalEditing(false);
+                break;
+            case 'compliance':
+                setTempCompliance(compliance);
+                setIsComplianceEditing(false);
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
+
+            <section id="tab-overview" className="tab-panel space-y-4">
+                <div className='flex flex-row gap-2'>
+                    {/* Clinical Summary */}
+                    <div className="border w-1/2">
+                        <div className="flex items-center background-color text-black font-bold px-2 py-1 border-b justify-between mb-2">
+                            <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                                Clinical Summary
+                            </h3>
+                            {!isClinicalEditing ? (
+                                <button onClick={() => setIsClinicalEditing(true)} className="text-[10px] retro-btn py-1">Edit</button>
+                            ) : (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                    <button onClick={() => handleCancel('clinical')} className="text-[10px] retro-btn py-1">Cancel</button>
+                                    <button onClick={() => handleSave('clinical')} className="text-[10px] retro-btn py-1">{loading ? 'Saving...' : 'Save Changes'}</button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 p-2">
+                            {!isClinicalEditing ? (
+                                <>
+                                    <DataField label="Primary Role" value={clinical.primaryRole || 'N/A'} />
+                                    <DataField label="Years of Experience" value={clinical.yearsOfExperience || 'N/A'} />
+                                    <div className="col-span-2">
+                                        <DataField label="Key Skills" value={clinical.skills || 'N/A'} />
+                                    </div>
+                                    <div className="col-span-2">
+                                        <DataField label="Service Areas" value={clinical.region || 'N/A'} />
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <DataFieldInput label="Primary Role" id="primaryRole" name="primaryRole" value={tempClinical.primaryRole} onChange={handleClinicalChange} />
+                                    <DataFieldInput label="Years of Experience" id="yearsOfExperience" name="yearsOfExperience" value={tempClinical.yearsOfExperience} onChange={handleClinicalChange} />
+                                    <DataFieldInput label="Key Skills" id="skills" name="skills" value={tempClinical.skills} onChange={handleClinicalChange} />
+                                    <DataFieldInput label="Service Areas" id="region" name="region" value={tempClinical.region} onChange={handleClinicalChange} />
+                                </>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Schedule & Availability (view only) */}
+                    <div className="border w-1/2">
+                        <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
+                            <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                                Schedule & Availability
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 p-2">
+                            <DataField label="Standard Availability" value={schedule.standardAvailability || 'N/A'} />
+                            <DataField label="Max Weekly Hours" value={schedule.maxWeeklyHours || 'N/A'} />
+                            <div className="border-t col-span-2 p-2">
+                                <div className="uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                    This Week’s Visits
+                                </div>
+                                <ul className="space-y-1">
+                                    {(schedule.weeklyVisits.length > 0 ? schedule.weeklyVisits : ['No visits scheduled']).map((visit, idx) => (
+                                        <li key={idx}>• {visit}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Compliance Status */}
+                <div className="border">
+                    <div className="flex items-center background-color text-black font-bold px-2 py-1 border-b justify-between mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                            Compliance Status
+                        </h3>
+                        {!isComplianceEditing ? (
+                            <button onClick={() => setIsComplianceEditing(true)} className="text-[10px] retro-btn py-1">Edit</button>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-amber-600 font-semibold">Editing...</span>
+                                <button onClick={() => handleCancel('compliance')} className="text-[10px] retro-btn py-1">Cancel</button>
+                                <button onClick={() => handleSave('compliance')} className="text-[10px] retro-btn py-1">{loading ? 'Saving...' : 'Save Changes'}</button>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="grid gap-3 md:grid-cols-4 p-2">
+                        {!isComplianceEditing ? (
+                            <>
+                                <DataField label="Background Check" value={compliance.backgroundCheck || 'N/A'} />
+                                <DataField label="TB Test" value={compliance.tbTest || 'N/A'} />
+                                <DataField label="CPR / First Aid" value={compliance.cprFirstAid || 'N/A'} />
+                                <DataField label="PNA/HCA Credential" value={compliance.hcaCredentialsStatus || 'N/A'} />
+                            </>
+                        ) : (
+                            <>
+                                <DataFieldInput label="Background Check" id="backgroundCheck" name="backgroundCheck" value={tempCompliance.backgroundCheck} onChange={handleComplianceChange} />
+                                <DataFieldInput label="TB Test" id="tbTest" name="tbTest" value={tempCompliance.tbTest} onChange={handleComplianceChange} />
+                                <DataFieldInput label="CPR / First Aid" id="cprFirstAid" name="cprFirstAid" value={tempCompliance.cprFirstAid} onChange={handleComplianceChange} />
+                                <DataFieldInput label="PNA/HCA Credential" id="hcaCredentialsStatus" name="hcaCredentialsStatus" value={tempCompliance.hcaCredentialsStatus} onChange={handleComplianceChange} />
+                            </>
+                        )}
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+};
 
 const DemographicsTab = ({selectedEntity}) => {
     const {clientId } = useParams();
@@ -310,8 +472,8 @@ const DemographicsTab = ({selectedEntity}) => {
             <section id="tab-demographics" className="tab-panel space-y-4">
                 {/* Demographics Section */}
                 <div className="border">
-                    <div className="flex px-2 py-2 items-center background-color text-blue-700  border-b border-black justify-between mb-2">
-                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                    <div className="flex px-2 py-2 items-center background-color text-black   border-b border-black justify-between mb-2">
+                        <h3 className="text-[11px]  text-legacy-header uppercase font-bold tracking-wide">
                             Demographics
                         </h3>
                         {!isDemoEditing ? (
@@ -373,8 +535,8 @@ const DemographicsTab = ({selectedEntity}) => {
 
                 {/* Identification Section */}
                 <div className="border ">
-                    <div className="flex items-center background-color text-blue-700 border-b border-black justify-between px-2 py-1 mb-2">
-                        <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                    <div className="flex items-center background-color text-black  border-b border-black justify-between px-2 py-1 mb-2">
+                        <h3 className="text-[11px] font-semibold text-legacy-header font bold uppercase tracking-wide">
                             Identification
                         </h3>
                         {!isIdEditing ? (
@@ -985,7 +1147,6 @@ const NotesTab = ({selectedEntity}) => {
         { value: "shareable", label: "Shareable with client-facing team (non-client)" },
     ];
 
-
     const formatDateTime = (iso) => {
         const d = new Date(iso);
         return d.toLocaleString("en-US", {
@@ -1310,8 +1471,7 @@ const NotesTab = ({selectedEntity}) => {
                     {requiresToggle && (
                         <button
                             className="mt-1 text-[10px] text-legacy-accent hover:underline"
-                            onClick={() => setIsExpanded(prev => !prev)}
-                        >
+                            onClick={() => setIsExpanded(prev => !prev)}>
                             {isExpanded ? 'Show less' : 'Show more'}
                         </button>
                     )}
@@ -1514,6 +1674,7 @@ const tabComponents = {
     employment: EmploymentTab,
     activity: ActivityTab,
     notes: NotesTab,
+    app: CaregiverAppLogin,
 };
 
 const CaregiverProfile = () => {
@@ -1531,6 +1692,7 @@ const CaregiverProfile = () => {
         { id: 'employment', label: 'Employment & Pay' },
         { id: 'activity', label: 'Activity' },
         { id: 'notes', label: 'Notes' },
+        { id: 'app', label: 'Mobile App' },
     ];
     const [allCaregiverDetails, setAllCaregiverDetails] = useState();
     const [selectedEntity, setSelectedEntity] = useState({});
@@ -1758,7 +1920,7 @@ const CaregiverProfile = () => {
                                             data-tab={tab.id}
                                             onClick={() => setActiveTab(tab.id)}
                                             className={`
-                                                tab-btn px-3 py-2 text-blue-700 border-b-2 border-black
+                                                tab-btn px-3 py-2 text-black font-bold border-b-2 border-black
                                                 ${activeTab === tab.id
                                                     ? 'border-legacy-accent font-semibold'
                                                     : 'border-transparent hover:text-blue'
@@ -1772,7 +1934,7 @@ const CaregiverProfile = () => {
 
                             {/* Tab content wrapper */}
                             <div className="flex-1 overflow-y-auto p-2 text-[11px] max-h-[70vh]">
-                                <ActiveComponent selectedEntity={selectedEntity}/>
+                                <ActiveComponent caregiverId={clientId} selectedEntity={selectedEntity}/>
                             </div>
                         </main>
                     </div>

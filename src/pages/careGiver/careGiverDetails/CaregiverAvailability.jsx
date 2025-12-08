@@ -746,7 +746,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                             <div className="p-3 space-y-3">
                                 {/* General pattern */}
                                 <fieldset className="border  px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[11px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[11px] text-black font-bold ">
                                         General Pattern
                                     </legend>
                                     <div className="grid gap-2 md:grid-cols-3 text-[13px]">
@@ -776,7 +776,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                                 {/* Weekly table */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[11px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[11px] text-black font-bold ">
                                         Day-by-Day Availability (Demo)
                                     </legend>
 
@@ -823,7 +823,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
                             <div className="p-3 space-y-3 text-[13px]">
                                 {/* Assignment preferences */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[12px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[12px] text-black font-bold ">
                                         Assignment Preferences
                                     </legend>
 
@@ -865,7 +865,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                                 {/* Notification preferences */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[13px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[13px] text-black font-bold">
                                         Notification Preferences
                                     </legend>
 
@@ -917,7 +917,7 @@ const CaregiverAvailability = ({agencyId = 'AG-4410' }) => {
 
                                 {/* Misc preferences */}
                                 <fieldset className="border px-2 pb-2 pt-2">
-                                    <legend className="px-1 text-[13px] font-semibold text-slate-900">
+                                    <legend className="px-1 text-[13px] text-black font-bold ">
                                         Miscellaneous
                                     </legend>
 
