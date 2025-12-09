@@ -243,7 +243,11 @@ function App() {
                 <Route path="/:category/reports/patient/:clientName/:clientId" element={<ProtectedElement hasAccess={caregiverReportRoles} element={<Reports />} />} />
 
                 {/* Unnecessary/Unused or less common routes in the main nav structure */}
-                <Route path="/:category/notes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<ClientCareNote />} />} /> 
+                <Route path="/:category/notes/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<ClientCareNote />} />} />
+                <Route path="/:category/profileI/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<ClientProfile />} />} />
+
+
+
                 <Route path="/:category/visitcharts/:clientName/:clientId" element={<ProtectedElement hasAccess={clientCareNotesRoles} element={<VisistCharts />} />} />
                 <Route path="/:category/invoice/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Invoice/>} />} /> 
                 <Route path="/:category/tasks/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<Task />} />} />
