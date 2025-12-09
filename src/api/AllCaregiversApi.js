@@ -32,8 +32,6 @@ export const AllCaregiverDetailsApi = async () => {
                 : Array.isArray(response?.data?.data)
                     ? response.data.data
                     : [];
-
-        console.log('Caregiver Details Raw Data:', JSON.stringify(rawData, null, 4)); // Debugging log
         return rawData;
 
 

@@ -636,20 +636,27 @@ export const Filters = ({
   desc,
   visitDates,
   setVisits,
+  type,
   initialVisits
 }) => {
   const keyMap = {
-    Clients: "client",
-    Caregiver: "caregiver",
-    Status: "status",
-    "Clients Clases": "clientClass",
-    "Clients Admin": "clientAdmin",
-    "Clients Region": "clientRegion",
-    "Care Note status": "careType",
-    "Caregiver Admin": "caregiverAdmin",
-    "Caregiver Region": "caregiverRegion",
-    "Caregiver Clases": "caregiverClass",
-    Millage: "usedMillage"
+      Status: "status",
+      "Care Note status": "careType",
+
+      ...(type !== "clients" && {
+          Clients: "client",
+          "Clients Clases": "clientClass",
+          "Clients Admin": "clientAdmin",
+          "Clients Region": "clientRegion"
+      }),
+
+      ...(type !== "caregivers" && {
+          Caregiver: "caregiver",
+          "Caregiver Admin": "caregiverAdmin",
+          "Caregiver Region": "caregiverRegion",
+          "Caregiver Clases": "caregiverClass",
+          Millage: "usedMillage"
+      })
   };
 
   const filterKey = keyMap[title];

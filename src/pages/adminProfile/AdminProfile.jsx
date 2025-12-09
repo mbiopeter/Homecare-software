@@ -341,7 +341,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
 
     const renderContent = () => {
         switch (activeTab) {
-            case "Contact": return <Contact />;
+            case "Contact": return <Contact userId={userId} />;
             case "Employment": return <Employment activeEmployee={activeEmployee} userId={userId} />;
             case "Compensation & Payroll": return <Compensation activeEmployee={activeEmployee} />;
             case "Skills & certs": return <SkillsCertifications activeEmployee={activeEmployee} userId={userId}/>;

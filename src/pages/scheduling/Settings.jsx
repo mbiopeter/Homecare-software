@@ -632,12 +632,6 @@ const Templates = ({setLoading,loading, setHandleSave}) => {
             const newStart = new Date(`1970-01-01T${newTemplate.start}:00`);
             const newEnd = new Date(`1970-01-01T${newTemplate.end}:00`);
 
-            if (newEnd <= newStart) {
-                setShowToast(true);
-                setToastTitle('Error!');
-                setToastMessage('End time must be later than start time.');
-                return;
-            }
 
             const overlap = shiftTemplates.some(template => {
                 const existingStart = new Date(`1970-01-01T${template.start}:00`);

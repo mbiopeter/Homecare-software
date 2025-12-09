@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { RetroModal } from "../../components/RetroModal";
+import axios from "axios";
+import { ToastModal } from "../../components/ToastModal";
 
 
 const initialContactData = {
@@ -64,11 +66,16 @@ const EditContactModalContent = ({ formData, handleChange }) => {
     );
 };
 
-export const Contact = () => {
+export const Contact = ({userId}) => {
     const [contactData, setContactData] = useState(initialContactData);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tempData, setTempData] = useState(initialContactData);
     const [isEditing, setIsEditing] = useState(false); 
+    const [loading, setLoading] = useState(false);
+
+    const[showPopUp, setShowPopUp] = useState(false);
+    const[popUpTitle, setPopUpTitle] = useState('');
+    const[popUpMessage, setPopUpMessage] = useState('');
 
     const openModal = () => {
         setTempData(contactData);
@@ -86,7 +93,7 @@ export const Contact = () => {
         setTempData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         setContactData(tempData);
         const PersonalrequestBody = {
             email:tempData.email,
@@ -94,13 +101,51 @@ export const Contact = () => {
 
         }
         const addressRequestBody = {
-            street:tempData.address,
-            city:tempData.city,
-            country:tempData.country,
-        }        
-        console.log('contact Data', JSON.stringify(contactData, null , 4));
-        setIsEditing(false);
-        closeModal(); 
+            address:{
+                street:tempData.address,
+                city:tempData.city,
+                country:tempData.country,                
+            }
+        }  
+        setLoading(true)
+        try{
+            const response = await axios.patch(
+                `https://api.clockincare.com/User/${userId}`,
+                addressRequestBody,
+                {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                }
+            );
+            if(response){
+                const res = await axios.patch(
+                    `https://api.clockincare.com/User/${userId}`,
+                    PersonalrequestBody,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${localStorage.getItem("token")}`
+                        }
+                    }
+                );
+                if(res){
+                    setShowPopUp(true);
+                    setPopUpTitle("Overview");
+                    setPopUpMessage("Overview details updatd successfully");
+                    setIsEditing(false);
+                    closeModal(); 
+                }
+            }
+
+        }catch(error){
+            console.log(error);
+            setShowPopUp(true);
+            setPopUpTitle("Caregiver Form");
+            setPopUpMessage("Unable to update overviw at the moment!");
+        } finally{
+            setLoading(false);
+        }
+
     };
 
     const handleClear = () => {
@@ -113,6 +158,11 @@ export const Contact = () => {
 
     return (
         <>
+            {showPopUp && <ToastModal
+                title={popUpTitle}
+                message={popUpMessage}
+                onClose={() => setShowPopUp(false)}
+            />}
             <div className="bg-white border shadow-md">
                 <div className="flex background-color justify-between border-b items-center mb-2">
                     <h2 className="text-[14px] px-2 py-1 font-bold text-black">Contact Info</h2>
@@ -131,8 +181,9 @@ export const Contact = () => {
                     <ContactInfoPair label="Country" value={contactData.country} />
                 </div>
             </div>
-
+            
             <RetroModal
+                loading={loading}
                 open={isModalOpen}
                 onClose={closeModal}
                 title="Edit Contact Information"

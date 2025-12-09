@@ -74,6 +74,7 @@ import HrMain from "./pages/Hr/HrMain";
 import CaregiverTimeline from "./pages/careGiver/careGiverDetails/CaregiverTimeline";
 import MultiStepFormDemo from "./pages/TestingComponents/TestingComponents";
 import CaregiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
+import ClientProfilePage from "./pages/clients/ClientprofilePage";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -90,7 +91,7 @@ const NotFound = () => {
 // Router components (Unchanged)
 const ProfileRouter = () => {
   const { category } = useParams();
-  return category === "caregiver" ? <CaregiverProfile /> : <ClientProfile />;
+  return category === "caregiver" ? <CaregiverProfile /> : <ClientProfilePage />;
 }
 
 const NoteLogsRouter = () => {
@@ -196,7 +197,7 @@ function App() {
           <footer className="bg-gray-200 p-1 fixed w-full bottom-0 left-0 z-49 text-center text-xs text-gray-600 border-t border-gray-300">
               <div>ClockInCare • Copyright © 2025</div>
           </footer>
-          <AppInitializer setUser={setUser} />
+          {/* <AppInitializer setUser={setUser} /> */}
           <Routes>
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />

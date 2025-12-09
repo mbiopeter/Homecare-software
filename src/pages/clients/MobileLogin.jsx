@@ -241,7 +241,7 @@ const CaregiverAppLogin = ({ caregiverId, selectedEntity }) => {
 
                 {/* Security Summary */}
                 <div className="bg-white border  space-y-2">
-                    <h3 className="text-[11px] font-semibold text-legacy-header p-2 border-b background-color uppercase tracking-wide">Security Summary</h3>
+                    <h3 className="text-[11px] font-semibold text-legacy-header p-2 border-b back-color text-white uppercase tracking-wide">Security Summary</h3>
 
                     <div className="grid gap-2 md:grid-cols-2 p-2">
                         <div className="border border-legacy-border p-2 text-[10px]">

@@ -38,14 +38,6 @@ import {
 import Loader from '../../components/Loader';
 import { VisitTypeModal } from './visitType';
 
-const btnData = [
-  { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
-  { icon: <SearchIcon fontSize='small' className='p-[2px]' />, name: 'Search' },
-  { icon: <ContentPasteIcon fontSize='small' className='p-[2px]' />, name: 'Clients with visits' },
-  { icon: <SendIcon fontSize='small' className='p-[2px]' />, name: 'Open visits' },
-  { icon: <PrintIcon fontSize='small' className='p-[2px]' />, name: 'Print' },
-  { icon: <BackupIcon fontSize='small' className='p-[2px]' />, name: 'Export' },
-];
 
 const defaultColors = {
   tableBg: '#FFFFFF',
@@ -86,6 +78,26 @@ const allFilters = [
 //icon
 const SchedulingCalender = ({ type, data, name }) => {
   const { loading, setInitialVisits,initialVisits,connectWebSocket, manualRefresh } = useContext(VisitsContext);
+
+
+  const baseButtons = [
+      { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
+      { icon: <SearchIcon fontSize='small' className='p-[2px]' />, name: 'Search' },
+      { icon: <PrintIcon fontSize='small' className='p-[2px]' />, name: 'Print' },
+      { icon: <BackupIcon fontSize='small' className='p-[2px]' />, name: 'Export' }
+  ];
+
+  const allButtons = [
+      ...baseButtons,
+      { icon: <ContentPasteIcon fontSize='small' className='p-[2px]' />, name: 'Clients with visits' },
+      { icon: <SendIcon fontSize='small' className='p-[2px]' />, name: 'Open visits' }
+  ];
+
+  // ------------------------------------------------------
+  // FINAL BUTTON SET (same conditional style as keyMap)
+  // ------------------------------------------------------
+  const btnData = type === "clients" || type === "caregivers" ? baseButtons : allButtons;
+
 
   useEffect(() => {
     const cleanup = connectWebSocket();
@@ -362,14 +374,16 @@ const SchedulingCalender = ({ type, data, name }) => {
   }, [searchFilter]);
 
   const legends = [
-    { name: 'Unassigned', key: 'unassigned' },
-    { name: 'Verified', key: 'verified' },
-    { name: 'Completed', key: 'completed' },
-    { name: 'Scheduled', key: 'scheduled' },
-    { name: 'On-Shift', key: 'standalone' },
-    { name: 'Inprogress', key: 'inProgress' },
-    { name: 'Missed', key: 'missed' },
-    { name: 'Requested', key: 'requested' },
+      ...(type !== "caregivers" ? [
+          { name: "Unassigned", key: "unassigned" }
+      ] : []),
+      { name: "Verified", key: "verified" },
+      { name: "Completed", key: "completed" },
+      { name: "Scheduled", key: "scheduled" },
+      { name: "On-Shift", key: "standalone" },
+      { name: "Inprogress", key: "inProgress" },
+      { name: "Missed", key: "missed" },
+      { name: "Requested", key: "requested" }
   ];
   const [StatusLegends, setlegendStatus] = useState(legends);
   const [removedLegends, setRemovedLegends] = useState([]);
@@ -623,6 +637,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                       visitDates={visitDates}
                       visits={visits}
                       setVisits={setVisits}
+                      type={type}
                       initialVisits={calenderData}/>
                   ))}
                   <div>
@@ -837,7 +852,7 @@ const SchedulingCalender = ({ type, data, name }) => {
               <thead className='sticky top-0 z-4' style={{
                 backgroundColor: colors.tableHeader,
                 }}>
-                <tr className='text-[12px] font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>
+                <tr className='text-[12px]  font-normal' style={{ borderColor: colors.tableBorder, backgroundColor: colors.tableHeader }}>
                   {!type && (
                     <td
                       className='left-0 border-t border-l'

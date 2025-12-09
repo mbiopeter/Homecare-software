@@ -231,7 +231,7 @@ const OverviewTab = ({ selectedEntity }) => {
 
                     {/* Schedule & Availability (view only) */}
                     <div className="border w-1/2">
-                        <div className="flex items-center back-color text-white px-2 py-1 border-b justify-between mb-2">
+                        <div className="flex items-center back-color text-white p-2 border-b justify-between mb-2">
                             <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                                 Schedule & Availability
                             </h3>
@@ -836,7 +836,7 @@ const EmploymentTab = ({selectedEntity}) => {
 
                 {/* Pay & Rates Section */}
                 <div className="border">
-                    <div className="flex px-2 py-1 back-color text-white border-b items-center justify-between mb-2">
+                    <div className="flex p-2 back-color text-white border-b items-center justify-between mb-2">
                         <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Pay & Rates (Summary)
                         </h3>
@@ -1062,7 +1062,7 @@ const ActivityTab = ({selectedEntity}) => {
                             groupedActivity.map(([date, items]) => (
                                 <div key={date} className="">
                                     {/* Date Group Header */}
-                                    <div className="sticky top-0 back-color text-white px-3 py-1.5 border-b flex items-center justify-between z-10">
+                                    <div className="sticky top-0 back-color text-white p-2 border-b flex items-center justify-between z-10">
                                         <div className="text-[10px] font-semibold uppercase tracking-wide text-legacy-muted">
                                             {formatDateLabel(date)}
                                         </div>
@@ -1834,13 +1834,13 @@ const CaregiverProfile = () => {
                                     </div>
                                 </div>
                             </section>
-                            <section className="bg-white border  p-2 text-[11px]">
-                                <div className="flex items-center justify-between mb-2">
+                            <section className="bg-white border text-[11px]">
+                                <div className="flex items-center p-2 back-color text-white justify-between mb-2">
                                     <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                                         Contact & Preferences
                                     </h3>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 p-2">
                                     <div className="grid grid-cols-2 gap-2">
                                         <DataField label="Mobile" value={selectedEntity?.phone || '-'}/>
                                         <div className="col-span-1">
@@ -1861,8 +1861,8 @@ const CaregiverProfile = () => {
                                     </div>
                                 </div>
                             </section>
-                            <section className="bg-white border py-2 text-[11px]">
-                                <div className="flex px-2 items-center justify-between mb-2">
+                            <section className="bg-white border  text-[11px]">
+                                <div className="flex px-2 items-center back-color text-white p-2 justify-between mb-2">
                                     <h3 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                                         Workload Snapshot
                                     </h3>
