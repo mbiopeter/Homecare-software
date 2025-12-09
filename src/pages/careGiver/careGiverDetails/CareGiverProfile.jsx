@@ -284,7 +284,7 @@ const OverviewTab = ({ selectedEntity }) => {
                                 <DataFieldInput label="Background Check" id="backgroundCheck" name="backgroundCheck" value={tempCompliance.backgroundCheck} onChange={handleComplianceChange} />
                                 <DataFieldInput label="TB Test" id="tbTest" name="tbTest" value={tempCompliance.tbTest} onChange={handleComplianceChange} />
                                 <DataFieldInput label="CPR / First Aid" id="cprFirstAid" name="cprFirstAid" value={tempCompliance.cprFirstAid} onChange={handleComplianceChange} />
-                                <DataFieldInput label="PNA/HCA Credential" id="hcaCredentialsStatus" name="hcaCredentialsStatus" value={tempCompliance.hcaCredentialsStatus} onChange={handleComplianceChange} />
+                                <DataFieldInput label="CNA/HCA Credential" id="hcaCredentialsStatus" name="hcaCredentialsStatus" value={tempCompliance.hcaCredentialsStatus} onChange={handleComplianceChange} />
                             </>
                         )}
                     </div>
