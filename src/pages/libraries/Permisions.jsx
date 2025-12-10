@@ -247,7 +247,7 @@ const PermissionsManager = ({setActivePage, setActiveEmployee, user}) => {
         try {
             const response = await handleFetchApps();
 
-            const formattedApps = response.map(app => ({
+            const formattedApps = response?.map(app => ({
                 id: app.appId,
                 name: app.name,
                 type: app.type,

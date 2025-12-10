@@ -246,10 +246,10 @@ export default function ClientDocuments() {
                                         <td className="px-2 py-1 text-[12px] whitespace-nowrap">{doc.category}</td>
                                         <td className="px-2 py-1 text-[12px] whitespace-nowrap">{doc.added}</td>
                                         <td className="px-2 py-1 text-[12px] whitespace-nowrap"><Badge status={doc.status} /></td>
-                                        <td className="px-2 py-1 text-[12px] text-right space-x-1 whitespace-nowrap">
+                                        <td className="px-2 py-1 flex justify-start text-[12px] text-right space-x-1 whitespace-nowrap">
                                             <ActionSmallBtn onClick={() => openModal('editDocument', doc)}>Edit</ActionSmallBtn>
                                             {doc.status !== 'Signed' && (
-                                                <ActionSmallBtn onClick={() => handleMarkDocumentSigned(doc.id)}>Mark Signed</ActionSmallBtn>
+                                                <ActionSmallBtn onClick={() => handleMarkDocumentSigned(doc.id)}>Sign</ActionSmallBtn>
                                             )}
                                             <ActionSmallBtn danger onClick={() => handleDeleteDocument(doc.id)}>Delete</ActionSmallBtn>
                                         </td>

@@ -5,20 +5,18 @@ import { Edit } from 'lucide-react';
 
 import { getGlobalClientDetails } from '../../api/FetchContextApi';
 import PatientView from './components/profile/Overview';
-import Billing from './components/profile/Billing';
-import Documents from './components/profile/ClientDocuments';
 import { RetroModal } from '../../components/RetroModal';
 import Loader from '../../components/Loader';
 import maleAvatar from '../../assets/male.jpg';
 import Demographic from './components/profile/Demographic';
 import Activity from './components/profile/Activity';
-import RecentVisits from './components/profile/recentVisits';
+import RecentVisits from './components/profile/RecentVisits';
 import Referral from './components/profile/Referral';
 import ClientNotes from './components/profile/Notes';
 
 const DataField = ({ label, value }) => (
     <div className=''>
-        <div className="uppercase tracking-wide text-[10px] font-semibold mb-0.5">
+        <div className="uppercase tracking-wide text-[12px] font-semibold mb-0.5">
             {label}
         </div>
         <div className="text-[12px]">
@@ -52,7 +50,7 @@ const SectionCard = ({ title, onEditClick, children }) => {
 };
 
 const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [], ...props }) => {
-    const inputClasses = "w-full text-[10px] retro-input ";
+    const inputClasses = "w-full text-[14px] retro-input ";
     let InputElement;
     if (options.length > 0 && type === "select") {
         InputElement = (
@@ -93,7 +91,7 @@ const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [
 
     return (
         <div>
-            <label htmlFor={id} className="block uppercase tracking-wide text-black font-semibold mb-1 text-[10px]">
+            <label htmlFor={id} className="block uppercase tracking-wide text-black font-semibold mb-1 text-[12px]">
                 {label}
             </label>
             {InputElement}
@@ -218,8 +216,9 @@ const ClientProfilePage = () => {
     const tabs = [
         { id: 'overview', label: 'Overview' },
         { id: 'demographic', label: 'Demographic' },
-        { id: 'recentVisits', label: 'Recent visits' },
         { id: 'referral', label: 'Intake & Referral' },
+        { id: 'activity', label: 'Activity' },
+        { id: 'recentVisits', label: 'Recent visits' },
         { id: 'notes', label: 'Notes' },
     ];
 
@@ -300,7 +299,7 @@ const ClientProfilePage = () => {
                         <aside className="space-y-2 border p-1">
                             <section className="bg-white ">
                                 <div className="flex flex-col sm:flex-row items-start gap-3">
-                                    <div className="w-[120px] h-[150px] flex items-center justify-center relative border-2 border-gray-500 overflow-hidden">
+                                    <div className="w-[140px] h-[180px] flex items-center justify-center relative border-2 border-gray-500 overflow-hidden">
                                         {ImageLoading ? <Loader type="blue" /> : <img
                                             src={profileImage || maleAvatar}
                                             alt="Profile"
@@ -333,10 +332,10 @@ const ClientProfilePage = () => {
                                     <div className="flex-1">
                                         <div className='flex flex-row gap-2 justify-between items-center'>
                                             <div className="flex items-center gap-2">
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#15803d] bg-[#15803c31] text-[#15803d] text-[10px] font-semibold">
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#15803d] bg-[#15803c31] text-[#15803d] text-[12px] font-semibold">
                                                     {selectedClient?.status || 'Disabled'}
                                                 </span>
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b45309] bg-[#b4530936] text-[#b45309] text-[10px] font-semibold">
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b45309] bg-[#b4530936] text-[#b45309] text-[12px] font-semibold">
                                                     Fall Risk • High
                                                 </span>
                                             </div>
@@ -375,25 +374,25 @@ const ClientProfilePage = () => {
                                     <div className="grid gap-3 md:grid-cols-2">
                                         <div className="border   p-2 space-y-1">
                                             <div className="flex items-center justify-between">
-                                                <div className="font-semibold text-[12px] text-black">{contacts.primaryName}</div>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded-full border  background-color bg-white text-black">P • Poa</span>
+                                                <div className="font-semibold text-[15px] text-black">{contacts.primaryName}</div>
+                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border  background-color bg-white text-black">P • Poa</span>
                                             </div>
                                             <div className="text-black text-[12px]">{contacts.primaryRole}</div>
-                                            <div className="text-[10px] text-black">{contacts.primaryPhoneEmail}</div>
-                                            <div className="text-[10px] text-black">{contacts.primaryAddress}</div>
+                                            <div className="text-[12px] text-black">{contacts.primaryPhoneEmail}</div>
+                                            <div className="text-[12px] text-black">{contacts.primaryAddress}</div>
                                         </div>
 
                                         <div className="border   p-2 space-y-1">
                                             <div className="flex items-center justify-between">
-                                                <div className="font-semibold text-[12px] text-black ">{contacts.backupName}</div>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded-full border background-color text-nowrap bg-white text-black">B • Contact</span>
+                                                <div className="font-semibold text-[15px] text-black ">{contacts.backupName}</div>
+                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border background-color text-nowrap bg-white text-black">B • Contact</span>
                                             </div>
                                             <div className="text-black text-[12px]">{contacts.backupRole}</div>
-                                            <div className="text-[10px] text-black">{contacts.backupPhone}</div>
+                                            <div className="text-[12px] text-black">{contacts.backupPhone}</div>
                                         </div>
                                     </div>
 
-                                    <div className="text-[10px] text-black mt-2">{contacts.note}</div>
+                                    <div className="text-[12px] text-black mt-2">{contacts.note}</div>
                                 </>
                             </SectionCard>
 
@@ -402,21 +401,21 @@ const ClientProfilePage = () => {
                                 <h3 className="text-[11px] font-semibold border-b text-white uppercase tracking-wide p-2 back-color">
                                     At a Glance (Last 30 days)
                                 </h3>
-                                <div className="grid gap-3 grid-cols-1 md:grid-cols-3  p-2 text-[11px]">
+                                <div className="grid gap-3 grid-cols-1 md:grid-cols-1  p-2 text-[11px]">
                                     <div className="border   px-3 py-2">
-                                        <div className="text-[10px] text-black uppercase font-semibold">Completed Visits</div>
-                                        <div className="mt-1 text-[10px] font-semibold text-black">18</div>
-                                        <div className="text-[10px] text-black">0 missed · 1 late</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Completed Visits</div>
+                                        <div className="mt-1 text-[15px] font-semibold text-black">18</div>
+                                        <div className="text-[12px] text-black">0 missed · 1 late</div>
                                     </div>
                                     <div className="border   px-3 py-2">
-                                        <div className="text-[10px] text-black uppercase font-semibold">Hours of Care</div>
-                                        <div className="mt-1 text-[10px] font-semibold text-black">72.5</div>
-                                        <div className="text-[10px] text-black">Avg 18.1 hrs / week</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Hours of Care</div>
+                                        <div className="mt-1 text-[15px] font-semibold text-black">72.5</div>
+                                        <div className="text-[12px] text-black">Avg 18.1 hrs / week</div>
                                     </div>
                                     <div className="border   px-3 py-2">
-                                        <div className="text-[10px] text-black uppercase font-semibold">Open Tasks</div>
-                                        <div className="mt-1 text-[10px] font-semibold text-black">3</div>
-                                        <div className="text-[10px] text-black">1 med refill</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Open Tasks</div>
+                                        <div className="mt-1 text-[15px] font-semibold text-black">3</div>
+                                        <div className="text-[12px] text-black">1 med refill</div>
                                     </div>
                                 </div>
                             </div>
@@ -427,22 +426,22 @@ const ClientProfilePage = () => {
                                 onEditClick={() => openEditModal('careTeam')}>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
                                     <div>
-                                        <div className="text-[10px] text-black uppercase font-semibold">Primary Caregivers</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Primary Caregivers</div>
                                         <ul className="mt-0.5 space-y-0.5 text-black">
                                             {careTeam.primaryCaregivers.split('\n').map((line, idx) => <li key={idx}>{line}</li>)}
                                         </ul>
                                     </div>
 
                                     <div>
-                                        <div className="text-[10px] text-black uppercase font-semibold">RN / Case Manager</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">RN / Case Manager</div>
                                         <div className="mt-0.5">{careTeam.rnCaseManager}</div>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-black uppercase font-semibold">Scheduler</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Scheduler</div>
                                         <div className="mt-0.5">{careTeam.scheduler}</div>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] text-black uppercase font-semibold">Case Manager</div>
+                                        <div className="text-[12px] text-black uppercase font-semibold">Case Manager</div>
                                         <div className="mt-0.5">{careTeam.caseManager}</div>
                                     </div>
                                 </div>
@@ -495,12 +494,11 @@ const ClientProfilePage = () => {
                                 : 'Edit'
                 }
                 onSave={saveModal}
-                onClear={null}
-            >
+                onClear={null}>
                 {/* PROFILE EDIT */}
                 {modalSection === 'profile' && modalDraft && (
                     <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="grid gap-3 md:grid-cols-1">
                             <div>
                                 <DataFieldInput
                                     label="Mobile"
@@ -533,7 +531,7 @@ const ClientProfilePage = () => {
                 {/* CONTACTS EDIT (no add/delete) */}
                 {modalSection === 'contacts' && modalDraft && (
                     <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="grid gap-3 md:grid-cols-1">
                             <div className="border p-2 space-y-1">
                                 <DataFieldInput
                                     label="Primary Contact Name"
@@ -601,7 +599,7 @@ const ClientProfilePage = () => {
                 {/* CARE TEAM EDIT */}
                 {modalSection === 'careTeam' && modalDraft && (
                     <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="grid gap-3 md:grid-cols-1">
                             <div>
                                 <DataFieldInput
                                     label="Primary Caregivers (one per line)"

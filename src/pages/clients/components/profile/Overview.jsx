@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Edit } from 'lucide-react';
 
 const DataField = ({ label, value }) => (
     <div>
@@ -87,12 +88,14 @@ const SectionCard = ({ title, editing, onEditClick, onSave, onCancel, children }
                     </button>
                     </>
                 ) : (
-                    <button
-                        onClick={onEditClick}
-                        className="retro-btn text-[12px]"
-                        type="button">
-                        Edit
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={onEditClick}
+                            className='retro-btn p-1 flex items-center justify-center'
+                            aria-label="Edit Profile">
+                            <Edit size={14} />
+                        </button>
+                    </div>
                 )}
                 </div>
             </div>
@@ -331,7 +334,7 @@ export default function PatientView() {
             <main className="flex-1 overflow-y-auto text-[11px] space-y-2">
 
                 <section className="client-tab space-y-4">
-                <div className="grid gap-4 grid-cols-3">
+                <div className="grid gap-4 grid-cols-2">
 
 
                     {/* Clinical Snapshot */}
@@ -522,50 +525,49 @@ export default function PatientView() {
                         )}
                     </SectionCard>
 
-                    {/* Care Team (editable) */}
-                    <SectionCard
-                        title="Care Team"
-                        editing={careTeamEditing}
-                        onEditClick={() => startEditing('careTeam')}
-                        onCancel={() => cancelEditing('careTeam')}
-                        onSave={() => saveEditing('careTeam')}>
-                        {careTeamEditing ? (
-                        <div className="space-y-2 text-[11px]">
-                            <DataFieldInput label="Primary Caregivers (one per line)" id="primaryCaregivers" type="textarea" value={careTeam.primaryCaregivers} onChange={(v) => updateCareTeam('primaryCaregivers', v)} rows={3} />
-                            <div className="grid gap-2 md:grid-cols-2">
-                            <DataFieldInput label="RN / Case Manager" id="rnCaseManager" value={careTeam.rnCaseManager} onChange={(v) => updateCareTeam('rnCaseManager', v)} />
-                            <DataFieldInput label="Scheduler" id="scheduler" value={careTeam.scheduler} onChange={(v) => updateCareTeam('scheduler', v)} />
-                            <DataFieldInput label="Case Manager" id="caseManager" value={careTeam.caseManager} onChange={(v) => updateCareTeam('caseManager', v)} />
-                            </div>
+                </div>
+                {/* Care Team (editable) */}
+                <SectionCard
+                    title="Care Team"
+                    editing={careTeamEditing}
+                    onEditClick={() => startEditing('careTeam')}
+                    onCancel={() => cancelEditing('careTeam')}
+                    onSave={() => saveEditing('careTeam')}>
+                    {careTeamEditing ? (
+                    <div className="space-y-2 text-[11px]">
+                        <DataFieldInput label="Primary Caregivers (one per line)" id="primaryCaregivers" type="textarea" value={careTeam.primaryCaregivers} onChange={(v) => updateCareTeam('primaryCaregivers', v)} rows={3} />
+                        <div className="grid gap-2 md:grid-cols-2">
+                        <DataFieldInput label="RN / Case Manager" id="rnCaseManager" value={careTeam.rnCaseManager} onChange={(v) => updateCareTeam('rnCaseManager', v)} />
+                        <DataFieldInput label="Scheduler" id="scheduler" value={careTeam.scheduler} onChange={(v) => updateCareTeam('scheduler', v)} />
+                        <DataFieldInput label="Case Manager" id="caseManager" value={careTeam.caseManager} onChange={(v) => updateCareTeam('caseManager', v)} />
                         </div>
-                        ) : (
-                        <div className="space-y-2 text-[11px]">
-                            <div>
+                    </div>
+                    ) : (
+                    <div className="space-y-2 text-[12px] grid md:grid-cols-2">
+                        <div>
                             <div className="text-[12px] text-black uppercase font-semibold">Primary Caregivers</div>
                             <ul className="mt-0.5 space-y-0.5 text-black">
                                 {careTeam.primaryCaregivers.split('\n').map((line, idx) => <li key={idx}>{line}</li>)}
                             </ul>
-                            </div>
-
-                            <div className="grid gap-2 md:grid-cols-2">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">RN / Case Manager</div>
-                                <div className="mt-0.5">{careTeam.rnCaseManager}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Scheduler</div>
-                                <div className="mt-0.5">{careTeam.scheduler}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Case Manager</div>
-                                <div className="mt-0.5">{careTeam.caseManager}</div>
-                            </div>
-                            </div>
                         </div>
-                        )}
-                    </SectionCard>
 
-                </div>
+                        <div>
+                            <div className="text-[12px] text-black uppercase font-semibold">RN / Case Manager</div>
+                            <div className="mt-0.5">{careTeam.rnCaseManager}</div>
+                        </div>
+
+                        <div>
+                            <div className="text-[12px] text-black uppercase font-semibold">Scheduler</div>
+                            <div className="mt-0.5">{careTeam.scheduler}</div>
+                        </div>
+
+                        <div>
+                            <div className="text-[12px] text-black uppercase font-semibold">Case Manager</div>
+                            <div className="mt-0.5">{careTeam.caseManager}</div>
+                        </div>
+                    </div>
+                    )}
+                </SectionCard>
                 </section>
 
                 {/* Non-editable tabs (visits, billing, documents) kept as-is in your second part - omitted for brevity */}

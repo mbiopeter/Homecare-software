@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RetroModal } from '../../../../components/RetroModal';
+import { Edit } from 'lucide-react';
 
 // --------------------
 // SectionCard: card wrapper with Edit button
@@ -10,9 +11,14 @@ const SectionCard = ({ title, onEditClick, children }) => {
             <div className="flex items-center justify-between px-2 py-1 background-color border-b">
                 <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">{title}</h3>
                 <div className="flex items-center gap-2">
-                    <button onClick={onEditClick} className="retro-btn text-[12px]" type="button">
-                        Edit
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={onEditClick}
+                            className='retro-btn p-1 flex items-center justify-center'
+                            aria-label="Edit Profile">
+                            <Edit size={14} />
+                        </button>
+                    </div>
                 </div>
             </div>
             <div className="p-2">{children}</div>
@@ -34,7 +40,7 @@ const DataField = ({ label, value }) => (
 // DataFieldInput: editable input for modal
 // --------------------
 const DataFieldInput = ({ label, value, onChange, type = 'text', options = [], ...props }) => {
-    const inputClasses = 'w-full retro-input';
+    const inputClasses = 'w-full retro-input text-[12px]';
     let InputElement;
 
     if (type === 'select' && options.length > 0) {
@@ -42,8 +48,7 @@ const DataFieldInput = ({ label, value, onChange, type = 'text', options = [], .
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className={inputClasses}
-            >
+                className={inputClasses}>
                 <option value="">Select...</option>
                 {options.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>

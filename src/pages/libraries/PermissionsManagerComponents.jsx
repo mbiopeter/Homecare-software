@@ -439,8 +439,8 @@ export const GroupsTable = ({ groups, onEdit, onDelete, openGroupAppsModal, load
                     </tr>
                 </thead>
                 <tbody className='background-color'>
-                    {groups.length === 0 && <tr><td className="py-6 text-center text-black" colSpan={4}>No groups found.</td></tr>}
-                    {groups.map(g => (
+                    {groups?.length === 0 && <tr><td className="py-6 text-center text-black" colSpan={4}>No groups found.</td></tr>}
+                    {groups?.map(g => (
                         <tr key={g.id} className="border-b last:border-0">
                             <td className="p-2 font-medium">{g.name}</td>
                             <td className="p-2">{g.description}</td>
@@ -479,8 +479,8 @@ export const AppsTable = ({ apps, onEdit, onDelete, openAppRolesModal, loading }
                     </tr>
                 </thead>
                 <tbody className='background-color'>
-                    {apps.length === 0 && <tr><td className="py-6 text-center text-black" colSpan={5}>No apps found.</td></tr>}
-                    {apps.map(a => (
+                    {apps?.length === 0 && <tr><td className="py-6 text-center text-black" colSpan={5}>No apps found.</td></tr>}
+                    {apps?.map(a => (
                         <tr key={a.id} className="border-b last:border-0">
                             <td className="p-2 font-medium">{a.name}<div className="text-[12px] text-black">{a.description}</div></td>
                             <td className="p-2">{a?.seatsLimit || '∞'}</td>
@@ -1883,14 +1883,14 @@ export const LoginSimulator = ({apps, users}) => {
                             <div className="flex flex-col">
                                 <label className="text-[12px] text-slate-600 mb-1">User</label>
                                 <select value={loginUser} onChange={e => setLoginUser(e.target.value)} className="mt-1 w-full retro-input" aria-label="Select user">
-                                    {users.map(u => <option key={u.id} value={u.username}>{u.name} ({u.username})</option>)}
+                                    {users?.map(u => <option key={u.id} value={u.username}>{u.name} ({u.username})</option>)}
                                 </select>
                             </div>
 
                             <div className="flex flex-col">
                                 <label className="text-[12px] text-slate-600 mb-1">App</label>
                                 <select value={loginApp} onChange={e => setLoginApp(e.target.value)} className="mt-1 w-full retro-input" aria-label="Select app">
-                                    {apps.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                                    {apps?.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                                 </select>
                             </div>
                         </div>
@@ -1908,230 +1908,7 @@ export const LoginSimulator = ({apps, users}) => {
                         <div id="login_result" className="text-sm mt-1" dangerouslySetInnerHTML={{ __html: loginResultHtml }} />
                     </div>
                 </div>
-
-                {/* Device Signals */}
-{/*                 <div className="card border shadow-sm ">
-                    <div className="flex items-center p-2 background-color border-b justify-between mb-3">
-                        <h3 className="font-semibold text-sm">Device Signals (Simulated)</h3>
-                        <div className="flex items-center gap-2">
-                            <button className="px-2 py-1 bg-slate-200 border border-slate-100 text-[12px]" onClick={presetCorpLaptop}>Preset: Corp Laptop</button>
-                            <button className="px-2 py-1 bg-slate-200 border border-slate-100 text-[12px]" onClick={presetPersonal}>Preset: Personal Device</button>
-                        </div>
-                    </div>
-
-                    <div className="space-y-3 p-2 text-sm">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Device ID / Fingerprint</label>
-                                <input value={devFingerprint} onChange={e => setDevFingerprint(e.target.value)} placeholder="dev_ABC123" className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Known Devices</label>
-                                <select value={devKnownSelect} onChange={e => setDevKnownSelect(e.target.value)} className="mt-1 w-full retro-input">
-                                    <option value="">— select —</option>
-                                    <option value="dev_corp_001">Corp-Laptop-001</option>
-                                    <option value="dev_corp_002">Corp-Laptop-002</option>
-                                    <option value="dev_personal_xyz">Personal-MacBook</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">OS</label>
-                                <select value={devOs} onChange={e => setDevOs(e.target.value)} className="mt-1 w-full retro-input">
-                                    <option>Windows 11</option><option>macOS 14</option><option>Ubuntu 24.04</option><option>iOS</option><option>Android</option>
-                                </select>
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Browser</label>
-                                <select value={devBrowser} onChange={e => setDevBrowser(e.target.value)} className="mt-1 w-full retro-input">
-                                    <option>Chrome</option><option>Edge</option><option>Safari</option><option>Firefox</option>
-                                </select>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <input checked={devManaged} onChange={e => setDevManaged(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                <div className="text-sm">Managed / Compliant</div>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <label className="flex items-center gap-2">
-                                <input checked={devDiskEnc} onChange={e => setDevDiskEnc(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                <span className="text-sm">Disk Encrypted</span>
-                            </label>
-                            <label className="flex items-center gap-2">
-                                <input checked={devScreenLock} onChange={e => setDevScreenLock(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                <span className="text-sm">Screen Lock Enabled</span>
-                            </label>
-                            <label className="flex items-center gap-2">
-                                <input checked={devRooted} onChange={e => setDevRooted(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                <span className="text-sm">Jailbroken / Rooted</span>
-                            </label>
-                        </div>
-
-                        <div className="pt-2 border-t">
-                            <div className="font-medium text-sm mb-2">Network</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                                <div className="flex flex-col">
-                                    <label className="text-[12px] text-slate-600 mb-1">Client IP</label>
-                                    <input value={netIp} onChange={e => setNetIp(e.target.value)} placeholder="10.0.12.34" className="mt-1 w-full retro-input" />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[12px] text-slate-600 mb-1">Wi-Fi SSID</label>
-                                    <input value={netSsid} onChange={e => setNetSsid(e.target.value)} placeholder="Corp-WiFi" className="mt-1 w-full retro-input" />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <input checked={netTlsClientCert} onChange={e => setNetTlsClientCert(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                    <div className="text-sm">TLS Client Cert Present</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="pt-2 border-t">
-                            <div className="font-medium text-sm mb-2">Location</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                                <div className="flex flex-col">
-                                    <label className="text-[12px] text-slate-600 mb-1">Latitude</label>
-                                    <input value={geoLat} onChange={e => setGeoLat(e.target.value)} placeholder="37.4220" className="mt-1 w-full retro-input" />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[12px] text-slate-600 mb-1">Longitude</label>
-                                    <input value={geoLng} onChange={e => setGeoLng(e.target.value)} placeholder="-122.0841" className="mt-1 w-full retro-input" />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <input checked={geoFromBrowser} onChange={e => setGeoFromBrowser(e.target.checked)} type="checkbox" className="h-4 w-4" />
-                                    <div className="text-sm">Use Browser GPS (simulated)</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> */}
             </div>
-
-            {/* RIGHT: Policy & Decision */}
-{/*             <div className="space-y-4">
-                <div className="card  border  shadow-sm">
-                    <div className="flex items-center justify-between mb-3 p-2 background-color border-b">
-                        <h3 className="font-semibold text-sm">Device / Context Policy</h3>
-                        <div className="text-[12px] text-slate-500">Enforced by the simulator.</div>
-                    </div>
-
-                    <div className="space-y-3 text-sm p-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label className="flex items-center gap-2"><input checked={polReqManaged} onChange={e => setPolReqManaged(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Require Managed Device</span></label>
-                            <label className="flex items-center gap-2"><input checked={polReqCert} onChange={e => setPolReqCert(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Require Device Certificate</span></label>
-                            <label className="flex items-center gap-2"><input checked={polReqCorpnet} onChange={e => setPolReqCorpnet(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Require Corp Network</span></label>
-                            <label className="flex items-center gap-2"><input checked={polReqGeo} onChange={e => setPolReqGeo(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Enforce Geofence</span></label>
-                            <label className="flex items-center gap-2"><input checked={polReqHours} onChange={e => setPolReqHours(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Business Hours Only</span></label>
-                            <label className="flex items-center gap-2"><input checked={polReqMfa} onChange={e => setPolReqMfa(e.target.checked)} type="checkbox" className="h-4 w-4" /> <span className="text-sm">Require MFA for Risky Signals</span></label>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Allowed IP / CIDR (comma-sep)</label>
-                                <textarea value={polCidrs} onChange={e => setPolCidrs(e.target.value)} rows={2} className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Allowed SSIDs (comma-sep)</label>
-                                <input value={polSsids} onChange={e => setPolSsids(e.target.value)} className="mt-1 w-full retro-input" />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Geofence Lat</label>
-                                <input value={polGeoLat} onChange={e => setPolGeoLat(e.target.value)} className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Geofence Lng</label>
-                                <input value={polGeoLng} onChange={e => setPolGeoLng(e.target.value)} className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Radius (km)</label>
-                                <input value={polGeoRadius} onChange={e => setPolGeoRadius(e.target.value)} type="number" className="mt-1 w-full retro-input" />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Business Start (HH:MM)</label>
-                                <input value={polHoursStart} onChange={e => setPolHoursStart(e.target.value)} className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Business End (HH:MM)</label>
-                                <input value={polHoursEnd} onChange={e => setPolHoursEnd(e.target.value)} className="mt-1 w-full retro-input" />
-                            </div>
-                            <div className="flex flex-col">
-                                <label className="text-[12px] text-slate-600 mb-1">Timezone</label>
-                                <select value={polTz} onChange={e => setPolTz(e.target.value)} className="mt-1 w-full retro-input">
-                                    <option>America/Los_Angeles</option>
-                                    <option>America/New_York</option>
-                                    <option>Europe/London</option>
-                                    <option>Asia/Singapore</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col">
-                            <label className="text-[12px] text-slate-600 mb-1">Allowed Device IDs (comma-sep)</label>
-                            <textarea value={polAllowedDevices} onChange={e => setPolAllowedDevices(e.target.value)} rows={2} className="mt-1 w-full retro-input" />
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button className="retro-btn bg-slate-900 text-white w-full" onClick={savePolicy}>Save Device Policy</button>
-                            <button className="px-3 py-2  border border-slate-300 w-full" onClick={policyPresetStrict}>Preset: Strict (On-site only)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="card  border  shadow-sm ">
-                    <div className="flex items-center justify-between mb-3 p-2 background-color border-b">
-                        <h3 className="font-semibold text-sm">Decision Trace</h3>
-                        <button className="px-2 py-1  border border-slate-300 text-[12px]" onClick={() => { clearTrace(); setLoginResultHtml(''); }}>Clear</button>
-                    </div>
-
-                    <div className="mt-2 text-[12px] text-slate-700table-background-color  p-2 h-64 overflow-auto">
-                        {traceLines.length === 0 && <div className="text-slate-500">No trace yet — simulate a sign-in.</div>}
-                        {traceLines.map((l, idx) => (
-                            <div key={idx} className={`trace-line ${l.ok === true ? 'ok' : l.ok === false ? 'err' : ''} py-1`}>
-                                {l.msg}
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="mt-3 ">
-                        <div className="text-[12px] text-slate-500 mb-2">Active sessions</div>
-                        <div className="overflow-auto max-h-40">
-                            <table className="w-full border-t text-sm">
-                                <thead className="table-background-color">
-                                    <tr className="text-left text-slate-500 border-b">
-                                        <th className="p-2">User</th>
-                                        <th className="p-2">App</th>
-                                        <th className="p-2">Last Active</th>
-                                        <th className="p-2 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y background-color">
-                                    {sessions.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-slate-500">No active sessions.</td></tr>}
-                                    {sessions.map(s => {
-                                        const u = users.find(x => x.id === s.userId);
-                                        const a = apps.find(x => x.id === s.appId);
-                                        return (
-                                            <tr key={s.id} className="border-b last:border-0">
-                                                <td className="py-2 pr-2">{u ? u.username : '?'}</td>
-                                                <td className="py-2 pr-2">{a ? a.name : '?'}</td>
-                                                <td className="py-2 pr-2">{s.lastActive ? new Date(s.lastActive).toLocaleString() : '—'}</td>
-                                                <td className="py-2 pr-2 text-right"><button className="px-2 py-1 rounded border border-slate-300 text-[12px]" onClick={() => revokeSession(s.id)}>Revoke</button></td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div> */}
         </div>
     );
 };

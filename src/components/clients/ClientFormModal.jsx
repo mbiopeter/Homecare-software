@@ -291,7 +291,7 @@ const NewClientForm = () => {
                             </div>
                             <span className="text-[14px] text-legacy-muted"><span className='text-red-700'>*</span> Indicates required fields</span>
                         </div>
-                        <div className='grid grid-cols-3 gap-4'>    
+                        <div className='grid md:grid-cols-3 gap-4'>    
                             {/* Legal Names */}
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="legalFirstName">Legal First Name <span className='text-red-700'>*</span></label>
@@ -302,7 +302,7 @@ const NewClientForm = () => {
                                 <input id="legalMiddleName" name="legalMiddleName" value={formData.legalMiddleName} onChange={handleChange} className="w-full retro-input text-[14px]" />
                             </div>
                             <div>
-                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="legalLastName">Legal Last Name *</label>
+                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="legalLastName">Legal Last Name <span className='text-red-700'>*</span></label>
                                 <input id="legalLastName" name="legalLastName" value={formData.legalLastName} onChange={handleChange} required className="w-full retro-input text-[14px]" />
                             </div>
                             <div>
@@ -312,12 +312,12 @@ const NewClientForm = () => {
 
                             {/* DOB, Age, Gender, ID */}
                             <div>
-                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="dob">Date of Birth *</label>
+                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="dob">Date of Birth <span className='text-red-700'>*</span></label>
                                 <input id="dob" type="date" name="dob" value={formData.dob} onChange={handleChange} required className="w-full retro-input text-[14px]" />
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="ageComputed">Age (Auto)</label>
-                                <input id="ageComputed" type="text" name="ageComputed" value={computedAge} readOnly disabled className="w-full border rounded px-2 py-1 text-[11px] bg-legacy-surface text-legacy-muted" />
+                                <input id="ageComputed" placeholder="Auto-calculated"  type="text" name="ageComputed" value={computedAge} readOnly disabled className="w-full retro-input bg-slate-100" />
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="gender">Gender</label>
@@ -336,7 +336,7 @@ const NewClientForm = () => {
 
                             {/* Payer Info */}
                             <div>
-                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="primaryPayer">Primary Payer *</label>
+                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="primaryPayer">Primary Payer <span className='text-red-700'>*</span></label>
                                 <select id="primaryPayer" name="primaryPayer" value={formData.primaryPayer} onChange={handleChange} required className="w-full retro-input text-[14px]">
                                     <option value="">Select</option>
                                     <option>Medicare</option>
@@ -357,14 +357,21 @@ const NewClientForm = () => {
                     {/* 2. INTAKE & REFERRAL (Screen 1)      */}
                     {/* ==================================== */}
                     <section id="section-intake" className="bg-white border px-2 py-2 space-y-2">
-                        <h2 className="text-[16px] font-semibold text-black uppercase tracking-wide">Intake & Referral</h2>
+                        <div>
+                            <h2 className="text-[16px] font-semibold text-black uppercase tracking-wide">
+                                Intake & Referral
+                            </h2>
+                            <p className="text-[14px] text-legacy-muted mt-0.5">
+                                Capture where this client came from, who referred, and why services are starting.
+                            </p>
+                        </div>
                         <div className="grid gap-2 md:grid-cols-3">
                             <div>
-                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="startOfCare">Start of Care Date *</label>
+                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="startOfCare">Start of Care Date <span className='text-red-700'>*</span></label>
                                 <input id="startOfCare" type="date" name="startOfCare" value={formData.startOfCare} onChange={handleChange} required className="w-full retro-input text-[14px]" />
                             </div>
                             <div>
-                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="referralSource">Referral Source *</label>
+                                <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="referralSource">Referral Source <span className='text-red-700'>*</span></label>
                                 <select id="referralSource" name="referralSource" value={formData.referralSource} onChange={handleChange} required className="w-full retro-input text-[14px]">
                                     <option value="">Select</option>
                                     <option>Hospital</option>
@@ -379,7 +386,7 @@ const NewClientForm = () => {
                             </div>
                         </div>
 
-                        <div className="grid gap-2 md:grid-cols-4">
+                        <div className="grid gap-2 md:grid-cols-3">
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="referringFacility">Referring Facility / Clinic</label>
                                 <input id="referringFacility" name="referringFacility" value={formData.referringFacility} onChange={handleChange} placeholder="Hospital, SNF, Clinic name" className="w-full retro-input text-[14px]" />
@@ -404,7 +411,7 @@ const NewClientForm = () => {
 
                         <div>
                             <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="intakeNotes">Intake Notes</label>
-                            <textarea id="intakeNotes" name="intakeNotes" rows="3" value={formData.intakeNotes} onChange={handleChange} placeholder="Brief story of how client came to agency, expectations, red flags..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                            <textarea id="intakeNotes" name="intakeNotes" rows="3" value={formData.intakeNotes} onChange={handleChange} placeholder="Brief story of how client came to agency, expectations, red flags..." className="w-full retro-input text-[14px]" ></textarea>
                         </div>
                     </section>
                     
@@ -412,7 +419,14 @@ const NewClientForm = () => {
                     {/* 3. DEMOGRAPHICS & ADDRESS (Screen 1) */}
                     {/* ==================================== */}
                     <section id="section-demographics" className="bg-white border px-2 py-2 space-y-2">
-                        <h2 className="text-[16px] font-semibold text-black uppercase tracking-wide">Demographics & Service Address</h2>
+                        <div>
+                            <h2 className="text-[16px] font-semibold text-black uppercase tracking-wide">
+                                Demographics & Service Address
+                            </h2>
+                            <p className="text-[14px] text-legacy-muted mt-0.5">
+                                Basic demographics and where services will be provided.
+                            </p>
+                        </div>
                         
                         {/* Status, Language, Living */}
                         <div className="grid gap-2 md:grid-cols-3">
@@ -434,10 +448,8 @@ const NewClientForm = () => {
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="livingSituation">Living Situation</label>
                                 <input id="livingSituation" name="livingSituation" value={formData.livingSituation} onChange={handleChange} placeholder="Lives alone, with daughter, assisted living, etc." className="w-full retro-input text-[14px]" />
                             </div>
-                        </div>
 
-                        {/* Phones, Email */}
-                        <div className="grid gap-2 md:grid-cols-3">
+                            {/* Phones, Email */}
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="primaryPhone">Primary Phone *</label>
                                 <input id="primaryPhone" name="primaryPhone" value={formData.primaryPhone} onChange={handleChange} required placeholder="(XXX) XXX-XXXX" className="w-full retro-input text-[14px]" />
@@ -450,11 +462,9 @@ const NewClientForm = () => {
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="email">Email (Optional)</label>
                                 <input id="email" type="email" name="email" value={formData.email} onChange={handleChange} placeholder="email@example.com" className="w-full retro-input text-[14px]" />
                             </div>
-                        </div>
 
-                        {/* Address Lines */}
-                        <div className="grid gap-2 md:grid-cols-4">
-                            <div className="md:col-span-2">
+                            {/* Address Lines */}
+                            <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="serviceStreet">Service Address - Street *</label>
                                 <input id="serviceStreet" name="serviceStreet" value={formData.serviceStreet} onChange={handleChange} required className="w-full retro-input text-[14px]" />
                             </div>
@@ -466,8 +476,7 @@ const NewClientForm = () => {
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="serviceState">State</label>
                                 <input id="serviceState" name="serviceState" value={formData.serviceState} onChange={handleChange} placeholder="VA, OR, etc." className="w-full retro-input text-[14px]" />
                             </div>
-                        </div>
-                        <div className="grid gap-2 md:grid-cols-4">
+
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="serviceZip">Zip / Postal Code</label>
                                 <input id="serviceZip" name="serviceZip" value={formData.serviceZip} onChange={handleChange} className="w-full retro-input text-[14px]" />
@@ -476,7 +485,7 @@ const NewClientForm = () => {
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="gateCode">Gate / Access Code</label>
                                 <input id="gateCode" name="gateCode" value={formData.gateCode} onChange={handleChange} placeholder="(if applicable)" className="w-full retro-input text-[14px]" />
                             </div>
-                            <div className="md:col-span-2">
+                            <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="directions">Directions / Parking Notes</label>
                                 <input id="directions" name="directions" value={formData.directions} onChange={handleChange} placeholder="Landmarks, where to park, buzz instructions..." className="w-full retro-input text-[14px]" />
                             </div>
@@ -492,7 +501,7 @@ const NewClientForm = () => {
 
                         {/* RP 1 */}
                         <div className="border bg-legacy-surface px-3 py-2 space-y-2">
-                            <span className="text-[10px] font-semibold text-black uppercase tracking-wide">Primary Responsible Party / POA</span>
+                            <span className="text-[14px] mb-2 font-bold text-black uppercase tracking-wide">Primary Responsible Party / POA</span>
                             <div className="grid gap-2 md:grid-cols-4">
                                 <div>
                                     <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="rp1Name">Full Name</label>
@@ -530,7 +539,7 @@ const NewClientForm = () => {
 
                         {/* RP 2 */}
                         <div className="border bg-legacy-surface px-3 py-2 space-y-2">
-                            <span className="text-[10px] font-semibold text-black uppercase tracking-wide">Secondary / Backup Contact</span>
+                            <span className="text-[14px] mb-2 font-bold text-black uppercase tracking-wide">Secondary / Backup Contact</span>
                             <div className="grid gap-2 md:grid-cols-4">
                                 <div>
                                     <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="rp2Name">Full Name</label>
@@ -603,8 +612,8 @@ const NewClientForm = () => {
 
                         {/* Allergies */}
                         <div className="border bg-legacy-surface px-3 py-2 space-y-2">
-                            <span className="text-[10px] font-semibold text-black uppercase tracking-wide">Allergies (Structures)</span>
-                            <p className="text-[10px] text-legacy-muted">Capture allergen, severity, and reaction.</p>
+                            <span className="text-[14px] font-semibold text-black uppercase tracking-wide">Allergies (Structures)</span>
+                            <p className="text-[14px] text-legacy-muted">Capture allergen, severity, and reaction.</p>
                             <div className="grid gap-2 md:grid-cols-4">
                                 <div>
                                     <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="allergy1Name">Allergen #1</label>
@@ -647,7 +656,7 @@ const NewClientForm = () => {
 
                         {/* Risk */}
                         <div className="grid gap-2 md:grid-cols-3">
-                            <div>
+                            <div className='border p-2 flex flex-col gap-2'>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="fallRisk">Fall Risk</label>
                                 <select id="fallRisk" name="fallRisk" value={formData.fallRisk} onChange={handleChange} className="w-full retro-input text-[14px]">
                                     <option>Low</option>
@@ -658,11 +667,11 @@ const NewClientForm = () => {
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="skilledNeeds">Skilled Needs</label>
-                                <textarea id="skilledNeeds" name="skilledNeeds" rows="4" value={formData.skilledNeeds} onChange={handleChange} placeholder="ADLs, medication management, wound care..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="skilledNeeds" name="skilledNeeds" rows="4" value={formData.skilledNeeds} onChange={handleChange} placeholder="ADLs, medication management, wound care..." className="w-full retro-input" ></textarea>
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="emergencyPlan">Emergency Plan</label>
-                                <textarea id="emergencyPlan" name="emergencyPlan" rows="4" value={formData.emergencyPlan} onChange={handleChange} placeholder="Call 911, notify POA, specific instructions..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="emergencyPlan" name="emergencyPlan" rows="4" value={formData.emergencyPlan} onChange={handleChange} placeholder="Call 911, notify POA, specific instructions..." className="w-full retro-input" ></textarea>
                             </div>
                         </div>
                     </section>
@@ -731,15 +740,15 @@ const NewClientForm = () => {
                         <div className="grid gap-2 md:grid-cols-3">
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="culturalNotes">Cultural / Religious Considerations</label>
-                                <textarea id="culturalNotes" name="culturalNotes" rows="3" value={formData.culturalNotes} onChange={handleChange} placeholder="Faith traditions, preferences to respect..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="culturalNotes" name="culturalNotes" rows="3" value={formData.culturalNotes} onChange={handleChange} placeholder="Faith traditions, preferences to respect..." className="w-full retro-input" ></textarea>
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="communicationPrefs">Communication Preferences</label>
-                                <textarea id="communicationPrefs" name="communicationPrefs" rows="3" value={formData.communicationPrefs} onChange={handleChange} placeholder="Hearing aids, interpreter needed, soft speaking, visual impairment..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="communicationPrefs" name="communicationPrefs" rows="3" value={formData.communicationPrefs} onChange={handleChange} placeholder="Hearing aids, interpreter needed, soft speaking, visual impairment..." className="w-full retro-input" ></textarea>
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="socialSupport">Social / Support Notes</label>
-                                <textarea id="socialSupport" name="socialSupport" rows="3" value={formData.socialSupport} onChange={handleChange} placeholder="Support system, isolation risk, community resources..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="socialSupport" name="socialSupport" rows="3" value={formData.socialSupport} onChange={handleChange} placeholder="Support system, isolation risk, community resources..." className="w-full retro-input" ></textarea>
                             </div>
                         </div>
                     </section>
@@ -807,7 +816,7 @@ const NewClientForm = () => {
                             </div>
                             <div>
                                 <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="safetyNotes">Safety Notes</label>
-                                <textarea id="safetyNotes" name="safetyNotes" rows="2" value={formData.safetyNotes} onChange={handleChange} placeholder="Details on pets (size, containment, weapons (secured)), smoking rules, etc." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                                <textarea id="safetyNotes" name="safetyNotes" rows="2" value={formData.safetyNotes} onChange={handleChange} placeholder="Details on pets (size, containment, weapons (secured)), smoking rules, etc." className="w-full retro-input" ></textarea>
                             </div>
                         </div>
                     </section>
@@ -840,7 +849,7 @@ const NewClientForm = () => {
                         
                         <div>
                             <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="careTeamNotes">Care Team Notes</label>
-                            <textarea id="careTeamNotes" name="careTeamNotes" rows="2" value={formData.careTeamNotes} onChange={handleChange} placeholder="Preferences for staff, gender preferences, continuity notes..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                            <textarea id="careTeamNotes" name="careTeamNotes" rows="2" value={formData.careTeamNotes} onChange={handleChange} placeholder="Preferences for staff, gender preferences, continuity notes..." className="w-full retro-input" ></textarea>
                         </div>
                     </section>
 
@@ -954,7 +963,7 @@ const NewClientForm = () => {
                         <div className="grid gap-3 md:grid-cols-3 text-[11px]">
                             {/* Service Agreement */}
                             <div className="border bg-legacy-surface px-3 py-2">
-                                <div className="text-[10px] text-legacy-muted uppercase font-semibold mb-1">Service Agreement</div>
+                                <div className="text-[14px] text-legacy-muted uppercase font-semibold mb-1">Service Agreement</div>
                                 <select name="docServiceAgreementStatus" value={formData.docServiceAgreementStatus} onChange={handleChange} className="w-full retro-input text-[14px]">
                                     <option>Not started</option>
                                     <option>Pending Signature</option>
@@ -966,7 +975,7 @@ const NewClientForm = () => {
 
                             {/* HIPAA Authorization */}
                             <div className="border bg-legacy-surface px-3 py-2">
-                                <div className="text-[10px] text-legacy-muted uppercase font-semibold mb-1">HIPAA Authorization</div>
+                                <div className="text-[14px] text-legacy-muted uppercase font-semibold mb-1">HIPAA Authorization</div>
                                 <select name="docHipaaStatus" value={formData.docHipaaStatus} onChange={handleChange} className="w-full retro-input text-[14px]">
                                     <option>Not started</option>
                                     <option>Pending Signature</option>
@@ -978,7 +987,7 @@ const NewClientForm = () => {
 
                             {/* Family Portal Access Form */}
                             <div className="border bg-legacy-surface px-3 py-2">
-                                <div className="text-[10px] text-legacy-muted uppercase font-semibold mb-1">Family Portal Access Form</div>
+                                <div className="text-[14px] text-legacy-muted uppercase font-semibold mb-1">Family Portal Access Form</div>
                                 <select name="docPortalFormStatus" value={formData.docPortalFormStatus} onChange={handleChange} className="w-full retro-input text-[14px]">
                                     <option>Not applicable</option>
                                     <option>Not started</option>
@@ -991,7 +1000,7 @@ const NewClientForm = () => {
 
                         <div>
                             <label className="block text-[14px] text-legacy-muted uppercase font-semibold mb-0.5" htmlFor="docsNotes">Additional Intake Notes / Follow-ups</label>
-                            <textarea id="docsNotes" name="docsNotes" rows="3" value={formData.docsNotes} onChange={handleChange} placeholder="Next steps for missing signatures, pending documents, or clarifications..." className="w-full border rounded px-2 py-1 resize-y focus:outline-none focus:ring-1 focus:ring-legacy-accent" ></textarea>
+                            <textarea id="docsNotes" name="docsNotes" rows="3" value={formData.docsNotes} onChange={handleChange} placeholder="Next steps for missing signatures, pending documents, or clarifications..." className="w-full retro-input" ></textarea>
                         </div>
                     </section>
 
@@ -1005,21 +1014,18 @@ const NewClientForm = () => {
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
-                                className="px-3 py-1.5 rounded border bg-white text-legacy-muted hover:bg-legacy-surface text-[11px]"
-                            >
+                                className="retro-btn">
                                 Cancel
                             </button>
                             <button
                                 type="button"
                                 onClick={handleSaveDraft}
-                                className="px-3 py-1.5 rounded border bg-legacy-surface text-black hover:bg-white text-[11px]"
-                            >
+                                className="retro-btn">
                                 Save as Draft
                             </button>
                             <button
                                 type="submit"
-                                className="px-3 py-1.5 rounded border border-legacy-accent bg-legacy-accent text-white font-semibold hover:bg-blue-700 text-[11px]"
-                            >
+                                className="retro-btn">
                                 Create Client & Continue
                             </button>
                         </div>

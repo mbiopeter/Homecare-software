@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { RetroModal } from '../../../../components/RetroModal';
-
+import { Edit } from 'lucide-react';
 // --------------------
 // DataField: readonly display field
 // --------------------
@@ -15,7 +15,7 @@ export const DataField = ({ label, value }) => (
 // DataFieldInput: editable input for modal
 // --------------------
 export const DataFieldInput = ({ label, value, onChange, type = 'text', options = [], ...props }) => {
-    const inputClasses = 'w-full retro-input';
+    const inputClasses = 'w-full retro-input text-[12px]';
     let InputElement;
 
     if (type === 'select' && options.length > 0) {
@@ -71,8 +71,11 @@ export const SectionCard = ({ title, onEditClick, children }) => {
             <div className="flex items-center justify-between px-2 py-1 background-color border-b">
                 <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">{title}</h3>
                 <div className="flex items-center gap-2">
-                    <button onClick={onEditClick} className="retro-btn text-[12px]" type="button">
-                        Edit
+                    <button
+                        onClick={onEditClick}
+                        className='retro-btn p-1 flex items-center justify-center'
+                        aria-label="Edit Profile">
+                        <Edit size={14} />
                     </button>
                 </div>
             </div>
