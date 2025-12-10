@@ -401,7 +401,7 @@ const ClientProfilePage = () => {
                                 <h3 className="text-[11px] font-semibold border-b text-white uppercase tracking-wide p-2 back-color">
                                     At a Glance (Last 30 days)
                                 </h3>
-                                <div className="grid gap-3 grid-cols-1 md:grid-cols-1  p-2 text-[11px]">
+                                <div className="grid gap-3 grid-cols-3 md:grid-cols-1  p-2 text-[11px]">
                                     <div className="border   px-3 py-2">
                                         <div className="text-[12px] text-black uppercase font-semibold">Completed Visits</div>
                                         <div className="mt-1 text-[15px] font-semibold text-black">18</div>
