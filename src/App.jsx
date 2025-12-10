@@ -75,6 +75,9 @@ import CaregiverTimeline from "./pages/careGiver/careGiverDetails/CaregiverTimel
 import MultiStepFormDemo from "./pages/TestingComponents/TestingComponents";
 import CaregiverProfile from "./pages/careGiver/careGiverDetails/CareGiverProfile";
 import ClientProfilePage from "./pages/clients/ClientprofilePage";
+import ClientDocuments from "./pages/clients/components/profile/ClientDocuments";
+import { PocADLs, TodaysADLs } from "./pages/clients/clientsDetails/pocComponents/Poc";
+import NewClientForm from "./components/clients/ClientFormModal";
 
 const ProtectedElement = ({ hasAccess, element }) => {
     return hasAccess ? element : <NotFound />;
@@ -92,6 +95,11 @@ const NotFound = () => {
 const ProfileRouter = () => {
   const { category } = useParams();
   return category === "caregiver" ? <CaregiverProfile /> : <ClientProfilePage />;
+}
+
+const DocumentRouter = () => {
+  const { category } = useParams();
+  return category === "caregiver" ? <Documents /> : <ClientDocuments />;
 }
 
 const NoteLogsRouter = () => {
@@ -202,7 +210,7 @@ function App() {
             {/* Unprotected Routes (Login, Apply, etc.) */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/publicAccess/form/:token" element={<ClientForm />} />
-            <Route path="/testing" element={<MultiStepFormDemo />} />
+            <Route path="/testing" element={<NewClientForm />} />
             <Route path="/apply-online" element={<MultiStepForm />} />
             
             <Route element={<MainLayout user={user !== undefined && user} />}>
@@ -222,10 +230,10 @@ function App() {
                 <Route path="/:category/billing/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<ClientBillingSection/>} />} />
                 <Route path="/:category/wallet/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Wallet/>} />} />
                 <Route path="/:category/transactions/:clientName/:clientId" element={<ProtectedElement hasAccess={clientBillingFinanceRoles} element={<Transactions/>} />} />
-                <Route path="/:category/documents/:clientName/:clientId" element={<ProtectedElement hasAccess={clientDocumentsRoles || caregiverDocumentsRoles} element={<Documents />} />} />
+                <Route path="/:category/documents/:clientName/:clientId" element={<ProtectedElement hasAccess={clientDocumentsRoles || caregiverDocumentsRoles} element={<DocumentRouter />} />} />
                 <Route path="/:category/healthcare/:clientName/:clientId" element={<ProtectedElement hasAccess={clientHealthcareRoles} element={<Healthcare />} />} />
                 <Route path="/:category/incidents/:clientName/:clientId" element={<ProtectedElement hasAccess={clientIncidentsRoles} element={<Incidents />} />} />
-                <Route path="/:category/adl/:clientName/:clientId" element={<ProtectedElement hasAccess={clientAdlRoles} element={<Adl />} />} />
+                <Route path="/:category/adl/:clientName/:clientId" element={<ProtectedElement hasAccess={clientAdlRoles} element={<TodaysADLs />} />} />
                 <Route path="/:category/service/:clientName/:clientId" element={<ProtectedElement hasAccess={clientServicesRoles} element={<ClientServicesPage />} />} />
                 <Route path="/:category/notesLog/:clientName/:clientId" element={<ProtectedElement hasAccess={clientNoteLogsRoles} element={<NoteLogsRouter />} />} />
                 

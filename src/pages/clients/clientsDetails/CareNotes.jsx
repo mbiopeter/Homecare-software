@@ -5,7 +5,7 @@ import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
 import { ToastModal } from '../../../components/ToastModal';
 
 
-const navLinks = ['Vitals', 'ADLs', 'EMAR', 'NOTES', 'Incidents'];
+const navLinks = ['Vitals', 'ADLs', 'EMAR', ];
 
 const initialPocData = [
   {
@@ -265,7 +265,7 @@ const CareNotes = () => {
   }, [selectedDate, pocData]);
 
   const [activeTab, setActiveTab] = useState(
-    localStorage.getItem('pocNav') || 'VITALS'
+    localStorage.getItem('pocNav') || 'ADLs'
   )
 
   const [medicationDetails, setMedicationDetails] = useState({})
@@ -351,15 +351,7 @@ const CareNotes = () => {
           <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication} />
         ) : activeTab === 'PROGRESS' ? (
           <PocObservations observation={getLastAvailableData('observation')} />
-        ) : activeTab === 'NOTES' ? (
-          <PocHandOff
-            handoffNotes={getLastAvailableData('handoffNotes')}
-            generalNotes={getLastAvailableData('generalNotes')}
-            patientRequestNotes={getLastAvailableData('patientRequestNotes')}
-            familyInputNotes={getLastAvailableData('familyInputNotes')}
-            callLogNotes={getLastAvailableData('callLogNotes')}
-            healthConcernNotes={getLastAvailableData('healthConcernNotes')} />
-        ) : activeTab === 'Incidents' ? (
+        ): activeTab === 'Incidents' ? (
           <PocIncidents incidents={getLastAvailableData('incidents')} />
         ) : null
       );
@@ -374,9 +366,7 @@ const CareNotes = () => {
         <PocMedications medications={activePocData.medications} handleAdministerMedication={handleAdministerMedication} />
       ) : activeTab === 'Observations' ? (
         <PocObservations observation={activePocData.observation} />
-      ) : activeTab === 'Handoff Notes' ? (
-        <PocHandOff handoffNotes={activePocData.handoffNotes} />
-      ) : activeTab === 'Incidents' ? (
+      )  : activeTab === 'Incidents' ? (
         <PocIncidents incidents={activePocData.incidents} />
       ) : null
     );

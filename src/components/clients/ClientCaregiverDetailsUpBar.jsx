@@ -43,22 +43,22 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const baseClientNavLinks = [
         { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
-        { name: 'PROFILE1', link: `/${category}/profileI/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
+/*         { name: 'PROFILE1', link: `/${category}/profileI/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] }, */
         { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] },
-        { name: 'POC', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
-        { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] },
-        { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
-        { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties', roles: ['Admin', 'Case Manager'] },
+        { name: 'ADL AND TASKS', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        /* { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] }, */
+        /* { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] }, */
+        /* { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties', roles: ['Admin', 'Case Manager'] }, */
         { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing', roles: ['Admin', 'Billing Specialist'] },
         { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet', roles: ['Admin', 'Billing Specialist'] },
-        { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions', roles: ['Admin', 'Billing Specialist'] },
+        /* { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions', roles: ['Admin', 'Billing Specialist'] }, */
         { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
-        { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare', roles: ['Admin', 'Physician', 'Nurse', 'Therapist'] },
-        { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents', roles: ['Admin', 'Case Manager'] },
-        { name: 'ADL', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
-        { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service', roles: ['Admin', 'Case Manager'] },
-        { name: 'FORMS', link: `/${category}/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] },
+        /* { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare', roles: ['Admin', 'Physician', 'Nurse', 'Therapist'] }, */
+        /* { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents', roles: ['Admin', 'Case Manager'] }, */
+    /*     { name: 'ADL AND TASKS', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] }, */
+        /* { name: 'SERVICES', link: `/${category}/service/${clientName}/${clientId}`,linkName:'service', roles: ['Admin', 'Case Manager'] }, */
+        /* { name: 'FORMS', link: `/${category}/form/${clientName}/${clientId}`,linkName:'form', roles: ['Admin', 'Case Manager'] }, */
     ];
 
     const baseCaregiverNavLinks = [

@@ -39,7 +39,7 @@ const Section = ({ title, action, headerContent, children }) => (
 );
 
 // --- START OF DOCUMENTS COMPONENT ---
-export default function Documents() {
+export default function ClientDocuments() {
     // --- 1. State Management ---
     const [carePlans, setCarePlans] = useState([
         { id: 1, version: "CP-2025-02", effectiveFrom: "15/11/2025", effectiveTo: "14/02/2026", author: "RN: Sarah Mitchell", review: "01/02/2026", status: "Superseded", summary: "Updated care plan after CHF exacerbation; focus on fall prevention and medication adherence.", goals: ["Prevent falls and maintain safe mobility with walker inside home.", "Maintain medication adherence for CHF / HTN with 0 missed doses.", "Support ADLs (bathing, grooming, light meal prep) 3x/week."], isActive: false },
@@ -155,7 +155,7 @@ export default function Documents() {
     const activeCarePlan = carePlans.find(p => p.isActive);
 
     return (
-        <main className="flex-1 overflow-y-auto text-[12px] font-sans text-black">
+        <main className="flex-1 overflow-y-auto p-2 text-[12px] font-sans text-black">
             <div className="grid grid-cols-2 gap-2">
                 <Section 
                     title="ACTIVE CARE PLAN" 
