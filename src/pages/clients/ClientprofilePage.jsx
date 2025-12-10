@@ -375,7 +375,7 @@ const ClientProfilePage = () => {
                                         <div className="border   p-2 space-y-1">
                                             <div className="flex items-center justify-between">
                                                 <div className="font-semibold text-[15px] text-black">{contacts.primaryName}</div>
-                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border  background-color bg-white text-black">P • Poa</span>
+                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border  background-color bg-white text-black">Primary Poa</span>
                                             </div>
                                             <div className="text-black text-[12px]">{contacts.primaryRole}</div>
                                             <div className="text-[12px] text-black">{contacts.primaryPhoneEmail}</div>
