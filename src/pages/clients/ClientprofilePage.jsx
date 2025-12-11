@@ -379,11 +379,12 @@ const ClientProfilePage = () => {
         { id: 'overview', label: 'Overview' },
         { id: 'demographic', label: 'Demographic' },
         { id: 'allergies', label: 'Allergies' },
-        { id: 'referral', label: 'Intake & Referral' },
+        { id: 'notes', label: 'Notes' },
         { id: 'activity', label: 'Activity' },
         { id: 'recentVisits', label: 'Recent visits' },
+        { id: 'referral', label: 'Intake & Referral' },
         { id: 'careTeam', label: 'Care Team' },
-        { id: 'notes', label: 'Notes' },
+        
     ];
 
     const [profileImage, setProfileImage] = useState(null);
@@ -510,20 +511,6 @@ const ClientProfilePage = () => {
                                     </div>
 
                                     <div className="flex-1">
-                                        <div className='flex flex-row gap-2 justify-between items-center'>
-                                            <div className="flex items-center gap-2">
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#15803d] bg-[#15803c31] text-[#15803d] text-[12px] font-semibold">
-                                                    {selectedClient?.status || 'Disabled'}
-                                                </span>
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b45309] bg-[#b4530936] text-[#b45309] text-[12px] font-semibold">
-                                                    Fall Risk • High
-                                                </span>
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b40926] bg-[#b409262b] text-[#b40926] text-[12px] font-semibold">
-                                                    Do Not Schedule New Caregivers
-                                                </span>
-                                            </div>
-                                        </div>
-
                                         <div className="p-2">
                                             <div className="grid grid-cols-1 gap-1">
                                                 <DataField  label='Name' value={`: ${clientName}` || 'Not in file'} />
