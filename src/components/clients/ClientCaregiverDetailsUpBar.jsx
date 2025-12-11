@@ -45,7 +45,7 @@ const ClientCaregiverDetailsUpBar = () => {
         { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
 /*         { name: 'PROFILE1', link: `/${category}/profileI/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] }, */
         { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
-        { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] },
+        /* { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] }, */
         { name: 'ADL AND TASKS', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         /* { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] }, */
         /* { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] }, */

@@ -1,16 +1,6 @@
-import React, { useState } from "react";
-import { Edit } from 'lucide-react';
-
-const DataField = ({ label, value }) => (
-    <div>
-        <div className="uppercase tracking-wide text-black font-semibold mb-0.5">
-            {label}
-        </div>
-        <div className="text-legacy-text">
-            {value || "N/A"}
-        </div>
-    </div>
-);
+import React, { useCallback, useState } from "react";
+import {Pencil as Edit } from 'lucide-react';
+import { RetroModal } from "../../../../components/RetroModal";
 
 
 const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [], ...props }) => {
@@ -63,7 +53,7 @@ const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [
     );
 };
 
-const SectionCard = ({ title, editing, onEditClick, onSave, onCancel, children }) => {
+const SectionCard = ({ title, editing,editable = true, onEditClick, onSave, onCancel, children, onAddClick }) => {
     return (
         <div className="bg-white border  shadow-legacy  space-y-2">
             <div className="flex items-center justify-between px-2 py-1 background-color border-b">
@@ -71,53 +61,44 @@ const SectionCard = ({ title, editing, onEditClick, onSave, onCancel, children }
                     {title}
                 </h3>
 
-                <div className="flex items-center gap-2">
-                {editing ? (
-                    <>
-                    <button
-                        onClick={onCancel}
-                        className="retro-btn text-[12px]"
-                        type="button">
-                        Cancel
-                    </button>
-                    <button
-                        onClick={onSave}
-                        className="retro-btn text-[12px]"
-                        type="button">
-                        Save
-                    </button>
-                    </>
-                ) : (
-                    <div className="flex items-center gap-2">
+                {editable &&<div className="flex items-center gap-2">
+                    {editing ? (
+                        <>
                         <button
-                            onClick={onEditClick}
-                            className='retro-btn p-1 flex items-center justify-center'
-                            aria-label="Edit Profile">
-                            <Edit size={14} />
+                            onClick={onCancel}
+                            className="retro-btn text-[12px]"
+                            type="button">
+                            Cancel
                         </button>
-                    </div>
-                )}
-                </div>
+                        <button
+                            onClick={onSave}
+                            className="retro-btn text-[12px]"
+                            type="button">
+                            Save
+                        </button>
+                        </>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={onEditClick}
+                                className='retro-btn p-1 flex items-center justify-center'
+                                aria-label="Edit Profile">
+                                <Edit size={14} />
+                            </button>
+                        </div>
+                    )}
+                </div>}
+                {onAddClick &&<button className="retro-btn text-[12px]" onClick={onAddClick}>
+                    + Add Communication Note
+                </button>}
             </div>
 
-            <div className="p-2">{children}</div>
+            <div className="p-2  max-h-[25vh] overflow-y-auto">{children}</div>
         </div>
     );
 };
 
 export default function PatientView() {
-    const [demo, setDemo] = useState({
-        preferredName: 'Dorothy “Dot” Johnson',
-        maritalStatus: 'Widowed',
-        primaryLanguage: 'English',
-        livingSituation: 'Lives alone in single-story home',
-        primaryPhone: '(509) 555-0143',
-        email: 'Not on file',
-        serviceAddressLine1: '214 N Maple St',
-        serviceAddressLine2: 'Yakima, WA 98908'
-    });
-    const [demoEditing, setDemoEditing] = useState(false);
-    const [demoBackup, setDemoBackup] = useState(null);
 
     const [clinical, setClinical] = useState({
         primaryDiagnosis: 'CHF, Hypertension',
@@ -132,17 +113,6 @@ export default function PatientView() {
     const [clinicalEditing, setClinicalEditing] = useState(false);
     const [clinicalBackup, setClinicalBackup] = useState(null);
 
-    const [contacts, setContacts] = useState({
-        primaryName: 'Mary Johnson',
-        primaryRole: 'Daughter · Financial & Medical',
-        primaryPhoneEmail: '(509) 555-0283 · mary.johnson@example.com',
-        backupName: 'Thomas Johnson',
-        backupRole: 'Son · Financial only',
-        backupPhone: '(509) 555-0321',
-        note: 'Responsible parties are used for billing communications, care updates, and family portal access.'
-    });
-    const [contactsEditing, setContactsEditing] = useState(false);
-    const [contactsBackup, setContactsBackup] = useState(null);
 
     const [codeStatus, setCodeStatus] = useState({
         codeStatus: 'Full Code (POLST on file)',
@@ -155,77 +125,29 @@ export default function PatientView() {
     const [codeStatusEditing, setCodeStatusEditing] = useState(false);
     const [codeStatusBackup, setCodeStatusBackup] = useState(null);
 
-    const [intake, setIntake] = useState({
-        startOfCare: '10/30/2025',
-        referralSource: 'Yakima Valley Hospital · Discharge Planner',
-        referralReason: 'Recurrent CHF exacerbations; needs support with ADLs and medication management at home.',
-        admittingNurse: 'RN: Sarah Mitchell',
-        intakeCoordinator: 'Kelly Brown',
-        leadSource: 'Hospital Referral'
-    });
-    const [intakeEditing, setIntakeEditing] = useState(false);
-    const [intakeBackup, setIntakeBackup] = useState(null);
 
     const [functional, setFunctional] = useState({
         mobilityBaseline: 'Ambulates with front-wheeled walker indoors; supervision outdoors.',
         cognition: 'Mild Cognitive Impairment; oriented x3 with occasional short-term memory issues.',
         behaviorRisk: 'Occasional forgetfulness; no known wandering or exit-seeking behaviors.',
         culturalReligious: 'Christian faith; prefers soft gospel music; values privacy and consistent routines.',
-        communicationPreferences: 'Wears hearing aids – speak clearly at a moderate pace.\nPrefers large-print materials.\nNo interpreter required.'
     });
     const [functionalEditing, setFunctionalEditing] = useState(false);
     const [functionalBackup, setFunctionalBackup] = useState(null);
 
-    const [careTeam, setCareTeam] = useState({
-        primaryCaregivers: 'Garcia, Ana — Primary weekday caregiver (AM visits)\nLee, Marcus — Evening / companion visits',
-        rnCaseManager: 'RN: Sarah Mitchell',
-        scheduler: 'Jane Smith (Scheduler / Admin)',
-        caseManager: 'RN: Sarah Mitchell'
-    });
-    const [careTeamEditing, setCareTeamEditing] = useState(false);
-    const [careTeamBackup, setCareTeamBackup] = useState(null);
-
-
-    const [allergies, setAllergies] = useState({
-        allergiesDetailed: 'Penicillin — Severe; anaphylaxis. Avoid all penicillin-class antibiotics. (Active)\nLatex — Moderate; rash / itching at contact site. (Active)',
-        problemList: 'Congestive Heart Failure (CHF) – Active – Stable on current regimen; monitor weight & edema.\nHypertension – Active – Controlled with meds; monitor BP each visit.\nOsteoarthritis – Active – Chronic knee/hip pain impacting mobility.\nMild Cognitive Impairment – Active – Requires reminders and safety cues.'
-    });
-    const [allergiesEditing, setAllergiesEditing] = useState(false);
-    const [allergiesBackup, setAllergiesBackup] = useState(null);
-
     const startEditing = (section) => {
         switch (section) {
-        case 'demo':
-            setDemoBackup({ ...demo });
-            setDemoEditing(true);
-            break;
         case 'clinical':
             setClinicalBackup({ ...clinical });
             setClinicalEditing(true);
-            break;
-        case 'contacts':
-            setContactsBackup({ ...contacts });
-            setContactsEditing(true);
             break;
         case 'codeStatus':
             setCodeStatusBackup({ ...codeStatus });
             setCodeStatusEditing(true);
             break;
-        case 'intake':
-            setIntakeBackup({ ...intake });
-            setIntakeEditing(true);
-            break;
         case 'functional':
             setFunctionalBackup({ ...functional });
             setFunctionalEditing(true);
-            break;
-        case 'careTeam':
-            setCareTeamBackup({ ...careTeam });
-            setCareTeamEditing(true);
-            break;
-        case 'allergies':
-            setAllergiesBackup({ ...allergies });
-            setAllergiesEditing(true);
             break;
         default:
             break;
@@ -235,45 +157,20 @@ export default function PatientView() {
 
     const cancelEditing = (section) => {
         switch (section) {
-        case 'demo':
-            if (demoBackup) setDemo(demoBackup);
-            setDemoBackup(null);
-            setDemoEditing(false);
-            break;
         case 'clinical':
             if (clinicalBackup) setClinical(clinicalBackup);
             setClinicalBackup(null);
             setClinicalEditing(false);
-            break;
-        case 'contacts':
-            if (contactsBackup) setContacts(contactsBackup);
-            setContactsBackup(null);
-            setContactsEditing(false);
             break;
         case 'codeStatus':
             if (codeStatusBackup) setCodeStatus(codeStatusBackup);
             setCodeStatusBackup(null);
             setCodeStatusEditing(false);
             break;
-        case 'intake':
-            if (intakeBackup) setIntake(intakeBackup);
-            setIntakeBackup(null);
-            setIntakeEditing(false);
-            break;
         case 'functional':
             if (functionalBackup) setFunctional(functionalBackup);
             setFunctionalBackup(null);
             setFunctionalEditing(false);
-            break;
-        case 'careTeam':
-            if (careTeamBackup) setCareTeam(careTeamBackup);
-            setCareTeamBackup(null);
-            setCareTeamEditing(false);
-            break;
-        case 'allergies':
-            if (allergiesBackup) setAllergies(allergiesBackup);
-            setAllergiesBackup(null);
-            setAllergiesEditing(false);
             break;
         default:
             break;
@@ -283,254 +180,324 @@ export default function PatientView() {
 
     const saveEditing = (section) => {
         switch (section) {
-        case 'demo':
-            setDemoBackup(null);
-            setDemoEditing(false);
-            break;
         case 'clinical':
             setClinicalBackup(null);
             setClinicalEditing(false);
-            break;
-        case 'contacts':
-            setContactsBackup(null);
-            setContactsEditing(false);
             break;
         case 'codeStatus':
             setCodeStatusBackup(null);
             setCodeStatusEditing(false);
             break;
-        case 'intake':
-            setIntakeBackup(null);
-            setIntakeEditing(false);
-            break;
         case 'functional':
             setFunctionalBackup(null);
             setFunctionalEditing(false);
-            break;
-        case 'careTeam':
-            setCareTeamBackup(null);
-            setCareTeamEditing(false);
-            break;
-        case 'allergies':
-            setAllergiesBackup(null);
-            setAllergiesEditing(false);
             break;
         default:
             break;
         }
     };
 
-    const updateDemo = (key, val) => setDemo(prev => ({ ...prev, [key]: val }));
     const updateClinical = (key, val) => setClinical(prev => ({ ...prev, [key]: val }));
-    const updateContacts = (key, val) => setContacts(prev => ({ ...prev, [key]: val }));
     const updateCodeStatus = (key, val) => setCodeStatus(prev => ({ ...prev, [key]: val }));
-    const updateIntake = (key, val) => setIntake(prev => ({ ...prev, [key]: val }));
     const updateFunctional = (key, val) => setFunctional(prev => ({ ...prev, [key]: val }));
-    const updateCareTeam = (key, val) => setCareTeam(prev => ({ ...prev, [key]: val }));
-    const updateAllergies = (key, val) => setAllergies(prev => ({ ...prev, [key]: val }));
 
+
+    const [preferences, setPreferences] = useState(['Prefers video calls', 'Requires simple language', 'Do not call before 9 AM']);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const handleAddPreference = useCallback((newPreference) => {
+        setPreferences(prev => [...prev, newPreference]);
+        setIsModalOpen(false);
+    }, []);
+
+    const handleRemovePreference = useCallback((index) => {
+        setPreferences(prev => prev.filter((_, i) => i !== index));
+    }, []);
     return (
         <div className="w-full flex items-center justify-center">
             <main className="flex-1 overflow-y-auto text-[11px] space-y-2">
 
                 <section className="client-tab space-y-4">
-                <div className="grid gap-4 grid-cols-2">
+                    <div className="grid gap-4 grid-cols-2">
 
 
-                    {/* Clinical Snapshot */}
-                    <SectionCard
-                        title="Clinical Snapshot"
-                        editing={clinicalEditing}
-                        onEditClick={() => startEditing('clinical')}
-                        onCancel={() => cancelEditing('clinical')}
-                        onSave={() => saveEditing('clinical')}>
-                        {clinicalEditing ? (
-                        <div className="grid gap-3 md:grid-cols-2">
-                            <DataFieldInput label="Primary Diagnosis" id="primaryDiagnosis" value={clinical.primaryDiagnosis} onChange={(v) => updateClinical('primaryDiagnosis', v)} />
-                            <DataFieldInput label="Secondary Conditions" id="secondaryConditions" value={clinical.secondaryConditions} onChange={(v) => updateClinical('secondaryConditions', v)} />
-                            <DataFieldInput label="Primary Physician" id="primaryPhysician" value={clinical.primaryPhysician} onChange={(v) => updateClinical('primaryPhysician', v)} />
-                            <DataFieldInput label="Allergies (summary)" id="allergiesSummary" value={clinical.allergiesSummary} onChange={(v) => updateClinical('allergiesSummary', v)} />
-                            <DataFieldInput label="Fall Risk" id="fallRisk" value={clinical.fallRisk} onChange={(v) => updateClinical('fallRisk', v)} />
-                            <DataFieldInput label="Skilled Needs" id="skilledNeeds" value={clinical.skilledNeeds} onChange={(v) => updateClinical('skilledNeeds', v)} />
-                            <DataFieldInput label="Re-eval Due" id="reevalDue" value={clinical.reevalDue} onChange={(v) => updateClinical('reevalDue', v)} />
-                            <DataFieldInput label="Emergency Plan" id="emergencyPlan" value={clinical.emergencyPlan} onChange={(v) => updateClinical('emergencyPlan', v)} />
-                        </div>
-                        ) : (
-                        <>
+                        {/* Clinical Snapshot */}
+                        <SectionCard
+                            title="Clinical Snapshot"
+                            editing={clinicalEditing}
+                            editable={false}
+                            onEditClick={() => startEditing('clinical')}
+                            onCancel={() => cancelEditing('clinical')}
+                            onSave={() => saveEditing('clinical')}>
+                            {clinicalEditing ? (
                             <div className="grid gap-3 md:grid-cols-2">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Primary Diagnosis</div>
-                                <div className="mt-0.5">{clinical.primaryDiagnosis}</div>
+                                <DataFieldInput label="Primary Diagnosis" id="primaryDiagnosis" value={clinical.primaryDiagnosis} onChange={(v) => updateClinical('primaryDiagnosis', v)} />
+                                <DataFieldInput label="Secondary Conditions" id="secondaryConditions" value={clinical.secondaryConditions} onChange={(v) => updateClinical('secondaryConditions', v)} />
+                                <DataFieldInput label="Primary Physician" id="primaryPhysician" value={clinical.primaryPhysician} onChange={(v) => updateClinical('primaryPhysician', v)} />
+                                <DataFieldInput label="Allergies (summary)" id="allergiesSummary" value={clinical.allergiesSummary} onChange={(v) => updateClinical('allergiesSummary', v)} />
+                                <DataFieldInput label="Fall Risk" id="fallRisk" value={clinical.fallRisk} onChange={(v) => updateClinical('fallRisk', v)} />
+                                <DataFieldInput label="Skilled Needs" id="skilledNeeds" value={clinical.skilledNeeds} onChange={(v) => updateClinical('skilledNeeds', v)} />
+                                <DataFieldInput label="Re-eval Due" id="reevalDue" value={clinical.reevalDue} onChange={(v) => updateClinical('reevalDue', v)} />
+                                <DataFieldInput label="Emergency Plan" id="emergencyPlan" value={clinical.emergencyPlan} onChange={(v) => updateClinical('emergencyPlan', v)} />
                             </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Secondary Conditions</div>
-                                <div className="mt-0.5">{clinical.secondaryConditions}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Primary Physician</div>
-                                <div className="mt-0.5">{clinical.primaryPhysician}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Allergies (summary)</div>
-                                <div className="mt-0.5 text-legacy-danger font-semibold">{clinical.allergiesSummary}</div>
-                            </div>
-                            </div>
+                            ) : (
+                                <>
+                                    {/* TOP GRID — matches screenshot layout exactly */}
+                                    <div className="grid gap-3 md:grid-cols-2">
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Primary Diagnosis
+                                            </div>
+                                            <div className="mt-0.5">{clinical.primaryDiagnosis}</div>
+                                        </div>
 
-                            <div className="border-t  pt-2 grid gap-2 md:grid-cols-3 text-[12px]">
-                            <div className="border   px-2.5 py-2">
-                                <div className="text-black uppercase font-semibold">Fall Risk</div>
-                                <div className="mt-0.5 text-legacy-warning font-semibold">{clinical.fallRisk}</div>
-                                <div className="mt-0.5 text-black">2 falls in last 90 days</div>
-                            </div>
-                            <div className="border   px-2.5 py-2">
-                                <div className="text-black uppercase font-semibold">Skilled Needs</div>
-                                <div className="mt-0.5 text-black font-semibold">{clinical.skilledNeeds}</div>
-                                <div className="mt-0.5 text-black">Re-eval due: {clinical.reevalDue}</div>
-                            </div>
-                            <div className="border   px-2.5 py-2">
-                                <div className="text-black uppercase font-semibold">Emergency Plan</div>
-                                <div className="mt-0.5 text-black font-semibold">{clinical.emergencyPlan.split('·')[0]}</div>
-                                <div className="mt-0.5 text-black">{clinical.emergencyPlan.split('·').slice(1).join('·')}</div>
-                            </div>
-                            </div>
-                        </>
-                        )}
-                    </SectionCard>
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Secondary Conditions
+                                            </div>
+                                            <div className="mt-0.5">{clinical.secondaryConditions}</div>
+                                        </div>
 
-                    {/* Code Status & Safety Flags */}
-                    <SectionCard
-                        title="Code Status & Safety Flags"
-                        editing={codeStatusEditing}
-                        onEditClick={() => startEditing('codeStatus')}
-                        onCancel={() => cancelEditing('codeStatus')}
-                        onSave={() => saveEditing('codeStatus')}>
-                        {codeStatusEditing ? (
-                        <div className="grid gap-3 md:grid-cols-2">
-                            <DataFieldInput label="Code Status" id="codeStatus" value={codeStatus.codeStatus} onChange={(v) => updateCodeStatus('codeStatus', v)} />
-                            <DataFieldInput label="Preferred Hospital" id="preferredHospital" value={codeStatus.preferredHospital} onChange={(v) => updateCodeStatus('preferredHospital', v)} />
-                            <DataFieldInput label="Preferred Pharmacy" id="preferredPharmacy" value={codeStatus.preferredPharmacy} onChange={(v) => updateCodeStatus('preferredPharmacy', v)} />
-                            <DataFieldInput label="DME Vendor" id="dmeVendor" value={codeStatus.dmeVendor} onChange={(v) => updateCodeStatus('dmeVendor', v)} />
-                            <DataFieldInput label="Home Safety" id="homeSafety" type="textarea" value={codeStatus.homeSafety} onChange={(v) => updateCodeStatus('homeSafety', v)} rows={2} />
-                            <DataFieldInput label="Access / Gate Code" id="accessGateCode" value={codeStatus.accessGateCode} onChange={(v) => updateCodeStatus('accessGateCode', v)} />
-                        </div>
-                        ) : (
-                        <>
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Primary Physician
+                                            </div>
+                                            <div className="mt-0.5">{clinical.primaryPhysician}</div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Allergies (Summary)
+                                            </div>
+                                            <div className="mt-0.5 font-semibold text-[#971818e6]">
+                                                {clinical.allergiesSummary}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* DIVIDER */}
+                                    <div className="border-t border-gray-500 mt-3 mb-2"></div>
+
+                                    {/* BOTTOM CARDS — same style as screenshot */}
+                                    <div className="grid gap-3 md:grid-cols-3 text-[12px]">
+                                        {/* FALL RISK */}
+                                        <div className="border border-gray-500 px-3 py-2 bg-gray-100">
+                                            <div className="text-black uppercase ">Fall Risk</div>
+                                            <div className="mt-0.5 font-semibold text-amber-500">
+                                                {clinical.fallRisk}
+                                            </div>
+                                            <div className="mt-0.5 text-black">
+                                                2 falls in last 90 days
+                                            </div>
+                                        </div>
+
+                                        {/* SKILLED NEEDS */}
+                                        <div className="border border-gray-500 px-3 py-2 bg-gray-100">
+                                            <div className="text-black uppercase ">Skilled Needs</div>
+                                            <div className="mt-0.5 font-semibold text-black">
+                                                {clinical.skilledNeeds}
+                                            </div>
+                                            <div className="mt-0.5 text-black">
+                                                Re-eval due: {clinical.reevalDue}
+                                            </div>
+                                        </div>
+
+                                        {/* EMERGENCY PLAN */}
+                                        <div className="border border-gray-500 px-3 py-2 bg-gray-100">
+                                            <div className="text-black uppercase ">Emergency Plan</div>
+                                            <div className="mt-0.5 font-semibold text-black">
+                                                {clinical.emergencyPlan.split('·')[0]}
+                                            </div>
+                                            <div className="mt-0.5 text-black">
+                                                {clinical.emergencyPlan.split('·').slice(1).join('·')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+
+
+                            )}
+                        </SectionCard>
+
+                        {/* Code Status & Safety Flags */}
+                        <SectionCard
+                            title="Code Status & Safety Flags"
+                            editing={codeStatusEditing}
+                            editable={false}
+                            onEditClick={() => startEditing('codeStatus')}
+                            onCancel={() => cancelEditing('codeStatus')}
+                            onSave={() => saveEditing('codeStatus')}>
+                            {codeStatusEditing ? (
                             <div className="grid gap-3 md:grid-cols-2">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Code Status</div>
-                                <div className="mt-0.5 font-semibold">{codeStatus.codeStatus}</div>
+                                <DataFieldInput label="Code Status" id="codeStatus" value={codeStatus.codeStatus} onChange={(v) => updateCodeStatus('codeStatus', v)} />
+                                <DataFieldInput label="Preferred Hospital" id="preferredHospital" value={codeStatus.preferredHospital} onChange={(v) => updateCodeStatus('preferredHospital', v)} />
+                                <DataFieldInput label="Preferred Pharmacy" id="preferredPharmacy" value={codeStatus.preferredPharmacy} onChange={(v) => updateCodeStatus('preferredPharmacy', v)} />
+                                <DataFieldInput label="DME Vendor" id="dmeVendor" value={codeStatus.dmeVendor} onChange={(v) => updateCodeStatus('dmeVendor', v)} />
+                                <DataFieldInput label="Home Safety" id="homeSafety" type="textarea" value={codeStatus.homeSafety} onChange={(v) => updateCodeStatus('homeSafety', v)} rows={2} />
+                                <DataFieldInput label="Access / Gate Code" id="accessGateCode" value={codeStatus.accessGateCode} onChange={(v) => updateCodeStatus('accessGateCode', v)} />
                             </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Preferred Hospital</div>
-                                <div className="mt-0.5">{codeStatus.preferredHospital}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Preferred Pharmacy</div>
-                                <div className="mt-0.5">{codeStatus.preferredPharmacy}</div>
-                            </div>
-                            </div>
+                            ) : (
+                                <>
+                                    {/* 2-Column aligned grid */}
+                                    <div className="grid gap-3 md:grid-cols-2">
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Code Status
+                                            </div>
+                                            <div className="mt-0.5 ">
+                                                {codeStatus.codeStatus}
+                                            </div>
+                                        </div>
 
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Preferred Hospital
+                                            </div>
+                                            <div className="mt-0.5">
+                                                {codeStatus.preferredHospital}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Preferred Pharmacy
+                                            </div>
+                                            <div className="mt-0.5">
+                                                {codeStatus.preferredPharmacy}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                DME Vendor
+                                            </div>
+                                            <div className="mt-0.5">
+                                                {codeStatus.dmeVendor}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Home Safety
+                                            </div>
+                                            <div className="mt-0.5">
+                                                {codeStatus.homeSafety}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="text-[12px] text-black uppercase font-semibold">
+                                                Access / Gate Code
+                                            </div>
+                                            <div className="mt-0.5">
+                                                {codeStatus.accessGateCode}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+
+                            )}
+                        </SectionCard>
+
+                        {/* Functional & Psychosocial Snapshot */}
+                        <SectionCard
+                            title="Functional & Psychosocial Snapshot"
+                            editing={functionalEditing}
+                            editable={false}
+                            onEditClick={() => startEditing('functional')}
+                            onCancel={() => cancelEditing('functional')}
+                            onSave={() => saveEditing('functional')}>
+                            {functionalEditing ? (
                             <div className="grid gap-3 md:grid-cols-2">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">DME Vendor</div>
-                                <div className="mt-0.5">{codeStatus.dmeVendor}</div>
+                                <DataFieldInput label="Mobility Baseline" id="mobilityBaseline" value={functional.mobilityBaseline} onChange={(v) => updateFunctional('mobilityBaseline', v)} />
+                                <DataFieldInput label="Cognition" id="cognition" value={functional.cognition} onChange={(v) => updateFunctional('cognition', v)} />
+                                <DataFieldInput label="Behavior Risk" id="behaviorRisk" value={functional.behaviorRisk} onChange={(v) => updateFunctional('behaviorRisk', v)} />
+                                <DataFieldInput label="Cultural / Religious" id="culturalReligious" value={functional.culturalReligious} onChange={(v) => updateFunctional('culturalReligious', v)} />
                             </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Home Safety</div>
-                                <div className="mt-0.5 text-black">{codeStatus.homeSafety}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Access / Gate Code</div>
-                                <div className="mt-0.5">{codeStatus.accessGateCode}</div>
-                            </div>
-                            </div>
-                        </>
-                        )}
-                    </SectionCard>
-
-                    {/* Functional & Psychosocial Snapshot */}
-                    <SectionCard
-                        title="Functional & Psychosocial Snapshot"
-                        editing={functionalEditing}
-                        onEditClick={() => startEditing('functional')}
-                        onCancel={() => cancelEditing('functional')}
-                        onSave={() => saveEditing('functional')}
-                    >
-                        {functionalEditing ? (
-                        <div className="grid gap-3 md:grid-cols-2">
-                            <DataFieldInput label="Mobility Baseline" id="mobilityBaseline" value={functional.mobilityBaseline} onChange={(v) => updateFunctional('mobilityBaseline', v)} />
-                            <DataFieldInput label="Cognition" id="cognition" value={functional.cognition} onChange={(v) => updateFunctional('cognition', v)} />
-                            <DataFieldInput label="Behavior Risk" id="behaviorRisk" value={functional.behaviorRisk} onChange={(v) => updateFunctional('behaviorRisk', v)} />
-                            <DataFieldInput label="Cultural / Religious" id="culturalReligious" value={functional.culturalReligious} onChange={(v) => updateFunctional('culturalReligious', v)} />
-                            <div className="md:col-span-2">
-                            <DataFieldInput label="Communication Preferences" id="communicationPreferences" type="textarea" value={functional.communicationPreferences} onChange={(v) => updateFunctional('communicationPreferences', v)} rows={4} />
-                            </div>
-                        </div>
-                        ) : (
-                        <>
-                            <div className="grid gap-3 md:grid-cols-2">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Mobility Baseline</div>
-                                <div className="mt-0.5">{functional.mobilityBaseline}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Cognition</div>
-                                <div className="mt-0.5">{functional.cognition}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Behavior Risk</div>
-                                <div className="mt-0.5">{functional.behaviorRisk}</div>
-                            </div>
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold">Cultural / Religious</div>
-                                <div className="mt-0.5">{functional.culturalReligious}</div>
-                            </div>
-                            </div>
-
-                            <div>
-                            <div className="text-[12px] text-black uppercase font-semibold">Communication Preferences</div>
-                            <div className="mt-0.5 text-black whitespace-pre-wrap">{functional.communicationPreferences}</div>
-                            </div>
-                        </>
-                        )}
-                    </SectionCard>
-
-                    {/* Allergies & Problem List */}
-                    <SectionCard
-                        title="Allergies & Problem List"
-                        editing={allergiesEditing}
-                        onEditClick={() => startEditing('allergies')}
-                        onCancel={() => cancelEditing('allergies')}
-                        onSave={() => saveEditing('allergies')}>
-                        {allergiesEditing ? (
-                        <div className="grid gap-3 lg:grid-cols-1">
-                            <DataFieldInput label="Allergies (detailed)" id="allergiesDetailed" type="textarea" value={allergies.allergiesDetailed} onChange={(v) => updateAllergies('allergiesDetailed', v)} rows={4} />
-                            <DataFieldInput label="Problem List" id="problemList" type="textarea" value={allergies.problemList} onChange={(v) => updateAllergies('problemList', v)} rows={6} />
-                        </div>
-                        ) : (
-                        <div className="grid gap-3 lg:grid-cols-1">
-                            <div>
-                                <div className="text-[12px] text-black uppercase font-semibold mb-1">Allergies (detailed)</div>
-                                    <ul className="space-y-1 text-black">
-                                        {allergies.allergiesDetailed.split('\n').map((line, idx) => <li key={idx} className={idx === 0 ? "text-legacy-danger font-semibold" : ""}><span dangerouslySetInnerHTML={{ __html: line }} /></li>)}
-                                    </ul>
+                            ) : (
+                            <>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                <div>
+                                    <div className="text-[12px] text-black uppercase font-semibold">Mobility Baseline</div>
+                                    <div className="mt-0.5">{functional.mobilityBaseline}</div>
                                 </div>
+                                <div>
+                                    <div className="text-[12px] text-black uppercase font-semibold">Cognition</div>
+                                    <div className="mt-0.5">{functional.cognition}</div>
+                                </div>
+                                <div>
+                                    <div className="text-[12px] text-black uppercase font-semibold">Behavior Risk</div>
+                                    <div className="mt-0.5">{functional.behaviorRisk}</div>
+                                </div>
+                                <div>
+                                    <div className="text-[12px] text-black uppercase font-semibold">Cultural / Religious</div>
+                                    <div className="mt-0.5">{functional.culturalReligious}</div>
+                                </div>
+                                </div>
+                            </>
+                            )}
+                        </SectionCard>
+
+                        <SectionCard
+                            title="Communication Preferences"
+                            editable={false}
+                            onAddClick={() => setIsModalOpen(true)} >
                             <div>
-                            <div className="text-[12px] text-black uppercase font-semibold mb-1">Problem List</div>
-                                <ul className="space-y-1 text-black">
-                                    {allergies.problemList.split('\n').map((line, idx) => <li key={idx}><span dangerouslySetInnerHTML={{ __html: line }} /></li>)}
-                                </ul>
+                                {preferences.length > 0 ? (
+                                    preferences.map((pref, index) => (
+                                        <div key={index} className="flex justify-between items-center">
+                                            <div className="text-sm flex flex-row gap-1 items-center py-1 text-black">
+                                                <div className="h-1 w-1 rounded-full mr-2 bg-gray-700"></div>
+                                                <span>
+                                                    {pref}
+                                                </span>
+                                            </div>
+                                            <button
+                                                onClick={() => handleRemovePreference(index)}
+                                                className="retro-btn p-1 text-xs">
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="text-sm text-gray-500 py-2">No communication preferences added. Click '+ Add' to specify.</div>
+                                )}
                             </div>
-                        </div>
-                        )}
-                    </SectionCard>
-
-                </div>
-                {/* Care Team (editable) */}
+                        </SectionCard>
+                        
+                        <CommunicationModal
+                            isOpen={isModalOpen}
+                            onClose={() => setIsModalOpen(false)}
+                            onSubmit={handleAddPreference}/>
+                    </div>
                 </section>
-
-                {/* Non-editable tabs (visits, billing, documents) kept as-is in your second part - omitted for brevity */}
             </main>
         </div>
     );
 }
+
+
+const CommunicationModal = ({ isOpen, onClose, onSubmit }) => {
+    const [preference, setPreference] = useState('');
+
+    const handleSubmit = (e) => {
+        if (preference.trim()) {
+            onSubmit(preference.trim());
+            setPreference('');
+        }
+    };
+
+    return (
+        <RetroModal open={isOpen} onSave={handleSubmit} onClose={onClose} title="Add Communication Preference">
+            <form className="space-y-4">
+                <DataFieldInput
+                    label="Preference Detail"
+                    value={preference}
+                    onChange={setPreference}
+                    type="textarea"
+                    rows={3}
+                />
+            </form>
+        </RetroModal>
+    );
+};

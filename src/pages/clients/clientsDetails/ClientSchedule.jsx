@@ -139,7 +139,7 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
 };
 
 //add a new schedule
-const Modal = ({ isOpen, onClose, title }) => {
+export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
   const visitTypes = getGlobalVisitTypes();
   const allCaregivers = getGlobalCaregivers();
   const shiftTemplates = getGlobalShifts();
@@ -974,18 +974,18 @@ const ClientSchedule = () => {
 
           <ToastContainer />
             {/* Modal for new schedule */}
-            <Modal 
+            <BulkScheduleModal 
                 isOpen={isScheduleModalOpen} 
                 onClose={closeScheduleModal} 
                 title="New Schedule">
-            </Modal>
+            </BulkScheduleModal>
 
             {/* Modal for add caregiver */}
-            <Modal 
+            <BulkScheduleModal 
                 isOpen={isCaregiverModalOpen} 
                 onClose={closeCaregiverModal} 
                 title="Add Caregiver">
-            </Modal>
+            </BulkScheduleModal>
 
             {/**Page navigation */}
             <div className='w-full sticky top-0 z-3 flex overflow-x-auto whitespace-nowrap retro-tab-container flex-row bg-white'>

@@ -1,18 +1,16 @@
 import React, { useContext, useEffect, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
-import NewClientCardPop from './NewClientCardPop';
 import { getGlobalClients, VisitsContext } from '../../api/FetchContextApi';
-import CircularProgress from '@mui/material/CircularProgress';
-import { RetroModal } from '../../components/RetroModal';
 import Loader from '../../components/Loader';
+import NewClientForm from '../../components/clients/ClientFormModal';
 
 
 const AllClients = () => {
     const { loading  } = useContext(VisitsContext);
 
     const [searchTerm, setSearchTerm] = useState('');
-    const [isNewClientCardOpen, setIsNewClientCardOpen] = useState(false);
+    const[openModal, setOpenModal] = useState(false);
     const [selected, setSelected] = useState([]);
     const [fetchAllClients, setFetchAllClients] = useState(true);
 
@@ -38,7 +36,6 @@ const AllClients = () => {
     }, [searchTerm, allClients]);
 
     const handleOpenNewClientCard = () => setIsNewClientCardOpen(true);
-    const handleCloseNewClientCard = () => setIsNewClientCardOpen(false);
 
     const columns = [
         { key: "name", label: "Name" },
@@ -71,7 +68,7 @@ const AllClients = () => {
                             <SearchIcon className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-500" />
                         </div>
                         <button
-                            onClick={handleOpenNewClientCard}
+                            onClick={() => setOpenModal(true)}
                             className=" text-[14px] text-white font-semibold px-3 py-1 retro-btn background-color">
                             + New Client
                         </button>
@@ -88,13 +85,9 @@ const AllClients = () => {
                     route={'/allClients'}
                     routeColumn='name'/>
 
-                <RetroModal open={isNewClientCardOpen} large={true} onClose={handleCloseNewClientCard}  title="New client">
-                    <NewClientCardPop
-                        onClose={handleCloseNewClientCard}
-                        setFetchallClients={setFetchAllClients}
-                        fetchallClients={fetchAllClients}
-                        setAllClients={setAllClients}/>
-                </RetroModal>
+                <NewClientForm 
+                    openModal={openModal}
+                    setOpenModal={setOpenModal}/>
                 
             </div>
         </div>

@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Emar, PocADLs, PocHandOff, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, } from './pocComponents/Poc';
-import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
-import { DateFilter } from './Profile/subPages/subPagesComponents/DateFilter';
+import { Emar, PocADLs, PocIncidents, PocMedications, PocObservations, PocVitals, TodaysADLs, } from './pocComponents/Poc';
 import { ToastModal } from '../../../components/ToastModal';
 
 
@@ -346,7 +344,7 @@ const CareNotes = () => {
         activeTab === 'Vitals' ? (
           <PocVitals vitals={getLastAvailableData('vitals') || {}} showTodaysVitals={showTodaysVitals} setShowTodaysVitals={setShowTodaysVitals} />
         ) : activeTab === 'ADLs' ? (
-          <TodaysADLs selectedDateStr={selectedDateStr} todayStr={todayStr} />
+          <TodaysADLs selectedDateStr={selectedDateStr} selectedDate={selectedDate} setSelectedDate={setSelectedDate} todayStr={todayStr} />
         ) : activeTab === 'EMAR' ? (
           <Emar selectedDateStr={selectedDateStr} handleAdministerMedication={handleAdministerMedication} />
         ) : activeTab === 'PROGRESS' ? (
@@ -388,23 +386,6 @@ const CareNotes = () => {
         <div className='w-full flex flex-col gap-2  rounded-md shadow-md border bg-[#f8f8f8] border-gray-200'>
 
           <div className='flex flex-col-reverse overflow-auto md:flex-row pr-4 justify-between items-center retro-shadow'>
-
-            <div className="flex overflow-x-auto retro-tab-container">
-              {navLinks.map((item, index) => (
-                <div
-                  onClick={() => {
-                    setActiveTab(item);
-                    localStorage.setItem('pocNav', item);
-                  }}
-                  key={index}
-                  className={`cursor-pointer px-3 py-1 font-medium whitespace-nowrap text-xs ${activeTab === item ? 'retro-tab-active' : 'retro-tab-inactive'}`}  >
-                  <span className="uppercase ">{item}</span>
-                </div>
-              ))}
-            </div>
-            <div className='flex overflow-auto flex-row items-center gap-2 py-1'>
-              <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-            </div>
 
           </div>
           <div className='h-[68vh] overflow-auto'>

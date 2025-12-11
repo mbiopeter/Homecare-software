@@ -23,6 +23,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 
 import {
     UserX,
@@ -37,6 +38,7 @@ import {
 } from "lucide-react";
 import Loader from '../../components/Loader';
 import { VisitTypeModal } from './visitType';
+import { BulkScheduleModal } from '../clients/clientsDetails/ClientSchedule';
 
 
 const defaultColors = {
@@ -81,6 +83,7 @@ const SchedulingCalender = ({ type, data, name }) => {
 
 
   const baseButtons = [
+      { icon: <CalendarMonthOutlinedIcon fontSize='small' className='p-[2px]' />, name: 'Schedule visits' },
       { icon: <AddIcon fontSize='small' className='p-[2px]' />, name: 'Add a visit' },
       { icon: <SearchIcon fontSize='small' className='p-[2px]' />, name: 'Search' },
       { icon: <PrintIcon fontSize='small' className='p-[2px]' />, name: 'Print' },
@@ -90,7 +93,8 @@ const SchedulingCalender = ({ type, data, name }) => {
   const allButtons = [
       ...baseButtons,
       { icon: <ContentPasteIcon fontSize='small' className='p-[2px]' />, name: 'Clients with visits' },
-      { icon: <SendIcon fontSize='small' className='p-[2px]' />, name: 'Open visits' }
+      { icon: <SendIcon fontSize='small' className='p-[2px]' />, name: 'Open visits' },
+
   ];
 
   // ------------------------------------------------------
@@ -169,6 +173,7 @@ const SchedulingCalender = ({ type, data, name }) => {
 
   const [activeBtn, setActiveBtn] = useState('');
   const [showOpenVisits, setShowOpenVisits] = useState(false);
+  const [bulkScheduleModalOpen, setBulkScheduleModalOpen] = useState(false);
   const [showVisitsModification, setShowVisitsModification] = useState(false);
   const [showStandaloneVisitsModification, setShowStandaloneVisitsModification] = useState(false);
   const [activeVisit, setActiveVisit] = useState();
@@ -176,7 +181,14 @@ const SchedulingCalender = ({ type, data, name }) => {
 
   const renderPopups = () => (
     <>
-      <OpenVisits showOpenVisits={showOpenVisits} setShowOpenVisits={setShowOpenVisits} type={type} />
+      <OpenVisits 
+        showOpenVisits={showOpenVisits} 
+        setShowOpenVisits={setShowOpenVisits} 
+        type={type} />
+      <BulkScheduleModal 
+        isOpen={bulkScheduleModalOpen} 
+        onClose={() => setBulkScheduleModalOpen(false)} 
+        title="New Schedules"/>
       <StandaloneVisitModal   showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} />
       <VisitsModification
         showVisitsModification={showVisitsModification}
@@ -275,7 +287,10 @@ const SchedulingCalender = ({ type, data, name }) => {
 
     } else if (name === 'Search') {
       setSearchFilter(true);
-    } else if (name === 'Open visits') {
+    } else if (name === 'Schedule visits'){
+      setBulkScheduleModalOpen(true)
+    }
+    else if (name === 'Open visits') {
       const unassignedVisits = initialVisits?.filter(v => v?.status?.toLowerCase() === 'unassigned');
       setVisits(unassignedVisits);
       setIsSearching(true);

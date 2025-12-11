@@ -45,6 +45,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Loader from '../../../../components/Loader';
 import { getGlobalCaregiverDetails, getGlobalClientDetails, VisitsContext } from '../../../../api/FetchContextApi';
+import { DateFilter } from '../Profile/subPages/subPagesComponents/DateFilter';
 
 
 //EMAR MODALS
@@ -5439,7 +5440,7 @@ export const PocIncidents = () => {
 };
 
 
-export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
+export const TodaysADLs = ({ selectedDateStr, todayStr,setSelectedDate ,selectedDate}) => {
     const {clientId} = useParams()
     const [tasks, setTasks] = useState([]);
 
@@ -5790,13 +5791,14 @@ export const TodaysADLs = ({ selectedDateStr, todayStr }) => {
                         <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
                             <span className='text-[16px] hidden lg:flex'>ADLS</span>
                             <div className="flex items-center space-x-2">
-                                <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-sm">
+                                <button className="retro-btn hidden lg:flex items-center space-x-1 py-1 px-3 text-xs">
                                     <span className="w-2 h-2 bg-green-500 rounded-full"></span>
                                     <span>{formattedDateTime}</span>
                                 </button>
-                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={() => setShowSettingsModal(true)}>Settings</button>
-                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={exportToExcel}>Export</button>
-                                <button className="retro-btn py-1 px-4 2ext-sm" onClick={handlePrint}>Print</button>
+                                <button className="retro-btn py-1 px-4 text-xs" onClick={() => setShowSettingsModal(true)}>Settings</button>
+                                <button className="retro-btn py-1 px-4 text-xs" onClick={exportToExcel}>Export</button>
+                                <button className="retro-btn py-1 px-4 text-xs" onClick={handlePrint}>Print</button>
+                                <DateFilter selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
                             </div>
                         </div>
                         {/* Summary Cards and Action Buttons */}

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { Edit } from 'lucide-react';
-
+import { Pencil as Edit, Trash2, ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { getGlobalClientDetails } from '../../api/FetchContextApi';
 import PatientView from './components/profile/Overview';
 import { RetroModal } from '../../components/RetroModal';
@@ -13,36 +13,50 @@ import Activity from './components/profile/Activity';
 import RecentVisits from './components/profile/RecentVisits';
 import Referral from './components/profile/Referral';
 import ClientNotes from './components/profile/Notes';
+import Tooltip from '@mui/material/Tooltip';
+import CareTeam from './components/profile/CareTeam';
+import AllergiesAndProblemsSection from './components/profile/Allergies';
 
-const DataField = ({ label, value }) => (
-    <div className=''>
-        <div className="uppercase tracking-wide text-[12px] font-semibold mb-0.5">
+const DataField = ({ label, value, className }) => (
+    <div className='grid grid-cols-4'>
+        <div className={`uppercase tracking-wide text-[12px] font-semibold mb-0.5 ${className}`}>
             {label}
         </div>
-        <div className="text-[12px]">
+        <div className={`text-[12px] col-span-3`}>
             {value || 'N/A'}
         </div>
     </div>
 );
 
-const SectionCard = ({ title, onEditClick, children }) => {
+const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue }) => {
     return (
-        <div className="bg-white border  shadow-legacy">
-            <div className="flex items-center justify-between px-2 py-1 background-color border-b">
+        <div className="bg-white border shadow-legacy" >
+            <Tooltip className="flex items-center justify-between px-2 py-1 background-color border-b" title={toolTipvalue}>
                 <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
                     {title}
                 </h3>
 
                 <div className="flex items-center gap-2">
-                    <button
-                        onClick={onEditClick}
-                        className="retro-btn p-1 flex items-center justify-center"
-                        aria-label={`Edit ${title}`}
-                        type="button">
-                        <Edit size={14} />
-                    </button>
+                    {onAddClick && (
+                        <button
+                            onClick={onAddClick}
+                            className="retro-btn p-1 flex items-center justify-center"
+                            aria-label={`Add ${title.replace(' & Contacts', '')}`}
+                            type="button">
+                            <Plus size={14} />
+                        </button>
+                    )}
+                    {onEditClick && (
+                        <button
+                            onClick={onEditClick}
+                            className="retro-btn p-1 flex items-center justify-center"
+                            aria-label={`Edit ${title}`}
+                            type="button">
+                            <Edit size={14} />
+                        </button>
+                    )}
                 </div>
-            </div>
+            </Tooltip>
 
             <div className="p-2">{children}</div>
         </div>
@@ -99,14 +113,127 @@ const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [
     );
 };
 
+
+const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDelete }) => {
+    const displayContact = (party.phone && party.email) ? `${party.phone} · ${party.email}` : party.phone || party.email || 'N/A';
+
+    return (
+        <div className="relative border py-2 px-12 space-y-1 bg-white shadow-inner ">
+            <div className="flex items-center justify-between">
+                <div className="font-semibold text-[15px] text-black">{party.name}</div>
+                <div className="flex items-center gap-1">
+                    <span className="text-[12px] px-1.5 py-0.5 rounded-full border border-gray-400 background-color bg-white text-black">
+                        {party.type}
+                    </span>
+                    <span className='text-[10px] font-bold text-green-600'>
+                        {currentNumber}/{totalLength}
+                    </span>
+                </div>
+            </div>
+            <div>
+
+            </div>
+            <div className='flex flex-row items-end justify-between'>
+                <div className='flex flex-col gap-[2px]'>
+                    <div className="text-black text-[12px]">{party.role}</div>
+                    <div className="text-[12px] text-black">{displayContact}</div>
+                    <div className="text-[12px] text-black">{party.address}</div>
+                </div>
+                <div className='flex flex-rw gap-2 items-center'>
+                    <button
+                        onClick={onEdit}
+                        className="retro-btn p-1 flex items-center justify-center text-white"
+                        aria-label="Edit Responsible Party"
+                        type="button">
+                        <Edit size={12} />
+                    </button>
+                    <button
+                        onClick={onDelete}
+                        className="retro-btn p-1 flex items-center justify-center text-white"
+                        aria-label="Delete Responsible Party"
+                        type="button">
+                        <Trash2 size={12} />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
 const tabComponents = {
     overview: PatientView,
     demographic: Demographic,
     activity: Activity,
     recentVisits: RecentVisits,
+    careTeam: CareTeam,
     referral: Referral,
     notes: ClientNotes,
+    allergies: AllergiesAndProblemsSection,
 };
+
+
+const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
+    const roleOptions = ["Daughter · Financial & Medical", "Son · Financial only", "Spouse · Medical only", "Friend · Emergency only", "Other"];
+    const typeOptions = ["Primary Poa", "B · Contact", "C · Other"];
+
+    return (
+        <div className="space-y-3">
+            {isAdding && (
+                <DataFieldInput
+                    label="Name"
+                    id="name"
+                    value={modalDraft.name}
+                    onChange={(v) => updateModalDraft('name', v)}
+                />
+            )}
+            <DataFieldInput
+                label="Role / Relationship"
+                id="role"
+                type="select"
+                options={roleOptions}
+                value={modalDraft.role}
+                onChange={(v) => updateModalDraft('role', v)}
+            />
+
+            {/* Type can be edited */}
+            <DataFieldInput
+                label="Type"
+                id="type"
+                type="select"
+                options={typeOptions}
+                value={modalDraft.type}
+                onChange={(v) => updateModalDraft('type', v)}
+            />
+
+            {/* 2. UPDATED: Separate Phone and Email fields */}
+            <DataFieldInput
+                label="Email"
+                id="email"
+                type="email"
+                value={modalDraft.email}
+                onChange={(v) => updateModalDraft('email', v)}
+            />
+            <DataFieldInput
+                label="Phone"
+                id="phone"
+                type="tel"
+                value={modalDraft.phone}
+                onChange={(v) => updateModalDraft('phone', v)}
+            />
+            
+            <DataFieldInput
+                label="Address"
+                id="address"
+                type="textarea"
+                value={modalDraft.address}
+                onChange={(v) => updateModalDraft('address', v)}
+                rows={3}
+            />
+        </div>
+    );
+};
+
 
 const ClientProfilePage = () => {
     const { clientName, clientId } = useParams();
@@ -116,51 +243,86 @@ const ClientProfilePage = () => {
     const allClientDetails = getGlobalClientDetails();
     const [selectedClient, setSelectedClient] = useState({});
 
-    const [contacts, setContacts] = useState({
-        primaryName: 'M Johnson',
-        primaryRole: 'Daughter · Financial & Medical',
-        primaryPhoneEmail: '(509) 555-0283 · mary.johnson@example.com',
-        backupName: 'T Johnson',
-        backupRole: 'Son · Financial only',
-        backupPhone: '(509) 555-0321',
-        note: 'Responsible parties are used for billing communications, care updates, and family portal access.',
-        primaryAddress: '214 N Maple St Yakima, WA 98908'
-    });
+    const [responsibleParties, setResponsibleParties] = useState([
+        {
+            id: 1,
+            name: 'M Johnson',
+            role: 'Daughter · Financial & Medical',
+            phone: '(509) 555-0283', 
+            email: 'mary.johnson@example.com', 
+            address: '214 N Maple St Yakima, WA 98908',
+            type: 'Primary Poa',
+        },
+        {
+            id: 2,
+            name: 'T Johnson',
+            role: 'Son · Financial only',
+            phone: '(509) 555-0321', 
+            email: 't.johnson@example.com', 
+            address: '350 E Main St Selah, WA 98942',
+            type: 'B · Contact',
+        },
+    ]);
 
-    const [careTeam, setCareTeam] = useState({
-        primaryCaregivers: 'Garcia, Ana — Primary weekday caregiver (AM visits)\nLee, Marcus — Evening / companion visits',
-        rnCaseManager: 'RN: Sarah Mitchell',
-        scheduler: 'Jane Smith (Scheduler / Admin)',
-        caseManager: 'RN: Sarah Mitchell'
-    });
+    const [responsiblePartiesNote] = useState('Responsible parties are used for billing communications, care updates, and family portal access.');
+
+    const [currentPartyIndex, setCurrentPartyIndex] = useState(0);
+    const [editingParty, setEditingParty] = useState(null); 
+    const [isAddingParty, setIsAddingParty] = useState(false);
+    const [slideDirection, setSlideDirection] = useState(null);
+
 
     const [modalSection, setModalSection] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalDraft, setModalDraft] = useState(null);
 
-    const openEditModal = (section) => {
-        switch (section) {
-            case 'profile':
-                setModalDraft({
-                    phone: selectedClient?.phone || '',
-                    email: selectedClient?.email || '',
-                    serviceAddress: selectedClient?.serviceAddress || contacts.primaryAddress || ''
-                });
-                setModalSection('profile');
-                setModalOpen(true);
-                break;
-            case 'contacts':
-                setModalDraft({ ...contacts });
-                setModalSection('contacts');
-                setModalOpen(true);
-                break;
-            case 'careTeam':
-                setModalDraft({ ...careTeam });
-                setModalSection('careTeam');
-                setModalOpen(true);
-                break;
-            default:
-                break;
+
+    const nextParty = () => {
+        if (responsibleParties.length > 0) {
+            setCurrentPartyIndex((prevIndex) =>
+                (prevIndex + 1) % responsibleParties.length
+            );
+        }
+    };
+
+    const prevParty = () => {
+        if (responsibleParties.length > 0) {
+            setSlideDirection('right');
+            setCurrentPartyIndex((prevIndex) =>
+                (prevIndex - 1 + responsibleParties.length) % responsibleParties.length
+            );
+        }
+    };
+
+    const openResponsiblePartyEditModal = (party) => {
+        setEditingParty(party);
+        setModalDraft({ ...party });
+        setModalSection('responsiblePartyEdit');
+        setModalOpen(true);
+    };
+
+    const openResponsiblePartyAddModal = () => {
+        setIsAddingParty(true);
+        setModalDraft({
+            name: '',
+            role: '',
+            phone: '',
+            email: '',
+            address: '',
+            type: 'B · Contact',
+        });
+        setModalSection('responsiblePartyAdd');
+        setModalOpen(true);
+    };
+
+    const handleDeleteParty = (partyId) => {
+        if (window.confirm('Are you sure you want to delete this responsible party?')) {
+            setResponsibleParties((prevParties) =>
+                prevParties.filter((p) => p.id !== partyId)
+            );
+            if (currentPartyIndex >= responsibleParties.length - 1) {
+                setCurrentPartyIndex(Math.max(0, responsibleParties.length - 2));
+            }
         }
     };
 
@@ -168,29 +330,26 @@ const ClientProfilePage = () => {
         setModalOpen(false);
         setModalSection(null);
         setModalDraft(null);
+        setEditingParty(null);
+        setIsAddingParty(false);
     };
 
     const saveModal = () => {
+        if (!modalDraft) return;
+
         switch (modalSection) {
-            case 'profile':
-                if (modalDraft) {
-                    setSelectedClient(prev => ({
-                        ...prev,
-                        phone: modalDraft.phone,
-                        email: modalDraft.email,
-                        serviceAddress: modalDraft.serviceAddress
-                    }));
-                }
+            case 'responsiblePartyEdit':
+                setResponsibleParties(prevParties =>
+                    prevParties.map(p => (p.id === modalDraft.id ? modalDraft : p))
+                );
                 break;
-            case 'contacts':
-                if (modalDraft) {
-                    setContacts({ ...modalDraft });
-                }
-                break;
-            case 'careTeam':
-                if (modalDraft) {
-                    setCareTeam({ ...modalDraft });
-                }
+
+            case 'responsiblePartyAdd':
+                setResponsibleParties(prevParties => [
+                    ...prevParties,
+                    { ...modalDraft, id: Date.now() } 
+                ]);
+                setCurrentPartyIndex(responsibleParties.length); 
                 break;
             default:
                 break;
@@ -210,15 +369,20 @@ const ClientProfilePage = () => {
     }, [clientId, allClientDetails]);
 
     useEffect(() => {
-        console.log('selectedClient', JSON.stringify(selectedClient, null, 4));
-    }, [selectedClient]);
+        if (currentPartyIndex >= responsibleParties.length) {
+            setCurrentPartyIndex(Math.max(0, responsibleParties.length - 1));
+        }
+    }, [responsibleParties, currentPartyIndex]);
+
 
     const tabs = [
         { id: 'overview', label: 'Overview' },
         { id: 'demographic', label: 'Demographic' },
+        { id: 'allergies', label: 'Allergies' },
         { id: 'referral', label: 'Intake & Referral' },
         { id: 'activity', label: 'Activity' },
         { id: 'recentVisits', label: 'Recent visits' },
+        { id: 'careTeam', label: 'Care Team' },
         { id: 'notes', label: 'Notes' },
     ];
 
@@ -242,7 +406,6 @@ const ClientProfilePage = () => {
             console.log("No image uploaded");
             return;
         }
-
         try {
             setImageLoading(true);
             const token = localStorage.getItem("token");
@@ -253,7 +416,6 @@ const ClientProfilePage = () => {
             const fileType = file.type;
             const fileSize = file.size;
 
-            // clean base64
             const fileBase64 = base64.split(",")[1];
 
             const requestBody = {
@@ -289,6 +451,24 @@ const ClientProfilePage = () => {
         }
     };
 
+    const currentParty = responsibleParties[currentPartyIndex];
+    const canGoPrev = responsibleParties.length > 1 && currentPartyIndex > 0;
+    const canGoNext = responsibleParties.length > 1 && currentPartyIndex < responsibleParties.length - 1;
+
+    const variants = {
+        enter: (direction) => ({
+            x: direction === 'left' ? '100%' : '-100%', 
+            opacity: 0,
+        }),
+        center: {
+            x: 0,
+            opacity: 1, 
+        },
+        exit: (direction) => ({
+            x: direction === 'left' ? '-100%' : '100%',
+            opacity: 0,
+        }),
+    };
     return (
         <div className="antialiased">
             <div className="flex items-center justify-center p-2">
@@ -338,29 +518,33 @@ const ClientProfilePage = () => {
                                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b45309] bg-[#b4530936] text-[#b45309] text-[12px] font-semibold">
                                                     Fall Risk • High
                                                 </span>
-                                            </div>
-
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    onClick={() => openEditModal('profile')}
-                                                    className='retro-btn p-1 flex items-center justify-center'
-                                                    aria-label="Edit Profile">
-                                                    <Edit size={14} />
-                                                </button>
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#b40926] bg-[#b409262b] text-[#b40926] text-[12px] font-semibold">
+                                                    Do Not Schedule New Caregivers
+                                                </span>
                                             </div>
                                         </div>
 
                                         <div className="p-2">
                                             <div className="grid grid-cols-1 gap-1">
-                                                <DataField label="Mobile" value={selectedClient?.phone || 'Not in file'} />
-                                                <div className="col-span-1">
-                                                    <DataField label="Email" value={selectedClient?.email || 'Not in file'} />
-                                                </div>
+                                                <DataField  label='Name' value={`: ${clientName}` || 'Not in file'} />
                                             </div>
-                                            <div className="grid grid-cols-1 mt-2">
-                                                <div>
-                                                    <DataField label="Service Address" value={selectedClient?.serviceAddress || contacts.primaryAddress || 'Not in file'} />
-                                                </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='Client ID'  value={`: ${selectedClient?.id}` || 'Not in file'} />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='DOB'  value={`${`: ${selectedClient?.dateOfBirth}`}(67 Years)` || 'Not in file'} />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='Primary Payer'  value=': John Doe' />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='Plan'  value=': G' />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='Phone'   value={`: ${selectedClient?.phone}` || 'Not in file'} />
+                                            </div>
+                                            <div className="grid grid-cols-1 gap-1">
+                                                <DataField label='Email'   value={`: ${selectedClient?.email}` || 'Not in file'} />
                                             </div>
                                         </div>
                                     </div>
@@ -369,87 +553,81 @@ const ClientProfilePage = () => {
 
                             <SectionCard
                                 title="Responsible Parties & Contacts"
-                                onEditClick={() => openEditModal('contacts')}>
-                                <>
-                                    <div className="grid gap-3 md:grid-cols-2">
-                                        <div className="border   p-2 space-y-1">
-                                            <div className="flex items-center justify-between">
-                                                <div className="font-semibold text-[15px] text-black">{contacts.primaryName}</div>
-                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border  background-color bg-white text-black">Primary Poa</span>
-                                            </div>
-                                            <div className="text-black text-[12px]">{contacts.primaryRole}</div>
-                                            <div className="text-[12px] text-black">{contacts.primaryPhoneEmail}</div>
-                                            <div className="text-[12px] text-black">{contacts.primaryAddress}</div>
-                                        </div>
+                                onEditClick={null}
+                                toolTipvalue={responsiblePartiesNote}
+                                onAddClick={openResponsiblePartyAddModal}>
+                                <div className="relative">
+                                    {currentParty ? (
+                                        <motion.div
+                                            key={currentParty.id}
+                                            custom={slideDirection}
+                                            variants={variants}
+                                            initial="enter"
+                                            animate="center"
+                                            transition={{
+                                                x: { type: "spring", stiffness: 300, damping: 30 },
+                                                opacity: { duration: 0.2 }
+                                            }}>
+                                            <ResponsiblePartyView
+                                                currentNumber={currentPartyIndex + 1}
+                                                totalLength={responsibleParties.length}
+                                                party={currentParty}
+                                                onEdit={() => openResponsiblePartyEditModal(currentParty)}
+                                                onDelete={() => handleDeleteParty(currentParty.id)}/>
+                                        </motion.div>
+                                    ) : (
+                                        <div className="text-center text-sm text-gray-500 py-4">No responsible parties added. Click '+' to add one.</div>
+                                    )}
 
-                                        <div className="border   p-2 space-y-1">
-                                            <div className="flex items-center justify-between">
-                                                <div className="font-semibold text-[15px] text-black ">{contacts.backupName}</div>
-                                                <span className="text-[12px] px-1.5 py-0.5 rounded-full border background-color text-nowrap bg-white text-black">B • Contact</span>
-                                            </div>
-                                            <div className="text-black text-[12px]">{contacts.backupRole}</div>
-                                            <div className="text-[12px] text-black">{contacts.backupPhone}</div>
-                                        </div>
-                                    </div>
+                                    {responsibleParties.length > 1 && (
+                                        <>
+                                            <button
+                                                onClick={prevParty}
+                                                disabled={!canGoPrev}
+                                                className={`absolute left-2 top-10 p-1 bg-white border shadow-md rounded-full transition ${!canGoPrev ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+                                                aria-label="Previous Responsible Party">
+                                                <ArrowLeft size={18} />
+                                            </button>
 
-                                    <div className="text-[12px] text-black mt-2">{contacts.note}</div>
-                                </>
+                                            <button
+                                                onClick={nextParty}
+                                                disabled={!canGoNext}
+                                                className={`absolute right-2 top-10 p-1 bg-white border shadow-md rounded-full transition ${!canGoNext ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+                                                aria-label="Next Responsible Party">
+                                                <ArrowRight size={18} />
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
                             </SectionCard>
 
 
-                            <div className="bg-white border   shadow-legacy">
+                            <div className="bg-white border shadow-legacy">
                                 <h3 className="text-[11px] font-semibold border-b text-white uppercase tracking-wide p-2 back-color">
                                     At a Glance (Last 30 days)
                                 </h3>
-                                <div className="grid gap-3 grid-cols-1 md:grid-cols-3  p-2 text-[11px]">
-                                    <div className="border   px-2 py-2">
+                                <div className="grid gap-3 grid-cols-1 md:grid-cols-3 p-2 text-[11px]">
+                                    <div className="border px-2 py-2">
                                         <div className="text-[12px] text-black uppercase font-semibold">Completed Visits</div>
                                         <div className="mt-1 text-[15px] font-semibold text-black">18</div>
                                         <div className="text-[12px] text-black">0 missed · 1 late</div>
                                     </div>
-                                    <div className="border   px-3 py-2">
+                                    <div className="border px-3 py-2">
                                         <div className="text-[12px] text-black uppercase font-semibold">Hours of Care</div>
                                         <div className="mt-1 text-[15px] font-semibold text-black">72.5</div>
                                         <div className="text-[12px] text-black">Avg 18.1 hrs / week</div>
                                     </div>
-                                    <div className="border   px-3 py-2">
+                                    <div className="border px-3 py-2">
                                         <div className="text-[12px] text-black uppercase font-semibold">Open Tasks</div>
                                         <div className="mt-1 text-[15px] font-semibold text-black">3</div>
                                         <div className="text-[12px] text-black">1 med refill</div>
                                     </div>
                                 </div>
                             </div>
-
-                            {/* Care Team (editable) */}
-                            <SectionCard
-                                title="Care Team"
-                                onEditClick={() => openEditModal('careTeam')}>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-                                    <div>
-                                        <div className="text-[12px] text-black uppercase font-semibold">Primary Caregivers</div>
-                                        <ul className="mt-0.5 space-y-0.5 text-black">
-                                            {careTeam.primaryCaregivers.split('\n').map((line, idx) => <li key={idx}>{line}</li>)}
-                                        </ul>
-                                    </div>
-
-                                    <div>
-                                        <div className="text-[12px] text-black uppercase font-semibold">RN / Case Manager</div>
-                                        <div className="mt-0.5">{careTeam.rnCaseManager}</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-[12px] text-black uppercase font-semibold">Scheduler</div>
-                                        <div className="mt-0.5">{careTeam.scheduler}</div>
-                                    </div>
-                                    <div>
-                                        <div className="text-[12px] text-black uppercase font-semibold">Case Manager</div>
-                                        <div className="mt-0.5">{careTeam.caseManager}</div>
-                                    </div>
-                                </div>
-                            </SectionCard>
                         </aside>
 
                         {/* RIGHT COLUMN: TABBED DETAILS */}
-                        <main className="bg-white border  flex flex-col">
+                        <main className="bg-white border flex flex-col">
                             {/* Tabs header */}
                             <div className="border-b px-2 table-background-color">
                                 <nav className="flex flex-wrap gap-1 text-[11px]" aria-label="Profile sections">
@@ -480,159 +658,28 @@ const ClientProfilePage = () => {
                 </div>
             </div>
 
-            {/* RetroModal: Profile / Contacts / CareTeam modals */}
+            {/* RetroModal: Profile / Responsible Party CRUD / CareTeam modals */}
             <RetroModal
                 open={modalOpen}
                 onClose={closeModal}
                 title={
-                    modalSection === 'profile'
-                        ? 'Edit Profile'
-                        : modalSection === 'contacts'
-                            ? 'Edit Responsible Parties & Contacts'
-                            : modalSection === 'careTeam'
-                                ? 'Edit Care Team'
-                                : 'Edit'
-                }
+                    modalSection === 'responsiblePartyEdit' ? `Edit Contact & Role for: ${editingParty?.name}`: modalSection === 'responsiblePartyAdd' ? 'Add New Responsible Party': 'Modal'}
                 onSave={saveModal}
-                onClear={null}>
-                {/* PROFILE EDIT */}
-                {modalSection === 'profile' && modalDraft && (
-                    <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-1">
-                            <div>
-                                <DataFieldInput
-                                    label="Mobile"
-                                    id="edit_mobile"
-                                    value={modalDraft.phone}
-                                    onChange={(v) => updateModalDraft('phone', v)}
-                                />
-                                <DataFieldInput
-                                    label="Email"
-                                    id="edit_email"
-                                    type="email"
-                                    value={modalDraft.email}
-                                    onChange={(v) => updateModalDraft('email', v)}
-                                />
-                            </div>
-                            <div>
-                                <DataFieldInput
-                                    label="Service Address"
-                                    id="edit_serviceAddress"
-                                    type="textarea"
-                                    value={modalDraft.serviceAddress}
-                                    onChange={(v) => updateModalDraft('serviceAddress', v)}
-                                    rows={5}
-                                />
-                            </div>
-                        </div>
-                    </div>
+                saveText={isAddingParty ? 'Add Party' : 'Save Changes'}>
+                {modalDraft && modalSection === 'responsiblePartyAdd' && (
+                    <ResponsiblePartyFields
+                        modalDraft={modalDraft}
+                        updateModalDraft={updateModalDraft}
+                        isAdding={true}
+                    />
                 )}
 
-                {/* CONTACTS EDIT (no add/delete) */}
-                {modalSection === 'contacts' && modalDraft && (
-                    <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-1">
-                            <div className="border p-2 space-y-1">
-                                <DataFieldInput
-                                    label="Primary Contact Name"
-                                    id="primaryName"
-                                    value={modalDraft.primaryName}
-                                    onChange={(v) => updateModalDraft('primaryName', v)}
-                                />
-                                <DataFieldInput
-                                    label="Primary Role / Relationship"
-                                    id="primaryRole"
-                                    value={modalDraft.primaryRole}
-                                    onChange={(v) => updateModalDraft('primaryRole', v)}
-                                />
-                                <DataFieldInput
-                                    label="Primary Phone / Email"
-                                    id="primaryPhoneEmail"
-                                    value={modalDraft.primaryPhoneEmail}
-                                    onChange={(v) => updateModalDraft('primaryPhoneEmail', v)}
-                                />
-                                <DataFieldInput
-                                    label="Primary Address"
-                                    id="primaryAddress"
-                                    type="textarea"
-                                    value={modalDraft.primaryAddress}
-                                    onChange={(v) => updateModalDraft('primaryAddress', v)}
-                                    rows={3}
-                                />
-                            </div>
-
-                            <div className="border p-2 space-y-1">
-                                <DataFieldInput
-                                    label="Backup Contact Name"
-                                    id="backupName"
-                                    value={modalDraft.backupName}
-                                    onChange={(v) => updateModalDraft('backupName', v)}
-                                />
-                                <DataFieldInput
-                                    label="Backup Role"
-                                    id="backupRole"
-                                    value={modalDraft.backupRole}
-                                    onChange={(v) => updateModalDraft('backupRole', v)}
-                                />
-                                <DataFieldInput
-                                    label="Backup Phone"
-                                    id="backupPhone"
-                                    value={modalDraft.backupPhone}
-                                    onChange={(v) => updateModalDraft('backupPhone', v)}
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <DataFieldInput
-                                label="Notes"
-                                id="contactsNote"
-                                type="textarea"
-                                value={modalDraft.note}
-                                onChange={(v) => updateModalDraft('note', v)}
-                                rows={4}
-                            />
-                        </div>
-                    </div>
-                )}
-
-                {/* CARE TEAM EDIT */}
-                {modalSection === 'careTeam' && modalDraft && (
-                    <div className="space-y-3">
-                        <div className="grid gap-3 md:grid-cols-1">
-                            <div>
-                                <DataFieldInput
-                                    label="Primary Caregivers (one per line)"
-                                    id="primaryCaregivers"
-                                    type="textarea"
-                                    value={modalDraft.primaryCaregivers}
-                                    onChange={(v) => updateModalDraft('primaryCaregivers', v)}
-                                    rows={6}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <DataFieldInput
-                                    label="RN / Case Manager"
-                                    id="rnCaseManager"
-                                    value={modalDraft.rnCaseManager}
-                                    onChange={(v) => updateModalDraft('rnCaseManager', v)}
-                                />
-                                <DataFieldInput
-                                    label="Scheduler"
-                                    id="scheduler"
-                                    value={modalDraft.scheduler}
-                                    onChange={(v) => updateModalDraft('scheduler', v)}
-                                />
-                                <DataFieldInput
-                                    label="Case Manager"
-                                    id="caseManager"
-                                    value={modalDraft.caseManager}
-                                    onChange={(v) => updateModalDraft('caseManager', v)}
-                                />
-                            </div>
-                        </div>
-                    </div>
+                {modalDraft && modalSection === 'responsiblePartyEdit' && (
+                    <ResponsiblePartyFields
+                        modalDraft={modalDraft}
+                        updateModalDraft={updateModalDraft}
+                        isAdding={false}
+                    />
                 )}
             </RetroModal>
         </div>

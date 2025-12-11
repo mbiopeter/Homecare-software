@@ -145,15 +145,6 @@ const CareGiver = () => {
                         route={'/caregiver'}
                         routeColumn='name'/>
 
-                    {/* New Caregiver Popup */}
-{/*                     {isPopupOpen && (
-                    <RetroModal open={isPopupOpen} large={true} onClose={handleClosePopup} onSave={handleSaveCaregiver} title="Incidents">
-                        <NewCaregiverPopup
-                            onClose={handleClosePopup}
-                            onSubmit={handleSaveCaregiver}
-                        />
-                    </RetroModal>
-                    )} */}
                 </div>
                 <UserCaregiverModal
                     type="Caregiver"

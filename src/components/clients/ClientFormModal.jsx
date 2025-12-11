@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RetroModal } from '../RetroModal';
 
 
 const computeAgeFromDob = (dob) => {
@@ -52,7 +53,7 @@ const getInitialState = () => ({
     docsNotes: '',
 });
 
-const NewClientForm = () => {
+const NewClientForm = ({openModal, setOpenModal}) => {
     const [formData, setFormData] = useState(getInitialState);
     const [computedAge, setComputedAge] = useState('');
 
@@ -258,10 +259,9 @@ const NewClientForm = () => {
         return payload;
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    const handleSubmit = () => {
         const payload = buildClientPayload();
-        console.log("New client payload JSON:", JSON.stringify(payload, null, 2));
+        console.log("New client payload JSON:", JSON.stringify(payload, null, 4));
         alert("Client created successfully! (See console for payload.)");
     };
 
@@ -271,10 +271,39 @@ const NewClientForm = () => {
         alert("Form saved as draft. You can continue later.");
     };
 
+    const scrollToSection = (id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    };
+
     return (
-        <div className="bg-legacy-background p-4 min-h-screen">
-            <main className="mx-auto space-y-4">
-                <form id="new-client-form" onSubmit={handleSubmit} className="space-y-4">
+        <RetroModal
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            title='New Client'
+            type='New'
+            onDraft={handleSaveDraft}
+            onSave={handleSubmit}>
+            <main className="mx-auto">
+                <div className="flex gap-2 flex-wrap border-t border-l border-r bg-white p-2 z-10">
+                    <button onClick={() => scrollToSection("section-identity")} className="retro-btn text-[10px]">Identity</button>
+                    <button onClick={() => scrollToSection("section-intake")} className="retro-btn text-[10px]">Intake</button>
+                    <button onClick={() => scrollToSection("section-demographics")} className="retro-btn text-[10px]">Demographics</button>
+                    <button onClick={() => scrollToSection("section-contacts")} className="retro-btn text-[10px]">Contacts</button>
+                    <button onClick={() => scrollToSection("section-clinical")} className="retro-btn text-[10px]">Clinical</button>
+                    <button onClick={() => scrollToSection("section-functional")} className="retro-btn text-[10px]">Functional</button>
+                    <button onClick={() => scrollToSection("section-code-safety")} className="retro-btn text-[10px]">Code/Safety</button>
+                    <button onClick={() => scrollToSection("section-care-team")} className="retro-btn text-[10px]">Care Team</button>
+                    <button onClick={() => scrollToSection("section-billing")} className="retro-btn text-[10px]">Billing</button>
+                    <button onClick={() => scrollToSection("section-docs")} className="retro-btn text-[10px]">Documents</button>
+                </div>
+
+                <form id="new-client-form" onSubmit={handleSubmit} className="space-y-4 ">
 
                     {/* ==================================== */}
                     {/* 1. IDENTITY & CONTEXT (Screen 1)     */}
@@ -1003,36 +1032,9 @@ const NewClientForm = () => {
                             <textarea id="docsNotes" name="docsNotes" rows="3" value={formData.docsNotes} onChange={handleChange} placeholder="Next steps for missing signatures, pending documents, or clarifications..." className="w-full retro-input" ></textarea>
                         </div>
                     </section>
-
-                    {/* ==================================== */}
-                    {/* 11. FORM ACTIONS (Screen 4)          */}
-                    {/* ==================================== */}
-                    <section className="bg-white border px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                        <div className="text-[10px] text-legacy-muted">
-                            You can save as draft and complete clinical / billing details later, or create the client now and continue in the profile.
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                className="retro-btn">
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleSaveDraft}
-                                className="retro-btn">
-                                Save as Draft
-                            </button>
-                            <button
-                                type="submit"
-                                className="retro-btn">
-                                Create Client & Continue
-                            </button>
-                        </div>
-                    </section>
                 </form>
             </main>
-        </div>
+        </RetroModal>
     );
 };
 

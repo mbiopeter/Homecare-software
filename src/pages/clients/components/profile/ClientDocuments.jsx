@@ -32,7 +32,7 @@ const Section = ({ title, action, headerContent, children }) => (
                 {action}
             </div>
         </div>
-        <div className="p-2">
+        <div className="p-2 max-h-[40vh] overflow-y-auto">
             {children}
         </div>
     </section>

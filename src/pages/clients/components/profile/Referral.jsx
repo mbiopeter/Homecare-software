@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { RetroModal } from '../../../../components/RetroModal';
-import { Edit } from 'lucide-react';
+import { Pencil as Edit } from 'lucide-react';
 
 // --------------------
 // SectionCard: card wrapper with Edit button
