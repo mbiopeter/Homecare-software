@@ -9,6 +9,7 @@ import { RetroLargeModal, RetroModal } from '../../components/RetroModal';
 import { User, Car, Clock } from "lucide-react";
 import { ConfirmationModal } from '../../components/ConfirmationModal';
 import { format, addDays } from 'date-fns';
+import { useParams } from 'react-router-dom';
 
 const reasonsForModification = [
     'Patient condition change',
@@ -23,6 +24,7 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     const [showPopup, setShowPopup] = useState(false);
     const [showPopupTitle, setShowPopupTiltle] = useState("");
     const [showPopupMessage, setShowPopupMessage] = useState("");
+    const {clientId} = useParams();
 
     const visitTypes = getGlobalVisitTypes();
     const allCaregivers = getGlobalCaregivers();
@@ -38,8 +40,8 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
         shift: '',
         startTime: '',
         endTime: '',
-        client: '',
-        caregiver: '',
+        client: type === 'clients' ? clientId : '',
+        caregiver: type === 'caregivers' ? clientId : '',
         service: '',
         visitShiftTypeId:'',
         visitTypeId:'',
@@ -263,29 +265,31 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
                         </label>
                     </div>
 
-                    {type !== 'clients' &&<label>
+                    <label>
                         <div className="mb-1 font-semibold">Client to attend to <span className='text-red-600'>*</span></div>
                         <select
                             name="client"
                             value={formData.client}
+                            disabled={type === 'clients'}
                             onChange={handleChange}
                             className="retro-input w-full">
                                 <option value="">Select client</option>
                             {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}
                         </select>
-                    </label>}
+                    </label>
 
-                    {type !== 'caregivers' && <label>
+                    <label>
                         <div className="mb-1 font-semibold">Caregiver Name</div>
                         <select
                             name="caregiver"
                             value={formData.caregiver}
                             onChange={handleChange}
+                            disabled={type === 'caregivers'}
                             className="retro-input w-full">
                             <option value="">Select a cargiver</option>
                             {Array.isArray(allCaregivers) && allCaregivers.length > 0 && allCaregivers.map((item, index) => (<option value={item.caregiverId} key={index}>{item.name}</option>))}
                         </select>
-                    </label>}
+                    </label>
 
                     <label>
                         <div className="mb-1 font-semibold">Service to be offered<span className='text-red-600'>*</span></div>
@@ -335,11 +339,12 @@ export const OpenVisits = ({ showOpenVisits, setShowOpenVisits, type}) => {
     );
 };
 
-export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave }) => {
+export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, type }) => {
     const shiftTemplates = getGlobalShifts();
     const today = new Date().toISOString().split("T")[0];
     const visitTypes = getGlobalVisitTypes();
     const allClients = getGlobalClients();
+    const {clientId} = useParams();
 
     const [showPopup, setShowPopup] = useState(false);
     const [showPopupTitle, setShowPopupTiltle] = useState("");
@@ -347,7 +352,7 @@ export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         title: "",
-        client:"",
+        client:type === 'clients' ? clientId : '',
         visitType: "",
         date: today,
         shift: "",
@@ -501,6 +506,7 @@ export const StandaloneVisitModal = ({ showStandAlone, setShowStandAlone, onSave
                             name="client"
                             value={formData.client}
                             onChange={handleChange}
+                            disabled={type === 'clients'}
                             className="retro-input w-full">
                                 <option value="">Select client</option>
                             {Array.isArray(allClients) && allClients.length > 0 && allClients.map((item, index) => (<option value={item.clientId} key={index}>{item.name}</option>))}

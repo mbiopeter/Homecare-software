@@ -225,7 +225,6 @@ export default function PatientView() {
                         <SectionCard
                             title="Clinical Snapshot"
                             editing={clinicalEditing}
-                            editable={false}
                             onEditClick={() => startEditing('clinical')}
                             onCancel={() => cancelEditing('clinical')}
                             onSave={() => saveEditing('clinical')}>
@@ -323,7 +322,6 @@ export default function PatientView() {
                         <SectionCard
                             title="Code Status & Safety Flags"
                             editing={codeStatusEditing}
-                            editable={false}
                             onEditClick={() => startEditing('codeStatus')}
                             onCancel={() => cancelEditing('codeStatus')}
                             onSave={() => saveEditing('codeStatus')}>
@@ -403,7 +401,6 @@ export default function PatientView() {
                         <SectionCard
                             title="Functional & Psychosocial Snapshot"
                             editing={functionalEditing}
-                            editable={false}
                             onEditClick={() => startEditing('functional')}
                             onCancel={() => cancelEditing('functional')}
                             onSave={() => saveEditing('functional')}>

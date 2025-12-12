@@ -182,14 +182,15 @@ const SchedulingCalender = ({ type, data, name }) => {
   const renderPopups = () => (
     <>
       <OpenVisits 
+        type={type}
         showOpenVisits={showOpenVisits} 
-        setShowOpenVisits={setShowOpenVisits} 
-        type={type} />
+        setShowOpenVisits={setShowOpenVisits} />
       <BulkScheduleModal 
+        type={type}
         isOpen={bulkScheduleModalOpen} 
         onClose={() => setBulkScheduleModalOpen(false)} 
-        title="New Schedules"/>
-      <StandaloneVisitModal   showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} />
+        title="New Schedule"/>
+      <StandaloneVisitModal   showStandAlone={showStandAlone} setShowStandAlone={setShowStandAlone} type={type} />
       <VisitsModification
         showVisitsModification={showVisitsModification}
         setShowVisitsModification={setShowVisitsModification}
@@ -283,8 +284,11 @@ const SchedulingCalender = ({ type, data, name }) => {
   const handleBtnClick = (name) => {
     setActiveBtn(name);
     if (name === 'Add a visit') {
-      setVisitType(true);
-
+      if(type === 'caregivers'){
+        setShowOpenVisits(true);      
+      }else{
+        setVisitType(true);
+      }
     } else if (name === 'Search') {
       setSearchFilter(true);
     } else if (name === 'Schedule visits'){
@@ -390,12 +394,12 @@ const SchedulingCalender = ({ type, data, name }) => {
 
   const legends = [
       ...(type !== "caregivers" ? [
-          { name: "Unassigned", key: "unassigned" }
+          { name: "Unassigned", key: "unassigned" },
+          { name: "On-Shift", key: "standalone" },
       ] : []),
       { name: "Verified", key: "verified" },
       { name: "Completed", key: "completed" },
       { name: "Scheduled", key: "scheduled" },
-      { name: "On-Shift", key: "standalone" },
       { name: "Inprogress", key: "inProgress" },
       { name: "Missed", key: "missed" },
       { name: "Requested", key: "requested" }
@@ -625,7 +629,7 @@ const SchedulingCalender = ({ type, data, name }) => {
             />
         )}
         <ToastContainer />
-        <div className='h-full flex flex-col w-full overflow-hidden p-2'>
+        <div className='h-full ml-[2px] flex flex-col w-full overflow-hidden p-2'>
           
           <div className='flex w-full flex-col md:flex-row  pt-4 items-start'>
             <div className='mb-3 flex w-full md:w-[60%] flex-col gap-6 justify-between '>
@@ -655,7 +659,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                       type={type}
                       initialVisits={calenderData}/>
                   ))}
-                  <div>
+                  <div className='flex flex-row items-center gap-2'>
                     {!systemFilters ? (
                       <div className='flex cursor-pointer items-center justify-center rounded-full border  bg-gray-50 p-2 text-gray-500'>
                         <AddIcon onClick={() => setSystemFilters(true)} />
@@ -675,14 +679,14 @@ const SchedulingCalender = ({ type, data, name }) => {
                         ))}
                       </select>
                     )}
+                    <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
+                      CLEAR FILTERS
+                    </span>
                   </div>
                 </div>
 
                 {defaultSettings.showButtons && (
                   <div className='flex flex-row-reverse w-full flex-wrap items-center justify-end gap-2' ref={wrapperRef}>
-                    <span onClick={handleClearFilter} className='cursor-pointer text-[10px] font-bold dark-blue-text'>
-                      CLEAR FILTERS
-                    </span>
                     {btnData.map((btn, index) => (
                       btn.name !== 'Search' && !searchFilter ? (
                         <button
@@ -762,7 +766,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                       <label className='text-[10px] font-bold uppercase dark-blue-text'>INCLUDE REMOVED</label>
                     </div>
                   </div>
-                  <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+                  <div className={`grid grid-cols-2 gap-3 ${type === 'caregivers' ? 'md:grid-cols-3' :'md:grid-cols-4'}`}>
                     {StatusLegends.map((btn, index) => {
                       const bg = colors?.[btn.key] || defaultColors[btn.key];
                       return (
@@ -918,7 +922,7 @@ const SchedulingCalender = ({ type, data, name }) => {
                     </td>
                   )}
                   <td className='border px-1 font-bold text-blue-600' style={{ borderColor: colors.tableBorder }}>
-                    {type === 'clients' ? 'Client' : type === 'caregivers' ? 'Caregiver' : 'SHIFTS'}
+                    {type === 'clients' || type === 'caregivers' ? 'SHIFTS': ''}
                   </td>
                   {weekDates.map((day, index) => {
                     const dailySummary = dailySummaries[index];

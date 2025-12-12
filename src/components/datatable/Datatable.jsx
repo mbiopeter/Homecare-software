@@ -22,7 +22,7 @@ const ActionLayout = ({ route,name, id }) => {
                     fontSize="small"/>
             </Link>
             <Link
-                to={`${route}/notesLog/${name}/${id}`}
+                to={`${route}/availability/${name}/${id}`}
                 onClick={(e) => e.stopPropagation()}>
                 <ListIcon
                     className="text-[#0909af] cursor-pointer"

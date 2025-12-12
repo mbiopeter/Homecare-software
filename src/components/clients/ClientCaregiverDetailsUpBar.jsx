@@ -44,7 +44,7 @@ const ClientCaregiverDetailsUpBar = () => {
     const baseClientNavLinks = [
         { name: 'PROFILE', link: `/${category}/profile/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] },
 /*         { name: 'PROFILE1', link: `/${category}/profileI/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] }, */
-        { name: 'CALENDER', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'SCHEDULE & VISIT', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         /* { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] }, */
         { name: 'ADL AND TASKS', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         /* { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] }, */
@@ -63,7 +63,7 @@ const ClientCaregiverDetailsUpBar = () => {
 
     const baseCaregiverNavLinks = [
         { name: 'PROFILE', link: `/caregiver/profile/${clientName}/${clientId}`,linkName:'profile', roles: ['Admin', 'Case Manager', 'Billing Specialist', 'IT Support'] },
-        { name: 'CALENDER', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar', roles: ['Admin', 'Case Manager'] },
+        { name: 'SCHEDULE & VISIT', link: `/caregiver/calendar/${clientName}/${clientId}`,linkName:'calendar', roles: ['Admin', 'Case Manager'] },
         { name: 'TIMESHEETS', link: `/caregiver/timeline/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
         { name: 'CERTIFICATIONS & EVALUATIONS', link: `/caregiver/certifications/${clientName}/${clientId}`,linkName:'certifications', roles: ['Admin', 'Case Manager'] },
         { name: 'AVAILABILITY BLOCKS', link: `/caregiver/availability/${clientName}/${clientId}`,linkName:'availability', roles: ['Admin', 'Case Manager'] },

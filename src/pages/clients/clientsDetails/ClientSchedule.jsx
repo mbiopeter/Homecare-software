@@ -22,7 +22,7 @@ import DoneAllIcon from '@mui/icons-material/DoneAll';
 import HourglassBottomIcon from '@mui/icons-material/HourglassBottom';
 
 import CloseIcon from '@mui/icons-material/Close';
-import { getGlobalCaregivers, getGlobalShifts, getGlobalVisitTypes } from '../../../api/FetchContextApi';
+import { getGlobalCaregivers, getGlobalClients, getGlobalShifts, getGlobalVisitTypes } from '../../../api/FetchContextApi';
 import axios from 'axios';
 
 import { PhoneOutgoing } from 'lucide-react';
@@ -139,14 +139,14 @@ const ScheduleAuthorization = ({ allocated = 40, used = 18 }) => {
 };
 
 //add a new schedule
-export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
+export const BulkScheduleModal = ({ type, isOpen, onClose, title }) => {
   const visitTypes = getGlobalVisitTypes();
   const allCaregivers = getGlobalCaregivers();
+  const allClients = getGlobalClients();
   const shiftTemplates = getGlobalShifts();
-  const location = useLocation();
-  const pathSegments = location.pathname.split('/');
-  const entityNameFromUrl = decodeURIComponent(pathSegments[3]);
-  const entityIdFromUrl = decodeURIComponent(pathSegments[4]);
+
+  const {clientId} = useParams();
+
   const [services, setServices] = useState([]);
   const [showPopup, setShowPopup] = useState(false);
   const [showPopupTitle, setShowPopupTiltle] = useState("");
@@ -198,10 +198,10 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
     },[showPopup])
 
   const [formState, setFormState] = useState({
-    client: entityNameFromUrl,
+    client: type === 'clients' ? clientId :'',
     visitType: '',
     service: '',
-    caregiver: '',
+    caregiver: type === 'caregivers' ? clientId : '',
     startDate: null,
     endDate: null,
     startTime: '',
@@ -473,7 +473,7 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
                   travelTimeInMinutes: null,
                   carePlan: null,
                   caregiver: formState.caregiver ? { caregiverId: formState.caregiver } : null,
-                  client: { clientId: entityIdFromUrl || null },
+                  client: { clientId: formState.client },
                   aDLs: [],
                   vitals: [],
                   visitScheduleHistorys: [],
@@ -557,13 +557,20 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
                 {/* Client */}
                 <div className="flex flex-col gap-1">
                   <label className="text-sm text-gray-700 font-semibold">Client</label>
-                  <input
-                    type="text"
+                  <select
                     name="client"
                     value={formState.client}
-                    readOnly
-                    className="retro-input"
-                  />
+                    disabled={type === 'clients'}
+                    onChange={handleChange}
+                    className={`retro-input w-full  ${errors.caregiver && 'border-red-500'}`}>
+                    <option>Select client</option>
+                    {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
+                      allClients.map((item, index) => (
+                        <option value={item.clientId} key={index}>
+                          {item.name}
+                        </option>
+                      ))}
+                  </select>
                 </div>
 
                 {/* Shift Type */}
@@ -748,7 +755,7 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
                     value={formState.visitType}
                     onChange={handleChange}
                     className={`retro-input  ${errors.visitType && 'border-red-500'}`}>
-                    <option value='' selected></option>
+                    <option value='' selected>Select visit type</option>
                     {(visitTypes || []).map((item, index) => (
                       <option value={item.visitTypeId} key={index}>
                         {item.label}
@@ -781,8 +788,9 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
                     <select
                       name="caregiver"
                       value={formState.caregiver}
+                      disabled={type === 'caregivers'}
                       onChange={handleChange}
-                      className={`retro-input w-3/4  ${errors.caregiver && 'border-red-500'}`}>
+                      className={`retro-input ${type === 'caregivers' ? 'w-full' :'w-3/4'}  ${errors.caregiver && 'border-red-500'}`}>
                       <option>Select caregiver</option>
                       {Array.isArray(allCaregivers) && allCaregivers.length > 0 &&
                         allCaregivers.map((item, index) => (
@@ -791,11 +799,11 @@ export const BulkScheduleModal = ({ isOpen, onClose, title }) => {
                           </option>
                         ))}
                     </select>
-                    <button
+                    {type !== 'caregivers' && <button
                       onClick={handleRecommend}
                       className="bg-blue-600 text-[12px] text-white retro-btn">
                       RECOMMEND
-                    </button>
+                    </button>}
                     {showRecommendationModal && (
                       <div
                         ref={dropdownRef}

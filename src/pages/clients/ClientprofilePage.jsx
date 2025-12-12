@@ -19,10 +19,10 @@ import AllergiesAndProblemsSection from './components/profile/Allergies';
 
 const DataField = ({ label, value, className }) => (
     <div className='grid grid-cols-4'>
-        <div className={`uppercase tracking-wide text-[12px] font-semibold mb-0.5 ${className}`}>
+        <div className={`uppercase tracking-wide text-[12px] font-semibold mb-0.5 col-span-2 ${className}`}>
             {label}
         </div>
-        <div className={`text-[12px] col-span-3`}>
+        <div className={`text-[12px] col-span-2`}>
             {value || 'N/A'}
         </div>
     </div>
@@ -135,9 +135,14 @@ const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDel
             </div>
             <div className='flex flex-row items-end justify-between'>
                 <div className='flex flex-col gap-[2px]'>
-                    <div className="text-black text-[12px]">{party.role}</div>
+                    <div className="text-black text-[12px]">{party.relationship}, {party.role}</div>
                     <div className="text-[12px] text-black">{displayContact}</div>
                     <div className="text-[12px] text-black">{party.address}</div>
+                    {party.isPrimary && (
+                        <div className="text-[11px] font-bold text-blue-600 mt-1">
+                            Primary
+                        </div>
+                    )}
                 </div>
                 <div className='flex flex-rw gap-2 items-center'>
                     <button
@@ -160,7 +165,6 @@ const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDel
     );
 };
 
-
 const tabComponents = {
     overview: PatientView,
     demographic: Demographic,
@@ -171,7 +175,6 @@ const tabComponents = {
     notes: ClientNotes,
     allergies: AllergiesAndProblemsSection,
 };
-
 
 const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
     const roleOptions = ["Daughter · Financial & Medical", "Son · Financial only", "Spouse · Medical only", "Friend · Emergency only", "Other"];
@@ -184,18 +187,19 @@ const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
                     label="Name"
                     id="name"
                     value={modalDraft.name}
-                    onChange={(v) => updateModalDraft('name', v)}
-                />
+                    onChange={(v) => updateModalDraft('name', v)}/>
             )}
             <DataFieldInput
-                label="Role / Relationship"
-                id="role"
-                type="select"
-                options={roleOptions}
-                value={modalDraft.role}
-                onChange={(v) => updateModalDraft('role', v)}
-            />
+                label="Relationship"
+                id="relationship"
+                value={modalDraft.relationship}
+                onChange={(v) => updateModalDraft('relationship', v)}/>
 
+            <DataFieldInput
+                label="Roles (comma separated)"
+                id="role"
+                value={modalDraft.role}
+                onChange={(v) => updateModalDraft('role', v)}/>
             {/* Type can be edited */}
             <DataFieldInput
                 label="Type"
@@ -230,10 +234,18 @@ const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
                 onChange={(v) => updateModalDraft('address', v)}
                 rows={3}
             />
+            <div className="flex items-center gap-2 mt-2">
+                <input
+                    type="checkbox"
+                    checked={modalDraft.isPrimary || false}
+                    onChange={() => updateModalDraft("isPrimary", !modalDraft.isPrimary)}/>
+                <label className="text-[12px] font-semibold uppercase">
+                    Primary Responsible Party
+                </label>
+            </div>
         </div>
     );
 };
-
 
 const ClientProfilePage = () => {
     const { clientName, clientId } = useParams();
@@ -247,7 +259,8 @@ const ClientProfilePage = () => {
         {
             id: 1,
             name: 'M Johnson',
-            role: 'Daughter · Financial & Medical',
+            relationship: 'Daughter',
+            role: 'Financial & Medical',
             phone: '(509) 555-0283', 
             email: 'mary.johnson@example.com', 
             address: '214 N Maple St Yakima, WA 98908',
@@ -256,7 +269,8 @@ const ClientProfilePage = () => {
         {
             id: 2,
             name: 'T Johnson',
-            role: 'Son · Financial only',
+            relationship: 'Son',
+            role: 'Financial only',
             phone: '(509) 555-0321', 
             email: 't.johnson@example.com', 
             address: '350 E Main St Selah, WA 98942',
@@ -305,11 +319,13 @@ const ClientProfilePage = () => {
         setIsAddingParty(true);
         setModalDraft({
             name: '',
+            relationship: '',
             role: '',
             phone: '',
             email: '',
             address: '',
             type: 'B · Contact',
+            isPrimary: false
         });
         setModalSection('responsiblePartyAdd');
         setModalOpen(true);
@@ -337,25 +353,29 @@ const ClientProfilePage = () => {
     const saveModal = () => {
         if (!modalDraft) return;
 
-        switch (modalSection) {
-            case 'responsiblePartyEdit':
-                setResponsibleParties(prevParties =>
-                    prevParties.map(p => (p.id === modalDraft.id ? modalDraft : p))
-                );
-                break;
+        setResponsibleParties(prev => {
+            let updated = [...prev];
 
-            case 'responsiblePartyAdd':
-                setResponsibleParties(prevParties => [
-                    ...prevParties,
-                    { ...modalDraft, id: Date.now() } 
-                ]);
-                setCurrentPartyIndex(responsibleParties.length); 
-                break;
-            default:
-                break;
-        }
+            if (modalDraft.isPrimary) {
+                updated = updated.map(p => ({ ...p, isPrimary: false }));
+            }
+
+            if (modalSection === "responsiblePartyEdit") {
+                updated = updated.map(p =>
+                    p.id === modalDraft.id ? modalDraft : p
+                );
+            }
+
+            if (modalSection === "responsiblePartyAdd") {
+                updated.push({ ...modalDraft, id: Date.now() });
+            }
+
+            return updated;
+        });
+
         closeModal();
     };
+
 
     const updateModalDraft = (key, val) => {
         setModalDraft(prev => ({ ...prev, [key]: val }));
@@ -528,10 +548,7 @@ const ClientProfilePage = () => {
                                                 <DataField label='Plan'  value=': G' />
                                             </div>
                                             <div className="grid grid-cols-1 gap-1">
-                                                <DataField label='Phone'   value={`: ${selectedClient?.phone}` || 'Not in file'} />
-                                            </div>
-                                            <div className="grid grid-cols-1 gap-1">
-                                                <DataField label='Email'   value={`: ${selectedClient?.email}` || 'Not in file'} />
+                                                <DataField label='Service Address'  value=': 123 Main St Apt 4B' />
                                             </div>
                                         </div>
                                     </div>
