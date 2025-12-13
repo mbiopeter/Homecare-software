@@ -642,7 +642,7 @@ const Wallet = () => {
 
                     <div className='md:col-span-2 ml-2'>
                         <section className="bg-white  shadow border">
-                            <h2 className="text-sm font-semibold p-2 border-b background-color">POCKET MONEY LEDGER</h2>
+                            <h2 className="text-sm font-semibold p-2 border-b text-white back-color">POCKET MONEY LEDGER</h2>
 
                             {/* Filters and Utility Row */}
                             <div className="flex justify-start items-center mb-4 space-x-4 p-2">

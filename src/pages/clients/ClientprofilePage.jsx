@@ -43,7 +43,7 @@ const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue })
                             className="retro-btn text-xs p-1 flex items-center justify-center"
                             aria-label={`Add ${title.replace(' & Contacts', '')}`}
                             type="button">
-                            <Plus size={10} /> Add Rsposible party
+                            <Plus size={10} /> Add Resposible party
                         </button>
                     )}
                     {onEditClick && (
@@ -692,7 +692,7 @@ const ClientProfilePage = () => {
                         {/* RIGHT COLUMN: TABBED DETAILS */}
                         <main className="bg-white border flex flex-col">
                             {/* Tabs header */}
-                            <div className="border-b px-2 table-background-color">
+                            <div className="border-b px-2 back-color">
                                 <nav className="flex flex-wrap gap-1 text-[11px]" aria-label="Profile sections">
                                     {tabs.map((tab) => (
                                         <button
@@ -700,9 +700,9 @@ const ClientProfilePage = () => {
                                             data-tab={tab.id}
                                             onClick={() => setActiveTab(tab.id)}
                                             className={`
-                                                tab-btn px-3 py-2 text-black font-bold border-b-2 border-black
+                                                tab-btn px-3 py-2 text-white font-bold border-b-2 
                                                 ${activeTab === tab.id
-                                                    ? 'border-legacy-accent font-semibold'
+                                                    ? 'border-white font-semibold'
                                                     : 'border-transparent hover:text-blue'
                                                 }
                                             `}>
