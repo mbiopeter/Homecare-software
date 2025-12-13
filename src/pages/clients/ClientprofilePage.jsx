@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { Pencil as Edit, Trash2, ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import { Pencil as Edit, Trash2, ArrowLeft, ArrowRight, Plus, MoreVertical } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getGlobalClientDetails } from '../../api/FetchContextApi';
 import PatientView from './components/profile/Overview';
@@ -16,6 +16,7 @@ import ClientNotes from './components/profile/Notes';
 import Tooltip from '@mui/material/Tooltip';
 import CareTeam from './components/profile/CareTeam';
 import AllergiesAndProblemsSection from './components/profile/Allergies';
+import { suggestAddress } from "../../utils/mapBox";
 
 const DataField = ({ label, value, className }) => (
     <div className='grid grid-cols-4'>
@@ -27,7 +28,6 @@ const DataField = ({ label, value, className }) => (
         </div>
     </div>
 );
-
 const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue }) => {
     return (
         <div className="bg-white border shadow-legacy" >
@@ -40,10 +40,10 @@ const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue })
                     {onAddClick && (
                         <button
                             onClick={onAddClick}
-                            className="retro-btn p-1 flex items-center justify-center"
+                            className="retro-btn text-xs p-1 flex items-center justify-center"
                             aria-label={`Add ${title.replace(' & Contacts', '')}`}
                             type="button">
-                            <Plus size={14} />
+                            <Plus size={10} /> Add Rsposible party
                         </button>
                     )}
                     {onEditClick && (
@@ -62,56 +62,45 @@ const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue })
         </div>
     );
 };
+const DataFieldInput = ({ label, id, value, onChange, type = 'text', options = [], rows, readOnly, className = '' }) => {
+    const inputProps = {
+        id,
+        value: value || '',
+        onChange: (e) => onChange(e.target.value),
+        className: `retro-input w-full ${className}`,
+        readOnly,
+        rows
+    };
 
-const DataFieldInput = ({ label, id, type = "text", value, onChange, options = [], ...props }) => {
-    const inputClasses = "w-full text-[14px] retro-input ";
-    let InputElement;
-    if (options.length > 0 && type === "select") {
-        InputElement = (
-            <select
-                id={id}
-                name={id}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                className={inputClasses}>
-                <option value="">Select...</option>
-                {options.map(option => (
-                    <option key={option} value={option}>{option}</option>
-                ))}
-            </select>
-        );
-    } else if (type === "textarea") {
-        InputElement = (
-            <textarea
-                id={id}
-                name={id}
-                value={value || ""}
-                onChange={(e) => onChange(e.target.value)}
-                className={inputClasses}
-                rows={props.rows || 3} />
-        );
-    } else {
-        InputElement = (
-            <input
-                id={id}
-                name={id}
-                type={type}
-                value={value || ""}
-                onChange={(e) => onChange(e.target.value)}
-                className={inputClasses}
-                {...props} />
+    if (type === 'select') {
+        return (
+            <div>
+                <label htmlFor={id} className="block text-[12px] font-bold text-black uppercase tracking-wide mb-1.5">{label}</label>
+                <select {...inputProps} onChange={(e) => onChange(e.target.value)}>
+                    {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
+            </div>
         );
     }
-
+    if (type === 'textarea') {
+        return (
+            <div>
+                <label htmlFor={id} className="block text-[12px] font-bold text-black uppercase tracking-wide mb-1.5">{label}</label>
+                <textarea {...inputProps} />
+            </div>
+        );
+    }
+    
     return (
         <div>
-            <label htmlFor={id} className="block uppercase tracking-wide text-black font-semibold mb-1 text-[12px]">
-                {label}
-            </label>
-            {InputElement}
+            <label htmlFor={id} className="block text-[12px] font-bold text-black uppercase tracking-wide mb-1.5">{label}</label>
+            <input type={type} {...inputProps} />
         </div>
     );
 };
+
+// Mock the external userCountry context/hook
+const userCountry = "us";
 
 
 const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDelete }) => {
@@ -119,6 +108,21 @@ const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDel
 
     return (
         <div className="relative border py-2 px-12 space-y-1 bg-white shadow-inner ">
+            <div className='group'>
+                <div className='p-1 absolute top-2 right-2 hover:bg-gray-100'>
+                    <MoreVertical size={14}/>
+                </div>
+                <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                    <button onClick={onEdit} className='text-xs flex flex-row items-center gap-1'>
+                        <Edit size={12}/>
+                        Edit
+                    </button>
+                    <button onClick={onDelete} className='text-xs flex flex-row items-center gap-1'>
+                        <Trash2 size={12} className='text-red-700'/>
+                        Delete
+                    </button>
+                </div>
+            </div>
             <div className="flex items-center justify-between">
                 <div className="font-semibold text-[15px] text-black">{party.name}</div>
                 <div className="flex items-center gap-1">
@@ -144,22 +148,6 @@ const ResponsiblePartyView = ({ currentNumber, totalLength, party, onEdit, onDel
                         </div>
                     )}
                 </div>
-                <div className='flex flex-rw gap-2 items-center'>
-                    <button
-                        onClick={onEdit}
-                        className="retro-btn p-1 flex items-center justify-center text-white"
-                        aria-label="Edit Responsible Party"
-                        type="button">
-                        <Edit size={12} />
-                    </button>
-                    <button
-                        onClick={onDelete}
-                        className="retro-btn p-1 flex items-center justify-center text-white"
-                        aria-label="Delete Responsible Party"
-                        type="button">
-                        <Trash2 size={12} />
-                    </button>
-                </div>
             </div>
         </div>
     );
@@ -179,6 +167,58 @@ const tabComponents = {
 const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
     const roleOptions = ["Daughter · Financial & Medical", "Son · Financial only", "Spouse · Medical only", "Friend · Emergency only", "Other"];
     const typeOptions = ["Primary Poa", "B · Contact", "C · Other"];
+    
+    const [streetInput, setStreetInput] = useState(modalDraft.address || "");
+    const [suggestions, setSuggestions] = useState([]);
+    const [isSuggestionSelected, setIsSuggestionSelected] = useState(!!modalDraft.address);
+    const addressInputRef = useRef(null);
+    
+    useEffect(() => {
+        setStreetInput(modalDraft.address || "");
+        setIsSuggestionSelected(!!modalDraft.address);
+    }, [modalDraft.address]);
+    
+    const handleAddressChange = (value) => {
+        setStreetInput(value);
+        updateModalDraft('address', value);
+    };
+
+    const handleStreetChange = async (value) => {
+        handleAddressChange(value);
+        setIsSuggestionSelected(false); 
+        setSuggestions([]);
+
+        if (!value || value.length < 3) {
+            return;
+        }
+
+        try {
+            const res = await suggestAddress(value, userCountry);
+            setSuggestions(res || []);
+        } catch (err) {
+            console.error("Address suggestion failed:", err);
+            setSuggestions([]);
+        }
+    };
+    
+    const handleSelectSuggestion = (suggestion) => {
+        const selectedAddress = suggestion.place_name; 
+        handleAddressChange(selectedAddress); 
+        setIsSuggestionSelected(true); 
+        setSuggestions([]); 
+        addressInputRef.current?.blur();
+    };
+
+    const handleAddressBlur = () => {
+        setTimeout(() => {
+            if (!isSuggestionSelected) {
+                if (streetInput.trim() !== "") {
+                    handleAddressChange("");
+                }
+                setSuggestions([]);
+            }
+        }, 1000); 
+    };
 
     return (
         <div className="space-y-3">
@@ -200,7 +240,7 @@ const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
                 id="role"
                 value={modalDraft.role}
                 onChange={(v) => updateModalDraft('role', v)}/>
-            {/* Type can be edited */}
+            
             <DataFieldInput
                 label="Type"
                 id="type"
@@ -210,7 +250,6 @@ const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
                 onChange={(v) => updateModalDraft('type', v)}
             />
 
-            {/* 2. UPDATED: Separate Phone and Email fields */}
             <DataFieldInput
                 label="Email"
                 id="email"
@@ -225,15 +264,35 @@ const ResponsiblePartyFields = ({ modalDraft, updateModalDraft, isAdding }) => {
                 value={modalDraft.phone}
                 onChange={(v) => updateModalDraft('phone', v)}
             />
+            <div className="relative">
+                <label htmlFor="address" className="block text-[12px] font-bold text-black uppercase tracking-wide mb-1.5">ADDRESS</label>
+                <input
+                    ref={addressInputRef}
+                    id="address"
+                    type="text"
+                    value={streetInput}
+                    onChange={(e) => handleStreetChange(e.target.value)}
+                    onBlur={handleAddressBlur}
+                    className={`retro-input w-full ${!isSuggestionSelected && streetInput ? 'border-red-500' : ''}`}
+                    placeholder={!isSuggestionSelected && streetInput ? "Please select a suggested address" : ""}/>
+                
+                {suggestions.length > 0 && (
+                    <div className="absolute z-10 w-full bg-gray-100 border border-gray-300 shadow-lg mt-1 max-h-40 overflow-y-auto">
+                        {suggestions.map((feature, index) => (
+                            <div 
+                                key={index} 
+                                onMouseDown={() => handleSelectSuggestion(feature)}
+                                className="p-2 text-xs cursor-pointer hover:bg-gray-100 text-black">
+                                {feature.place_name}
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {!isSuggestionSelected && streetInput && (
+                    <p className="text-red-500 text-[10px] mt-1">Address must be selected from the list.</p>
+                )}
+            </div>
             
-            <DataFieldInput
-                label="Address"
-                id="address"
-                type="textarea"
-                value={modalDraft.address}
-                onChange={(v) => updateModalDraft('address', v)}
-                rows={3}
-            />
             <div className="flex items-center gap-2 mt-2">
                 <input
                     type="checkbox"
@@ -588,7 +647,7 @@ const ClientProfilePage = () => {
                                             <button
                                                 onClick={prevParty}
                                                 disabled={!canGoPrev}
-                                                className={`absolute left-2 top-10 p-1 bg-white border shadow-md rounded-full transition ${!canGoPrev ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+                                                className={`absolute left-2 top-10 p-1 border shadow-md rounded-full transition ${!canGoPrev ? 'opacity-50 cursor-not-allowed' : 'back-color text-white'}`}
                                                 aria-label="Previous Responsible Party">
                                                 <ArrowLeft size={18} />
                                             </button>
@@ -596,7 +655,7 @@ const ClientProfilePage = () => {
                                             <button
                                                 onClick={nextParty}
                                                 disabled={!canGoNext}
-                                                className={`absolute right-2 top-10 p-1 bg-white border shadow-md rounded-full transition ${!canGoNext ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+                                                className={`absolute right-2 top-10 p-1  border shadow-md rounded-full transition ${!canGoNext ? 'opacity-50 cursor-not-allowed' : 'back-color text-white'}`}
                                                 aria-label="Next Responsible Party">
                                                 <ArrowRight size={18} />
                                             </button>

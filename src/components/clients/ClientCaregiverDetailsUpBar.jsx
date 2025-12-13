@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import { Trash2,MapPin,Smartphone   } from 'lucide-react';
 // Assuming the useUserRoles is available through a shared context/hook file
 import { getGlobalCaregiverDetails, getGlobalClientDetails, useUserRoles, VisitsContext } from '../../api/FetchContextApi'; 
 import MenuIcon from '@mui/icons-material/Menu';
@@ -46,14 +47,14 @@ const ClientCaregiverDetailsUpBar = () => {
 /*         { name: 'PROFILE1', link: `/${category}/profileI/${clientName}/${clientId}`, linkName:'profile', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist','Billing Specialist','IT Support'] }, */
         { name: 'SCHEDULE & VISIT', link: `/${category}/calendar/${clientName}/${clientId}`,linkName:'calender', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         /* { name: 'SCHEDULE', link: `/${category}/shedule/${clientName}/${clientId}`,linkName:'shedule', roles: ['Admin', 'Case Manager'] }, */
-        { name: 'ADL AND TASKS', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
+        { name: 'ADL & TASKS', link: `/${category}/care-notes/${clientName}/${clientId}`,linkName:'care-notes', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] },
         /* { name: 'ALERTS', link: `/${category}/alerts/${clientName}/${clientId}`,linkName:'alerts', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'IT Support'] }, */
         /* { name: 'NOTES', link: `/${category}/notesLog/${clientName}/${clientId}`,linkName:'notesLog', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] }, */
         /* { name: 'RESPONSIVE PARTIES', link: `/${category}/responsive-parties/${clientName}/${clientId}`,linkName:'responsive-parties', roles: ['Admin', 'Case Manager'] }, */
-        { name: 'BILLING', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing', roles: ['Admin', 'Billing Specialist'] },
-        { name: 'WALLET', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'BILLING & AUTHORIZATION', link: `/${category}/billing/${clientName}/${clientId}`,linkName:'billing', roles: ['Admin', 'Billing Specialist'] },
+        { name: 'POCKET MONEY LEDGER', link: `/${category}/wallet/${clientName}/${clientId}`,linkName:'wallet', roles: ['Admin', 'Billing Specialist'] },
         /* { name: 'TRANSACTIONS', link: `/${category}/transactions/${clientName}/${clientId}`,linkName:'transactions', roles: ['Admin', 'Billing Specialist'] }, */
-        { name: 'DOCUMENTS', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
+        { name: 'DOCUMENTS & CARE PLAN', link: `/${category}/documents/${clientName}/${clientId}`,linkName:'documents', roles: ['Admin', 'Case Manager', 'IT Support'] },
         /* { name: 'HEALTHCARE', link: `/${category}/healthcare/${clientName}/${clientId}`,linkName:'healthcare', roles: ['Admin', 'Physician', 'Nurse', 'Therapist'] }, */
         /* { name: 'INCIDENTS', link: `/${category}/incidents/${clientName}/${clientId}`,linkName:'incidents', roles: ['Admin', 'Case Manager'] }, */
     /*     { name: 'ADL AND TASKS', link: `/${category}/adl/${clientName}/${clientId}`,linkName:'adl', roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist'] }, */
@@ -200,7 +201,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     {category === 'allClients' &&(<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)}
                                 </h2>
                                 {category === 'allClients' && <div className='flex items-center gap-4'>
-                                    <span>Location: Unit 1 101-A • {selectedEntity?.dateOfBirth || 'N/A'}({selectedEntity.gender || 'UnKnown'}) •   {selectedEntity?.caregiver?.phone || '70987654321'}</span>
+                                    <span className='flex flex-row gap-1 items-center'><MapPin  size={14}/>  Unit 1 101-A • Age:{selectedEntity.age || '32'} • Gender:{selectedEntity.gender || 'UnKnown'} • <Smartphone  size={14}/>{selectedEntity?.caregiver?.phone || '70987654321'}</span>
                                 </div>}
                                 {category === 'allClients' && <div className="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •
@@ -224,38 +225,9 @@ const ClientCaregiverDetailsUpBar = () => {
 
                         </div>
                     </div>
-                    {category === 'allClients' && (
-                        <div className='w-full lg:w-1/3 mt-4 md:mt-0'>
-                            <table className='w-full rounded-md text-xs'>
-                                <thead className='table-background-color'>
-                                    <tr className='back-border-no-shadow'>
-                                        <th className='text-[10px] text-start px-2 py-1 font-bold' colSpan="3">Current Vitals</th>
-                                    </tr>
-                                </thead>
-                                <tbody className='background-color'>
-                                    <tr>
-                                        <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            BP: <span className="ml-2 font-bold dark-blue-text">{vitals.bloodPressure}</span>
-                                        </td>
-                                        <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Temp: <span className="ml-2 font-bold dark-blue-text">{vitals.temperature} </span>
-                                        </td>
-                                        <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Pulse: <span className="ml-2 font-bold dark-blue-text">{vitals.pulse}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td className='text-black font-normal back-border-no-shadow p-1'>
-                                            Weight: <span className="ml-2 font-bold dark-blue-text">{vitals.weight} BL</span>
-                                        </td>
-                                        <td colSpan={2} className='text-black font-normal back-border-no-shadow p-1'>
-                                            Heart Rate: <span className="ml-2 font-bold dark-blue-text">{vitals.heartRate}</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                    <button className="retro-btn flex items-center gap-2 ">
+                        <Trash2 className='text-red-700'/>
+                        DELETE PROFILE</button>
                 </div>
             </div>
 

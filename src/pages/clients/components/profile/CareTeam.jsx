@@ -1,38 +1,28 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { Pencil as Edit, Plus } from 'lucide-react'; 
+import { Pencil as Edit, MoreVertical, Plus } from 'lucide-react'; 
 import { RetroModal } from '../../../../components/RetroModal';
 
-const Tooltip = ({ title, children, className }) => <div title={title} className={className}>{children}</div>;
 
 
 const SectionCard = ({ title, onEditClick, onAddClick, children, toolTipvalue }) => {
     return (
-        <div className="bg-white border shadow-legacy" >
-            <Tooltip className="flex items-center justify-between px-2 py-1 background-color border-b" title={toolTipvalue || title}>
-                <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
+        <div className="bg-white relative border shadow-legacy" >
+            <div className="flex items-center justify-between px-2 py-1 back-color border-b" >
+                <h3 className="text-[11px] font-semibold text-white uppercase tracking-wide">
                     {title}
                 </h3>
-                <div className="flex items-center gap-2">
-                    {onAddClick && (
-                        <button
-                            onClick={onAddClick}
-                            className="retro-btn p-1 flex items-center justify-center" 
-                            aria-label={`Add ${title.replace(' & Contacts', '')}`}
-                            type="button">
-                            <Plus size={14} />
+                <div className='group'>
+                    <div className='p-1 absolute top-[1px] right-1 hover:bg-blue-900'>
+                        <MoreVertical size={14} className='text-white'/>
+                    </div>
+                    <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                        <button onClick={onEditClick} className='text-xs flex flex-row items-center gap-1'>
+                            <Edit size={12}/>
+                            Edit
                         </button>
-                    )}
-                    {onEditClick && (
-                        <button
-                            onClick={onEditClick}
-                            className="retro-btn p-1 flex items-center justify-center"
-                            aria-label={`Edit ${title}`}
-                            type="button">
-                            <Edit size={14} />
-                        </button>
-                    )}
+                    </div>
                 </div>
-            </Tooltip>
+            </div>
             <div className="p-2">{children}</div>
         </div>
     );

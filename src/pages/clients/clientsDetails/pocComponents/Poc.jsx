@@ -5785,7 +5785,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr,setSelectedDate ,selected
             {loading ? <div className='h-[60vh] w-full flex justify-center items-center'>
                     <Loader type="blue"/>
                 </div>:
-                <div className="p-2 font-sans antialiased bg-gray-100 min-h-screen">
+                <div className="p-2 font-sans antialiased">
                     <div className="mx-auto space-y-8 ">
                         {/* Top Bar: Date/Time, Scan, Settings, Export, Import */}
                         <div className="flex justify-between items-center p-2 background-color border border-black mb-4">
@@ -5851,8 +5851,8 @@ export const TodaysADLs = ({ selectedDateStr, todayStr,setSelectedDate ,selected
                         {/* Task Tables - arranged in a 2-column grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6" id='adls-table-to-print'>
                             {Object.keys(groupedByType).map(type => (
-                                <div key={type} className="background-color rounded-none shadow border border-black">
-                                    <h3 className="text-lg font-semibold p-2 text-gray-800 mb-4">{type}</h3>
+                                <div key={type} className="border rounded-none shadow border">
+                                    <h3 className="text-sm font-semibold p-2 back-color text-white ">{type}</h3>
                                     <div className="overflow-x-auto">
                                         <table className="min-w-full divide-y p-2 divide-black">
                                             <thead className="border-t  table-background-color">
@@ -5866,7 +5866,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr,setSelectedDate ,selected
                                                     </th>
                                                 </tr>
                                             </thead>
-                                            <tbody className=" divide-y divide-black">
+                                            <tbody className=" divide-y bg-white divide-black">
                                                 {groupedByType[type].map(task => (
                                                     <tr key={task.id} className={task.status === 'completed' ? 'bg-inherit' : ''}>
                                                         <td className="px-2 py-4 whitespace-nowrap text-sm text-black">{task.time}</td>
@@ -5886,6 +5886,7 @@ export const TodaysADLs = ({ selectedDateStr, todayStr,setSelectedDate ,selected
                                                         </td>
                                                         <td className="px-2 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                                                             <div className="flex flex-row items-center gap-2">
+
                                                                 <button onClick={() => handleEdit(task)} className="text-nowrap retro-btn text-white border border-black">
                                                                     <PencilIcon className="h-4 w-4 inline-block text-white mr-2" />
                                                                     Edit

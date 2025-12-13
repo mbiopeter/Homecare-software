@@ -57,30 +57,30 @@ const RecentVisits = () => {
         <div>
             <div className="bg-white border shadow-legacy space-y-3">
                 <div className="flex items-center px-2 py-1 justify-between background-color border-b">
-                    <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">Recent Visits</h3>
+                    <h3 className="text-[11px] font-bold text-black uppercase tracking-wide">Recent Visits</h3>
                     <button className="retro-btn text-[12px]">View Full Visit History</button>
                 </div>
 
                 <div className="p-2 overflow-x-auto">
                     <table className="w-full text-[11px] border bg-legacy-surface">
-                        <thead className="bg-white border-b border-slate-400 text-black">
+                        <thead className="back-color text-hite border-b  text-white">
                             <tr>
-                                <th className="px-2 py-1 text-left font-semibold">Date</th>
-                                <th className="px-2 py-1 text-left font-semibold">Time</th>
-                                <th className="px-2 py-1 text-left font-semibold">Caregiver</th>
-                                <th className="px-2 py-1 text-left font-semibold">Visit Type</th>
-                                <th className="px-2 py-1 text-left font-semibold">Status</th>
-                                <th className="px-2 py-1 text-left font-semibold">Notes</th>
+                                <th className="p-2 text-left font-semibold">Date</th>
+                                <th className="p-2 text-left font-semibold">Time</th>
+                                <th className="p-2 text-left font-semibold">Caregiver</th>
+                                <th className="p-2 text-left font-semibold">Visit Type</th>
+                                <th className="p-2 text-left font-semibold">Status</th>
+                                <th className="p-2 text-left font-semibold">Notes</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
                             {paginatedData.map((visit, index) => (
                                 <tr key={index}>
-                                    <td className="px-2 py-1">{visit.date}</td>
-                                    <td className="px-2 py-1">{visit.time}</td>
-                                    <td className="px-2 py-1">{visit.caregiver}</td>
-                                    <td className="px-2 py-1">{visit.type}</td>
-                                    <td className="px-2 py-1">
+                                    <td className="p-2">{visit.date}</td>
+                                    <td className="p-2">{visit.time}</td>
+                                    <td className="p-2">{visit.caregiver}</td>
+                                    <td className="p-2">{visit.type}</td>
+                                    <td className="p-2">
                                         <span
                                             className={`border px-1 py-[1px] rounded-full ${
                                                 statusClasses[visit.status] || 'bg-gray-200 text-gray-700 border-gray-200'
@@ -89,7 +89,7 @@ const RecentVisits = () => {
                                             {visit.status}
                                         </span>
                                     </td>
-                                    <td className="px-2 py-1 text-black">{visit.notes}</td>
+                                    <td className="p-2 text-black">{visit.notes}</td>
                                 </tr>
                             ))}
                         </tbody>

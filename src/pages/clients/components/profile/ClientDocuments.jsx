@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import {RetroModal} from "../../../../components/RetroModal"
+import { RetroModal } from "../../../../components/RetroModal"
+import { MoreVertical, Edit, Trash2, FileText, CheckCircle } from 'lucide-react';
+
+// --- Utility Components ---
 
 const ActionSmallBtn = ({ children, onClick, danger }) => (
-    <button 
-        onClick={onClick} 
-        className={`retro-btn text-[12px] `}>
+    <button
+        onClick={onClick}
+        className={`retro-btn text-[12px] ${danger ? 'bg-red-700 hover:bg-red-800' : ''}`}>
         {children}
     </button>
 );
@@ -23,10 +26,32 @@ const Badge = ({ status }) => {
     );
 };
 
+
+const ActionMenu = ({ actions, size = 16, btnClass = 'p-1' }) => (
+    <div className='relative group inline-block'>
+        <button className={`hover:bg-gray-200 `}>
+            <MoreVertical size={16} />
+        </button>
+        <div className='absolute right-0 top-full z-20 w-36 py-1 border border-gray-300 bg-white shadow-lg flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 rounded'>
+            {actions.map((action, index) => (
+                <button
+                    key={index}
+                    onClick={action.onClick}
+                    className={`text-xs flex items-center gap-2 px-2 py-1 text-left whitespace-nowrap hover:bg-gray-100 
+                        ${action.danger ? 'text-red-700 hover:text-red-900' : 'text-gray-700 hover:text-blue-700'}`}>
+                    {action.icon}
+                    {action.label}
+                </button>
+            ))}
+        </div>
+    </div>
+);
+
+
 const Section = ({ title, action, headerContent, children }) => (
-    <section className="border">
-        <div className={`flex items-center justify-between px-2 py-1 border-b ${action ? 'background-color text-black': 'back-color text-white py-2'}`}>
-            <h3 className="text-[11px] font-bold  uppercase tracking-wide">{title}</h3>
+    <section className="border bg-white shadow-sm">
+        <div className={`flex items-center justify-between px-2 py-1 border-b back-color text-white`}>
+            <h3 className="text-[11px] font-bold uppercase tracking-wide">{title}</h3>
             <div className="flex items-center gap-2">
                 {headerContent}
                 {action}
@@ -42,28 +67,31 @@ const Section = ({ title, action, headerContent, children }) => (
 export default function ClientDocuments() {
     // --- 1. State Management ---
     const [carePlans, setCarePlans] = useState([
-        { id: 1, version: "CP-2025-02", effectiveFrom: "15/11/2025", effectiveTo: "14/02/2026", author: "RN: Sarah Mitchell", review: "01/02/2026", status: "Superseded", summary: "Updated care plan after CHF exacerbation; focus on fall prevention and medication adherence.", goals: ["Prevent falls and maintain safe mobility with walker inside home.", "Maintain medication adherence for CHF / HTN with 0 missed doses.", "Support ADLs (bathing, grooming, light meal prep) 3x/week."], isActive: false },
-        { id: 2, version: "CP-2025-01", effectiveFrom: "08/01/2025", effectiveTo: "14/11/2025", author: "RN: Sarah Mitchell", review: "30/10/2025", status: "Active", summary: "Initial home care plan at admission.", goals: ["Establish safe transfer techniques with walker.", "Build rapport and routine for ADLs 2x/week."], isActive: true },
+        { id: 1, version: "CP-2025-02", effectiveFrom: "2025-11-15", effectiveTo: "2026-02-14", author: "RN: Sarah Mitchell", review: "2026-02-01", status: "Superseded", summary: "Updated care plan after CHF exacerbation; focus on fall prevention and medication adherence.", goals: ["Prevent falls and maintain safe mobility with walker inside home.", "Maintain medication adherence for CHF / HTN with 0 missed doses.", "Support ADLs (bathing, grooming, light meal prep) 3x/week."], isActive: false },
+        { id: 2, version: "CP-2025-01", effectiveFrom: "2025-01-08", effectiveTo: "2025-11-14", author: "RN: Sarah Mitchell", review: "2025-10-30", status: "Active", summary: "Initial home care plan at admission.", goals: ["Establish safe transfer techniques with walker.", "Build rapport and routine for ADLs 2x/week."], isActive: true },
     ]);
 
     const [documents, setDocuments] = useState([
-        { id: 101, name: "Service Agreement 2025", type: "Agreement", category: "Intake", added: "10/30/2025", status: "Signed", addedBy: "Jane Smith", tags: "intake, agreement", notes: "Signed at admission; stored in e-sign vault." },
-        { id: 102, name: "HIPAA Authorization", type: "Compliance", category: "Compliance", added: "10/30/2025", status: "Signed", addedBy: "Jane Smith", tags: "hipaa, release", notes: "" },
-        { id: 103, name: "Family Portal Access Form", type: "Other", category: "Family Portal", added: "11/05/2025", status: "Pending", addedBy: "Jane Smith", tags: "family, portal", notes: "Mary Johnson to sign at next visit." },
-        { id: 104, name: "Care Plan CP-2025-02 (Signed)", type: "Care Plan", category: "Clinical", added: "11/15/2025", status: "Signed", addedBy: "Sarah Mitchell", tags: "care plan, clinical", notes: "Signed by RN and responsible party." }
+        { id: 101, name: "Service Agreement 2025", type: "Agreement", category: "Intake", added: "2025-10-30", status: "Signed", addedBy: "Jane Smith", tags: "intake, agreement", notes: "Signed at admission; stored in e-sign vault." },
+        { id: 102, name: "HIPAA Authorization", type: "Compliance", category: "Compliance", added: "2025-10-30", status: "Signed", addedBy: "Jane Smith", tags: "hipaa, release", notes: "" },
+        { id: 103, name: "Family Portal Access Form", type: "Other", category: "Family Portal", added: "2025-11-05", status: "Pending Signature", addedBy: "Jane Smith", tags: "family, portal", notes: "Mary Johnson to sign at next visit." },
+        { id: 104, name: "Care Plan CP-2025-02 (Signed)", type: "Care Plan", category: "Clinical", added: "2025-11-15", status: "Signed", addedBy: "Sarah Mitchell", tags: "care plan, clinical", notes: "Signed by RN and responsible party." }
     ]);
 
     const [modal, setModal] = useState({ type: null, data: null });
     const [docFilter, setDocFilter] = useState({ status: 'All', search: '' });
 
-    // Ref to store the current state of the form inside the modal
-    const tempFormState = useRef(null);
-
-    // --- 2. Handlers ---
-
+    const tempFormState = useRef(null)
     const openModal = (type, data = null) => {
         setModal({ type, data });
-        tempFormState.current = data;
+        if (type.includes('CarePlan') && data) {
+            tempFormState.current = {
+                ...data,
+                goals: Array.isArray(data.goals) ? data.goals.join('\n') : data.goals
+            };
+        } else {
+            tempFormState.current = data;
+        }
     };
 
     const closeModal = () => {
@@ -71,9 +99,8 @@ export default function ClientDocuments() {
         tempFormState.current = null;
     };
 
-    // --- Core Logic: CARE PLAN (Only one can be Active) ---
     const handleSetCarePlanActive = (idToSetActive) => {
-        setCarePlans(prevPlans => 
+        setCarePlans(prevPlans =>
             prevPlans.map(plan => ({
                 ...plan,
                 isActive: plan.id === idToSetActive,
@@ -81,11 +108,18 @@ export default function ClientDocuments() {
             }))
         );
     };
+
+    const handleViewCarePlan = (plan) => {
+        openModal('editCarePlan', plan);
+    };
     
-    // --- Core Logic: DOCUMENT LIBRARY ---
+    const handleViewDocument = (doc) => {
+        openModal('editDocument', doc);
+    };
+
     const handleMarkDocumentSigned = (id) => {
         setDocuments(prevDocs =>
-            prevDocs.map(doc => 
+            prevDocs.map(doc =>
                 doc.id === id ? { ...doc, status: 'Signed' } : doc
             )
         );
@@ -110,6 +144,12 @@ export default function ClientDocuments() {
             return;
         }
 
+        const processCarePlanData = (data) => ({
+            ...data,
+            goals: typeof data.goals === 'string' ? data.goals.split('\n').filter(line => line.trim() !== '') : data.goals
+        });
+
+
         if (modal.type === 'editDocument' || modal.type === 'addDocument') {
             setDocuments(prevDocs => {
                 if (modal.data && modal.data.id) {
@@ -119,61 +159,151 @@ export default function ClientDocuments() {
             });
         }
         else if (modal.type === 'editCarePlan' || modal.type === 'newCarePlan') {
+            const finalData = processCarePlanData(newData);
+            
             setCarePlans(prevPlans => {
                 let updatedPlans;
                 if (modal.data && modal.data.id) {
-                    updatedPlans = prevPlans.map(item => item.id === newData.id ? newData : item);
+                    updatedPlans = prevPlans.map(item => item.id === finalData.id ? finalData : item);
                 } else {
-                    updatedPlans = [...prevPlans, { ...newData, id: Date.now() }];
+                    updatedPlans = [...prevPlans, { ...finalData, id: Date.now() }];
                 }
-                if (newData.isActive) {
+                
+                if (finalData.isActive) {
                     return updatedPlans.map(plan => ({
                         ...plan,
-                        isActive: plan.id === newData.id,
-                        status: (plan.id === newData.id) ? 'Active' : (plan.isActive ? 'Superseded' : plan.status)
+                        isActive: plan.id === finalData.id,
+                        status: (plan.id === finalData.id) ? 'Active' : (plan.isActive ? 'Superseded' : plan.status)
                     }));
                 }
+                
                 return updatedPlans;
             });
         }
         closeModal();
     };
 
-
-    // --- 3. Filtering Logic ---
     const filteredDocuments = documents.filter(doc => {
         const matchesStatus = docFilter.status === 'All' || doc.status === docFilter.status;
         const searchLower = docFilter.search.toLowerCase();
-        const matchesSearch = !docFilter.search || 
+        const matchesSearch = !docFilter.search ||
             doc.name.toLowerCase().includes(searchLower) ||
             doc.type.toLowerCase().includes(searchLower) ||
             doc.category.toLowerCase().includes(searchLower);
-        
+
         return matchesStatus && matchesSearch;
     });
-    
+
     const activeCarePlan = carePlans.find(p => p.isActive);
 
+
+    const ActivePlanHeaderAction = () => {
+        const actions = [
+            { label: 'View Details', icon: <FileText className="text-white" size={12} />, onClick: () => handleViewCarePlan(activeCarePlan) },
+            { label: 'Create New Version', icon: <Edit className="text-white" size={12} />, onClick: () => openModal('newCarePlan') },
+        ];
+        
+        return (
+            <div className="flex items-center gap-2">
+                <ActionMenu actions={actions} size={14} btnClass="p-0.5 " />
+            </div>
+        )
+    }
+
+    const DocumentTable = ({ documents, handleViewDocument, handleMarkDocumentSigned, handleDeleteDocument }) => {
+        return (
+            <div className="overflow-x-auto border">
+                <table className="w-full text-left table-fixed">
+                    <thead className="text-white back-color font-semibold border-b">
+                        <tr>
+                            {["Name", "Category", "Added", "Status", ""].map(h => (
+                                <th key={h} className="p-2 text-[12px] whitespace-nowrap w-1/4 last:w-1/12">{h}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                        {documents.map(doc => {
+                            const docActions = [
+                                { label: 'View/Edit', icon: <Edit size={12} />, onClick: () => handleViewDocument(doc) },
+                                ...((doc.status !== 'Signed') ? [{ 
+                                    label: 'Mark Signed', 
+                                    icon: <CheckCircle size={12} />, 
+                                    onClick: () => handleMarkDocumentSigned(doc.id) 
+                                }] : []),
+                                { label: 'Delete', icon: <Trash2 size={12} />, onClick: () => handleDeleteDocument(doc.id), danger: true },
+                            ];
+
+                            return (
+                                <tr key={doc.id} className="hover:bg-gray-50">
+                                    <td className="p-2 text-[12px] whitespace-nowrap font-medium text-gray-800 truncate">{doc.name}</td>
+                                    <td className="p-2 text-[12px] whitespace-nowrap">{doc.category}</td>
+                                    <td className="p-2 text-[12px] whitespace-nowrap">{doc.added}</td>
+                                    <td className="p-2 text-[12px] whitespace-nowrap"><Badge status={doc.status} /></td>
+                                    <td className="p-2 text-[12px] text-right">
+                                        <ActionMenu actions={docActions} size={14} />
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        );
+    };
+
+    const CarePlanVersionList = ({ carePlans, handleViewCarePlan, handleSetCarePlanActive, handleDeleteCarePlan }) => {
+        return (
+            <div className="space-y-2">
+                {carePlans
+                    .sort((a, b) => new Date(b.effectiveFrom) - new Date(a.effectiveFrom))
+                    .map(plan => {
+                        const planActions = [
+                            { label: 'View/Edit', icon: <Edit size={12} />, onClick: () => handleViewCarePlan(plan) },
+                            ...((!plan.isActive) ? [{ 
+                                label: 'Set Active', 
+                                icon: <CheckCircle size={12} />, 
+                                onClick: () => handleSetCarePlanActive(plan.id) 
+                            }] : []),
+                            { label: 'Delete', icon: <Trash2 size={12} />, onClick: () => handleDeleteCarePlan(plan.id), danger: true },
+                        ];
+
+                        return (
+                            <div key={plan.id} className="border border-gray-200 rounded p-2 bg-white">
+                                <div className="flex items-center justify-between mb-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-sm text-black">{plan.version}</span>
+                                        <Badge status={plan.status} />
+                                    </div>
+                                    {/* MODIFICATION: Replaced buttons with ActionMenu */}
+                                    <ActionMenu actions={planActions} size={14} />
+                                </div>
+                                <div className="text-[12px] text-gray-500 mb-2">
+                                    {plan.effectiveFrom} – {plan.effectiveTo} | {plan.author}
+                                </div>
+                                <p className="text-xs text-gray-600 italic truncate">{plan.summary}</p>
+                            </div>
+                        )
+                    })}
+            </div>
+        );
+    };
+
     return (
-        <main className="flex-1 overflow-y-auto p-2 text-[12px] font-sans text-black">
+        <main className="flex-1 overflow-y-auto p-2 bg-gray-100 text-[12px] font-sans text-black">
             <div className="grid grid-cols-2 gap-2">
-                <Section 
-                    title="ACTIVE CARE PLAN" 
-                    action={<ActionSmallBtn onClick={() => openModal('editCarePlan', activeCarePlan)}>Edit Active Plan</ActionSmallBtn>}
-                    headerContent={<button onClick={() => openModal('newCarePlan')} className="text-[12px] retro-btn">+ New Care Plan</button>}>
+                {/* ACTIVE CARE PLAN (Top Left) */}
+                <Section
+                    title="ACTIVE CARE PLAN"
+                    action={<ActivePlanHeaderAction />} >
                     {activeCarePlan ? (
                         <div className="space-y-2">
                             <div className="grid grid-cols-2 gap-2">
                                 <div>
                                     <div className="text-[12px] font-bold text-black uppercase">PLAN VERSION</div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        {activeCarePlan.version} 
+                                        {activeCarePlan.version}
                                         <Badge status="Active" />
                                     </div>
-                                </div>
-                                <div>
-                                    <div className="text-[12px] font-bold text-black uppercase">STATUS</div>
-                                    <div className="text-sm">Active</div>
                                 </div>
                                 <div>
                                     <div className="text-[12px] font-bold text-black uppercase">EFFECTIVE DATES</div>
@@ -196,7 +326,7 @@ export default function ClientDocuments() {
                             <div>
                                 <div className="text-[12px] font-bold text-black uppercase mb-1">Key Goals</div>
                                 <ul className="list-disc list-inside space-y-1 text-xs text-black">
-                                    {activeCarePlan.goals.map((goal, i) => <li key={i}>{goal}</li>)}
+                                    {Array.isArray(activeCarePlan.goals) ? activeCarePlan.goals.map((goal, i) => <li key={i}>{goal}</li>) : <li className="italic text-gray-400">No goals defined.</li>}
                                 </ul>
                             </div>
                         </div>
@@ -206,16 +336,16 @@ export default function ClientDocuments() {
                 </Section>
 
                 {/* DOCUMENT LIBRARY (Top Right) */}
-                <Section 
-                    title="DOCUMENT LIBRARY" 
+                <Section
+                    title="DOCUMENT LIBRARY"
                     action={<ActionSmallBtn onClick={() => openModal('addDocument')}>+ Add Document</ActionSmallBtn>}>
                     {/* Filtering Bar */}
                     <div className="flex items-center gap-2 mb-2 pb-2 border-b border-gray-100">
-                        <select 
+                        <select
                             value={docFilter.status}
                             onChange={e => setDocFilter(p => ({ ...p, status: e.target.value }))}
                             className="retro-input">
-                            <option>Status: All</option>
+                            <option value="All">Status: All</option>
                             <option>Signed</option>
                             <option>Pending Signature</option>
                         </select>
@@ -229,74 +359,32 @@ export default function ClientDocuments() {
                         <ActionSmallBtn onClick={() => setDocFilter({ status: 'All', search: '' })}>Clear</ActionSmallBtn>
                     </div>
 
-                    {/* Document Table */}
-                    <div className="overflow-x-auto border">
-                        <table className="w-full text-left table-fixed">
-                            <thead className="text-blackfont-semibold border-b border-slate-400">
-                                <tr>
-                                    {["Name", "Category", "Added", "Status", ""].map(h => (
-                                        <th key={h} className="px-2 py-1 text-[12px] whitespace-nowrap w-1/4 last:w-1/4">{h}</th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200">
-                                {filteredDocuments.map(doc => (
-                                    <tr key={doc.id} className="hover:bg-gray-50">
-                                        <td className="px-2 py-1 text-[12px] whitespace-nowrap font-medium text-gray-800 truncate">{doc.name}</td>
-                                        <td className="px-2 py-1 text-[12px] whitespace-nowrap">{doc.category}</td>
-                                        <td className="px-2 py-1 text-[12px] whitespace-nowrap">{doc.added}</td>
-                                        <td className="px-2 py-1 text-[12px] whitespace-nowrap"><Badge status={doc.status} /></td>
-                                        <td className="px-2 py-1 flex justify-start text-[12px] text-right space-x-1 whitespace-nowrap">
-                                            <ActionSmallBtn onClick={() => openModal('editDocument', doc)}>Edit</ActionSmallBtn>
-                                            {doc.status !== 'Signed' && (
-                                                <ActionSmallBtn onClick={() => handleMarkDocumentSigned(doc.id)}>Sign</ActionSmallBtn>
-                                            )}
-                                            <ActionSmallBtn danger onClick={() => handleDeleteDocument(doc.id)}>Delete</ActionSmallBtn>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    {/* Document Table (Uses ActionMenu) */}
+                    <DocumentTable
+                        documents={filteredDocuments}
+                        handleViewDocument={handleViewDocument}
+                        handleMarkDocumentSigned={handleMarkDocumentSigned}
+                        handleDeleteDocument={handleDeleteDocument}
+                    />
+
                 </Section>
 
                 {/* CARE PLAN VERSIONS / HISTORY (Bottom Left) */}
-                <Section 
+                <Section
                     title="CARE PLAN VERSIONS / HISTORY"
                     headerContent={<span className="text-[12px] text-white normal-case font-normal">Track version changes over time.</span>}>
-                    <div className="space-y-2">
-                        {carePlans
-                            .sort((a, b) => new Date(b.effectiveFrom) - new Date(a.effectiveFrom))
-                            .map(plan => (
-                                <div key={plan.id} className="border border-gray-200 rounded">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-bold text-sm text-black">{plan.version}</span>
-                                            <Badge status={plan.status} />
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <ActionSmallBtn onClick={() => openModal('editCarePlan', plan)}>Edit</ActionSmallBtn>
-                                            {!plan.isActive && (
-                                                <ActionSmallBtn onClick={() => handleSetCarePlanActive(plan.id)}>
-                                                    Set Active
-                                                </ActionSmallBtn>
-                                            )}
-                                            <ActionSmallBtn danger onClick={() => handleDeleteCarePlan(plan.id)}>Delete</ActionSmallBtn>
-                                        </div>
-                                    </div>
-                                    <div className="text-[12px] text-gray-500 mb-2">
-                                        {plan.effectiveFrom} – {plan.effectiveTo} | {plan.author}
-                                    </div>
-                                    <p className="text-xs text-gray-600 italic truncate">{plan.summary}</p>
-                                </div>
-                            ))}
-                    </div>
+                    {/* Care Plan List (Uses ActionMenu) */}
+                    <CarePlanVersionList
+                        carePlans={carePlans}
+                        handleViewCarePlan={handleViewCarePlan}
+                        handleSetCarePlanActive={handleSetCarePlanActive}
+                        handleDeleteCarePlan={handleDeleteCarePlan}
+                    />
                 </Section>
 
 
-
                 {/* DOCUMENT ACTIVITY (Bottom Right) */}
-                <Section 
+                <Section
                     title="DOCUMENT ACTIVITY"
                     headerContent={<span className="text-[12px] text-white normal-case font-normal">Last updated by Sarah Mitchell on 12/06/2025 · 10:27</span>}>
                     <ul className="space-y-2 text-[11px] text-black">
@@ -308,8 +396,8 @@ export default function ClientDocuments() {
                 </Section>
             </div>
 
-            {/* --- RENDERING MODALS --- */}
-            
+            {/* --- RENDERING MODALS (Unchanged logic for the forms) --- */}
+
             {/* 1. Add/Edit Document */}
             <RetroModal
                 open={modal.type === 'addDocument' || modal.type === 'editDocument'}
@@ -317,9 +405,9 @@ export default function ClientDocuments() {
                 title={modal.type === 'addDocument' ? "Add Document" : "Edit Document"}
                 onSave={handleSave}
                 large >
-                <DocumentForm 
-                    initialData={modal.data} 
-                    onChange={data => tempFormState.current = data} 
+                <DocumentForm
+                    initialData={modal.data}
+                    onChange={data => tempFormState.current = data}
                     isEdit={modal.type === 'editDocument'}
                 />
             </RetroModal>
@@ -332,9 +420,9 @@ export default function ClientDocuments() {
                 onSave={handleSave}
                 large
             >
-                <CarePlanForm 
-                    initialData={modal.data} 
-                    onChange={data => tempFormState.current = data} 
+                <CarePlanForm
+                    initialData={modal.data}
+                    onChange={data => tempFormState.current = data}
                     isNew={modal.type === 'newCarePlan'}
                 />
             </RetroModal>
@@ -343,7 +431,7 @@ export default function ClientDocuments() {
     );
 }
 
-// --- 2. MODAL FORM COMPONENTS ---
+// --- 2. MODAL FORM COMPONENTS (Extracted for brevity, unchanged) ---
 
 const Label = ({ children }) => (
     <label className="block text-[12px] font-bold text-black uppercase tracking-wide mb-1.5">
@@ -351,30 +439,36 @@ const Label = ({ children }) => (
     </label>
 );
 const Input = (props) => (
-    <input 
+    <input
         {...props}
         className={`w-full retro-input ${props.className || ''}`}
     />
 );
 const Select = (props) => (
-    <select 
+    <select
         {...props}
         className="w-full retro-input">
         {props.children}
     </select>
 );
 const TextArea = (props) => (
-    <textarea 
+    <textarea
         {...props}
-        className={`w-full ${props.className || ''}`}
+        className={`w-full retro-input h-20 ${props.className || ''}`}
     />
 );
 
 // --- DOCUMENT FORM (Matches ADD/EDIT DOCUMENTS MODAL) ---
 const DocumentForm = ({ initialData, onChange, isEdit }) => {
-    const [form, setForm] = useState(initialData || {
+    const initialFormState = initialData || {
         name: "", type: "Agreement", category: "", status: "Pending Signature", added: "", addedBy: "", tags: "", notes: ""
-    });
+    };
+    // Format date for date input if necessary
+    if (initialFormState.added && initialFormState.added.includes('/')) {
+        initialFormState.added = initialFormState.added.split('/').reverse().join('-');
+    }
+
+    const [form, setForm] = useState(initialFormState);
 
     const update = (key, value) => {
         const newData = { ...form, [key]: value };
@@ -393,7 +487,7 @@ const DocumentForm = ({ initialData, onChange, isEdit }) => {
             </div>
             <div>
                 <Label>TYPE</Label>
-                <Select className='w-full retro-input' value={form.type} onChange={e => update('type', e.target.value)}>
+                <Select value={form.type} onChange={e => update('type', e.target.value)}>
                     <option>Agreement</option>
                     <option>Compliance</option>
                     <option>Care Plan</option>
@@ -404,11 +498,11 @@ const DocumentForm = ({ initialData, onChange, isEdit }) => {
             {/* Row 2 */}
             <div>
                 <Label>CATEGORY</Label>
-                <Input value={form.category} className='w-full retro-input' onChange={e => update('category', e.target.value)} />
+                <Input value={form.category} onChange={e => update('category', e.target.value)} />
             </div>
             <div>
                 <Label>STATUS</Label>
-                <Select className='w-full retro-input' value={form.status} onChange={e => update('status', e.target.value)}>
+                <Select value={form.status} onChange={e => update('status', e.target.value)}>
                     <option>Signed</option>
                     <option>Pending Signature</option>
                     <option>Draft</option>
@@ -419,23 +513,23 @@ const DocumentForm = ({ initialData, onChange, isEdit }) => {
             {/* Row 3  */}
             <div>
                 <Label>ADDED DATE</Label>
-                <Input className='w-full retro-input' type="date" value={form.added} onChange={e => update('added', e.target.value)} disabled={isEdit} />
+                <Input type="date" value={form.added} onChange={e => update('added', e.target.value)} disabled={isEdit && initialData?.added} />
             </div>
             <div>
                 <Label>ADDED BY</Label>
-                <Input className='w-full retro-input' value={form.addedBy} onChange={e => update('addedBy', e.target.value)} disabled={isEdit} />
+                <Input value={form.addedBy} onChange={e => update('addedBy', e.target.value)} disabled={isEdit && initialData?.addedBy} />
             </div>
 
             {/* Row 4 */}
             <div className="col-span-2">
                 <Label>TAGS (COMMA SEPARATED)</Label>
-                <Input className='w-full retro-input' placeholder="intake, hipaa, e-sign..." value={form.tags} onChange={e => update('tags', e.target.value)} />
+                <Input placeholder="intake, hipaa, e-sign..." value={form.tags} onChange={e => update('tags', e.target.value)} />
             </div>
 
             {/* Row 5 */}
             <div className="col-span-2">
                 <Label>NOTES</Label>
-                <TextArea className='w-full retro-input h-20' value={form.notes} onChange={e => update('notes', e.target.value)} />
+                <TextArea value={form.notes} onChange={e => update('notes', e.target.value)} />
             </div>
         </div>
     );
@@ -443,9 +537,19 @@ const DocumentForm = ({ initialData, onChange, isEdit }) => {
 
 // --- CARE PLAN FORM (Matches NEW/EDIT CARE PLAN MODAL) ---
 const CarePlanForm = ({ initialData, onChange, isNew }) => {
-    const [form, setForm] = useState(initialData || {
-        version: "CP-2025-0X", effectiveFrom: "", effectiveTo: "", author: "RN: Sarah Mitchell", review: "", status: "Draft", summary: "", goals: [], isActive: false
-    });
+    const initialFormState = initialData ? {
+        ...initialData,
+        // Ensure effectiveFrom, effectiveTo, review are in YYYY-MM-DD format for date inputs
+        effectiveFrom: initialData.effectiveFrom?.includes('/') ? initialData.effectiveFrom.split('/').reverse().join('-') : initialData.effectiveFrom,
+        effectiveTo: initialData.effectiveTo?.includes('/') ? initialData.effectiveTo.split('/').reverse().join('-') : initialData.effectiveTo,
+        review: initialData.review?.includes('/') ? initialData.review.split('/').reverse().join('-') : initialData.review,
+        // Join goals array into string for textarea
+        goals: Array.isArray(initialData.goals) ? initialData.goals.join('\n') : initialData.goals || "",
+    } : {
+        version: "CP-202X-0X", effectiveFrom: "", effectiveTo: "", author: "RN: Jane Doe", review: "", status: "Draft", summary: "", goals: "", isActive: false
+    };
+
+    const [form, setForm] = useState(initialFormState);
 
     const update = (key, value) => {
         let newData = { ...form, [key]: value };
@@ -457,8 +561,8 @@ const CarePlanForm = ({ initialData, onChange, isNew }) => {
     };
 
     const handleGoalChange = (e) => {
-        const goalsArray = e.target.value.split('\n').filter(line => line.trim() !== '');
-        update('goals', goalsArray);
+        const goalsString = e.target.value;
+        update('goals', goalsString);
     };
 
     useEffect(() => { onChange(form) }, [form]);
@@ -469,14 +573,14 @@ const CarePlanForm = ({ initialData, onChange, isNew }) => {
             <div className="col-span-2 flex items-center gap-4">
                 <div className="flex-grow">
                     <Label>PLAN VERSION</Label>
-                    <Input className='w-full retro-input' value={form.version} onChange={e => update('version', e.target.value)} />
+                    <Input value={form.version} onChange={e => update('version', e.target.value)} />
                 </div>
                 <div className="h-[34px] mt-4 flex items-center">
                     <label className="flex items-center gap-2 cursor-pointer text-gray-600">
-                        <input 
-                            type="checkbox" 
-                            className="w-4 h-4 rounded  text-blue-600 focus:ring-blue-500"
-                            checked={form.isActive} 
+                        <input
+                            type="checkbox"
+                            className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                            checked={form.isActive}
                             onChange={e => update('isActive', e.target.checked)} />
                             Set as Active Care Plan
                     </label>
@@ -486,27 +590,27 @@ const CarePlanForm = ({ initialData, onChange, isNew }) => {
             {/* Row 2 */}
             <div>
                 <Label>EFFECTIVE FROM</Label>
-                <Input className='w-full retro-input' type="date" value={form.effectiveFrom} onChange={e => update('effectiveFrom', e.target.value)} />
+                <Input type="date" value={form.effectiveFrom} onChange={e => update('effectiveFrom', e.target.value)} />
             </div>
             <div>
                 <Label>EFFECTIVE TO</Label>
-                <Input className='w-full retro-input' type="date" value={form.effectiveTo} onChange={e => update('effectiveTo', e.target.value)} />
+                <Input type="date" value={form.effectiveTo} onChange={e => update('effectiveTo', e.target.value)} />
             </div>
 
             {/* Row 3 */}
             <div>
                 <Label>AUTHOR (RN)</Label>
-                <Input className='w-full retro-input' value={form.author} onChange={e => update('author', e.target.value)} />
+                <Input value={form.author} onChange={e => update('author', e.target.value)} />
             </div>
             <div>
                 <Label>NEXT REVIEW</Label>
-                <Input className='w-full retro-input' type="date" value={form.review} onChange={e => update('review', e.target.value)} />
+                <Input type="date" value={form.review} onChange={e => update('review', e.target.value)} />
             </div>
 
             {/* Row 4 */}
             <div className="col-span-2">
                 <Label>STATUS</Label>
-                <Select value={form.status} className='w-full retro-input' onChange={e => update('status', e.target.value)}>
+                <Select value={form.status} onChange={e => update('status', e.target.value)}>
                     <option>Active</option>
                     <option>Draft</option>
                     <option>Superseded</option>
@@ -516,17 +620,16 @@ const CarePlanForm = ({ initialData, onChange, isNew }) => {
             {/* Row 5 */}
             <div className="col-span-2">
                 <Label>SUMMARY</Label>
-                <TextArea className='w-full retro-input h-20' value={form.summary} onChange={e => update('summary', e.target.value)} />
+                <TextArea value={form.summary} onChange={e => update('summary', e.target.value)} />
             </div>
 
             {/* Row 6 */}
             <div className="col-span-2">
                 <Label>KEY GOALS (ONE PER LINE)</Label>
-                <TextArea 
-                    className='w-full retro-input h-20'
-                    placeholder="Prevent falls and maintain safe mobility..." 
-                    value={form.goals ? form.goals.join('\n') : ''} 
-                    onChange={handleGoalChange} 
+                <TextArea
+                    placeholder="Prevent falls and maintain safe mobility..."
+                    value={form.goals}
+                    onChange={handleGoalChange}
                 />
             </div>
         </div>

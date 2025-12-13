@@ -52,8 +52,8 @@ const BillingTab = ({handleSingleBill}) => {
         <div className="p-2">
 
             {/* Search bar */}
-            <div className='flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border background-color'>
-                <span className='text-[18px] text-gray-700 font-bold'>Clients Billing</span>
+            <div className='flex flex-col mt-2 md:flex-row items-stretch md:items-center justify-between p-2 mb-2 border back-color'>
+                <span className='text-[18px] text-white font-bold'>Clients Billing</span>
                 <div className="relative w-3/4 max-w-md border bg-white">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <SearchIcon className="text-gray-400" />
@@ -69,32 +69,32 @@ const BillingTab = ({handleSingleBill}) => {
 
             {/* Scrollable table with sticky header */}
             <div className="overflow-x-auto max-h-[500px] overflow-y-auto  shadow-lg border">
-                <table className="min-w-full divide-y divide-gray-400">
-                    <thead className="back-color sticky top-0 z-10">
+                <table className="min-w-full">
+                    <thead className="back-color border-b sticky top-0 z-10">
                         <tr>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">First Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Last Name</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Hourly Rate/Salary</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Payment Method</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Bank Details</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Tax ID/SSN</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Overtime Pay Rate</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Payment Frequency</th>
-                            <th className="px-4 py-2 text-left text-sm font-medium text-white">Action</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">First Name</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Last Name</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Hourly Rate/Salary</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Payment Method</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Bank Details</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Tax ID/SSN</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Overtime Pay Rate</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Payment Frequency</th>
+                            <th className="p-2 text-left text-sm font-medium text-white">Action</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-400 table-background-color">
+                    <tbody className="divide-y divide-slate-400 table-background-color">
                         {filteredData.map((client, index) => (
                             <tr key={index}>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.firstName}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.lastName}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.hourlyRate}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.paymentMethod}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.bankDetails}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.taxId}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.overtimeRate}</td>
-                                <td className="px-4 py-3 text-sm text-gray-800">{client.paymentFrequency}</td>
-                                <td onClick={() => handleSingleBill(client)} className="px-4 py-3 text-sm text-blue-700 cursor-pointer hover:underline">Start Billing</td>
+                                <td className="p-2 text-sm text-gray-800">{client.firstName}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.lastName}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.hourlyRate}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.paymentMethod}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.bankDetails}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.taxId}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.overtimeRate}</td>
+                                <td className="p-2 text-sm text-gray-800">{client.paymentFrequency}</td>
+                                <td onClick={() => handleSingleBill(client)} className="p-2 text-sm text-blue-700 cursor-pointer hover:underline">Start Billing</td>
                             </tr>
                             ))}
                             {filteredData.length === 0 && (

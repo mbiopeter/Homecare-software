@@ -1,5 +1,6 @@
 import React, { useState,useMemo, useEffect, useRef } from "react";
 import { RetroModal } from "../../../components/RetroModal";
+import { Edit, Landmark, MoreVertical, Settings, Trash2 } from "lucide-react";
 
 // ------------------- Main Component -------------------
 export default function ClientBillingTabs() {
@@ -297,16 +298,24 @@ export default function ClientBillingTabs() {
 
       {/* Tab content */}
       <div className="flex-1 overflow-auto p-2 space-y-2">
+
         {activeTab === "Primary Payer Summary" && (
-          <div className="border ">
-            <div className="flex items-center background-color border-b px-2 py-1 justify-between">
-              <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
+          <div className="border relative">
+            <div className="flex items-center back-color border-b px-2 py-1 justify-between">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wide">
                 Primary Payer Summary
               </h3>
-              <ActionBtn
-                onClick={() => openModal("payer", payers.find((p) => p.isPrimary))}>
-                Manage Payers
-              </ActionBtn>
+              <div className='group'>
+                  <div className='p-1 absolute top-[1px] right-1 hover:bg-blue-900'>
+                    <MoreVertical size={14} className='text-white'/>
+                  </div>
+                  <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                    <button  onClick={() => openModal("payer", payers.find((p) => p.isPrimary))} className='text-xs flex flex-row items-center gap-1'>
+                        <Edit size={12}/>
+                        Manage Payers
+                    </button>
+                  </div>
+              </div>
             </div>
             <div className="grid grid-cols-3 gap-4 p-2">
               <InfoField label="Payer" value={primaryPayer.payer} />
@@ -323,7 +332,7 @@ export default function ClientBillingTabs() {
         {activeTab === "Authorizations" && (
           <div className="border">
             <div className="flex items-center background-color border-b px-2 py-1 justify-between">
-              <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
+              <h3 className="text-[11px] font-bold text-black uppercase tracking-wide">
                 Authorizations
               </h3>
               <PrimaryBtn onClick={() => openModal("auth")}>
@@ -331,10 +340,10 @@ export default function ClientBillingTabs() {
               </PrimaryBtn>
             </div>
 
-            <div className="overflow-x-auto border m-2">
+            <div className="overflow-x-auto border min-h-[60vh] m-2">
               <table className="w-full text-left">
-                <thead className="text-black font-semibold border-b border-gray-400">
-                  <tr>
+                <thead className="text-white p-2 font-semibold border-b back-color">
+                  <tr className="p-2">
                     {[
                       "Payer",
                       "Auth #",
@@ -346,32 +355,45 @@ export default function ClientBillingTabs() {
                       "Status",
                       "",
                     ].map((h) => (
-                      <th key={h} className="px-2 py-1 text-[12px]">
+                      <th key={h} className="p-2 text-[12px]">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-slate-200">
                   {authorizations.map((auth) => (
                     <tr key={auth.id} className="hover:bg-gray-50">
-                      <td className="px-2 py-1 text-[12px]">{auth.payer}</td>
-                      <td className="px-2 py-1 text-[12px]">{auth.authNumber}</td>
-                      <td className="px-2 py-1 text-[12px]">
+                      <td className="p-2 text-[12px]">{auth.payer}</td>
+                      <td className="p-2 text-[12px]">{auth.authNumber}</td>
+                      <td className="p-2 text-[12px]">
                         {auth.startDate} – {auth.endDate}
                       </td>
-                      <td className="px-2 py-1 text-[12px]">{auth.authorized}</td>
-                      <td className="px-2 py-1 text-[12px]">{auth.used}</td>
-                      <td className="px-2 py-1 text-[12px]">{auth.remaining}</td>
-                      <td className="px-2 py-1 text-[12px]">{auth.rate || "—"}</td>
-                      <td className="px-2 py-1 text-[12px]">
+                      <td className="p-2 text-[12px]">{auth.authorized}</td>
+                      <td className="p-2 text-[12px]">{auth.used}</td>
+                      <td className="p-2 text-[12px]">{auth.remaining}</td>
+                      <td className="p-2 text-[12px]">{auth.rate || "—"}</td>
+                      <td className="p-2 text-[12px]">
                         <Badge status={auth.status} />
                       </td>
-                      <td className="px-2 py-1 text-right flex gap-1">
-                        <ActionSmallBtn onClick={() => openModal("auth", auth)}>
-                          Edit
-                        </ActionSmallBtn>
-                        <ActionSmallBtn danger>Delete</ActionSmallBtn>
+                      <td className="px-2 relative py-1 text-right flex gap-1">
+                        <div className='group'>
+                            <div className='p-1 absolute top-[1px] right-1 hover:bg-gray-100'>
+                                <MoreVertical size={14}/>
+                            </div>
+                            <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                                <button
+                                    onClick={() => openModal("auth", auth)} className='text-xs flex flex-row items-center gap-2'>
+                                    <Edit size={12}/>
+                                    Edit
+                                </button>
+                                <button
+                                    className='text-xs flex flex-row items-center gap-2'>
+                                    <Trash2 size={12} className='text-red-700'/>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -405,16 +427,30 @@ export default function ClientBillingTabs() {
                   <div className="text-xs">Member ID: {payer.memberId}</div>
                   <div className="text-xs mt-1">{payer.notes}</div>
                 </div>
-                <div className="flex gap-2">
-                  <ActionSmallBtn onClick={() => openModal("payer", payer)}>
-                    Edit
-                  </ActionSmallBtn>
-                  {!payer.isPrimary && (
-                    <ActionSmallBtn onClick={() => handleSetPrimary(payer.id)}>
-                      Set Primary
-                    </ActionSmallBtn>
-                  )}
-                  <ActionSmallBtn danger>Delete</ActionSmallBtn>
+                <div className="flex gap-2 relative">
+                  <div className='group'>
+                      <div className='p-1 absolute top-[1px] right-1 hover:bg-gray-100'>
+                          <MoreVertical size={14}/>
+                      </div>
+                      <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                          <button
+                              onClick={() => openModal("payer", payer)} className='text-xs flex flex-row items-center gap-2'>
+                              <Edit size={12}/>
+                              Edit
+                          </button>
+                          {!payer.isPrimary && (<button
+                              onClick={() => handleSetPrimary(payer.id)}
+                              className='text-xs flex flex-row text-nowrap items-center gap-2'>
+                              <Settings size={12} className='text-blue-700'/>
+                              Set Primary
+                          </button>)}
+                          <button
+                              className='text-xs flex flex-row items-center gap-2'>
+                              <Trash2 size={12} className='text-red-700'/>
+                              Delete
+                          </button>
+                      </div>
+                  </div>
                 </div>
               </div>
             ))}
@@ -423,13 +459,21 @@ export default function ClientBillingTabs() {
 
         {activeTab === "Private Pay & Rates" && (
           <div className="border">
-            <div className="flex items-center background-color border-b px-2 py-1 justify-between">
-              <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
+            <div className="flex items-center relative back-color border-b px-2 py-1 justify-between">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wide">
                 Private Pay & Rates
               </h3>
-              <ActionBtn onClick={() => openModal("privatepay", privatePay)}>
-                Edit Private Pay
-              </ActionBtn>
+              <div className='group'>
+                  <div className='p-1 absolute top-[1px] right-1 hover:bg-blue-900'>
+                    <MoreVertical size={14} className='text-white'/>
+                  </div>
+                  <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                    <button onClick={() => openModal("privatepay", privatePay)} className='text-xs flex flex-row items-center gap-1'>
+                        <Edit size={12}/>
+                        Edit Private Pay
+                    </button>
+                  </div>
+              </div>
             </div>
             <div className="grid grid-cols-2 p-2 gap-4">
               <InfoField
@@ -449,7 +493,7 @@ export default function ClientBillingTabs() {
         {activeTab === "Statements" && (
           <div className="border">
             <div className="flex items-center background-color border-b px-2 py-1 justify-between">
-              <h3 className="text-[11px] font-semibold text-black uppercase tracking-wide">
+              <h3 className="text-xs font-bold text-black uppercase tracking-wide">
                 Statements
               </h3>
               <div className="flex items-center flex-row gap-2">
@@ -457,12 +501,12 @@ export default function ClientBillingTabs() {
                 <ActionBtn>Export CSV</ActionBtn>
               </div>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto min-h-[60vh]">
               <table className="w-full text-left">
-                <thead className="bg-gray-50 font-semibold border-b border-gray-200">
+                <thead className="back-color font-semibold border-b">
                   <tr>
                     {["Period", "Amount", "Due", "Status", "Sent", ""].map((h) => (
-                      <th key={h} className="px-3 py-2 text-[12px]">
+                      <th key={h} className="p-2 text-white text-[12px]">
                         {h}
                       </th>
                     ))}
@@ -471,18 +515,31 @@ export default function ClientBillingTabs() {
                 <tbody className="divide-y divide-gray-100 bg-white">
                   {statements.map((stmt) => (
                     <tr key={stmt.id} className="hover:bg-gray-50">
-                      <td className="px-2 py-1 text-[12px]">{stmt.period}</td>
-                      <td className="px-2 py-1 text-[12px]">${stmt.amount}</td>
-                      <td className="px-2 py-1 text-[12px]">{stmt.due}</td>
-                      <td className="px-2 py-1 text-[12px]">
+                      <td className="p-2 text-[12px]">{stmt.period}</td>
+                      <td className="p-2 text-[12px]">${stmt.amount}</td>
+                      <td className="p-2 text-[12px]">{stmt.due}</td>
+                      <td className="p-2 text-[12px]">
                         <Badge status={stmt.status} />
                       </td>
-                      <td className="px-2 py-1 text-[12px]">{stmt.sent}</td>
-                      <td className="px-2 py-1 text-right flex gap-1">
-                        <ActionSmallBtn onClick={() => openModal("statement", stmt)}>
-                          Edit
-                        </ActionSmallBtn>
-                        <ActionSmallBtn>Paid</ActionSmallBtn>
+                      <td className="p-2 text-[12px]">{stmt.sent}</td>
+                      <td className="p-2 text-right relative flex gap-1">
+                        <div className='group'>
+                            <div className='p-1 absolute top-[1px] right-1 hover:bg-gray-100'>
+                                <MoreVertical size={14}/>
+                            </div>
+                            <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                                <button
+                                    onClick={() => openModal("statement", stmt)}  className='text-xs flex flex-row items-center gap-2'>
+                                    <Edit size={12}/>
+                                    Edit
+                                </button>
+                                <button
+                                    className='text-xs flex flex-row items-center gap-2'>
+                                    <Landmark size={12} />
+                                    Paid
+                                </button>
+                            </div>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -746,59 +803,83 @@ const AuthForm = ({ initialData, onChange }) => {
 
   return (
     <div className="space-y-2 text-[12px]">
-      <input
-        type="text"
-        placeholder="Payer"
-        value={form.payer}
-        onChange={(e) => updateField("payer", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Auth #"
-        value={form.authNumber}
-        onChange={(e) => updateField("authNumber", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="date"
-        value={form.startDate}
-        onChange={(e) => updateField("startDate", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="date"
-        value={form.endDate}
-        onChange={(e) => updateField("endDate", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="number"
-        placeholder="Authorized"
-        value={form.authorized}
-        onChange={(e) => updateField("authorized", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="number"
-        placeholder="Used"
-        value={form.used}
-        onChange={(e) => updateField("used", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Rate"
-        value={form.rate}
-        onChange={(e) => updateField("rate", e.target.value)}
-        className="retro-input w-full"
-      />
-      <textarea
-        placeholder="Notes"
-        value={form.notes}
-        onChange={(e) => updateField("notes", e.target.value)}
-        className="retro-input w-full"
-      />
+      <div>
+        <label className="text-xs uppercase text-black">Payer</label>
+        <input
+          type="text"
+          placeholder="Payer"
+          value={form.payer}
+          onChange={(e) => updateField("payer", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">auth number</label>
+        <input
+          type="text"
+          placeholder="Auth #"
+          value={form.authNumber}
+          onChange={(e) => updateField("authNumber", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Start date</label>
+        <input
+          type="date"
+          value={form.startDate}
+          onChange={(e) => updateField("startDate", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">End date</label>
+        <input
+          type="date"
+          value={form.endDate}
+          onChange={(e) => updateField("endDate", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Authorized</label>
+        <input
+          type="number"
+          placeholder="Authorized"
+          value={form.authorized}
+          onChange={(e) => updateField("authorized", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Used</label>
+        <input
+          type="number"
+          placeholder="Used"
+          value={form.used}
+          onChange={(e) => updateField("used", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Rate</label>
+        <input
+          type="text"
+          placeholder="Rate"
+          value={form.rate}
+          onChange={(e) => updateField("rate", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Notes</label>
+        <textarea
+          placeholder="Notes"
+          value={form.notes}
+          onChange={(e) => updateField("notes", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
     </div>
   );
 };
@@ -816,40 +897,55 @@ const PayerForm = ({ initialData, onChange }) => {
 
   return (
     <div className="space-y-2 text-[12px]">
-      <input
-        type="text"
-        placeholder="Name"
-        value={form.name}
-        onChange={(e) => updateField("name", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Plan"
-        value={form.plan}
-        onChange={(e) => updateField("plan", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Type"
-        value={form.type}
-        onChange={(e) => updateField("type", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Member ID"
-        value={form.memberId}
-        onChange={(e) => updateField("memberId", e.target.value)}
-        className="retro-input w-full"
-      />
-      <textarea
-        placeholder="Notes"
-        value={form.notes}
-        onChange={(e) => updateField("notes", e.target.value)}
-        className="retro-input w-full"
-      />
+      <div>
+        <label className="text-xs uppercase text-black">Name</label>
+        <input
+          type="text"
+          placeholder="Name"
+          value={form.name}
+          onChange={(e) => updateField("name", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Plan</label>
+        <input
+          type="text"
+          placeholder="Plan"
+          value={form.plan}
+          onChange={(e) => updateField("plan", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Type</label>
+        <input
+          type="text"
+          placeholder="Type"
+          value={form.type}
+          onChange={(e) => updateField("type", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Member ID</label>
+        <input
+          type="text"
+          placeholder="Member ID"
+          value={form.memberId}
+          onChange={(e) => updateField("memberId", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Notes</label>
+        <textarea
+          placeholder="Notes"
+          value={form.notes}
+          onChange={(e) => updateField("notes", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
       <label className="flex items-center gap-2">
         <input
           type="checkbox"
@@ -875,48 +971,61 @@ const StatementForm = ({ initialData, onChange }) => {
 
   return (
     <div className="space-y-2 text-[12px]">
-      <input
-        type="text"
-        placeholder="Period"
-        value={form.period}
-        onChange={(e) => updateField("period", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="number"
-        placeholder="Amount"
-        value={form.amount}
-        onChange={(e) => updateField("amount", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="date"
-        placeholder="Due"
-        value={form.due}
-        onChange={(e) => updateField("due", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="date"
-        placeholder="Sent"
-        value={form.sent}
-        onChange={(e) => updateField("sent", e.target.value)}
-        className="retro-input w-full"
-      />
-      <select
-        value={form.status}
-        onChange={(e) => updateField("status", e.target.value)}
-        className="retro-input w-full"
-      >
-        <option>Open</option>
-        <option>Paid</option>
-      </select>
-      <textarea
-        placeholder="Notes"
-        value={form.notes}
-        onChange={(e) => updateField("notes", e.target.value)}
-        className="retro-input w-full"
-      />
+      <div>
+        <label className="text-xs uppercase text-black">Period</label>
+        <input
+          type="text"
+          placeholder="Period"
+          value={form.period}
+          onChange={(e) => updateField("period", e.target.value)}
+          className="retro-input w-full"/>
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Amount</label>
+        <input
+          type="number"
+          placeholder="Amount"
+          value={form.amount}
+          onChange={(e) => updateField("amount", e.target.value)}
+          className="retro-input w-full"/>
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Due</label>
+        <input
+          type="date"
+          placeholder="Due"
+          value={form.due}
+          onChange={(e) => updateField("due", e.target.value)}
+          className="retro-input w-full"/>
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Sent</label>
+        <input
+          type="date"
+          placeholder="Sent"
+          value={form.sent}
+          onChange={(e) => updateField("sent", e.target.value)}
+          className="retro-input w-full"/>
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Status</label>
+        <select
+          value={form.status}
+          onChange={(e) => updateField("status", e.target.value)}
+          className="retro-input w-full">
+          <option>Open</option>
+          <option>Paid</option>
+        </select>
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Notes</label>
+        <textarea
+          placeholder="Notes"
+          value={form.notes}
+          onChange={(e) => updateField("notes", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
     </div>
   );
 };
@@ -934,34 +1043,46 @@ const PrivatePayForm = ({ initialData, onChange }) => {
 
   return (
     <div className="space-y-2 text-[12px]">
-      <input
-        type="number"
-        placeholder="Rate"
-        value={form.rate}
-        onChange={(e) => updateField("rate", parseFloat(e.target.value))}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Frequency"
-        value={form.frequency}
-        onChange={(e) => updateField("frequency", e.target.value)}
-        className="retro-input w-full"
-      />
-      <input
-        type="number"
-        placeholder="Outstanding Balance"
-        value={form.balance}
-        onChange={(e) => updateField("balance", parseFloat(e.target.value))}
-        className="retro-input w-full"
-      />
-      <input
-        type="text"
-        placeholder="Responsible Party"
-        value={form.responsible}
-        onChange={(e) => updateField("responsible", e.target.value)}
-        className="retro-input w-full"
-      />
+      <div>
+        <label className="text-xs uppercase text-black">Rate</label>
+        <input
+          type="number"
+          placeholder="Rate"
+          value={form.rate}
+          onChange={(e) => updateField("rate", parseFloat(e.target.value))}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Frequency</label>
+        <input
+          type="text"
+          placeholder="Frequency"
+          value={form.frequency}
+          onChange={(e) => updateField("frequency", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Outstanding Balance</label>
+        <input
+          type="number"
+          placeholder="Outstanding Balance"
+          value={form.balance}
+          onChange={(e) => updateField("balance", parseFloat(e.target.value))}
+          className="retro-input w-full"
+        />
+      </div>
+      <div>
+        <label className="text-xs uppercase text-black">Responsible Party</label>
+        <input
+          type="text"
+          placeholder="Responsible Party"
+          value={form.responsible}
+          onChange={(e) => updateField("responsible", e.target.value)}
+          className="retro-input w-full"
+        />
+      </div>
     </div>
   );
 };

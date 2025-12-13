@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { RetroLargeModal, RetroModal } from '../../../../components/RetroModal';
+import { MoreVertical, Trash2, Pencil as Edit } from 'lucide-react';
 
 
 
 const SectionCard = ({ title, children, className, onCreate, onCreateTitle}) => (
-    <div className={`border bg-white ${className}`}>
-        <div className="flex py-1 px-2  justify-between border-b background-color items-center mb-4">
+    <div className={`border min-h-[30vh] bg-white ${className}`}>
+        <div className="flex py-1 px-2   justify-between border-b background-color items-center mb-4">
             <h2 className="text-[14px] font-bold text-gray-800">{title}</h2>
             <button className='retro-btn text-[12px]' onClick={onCreate}>{onCreateTitle}</button>
         </div>
@@ -32,50 +33,64 @@ const initialProblems = [
 
 
 const AllergyView = ({ allergy, onEdit, onDelete }) => (
-    <div className="flex justify-between items-start text-sm pr-2">
+    <div className="flex relative justify-between items-star text-sm pr-2">
         <p className="flex-1 min-w-0">
             <span className={`font-semibold text-red-600`}>{allergy.name}</span>
             <span className="text-gray-500"> - {allergy.severity}; {allergy.reaction}</span>
             <span className="text-green-600 font-medium ml-1">({allergy.status})</span>
         </p>
-        <div className="flex space-x-1 ml-4 flex-shrink-0">
-            <button
-                onClick={onEdit}
-                className="text-xs text-white retro-btn p-[1]"
-                aria-label={`Edit ${allergy.name}`}>
-                Edit
-            </button>
-            <button
-                onClick={onDelete}
-                className="text-xs text-white retro-btn p-1"
-                aria-label={`Delete ${allergy.name}`}>
-                Delete
-            </button>
+        <div className=" flex space-x-1 ml-4 flex-shrink-0">
+            <div className='group'>
+                <div className='p-1 absolute top-[1px] right-1 hover:bg-gray-100'>
+                    <MoreVertical size={14}/>
+                </div>
+                <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                    <button 
+                        aria-label={`Edit ${allergy.name}`}
+                        onClick={onEdit} className='text-xs flex flex-row items-center gap-2'>
+                        <Edit size={12}/>
+                        Edit
+                    </button>
+                    <button 
+                        aria-label={`Delete ${allergy.name}`}
+                        onClick={onDelete} className='text-xs flex flex-row items-center gap-2'>
+                        <Trash2 size={12} className='text-red-700'/>
+                        Delete
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 );
 
 
 const ProblemView = ({ problem, onEdit, onDelete }) => (
-    <div className="flex justify-between items-start text-sm pr-2">
+    <div className="flex relative justify-between items-start text-sm pr-2">
         <p className="flex-1 min-w-0">
             <span className="font-semibold text-black">{problem.name}</span>
             <span className="text-green-600 font-medium ml-1">({problem.status})</span>
             <span className="text-gray-900"> — {problem.details}</span>
         </p>
         <div className="flex space-x-1 ml-4 flex-shrink-0">
-            <button
-                onClick={onEdit}
-                className="text-xs text-white retro-btn p-[1]"
-                aria-label={`Edit ${problem.name}`}>
-                Edit
-            </button>
-            <button
-                onClick={onDelete}
-                className="text-xs text-white retro-btn p-1"
-                aria-label={`Delete ${problem.name}`}>
-                Delete
-            </button>
+            <div className='group'>
+                <div className='p-1 absolute top-[1px] right-1 hover:bg-gray-100'>
+                    <MoreVertical size={14}/>
+                </div>
+                <div className='absolute right-2 top-7 z-10 px-2 py-1 border border-gray-100 bg-white shadow flex flex-col gap-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150'>
+                    <button 
+                        aria-label={`Edit ${problem.name}`}
+                        onClick={onEdit} className='text-xs flex flex-row items-center gap-2'>
+                        <Edit size={12}/>
+                        Edit
+                    </button>
+                    <button 
+                        aria-label={`Delete ${problem.name}`}
+                        onClick={onDelete} className='text-xs flex flex-row items-center gap-2'>
+                        <Trash2 size={12} className='text-red-700'/>
+                        Delete
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 );
@@ -226,7 +241,7 @@ const AllergiesAndProblemsSection = () => {
                 onCreate={openAllergyAddModal}
                 onCreateTitle="+ Add Allergy">
                 <div>
-                    <div className="space-y-3">
+                    <div className="space-y-3 min-h-[40vh]">
                         {allergies.map(allergy => (
                             <AllergyView
                                 key={allergy.id}
@@ -256,7 +271,7 @@ const AllergiesAndProblemsSection = () => {
                 onCreate={openProblemAddModal}
                 onCreateTitle="+ Add Problem">
                 <div>
-                    <div className="space-y-3">
+                    <div className="space-y-3  min-h-[40vh]">
                         {problems.map(problem => (
                             <ProblemView
                                 key={problem.id}

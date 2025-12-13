@@ -363,15 +363,15 @@ const ClientNotes = () => {
     // --- Render ---
     return (
         <section id="tab-notes" className="tab-panel space-y-4">
-            <div className="bg-white border  px-4 py-3 text-[11px]">
+            <div className="bg-white border  text-[11px]">
 
                 {/* Card header + “Add note” toggle */}
-                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-3">
+                <div className="flex p-2 border-b background-color flex-col gap-2 md:flex-row md:items-center md:justify-between mb-3">
                     <div>
-                        <h2 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
+                        <h2 className="text-[11px] font-bold text-legacy-header uppercase tracking-wide">
                             Internal Notes
                         </h2>
-                        <p className="text-[10px] text-legacy-muted">
+                        <p className="text-[10px] text-back font-semibold">
                             Notes here are visible to supervisors, schedulers, and admin staff only (unless marked as shareable).
                         </p>
                     </div>
@@ -388,10 +388,10 @@ const ClientNotes = () => {
                 {isComposerOpen && (
                     <div
                         id="composer"
-                        className="mb-3 border  p-2">
-                        <div className="grid grid-cols-2 gap-2">
+                        className="mb-3 p-2 m-2 border">
+                        <div className="grid grid-cols-2  gap-2">
                             <div className=" mr-0 md:mr-3">
-                                <label className="block text-[10px] uppercase tracking-wide text-legacy-muted font-semibold mb-1">
+                                <label className="block text-[10px] uppercase tracking-wide text-back font-semibold mb-1">
                                     Note Title
                                 </label>
                                 <input
@@ -471,7 +471,7 @@ const ClientNotes = () => {
                 )}
 
                 {/* Filters row */}
-                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center mx-2 md:justify-between">
                     <div className="flex flex-wrap items-center gap-2">
                         <div>
                             <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
@@ -516,7 +516,7 @@ const ClientNotes = () => {
                 </div>
 
                 {/* Notes list (scrollable) */}
-                <div className="border  max-h-[360px] overflow-y-auto" id="notesContainer">
+                <div className="border  max-h-[360px] overflow-y-auto m-2" id="notesContainer">
                     {loading ? <div className="w-full h-[250px] flex justify-center items-center">
                         <Loader />
                     </div> :
@@ -532,11 +532,6 @@ const ClientNotes = () => {
                             />
                         ))
                     )}
-                </div>
-
-                {/* Footer hint */}
-                <div className="mt-2 text-[10px] text-legacy-muted">
-                    Older notes remain in the full audit log and may be exported as needed.
                 </div>
             </div>
         </section>

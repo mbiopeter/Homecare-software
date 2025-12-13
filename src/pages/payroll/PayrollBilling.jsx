@@ -10,10 +10,8 @@ import {
     Tooltip,
     Legend
 } from 'chart.js';
-import PayrollPage from './PayrollPage';
 import PayRoll from './PayRoll';
 import ServicesPage from '../service/ServicesPage';
-// Register the necessary components for Chart.js
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Tooltip, Legend);
 
 
@@ -22,7 +20,6 @@ const PayrollBilling = () => {
     const renderComponent = () => {
         return(
             active === 'Dashboard' ? <Dashboard />:
-            /* active === 'PayRoll' ? <PayrollPage />: */
             active === 'Billing' ? <PayRoll />:
             active === 'Services' ? <ServicesPage />:
             null
@@ -55,7 +52,6 @@ export default PayrollBilling
 
 const Dashboard = () => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    // Chart 1: Revenue and Hours Billed (Bar + Line)
     const revenueAndHoursData = {
         labels: months,
         datasets: [
@@ -75,7 +71,7 @@ const Dashboard = () => {
             },
         ],
     };
-    // Chart 2: Gross Profit and Margin (%)
+
     const profitAndMarginData = {
         labels: months,
         datasets: [
@@ -96,7 +92,7 @@ const Dashboard = () => {
             },
         ],
     };
-    // Chart 3: Revenue Change %
+
     const revenueChangeData = {
         labels: months,
         datasets: [
@@ -109,7 +105,7 @@ const Dashboard = () => {
             },
         ],
     };
-    // Chart 4: Profit Change %
+
     const profitChangeData = {
         labels: months,
         datasets: [
@@ -122,7 +118,7 @@ const Dashboard = () => {
             },
         ],
     };
-    // Shared chart options for dual-axis charts
+
     const dualAxisOptions = {
         responsive: true,
         interaction: {

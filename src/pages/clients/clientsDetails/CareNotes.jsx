@@ -388,7 +388,7 @@ const CareNotes = () => {
           <div className='flex flex-col-reverse overflow-auto md:flex-row pr-4 justify-between items-center retro-shadow'>
 
           </div>
-          <div className='h-[68vh] overflow-auto'>
+          <div className='h-[80vh] overflow-auto'>
             {renderComponents()}
           </div>
 

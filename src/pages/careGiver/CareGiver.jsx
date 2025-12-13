@@ -1,27 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
 import { ReusableDataTable } from '../../components/datatable/Datatable';
-import NewCaregiverPopup from './popUps/NewCaregiverPopup';
-import PersonIcon from '@mui/icons-material/Person';
-import ListIcon from '@mui/icons-material/List';
-import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
-import EmailIcon from '@mui/icons-material/Email';
-import CircularProgress from '@mui/material/CircularProgress';
 import { getGlobalCaregivers, VisitsContext } from '../../api/FetchContextApi';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { RetroModal } from '../../components/RetroModal';
 import Loader from '../../components/Loader';
 import UserCaregiverModal from '../../user/NewUserCaregiver';
-
-const ActionLayout = () => (
-    <div className="flex flex-row gap-[10px] py-2 items-center justify-center">
-        <PersonIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <ListIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <InsertInvitationIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <EmailIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-        <DeleteOutlineOutlinedIcon className="text-[#296FB4FF] cursor-pointer" fontSize="small" />
-    </div>
-);
 
 const CareGiver = () => {
     const { loading  } = useContext(VisitsContext);
