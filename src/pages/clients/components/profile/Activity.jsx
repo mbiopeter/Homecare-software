@@ -127,7 +127,7 @@ const Activity = ({selectedEntity}) => {
                         <h2 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Recent Activity
                         </h2>
-                        <p className="text-[12px] text-legacy-muted">
+                        <p className="text-[10px] text-legacy-muted">
                             Stream of visits, schedules, payroll, compliance, and profile changes.
                         </p>
                     </div>
@@ -135,7 +135,7 @@ const Activity = ({selectedEntity}) => {
                     <div className="flex flex-wrap items-center gap-2">
                         {/* Timeframe Filter */}
                         <div>
-                            <label className="block text-[12px] text-legacy-muted uppercase font-semibold mb-0.5">
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
                                 Timeframe
                             </label>
                             <select
@@ -151,7 +151,7 @@ const Activity = ({selectedEntity}) => {
                         </div>
                         {/* Type Filter */}
                         <div>
-                            <label className="block text-[12px] text-legacy-muted uppercase font-semibold mb-0.5">
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
                                 Type
                             </label>
                             <select
@@ -170,7 +170,7 @@ const Activity = ({selectedEntity}) => {
                         </div>
                         {/* Search Input */}
                         <div>
-                            <label className="block text-[12px] text-legacy-muted uppercase font-semibold mb-0.5">
+                            <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
                                 Search
                             </label>
                             <input
@@ -185,7 +185,7 @@ const Activity = ({selectedEntity}) => {
                 </div>
 
                 {/* Scrollable list */}
-                <div className="border  overflow-y-auto">
+                <div className="border  max-h-[420px] overflow-y-auto">
                     <div id="activityList" className="divide-y divide-legacy-border">
                         {groupedActivity.length === 0 ? (
                             <div className="px-4 py-6 text-center text-[11px] text-legacy-muted">
@@ -196,10 +196,10 @@ const Activity = ({selectedEntity}) => {
                                 <div key={date} className="">
                                     {/* Date Group Header */}
                                     <div className="sticky top-0 back-color text-white p-2 border-b flex items-center justify-between z-10">
-                                        <div className="text-[12px] font-semibold uppercase tracking-wide text-legacy-muted">
+                                        <div className="text-[10px] font-semibold uppercase tracking-wide text-legacy-muted">
                                             {formatDateLabel(date)}
                                         </div>
-                                        <div className="text-[12px] text-legacy-muted">
+                                        <div className="text-[10px] text-legacy-muted">
                                             {items.length} entr{items.length === 1 ? "y" : "ies"}
                                         </div>
                                     </div>
@@ -218,18 +218,18 @@ const Activity = ({selectedEntity}) => {
                                                         <div className="font-semibold text-legacy-header truncate">
                                                             {item.title}
                                                         </div>
-                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border bg-white text-[12px] text-legacy-muted">
+                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full border bg-white text-[10px] text-legacy-muted">
                                                             {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
                                                         </span>
                                                     </div>
-                                                    <div className="text-[12px] text-legacy-muted whitespace-nowrap">
+                                                    <div className="text-[10px] text-legacy-muted whitespace-nowrap">
                                                         {item.time}
                                                     </div>
                                                 </div>
                                                 <div className="mt-0.5 text-legacy-text">
                                                     {item.detail}
                                                 </div>
-                                                <div className="mt-0.5 text-[12px] text-legacy-muted">
+                                                <div className="mt-0.5 text-[10px] text-legacy-muted">
                                                     {item.meta}
                                                 </div>
                                             </div>
@@ -242,7 +242,7 @@ const Activity = ({selectedEntity}) => {
                 </div>
 
                 {/* Footer and Load More */}
-                <div className="mt-2 flex items-center justify-between text-[12px] text-legacy-muted">
+                <div className="mt-2 flex items-center justify-between text-[10px] text-legacy-muted">
                     <div>
                         Older items are retained in the audit log and may be archived per policy.
                     </div>
@@ -250,7 +250,7 @@ const Activity = ({selectedEntity}) => {
                         id="loadMoreBtn"
                         onClick={loadMore}
                         disabled={visibleLimit >= filteredActivity.length}
-                        className="text-[12px] retro-btn py-1 disabled:opacity-50">
+                        className="text-[10px] retro-btn py-1 disabled:opacity-50">
                         {visibleLimit >= filteredActivity.length ? 'All Activity Loaded' : 'Load older activity'}
                     </button>
                 </div>

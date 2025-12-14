@@ -1487,10 +1487,10 @@ const NotesTab = ({selectedEntity}) => {
     // --- Render ---
     return (
         <section id="tab-notes" className="tab-panel space-y-4">
-            <div className="bg-white border  px-4 py-3 text-[11px]">
+            <div className="bg-white border text-[11px]">
 
                 {/* Card header + “Add note” toggle */}
-                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between mb-3">
+                <div className="flex border-b flex-col p-2 background-color gap-2 md:flex-row md:items-center md:justify-between mb-3">
                     <div>
                         <h2 className="text-[11px] font-semibold text-legacy-header uppercase tracking-wide">
                             Internal Notes
@@ -1595,7 +1595,7 @@ const NotesTab = ({selectedEntity}) => {
                 )}
 
                 {/* Filters row */}
-                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <div className="mb-2 p-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                     <div className="flex flex-wrap items-center gap-2">
                         <div>
                             <label className="block text-[10px] text-legacy-muted uppercase font-semibold mb-0.5">
@@ -1640,7 +1640,7 @@ const NotesTab = ({selectedEntity}) => {
                 </div>
 
                 {/* Notes list (scrollable) */}
-                <div className="border  max-h-[360px] overflow-y-auto" id="notesContainer">
+                <div className="border m-2 max-h-[360px] overflow-y-auto" id="notesContainer">
                     {loading ? <div className="w-full h-[250px] flex justify-center items-center">
                         <Loader />
                     </div> :
@@ -1659,7 +1659,7 @@ const NotesTab = ({selectedEntity}) => {
                 </div>
 
                 {/* Footer hint */}
-                <div className="mt-2 text-[10px] text-legacy-muted">
+                <div className=" p-2 text-[10px] text-legacy-muted">
                     Older notes remain in the full audit log and may be exported as needed.
                 </div>
             </div>
@@ -1912,7 +1912,7 @@ const CaregiverProfile = () => {
                         <main className="bg-white border  flex flex-col">
 
                             {/* Tabs header */}
-                            <div className="border-b px-2 table-background-color">
+                            <div className="border-b px-2 back-color">
                                 <nav className="flex flex-wrap gap-1 text-[11px]" aria-label="Profile sections">
                                     {tabs.map((tab) => (
                                         <button
@@ -1920,9 +1920,9 @@ const CaregiverProfile = () => {
                                             data-tab={tab.id}
                                             onClick={() => setActiveTab(tab.id)}
                                             className={`
-                                                tab-btn px-3 py-2 text-black font-bold border-b-2 border-black
+                                                tab-btn px-3 py-2 text-white font-bold border-b-2 
                                                 ${activeTab === tab.id
-                                                    ? 'border-legacy-accent font-semibold'
+                                                    ? 'border-white font-semibold'
                                                     : 'border-transparent hover:text-blue'
                                                 }
                                             `}>

@@ -353,9 +353,9 @@ export default function ClientBillingTabs() {
                       "Remaining",
                       "Rate",
                       "Status",
-                      "",
+                      "Action",
                     ].map((h) => (
-                      <th key={h} className="p-2 text-[12px]">
+                      <th key={h} className={`p-2 text-[12px] ${h === 'Action' && 'text-right'}`}>
                         {h}
                       </th>
                     ))}
@@ -363,7 +363,7 @@ export default function ClientBillingTabs() {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {authorizations.map((auth) => (
-                    <tr key={auth.id} className="hover:bg-gray-50">
+                    <tr key={auth.id} className="even:bg-gray-100 odd:bg-white">
                       <td className="p-2 text-[12px]">{auth.payer}</td>
                       <td className="p-2 text-[12px]">{auth.authNumber}</td>
                       <td className="p-2 text-[12px]">
@@ -503,10 +503,10 @@ export default function ClientBillingTabs() {
             </div>
             <div className="overflow-x-auto min-h-[60vh]">
               <table className="w-full text-left">
-                <thead className="back-color font-semibold border-b">
+                <thead className="back-color text-white font-semibold border-b">
                   <tr>
-                    {["Period", "Amount", "Due", "Status", "Sent", ""].map((h) => (
-                      <th key={h} className="p-2 text-white text-[12px]">
+                    {["Period", "Amount", "Due", "Status", "Sent", "Action"].map((h) => (
+                      <th key={h}  className={`p-2 text-[12px] ${h === 'Action' && 'text-right'}`}>
                         {h}
                       </th>
                     ))}
@@ -514,7 +514,7 @@ export default function ClientBillingTabs() {
                 </thead>
                 <tbody className="divide-y divide-gray-100 bg-white">
                   {statements.map((stmt) => (
-                    <tr key={stmt.id} className="hover:bg-gray-50">
+                    <tr key={stmt.id} className="even:bg-gray-100 odd:bg-whit">
                       <td className="p-2 text-[12px]">{stmt.period}</td>
                       <td className="p-2 text-[12px]">${stmt.amount}</td>
                       <td className="p-2 text-[12px]">{stmt.due}</td>

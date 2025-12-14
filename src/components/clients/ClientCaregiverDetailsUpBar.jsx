@@ -201,7 +201,7 @@ const ClientCaregiverDetailsUpBar = () => {
                                     {category === 'allClients' &&(<span className='lowercase'>{selectedEntity?.user?.chatStatus || 'N/A'}</span>)}
                                 </h2>
                                 {category === 'allClients' && <div className='flex items-center gap-4'>
-                                    <span className='flex flex-row gap-1 items-center'><MapPin  size={14}/>  Unit 1 101-A • Age:{selectedEntity.age || '32'} • Gender:{selectedEntity.gender || 'UnKnown'} • <Smartphone  size={14}/>{selectedEntity?.caregiver?.phone || '70987654321'}</span>
+                                    <span className='flex flex-row gap-1 items-center'>Address:  123 Main St Apt 4B • Age:{selectedEntity.age || '32'} • Gender:{selectedEntity.gender || 'UnKnown'} • <Smartphone  size={14}/>{selectedEntity?.caregiver?.phone || '70987654321'}</span>
                                 </div>}
                                 {category === 'allClients' && <div className="mt-1 flex gap-2">
                                     <span >Allergy: Penicillin</span> •

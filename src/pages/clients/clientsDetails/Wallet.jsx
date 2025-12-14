@@ -550,7 +550,7 @@ const Wallet = () => {
                             const typeClass = isPositive ? "bg-green-100 text-green-800 border-green-300" : "bg-red-100 text-red-800 border-red-300";
 
                             return (
-                                <tr key={tx.id}>
+                                <tr key={tx.id} className="even:bg-gray-100 odd:bg-white">
                                     <td className="p-2 whitespace-nowrap">{formatDateDisplay(tx.date)}</td>
                                     <td className="p-2">
                                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${typeClass}`}>
@@ -659,10 +659,8 @@ const Wallet = () => {
 
                                     <label htmlFor="filter-from">FROM:</label>
                                     <input type="date" id="filter-from" name="from" value={filters.from} onChange={handleFilterChange} className="retro-input" />
-
                                     <label htmlFor="filter-to">TO:</label>
                                     <input type="date" id="filter-to" name="to" value={filters.to} onChange={handleFilterChange} className="retro-input" />
-
                                     <button onClick={clearFilters} className="px-2 py-1 text-xs retro-btn">Clear Filters</button>
                                 </div>
                             </div>
