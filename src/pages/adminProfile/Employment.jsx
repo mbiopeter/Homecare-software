@@ -95,10 +95,37 @@ const Employment = ({ activeEmployee, userId }) => {
 
     };
 
-    const handleAddTeamEntry = () => {
+    const handleAddTeamEntry = async () => {
         if (!teamItem.trim()) return;
-        setTeamOrgData(prev => [...prev, teamItem.trim()]);
-        closeTeamModal();
+        try{
+            setLoading(true);
+            
+            const requestBody={
+                teamsAndOrg:teamItem.trim()
+            }
+
+            const response = await axios.patch(`https://api.clockincare.com/User/${userId}`,requestBody, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            if(response){
+                setShowPopUp(true);
+                setPopUpTitle("Teams");
+                setPopUpMessage(`Teams details updated successfully!`);
+
+                setTeamOrgData(prev => [...prev, teamItem.trim()]);
+                closeEmploymentModal();    
+            }
+        }catch(error){
+            console.log(error);
+            closeTeamModal();
+            setShowPopUp(true);
+            setPopUpTitle("Teams");
+            setPopUpMessage(`unable to updated Teamsat the moment!`);
+        }finally{
+            setLoading(false);
+        }
     };
 
     return (
@@ -181,7 +208,7 @@ const Employment = ({ activeEmployee, userId }) => {
                     onClose={closeTeamModal}
                     title="Add Team / Org Entry"
                     onSave={handleAddTeamEntry}
-                >
+                    loading={loading}>
                     <div className="p-2">
                         <label className="text-sm font-medium text-gray-700 mb-1 block">
                             Entry

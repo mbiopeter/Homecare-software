@@ -331,25 +331,25 @@ export default function DailyAlertsDashboard() {
 
                     {/* SUMMARY CARDS */}
                     <section className="grid gap-3 md:grid-cols-4">
-                        <div className="table-background-color border p-2">
-                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Total Alerts (Day)</div>
-                            <div className="text-lg font-semibold text-legacy-header">{summaryData.totalDay || 0}</div>
-                            <div className="text-[11px] text-legacy-muted mt-1">All severities · all types</div>
+                        <div className="table-background-color border">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1 p-2 back-color border-b font-semibold text-white">Total Alerts (Day)</div>
+                            <div className="text-lg font-semibold text-legacy-header px-2">{summaryData.totalDay || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1 px-2 pb-2">All severities · all types</div>
                         </div>
-                        <div className="table-background-color border p-2">
-                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Critical / High</div>
-                            <div className="text-lg font-semibold text-red-700">{summaryData.criticalHigh || 0}</div>
-                            <div className="text-[11px] text-legacy-muted mt-1">Requires same-day action</div>
+                        <div className="table-background-color border">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1 p-2 back-color border-b font-semibold text-white">Critical / High</div>
+                            <div className="text-lg font-semibold text-red-700 px-2">{summaryData.criticalHigh || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1 px-2 pb-2">Requires same-day action</div>
                         </div>
-                        <div className="table-background-color border p-2">
-                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Open / In Progress</div>
-                            <div className="text-lg font-semibold text-legacy-header">{summaryData.active || 0}</div>
-                            <div className="text-[11px] text-legacy-muted mt-1">Still unresolved today</div>
+                        <div className="table-background-color border">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1 p-2 back-color border-b font-semibold text-white">Open / In Progress</div>
+                            <div className="text-lg font-semibold text-legacy-header px-2">{summaryData.active || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1 px-2 pb-2">Still unresolved today</div>
                         </div>
-                        <div className="table-background-color border p-2">
-                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1">Assigned to Me</div>
-                            <div className="text-lg font-semibold text-legacy-header">{summaryData.assignedMe || 0}</div>
-                            <div className="text-[11px] text-legacy-muted mt-1">Where you are the owner</div>
+                        <div className="table-background-color border">
+                            <div className="text-[11px] text-legacy-muted uppercase tracking-wide mb-1 p-2 back-color border-b font-semibold text-white">Assigned to Me</div>
+                            <div className="text-lg font-semibold text-legacy-header px-2">{summaryData.assignedMe || 0}</div>
+                            <div className="text-[11px] text-legacy-muted mt-1 px-2 pb-2">Where you are the owner</div>
                         </div>
                     </section>
 

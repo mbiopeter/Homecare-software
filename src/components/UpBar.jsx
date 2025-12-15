@@ -76,11 +76,11 @@ const baseNavLinks = [
         link: "/admin",
         roles: ['Admin', 'Billing Specialist']
     },
-    {
+/*     {
         name: "Libraries",
         link: "/libraries",
         roles: ['Admin', 'Case Manager', 'Physician', 'Nurse', 'Therapist', 'Billing Specialist', 'IT Support']
-    },
+    }, */
     {
         name: "Help",
         link: "/help",

@@ -252,6 +252,7 @@ const NavBar = ({ activeTab, setActiveTab }) => {
 };
 
 const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
+    const [userFullDetails, setUserFullDetails] = useState({});
     const person = {
         firstName: "Peter",
         middleName: "mbio",
@@ -338,7 +339,7 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
         fetchImageData();
     }, [userId]);
 
-
+    console.log("userId:", userId)
     const renderContent = () => {
         switch (activeTab) {
             case "Contact": return <Contact userId={userId} />;
@@ -416,6 +417,25 @@ const AdminProfile = ({ setActivePage, activeEmployee,user }) => {
     };
 
     console.log('User ID:', userId);
+
+    const [fetching, setfetching] = useState(false);
+    const handleFetchUserDetails = async () => {
+        setfetching(true);
+        try{
+            if(!userId) return;
+            const data = await axios.get(
+                `https://api.clockincare.com/User/${userId}`,
+                addressRequestBody,
+                { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+            )
+            const userData = data[0];
+            return userData;
+        }catch(error){
+
+        }finally{
+            setfetching(false)
+        }
+    }
 
     return (
         <div className="min-h-screen bg-white flex flex-col">

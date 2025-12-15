@@ -287,6 +287,7 @@ const NewClientForm = ({openModal, setOpenModal}) => {
             onClose={() => setOpenModal(false)}
             title='New Client'
             type='New'
+            onSaveName="Create client & continue"
             onDraft={handleSaveDraft}
             onSave={handleSubmit}>
             <main className="mx-auto">

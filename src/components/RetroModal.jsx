@@ -180,7 +180,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
                                         type="button"
                                         onClick={onEdit}
                                         className="min-w-24 mr-3 px-4 py-1 schedule-btn">
-                                        Save Draft
+                                        Save as Draft
                                     </button>}
                                 </div>
 
@@ -203,7 +203,7 @@ export const RetroModal = ({ open, onClose, title = "Window", large, onSave, onC
                                         disabled={loading}
                                         onClick={handleOk}
                                         className={`min-w-24 px-4 py-1 schedule-btn ${loading ? 'opacity-50' : 'opacity-100'}`}>
-                                        {onSave ?onSaveName:'OK'}
+                                        {onSave ? onSaveName:'OK'}
                                     </button>
                                 </div>
                             </div>
@@ -496,16 +496,14 @@ export const RetroMultiStepModal = ({
                         : large
                         ? "min-w-[min(95vw,800px)] max-w-[min(98vw,900px)]"
                         : "min-w-[min(90vw,640px)] max-w-[min(92vw,720px)]"
-                }`}
-            >
+                }`}>
                 <div className="background-color border border-black rounded">
                     <div className="m-1 border border-black">
 
                         {/* Title Bar */}
                         <div
                             onMouseDown={startDrag}
-                            className="h-[30px] select-none flex items-center justify-between gap-2 px-2 header-color"
-                        >
+                            className="h-[30px] select-none flex items-center justify-between gap-2 px-2 header-color">
                             <div className={`flex items-center gap-2 ${isFullScreen ? "" : "max-w-[70%]"}`}>
                                 <span className="w-4 h-4 bg-white border border-black" />
                                 <h2
