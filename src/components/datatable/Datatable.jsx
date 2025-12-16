@@ -1,13 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useContext } from 'react';
 import { Link} from "react-router-dom";
 import PersonIcon from '@mui/icons-material/Person';
 import ListIcon from '@mui/icons-material/List';
 import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 import { sortData, toggleSort } from "../../utils/sorting";
 import { ArrowDownUp } from 'lucide-react';
+import { VisitsContext } from '../../api/FetchContextApi';
+import ChatIcon from '@mui/icons-material/Chat';
 
-
-const ActionLayout = ({ route,name, id }) => {
+const ActionLayout = ({ route,name, id,openChart, handleOpenChat }) => {
     return (
         <div className="flex flex-row gap-[10px]  items-center justify-center">
             {/* Profile */}
@@ -33,6 +34,12 @@ const ActionLayout = ({ route,name, id }) => {
                     className="text-[#0909af] cursor-pointer"
                     fontSize="small"/>
             </Link>
+            {openChart.type === 'caregiver' && (
+                <ChatIcon
+                    onClick={() => handleOpenChat(name, id)}
+                    className="text-[#0909af] cursor-pointer"
+                        fontSize="small"/>
+            )}
         </div>
     );
 };
@@ -69,7 +76,17 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
     const idKey = datatype === 'Client' ? 'clientId' : 'caregiverId';
 
     const isRowSelected = (row) => selected.some(sel => sel[idKey] === row[idKey]);
-    
+    const {openChart, setOpenChart} = useContext(VisitsContext);
+    const handleOpenChat = (name, id) => {
+        setOpenChart({
+            type:'caregiver',
+            status:true,
+            user:{
+                name,
+                userId:id
+            }
+        })
+    } 
 
         return (
         <div className="w-full">
@@ -113,7 +130,7 @@ export const ReusableDataTable = ({ columns, rows, enableSelection = false, sele
                                         ))}
 
                                         <td className="p-2">
-                                            {datatype && <ActionLayout route={route} name={row.name} id={row[idKey]} />}
+                                            {datatype && <ActionLayout route={route} name={row.name} id={row[idKey]} openChart={openChart} handleOpenChat={handleOpenChat}/>}
                                         </td>
                                     </tr>
                                 );

@@ -90,7 +90,7 @@ const baseNavLinks = [
 
 const UpBar = ({ user }) => {
     const { hasRole } = useUserRoles();
-    const {loading} = useContext(VisitsContext);
+    const {loading, openChart, setOpenChart} = useContext(VisitsContext);
     const { hidden, toggle } = usePrivacyOverlay();
 
 
@@ -98,7 +98,7 @@ const UpBar = ({ user }) => {
 
     const [activeNav, setActiveNav] = useState('AxisCare');
     const [openDropdown, setOpenDropdown] = useState(null);
-    const [showCharts, setShowCharts] = useState(false);
+    const [showCharts, setShowCharts] = useState(openChart.status || false);
     const [showAdminDropdown, setShowAdminDropdown] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [userInnitials, setUserInnitials] = useState('MB');

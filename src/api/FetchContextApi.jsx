@@ -278,6 +278,12 @@ export const VisitsProvider = ({ children }) => {
         fetchVisits();
     };
 
+    const [openChart, setOpenChart] = useState({
+        type:'caregiver',
+        status:false,
+        user:null
+    })
+
     return (
         <VisitsContext.Provider 
             value={{ 
@@ -289,7 +295,9 @@ export const VisitsProvider = ({ children }) => {
                 fetchGlobalData,
                 connectWebSocket,
                 fetchCaregiversDetails,
-                fetchClientDetails  
+                fetchClientDetails,
+                openChart, 
+                setOpenChart
             }}>
             {children}
         </VisitsContext.Provider>

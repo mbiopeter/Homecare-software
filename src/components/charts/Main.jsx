@@ -10,7 +10,7 @@ import {
     Search,
 } from "lucide-react";
 import axios from "axios";
-import { getGlobalMyChats } from "../../api/FetchContextApi";
+import { getGlobalMyChats, VisitsContext } from "../../api/FetchContextApi";
 import {
     connect,
     subscribeToChat,
@@ -284,6 +284,7 @@ export default function PopupMenu({ isOpen, onClose, user }) {
                 c.lastMessage.toLowerCase().includes(q)
         );
     }, [searchQuery, chats, activeTab]);
+
 
     // create user search filter preserved
     const filteredUsersForCreate = useMemo(() => {
