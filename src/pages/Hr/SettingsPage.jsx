@@ -314,7 +314,6 @@ const BillingPanel = React.memo(({ setUnsaved }) => {
     const handleSaveBillingChanges = () => {
         setShowManagePanel(false);
         setUnsaved(true);
-        alert("Billing changes staged. Use Save All to finalize (demo).");
     };
 
     const currentAmount = useMemo(() => {
@@ -578,7 +577,7 @@ const NotificationsSmtpPanel = ({ notifications, setNotifications, setUnsaved })
 
                     <div className="flex justify-end p-2">
                         <button
-                            onClick={() => alert('Sending test email to verify connection...')}
+                            onClick={() =>{}}
                             className="retro-btn flex items-center gap-1 px-3 py-1.5 rounded bg-white border border-gray-300 text-sm font-semibold text-white hover:bg-gray-50 transition-colors">
                             <Send size={16} />
                             Test Email
@@ -865,7 +864,6 @@ const AgenciesPanel = ({ agencies, setAgencies, setUnsaved }) => {
         setAgencies(newAgencies);
         setUnsaved(true);
         setSelectedAgencyId(null);
-        alert(`Agency "${selectedAgency.name}" marked as Active (demo only).`);
     };
 
     const setupStatus = selectedAgency ? selectedAgency.setupChecklist.filter(i => i.done).length : 0;
@@ -1190,7 +1188,7 @@ const AuditPanel = () => {
     ];
 
     const handleExport = () => {
-        alert("Simulating export of Audit Log for the last 30 days...");
+        
     };
 
     return (
@@ -1292,7 +1290,6 @@ const SettingsPage = () => {
     const handleSaveAll = () => {
         console.log('Saving all settings to backend...');
         setHasUnsavedChanges(false);
-        alert("Settings saved successfully (demo).");
     };
 
     const handleDiscardChanges = () => {
@@ -1305,7 +1302,6 @@ const SettingsPage = () => {
         setCaregiverApp(initialCaregiverApp);
 
         setHasUnsavedChanges(false);
-        alert("Changes discarded (demo).");
     };
 
     const renderPanel = () => {
@@ -1385,6 +1381,17 @@ const SettingsPage = () => {
 
                 {/* --- Content Area --- */}
                 <main className="flex-1 min-h-[80vh] p-2 border m-1">
+                    
+                    {hasUnsavedChanges && (
+                        <div className="border background-color mb-2 p-2 flex justify-between items-center space-x-4">
+                            <p className="text-[14px] text-black">You have unsaved changes. Please save or discard.</p>
+                            <div className="space-x-2">
+                                <button onClick={handleDiscardChanges} className="retro-btn text-xs text-white">Discard</button>
+                                <button onClick={handleSaveAll} className="retro-btn text-xs text-white">Save All Settings</button>
+                            </div>
+                        </div>
+                    )}
+
                     {renderPanel()}
                 </main>
             </div>

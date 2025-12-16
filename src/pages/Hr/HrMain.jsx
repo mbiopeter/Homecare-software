@@ -58,7 +58,7 @@ const HrMain = ({user}) => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-gray-50 text-gray-800">
+        <div className="flex flex-col bg-gray-50 text-gray-800">
             {/* Header */}
             <header className="w-full bg-white border-b shadow-sm sticky top-0 z-30">
                 <div className="flex md:hidden items-center justify-between p-4 md:px-6">
