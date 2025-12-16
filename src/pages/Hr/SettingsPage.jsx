@@ -1349,17 +1349,6 @@ const SettingsPage = () => {
 
     return (
         <div className="">
-
-            {hasUnsavedChanges && (
-                <div className="fixed top-0 left-0 right-0 bg-yellow-100 border-b border-yellow-300 p-3 flex justify-center space-x-4 z-50 shadow-lg">
-                    <p className="text-[12px] text-yellow-800 font-medium">You have unsaved changes. Please save or discard.</p>
-                    <div className="space-x-2">
-                        <button onClick={handleDiscardChanges} className="px-3 py-1 text-xs rounded border border-yellow-800 bg-white text-yellow-800 hover:bg-yellow-50 font-semibold">Discard</button>
-                        <button onClick={handleSaveAll} className="px-3 py-1 text-xs rounded border border-blue-700 bg-blue-600 text-white hover:bg-blue-700 font-semibold">Save All Settings</button>
-                    </div>
-                </div>
-            )}
-
             <div className={`flex flex-col lg:flex-row mx-auto `}>
 
                 <div className="p-4 bg-white border-b lg:hidden flex justify-between items-center sticky top-0 z-40">
