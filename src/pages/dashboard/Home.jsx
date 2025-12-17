@@ -383,7 +383,7 @@ const Home = ({user}) => {
                 )}
 
                 {/* Libraries Panel - Conditional Visibility */}
-                {showLibrariesPanel && (
+{/*                 {showLibrariesPanel && (
                     <Panel title="Libraries" >
                         <div className="grid grid-cols-2 gap-2 text-sm dark-blue-text">
                             {hasRole(['Admin', 'IT Support']) && (
@@ -405,7 +405,7 @@ const Home = ({user}) => {
                             )}
                         </div>
                     </Panel>
-                )}
+                )} */}
 
                 {/* Alerts Panel - Conditional Visibility */}
                 {showAlertsPanel && (
@@ -448,8 +448,8 @@ const Home = ({user}) => {
             </GridWrapper>
 
             {/* --- Row 3: Recent Applications and Office Forms --- */}
-            <GridWrapper defaultColumnsLg={2}>
-                {/* Recent Applications Panel - Conditional Visibility */}
+{/*             <GridWrapper defaultColumnsLg={2}>
+
                 {showRecentApplicationsPanel && (
                     <Panel title="Recent Applications">
                         <table className="w-full text-[13px] border-collapse text-black">
@@ -479,7 +479,6 @@ const Home = ({user}) => {
                     </Panel>
                 )}
 
-                {/* Office Forms Panel - Conditional Visibility */}
                 {showOfficeFormsPanel && (
                     <Panel title="Office Forms">
                         <Autocomplete
@@ -496,7 +495,7 @@ const Home = ({user}) => {
                         </div>
                     </Panel>
                 )}
-            </GridWrapper>
+            </GridWrapper> */}
 
             {/* Modals and Birthdays - Layout-Independent */}
             {/** Modals */}

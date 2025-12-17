@@ -1288,7 +1288,12 @@ const SettingsPage = () => {
     };
 
     const handleSaveAll = () => {
-        console.log('Saving all settings to backend...');
+        console.log('ORGANIZATION SETTINGS REQUEST', JSON.stringify(organization, null, 4));
+        console.log('NOTIFICTION SETTINGS REQUEST', JSON.stringify(notifications, null, 4));
+        console.log('SCHEDULING SETTINGS REQUEST', JSON.stringify(scheduling, null, 4));
+        console.log('SECURITY SETTINGS REQUEST', JSON.stringify(security, null, 4));
+        console.log('INTERGRATION SETTINGS REQUEST', JSON.stringify(integrations, null, 4));
+        console.log('CAREGIVER APP SETTINGS REQUEST', JSON.stringify(caregiverApp, null, 4));
         setHasUnsavedChanges(false);
     };
 
