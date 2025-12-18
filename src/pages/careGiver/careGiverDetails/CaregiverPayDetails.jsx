@@ -1,26 +1,13 @@
 import axios from 'axios';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { ToastModal } from '../../../components/ToastModal';
 import { handleFetchSpecificDetails } from '../../../api/AllCaregiversApi';
+import { Plus, X, Clock, HelpCircle, ChevronDown } from 'lucide-react';
+import { RetroModal } from '../../../components/RetroModal';
 
-
-
-const TrashIcon = (props) => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-3.5 h-3.5 text-slate-900"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        {...props}>
-        <path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M10 11v6M14 11v6M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/>
-    </svg>
-);
 
 const initialFormData = {
-
     caregiverId: "CG-10293",
     agencyId: "AG-4410",
     baseRate: "24.50",
@@ -80,13 +67,23 @@ const newPayRuleTemplate = {
 
 const newHolidayTemplate = {
     name: "Enter Holiday Name",
-    code: "CUSTOM_HOLIDAY", 
+    code: "CUSTOM_HOLIDAY",
     rateDisplay: 'Standard (1.5x)',
     isFixed: false
 };
 
+const tabs = [
+    { name: 'Pay Details' },
+    { name: 'Pay Schedule' },
+    { name: 'Deductions & Reimb' },
+    { name: 'Approval' },
+    { name: 'Exports' },
+];
+
+
+
 function CaregiverPayDetails() {
-    const {clientName, clientId} = useParams();
+    const { clientName, clientId } = useParams();
     const [caregiverPayDetailsItem, setCaregiverPayDetailsItem] = useState({});
     const [caregiverPayRulesItems, setCaregiverPayRulesItems] = useState([]);
     const [CaregiverHolidayConfig, setCaregiverHoliDayConfig] = useState({});
@@ -217,14 +214,14 @@ function CaregiverPayDetails() {
 
     useEffect(() => {
         fetchAll();
-    },[clientId]);
+    }, [clientId]);
 
 
-    
+
     useEffect(() => {
         console.log('caregiverPayDetailsItem: ', JSON.stringify(caregiverPayDetailsItem, null, 4));
         console.log('formData: ', JSON.stringify(formData, null, 4));
-    },[formData])
+    }, [formData])
 
     const handleAddPayRule = () => {
         const tempId = `TEMP-PR-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
@@ -238,7 +235,7 @@ function CaregiverPayDetails() {
             payRules: [...prevData?.payRules, newRule]
         }));
 
-        setIsDirty(true); 
+        setIsDirty(true);
         console.log(`Added temporary pay rule with ID: ${tempId}`);
     };
 
@@ -272,7 +269,7 @@ function CaregiverPayDetails() {
             for (let i = 0; i < keys.length - 1; i++) {
                 current = current[keys[i]];
             }
-            
+
             const finalKey = keys[keys.length - 1];
 
             if (keys[0].includes('payRules') && dataset.index !== undefined) {
@@ -297,9 +294,9 @@ function CaregiverPayDetails() {
         });
     };
 
-    const[showPopUp, setShowPopUp] = useState(false);
-    const[popUpTitle, setPopUpTitle] = useState('');
-    const[popUpMessage, setPopUpMessage] = useState('');
+    const [showPopUp, setShowPopUp] = useState(false);
+    const [popUpTitle, setPopUpTitle] = useState('');
+    const [popUpMessage, setPopUpMessage] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -558,7 +555,7 @@ function CaregiverPayDetails() {
         setIsDirty(true);
         console.log(`Simulated DELETE call for pay rule ID: ${id}`);
     };
-    
+
     const handleDeleteHoliday = (id) => {
         if (!window.confirm(`Are you sure you want to delete holiday ${id}?`)) return;
 
@@ -596,8 +593,8 @@ function CaregiverPayDetails() {
                                 className="retro-btn"
                                 type="button"
                                 onClick={() => {
-                                    setFormData(initialFormData); 
-                                    setIsDirty(false); 
+                                    setFormData(initialFormData);
+                                    setIsDirty(false);
                                 }}>
                                 Cancel Changes
                             </button>
@@ -692,7 +689,7 @@ function CaregiverPayDetails() {
                                         </div>
                                     </div>
 
-                                    <p className="mt-1 text-[12px] text-slate-700">
+                                    <p className="mt-1 text-[12px] text-black">
                                         {clientName} earns <span className="font-semibold">${formData?.baseRate}/hr</span> for regular hours. Hours above {formData?.overtime?.thresholdHoursPerWeek}/week pay
                                         <span className="font-semibold"> {formData?.overtime?.multiplier}x</span> base rate.
                                     </p>
@@ -742,7 +739,7 @@ function CaregiverPayDetails() {
                                                                 data-index={index}
                                                                 className="w-full border border-transparent px-1 py-0.5  hover:border-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-300 focus:outline-none"
                                                             />
-                                                            <input type="hidden" name={`payRules[${index}].id`} value={rule.id}/>
+                                                            <input type="hidden" name={`payRules[${index}].id`} value={rule.id} />
                                                         </td>
                                                         <td className={index < formData.payRules.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
                                                             <input
@@ -827,7 +824,7 @@ function CaregiverPayDetails() {
                                 {/* HOLIDAY BASE CONFIG */}
                                 <fieldset className="border  px-2 pb-2 pt-2">
                                     <legend className="px-1 text-[12px] text-black font-bold ">
-                                        Holiday Multipliers 
+                                        Holiday Multipliers
                                     </legend>
 
                                     <div className="space-y-2">
@@ -857,7 +854,7 @@ function CaregiverPayDetails() {
                                         </div>
                                     </div>
 
-                                    <p className="mt-1 text-[12px] text-slate-700">
+                                    <p className="mt-1 text-[12px] text-black">
                                         New Year’s Day, Memorial Day, Independence Day, Labor Day = {formData?.holiday?.standardMultiplier}x. Thanksgiving & Christmas = {formData?.holiday?.premiumMultiplier}x.
                                     </p>
                                 </fieldset>
@@ -906,18 +903,18 @@ function CaregiverPayDetails() {
                                                                     className="w-full border border-slate-300 px-1 py-0.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-300"
                                                                 />
                                                             ) : (
-                                                                holiday.name 
+                                                                holiday.name
                                                             )}
-                                                            <input type="hidden" name={`holidays.id`} value={holiday.id} data-index={index}/>
-                                                            <input type="hidden" name={`holidays.code`} value={holiday.code} data-index={index}/>
+                                                            <input type="hidden" name={`holidays.id`} value={holiday.id} data-index={index} />
+                                                            <input type="hidden" name={`holidays.code`} value={holiday.code} data-index={index} />
                                                         </td>
                                                         <td className={index < formData.holidays.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
                                                             {/* Static date display for fixed holidays, or a placeholder for new ones */}
                                                             {holiday.isFixed ? (
                                                                 holiday.id === "HOL-NEWYEAR" ? "01-01" :
-                                                                holiday.id === "HOL-THX" ? "4th Thu Nov" : "12-25"
+                                                                    holiday.id === "HOL-THX" ? "4th Thu Nov" : "12-25"
                                                             ) : (
-                                                                <input type='date' className="text-slate-500"/>
+                                                                <input type='date' className="text-slate-900" />
                                                             )}
                                                         </td>
                                                         <td className={index < formData.holidays.length - 1 ? "border-b border-slate-200 px-2 py-1" : "px-2 py-1"}>
@@ -1000,7 +997,7 @@ function CaregiverPayDetails() {
                                         </div>
                                     </div>
 
-                                    <p className="mt-1 text-[12px] text-slate-500">
+                                    <p className="mt-1 text-[12px] text-slate-900">
                                         Mileage claims are usually entered from visit timeline or payroll audit screens. This config only sets reimbursement rules.
                                     </p>
                                 </fieldset>
@@ -1039,4 +1036,999 @@ function CaregiverPayDetails() {
     );
 }
 
-export default CaregiverPayDetails;
+const PaySchedule = () => {
+    const [formData, setFormData] = useState({
+        payFrequency: "Biweekly",
+        workWeekStart: "Monday",
+        payDateOffset: "5",
+        cutoffTime: "17:00",
+        cutoffDayRule: "Day before period end",
+        lockEntries: true,
+        tenantNote: ""
+    });
+
+    const computedPayDate = useMemo(() => {
+        const today = new Date();
+        const offset = parseInt(formData.payDateOffset || "0", 10);
+
+        const payDate = new Date(today);
+        payDate.setDate(today.getDate() + offset);
+
+        return payDate.toISOString().split("T")[0];
+    }, [formData.payDateOffset]);
+
+    const cutoffLabel = useMemo(() => {
+        return `${formData.cutoffDayRule} @ ${formData.cutoffTime}`;
+    }, [formData.cutoffDayRule, formData.cutoffTime]);
+
+    return (
+        <div className="p-2 font-sans">
+            <div className="mx-auto bg-white border shadow-sm overflow-hidden">
+                {/* Header */}
+                <div className="px-2 py-2 border-b back-color flex justify-between items-center">
+                    <h2 className="text-[16px] font-semibold text-white">
+                        Pay Schedule
+                    </h2>
+                    <button className="text-xs text-white">
+                        Configure pay period generation & cutoff rules.
+                    </button>
+                </div>
+
+                <div className="p-2 grid grid-cols-12 gap-2">
+                    {/* Left Column */}
+                    <fieldset className="col-span-12 lg:col-span-7 border border-black p-2">
+                        <legend className="px-2 text-xs font-medium text-slate-900">
+                            Schedule
+                        </legend>
+
+                        <div className="space-y-6">
+                            {/* Pay Frequency */}
+                            <div>
+                                <label className="block text-xs font-semibold text-black mb-1">
+                                    Pay Frequency
+                                </label>
+                                <select
+                                    className="text-xs retro-input p-2.5 w-full"
+                                    value={formData.payFrequency}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            payFrequency: e.target.value
+                                        })
+                                    }
+                                >
+                                    <option>Biweekly</option>
+                                    <option>Weekly</option>
+                                    <option>Semi-monthly (1st–15th / 16th–EOM)</option>
+                                    <option>Monthly</option>
+                                </select>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                {/* Work Week Start */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-black mb-1">
+                                        Default Work Week Starts
+                                    </label>
+                                    <select
+                                        className="text-xs retro-input p-2.5 w-full"
+                                        value={formData.workWeekStart}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                workWeekStart: e.target.value
+                                            })
+                                        }
+                                    >
+                                        <option>Monday</option>
+                                        <option>Sunday</option>
+                                    </select>
+                                </div>
+
+                                {/* Pay Date Offset */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-black mb-1">
+                                        Pay Date Offset
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="number"
+                                            className="w-full retro-input p-2"
+                                            value={formData.payDateOffset}
+                                            onChange={(e) =>
+                                                setFormData({
+                                                    ...formData,
+                                                    payDateOffset: e.target.value
+                                                })
+                                            }
+                                        />
+                                        <span className="text-xs text-slate-900 whitespace-nowrap">
+                                            days after period end
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                {/* Cutoff Time */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-black mb-1">
+                                        Timesheet Cutoff Time
+                                    </label>
+                                    <input
+                                        type="time"
+                                        className="w-full retro-input p-2"
+                                        value={formData.cutoffTime}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                cutoffTime: e.target.value
+                                            })
+                                        }
+                                    />
+                                    <p className="mt-1 text-[11px] text-slate-900">
+                                        Example: 17:00 means 5 PM local time.
+                                    </p>
+                                </div>
+
+                                {/* Cutoff Day Rule */}
+                                <div>
+                                    <label className="block text-xs font-semibold text-black mb-1">
+                                        Cutoff Day Rule
+                                    </label>
+                                    <select
+                                        className="text-xs retro-input p-2.5 w-full"
+                                        value={formData.cutoffDayRule}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                cutoffDayRule: e.target.value
+                                            })
+                                        }
+                                    >
+                                        <option>Day before period end</option>
+                                        <option>At period end</option>
+                                        <option>Two days before end</option>
+                                    </select>
+                                    <p className="mt-1 text-[11px] text-slate-900">
+                                        Helps ensure managers approve hours before payroll run.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Lock Entries */}
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.lockEntries}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            lockEntries: e.target.checked
+                                        })
+                                    }
+                                />
+                                <label className="text-xs font-semibold text-slate-800 italic">
+                                    Lock entries after marked "Paid"
+                                </label>
+                            </div>
+
+                            {/* Tenant Note */}
+                            <fieldset className="border p-2">
+                                <legend className="px-2 text-xs font-medium text-slate-900">
+                                    Tenant note
+                                </legend>
+                                <textarea
+                                    className="w-full h-24 text-xs outline-none resize-none"
+                                    placeholder="Optional note (shown to payroll admins only)"
+                                    value={formData.tenantNote}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            tenantNote: e.target.value
+                                        })
+                                    }
+                                />
+                            </fieldset>
+                        </div>
+                    </fieldset>
+
+                    {/* Right Column */}
+                    <div className="col-span-12 lg:col-span-5 space-y-2">
+                        {/* Validation */}
+                        <fieldset className="border p-2">
+                            <legend className="px-2 text-xs font-medium text-slate-900">
+                                Validation
+                            </legend>
+                            <ul className="list-disc ml-4 space-y-1">
+                                <li className="text-xs text-slate-800">
+                                    Cutoff rule should allow approval time before payroll export.
+                                </li>
+                                <li className="text-xs text-slate-800">
+                                    Offset days should match your pay processor timing.
+                                </li>
+                                <li className="text-xs text-slate-800">
+                                    Lock after pay prevents accidental retro edits.
+                                </li>
+                            </ul>
+                        </fieldset>
+
+                        {/* System Preview */}
+                        <fieldset className="border p-2">
+                            <legend className="px-2 text-xs font-medium text-slate-900">
+                                System Preview
+                            </legend>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="border p-2 table-background-color">
+                                    <p className="text-[10px] text-slate-900 mb-1">
+                                        Computed pay date example
+                                    </p>
+                                    <p className="text-xl font-bold text-slate-800">
+                                        {computedPayDate}
+                                    </p>
+                                    <p className="text-[10px] text-slate-900">
+                                        Uses today as example period end.
+                                    </p>
+                                </div>
+                                <div className="border p-2 table-background-color">
+                                    <p className="text-[10px] text-slate-900 mb-1">
+                                        Cutoff label
+                                    </p>
+                                    <p className="text-xl font-bold text-slate-800">
+                                        {cutoffLabel}
+                                    </p>
+                                    <p className="text-[10px] text-slate-900">
+                                        For manager approvals.
+                                    </p>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+const Deductions = () => {
+    const [deductions, setDeductions] = useState([
+        { id: 1, name: "Uniform fee", amount: "12.00", notes: "Optional per policy" },
+        { id: 2, name: "Advance repayment", amount: "0.00", notes: "Use when caregiver took an advance" }
+    ]);
+
+    const [reimbursements, setReimbursements] = useState([
+        { id: 1, name: "Supplies", amount: "0.00", notes: "Gloves, wipes, etc." },
+        { id: 2, name: "Phone stipend", amount: "0.00", notes: "If applicable" }
+    ]);
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [activeLibrary, setActiveLibrary] = useState("Deduction");
+    const [editingId, setEditingId] = useState(null);
+
+    const [formData, setFormData] = useState({
+        name: "",
+        amount: "0.00",
+        notes: ""
+    });
+
+    const handleOpenAdd = (libraryType) => {
+        setActiveLibrary(libraryType);
+        setEditingId(null);
+        setFormData({ name: "", amount: "0.00", notes: "" });
+        setIsModalOpen(true);
+    };
+
+    const handleOpenEdit = (libraryType, item) => {
+        setActiveLibrary(libraryType);
+        setEditingId(item.id);
+        setFormData({
+            name: item.name,
+            amount: item.amount,
+            notes: item.notes
+        });
+        setIsModalOpen(true);
+    };
+
+    const handleDelete = (libraryType, id) => {
+        if (libraryType === "Deduction") {
+            setDeductions(deductions.filter((item) => item.id !== id));
+        } else {
+            setReimbursements(reimbursements.filter((item) => item.id !== id));
+        }
+    };
+
+    const handleSave = () => {
+        if (!formData.name) return;
+
+        const updatedItem = {
+            id: editingId ?? Date.now(),
+            name: formData.name,
+            amount: parseFloat(formData.amount || 0).toFixed(2),
+            notes: formData.notes
+        };
+
+        if (activeLibrary === "Deduction") {
+            setDeductions(
+                editingId
+                    ? deductions.map((item) =>
+                        item.id === editingId ? updatedItem : item
+                    )
+                    : [...deductions, updatedItem]
+            );
+        } else {
+            setReimbursements(
+                editingId
+                    ? reimbursements.map((item) =>
+                        item.id === editingId ? updatedItem : item
+                    )
+                    : [...reimbursements, updatedItem]
+            );
+        }
+
+        setIsModalOpen(false);
+    };
+
+    const LibrarySection = ({ title, subtitle, items, libraryType }) => (
+        <div className="border relative h-full">
+            <div className="flex justify-between  background-color border-b p-2 items-start mb-2">
+                <div>
+                    <h3 className="text-[11px] font-black text-black uppercase tracking-wider">
+                        {title}
+                    </h3>
+                    <p className="text-[11px] text-black leading-relaxed">
+                        {subtitle}
+                    </p>
+                </div>
+                <button
+                    onClick={() => handleOpenAdd(libraryType)}
+                    className="text-xs retro-btn">
+                    <Plus size={14} strokeWidth={4} /> ADD
+                </button>
+            </div>
+
+            <table className="w-full p-2 border border-slate-400">
+                <thead>
+                    <tr className="text-[10px] font-black text-white back-color border-b border-slate-400 uppercase tracking-widest">
+                        <th className="text-left p-2">Name</th>
+                        <th className="text-right p-2 px-4">Default $</th>
+                        <th className="text-left p-2">Notes</th>
+                        <th className="text-right p-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-400">
+                    {items.map((item) => (
+                        <tr
+                            key={item.id}
+                            className="odd:bg-white even:bg-slate-100 transition-colors">
+                            <td className="p-2 text-xs font-bold text-slate-900">
+                                {item.name}
+                            </td>
+                            <td className="p-2 text-xs text-slate-900 text-right px-4 font-mono">
+                                ${item.amount}
+                            </td>
+                            <td className="p-2 text-[11px] text-black italic truncate max-w-[150px]">
+                                {item.notes}
+                            </td>
+                            <td className="p-2 text-right">
+                                <div className="flex justify-end gap-1.5">
+                                    <button
+                                        onClick={() =>
+                                            handleOpenEdit(libraryType, item)
+                                        }
+                                        className="retro-btn text-white px-2.5 py-1 text-[10px]"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        onClick={() =>
+                                            handleDelete(libraryType, item.id)
+                                        }
+                                        className="retro-btn text-white px-2.5 py-1 text-[10px]"
+                                    >
+                                        Del
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+
+    return (
+        <div className="p-2 font-sans text-slate-900">
+            <div className="mx-auto border shadow-sm overflow-hidden">
+                <div className="p-2 border-b back-color flex justify-between items-center">
+                    <h2 className="text-[16px] text-white font-semibold">
+                        Deductions & Reimb
+                    </h2>
+                    <button className="text-xs text-white">
+                        Templates for common payroll lines.
+                    </button>
+                </div>
+
+                <div className="p-2 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <LibrarySection
+                        title="Deductions Library"
+                        subtitle="Used to add standard deduction lines on payroll."
+                        items={deductions}
+                        libraryType="Deduction" />
+
+                    <LibrarySection
+                        title="Reimbursements Library"
+                        subtitle="Used to add standard reimbursement lines on payroll."
+                        items={reimbursements}
+                        libraryType="Reimbursement" />
+                </div>
+            </div>
+
+            <RetroModal
+                open={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onSave={handleSave}
+                title={`${editingId ? "Edit" : "Add New"} ${activeLibrary}`}>
+                <div className="space-y-5">
+                    <div>
+                        <label className="block text-[12px] font-black uppercase mb-1">
+                            Line Item Name
+                        </label>
+                        <input
+                            autoFocus
+                            className="w-full retro-input p-2"
+                            value={formData.name}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    name: e.target.value
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[12px] font-black uppercase mb-1">
+                            Default Amount ($)
+                        </label>
+                        <input
+                            type="number"
+                            className="w-full retro-input p-2"
+                            value={formData.amount}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    amount: e.target.value
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[12px] font-black uppercase mb-1">
+                            Internal Admin Notes
+                        </label>
+                        <textarea
+                            className="w-full retro-input"
+                            value={formData.notes}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    notes: e.target.value
+                                })
+                            }
+                        />
+                    </div>
+                </div>
+            </RetroModal>
+        </div>
+    );
+};
+
+
+const Approval = () => {
+    const [workflow, setWorkflow] = useState({
+        requireApproval: true,
+        twoPersonApproval: false,
+        lockAfterApproved: false,
+        allowReopen: true,
+        reopenReasons: [
+            "Missing timesheet approval",
+            "Clock-out correction",
+            "Mileage correction"
+        ]
+    });
+
+    const [newReason, setNewReason] = useState("");
+
+    const [permissions] = useState({
+        adminMarkPaid: true,
+        adminExport: true,
+        adminEdit: true,
+        managerApprove: true,
+        managerHold: true,
+        managerEditDraft: true
+    });
+
+    const toggleWorkflow = (field) => {
+        setWorkflow((prev) => ({
+            ...prev,
+            [field]: !prev[field]
+        }));
+    };
+
+    const addReason = () => {
+        if (!newReason.trim()) return;
+
+        setWorkflow((prev) => ({
+            ...prev,
+            reopenReasons: [...prev.reopenReasons, newReason.trim()]
+        }));
+
+        setNewReason("");
+    };
+
+    const removeReason = (index) => {
+        setWorkflow((prev) => ({
+            ...prev,
+            reopenReasons: prev.reopenReasons.filter((_, i) => i !== index)
+        }));
+    };
+
+    const PermissionRow = ({ label, checked }) => (
+        <div className="flex items-center gap-2">
+            <input
+                type="checkbox"
+                checked={checked}
+                readOnly
+                className="w-4 h-4 rounded border-slate-400"
+            />
+            <span className="text-xs font-semibold text-slate-700">
+                {label}
+            </span>
+        </div>
+    );
+
+    return (
+        <div className="p-2 font-sans text-slate-900">
+            <div className="mx-auto border shadow-sm overflow-hidden bg-white">
+                {/* Header */}
+                <div className="p-2 border-b back-color flex justify-between items-center">
+                    <h2 className="text-[16px] font-semibold text-white">
+                        Approvals & Locks
+                    </h2>
+                    <span className="text-xs text-white">
+                        Approval workflow, locks, permissions.
+                    </span>
+                </div>
+
+                <div className="p-2 grid grid-cols-12 gap-2">
+                    {/* Approval Workflow */}
+                    <fieldset className="col-span-12 lg:col-span-7 border border-black p-2">
+                        <legend className="px-2 text-xs font-medium text-slate-900">
+                            Approval Workflow
+                        </legend>
+
+                        <div className="space-y-4">
+                            <label className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={workflow.requireApproval}
+                                    onChange={() => toggleWorkflow("requireApproval")}
+                                />
+                                <span className="text-xs font-semibold">
+                                    Require manager approval before payroll export
+                                </span>
+                            </label>
+
+                            <label className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={workflow.twoPersonApproval}
+                                    onChange={() => toggleWorkflow("twoPersonApproval")}
+                                />
+                                <span className="text-xs font-semibold">
+                                    Two-person approval (Manager + Payroll Admin)
+                                </span>
+                            </label>
+
+                            {/* Locking Rules */}
+                            <fieldset className="border p-2 mt-4">
+                                <legend className="px-2 text-xs font-medium text-slate-900">
+                                    Locking Rules
+                                </legend>
+
+                                <div className="space-y-3">
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={workflow.lockAfterApproved}
+                                            onChange={() =>
+                                                toggleWorkflow("lockAfterApproved")
+                                            }
+                                        />
+                                        <span className="text-xs font-semibold italic">
+                                            Lock editing after "Approved"
+                                        </span>
+                                    </label>
+
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={workflow.allowReopen}
+                                            onChange={() =>
+                                                toggleWorkflow("allowReopen")
+                                            }
+                                        />
+                                        <span className="text-xs font-semibold italic">
+                                            Allow reopen (reason required)
+                                        </span>
+                                    </label>
+
+                                    {/* Reopen Reasons */}
+                                    {workflow.allowReopen && (
+                                        <div className="mt-4 space-y-2">
+                                            <label className="block text-[11px] font-black uppercase tracking-widest text-slate-600">
+                                                Reopen Reason Codes
+                                            </label>
+
+                                            <div className="space-y-1">
+                                                {workflow.reopenReasons.map(
+                                                    (reason, index) => (
+                                                        <div
+                                                            key={index}
+                                                            className="flex items-center justify-between border p-2 text-xs bg-slate-50"
+                                                        >
+                                                            <span>{reason}</span>
+                                                            <button
+                                                                onClick={() =>
+                                                                    removeReason(
+                                                                        index
+                                                                    )
+                                                                }
+                                                                className="text-red-600"
+                                                            >
+                                                                <X size={14} />
+                                                            </button>
+                                                        </div>
+                                                    )
+                                                )}
+                                            </div>
+
+                                            <div className="flex gap-2 mt-2">
+                                                <input
+                                                    className="flex-1 retro-input p-2 text-xs"
+                                                    placeholder="Add new reason..."
+                                                    value={newReason}
+                                                    onChange={(e) =>
+                                                        setNewReason(
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                />
+                                                <button
+                                                    onClick={addReason}
+                                                    className="retro-btn text-xs px-3"
+                                                >
+                                                    <Plus size={14} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </fieldset>
+                        </div>
+                    </fieldset>
+
+                    {/* Permissions */}
+                    <fieldset className="col-span-12 lg:col-span-5 border border-black p-2 h-fit">
+                        <legend className="px-2 text-xs font-medium text-slate-900">
+                            Permissions (Demo RBAC)
+                        </legend>
+
+                        <div className="space-y-4">
+                            <div className="border p-2">
+                                <p className="text-xs font-bold mb-2">
+                                    Payroll Admin can:
+                                </p>
+                                <div className="space-y-1">
+                                    <PermissionRow
+                                        label="Mark Paid"
+                                        checked={permissions.adminMarkPaid}
+                                    />
+                                    <PermissionRow
+                                        label="Export CSV"
+                                        checked={permissions.adminExport}
+                                    />
+                                    <PermissionRow
+                                        label="Edit approved (if reopened)"
+                                        checked={permissions.adminEdit}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="border p-2">
+                                <p className="text-xs font-bold mb-2">
+                                    Manager can:
+                                </p>
+                                <div className="space-y-1">
+                                    <PermissionRow
+                                        label="Approve"
+                                        checked={permissions.managerApprove}
+                                    />
+                                    <PermissionRow
+                                        label="Put on hold"
+                                        checked={permissions.managerHold}
+                                    />
+                                    <PermissionRow
+                                        label="Edit draft hours"
+                                        checked={permissions.managerEditDraft}
+                                    />
+                                </div>
+                            </div>
+
+                            <p className="text-[11px] text-slate-500 italic">
+                                Enforce via backend RBAC + audit logs.
+                            </p>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const Exports = () => {
+    const [config, setConfig] = useState({
+        exportFormat: "CSV (Standard)",
+        includeDeductions: true,
+        includeReimbursements: true,
+        fileNamePattern: "payroll_{period_start}_{period_end}.csv",
+        headers: {
+            caregiver: "Caregiver",
+            employeeId: "EmployeeID",
+            gross: "Gross",
+            net: "Net"
+        }
+    });
+
+    const handleHeaderChange = (field, value) => {
+        setConfig((prev) => ({
+            ...prev,
+            headers: {
+                ...prev.headers,
+                [field]: value
+            }
+        }));
+    };
+
+    const HeaderInput = ({ label, value, onChange }) => (
+        <div>
+            <label className="block text-xs font-semibold text-black mb-1">
+                {label}
+            </label>
+            <input
+                className="w-full retro-input p-2"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
+        </div>
+    );
+
+    return (
+        <div className="p-2 font-sans text-slate-900">
+            <div className="mx-auto border shadow-sm overflow-hidden bg-white">
+                {/* Header */}
+                <div className="p-2 border-b back-color flex justify-between items-center">
+                    <h2 className="text-[16px] font-semibold text-white">
+                        Exports
+                    </h2>
+                    <span className="text-xs text-white">
+                        Export formats, headers, mapping.
+                    </span>
+                </div>
+
+                <div className="p-2 grid grid-cols-12 gap-2">
+                    {/* Export Templates */}
+                    <fieldset className="col-span-12 lg:col-span-5 border border-black p-2">
+                        <legend className="px-2 text-xs font-medium text-slate-900">
+                            Export Templates
+                        </legend>
+
+                        <div className="space-y-5">
+                            {/* Export Format */}
+                            <div>
+                                <label className="block text-xs font-semibold text-black mb-1">
+                                    Default export format
+                                </label>
+                                <select
+                                    className="w-full retro-input p-2.5 text-xs"
+                                    value={config.exportFormat}
+                                    onChange={(e) =>
+                                        setConfig({
+                                            ...config,
+                                            exportFormat: e.target.value
+                                        })
+                                    }
+                                >
+                                    <option>CSV (Standard)</option>
+                                    <option>Excel (.xlsx)</option>
+                                    <option>PDF Summary</option>
+                                </select>
+                            </div>
+
+                            {/* Column Toggles */}
+                            <div className="space-y-2">
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={config.includeDeductions}
+                                        onChange={() =>
+                                            setConfig({
+                                                ...config,
+                                                includeDeductions:
+                                                    !config.includeDeductions
+                                            })
+                                        }
+                                    />
+                                    <span className="text-xs font-semibold">
+                                        Include deductions columns
+                                    </span>
+                                </label>
+
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={config.includeReimbursements}
+                                        onChange={() =>
+                                            setConfig({
+                                                ...config,
+                                                includeReimbursements:
+                                                    !config.includeReimbursements
+                                            })
+                                        }
+                                    />
+                                    <span className="text-xs font-semibold">
+                                        Include reimbursements columns
+                                    </span>
+                                </label>
+                            </div>
+
+                            {/* File Naming */}
+                            <fieldset className="border p-2">
+                                <legend className="px-2 text-xs font-medium text-slate-900">
+                                    File naming
+                                </legend>
+
+                                <div>
+                                    <label className="block text-xs font-semibold text-black mb-1">
+                                        Pattern
+                                    </label>
+                                    <input
+                                        className="w-full retro-input p-2 text-xs"
+                                        value={config.fileNamePattern}
+                                        onChange={(e) =>
+                                            setConfig({
+                                                ...config,
+                                                fileNamePattern:
+                                                    e.target.value
+                                            })
+                                        }
+                                    />
+                                    <p className="mt-1 text-[11px] text-slate-600">
+                                        Tokens: {"{period_start} {period_end} {pay_date} {tenant}"}
+                                    </p>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </fieldset>
+
+                    {/* Column Mapping */}
+                    <fieldset className="col-span-12 lg:col-span-7 border border-black p-2">
+                        <legend className="px-2 text-xs font-medium text-slate-900">
+                            Column Mapping (CSV Standard)
+                        </legend>
+
+                        <p className="text-[11px] text-slate-600 italic mb-3">
+                            Change header labels without changing internal fields.
+                        </p>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <HeaderInput
+                                label="Caregiver Name Header"
+                                value={config.headers.caregiver}
+                                onChange={(val) =>
+                                    handleHeaderChange("caregiver", val)
+                                }
+                            />
+                            <HeaderInput
+                                label="Employee ID Header"
+                                value={config.headers.employeeId}
+                                onChange={(val) =>
+                                    handleHeaderChange("employeeId", val)
+                                }
+                            />
+                            <HeaderInput
+                                label="Gross Header"
+                                value={config.headers.gross}
+                                onChange={(val) =>
+                                    handleHeaderChange("gross", val)
+                                }
+                            />
+                            <HeaderInput
+                                label="Net Header"
+                                value={config.headers.net}
+                                onChange={(val) =>
+                                    handleHeaderChange("net", val)
+                                }
+                            />
+                        </div>
+
+                        {/* Preview */}
+                        <fieldset className="border p-2 mt-4">
+                            <legend className="px-2 text-xs font-medium text-slate-900">
+                                Preview header row
+                            </legend>
+
+                            <div className="font-mono text-[11px] text-slate-700 leading-relaxed break-all">
+                                {config.headers.caregiver},{" "}
+                                {config.headers.employeeId}, RegHours, OtHours,
+                                HolidayHours, Mileage, {config.headers.gross},
+                                {config.includeDeductions
+                                    ? " Deductions,"
+                                    : ""}
+                                {config.includeReimbursements
+                                    ? " Reimbursements,"
+                                    : ""}{" "}
+                                {config.headers.net}
+                            </div>
+                        </fieldset>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+const MainCaregiverPayroll = () => {
+    const [activeTab, setActiveTab] = useState('Pay Details');
+
+    const RenderCaregiverPayroll = () => {
+        switch (activeTab) {
+            case 'Pay Details':
+                return <CaregiverPayDetails />;
+            case 'Pay Schedule':
+                return <PaySchedule />;
+            case 'Deductions & Reimb':
+                return <Deductions />;
+            case 'Approval':
+                return <Approval />;
+            case 'Exports':
+                return <Exports />;
+            default:
+                return null;
+        }
+    };
+    return (
+        <div>
+            <div className="retro-tab-container">
+                {tabs.map((tab, index) => (
+                    <button
+                        key={index}
+                        className={`px-3 py-1 font-medium  whitespace-nowrap text-xs ${tab.name === activeTab ? 'retro-tab-active' : 'retro-tab-inactive'}`}
+                        onClick={() => {
+                            setActiveTab(tab.name);
+                        }}>
+                        {tab.name}
+                    </button>
+                ))}
+            </div>
+            <div>
+                {RenderCaregiverPayroll()}
+            </div>
+        </div>
+    )
+}
+
+export default MainCaregiverPayroll;
